@@ -1,3 +1,5 @@
+#[path = "map_alive.rs"]
+mod alive;
 #[path = "map_canvas.rs"]
 mod canvas;
 #[path = "map_cities.rs"]

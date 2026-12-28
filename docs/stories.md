@@ -74,8 +74,9 @@ needed and the speed are authored.
 ### Pace
 
 A story or recurring occasion comes only if fewer than four cards came in the last 365 days, and at
-least 80 days after the last card. In war or crisis the limits are
-two cards and 170 days. A national story
+least 80 days after the last card. In the first year of a war or crisis, and during an uprising, the limits are
+two cards and 170 days, and new stories begin a third as often. After that the ordinary
+pace returns, however long the trouble lasts. A national story
 is told once per campaign. A shared one can begin again after nine years at the earliest.
 
 ## The stories
@@ -131,14 +132,17 @@ world itself. A campaign that is living through one finishes it.
 campaigns that answer every card and prints how many cards came, how many were different and how the
 world fared. Set `STORY_LIST=1` to list them.
 
-One game with seed 2000 for each of five governments (United States, Russia, India, Saudi Arabia and
-Cuba), before and after stories were added:
+One game with seed 2000 for each government. *Before* is from the time without stories, for the United
+States, Russia, India, Saudi Arabia and Cuba. *Now* leaves India out:
 
 | Measured | 10 years before | 10 years now | 30 years before | 30 years now |
 |---|---|---|---|---|
-| Cards | 64 | 33–36 | 178 | 84–101 |
-| Different cards | 24–27 | 33–36 | 25–28 | 69–75 |
-| Closest repeat | 435–525 days | none | 405–480 days | 3135–4995 days |
+| Cards | 64 | 32–35 | 178 | 89–98 |
+| Different cards | 24–27 | 31–35 | 25–28 | 65–79 |
+| Closest repeat | 435–525 days | one after 259 days | 405–480 days | one after 259 days, others 3036–3469 days |
+
+Every [disaster](shocks.md) counts as a different card. In India disasters fill most of the desk: more than
+100 cards in thirty years, which leave little room for stories.
 
 These are single idle campaigns, not limits. Average approval, output, cash and debt stay close to
 their earlier values. World tension runs a few points higher over the first ten years.

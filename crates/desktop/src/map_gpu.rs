@@ -16,6 +16,8 @@ pub const WATER: u32 = 511;
 const SEA: u32 = 510;
 /// Edge of the square wave texture.
 const SWELL: usize = 256;
+/// Edge of the square cloud texture.
+const CLOUDS: usize = 512;
 const SLOTS: usize = 512;
 
 /// Presentation of one map feature. Colours are gamma-encoded, straight alpha.
@@ -101,6 +103,7 @@ pub struct Renderer {
     fill: wgpu::RenderPipeline,
     line: wgpu::RenderPipeline,
     hot: wgpu::RenderPipeline,
+    sky: wgpu::RenderPipeline,
     uniform: wgpu::Buffer,
     styles: wgpu::Buffer,
     layout: wgpu::BindGroupLayout,
@@ -109,6 +112,7 @@ pub struct Renderer {
     clamp: wgpu::Sampler,
     wrap: wgpu::Sampler,
     waves: wgpu::TextureView,
+    clouds: wgpu::TextureView,
     repeat: wgpu::Sampler,
     blank: wgpu::BindGroup,
     quad: wgpu::Buffer,
@@ -240,6 +244,47 @@ fn swell() -> Vec<u8> {
     }
     out
 }
+/// Tileable billows: two different fields between 0 and 255, and a fine grain.
+fn billows() -> Vec<u8> {
+    let noise = |x: f32, y: f32, cells: i32, seed: u32| {
+        let (i, j) = (x.floor() as i32, y.floor() as i32);
+        let (u, v) = (x - x.floor(), y - y.floor());
+        let ease = |t: f32| t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+        let (u, v) = (ease(u), ease(v));
+        let at = |a: i32, b: i32| {
+            let (a, b) = (a.rem_euclid(cells) as u32, b.rem_euclid(cells) as u32);
+            let mut h = a.wrapping_mul(0x9e37_79b1) ^ b.wrapping_mul(0x85eb_ca77) ^ seed;
+            h = (h ^ (h >> 15)).wrapping_mul(0x2c1b_3c6d);
+            h = (h ^ (h >> 12)).wrapping_mul(0x297a_2d39);
+            ((h ^ (h >> 15)) & 0xffff) as f32 / 65535.0
+        };
+        let top = at(i, j) + (at(i + 1, j) - at(i, j)) * u;
+        let low = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * u;
+        top + (low - top) * v
+    };
+    let field = |x: usize, y: usize, first: i32, octaves: u32, seed: u32| {
+        let (mut sum, mut size, mut all) = (0.0, 1.0, 0.0);
+        for o in 0..octaves {
+            let cells = first << o;
+            let k = cells as f32 / CLOUDS as f32;
+            sum += size * noise(x as f32 * k, y as f32 * k, cells, seed + o);
+            all += size;
+            size *= 0.52;
+        }
+        let v = (sum / all - 0.5) * 1.9 + 0.5;
+        (v.clamp(0.0, 1.0) * 255.0) as u8
+    };
+    let mut out = Vec::with_capacity(CLOUDS * CLOUDS * 4);
+    for y in 0..CLOUDS {
+        for x in 0..CLOUDS {
+            out.push(field(x, y, 4, 7, 11));
+            out.push(field(x, y, 6, 6, 97));
+            out.push(field(x, y, 32, 4, 211));
+            out.push(255);
+        }
+    }
+    out
+}
 #[allow(clippy::too_many_arguments)]
 fn shared_bind(
     device: &wgpu::Device,
@@ -249,7 +294,7 @@ fn shared_bind(
     sampler: &wgpu::Sampler,
     field: &wgpu::TextureView,
     ground: &wgpu::TextureView,
-    (swell, repeat): (&wgpu::TextureView, &wgpu::Sampler),
+    (swell, clouds, repeat): (&wgpu::TextureView, &wgpu::TextureView, &wgpu::Sampler),
 ) -> wgpu::BindGroup {
     device.create_bind_group(&wgpu::BindGroupDescriptor {
         label: Some("Atlas shared"),
@@ -282,6 +327,10 @@ fn shared_bind(
             wgpu::BindGroupEntry {
                 binding: 6,
                 resource: wgpu::BindingResource::Sampler(repeat),
+            },
+            wgpu::BindGroupEntry {
+                binding: 7,
+                resource: wgpu::BindingResource::TextureView(clouds),
             },
         ],
     })
@@ -457,6 +506,7 @@ impl Renderer {
                 sampler_entry(4),
                 texture_entry(5),
                 sampler_entry(6),
+                texture_entry(7),
             ],
         });
         let tile_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -488,6 +538,12 @@ impl Renderer {
             wgpu::TextureFormat::Rgba8Unorm,
             &[(edge, edge, &swell())],
         );
+        let clouds = upload(
+            device,
+            &state.queue,
+            wgpu::TextureFormat::Rgba8Unorm,
+            &[(CLOUDS as u32, CLOUDS as u32, &billows())],
+        );
         let pixel =
             |format, bytes: [u8; 4]| upload(device, &state.queue, format, &[(1, 1, &bytes)]);
         let grey = pixel(wgpu::TextureFormat::Rgba8Unorm, [118, 118, 118, 90]);
@@ -500,7 +556,7 @@ impl Renderer {
             &wrap,
             &empty,
             &grey,
-            (&waves, &repeat),
+            (&waves, &clouds, &repeat),
         );
         let blank = tile_bind(
             device,
@@ -559,6 +615,7 @@ impl Renderer {
         let fill = pipeline("vs", "fs", std::slice::from_ref(&vertex), None);
         let line = pipeline("vs_line", "fs_line", std::slice::from_ref(&instance), alpha);
         let hot = pipeline("vs_hot", "fs_line", std::slice::from_ref(&instance), alpha);
+        let sky = pipeline("vs_sky", "fs_sky", &[], alpha);
         let quad = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Atlas sea"),
             contents: bytemuck::cast_slice(&[(0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 1)].map(
@@ -606,6 +663,7 @@ impl Renderer {
             fill,
             line,
             hot,
+            sky,
             uniform,
             styles,
             layout,
@@ -614,6 +672,7 @@ impl Renderer {
             clamp,
             wrap,
             waves,
+            clouds,
             repeat,
             blank,
             quad,
@@ -666,6 +725,8 @@ pub struct Draw {
     pub period: f32,
     /// Fine relief, waves and surf.
     pub detail: bool,
+    /// How much the clouds cover, from 0 for a clear sky to 1.
+    pub clouds: f32,
     pub styles: Vec<Style>,
     pub lod: usize,
     /// Visible tiles of a single pyramid level.
@@ -717,7 +778,7 @@ impl egui_wgpu::CallbackTrait for Draw {
                 &r.wrap,
                 &distances,
                 &ground,
-                (&r.waves, &r.repeat),
+                (&r.waves, &r.clouds, &r.repeat),
             );
             r.field_ready = true;
         }
@@ -734,7 +795,7 @@ impl egui_wgpu::CallbackTrait for Draw {
             self.vignette,
             2.0 / self.size[0],
             2.0 / self.size[1],
-            0.0,
+            self.clouds,
             self.time,
             self.period,
             f32::from(u8::from(self.detail)),
@@ -912,6 +973,24 @@ impl egui_wgpu::CallbackTrait for Draw {
             for (from, to) in &lines {
                 pass.draw(0..6, *from..*to);
             }
+        }
+    }
+}
+
+/// Clouds and their shadows, painted over the land of the [`Draw`] of the same frame.
+pub struct Sky;
+impl egui_wgpu::CallbackTrait for Sky {
+    fn paint(
+        &self,
+        _: egui::PaintCallbackInfo,
+        pass: &mut wgpu::RenderPass<'static>,
+        resources: &egui_wgpu::CallbackResources,
+    ) {
+        if let Some(r) = resources.get::<Renderer>() {
+            pass.set_bind_group(0, &r.bind, &[]);
+            pass.set_bind_group(1, &r.blank, &[]);
+            pass.set_pipeline(&r.sky);
+            pass.draw(0..3, 0..1);
         }
     }
 }

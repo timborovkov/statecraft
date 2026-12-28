@@ -20,6 +20,8 @@ const WORLD_REST: u32 = 540;
 /// Occasional events of the pack stay away this many times longer than they once did.
 const OCCASION_REST: u32 = 6;
 const YEAR: u32 = 365;
+/// Days for which a new war or crisis slows the stories down.
+const TROUBLE_PAUSE: u32 = YEAR;
 
 /// How closely a story belongs to one country, as a weight: it is told about the country
 /// itself, about its land and neighbours, about its wealth or system, or about anybody.
@@ -83,11 +85,22 @@ impl World {
             || p.upheaval.is_some()
             || matches!(p.stage, UnrestStage::Crisis | UnrestStage::Uprising)
     }
+    /// Whether trouble is new enough to push stories aside. A government that has lived with
+    /// a war or a crisis for a year goes on governing, and its stories with it.
+    pub(super) fn story_pause(&self, id: &CountryId) -> bool {
+        let today = self.day.units();
+        let new = |since: CampaignDay| today - since.units() < TROUBLE_PAUSE;
+        let p = self.polity_of(id);
+        let crisis = matches!(p.stage, UnrestStage::Crisis | UnrestStage::Uprising);
+        p.upheaval.is_some()
+            || crisis && p.crisis_since.is_none_or(new)
+            || self.st().wars_of(id).any(|w| new(w.started))
+    }
     /// Whether the player's desk has room for another card today.
     pub(super) fn card_room(&self) -> bool {
         let today = self.day.units();
         let state = self.st();
-        let (gap, most) = if self.story_trouble(&self.player) {
+        let (gap, most) = if self.story_pause(&self.player) {
             (STORY_GAP_IN_TROUBLE, STORY_YEARLY_IN_TROUBLE)
         } else {
             (STORY_GAP, STORY_YEARLY)
@@ -197,7 +210,7 @@ impl World {
             2 => likely / 2,
             _ => 0,
         };
-        if self.story_trouble(id) {
+        if self.story_pause(id) {
             chance /= 3;
         }
         if today < 45 || busy >= STORY_RUNS || self.roll(&key, 100) >= chance {
