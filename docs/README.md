@@ -24,6 +24,7 @@
 ## Design
 
 - [Economy](economy-design.md): design and state of the goods, buildings and pops economy; runs in the campaign, but nothing else reads it yet
+- [Deeper economy, technologies and focus trees](depth-plan.md): vision and plan for more goods, longer chains, new technologies and three tiers of focus trees; not built
 - [Technical overview](technical-research.md) and [world-data specification](world-data-specification.md)
 - [War and diplomacy](war-and-diplomacy-design.md): planned detailed treaty texts, supply routes and unit movement
 - [Constitutions and political transformation](constitution-design.md): basic law, amendment, culture, changes of system and weak governments

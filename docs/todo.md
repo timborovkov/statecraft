@@ -56,6 +56,7 @@ only when it is merged and works in the game.
 14. [x] Shocks: epidemics, droughts, earthquakes, bank runs, climate damage
 15. [ ] Wars that are hard to end, and governments that work with wrong estimates
 16. [ ] Own national plans for the further countries
+17. [ ] [Deeper economy, technologies and focus trees](depth-plan.md): longer supply chains, technologies that open things, large trees for eight great powers and modules for smaller countries; proposed, not started
 
 ## Before it is ready to play
 
