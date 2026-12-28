@@ -171,8 +171,10 @@ fn integrated_default_loads_and_continues_the_preserved_pending_default_without_
         )
         .unwrap();
     world.advance(&preserved, DaySpan::new(7)).unwrap();
-    let directory =
-        std::env::temp_dir().join(format!("geosim-integrated-default-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!(
+        "statecraft-integrated-default-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("pending-v26.json");
     persistence::save(&path, &world, &preserved).unwrap();

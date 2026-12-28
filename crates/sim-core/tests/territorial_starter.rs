@@ -86,8 +86,10 @@ fn default_local_grants_recover_without_migrating_a_preserved_observed_campaign(
     let mut earlier = World::new(&old, CountryId("PRK".into()), 17).unwrap();
     earlier.advance(&old, sim_core::DaySpan::new(1)).unwrap();
     assert_eq!(earlier.hash(), 0xd0e75a0a36bdf7cf);
-    let dir =
-        std::env::temp_dir().join(format!("geosim-territorial-starter-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "statecraft-territorial-starter-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("campaign.json");
     persistence::save(&path, &w, &c).unwrap();

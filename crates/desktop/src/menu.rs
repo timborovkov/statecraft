@@ -787,7 +787,7 @@ mod tests {
     use super::*;
     #[test]
     fn save_listing_ignores_preferences_backups_and_orders_newest_first() {
-        let folder = std::env::temp_dir().join(format!("geosim-menu-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("statecraft-menu-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         for name in [
             "autosave-GBR-1-2-3-v43.json",

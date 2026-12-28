@@ -192,7 +192,7 @@ fn mixed_formats_21_and_19_retain_exact_old_campaigns_and_pending_new_policy_con
         .advance(&content, sim_core::DaySpan::new(7))
         .unwrap();
     let directory =
-        std::env::temp_dir().join(format!("geosim-party-starter-{}", std::process::id()));
+        std::env::temp_dir().join(format!("statecraft-party-starter-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("campaign.json");
     persistence::save(&path, &current, &content).unwrap();

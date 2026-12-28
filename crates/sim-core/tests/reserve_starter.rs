@@ -178,7 +178,7 @@ fn new_reserve_contract_and_preserved_party_save_recover_together_without_rewrit
         .unwrap();
     world.advance(&content, sim_core::DaySpan::new(7)).unwrap();
     let directory =
-        std::env::temp_dir().join(format!("geosim-reserve-starter-{}", std::process::id()));
+        std::env::temp_dir().join(format!("statecraft-reserve-starter-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("campaign.json");
     persistence::save(&path, &world, &content).unwrap();

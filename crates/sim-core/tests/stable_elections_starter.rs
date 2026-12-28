@@ -110,7 +110,7 @@ fn formats25_and24_recover_exact_originals_and_reject_a_downgraded_new_header() 
         )
         .unwrap();
     let directory = std::env::temp_dir().join(format!(
-        "geosim-stable-election-starter-{}",
+        "statecraft-stable-election-starter-{}",
         std::process::id()
     ));
     std::fs::create_dir_all(&directory).unwrap();

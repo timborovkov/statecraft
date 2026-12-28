@@ -1705,8 +1705,10 @@ mod interface_tests {
         world.advance(&content, DaySpan::new(61)).unwrap();
         let other = World::new(&content, world.player.clone(), 18).unwrap();
         let before = persistence::encode(&world, &content).unwrap();
-        let dir =
-            std::env::temp_dir().join(format!("geosim-editor-shortcuts-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "statecraft-editor-shortcuts-{}",
+            std::process::id()
+        ));
         std::fs::create_dir_all(&dir).unwrap();
         let other_path = dir.join("other.json");
         std::fs::write(&other_path, persistence::encode(&other, &content).unwrap()).unwrap();
@@ -2412,7 +2414,8 @@ mod interface_tests {
         .unwrap();
         old.advance(&classic, sim_core::DaySpan::new(31)).unwrap();
         let expected_old = old.hash();
-        let dir = std::env::temp_dir().join(format!("geosim-new-campaign-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("statecraft-new-campaign-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let active_path = dir.join("current.json");
         let ctx = egui::Context::default();
@@ -2463,7 +2466,7 @@ mod interface_tests {
         world.advance(&content, sim_core::DaySpan::new(10)).unwrap();
         let expected = world.hash();
         let dir = std::env::temp_dir().join(format!(
-            "geosim-new-campaign-failure-{}",
+            "statecraft-new-campaign-failure-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(&dir).unwrap();
@@ -2491,7 +2494,7 @@ mod interface_tests {
     #[test]
     fn campaign_file_controls_stay_visible_and_work_at_compact_and_large_interface_scales() {
         let directory = std::env::temp_dir().join(format!(
-            "geosim-visible-file-controls-{}",
+            "statecraft-visible-file-controls-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(&directory).unwrap();
@@ -2679,7 +2682,8 @@ mod interface_tests {
             serde_json::from_slice(&persistence::encode(&old_world, &classic).unwrap()).unwrap();
         header["schema"] = 2.into();
         let original = serde_json::to_vec_pretty(&header).unwrap();
-        let dir = std::env::temp_dir().join(format!("geosim-ui-classic-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("statecraft-ui-classic-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("classic.json");
         std::fs::write(&path, &original).unwrap();
@@ -3073,7 +3077,7 @@ mod interface_tests {
         let content = Content::bundled().unwrap();
         let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         let dir = std::env::temp_dir().join(format!(
-            "geosim-ui-key-{}-{}",
+            "statecraft-ui-key-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -3419,7 +3423,8 @@ mod interface_tests {
         let content = Content::bundled().unwrap();
         let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         let before = persistence::encode(&world, &content).unwrap();
-        let dir = std::env::temp_dir().join(format!("geosim-navigation-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("statecraft-navigation-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("unchanged.json");
         std::fs::write(&path, &before).unwrap();
@@ -4008,7 +4013,7 @@ mod industry_loading_tests {
                     ("services", 10, "services"),
                 ] {
                     let dir = std::env::temp_dir().join(format!(
-                        "geosim-ui-industry-load-{}-{}-{}-{}",
+                        "statecraft-ui-industry-load-{}-{}-{}-{}",
                         std::process::id(),
                         scale,
                         older.rules,
@@ -4051,7 +4056,7 @@ mod industry_loading_tests {
         let older = Content::production_bundled().unwrap();
         for scale in [1., 1.4] {
             let dir = std::env::temp_dir().join(format!(
-                "geosim-ui-industry-recovery-{}-{}",
+                "statecraft-ui-industry-recovery-{}-{}",
                 std::process::id(),
                 scale
             ));

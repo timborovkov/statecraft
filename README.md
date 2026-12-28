@@ -1,6 +1,6 @@
-# Geopolitical Simulator
+# Statecraft
 
-[![Rust CI](https://github.com/timborovkov/geopolitical-simulator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timborovkov/geopolitical-simulator/actions/workflows/ci.yml)
+[![Rust CI](https://github.com/timborovkov/statecraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timborovkov/statecraft/actions/workflows/ci.yml)
 
 A grand-strategy game in Rust for macOS, Linux and Windows. Lead any of 174 countries from **1 January 2000**, as a democracy, a single-party state, a monarchy or a military regime.
 
@@ -12,7 +12,7 @@ A grand-strategy game in Rust for macOS, Linux and Windows. Lead any of 174 coun
 
 ## Download and play
 
-Ready-to-run builds for Windows, macOS and Linux are attached to runs of the [Packages workflow](https://github.com/timborovkov/geopolitical-simulator/actions/workflows/package.yml), under **Artifacts** (GitHub sign-in needed). Unpack one and open Statecraft.
+Ready-to-run builds for Windows, macOS and Linux are attached to runs of the [Packages workflow](https://github.com/timborovkov/statecraft/actions/workflows/package.yml), under **Artifacts** (GitHub sign-in needed). Unpack one and open Statecraft.
 
 The builds are not signed, so Windows and macOS warn before the first start. [How to open them, and where saves are kept](docs/packaging.md).
 

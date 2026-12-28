@@ -206,7 +206,7 @@ fn mixed_format17_and_preserved_format16_recovery_keeps_originals_and_the_previo
         .unwrap();
     world.advance(&content, sim_core::DaySpan::new(3)).unwrap();
     let directory =
-        std::env::temp_dir().join(format!("geosim-cash-starter-{}", std::process::id()));
+        std::env::temp_dir().join(format!("statecraft-cash-starter-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("campaign.json");
     persistence::save(&path, &world, &content).unwrap();

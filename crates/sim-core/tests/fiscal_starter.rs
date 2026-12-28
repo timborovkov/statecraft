@@ -166,7 +166,8 @@ fn a_pending_default_budget_recovers_without_changing_the_preserved_shared_under
     assert_eq!(prior.hash(), 0x4e9a67357ae59c65);
     assert_eq!(prior.player_country().budget.opening_day_settled, None);
     assert_eq!(w.player_country().budget.opening_day_settled, Some(false));
-    let dir = std::env::temp_dir().join(format!("geosim-fiscal-starter-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("statecraft-fiscal-starter-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("campaign.json");
     persistence::save(&path, &w, &c).unwrap();

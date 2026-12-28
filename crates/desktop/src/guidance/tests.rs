@@ -29,7 +29,7 @@ fn app(ctx: &egui::Context, world: World) -> GameApp {
     app
 }
 fn folder(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("geosim-guide-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("statecraft-guide-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&path).unwrap();
     path
 }
