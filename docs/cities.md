@@ -86,6 +86,10 @@ where infrastructure is at least 60.
 A place is a village, a town from 10,000 people, a city from 100,000 and a metropolis from a million. It
 keeps its rank until it has lost a tenth. A line in the news says when one of your cities passes the two higher marks.
 
+On the map a growing city keeps its streets, squares, quay and plants. New districts rise around them, in
+a port on the land side, and the centre fills up and gets taller. The width grows more slowly than the
+number of people: five times the people make a city about half as wide again.
+
 ## Names
 
 Open a province of yours and press **Rename**. A name has 1 to 32 letters, digits, spaces, hyphens,

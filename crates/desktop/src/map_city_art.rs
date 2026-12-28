@@ -17,6 +17,8 @@ pub struct Plan {
     pub style: Style,
     /// Size of the built-up area in tenths of a house plot; see [`extent`].
     pub size: i32,
+    /// The same when the campaign began. Streets, quay and plants are laid out for it.
+    pub first: i32,
     /// Share of buildings in ruins, 0 through 10.
     pub ruin: i32,
     pub capital: bool,
@@ -155,6 +157,17 @@ const fn hex(v: u32) -> Rgb {
         ((v >> 8) & 255) as f32 / 255.0,
         (v & 255) as f32 / 255.0,
     ]
+}
+
+impl Plan {
+    /// The opening radius in plots, or less for a town that has lost much of its people.
+    fn core(&self) -> f32 {
+        (self.first as f32).min(self.size as f32 * 1.2) / 10.0
+    }
+    /// How far the quay is from the middle, in plots. The town grows inland from it.
+    pub fn quay(&self) -> f32 {
+        self.core() * 0.56
+    }
 }
 
 /// Triangles waiting to be painted.
@@ -506,6 +519,8 @@ struct Town<'a> {
     plan: &'a Plan,
     look: &'static Look,
     size: f32,
+    /// Radius the plan of the town is laid out for; see [`Plan::core`].
+    core: f32,
     dir: (f32, f32),
     /// Unit vector towards the water and how far the quay is.
     water: Option<((f32, f32), f32)>,
@@ -525,7 +540,60 @@ const CONCRETE: Rgb = hex(0xa9a69e);
 const STEEL: Rgb = hex(0x8d979f);
 const CHAR: Rgb = hex(0x3a3532);
 
-impl Town<'_> {
+impl<'a> Town<'a> {
+    fn new(plan: &'a Plan) -> Self {
+        let mut dice = Dice::new(plan.seed);
+        let angle = dice.range(0.22, 0.6) * if dice.roll() < 0.5 { -1.0 } else { 1.0 };
+        let bearing = |deg: f32| {
+            let a = deg.to_radians();
+            (a.sin(), -a.cos())
+        };
+        let water = plan.water.map(|b| {
+            // Never square to the view: walls seen head-on look flat.
+            let off = (b + 45).rem_euclid(90) - 45;
+            let turn = if off.abs() < 14 {
+                14 * if off < 0 { -1 } else { 1 } - off
+            } else {
+                0
+            };
+            (bearing((b + turn) as f32), plan.quay())
+        });
+        // Streets of a port run along the quay.
+        let dir = match water {
+            Some(((u, v), _)) => {
+                let quarter = std::f32::consts::FRAC_PI_2;
+                let a = (v.atan2(u) + quarter / 2.0).rem_euclid(quarter) - quarter / 2.0;
+                (a.cos(), a.sin())
+            }
+            None => (angle.cos(), angle.sin()),
+        };
+        let away = dice.range(-0.6, 0.6);
+        let yard = match water {
+            Some(((u, v), _)) => {
+                let a = (-v).atan2(-u) + away;
+                (a.cos(), a.sin())
+            }
+            None => {
+                let a = dice.range(0.0, std::f32::consts::TAU);
+                (a.cos(), a.sin())
+            }
+        };
+        Self {
+            plan,
+            size: plan.size as f32 / 10.0,
+            core: plan.core(),
+            look: plan.style.look(),
+            dir,
+            water,
+            river: smooth(&plan.river),
+            yard,
+            scene: Scene::default(),
+            taken: vec![],
+            squares: vec![],
+            clusters: vec![],
+            vents: vec![],
+        }
+    }
     fn dry(&self, x: f32, y: f32, margin: f32) -> bool {
         self.water
             .is_none_or(|((u, v), q)| x * u + y * v < q - margin)
@@ -763,7 +831,9 @@ impl Town<'_> {
         let b = frame(land);
         let broad = b.w.min(b.d);
         let grand = ((self.size - 5.0) / 14.0).clamp(0.0, 1.25);
-        if dice.roll() < self.plan.ruin as f32 / 10.0 {
+        // Rolled at once, so that a block keeps its houses until something replaces them.
+        let [ruin, park, tall, church, inner] = [(); 5].map(|()| dice.roll());
+        if ruin < self.plan.ruin as f32 / 10.0 {
             self.scene.pad(land, 0.01, hex(0x6b635a));
             for _ in 0..5 {
                 let (u, v) = (dice.range(-0.32, 0.32), dice.range(-0.32, 0.32));
@@ -776,7 +846,7 @@ impl Town<'_> {
         }
         let grass = mix(hex(look.land), hex(look.green), 0.45);
         let paving = hex(look.paving);
-        if dice.roll() < look.park {
+        if park < look.park {
             self.scene.pad(land, 0.01, times(grass, 1.08));
             let n = (area(land).abs() * 0.5 * 1.5) as usize;
             self.grove(land, n, dice);
@@ -788,7 +858,7 @@ impl Town<'_> {
             let d = (m.0 - x).hypot(m.1 - y) / r;
             top.max(h * (1.0 - d).max(0.0).powf(0.8))
         });
-        if lift > 1.9 && broad > 1.0 && dice.roll() < 0.86 {
+        if lift > 1.9 && broad > 1.0 && tall < 0.86 {
             self.scene.pad(land, 0.01, times(paving, 1.05));
             let glass = |d: &mut Dice| d.roll() < look.glass;
             let h = lift * dice.range(0.55, 1.12);
@@ -819,7 +889,7 @@ impl Town<'_> {
             }
             return;
         }
-        if dice.roll() < 0.035 && broad > 1.6 {
+        if church < 0.035 && broad > 1.6 {
             self.scene.pad(land, 0.01, times(paving, 1.08));
             self.chapel(
                 b.part(0.0, 0.0, 2.2 / b.w.max(2.2), 2.2 / b.d.max(2.2)),
@@ -828,7 +898,7 @@ impl Town<'_> {
             self.grove(land, 3, dice);
             return;
         }
-        let near = dice.roll() < (mid * 1.7 - 0.15).clamp(0.0, 1.0);
+        let near = inner < (mid * 1.7 - 0.15).clamp(0.0, 1.0);
         let fill = dice.pick(if near { look.inner } else { look.outer });
         let (low, high) = look.height;
         let h = (low + (high - low) * mid.powf(0.7)) * (0.82 + 0.25 * grand);
@@ -1509,14 +1579,14 @@ impl Town<'_> {
         if docks == 0 {
             return;
         }
-        let reach = (self.size * self.size - q * q).max(4.0).sqrt() * 0.86;
+        let reach = (self.core * self.core - q * q).max(4.0).sqrt() * 0.86;
         let hulls = [0x33475a, 0x7a3b33, 0x2f4a45, 0x4b4f55];
         let boxes = [0xa8513f, 0x3f6f8f, 0xc08a3a, 0x4f7f5c, 0x9a9f9f, 0x7a4a6a];
         let n = 1 + docks;
         for i in 0..n {
             let s = ((i as f32 + 0.5) / n as f32 * 2.0 - 1.0) * reach;
             // A pier with a gantry crane.
-            let length = (2.6 + 0.35 * docks as f32).min(self.size * 0.4);
+            let length = (2.6 + 0.35 * docks as f32).min(self.core * 0.4);
             let (x, y) = at(s, length / 2.0 - 0.2);
             let pier = Spot {
                 x,
@@ -1606,7 +1676,7 @@ impl Town<'_> {
         let plan = self.plan;
         let mut dice = Dice::new(plan.seed ^ 0x51);
         self.harbour(&mut dice);
-        self.centre(&mut dice);
+        self.centre();
         // Plants first: they need the room.
         let kinds = [
             plan.works.halls,
@@ -1629,7 +1699,7 @@ impl Town<'_> {
                     0.0, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0, 4.0, -4.0, 5.0, -5.0, 6.0, -6.0, 7.0,
                 ][turn % 14];
                 turn += 1;
-                let far = self.size * 0.80;
+                let far = self.core * 0.80;
                 let a = base + step * (side * 1.05 / far).min(0.8);
                 let (x, y) = (a.cos() * far, a.sin() * far);
                 if self.free(x, y, side * 0.52) {
@@ -1648,10 +1718,10 @@ impl Town<'_> {
         }
         let ruined = plan.ruin >= 6;
         let mut sites = plan.sites;
-        for (n, land) in self.blocks().into_iter().enumerate() {
+        for ((i, j), land) in self.blocks() {
             let (x, y) = middle(&land);
             let far = x.hypot(y) / self.edge(x, y).max(1.0);
-            let mut dice = cell(plan.seed, n as i32, 7);
+            let mut dice = cell(plan.seed ^ 0x7, i, j);
             let mid = (1.0 - far).clamp(0.0, 1.0).powf(0.8);
             // Towns fray towards the fields.
             if dice.roll() < ((far - 0.80) * 2.6).clamp(0.0, 0.7) {
@@ -1660,7 +1730,8 @@ impl Town<'_> {
                 }
                 continue;
             }
-            if sites > 0 && !ruined && far > 0.3 && dice.roll() < 0.3 {
+            let dug = cell(plan.seed ^ 0x8, i, j).roll() < 0.3;
+            if sites > 0 && !ruined && far > 0.3 && dug {
                 let b = frame(&land);
                 if b.w.min(b.d) > 1.7 {
                     sites -= 1;
@@ -1684,18 +1755,19 @@ impl Town<'_> {
         }
     }
     /// Squares and quarters of towers, decided before any street is drawn.
-    fn centre(&mut self, dice: &mut Dice) {
+    fn centre(&mut self) {
         let (plan, size, look) = (self.plan, self.size, self.look);
         let ruined = plan.ruin >= 6;
         let turn = |a: f32, r: f32| (a.cos() * r, a.sin() * r);
         let mut places = vec![];
         if size > 5.5 && !ruined {
-            places.push(1.75);
+            places.push((false, 1.75));
         }
         if plan.capital && !ruined {
-            places.push(1.9);
+            places.push((true, 1.9));
         }
-        for (k, r) in places.into_iter().enumerate() {
+        for (seat, r) in places {
+            let mut dice = Dice::new(plan.seed ^ if seat { 0x52 } else { 0x53 });
             // The nearest free ground to the middle, trying farther and farther out.
             let start = dice.range(0.0, std::f32::consts::TAU);
             let spot = (0..60)
@@ -1716,10 +1788,10 @@ impl Town<'_> {
             };
             let paved = b.part(0.0, 0.0, 1.0, 1.0).corners();
             self.scene.pad(&paved, 0.012, times(hex(look.paving), 1.16));
-            if k == 1 {
+            if seat {
                 self.seat(b);
             } else {
-                self.sight(b, dice);
+                self.sight(b, &mut dice);
             }
         }
         // Tall quarters need a large town.
@@ -1732,22 +1804,26 @@ impl Town<'_> {
             let all = (0..12).map(|i| turn(a + i as f32 * 0.7, r));
             all.into_iter().find(|p| t.free(p.0, p.1, 1.5))
         };
+        let mut dice = Dice::new(plan.seed ^ 0x54);
         let a = dice.range(0.0, std::f32::consts::TAU);
         match look.skyline {
             Skyline::Core => {
-                let (x, y) = land(self, a, size * 0.08).unwrap_or((0.0, 0.0));
+                let (x, y) = land(self, a, self.core * 0.08).unwrap_or((0.0, 0.0));
                 self.clusters.push((x, y, 2.4 + size * 0.26, peak));
             }
             Skyline::Outside => {
-                if let Some((x, y)) = land(self, a, size * 0.58) {
+                if let Some((x, y)) = land(self, a, self.core * 0.58) {
                     self.clusters.push((x, y, 1.8 + size * 0.12, peak));
                 }
             }
             Skyline::Many => {
-                let n = 2 + (grand * 4.0) as usize;
-                for i in 0..n {
-                    let k = i as f32 / n as f32;
-                    let far = size * (0.12 + 0.6 * k);
+                // Each stands where it stands; a growing town reaches the next.
+                for i in 0..6 {
+                    let k = i as f32 / 6.0;
+                    let far = 1.2 + 2.1 * i as f32;
+                    if i > 1 && far > size * 0.66 {
+                        break;
+                    }
                     if let Some((x, y)) = land(self, a + i as f32 * 2.4, far) {
                         let high = peak * (1.0 - 0.45 * k) * dice.range(0.8, 1.0);
                         self.clusters.push((x, y, 1.8 + size * 0.11, high));
@@ -1757,16 +1833,17 @@ impl Town<'_> {
         }
     }
     /// Pieces of land between the streets, clear of water, plants and squares.
-    fn blocks(&self) -> Vec<Vec<P>> {
+    /// Each has a number of its own that stays the same while the town grows.
+    fn blocks(&self) -> Vec<((i32, i32), Vec<P>)> {
         let look = self.look;
         let seed = (self.plan.seed % 628) as f32 / 10.0;
         let (w, d) = look.block;
         let (c, s) = self.dir;
-        let mut raw: Vec<[P; 4]> = vec![];
+        let mut raw: Vec<((i32, i32), [P; 4])> = vec![];
         let turn = |u: f32, v: f32| (u * c - v * s, u * s + v * c);
         if look.streets == Streets::Rings {
             // Spokes run out from the middle; rings bend with the ground.
-            let spokes = if self.size > 12.0 { 7 } else { 5 };
+            let spokes = 5 + (self.plan.seed % 3) as usize;
             let mut dice = Dice::new(self.plan.seed ^ 0x77);
             let base = s.atan2(c);
             let part = std::f32::consts::TAU / spokes as f32;
@@ -1800,7 +1877,8 @@ impl Town<'_> {
                             let k = 0.85 * (r / 6.0).min(1.0);
                             (x + k * drift(x, y, seed), y + k * drift(y, x, seed + 9.0))
                         };
-                        raw.push([at(p, r), at(q, r), at(q, next), at(p, next)]);
+                        let quad = [at(p, r), at(q, r), at(q, next), at(p, next)];
+                        raw.push(((ring * 8 + i as i32, k as i32), quad));
                     }
                 }
                 r = next;
@@ -1841,13 +1919,13 @@ impl Town<'_> {
                             node(i, j + 1, false),
                         ]
                     };
-                    raw.push(quad.map(|p| turn(p.0, p.1)));
+                    raw.push(((i, j), quad.map(|p| turn(p.0, p.1))));
                 }
             }
         }
         let gap = look.street * 0.5;
         let mut out = vec![];
-        for quad in raw {
+        for (id, quad) in raw {
             let mut land = facing(quad).to_vec();
             let (x, y) = middle(&land);
             if x.hypot(y) > self.edge(x, y) * 1.02 {
@@ -1881,7 +1959,7 @@ impl Town<'_> {
             // Slivers and stumps stay open.
             land.dedup_by(|a, b| (a.0 - b.0).hypot(a.1 - b.1) < 0.12);
             if land.len() > 2 && area(&land).abs() > 1.5 && inset(&land, 0.3).len() > 2 {
-                out.push(land);
+                out.push((id, land));
             }
         }
         out
@@ -2063,56 +2141,7 @@ impl Buffer {
 /// Paints a city. Takes some milliseconds; call it away from the interface.
 pub fn paint(plan: &Plan, res: f32) -> Picture {
     let size = plan.size as f32 / 10.0;
-    let mut dice = Dice::new(plan.seed);
-    let angle = dice.range(0.22, 0.6) * if dice.roll() < 0.5 { -1.0 } else { 1.0 };
-    let bearing = |deg: f32| {
-        let a = deg.to_radians();
-        (a.sin(), -a.cos())
-    };
-    let water = plan.water.map(|b| {
-        // Never square to the view: walls seen head-on look flat.
-        let off = (b + 45).rem_euclid(90) - 45;
-        let turn = if off.abs() < 14 {
-            14 * if off < 0 { -1 } else { 1 } - off
-        } else {
-            0
-        };
-        (bearing((b + turn) as f32), size * dice.range(0.52, 0.6))
-    });
-    // Streets of a port run along the quay.
-    let dir = match water {
-        Some(((u, v), _)) => {
-            let quarter = std::f32::consts::FRAC_PI_2;
-            let a = (v.atan2(u) + quarter / 2.0).rem_euclid(quarter) - quarter / 2.0;
-            (a.cos(), a.sin())
-        }
-        None => (angle.cos(), angle.sin()),
-    };
-    let away = dice.range(-0.6, 0.6);
-    let yard = match water {
-        Some(((u, v), _)) => {
-            let a = (-v).atan2(-u) + away;
-            (a.cos(), a.sin())
-        }
-        None => {
-            let a = dice.range(0.0, std::f32::consts::TAU);
-            (a.cos(), a.sin())
-        }
-    };
-    let mut town = Town {
-        plan,
-        size,
-        look: plan.style.look(),
-        dir,
-        water,
-        river: smooth(&plan.river),
-        yard,
-        scene: Scene::default(),
-        taken: vec![],
-        squares: vec![],
-        clusters: vec![],
-        vents: vec![],
-    };
+    let mut town = Town::new(plan);
     town.build();
     let half = size * 1.25 + 1.0;
     let (up, down) = (half * SIN + HEADROOM, half * SIN + 0.5);
@@ -2347,6 +2376,7 @@ mod tests {
             seed: 7,
             style,
             size: (extent(people) * 10.0) as i32,
+            first: (extent(people) * 10.0) as i32,
             ruin: 0,
             capital: false,
             water: None,
@@ -2363,7 +2393,8 @@ mod tests {
             let (w, h, bytes) = &picture.levels[0];
             assert_eq!(bytes.len(), w * h * 4);
             let alpha = |x: usize, y: usize| bytes[(y * w + x) * 4 + 3];
-            assert!(alpha(w / 2, h * 3 / 5) > 250, "{style:?}");
+            // A house, or a street between houses.
+            assert!(alpha(w / 2, h * 3 / 5) > 240, "{style:?}");
             for x in 0..*w {
                 assert!(alpha(x, 0) < 8 && alpha(x, h - 1) < 60, "{style:?}");
             }
@@ -2396,5 +2427,34 @@ mod tests {
             paint(&port, COARSE).levels[1].2,
             paint(&first, COARSE).levels[1].2
         );
+    }
+    /// A block that lies well inside the town is the same block in a larger town.
+    #[test]
+    fn a_growing_town_keeps_its_old_streets() {
+        for style in Style::ALL {
+            for (water, capital) in [(None, false), (Some(180), true)] {
+                let old = Plan {
+                    water,
+                    capital,
+                    docks: 2,
+                    ..plan(style, 366_000)
+                };
+                let new = Plan {
+                    size: (extent(2_000_000) * 10.0) as i32,
+                    ..old.clone()
+                };
+                let lay = |p: &Plan| {
+                    let mut town = Town::new(p);
+                    town.build();
+                    (town.blocks(), town.squares, town.water)
+                };
+                let (before, after) = (lay(&old), lay(&new));
+                assert_eq!((&before.1, before.2), (&after.1, after.2), "{style:?}");
+                assert!(after.0.len() > before.0.len() * 3 / 2, "{style:?}");
+                for block in &before.0 {
+                    assert!(after.0.contains(block), "{style:?}");
+                }
+            }
+        }
     }
 }

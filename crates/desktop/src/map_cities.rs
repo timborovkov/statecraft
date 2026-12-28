@@ -299,6 +299,7 @@ fn plan(v: &CityView, harbour: Option<&CityView>, river: Option<&[[f32; 2]]>) ->
         i32::from(kind == CityKind::Main && v.profile.shore <= NEAR && v.profile.sea.is_some())
     };
     let seed = seed((v.province, kind));
+    let size = |people: i64| (extent(people) * 2.0).round() as i32 * 5;
     let harbour = port.kind() == CityKind::Port;
     let coast = port
         .profile
@@ -311,7 +312,8 @@ fn plan(v: &CityView, harbour: Option<&CityView>, river: Option<&[[f32; 2]]>) ->
     Plan {
         seed,
         style: style(v.look, v.province),
-        size: (extent(v.people) * 2.0).round() as i32 * 5,
+        size: size(v.people),
+        first: size(i64::from(v.profile.people) * 1000),
         ruin: (v.ruin + 5) / 10,
         capital: v.capital,
         // A river port has its basin on a side of its own.
@@ -505,8 +507,8 @@ impl Cache {
                     0.0
                 };
                 let a = (bearing as f32).to_radians();
-                let back = (km * site.stretch * frame.scale - radius * 0.56)
-                    .clamp(-radius * 0.56, radius * 0.35);
+                let quay = plan.quay() * unit;
+                let back = (km * site.stretch * frame.scale - quay).clamp(-quay, radius * 0.35);
                 middle += Vec2::new(a.sin(), -a.cos() * art::SLANT) * back;
             }
             shown.middle = middle;
