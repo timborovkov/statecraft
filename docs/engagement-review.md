@@ -82,7 +82,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 20 | A | Each major government follows a visible aim for years ("Russia wants its neighbours back in line") | Players plan around the aims of others |
+| 20 | A | Each major government follows a visible aim for years ("Russia wants its neighbours back in line"). The aim belongs to the government, not to the country: if a revolt brings a liberal opposition leader to power in Russia, the aim may become joining Europe, and under a harder ruler it may become open empire. In your own country your choices set the aim, and others react when it turns | Players plan around the aims of others, and a change of power abroad makes them plan again |
 | 21 | A | Alliances end for reasons, with a warning and a chance to save them. France and Belgium do not end their alliance with Britain just because time passed | Losing an ally is a story, not a notice |
 | 22 | B | Offers have to make sense: only real arms makers sell arms, and to somebody who needs them | No absurd offers in the first year |
 | 23 | B | One or two rivals react to your rise: they court your friends, copy your moves, spoil your plans | Success creates opposition |
