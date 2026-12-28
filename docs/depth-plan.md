@@ -174,8 +174,7 @@ They come in five waves. Each wave is a complete chain that can be played and ju
 | Network equipment | component | Electronics | Who builds the network can listen in |
 | Computing capacity | service, traded | new | Data centres that eat power and chips |
 
-"Other metals" stays as **alloy metals** (manganese, chromium, tungsten, titanium and similar). It keeps its id, as do all other
-goods that lose a part. A good that nobody can make yet, such as electric cars in 2000, stays hidden until the first country
+"Other metals" stays as **alloy metals** (manganese, chromium, tungsten, titanium and similar). A good that nobody can make yet, such as electric cars in 2000, stays hidden until the first country
 holds the technology.
 
 ### New buildings
@@ -303,7 +302,7 @@ Forks close part of the tree. With 120 to 150 a player sees roughly half and has
 - **One rule of its own**, built on systems the game already has.
 - **Crossings between arcs.** A choice in the economy opens or closes something in foreign policy.
 - **Answers to the campaign.** Some branches appear only after a lost war, a crash, a revolution or a new union.
-- **The 12 shared focuses** keep their ids for older campaigns, but stand in different places or go into larger ones.
+- **The 12 shared focuses** stand in different places, go into larger ones or disappear where they do not fit.
 
 ### The eight great powers
 
@@ -387,13 +386,14 @@ so each wave should be judged by it.
 ### What has to change first
 
 - **A fixed list of goods.** `ECO_GOODS` is a constant, some arrays have that length, and saved prices and orders are lists
-  by position. Goods must be found by id, and the catalogue must have a version that a campaign remembers. Otherwise wave A
-  breaks every running campaign and waves B to E break them again.
+  by position. The length should come from the catalogue, and code should find goods by id, so that a wave is mostly data.
+- **Older campaigns end with each wave.** This is [decided](#decisions-to-make). A save remembers the version of its
+  catalogue. One with another version is refused with a plain message, and never opened with its goods mixed up.
 - **Goods that do not exist yet.** Prices, trade and the opening must accept a good with no maker and no buyer.
 - **The opening of 2000.** Splitting a good changes trade, employment and output on the first day. The opening solver already works back
   from demand through the chain, so it can carry this, but the check against published GDP must be repeated for all 182 countries after every wave.
 - **Trees put together at run time.** Trees are fixed Rust data today; the shared one is built once for each country. Modules that change
-  during a campaign need the list of modules in the save and stable focus ids.
+  during a campaign need the list of modules in the save.
 
 ### Data
 
@@ -420,7 +420,7 @@ the next one starts. Building kinds that a province does not have must cost noth
 - Every technology opens something or is on a short list of exceptions. Every fork can be reached from both sides.
 - Every one of the 138 module trees is complete: no loops, no dead ends, no focus for something the country cannot have.
 - Computer governments complete chains: in thirty-year campaigns somebody builds batteries and advanced chips, and not always the same countries.
-- Older saves open and go on, as far as [decision 1](#decisions-to-make) asks.
+- A campaign saved with the current goods opens and replays exactly. One with older goods is refused with a clear message.
 
 ## Order of work
 
@@ -428,7 +428,7 @@ Each step ends in something that can be played. The next begins when the one bef
 
 | Step | What | Done when |
 |---|---|---|
-| **0. Ground** | Goods by id with a versioned catalogue; goods that do not exist yet; baseline of a thirty-year campaign; the growth of China and other known faults looked at first | The game plays exactly as before with the new structure, and speed is measured |
+| **0. Ground** | Goods by id, with a version that saves are checked against; goods that do not exist yet; baseline of a thirty-year campaign; the growth of China and other known faults looked at first | The game plays exactly as before with the new structure, and speed is measured |
 | **1. Wave A** | 15 goods for chips, batteries and electric cars; know-how; their technologies; the chain view | A player can take a country from ore to electric cars, be cut off, and find a way out |
 | **2. Focus tools** | New rewards and conditions; mission chains; modules that change during a campaign | Existing trees work unchanged and one test tree uses every new part |
 | **3. China as the model** | The first large tree, on top of wave A | Two campaigns with different forks feel like different games |
@@ -453,9 +453,11 @@ P34-02, military procurement P25-03, drones P26-06, vaccines P31-04, and differe
 
 ## Decisions to make
 
+The first is decided; the others are open, with a recommendation.
+
 | | Question | Recommendation |
 |---|---|---|
-| 1 | Must campaigns begun before a wave go on working? | Yes, with the goods they began with. It costs work once, in step 0. If nobody plays long campaigns yet, breaking them is much simpler |
+| 1 | Must campaigns begun before a wave go on working? | **Decided on 28 December 2026: no.** They may break. The game says so instead of failing |
 | 2 | Eight great powers, or others? | These eight. Brazil next, then Iran, Turkey and Saudi Arabia |
 | 3 | How much detail must a player handle? | None by default. Every new part has an official who does it acceptably |
 | 4 | Are goods after 2025 wanted? | Few, marked as speculative, and possible to switch off (P32-07) |
