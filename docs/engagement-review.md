@@ -32,6 +32,7 @@ until the end of January 2002 as Britain, Ukraine and Kenya.
 | "Freedom of Information" costs 10 influence and gives 10 influence, 3 approval and a happier interest group. "Binding Budget Rules" only gives money and binds nothing | No downside, so no decision |
 | Britain does nothing. Approval goes from 52% to 57% in a month and stands at 62% after two years | Leading well and not leading look the same |
 | Idle Britain goes from 18 allies to 12 in two years. "The alliance between X and Y ends as announced" is the most common world news | Alliances end by drift, without a quarrel you could have settled |
+| Members of NATO and the EU sign non-aggression pacts with one another, such as Belgium with Germany. After two years, 10 to 12 pairs in NATO and 13 to 16 in the EU had one | The game does not treat membership as a promise, so the treaties look random |
 | About 45 world news items a month, and fewer than 2 important ones about your country | What matters drowns |
 | The leader's page shows a grey outline. All three cabinet posts are vacant, folded away in a list | Nobody to like, fear or dismiss |
 | Every country has the same three ambitions | Cuba and the United States want the same things |
@@ -83,7 +84,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 | # | Priority | Change | Done when |
 |---|---|---|---|
 | 20 | A | Each major government follows a visible aim for years ("Russia wants its neighbours back in line"). The aim belongs to the government, not to the country: if a revolt brings a liberal opposition leader to power in Russia, the aim may become joining Europe, and under a harder ruler it may become open empire. In your own country your choices set the aim, and others react when it turns | Players plan around the aims of others, and a change of power abroad makes them plan again |
-| 21 | A | Alliances end for reasons, with a warning and a chance to save them. France and Belgium do not end their alliance with Britain just because time passed | Losing an ally is a story, not a notice |
+| 21 | A | Alliances end for reasons, with a warning and a chance to save them. France and Belgium do not end their alliance with Britain just because time passed. Inside NATO or the EU, membership is the promise: members need no separate alliance and cannot sign non-aggression pacts with one another. Such pacts are for rivals and wary neighbours | Losing an ally is a story, not a notice, and no two members of NATO or the EU promise not to attack each other |
 | 22 | B | Offers have to make sense: only real arms makers sell arms, and to somebody who needs them | No absurd offers in the first year |
 | 23 | B | One or two rivals react to your rise: they court your friends, copy your moves, spoil your plans | Success creates opposition |
 | 24 | B | Regions have their own tension, shown on the map before a crisis breaks out | Crises are feared before they arrive |
