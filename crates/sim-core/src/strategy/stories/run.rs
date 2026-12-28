@@ -242,19 +242,18 @@ impl World {
                 (c, (10 + pull).max(1), closeness(c), fresh)
             })
             .collect();
-        // A story that would fit anywhere waits while a new one about this kind of country
-        // could begin, and one told before waits while there is any new one.
+        // A story that would fit anywhere, or was told before, waits while a new one about
+        // this kind of country could begin.
         let better = ready
             .iter()
             .any(|(_, _, close, fresh)| *close > GENERAL && *fresh);
-        let untold = ready.iter().any(|(_, _, _, fresh)| *fresh);
         let ready: Vec<(&Chain, i32)> = (ready.into_iter())
             .map(|(c, pull, close, fresh)| {
                 let mut weight = pull * close * self.taste(id, c.id);
                 if fresh {
                     weight *= 4;
                 }
-                if (better && close == GENERAL) || (untold && !fresh) {
+                if better && (close == GENERAL || !fresh) {
                     weight = (weight / 6).max(1);
                 }
                 if close != NATIONAL && self.told_elsewhere(id, c.id) {

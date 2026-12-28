@@ -34,8 +34,8 @@ causes and without a date. The pack itself is unchanged; see
   Societies are poor or rich, small or large, mostly rural, oil producers, monarchies, one-party states and
   so on, as the country is today, so a reform or a boom closes some stories and opens others. National
   stories weigh 8, local ones 7, those of a society 5 and general ones 2. A new story weighs four times as
-  much as one told before. While a new story about this kind of country could begin, general ones have
-  a sixth of their weight, and so have repeated ones while there is any new story left.
+  much as one told before. While a new story about this kind of country could begin, general and repeated
+  ones have a sixth of their weight.
 - **Differences between campaigns.** Every country also has a fixed taste, from 1 to 6, for every story and
   occasional event. It depends on the seed, so two similar countries, or one country in two campaigns, meet
   different stories in a different order.
@@ -132,14 +132,17 @@ world itself. A campaign that is living through one finishes it.
 campaigns that answer every card and prints how many cards came, how many were different and how the
 world fared. Set `STORY_LIST=1` to list them.
 
-One game with seed 2000 for each of five governments (United States, Russia, India, Saudi Arabia and
-Cuba), before and after stories were added:
+One game with seed 2000 for each government. *Before* is from the time without stories, for the United
+States, Russia, India, Saudi Arabia and Cuba. *Now* leaves India out:
 
 | Measured | 10 years before | 10 years now | 30 years before | 30 years now |
 |---|---|---|---|---|
-| Cards | 64 | 33–36 | 178 | 84–101 |
-| Different cards | 24–27 | 33–36 | 25–28 | 69–75 |
-| Closest repeat | 435–525 days | none | 405–480 days | 3135–4995 days |
+| Cards | 64 | 32–35 | 178 | 89–98 |
+| Different cards | 24–27 | 31–35 | 25–28 | 65–79 |
+| Closest repeat | 435–525 days | one after 259 days | 405–480 days | one after 259 days, others 3036–3469 days |
+
+Every [disaster](shocks.md) counts as a different card. In India disasters fill most of the desk: more than
+100 cards in thirty years, which leave little room for stories.
 
 These are single idle campaigns, not limits. Average approval, output, cash and debt stay close to
 their earlier values. World tension runs a few points higher over the first ten years.
