@@ -239,7 +239,10 @@ fn mixed_format15_and_preserved_format14_recovery_keeps_the_old_campaign_and_rep
             },
         )
         .unwrap();
-    let dir = std::env::temp_dir().join(format!("geosim-fiscal-ai-starter-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "statecraft-fiscal-ai-starter-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("campaign.json");
     persistence::save(&path, &world, &content).unwrap();

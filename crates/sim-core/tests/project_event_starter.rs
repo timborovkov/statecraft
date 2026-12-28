@@ -138,7 +138,7 @@ fn formats24_and23_recover_without_losing_originals_and_pending_links_resume_exa
     let reference = w.events.last().unwrap().id.clone().unwrap();
     let prior = World::new(&old, CountryId("GBR".into()), 17).unwrap();
     let directory = std::env::temp_dir().join(format!(
-        "geosim-project-event-starter-{}",
+        "statecraft-project-event-starter-{}",
         std::process::id()
     ));
     std::fs::create_dir_all(&directory).unwrap();
