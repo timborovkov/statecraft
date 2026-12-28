@@ -16,22 +16,45 @@ fn every_hub_has_its_place_and_small_changes_keep_the_picture() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = World::new(&content, CountryId("FRA".into()), 1).unwrap();
     let paris = view(&content, &world, "FRA.ile_de_france", CityKind::Main);
-    let first = plan(&paris, None);
+    let first = plan(&paris, None, None);
     assert!(first.capital && first.ruin == 0 && first.water.is_none());
     let grown = CityView {
         people: paris.people * 101 / 100,
         ..paris.clone()
     };
-    assert_eq!(plan(&grown, None).seed, first.seed);
+    assert_eq!(plan(&grown, None, None).seed, first.seed);
     let doubled = CityView {
         people: paris.people / 4,
         ruin: 60,
         ..paris
     };
-    assert_ne!(plan(&doubled, None), first);
+    assert_ne!(plan(&doubled, None, None), first);
     let port = view(&content, &world, "FRA.normandy", CityKind::Port);
-    let port = plan(&port, None);
+    let port = plan(&port, None, None);
     assert!(port.docks >= 2 && port.water.is_some());
+}
+#[test]
+fn towns_are_built_like_their_region_and_stand_on_their_real_rivers() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, CountryId("FRA".into()), 1).unwrap();
+    let mut seen = BTreeSet::new();
+    for g in city_groups() {
+        for v in world.city_views(&content, &g.province) {
+            seen.insert(format!("{:?}", style(v.look, v.province)));
+        }
+    }
+    assert_eq!(seen.len(), Style::ALL.len(), "{seen:?}");
+    assert_eq!(style(CityLook::Europe, "NOR.x"), Style::Nordic);
+    assert_eq!(style(CityLook::Europe, "ITA.x"), Style::Mediterranean);
+    assert_eq!(style(CityLook::EastAsia, "JPN.x"), Style::Japan);
+    // An inland town takes the river it is given; one on the coast keeps its quay.
+    let course = [[-20.0, 1.0], [20.0, -1.0]];
+    let paris = view(&content, &world, "FRA.ile_de_france", CityKind::Main);
+    let paris = plan(&paris, None, Some(&course));
+    assert!(paris.river.len() == 2 && paris.water.is_none());
+    let port = view(&content, &world, "FRA.normandy", CityKind::Port);
+    let port = plan(&port, None, Some(&course));
+    assert!(port.river.is_empty() && port.water.is_some());
 }
 #[test]
 fn renamed_cities_carry_their_new_name_to_the_atlas() {
@@ -68,7 +91,7 @@ fn placing_cities_is_cheap() {
                     };
                     let start = std::time::Instant::now();
                     let painter = ui.painter().clone();
-                    let mut shown = cache.paint(ui, &painter, &frame, &content, &world, true);
+                    let mut shown = cache.paint(ui, &painter, &frame, &content, &world, None, true);
                     let mut occupied = vec![];
                     labels(&painter, frame.rect, &mut shown, &mut occupied);
                     let count = shown.len();

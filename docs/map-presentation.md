@@ -76,11 +76,14 @@ later is up to the campaign.
 
 ## Motion, comfort and speed
 
-The sea drifts slowly at 20 frames a second while the window has the focus. If frames take far
+Clouds, running rivers, trains, ships, aircraft and smoke are
+[scenery](cities.md#the-living-map); the globe button in the map tools turns them off.
+`map_alive.rs` draws them, and the clouds are a second pass of the map shader. They and the
+drifting sea move at 20 frames a second while the window has the focus. If frames take far
 longer than that, the movement rests for two minutes. A dragged map glides on when it is thrown.
 Settings has three choices: reduced map motion stills all of this, lower map detail drops fine
-relief, waves and surf, and the colour-blind safe map draws ratings from orange to blue. Modes
-that show whose land is whose keep the national colours.
+relief, waves, surf and the scenery, and the colour-blind safe map draws ratings from orange to
+blue. Modes that show whose land is whose keep the national colours.
 
 ## Acceptance and evidence
 

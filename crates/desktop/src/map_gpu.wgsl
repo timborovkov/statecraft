@@ -2,7 +2,7 @@
 struct Camera {
  view: vec4<f32>, // centre longitude, centre Miller y, pixels per degree, pixels per point
  field: vec4<f32>, // top, span, natural terrain amount, flags (1 sRGB target, 2 field ready)
- extra: vec4<f32>, // vignette strength, clip units per pixel (x, y)
+ extra: vec4<f32>, // vignette strength, clip units per pixel (x, y), cloud cover
  life: vec4<f32>, // seconds within the ambient period, that period, fine detail (0 or 1)
 }
 struct Style { fill: vec4<f32>, edge: vec4<f32>, stripe: vec4<f32>, traits: vec4<f32> }
@@ -14,6 +14,7 @@ struct Styles { values: array<Style,512> }
 @group(0) @binding(4) var wrapping: sampler;
 @group(0) @binding(5) var swell: texture_2d<f32>; // height, slope east, slope north
 @group(0) @binding(6) var repeating: sampler;
+@group(0) @binding(7) var billows: texture_2d<f32>; // two cloud fields, fine grain
 @group(1) @binding(0) var surface: texture_2d<f32>;
 @group(1) @binding(1) var clamping: sampler;
 struct Tile { window: vec4<f32> } // west, north, width, height
@@ -153,6 +154,13 @@ fn waves(m: vec2<f32>, zoom: f32) -> vec3<f32> {
  // Warm slopes in the sun, cool ones in the shade.
  political *= 1.0 + relief * vec3<f32>(1.55, 1.42, 1.22);
  var c = mix(natural, political, style.fill.a * mix(1.0, 0.45 + 0.75 * frontier, camera.field.z));
+ // Close up the ground gets a grain of its own, where the images have no more to show.
+ if detail > 0.5 && zoom > 70.0 {
+  let fine = textureSampleLevel(billows, repeating, v.map / 360.0 * 512.0, 0.0);
+  let broad = textureSampleLevel(billows, repeating, v.map / 360.0 * 128.0, 0.0);
+  let grain = (fine.z - 0.5) * 0.10 + (fine.x - 0.5) * 0.12 + (broad.y - 0.5) * 0.10;
+  c *= 1.0 + grain * smoothstep(70.0, 220.0, zoom);
+ }
  // Bevel: a lit north-west shore and a shaded south-east one.
  if ready {
   c += vec3<f32>(0.10, 0.095, 0.07) * (1.0 - smoothstep(0.0, 1.4, light.y * zoom + 0.9));
@@ -161,6 +169,40 @@ fn waves(m: vec2<f32>, zoom: f32) -> vec3<f32> {
  c = mix(c, style.edge.rgb, clamp(style.edge.a * rim, 0.0, 1.0));
  c *= 1.0 + style.traits.z;
  return present(c, v.ndc, 1.0);
+}
+
+// Clouds keep their size and pace on screen like the swell does. Whole tiles pass in one
+// ambient period, so the clock can wrap unseen.
+fn billow(m: vec2<f32>, n: f32) -> f32 {
+ let t = camera.life.x / camera.life.y;
+ let p = m / 360.0 * exp2(n);
+ let a = textureSampleLevel(billows, repeating, p - vec2<f32>(15.0, 2.0) * t, 0.0).x;
+ let b = textureSampleLevel(billows, repeating, p + vec2<f32>(0.37, 0.61) - vec2<f32>(9.0, -1.0) * t, 0.0).y;
+ return smoothstep(0.53, 0.86, a * 0.62 + b * 0.38 + 0.06 * (camera.extra.w - 1.0));
+}
+fn clouds(m: vec2<f32>, zoom: f32) -> f32 {
+ let octave = log2(max(zoom * 360.0 / 1100.0, 1.0));
+ let n = floor(octave);
+ return mix(billow(m, n), billow(m, n + 1.0), smoothstep(0.2, 0.8, fract(octave)));
+}
+struct Air { @builtin(position) position: vec4<f32>, @location(0) ndc: vec2<f32> }
+@vertex fn vs_sky(@builtin(vertex_index) index: u32) -> Air {
+ var o: Air;
+ o.ndc = vec2<f32>(f32(index & 1u) * 4.0 - 1.0, f32(index >> 1u) * 4.0 - 1.0);
+ o.position = vec4<f32>(o.ndc, 0.0, 1.0);
+ return o;
+}
+@fragment fn fs_sky(v: Air) -> @location(0) vec4<f32> {
+ let zoom = camera.view.z / camera.view.w;
+ let m = camera.view.xy + v.ndc / (camera.view.z * camera.extra.yz);
+ let here = clouds(m, zoom);
+ // What stands between this place and the sun in the north-west.
+ let sunward = clouds(m + vec2<f32>(-15.0, 17.0) / zoom, zoom);
+ let cover = here * 0.52 * min(camera.extra.w, 1.0);
+ let shade = sunward * 0.24 * min(camera.extra.w, 1.0) * (1.0 - cover);
+ let light = clamp(0.90 + (here - sunward) * 0.35, 0.62, 1.0);
+ let c = present(vec3<f32>(0.93, 0.95, 0.98) * light, v.ndc, 1.0).rgb;
+ return vec4<f32>(c * cover, cover + shade);
 }
 
 struct Stroke {

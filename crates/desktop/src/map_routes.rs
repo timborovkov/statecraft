@@ -92,7 +92,7 @@ fn on_screen(frame: &Frame, clip: Rect, course: &[[f32; 2]]) -> Vec<Vec<Pos2>> {
         .collect()
 }
 /// Points along a line at equal distances, `phase` of a step from its start.
-fn beads(points: &[Pos2], gap: f32, phase: f32) -> Vec<(Pos2, Vec2)> {
+pub(super) fn beads(points: &[Pos2], gap: f32, phase: f32) -> Vec<(Pos2, Vec2)> {
     let mut out = vec![];
     let mut next = gap * phase;
     let mut run = 0.0;
@@ -106,6 +106,21 @@ fn beads(points: &[Pos2], gap: f32, phase: f32) -> Vec<(Pos2, Vec2)> {
         run += long;
     }
     out
+}
+/// Lanes with ships on them, by number, wherever they cross the view.
+pub(super) fn shipping<'a>(
+    frame: &'a Frame,
+    clip: Rect,
+    traffic: &'a [i32],
+) -> impl Iterator<Item = (usize, Vec<Pos2>)> + 'a {
+    let lanes = courses().0.iter().enumerate();
+    lanes
+        .filter(|(i, _)| traffic.get(*i).is_some_and(|load| *load >= 8))
+        .flat_map(move |(i, lane)| {
+            on_screen(frame, clip, lane)
+                .into_iter()
+                .map(move |p| (i, p))
+        })
 }
 fn near(pointer: Option<Pos2>, points: &[Pos2]) -> f32 {
     pointer.map_or(f32::MAX, |p| {

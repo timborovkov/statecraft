@@ -1,12 +1,12 @@
 //! The strategic map surface: projection, colouring, lettering, overlays and controls.
 use super::{
-    cities, disputed, field, labels, life, motion,
+    alive, cities, disputed, field, labels, life, motion,
     provinces::{self, ProvinceMap},
     tones, trade, *,
 };
 use crate::{
     grand::lens::{self, Lens, Shade},
-    map_gpu::{Draw, Style, WATER},
+    map_gpu::{Draw, Sky, Style, WATER},
     material,
     reference_atlas::{self, Atlas, City, TileKey},
     theme,
@@ -81,6 +81,9 @@ pub(super) struct State {
     lanes: super::routes::Cache,
     /// Trade streams in every mode, not only in those about the economy.
     streams: bool,
+    /// No clouds, trains, ships, aircraft, smoke or running water.
+    asleep: bool,
+    alive: alive::Cache,
     /// A mark on screen pulses.
     pulsing: bool,
     /// Living marks are on unless the player hides them.
@@ -105,6 +108,7 @@ impl State {
             palette: self.palette.clone(),
             fronts: self.fronts.clone(),
             comfort: self.comfort,
+            asleep: self.asleep,
             ..Default::default()
         }
     }
@@ -112,7 +116,7 @@ impl State {
 
 const SOUTH: f32 = -62.0;
 const NORTH: f32 = 111.0;
-const MAX_ZOOM: f32 = 28.0;
+const MAX_ZOOM: f32 = 72.0;
 
 /// One frame's mapping between geography and the screen (Miller cylindrical).
 #[derive(Clone, Copy)]
@@ -840,6 +844,14 @@ impl WorldMap {
             self.canvas
                 .ambience
                 .tick(ui.ctx(), comfort, urgent || self.gpu && !comfort.light);
+        // Scenery stays out of the modes that are read for their colours alone.
+        let plain = matches!(
+            self.layer,
+            Layer::Countries | Layer::Terrain | Layer::Spheres | Layer::Relations
+        );
+        let lively = !self.canvas.asleep && !comfort.light;
+        let pace = (lively && !comfort.still).then_some(time);
+        let clouds = self.gpu && lively && plain;
         if self.gpu {
             let ppp = ui.ctx().pixels_per_point();
             let level = ((scale * ppp * 360.0 / 1024.0).log2().ceil() as i32).clamp(0, 4) as u8;
@@ -857,6 +869,7 @@ impl WorldMap {
                         time,
                         period: motion::PERIOD as f32,
                         detail: !comfort.light,
+                        clouds: f32::from(u8::from(clouds)),
                         styles,
                         lod,
                         tiles: self
@@ -889,7 +902,7 @@ impl WorldMap {
                 }
             }
         }
-        self.paint_lines(painter, frame, atlas, window);
+        self.paint_lines(painter, frame, atlas, window, pace);
         let lands = world
             .filter(|w| w.strategy.is_some())
             .and_then(|w| Some((w, ProvinceMap::ready(ui.ctx(), w)?)));
@@ -929,14 +942,37 @@ impl WorldMap {
                 |p| frame.project(p),
             );
         }
+        if lively && plain {
+            let drawn = self.infrastructure;
+            alive::trains(&mut self.canvas.alive, painter, &frame, atlas, drawn, pace);
+            if let (Some(time), Some(world)) = (pace, world.filter(|w| w.strategy.is_some())) {
+                let load = super::routes::traffic(&mut self.canvas.lanes, content, world);
+                let land = |p: Pos2| under(p).is_some();
+                alive::ships(painter, &frame, &load, &land, time);
+            }
+        }
         // Models of cities stand on the land and under everything written on it.
         let mut towns = match lands.filter(|_| self.cities && !comfort.light) {
             Some((w, _)) => {
                 let shown = &mut self.canvas.towns;
-                shown.paint(ui, painter, &frame, content, w, comfort.still)
+                shown.paint(ui, painter, &frame, content, w, Some(atlas), comfort.still)
             }
             None => vec![],
         };
+        if let Some(time) = pace {
+            for town in &towns {
+                alive::current(painter, &town.river, scale, time);
+                alive::smoke(painter, &town.vents, time);
+            }
+        }
+        if clouds {
+            painter.add(Shape::Callback(
+                eframe::egui_wgpu::Callback::new_paint_callback(frame.rect, Sky),
+            ));
+        }
+        if let Some(time) = pace.filter(|_| plain) {
+            alive::aircraft(painter, &frame, time);
+        }
         // Seats of the simulated governments follow the scenario, not the modern atlas.
         let capitals: BTreeMap<&str, &City> = content
             .countries
@@ -1177,7 +1213,14 @@ impl WorldMap {
     }
 
     /// Rivers and optional reference infrastructure.
-    fn paint_lines(&mut self, painter: &egui::Painter, frame: Frame, atlas: &Atlas, window: Rect) {
+    fn paint_lines(
+        &mut self,
+        painter: &egui::Painter,
+        frame: Frame,
+        atlas: &Atlas,
+        window: Rect,
+        time: Option<f32>,
+    ) {
         let scale = frame.scale;
         let rivers = self.rivers && scale >= 7.0;
         let network = self.infrastructure && scale >= 22.0;
@@ -1220,8 +1263,14 @@ impl WorldMap {
             }
             let (width, color) = match line.kind.as_str() {
                 "rivers" => (
-                    0.7 + 0.5 * fade,
-                    Color32::from_rgb(48, 84, 108).gamma_multiply(0.75 * fade),
+                    // Rivers broaden as they come closer.
+                    0.7 + 0.6 * fade + ((scale - 30.0) / 90.0).clamp(0.0, 3.0),
+                    Color32::from_rgb(48, 84, 108)
+                        .lerp_to_gamma(
+                            Color32::from_rgb(56, 112, 138),
+                            ((scale - 20.0) / 110.0).clamp(0.0, 1.0),
+                        )
+                        .gamma_multiply(0.80 * fade),
                 ),
                 "rail" => (0.8, Color32::from_rgb(38, 32, 30).gamma_multiply(0.6)),
                 "urban" => (1.2, Color32::from_rgb(58, 46, 40).gamma_multiply(0.55)),
@@ -1234,7 +1283,16 @@ impl WorldMap {
                     points.push(p);
                 }
             }
+            // Close up, survey points would show as corners.
+            if river && scale > 60.0 {
+                points = alive::rounded(points);
+            }
+            let run = time.filter(|_| river && scale >= 14.0);
+            let bed = run.map(|time| (points.clone(), time));
             painter.add(Shape::line(points, Stroke::new(width, color)));
+            if let Some((points, time)) = bed {
+                alive::current(painter, &points, scale, time);
+            }
         }
     }
 
@@ -2131,6 +2189,7 @@ impl WorldMap {
             }
             divider(ui);
             let mut marks = !self.canvas.quiet;
+            let mut alive = !self.canvas.asleep;
             for (icon, name, about, on) in [
                 (
                     "buildings",
@@ -2150,12 +2209,19 @@ impl WorldMap {
                     "Unrest, crises, sanctions, envoys, building sites and more. Zoom in to see more of them. The full stop key visits the worst in turn.",
                     &mut marks,
                 ),
+                (
+                    "globe",
+                    "Living world",
+                    "Clouds, running rivers, trains, ships, aircraft and smoke. Scenery only.",
+                    &mut alive,
+                ),
             ] {
                 if icon_button(ui, icon, *on, name, about).clicked() {
                     *on = !*on;
                 }
             }
             self.canvas.quiet = !marks;
+            self.canvas.asleep = !alive;
         });
     }
     /// Key to the current map mode. Draws nothing where the map explains itself.
