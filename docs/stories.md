@@ -34,8 +34,8 @@ causes and without a date. The pack itself is unchanged; see
   Societies are poor or rich, small or large, mostly rural, oil producers, monarchies, one-party states and
   so on, as the country is today, so a reform or a boom closes some stories and opens others. National
   stories weigh 8, local ones 7, those of a society 5 and general ones 2. A new story weighs four times as
-  much as one told before. While a new story about this kind of country could begin, general and repeated
-  ones have a sixth of their weight.
+  much as one told before. While a new story about this kind of country could begin, general ones have
+  a sixth of their weight, and so have repeated ones while there is any new story left.
 - **Differences between campaigns.** Every country also has a fixed taste, from 1 to 6, for every story and
   occasional event. It depends on the seed, so two similar countries, or one country in two campaigns, meet
   different stories in a different order.
@@ -74,8 +74,9 @@ needed and the speed are authored.
 ### Pace
 
 A story or recurring occasion comes only if fewer than four cards came in the last 365 days, and at
-least 80 days after the last card. In war or crisis the limits are
-two cards and 170 days. A national story
+least 80 days after the last card. In the first year of a war or crisis the limits are
+two cards and 170 days, and new stories begin a third as often. After that year the ordinary
+pace returns, however long the trouble lasts. A national story
 is told once per campaign. A shared one can begin again after nine years at the earliest.
 
 ## The stories

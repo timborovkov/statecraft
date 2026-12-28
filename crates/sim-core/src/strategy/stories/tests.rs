@@ -567,3 +567,20 @@ fn a_world_story_asks_only_the_governments_it_concerns() {
     let all = content.strategy.as_ref().unwrap().nations.len();
     assert!(asked.values().any(|n| *n < all), "{asked:?}");
 }
+
+/// A crisis pushes stories aside while it is new. One that never ends does not silence them.
+#[test]
+fn a_long_crisis_or_war_does_not_hold_stories_up() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("CUB".into());
+    let mut world = World::new(&content, id.clone(), 7).unwrap();
+    assert!(!world.story_pause(&id));
+    let opening = world.day;
+    let p = world.st_mut().politics.countries.get_mut(&id).unwrap();
+    (p.stage, p.crisis_since) = (UnrestStage::Crisis, Some(opening));
+    for (days, paused) in [(10, true), (364, true), (365, false), (3000, false)] {
+        world.day = CampaignDay::new(opening.units() + days);
+        assert!(world.story_trouble(&id));
+        assert_eq!(world.story_pause(&id), paused, "after {days} days");
+    }
+}
