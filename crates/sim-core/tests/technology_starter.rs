@@ -222,8 +222,10 @@ fn mixed_formats_19_and_18_preserve_the_previous_interest_golden_and_exact_recov
     current
         .advance(&content, sim_core::DaySpan::new(7))
         .unwrap();
-    let directory =
-        std::env::temp_dir().join(format!("geosim-technology-starter-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!(
+        "statecraft-technology-starter-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("campaign.json");
     persistence::save(&path, &current, &content).unwrap();

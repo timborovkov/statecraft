@@ -64,6 +64,7 @@ only when it is merged and works in the game.
 - [ ] Thirty-year games run without a crash and stay lively
 - [ ] Every main screen looked at and cleaned up
 - [ ] A new player gets through the first hour without reading documents
+- [ ] Play is gripping, not mechanical: see the [review and its list](engagement-review.md)
 
 ## Known problems
 

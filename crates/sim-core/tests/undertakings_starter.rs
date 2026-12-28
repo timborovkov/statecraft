@@ -121,8 +121,10 @@ fn compatible_undertakings_share_one_real_delivery_and_the_previous_roster_recov
         )
         .unwrap();
     assert_eq!(prior.hash(), 0xfa090e3f40bb7662);
-    let dir =
-        std::env::temp_dir().join(format!("geosim-undertaking-starter-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "statecraft-undertaking-starter-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("campaign.json");
     persistence::save(&path, &w, &c).unwrap();

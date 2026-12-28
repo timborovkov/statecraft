@@ -7,7 +7,7 @@ hardware performance baseline. The approved contract is in
 
 ## PR integration checkpoint
 
-[PR #3](https://github.com/timborovkov/geopolitical-simulator/pull/3) integrates
+[PR #3](https://github.com/timborovkov/statecraft/pull/3) integrates
 main through `daf4d4d`, preserving financial inspection, bilateral agreements and
 the native launch checks. Diplomacy remains accessible in the compact strip.
 The detailed 170-command record below describes the original presentation

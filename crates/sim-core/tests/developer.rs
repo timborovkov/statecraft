@@ -211,7 +211,7 @@ fn format_two_conversion_preserves_exact_original_and_can_be_recovered() {
         serde_json::from_slice(&persistence::encode(&world, &content).unwrap()).unwrap();
     legacy["schema"] = 2.into();
     let original = serde_json::to_vec_pretty(&legacy).unwrap();
-    let dir = std::env::temp_dir().join(format!("geosim-v2-migration-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("statecraft-v2-migration-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("campaign.json");
     std::fs::write(&path, &original).unwrap();

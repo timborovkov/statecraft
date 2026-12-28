@@ -196,7 +196,7 @@ fn mixed_formats_23_and_22_preserve_reference_identity_and_exact_original_recove
     let reference = world.events[1].id.clone().unwrap();
     let original_event = world.events[1].clone();
     let directory = std::env::temp_dir().join(format!(
-        "geosim-event-reference-starter-{}",
+        "statecraft-event-reference-starter-{}",
         std::process::id()
     ));
     std::fs::create_dir_all(&directory).unwrap();

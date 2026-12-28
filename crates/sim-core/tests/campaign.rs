@@ -287,7 +287,7 @@ fn save_damage_versions_content_mismatch_and_atomic_backup() {
     let mut other = content.clone();
     other.id = "other-pack".into();
     assert!(persistence::decode(&persistence::encode(&w, &content).unwrap(), &other).is_err());
-    let dir = std::env::temp_dir().join(format!("geosim-save-test-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("statecraft-save-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("campaign.json");
     persistence::save(&path, &w, &content).unwrap();

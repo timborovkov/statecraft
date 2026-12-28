@@ -1,7 +1,8 @@
 use sim_core::{persistence, *};
 use std::path::PathBuf;
 fn directory(test: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("geosim-recovery-{}-{test}", std::process::id()));
+    let path =
+        std::env::temp_dir().join(format!("statecraft-recovery-{}-{test}", std::process::id()));
     std::fs::create_dir_all(&path).unwrap();
     path
 }

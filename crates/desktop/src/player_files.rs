@@ -225,7 +225,7 @@ mod tests {
 
     #[test]
     fn earlier_folders_are_found_once_and_an_unusable_folder_is_reported() {
-        let root = std::env::temp_dir().join(format!("geosim-folders-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("statecraft-folders-{}", std::process::id()));
         let (current, old, empty) = (root.join("current"), root.join("old"), root.join("empty"));
         for folder in [&current, &old] {
             ready(folder).unwrap();

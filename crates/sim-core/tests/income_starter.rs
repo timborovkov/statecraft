@@ -138,7 +138,8 @@ fn new_pending_tax_and_preserved_fiscal_saves_recover_without_relabeling_or_losi
         },
     )
     .unwrap();
-    let dir = std::env::temp_dir().join(format!("geosim-income-starter-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("statecraft-income-starter-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("campaign.json");
     persistence::save(&path, &w, &c).unwrap();

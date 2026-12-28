@@ -172,8 +172,10 @@ fn mixed_format16_and_preserved_format15_recovery_retains_original_bytes_and_exa
             },
         )
         .unwrap();
-    let directory =
-        std::env::temp_dir().join(format!("geosim-dated-debt-starter-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!(
+        "statecraft-dated-debt-starter-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("campaign.json");
     persistence::save(&path, &world, &content).unwrap();

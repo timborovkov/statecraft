@@ -152,8 +152,10 @@ fn mixed_formats_18_and_17_keep_the_previous_cash_recovery_golden_and_exact_orig
     let content = Content::interest_bundled().unwrap();
     let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
     world.advance(&content, sim_core::DaySpan::new(3)).unwrap();
-    let directory =
-        std::env::temp_dir().join(format!("geosim-interest-starter-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!(
+        "statecraft-interest-starter-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("campaign.json");
     persistence::save(&path, &world, &content).unwrap();

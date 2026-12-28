@@ -94,7 +94,10 @@ fn bundled_recovery_selects_exact_pack_and_preserves_converted_backup_bytes() {
     let original = serde_json::to_vec_pretty(&header).unwrap();
     let mut newer = World::new(&current, player, 17).unwrap();
     newer.advance(&current, sim_core::DaySpan::new(10)).unwrap();
-    let dir = std::env::temp_dir().join(format!("geosim-bundled-recovery-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "statecraft-bundled-recovery-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("mixed.json");
     persistence::save(&path, &newer, &current).unwrap();
@@ -141,7 +144,8 @@ fn unknown_pack_is_not_substituted_by_a_similar_bundled_roster() {
     let mut custom = Content::classic_bundled().unwrap();
     custom.id = "custom-unbundled-2000".into();
     let world = World::new(&custom, CountryId("GBR".into()), 17).unwrap();
-    let path = std::env::temp_dir().join(format!("geosim-unbundled-{}.json", std::process::id()));
+    let path =
+        std::env::temp_dir().join(format!("statecraft-unbundled-{}.json", std::process::id()));
     persistence::save(&path, &world, &custom).unwrap();
     let original = std::fs::read(&path).unwrap();
     assert!(
@@ -175,7 +179,8 @@ fn preserved_market_pack_replays_and_recovers_without_financing_migration() {
             },
         )
         .unwrap();
-    let dir = std::env::temp_dir().join(format!("geosim-market-recovery-{}", std::process::id()));
+    let dir =
+        std::env::temp_dir().join(format!("statecraft-market-recovery-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("mixed.json");
     persistence::save(&path, &newer, &current).unwrap();
@@ -221,7 +226,10 @@ fn preserved_financing_pack_keeps_its_golden_and_pending_loan_when_restored_from
         .unwrap();
     let current = Content::observed_bundled().unwrap();
     let current_world = World::new(&current, original.player.clone(), 42).unwrap();
-    let dir = std::env::temp_dir().join(format!("geosim-finance-recovery-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "statecraft-finance-recovery-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("mixed.json");
     persistence::save(&path, &current_world, &current).unwrap();
@@ -287,7 +295,7 @@ fn earlier_constitutional_pending_request_recovers_without_policy_lifecycle_migr
     let current = Content::observed_bundled().unwrap();
     let current_world = World::new(&current, pending.player.clone(), 42).unwrap();
     let dir = std::env::temp_dir().join(format!(
-        "geosim-constitution-recovery-{}",
+        "statecraft-constitution-recovery-{}",
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
@@ -365,8 +373,10 @@ fn earlier_commitment_amendment_recovers_without_new_preparation_delays() {
     assert_eq!(pending.hash(), 0xbb5fb19faa310498);
     let current = Content::observed_bundled().unwrap();
     let current_world = World::new(&current, pending.player.clone(), 42).unwrap();
-    let dir =
-        std::env::temp_dir().join(format!("geosim-commitment-recovery-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "statecraft-commitment-recovery-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("mixed.json");
     persistence::save(&path, &current_world, &current).unwrap();
@@ -427,7 +437,10 @@ fn earlier_pending_minister_recovers_without_electoral_rules_or_changed_consent(
     assert_eq!(pending.hash(), 0x27b6cdc4d32c00b3);
     let current = Content::observed_bundled().unwrap();
     let world = World::new(&current, pending.player.clone(), 42).unwrap();
-    let dir = std::env::temp_dir().join(format!("geosim-cabinet-recovery-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!(
+        "statecraft-cabinet-recovery-{}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("mixed.json");
     persistence::save(&path, &world, &current).unwrap();
@@ -614,7 +627,7 @@ fn earlier_electoral_roster_recovers_its_pending_poll_without_recalibrating_othe
     let current = Content::observed_bundled().unwrap();
     let world = World::new(&current, pending.player.clone(), 42).unwrap();
     let dir = std::env::temp_dir().join(format!(
-        "geosim-electoral-roster-recovery-{}",
+        "statecraft-electoral-roster-recovery-{}",
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
