@@ -47,12 +47,13 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 1 | A | Every leader gets two or three traits (proud, cautious, vengeful, dealmaker) that visibly steer offers, threats and crises | A player can guess how a leader will react, and is mostly right |
-| 2 | A | Leaders remember you by deed: "You left us alone in the Suez crisis." Those words appear in later letters | Old choices are quoted back months later |
-| 3 | A | A real cabinet of six to eight ministers with skill, loyalty and ambition. They propose, quarrel, leak and resign | Dismissing a minister is a hard decision |
+| 1 | A | Every leader gets two or three traits (proud, cautious, vengeful, dealmaker) that visibly steer offers, threats and crises. Leaders also age, fall ill and die, dictators as well as kings, and a death without a settled heir starts a struggle for power. When an election, a term limit, a coup or a death brings someone new, the traits change with them: a friendly country can turn difficult overnight, and a hostile one can open up | A player can guess how a leader will react, is mostly right, and watches other countries’ elections because the result matters |
+| 2 | A | Leaders remember you by deed: "You left us alone in the Suez crisis." Those words appear in later letters. How long depends on the deed: small things fade within a year or two, larger ones over a term, and only betrayals, wars and rescues last for decades. A new leader inherits only those | Big choices are quoted back years later, and nobody brings up a trifle from ten years ago |
+| 3 | A | A real cabinet of six to eight ministers with skill, loyalty and ambition. They propose, quarrel, leak and resign. A new government brings new ministers. After a revolution or a coup, the old ones may go to prison, into exile or over to the opposition | Dismissing a minister is a hard decision |
 | 4 | A | Two or three rivals at home, by name, who gain from your mistakes | The player knows who could replace them |
 | 5 | B | Advisers disagree on each big decision, in one sentence each | Reading them helps to choose |
 | 6 | B | Better portraits with age and dress to fit the person, and the leader's face on letters, treaties and crises | No grey outlines, no face that contradicts a known person |
+| 54 | A | You can resign, and play on as your successor. Who that is depends on the system: the party chooses, the voters decide, or the heir or the strongest rival takes over. The new leader has their own traits, allies and enemies. Resigning in time can calm a scandal or save the party; resigning in a crisis looks like flight. Your promises are partly forgotten, your ministers may go, and friends abroad have to be won again | Resigning is sometimes the best move, never a free reset, and the country feels different afterwards |
 
 ### Decisions
 
