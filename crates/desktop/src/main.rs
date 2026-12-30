@@ -1653,8 +1653,16 @@ mod interface_tests {
                     modifiers: egui::Modifiers::NONE,
                 });
             }
+            // A key in the same frame as the click reaches neither the editor nor the game.
             events.extend(editor_shortcut_keys(egui::Key::N, Some("n"), true));
             editor_shortcut_frame(&ctx, &mut app, scale, events);
+            assert!(
+                app.pending.is_none(),
+                "Click/type/Enter in one frame must not start event advancement"
+            );
+            assert!(ctx.egui_wants_keyboard_input());
+            let keys = editor_shortcut_keys(egui::Key::N, Some("n"), true);
+            editor_shortcut_frame(&ctx, &mut app, scale, keys);
             assert_eq!(app.save_path, "nn");
             assert!(
                 !ctx.egui_wants_keyboard_input(),
@@ -1662,7 +1670,7 @@ mod interface_tests {
             );
             assert!(
                 app.pending.is_none(),
-                "Click/type/Enter in one frame must not start event advancement"
+                "Type/Enter in one frame must not start event advancement"
             );
             assert_eq!(app.speed, 0);
             let path = app.save_path.clone();
@@ -3371,8 +3379,9 @@ mod interface_tests {
                     |ui| app.render(ui),
                 )
             };
+            // Text sits on whole pixels, so it may end within one of the edge.
             let visible = |output: &egui::FullOutput, label: &str| {
-                output.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text()==label&&shape.clip_rect.contains_rect(text.galley.rect.translate(text.pos.to_vec2()))))
+                output.shapes.iter().any(|shape|matches!(&shape.shape,egui::Shape::Text(text) if text.galley.text()==label&&shape.clip_rect.expand(1.0).contains_rect(text.galley.rect.translate(text.pos.to_vec2()))))
             };
             let drawer = scroll_to(&ctx, &mut app, scale, "Household accounts");
             for pressed in [true, false] {
@@ -3836,7 +3845,9 @@ mod interface_tests {
                 ],
             );
         }
-        let output = render(&mut app, 0.7, vec![egui::Event::Text("river peace".into())]);
+        render(&mut app, 0.7, vec![egui::Event::Text("river peace".into())]);
+        // The list above the button moves down once it has fewer results.
+        let output = render(&mut app, 0.75, vec![]);
         let p = point(&output, "Clear");
         for (time, pressed) in [(0.8, true), (0.9, false)] {
             render(

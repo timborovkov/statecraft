@@ -94,7 +94,8 @@ mod tests {
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
-                        egui::vec2(1200.0 / scale, 900.0 / scale),
+                        // Tall enough for the whole page, since only painted text is read.
+                        egui::vec2(1200.0 / scale, 2400.0 / scale),
                     )),
                     ..Default::default()
                 },
