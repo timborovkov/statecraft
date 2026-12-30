@@ -303,7 +303,8 @@ mod tests {
         for scale in [1.0, 1.4] {
             let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
-            let output = ctx.run(
+            let output = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -311,8 +312,8 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         assert!(show(ui, &content, &world, &mut 1000).is_none());
                     });
                 },
@@ -361,7 +362,8 @@ mod tests {
         for scale in [1.0, 1.4] {
             let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
-            let output = ctx.run(
+            let output = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -369,8 +371,8 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         assert!(show(ui, &content, &world, &mut 1000).is_none());
                     });
                 },

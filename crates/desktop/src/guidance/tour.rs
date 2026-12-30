@@ -343,7 +343,7 @@ fn frame(ctx: &egui::Context, target: Rect, pointer: bool) {
     let pulse = (0.5 + 0.5 * (time * 3.2).sin()) as f32;
     let painter = ctx.layer_painter(egui::LayerId::new(
         egui::Order::Middle,
-        Id::new("tour_frame"),
+        Id::unique("tour_frame"),
     ));
     let rect = target
         .expand(3.0 + 2.0 * pulse)

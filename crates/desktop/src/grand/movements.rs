@@ -55,7 +55,7 @@ fn next_door(content: &Content, me: &CountryId, other: &CountryId) -> bool {
 }
 /// The page: demands and movements at home, movements abroad, history.
 fn wanted() -> egui::Id {
-    egui::Id::new("movement-wanted")
+    egui::Id::unique("movement-wanted")
 }
 /// Ask for the page to open at one movement.
 pub(super) fn go_to(ui: &Ui, movement: u64) {
@@ -100,7 +100,7 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     });
     if !abroad.is_empty() {
         theme::section(ui, "Abroad, by strength");
-        let key = egui::Id::new("movements-abroad");
+        let key = egui::Id::unique("movements-abroad");
         let mut choice: usize = ui.data(|d| d.get_temp(key)).unwrap_or(0);
         if abroad.iter().any(|m| goal == Some(m.id)) {
             choice = ABROAD.len() - 1;
@@ -129,7 +129,7 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         }
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
-            let open_key = egui::Id::new("movement-open");
+            let open_key = egui::Id::unique("movement-open");
             let mut open: Option<u64> = ui.data(|d| d.get_temp(open_key));
             if abroad.iter().any(|m| goal == Some(m.id)) {
                 open = goal;
@@ -147,8 +147,12 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
                 }
             }
             ui.data_mut(|d| match open {
-                Some(id) => d.insert_temp(open_key, id),
-                None => d.remove::<u64>(open_key),
+                Some(id) => {
+                    d.insert_temp(open_key, id);
+                }
+                None => {
+                    d.remove::<u64>(open_key);
+                }
             });
         });
     }

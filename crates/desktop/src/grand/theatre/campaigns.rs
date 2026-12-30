@@ -42,7 +42,7 @@ fn targets(
     state: &StrategyState,
 ) -> Option<Outcome> {
     let me = &world.player;
-    let key = egui::Id::new("campaign-filter");
+    let key = egui::Id::unique("campaign-filter");
     let mut filter = ui.data(|d| d.get_temp(key)).unwrap_or(Filter::Reasons);
     let before = filter;
     tabs(
@@ -83,7 +83,7 @@ fn targets(
         empty(ui, "map", "No regional state fits.");
         return None;
     }
-    let open: Option<String> = ui.data(|d| d.get_temp(egui::Id::new(OPEN)));
+    let open: Option<String> = ui.data(|d| d.get_temp(egui::Id::unique(OPEN)));
     let mut outcome = None;
     for (pretext, code) in list {
         let chosen = open.as_ref() == Some(code);
@@ -120,9 +120,9 @@ fn targets(
         if response.clicked() {
             ui.data_mut(|d| {
                 if chosen {
-                    d.remove::<String>(egui::Id::new(OPEN));
+                    d.remove::<String>(egui::Id::unique(OPEN));
                 } else {
-                    d.insert_temp(egui::Id::new(OPEN), code.clone());
+                    d.insert_temp(egui::Id::unique(OPEN), code.clone());
                 }
             });
             if !chosen {

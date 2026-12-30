@@ -64,7 +64,7 @@ impl Task {
 }
 type Marks = Vec<(Spot, Rect)>;
 fn marks_id() -> Id {
-    Id::new("guidance-marks")
+    Id::unique("guidance-marks")
 }
 /// Remember where a control stands this frame. Costs nothing while no guide runs.
 pub fn mark(response: &Response, spot: impl FnOnce() -> Spot) {
@@ -99,7 +99,7 @@ pub fn mark_order(response: Response, action: &StrategyAction, open: bool) -> Re
     response
 }
 fn seek_id() -> Id {
-    Id::new("guidance-seek")
+    Id::unique("guidance-seek")
 }
 
 /// Where a piece of advice leads.

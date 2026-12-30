@@ -79,7 +79,8 @@ pub(super) fn click_required_law(scale: f32, mut render: impl FnMut(&mut egui::U
     let ctx = crate::screens::kit::test_context();
     ctx.set_zoom_factor(scale);
     let mut frame = |events| {
-        ctx.run(
+        crate::testing::frame(
+            &ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -89,8 +90,8 @@ pub(super) fn click_required_law(scale: f32, mut render: impl FnMut(&mut egui::U
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| render(ui));
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| render(ui));
             },
         )
     };
@@ -249,9 +250,8 @@ mod tests {
             };
             let render = |world: &World, input: egui::RawInput| {
                 let mut action = None;
-                let output = ctx.run(input, |ctx| {
-                    egui::CentralPanel::default()
-                        .show(ctx, |ui| action = show(ui, &content, world));
+                let output = crate::testing::frame(&ctx, input, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| action = show(ui, &content, world));
                 });
                 (output, action)
             };

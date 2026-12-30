@@ -4,7 +4,7 @@ use std::cell::RefCell;
 pub(super) fn context() -> egui::Context {
     let ctx = egui::Context::default();
     theme::install(&ctx);
-    ctx.style_mut(|s| s.animation_time = 0.0);
+    ctx.global_style_mut(|s| s.animation_time = 0.0);
     ctx
 }
 pub(super) fn input(width: f32, height: f32, events: Vec<egui::Event>) -> egui::RawInput {
@@ -48,8 +48,8 @@ pub(super) fn panel(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
     let ctx = context();
     let mut last = vec![];
     for _ in 0..3 {
-        let output = ctx.run(input(width, 6000.0, vec![]), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let output = crate::testing::frame(&ctx, input(width, 6000.0, vec![]), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| draw(ui));
             });
         });
@@ -107,9 +107,15 @@ fn click_word(
     ctx: &egui::Context,
     size: Vec2,
     word: &str,
-    draw: &mut impl FnMut(&egui::Context),
+    draw: &mut impl FnMut(&mut egui::Ui),
 ) -> Vec<(String, Rect)> {
-    let mut frame = |events| texts(&ctx.run(input(size.x, size.y, events), &mut *draw));
+    let mut frame = |events| {
+        texts(&crate::testing::frame(
+            ctx,
+            input(size.x, size.y, events),
+            &mut *draw,
+        ))
+    };
     let _ = frame(vec![]);
     let at = frame(vec![])
         .iter()
@@ -136,12 +142,16 @@ fn tabs_keep_to_one_line_and_put_the_rest_in_a_list() {
         for open in 0..options.len() {
             let mut value = open;
             let ctx = context();
-            let mut draw = |ctx: &egui::Context| {
-                egui::CentralPanel::default().show(ctx, |ui| tabs(ui, &mut value, &options));
+            let mut draw = |ui: &mut egui::Ui| {
+                egui::CentralPanel::default().show(ui, |ui| tabs(ui, &mut value, &options));
             };
             let size = Vec2::new(width, 400.0);
-            let _ = ctx.run(input(size.x, size.y, vec![]), &mut draw);
-            let shown = texts(&ctx.run(input(size.x, size.y, vec![]), &mut draw));
+            let _ = crate::testing::frame(&ctx, input(size.x, size.y, vec![]), &mut draw);
+            let shown = texts(&crate::testing::frame(
+                &ctx,
+                input(size.x, size.y, vec![]),
+                &mut draw,
+            ));
             let line = shown[0].1.center().y;
             for (text, rect) in &shown {
                 assert!(
@@ -185,8 +195,8 @@ fn alerts_without_room_are_counted_and_listed() {
         .collect();
     let ctx = context();
     let mut chosen = None;
-    let mut draw = |ctx: &egui::Context| {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    let mut draw = |ui: &mut egui::Ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             chosen = alerts::more_button(ui, &rest).or(chosen.take());
         });
     };
@@ -198,8 +208,8 @@ fn alerts_without_room_are_counted_and_listed() {
     let _ = click_word(&ctx, size, "A letter", &mut draw);
     assert_eq!(chosen, Some(alerts::AlertTarget::Council));
     let ctx = context();
-    let output = ctx.run(input(700.0, 500.0, vec![]), |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    let output = crate::testing::frame(&ctx, input(700.0, 500.0, vec![]), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             alerts::more_button(ui, &[]);
         });
     });
@@ -349,8 +359,8 @@ fn popups_show_the_story_and_can_be_set_aside() {
     let before = world.hash();
     let ctx = context();
     let run = |events| {
-        ctx.run(input(1200.0, 900.0, events), |ctx| {
-            assert_eq!(decisions::popup(ctx, &content, &world), None);
+        crate::testing::frame(&ctx, input(1200.0, 900.0, events), |_ui| {
+            assert_eq!(decisions::popup(&ctx, &content, &world), None);
         })
     };
     let mut output = run(vec![]);
@@ -385,26 +395,34 @@ fn popups_show_the_story_and_can_be_set_aside() {
     let ctx = context();
     let mut words = vec![];
     for _ in 0..3 {
-        words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-            decisions::proposal_popup(ctx, &content, &world);
-        }));
+        words = texts(&crate::testing::frame(
+            &ctx,
+            input(1200.0, 900.0, vec![]),
+            |_ui| {
+                decisions::proposal_popup(&ctx, &content, &world);
+            },
+        ));
     }
     for label in ["Brazil offers a trade agreement", "Accept", "Decline"] {
         assert!(words.iter().any(|(t, _)| t == label), "missing {label}");
     }
     let ctx = context();
     for _ in 0..3 {
-        words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-            let answer = decisions::announcement(
-                ctx,
-                "War in the Gulf",
-                "World news",
-                "The fleets are moving.",
-                ("sword", "IRN"),
-                Some("Go to the crisis"),
-            );
-            assert_eq!(answer, decisions::Answer::Open);
-        }));
+        words = texts(&crate::testing::frame(
+            &ctx,
+            input(1200.0, 900.0, vec![]),
+            |_ui| {
+                let answer = decisions::announcement(
+                    &ctx,
+                    "War in the Gulf",
+                    "World news",
+                    "The fleets are moving.",
+                    ("sword", "IRN"),
+                    Some("Go to the crisis"),
+                );
+                assert_eq!(answer, decisions::Answer::Open);
+            },
+        ));
     }
     assert!(words.iter().any(|(t, _)| t == "Continue"));
     assert_eq!(world.hash(), before);
@@ -423,8 +441,8 @@ fn destructive_orders_need_a_second_press() {
     });
     let result = RefCell::new(None);
     let run = |events| {
-        ctx.run(input(620.0, 400.0, events), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        crate::testing::frame(&ctx, input(620.0, 400.0, events), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 let pressed = confirm(
                     ui,
                     order.clone(),
@@ -461,8 +479,8 @@ fn destructive_orders_need_a_second_press() {
 #[test]
 fn every_event_has_a_scene_and_every_scene_paints() {
     let ctx = context();
-    let output = ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    let output = crate::testing::frame(&ctx, input(1200.0, 900.0, vec![]), |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             for scene in scenes::ALL {
                 let rect = Rect::from_min_size(Pos2::ZERO, Vec2::new(580.0, 209.0));
                 scenes::paint(ui.painter(), rect, scene);
@@ -645,12 +663,16 @@ fn the_whole_tree_fits_every_screen_and_plans_a_path() {
         let result = RefCell::new(None);
         map.borrow_mut().show_at(Some("computer_aided_design"));
         let run = |events| {
-            texts(&ctx.run(input(width, height, events), |ctx| {
-                let mut map = map.borrow_mut();
-                if let Some(o) = map.show(ctx, &content, &world, &mut picked.borrow_mut()) {
-                    result.replace(Some(o));
-                }
-            }))
+            texts(&crate::testing::frame(
+                &ctx,
+                input(width, height, events),
+                |_ui| {
+                    let mut map = map.borrow_mut();
+                    if let Some(o) = map.show(&ctx, &content, &world, &mut picked.borrow_mut()) {
+                        result.replace(Some(o));
+                    }
+                },
+            ))
         };
         for _ in 0..3 {
             run(vec![]);
@@ -743,11 +765,15 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
         let table = RefCell::new(focus_tree::FocusTable::default());
         let result = RefCell::new(None);
         let run = |events| {
-            texts(&ctx.run(input(width, height, events), |ctx| {
-                if let Some(o) = table.borrow_mut().show(ctx, &content, &world) {
-                    result.replace(Some(o));
-                }
-            }))
+            texts(&crate::testing::frame(
+                &ctx,
+                input(width, height, events),
+                |_ui| {
+                    if let Some(o) = table.borrow_mut().show(&ctx, &content, &world) {
+                        result.replace(Some(o));
+                    }
+                },
+            ))
         };
         let settle = || {
             for _ in 0..3 {
@@ -850,8 +876,8 @@ fn researching_is_one_click() {
         let ctx = context();
         let result = RefCell::new(None);
         let run = |events| {
-            ctx.run(input(580.0, 4000.0, events), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            crate::testing::frame(&ctx, input(580.0, 4000.0, events), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     if let Some(outcome) = draw(ui) {
                         result.replace(Some(outcome));
                     }
@@ -942,9 +968,13 @@ fn a_story_card_names_the_price_the_odds_and_the_reasons() {
         let ctx = context();
         let mut words = vec![];
         for _ in 0..3 {
-            words = texts(&ctx.run(input(width, height, vec![]), |ctx| {
-                decisions::popup(ctx, &content, &world);
-            }));
+            words = texts(&crate::testing::frame(
+                &ctx,
+                input(width, height, vec![]),
+                |_ui| {
+                    decisions::popup(&ctx, &content, &world);
+                },
+            ));
         }
         let words: Vec<_> = words.into_iter().map(|(t, _)| t).collect();
         expect(
@@ -985,9 +1015,13 @@ fn a_decision_card_fits_a_low_screen() {
     let ctx = context();
     let mut words = vec![];
     for _ in 0..4 {
-        words = texts(&ctx.run(input(914.0, 514.0, vec![]), |ctx| {
-            decisions::popup(ctx, &content, &world);
-        }));
+        words = texts(&crate::testing::frame(
+            &ctx,
+            input(914.0, 514.0, vec![]),
+            |_ui| {
+                decisions::popup(&ctx, &content, &world);
+            },
+        ));
     }
     for label in ["New Notes and Coins in Europe", "Decide later"] {
         let at = words.iter().find(|(text, _)| text == label).unwrap().1;

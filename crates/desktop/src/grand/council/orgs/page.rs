@@ -826,7 +826,7 @@ fn charter(ui: &mut Ui, content: &Content, world: &World, o: &Organisation) -> O
         return outcome;
     }
     theme::section(ui, "Change the charter");
-    let key = egui::Id::new(("org-amend", o.id));
+    let key = egui::Id::unique(("org-amend", o.id));
     let mut pick: Option<OrgMotionKind> = ui.data(|d| d.get_temp(key)).flatten();
     let label = pick
         .as_ref()

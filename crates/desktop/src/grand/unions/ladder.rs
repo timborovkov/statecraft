@@ -60,7 +60,7 @@ fn steps(ui: &mut Ui, content: &Content, world: &World, code: &str, bond: Option
             color,
             r.width() - 4.0,
         );
-        ui.interact(r, ui.id().with(("step", code, i)), Sense::hover())
+        ui.interact(r, ui.scope_id().with(("step", code, i)), Sense::hover())
             .on_hover_ui(|ui| {
                 ui.set_max_width(300.0);
                 ui.label(

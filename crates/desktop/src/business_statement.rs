@@ -38,7 +38,7 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World, country: &Count
     });
 }
 fn body(ui: &mut egui::Ui, content: &Content, world: &World, country: &CountryId) {
-    let key = egui::Id::new(("business_statement", content.hash(), country.0.as_str()));
+    let key = egui::Id::unique(("business_statement", content.hash(), country.0.as_str()));
     let mut inspection = ui.data_mut(|d| d.get_temp::<Inspection>(key).unwrap_or_default());
     let report = match world.business_statement(
         content,
@@ -365,15 +365,16 @@ mod tests {
         id: &CountryId,
         events: Vec<egui::Event>,
     ) -> (String, Option<Pos2>) {
-        let output = ctx.run(
+        let output = crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(1100.0, 1800.0))),
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| body(ui, content, world, id));
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| body(ui, content, world, id));
             },
         );
         let mut text = String::new();
@@ -513,10 +514,10 @@ mod tests {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(900.0, 500.0))),
             ..Default::default()
         };
-        let draw = |ctx: &egui::Context, inspection: &mut Inspection| {
-            egui::CentralPanel::default().show(ctx, |ui| chart(ui, &days, inspection));
+        let draw = |ui: &mut egui::Ui, inspection: &mut Inspection| {
+            egui::CentralPanel::default().show(ui, |ui| chart(ui, &days, inspection));
         };
-        let _ = ctx.run(input.clone(), |ctx| draw(ctx, &mut inspection));
+        let _ = crate::testing::frame(&ctx, input.clone(), |ui| draw(ui, &mut inspection));
         let pos = Pos2::new(420.0, 80.0);
         let mut click = input.clone();
         click.events = vec![
@@ -534,7 +535,7 @@ mod tests {
                 modifiers: Default::default(),
             },
         ];
-        let _ = ctx.run(click, |ctx| draw(ctx, &mut inspection));
+        let _ = crate::testing::frame(&ctx, click, |ui| draw(ui, &mut inspection));
         let before = inspection.cursor.unwrap();
         let mut key = input.clone();
         key.events = vec![egui::Event::Key {
@@ -544,10 +545,10 @@ mod tests {
             repeat: false,
             modifiers: Default::default(),
         }];
-        let _ = ctx.run(key, |ctx| draw(ctx, &mut inspection));
+        let _ = crate::testing::frame(&ctx, key, |ui| draw(ui, &mut inspection));
         assert_eq!(inspection.cursor.unwrap().units(), before.units() + 1);
         let selected = inspection.cursor;
-        let _ = ctx.run(input, |ctx| draw(ctx, &mut inspection));
+        let _ = crate::testing::frame(&ctx, input, |ui| draw(ui, &mut inspection));
         assert_eq!(inspection.cursor, selected);
     }
 }

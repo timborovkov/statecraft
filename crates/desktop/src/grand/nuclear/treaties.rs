@@ -10,7 +10,7 @@ struct Table {
     guarantee: bool,
 }
 fn table_key() -> egui::Id {
-    egui::Id::new("nuclear-bargain")
+    egui::Id::unique("nuclear-bargain")
 }
 
 pub(super) fn page(

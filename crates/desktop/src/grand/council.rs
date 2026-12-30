@@ -306,7 +306,7 @@ pub(super) fn flag_picker(
             let (rect, response) = ui.allocate_exact_size(Vec2::new(76.0, 46.0), Sense::click());
             let marked = chosen.as_ref() == Some(code);
             response.widget_info(|| {
-                egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, marked, &name)
+                egui::WidgetInfo::selected(egui::Role::Button, true, marked, &name)
             });
             let p = ui.painter();
             let lit = marked || response.hovered();

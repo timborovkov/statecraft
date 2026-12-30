@@ -301,11 +301,7 @@ fn guard_title(ui: &mut Ui, what: Safeguard, yearly: i64) -> Response {
         rect.width() - width - 34.0,
     );
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(
-            egui::WidgetType::Label,
-            true,
-            format!("{}: {cost}", what.label()),
-        )
+        egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{}: {cost}", what.label()))
     });
     response
 }
@@ -372,7 +368,7 @@ fn guard_levels(
                     if live { Sense::click() } else { Sense::hover() },
                 );
                 response.widget_info(|| {
-                    egui::WidgetInfo::selected(egui::WidgetType::RadioButton, live, chosen, label)
+                    egui::WidgetInfo::selected(egui::Role::RadioButton, live, chosen, label)
                 });
                 let p = ui.painter();
                 let state = material::State::of(&response, live).on(chosen);

@@ -110,7 +110,7 @@ impl WorldMap {
         let statistical = self.layer.statistical();
         let dates = ReportTime::dates(reports);
         self.report_time.normalize(&dates);
-        egui::TopBottomPanel::bottom("atlas_modes").show_inside(ui,|ui|{
+        egui::Panel::bottom("atlas_modes").show(ui,|ui|{
             ui.horizontal_wrapped(|ui|{
                 for layer in [Layer::Countries,Layer::Terrain,Layer::Approval,Layer::Needs,Layer::Debt] {
                     ui.selectable_value(&mut self.layer,layer,layer.title());
@@ -163,7 +163,8 @@ mod tests {
             map.layer = Layer::Terrain;
             let mut selected = world.player.clone();
             let mut render = |map: &mut WorldMap, events| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         screen_rect: Some(Rect::from_min_size(
@@ -173,8 +174,8 @@ mod tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::CentralPanel::default().show(ctx, |ui| {
+                    |ui| {
+                        egui::CentralPanel::default().show(ui, |ui| {
                             map.world_screen(ui, &content, Some(&world), &mut selected);
                         });
                     },
@@ -287,7 +288,8 @@ mod tests {
                 ] {
                     map.layer = layer;
                     let view = map.view();
-                    let output = ctx.run(
+                    let output = crate::testing::frame(
+                        &ctx,
                         egui::RawInput {
                             screen_rect: Some(Rect::from_min_size(
                                 Pos2::ZERO,
@@ -295,8 +297,8 @@ mod tests {
                             )),
                             ..Default::default()
                         },
-                        |ctx| {
-                            egui::CentralPanel::default().show(ctx, |ui| {
+                        |ui| {
+                            egui::CentralPanel::default().show(ui, |ui| {
                                 assert!(!map.world_screen(
                                     ui,
                                     &content,

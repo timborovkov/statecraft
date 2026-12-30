@@ -4,7 +4,7 @@ use super::super::scenes::Scene;
 use super::*;
 
 fn open_key() -> egui::Id {
-    egui::Id::new("nuclear-launch-screen")
+    egui::Id::unique("nuclear-launch-screen")
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Plan {
@@ -216,7 +216,7 @@ fn prepare(
     other: &CountryId,
 ) -> Option<Outcome> {
     let me = &world.player;
-    let key = ui.id().with("plan");
+    let key = ui.scope_id().with("plan");
     let legs: Vec<(NuclearLeg, &str)> = NuclearLeg::ALL
         .iter()
         .copied()

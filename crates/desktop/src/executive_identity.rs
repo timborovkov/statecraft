@@ -126,7 +126,8 @@ mod tests {
                 let before = world.clone();
                 let ctx = crate::screens::kit::test_context();
                 ctx.set_zoom_factor(scale);
-                let output = ctx.run(
+                let output = crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -134,8 +135,8 @@ mod tests {
                         )),
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::CentralPanel::default().show(ctx, |ui| show(ui, &content, &world));
+                    |ui| {
+                        egui::CentralPanel::default().show(ui, |ui| show(ui, &content, &world));
                     },
                 );
                 let labels = output

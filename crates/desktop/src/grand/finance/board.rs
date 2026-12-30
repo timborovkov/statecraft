@@ -75,9 +75,7 @@ fn row(ui: &mut Ui, content: &Content, world: &World, other: &CountryId, on: boo
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 25.0), Sense::click());
     let name = money_name(world, other);
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, &name)
-    });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, &name));
     // In the first year, since the start of the campaign.
     let months = world.exchange_rate_history(me, other).len().clamp(1, 13) - 1;
     let year = world.exchange_rate_change(me, other, months);

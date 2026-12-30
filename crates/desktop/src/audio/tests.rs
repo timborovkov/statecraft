@@ -474,7 +474,7 @@ fn the_game_runs_in_silence_without_a_sound_card() {
             modifiers: egui::Modifiers::NONE,
         }));
         app.audio.played.clear();
-        let _ = ctx.run(input, |ctx| app.render(ctx));
+        let _ = crate::testing::frame(&ctx, input, |ui| app.render(ui));
     };
     frame(&mut app, &[]);
     frame(&mut app, &[]);

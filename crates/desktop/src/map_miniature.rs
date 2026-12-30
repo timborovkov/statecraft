@@ -69,7 +69,7 @@ impl WorldMap {
             Sense::click_and_drag(),
         );
         response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Other, true, "Small world map")
+            egui::WidgetInfo::labeled(egui::Role::Unknown, true, "Small world map")
         });
         let Some(texture) = self.miniature_texture(ui.ctx()) else {
             return;

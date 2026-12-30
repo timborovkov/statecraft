@@ -3,7 +3,7 @@
 use super::*;
 
 fn jump_id() -> egui::Id {
-    egui::Id::new("economy-jump")
+    egui::Id::unique("economy-jump")
 }
 /// The page that another ministry asked for, once.
 pub(super) fn asked(ui: &Ui) -> Option<Jump> {

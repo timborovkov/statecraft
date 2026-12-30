@@ -372,7 +372,7 @@ impl GameApp {
         };
         let settled = self.pending.is_none();
         let mut answer = None;
-        let modal = egui::Modal::new(Id::new("comfort_question"))
+        let modal = egui::Modal::new(Id::unique("comfort_question"))
             .frame(theme::window_frame())
             .show(ctx, |ui| {
                 ui.set_width(430.0);

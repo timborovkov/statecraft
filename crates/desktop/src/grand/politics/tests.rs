@@ -27,7 +27,7 @@ impl Bench {
         let ctx = egui::Context::default();
         theme::install(&ctx);
         ctx.set_zoom_factor(scale);
-        ctx.style_mut(|s| s.animation_time = 0.0);
+        ctx.global_style_mut(|s| s.animation_time = 0.0);
         Self {
             ctx,
             width,
@@ -41,8 +41,8 @@ impl Bench {
         events: Vec<egui::Event>,
     ) -> (Vec<(String, Rect)>, Option<Outcome>) {
         let mut outcome = None;
-        let output = self.ctx.run(input(self.width, events), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let output = crate::testing::frame(&self.ctx, input(self.width, events), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     outcome = self.panel.borrow_mut().show(ui, content, world);
                 });

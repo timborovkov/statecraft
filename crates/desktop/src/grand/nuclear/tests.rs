@@ -152,9 +152,9 @@ fn a_false_alarm_and_a_launch_cover_the_screen() {
     let ctx = context();
     let mut found = String::new();
     for _ in 0..3 {
-        let out = ctx.run(input(1280.0, 900.0, vec![]), |ctx| {
-            assert!(decisions::blocking(ctx, &content, &world));
-            matter_popup(ctx, &content, &world);
+        let out = crate::testing::frame(&ctx, input(1280.0, 900.0, vec![]), |_ui| {
+            assert!(decisions::blocking(&ctx, &content, &world));
+            matter_popup(&ctx, &content, &world);
         });
         found = texts(&out)
             .into_iter()
@@ -175,10 +175,10 @@ fn a_false_alarm_and_a_launch_cover_the_screen() {
         ready: day,
         expires: CampaignDay::new(day.units() + 9),
     });
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("nuclear-launch-screen"), true));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("nuclear-launch-screen"), true));
     for _ in 0..3 {
-        let out = ctx.run(input(1280.0, 900.0, vec![]), |ctx| {
-            assert_eq!(launch_popup(ctx, &content, &world), None);
+        let out = crate::testing::frame(&ctx, input(1280.0, 900.0, vec![]), |_ui| {
+            assert_eq!(launch_popup(&ctx, &content, &world), None);
         });
         found = texts(&out)
             .into_iter()

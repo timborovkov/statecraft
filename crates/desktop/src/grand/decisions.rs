@@ -7,7 +7,7 @@ const WIDTH: f32 = 580.0;
 /// A decision set aside this session. It still expires on its own date.
 type Shelved = std::collections::BTreeSet<(u64, u64)>;
 fn shelf() -> egui::Id {
-    egui::Id::new("shelved-decisions")
+    egui::Id::unique("shelved-decisions")
 }
 pub(super) fn shelved(ctx: &egui::Context, world: &World, id: u64) -> bool {
     ctx.data(|d| d.get_temp::<Shelved>(shelf()))
@@ -154,7 +154,7 @@ fn rescue_letter(o: &RescueOffer) -> u64 {
     u64::MAX - u64::from(o.expires.units())
 }
 pub(super) fn modal<R>(ctx: &egui::Context, id: &str, body: impl FnOnce(&mut Ui) -> R) -> R {
-    egui::Modal::new(egui::Id::new(id))
+    egui::Modal::new(egui::Id::unique(id))
         .frame(theme::window_frame().inner_margin(0))
         .backdrop_color(Color32::from_black_alpha(150))
         .show(ctx, |ui| {
@@ -395,9 +395,7 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
             Sense::hover()
         },
     );
-    response.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &option.label)
-    });
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &option.label));
     let state = material::State::of(&response, enabled);
     let p = ui.painter();
     let (ink, _) = material::button(p, rect, material::Tone::Plain, state);

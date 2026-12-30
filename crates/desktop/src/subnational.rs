@@ -189,7 +189,7 @@ mod tests {
             let mut panel = Panel::default();
             let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
-            ctx.style_mut(|s| s.animation_time = 0.0);
+            ctx.global_style_mut(|s| s.animation_time = 0.0);
             let input = egui::RawInput {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -200,8 +200,8 @@ mod tests {
             };
             let mut action = None;
             let draw = |panel: &mut Panel, action: &mut Option<Action>, input: egui::RawInput| {
-                ctx.run(input, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                crate::testing::frame(&ctx, input, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         *action = panel.show_territorial(ui, &content, &world);
                     });
                 })
@@ -279,7 +279,7 @@ mod tests {
             let mut panel = Panel::default();
             let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
-            ctx.style_mut(|style| style.animation_time = 0.0);
+            ctx.global_style_mut(|style| style.animation_time = 0.0);
             let input = egui::RawInput {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -293,8 +293,8 @@ mod tests {
                         action: &mut Option<Action>,
                         world: &World,
                         input: egui::RawInput| {
-                ctx.run(input, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                crate::testing::frame(&ctx, input, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         *action = panel.show(ui, &content, world);
                     });
                 })

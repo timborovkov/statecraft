@@ -607,7 +607,6 @@ impl WorldMap {
             let scroll = ui.ctx().input_mut(|i| {
                 let value = i.smooth_scroll_delta.y;
                 i.smooth_scroll_delta = Vec2::ZERO;
-                i.raw_scroll_delta = Vec2::ZERO;
                 value
             });
             if scroll != 0.0 {
@@ -1403,7 +1402,8 @@ mod tests {
         scale: f32,
         events: Vec<egui::Event>,
     ) -> egui::FullOutput {
-        ctx.run(
+        crate::testing::frame(
+            ctx,
             egui::RawInput {
                 screen_rect: Some(Rect::from_min_size(
                     Pos2::ZERO,
@@ -1412,10 +1412,9 @@ mod tests {
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
-                    map.show(ui, content, Some(world), selected, 350.0)
-                });
+            |ui| {
+                egui::CentralPanel::default()
+                    .show(ui, |ui| map.show(ui, content, Some(world), selected, 350.0));
             },
         )
     }

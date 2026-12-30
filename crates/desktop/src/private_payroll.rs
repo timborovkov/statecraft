@@ -49,7 +49,8 @@ mod tests {
             for id in [&w.player, &CountryId("USA".into())] {
                 let mut text = String::new();
                 for _ in 0..3 {
-                    let o = ctx.run(
+                    let o = crate::testing::frame(
+                        &ctx,
                         egui::RawInput {
                             screen_rect: Some(egui::Rect::from_min_size(
                                 egui::Pos2::ZERO,
@@ -57,8 +58,8 @@ mod tests {
                             )),
                             ..Default::default()
                         },
-                        |ctx| {
-                            egui::CentralPanel::default().show(ctx, |ui| show(ui, &c, &w, id));
+                        |ui| {
+                            egui::CentralPanel::default().show(ui, |ui| show(ui, &c, &w, id));
                         },
                     );
                     text = o

@@ -63,6 +63,8 @@ mod strategy_ui;
 mod subnational;
 mod sums;
 mod technologies;
+#[cfg(test)]
+mod testing;
 
 mod theme;
 mod undertakings;
@@ -726,7 +728,7 @@ impl GameApp {
         );
         ui.add(
             egui::TextEdit::singleline(&mut self.save_path)
-                .id(egui::Id::new("campaign_save_path"))
+                .id(egui::Id::unique("campaign_save_path"))
                 .margin(egui::vec2(8.0, 6.0))
                 .desired_width(f32::INFINITY),
         );
@@ -795,7 +797,7 @@ impl GameApp {
     /// Whether a field, list or button has the keys. The map keeps them after a click
     /// for its arrows, and shares the rest with the game.
     fn typing(&self, ctx: &egui::Context) -> bool {
-        ctx.wants_keyboard_input() && !self.map.has_keys(ctx)
+        ctx.egui_wants_keyboard_input() && !self.map.has_keys(ctx)
     }
     fn process_shortcuts(
         &mut self,
@@ -812,7 +814,7 @@ impl GameApp {
                 output
                     .events
                     .iter()
-                    .any(|event| event.widget_info().typ == egui::WidgetType::TextEdit)
+                    .any(|event| event.widget_info().role == egui::Role::TextInput)
             });
         if !keyboard_owned && !egui::Popup::is_any_open(ctx) && self.recovery.is_empty() {
             if ctx.input_mut(|input| input.consume_key(egui::Modifiers::ALT, egui::Key::ArrowLeft))
@@ -876,25 +878,42 @@ impl GameApp {
             }
         }
     }
-    fn render(&mut self, ctx: &egui::Context) {
-        self.console_key(ctx);
-        let console = self.console_open();
-        let keyboard_owned_at_start = self.typing(ctx);
-        let dialog = self.dialog_open(ctx);
-        let game_menu = self.shell.pause_menu.is_some();
-        self.navigation.observe(self.inspection());
+    /// The part of a frame that has to go on while nothing can be seen.
+    fn keep_time(&mut self, focused: bool) {
         self.poll_advance();
         if self.preferences.active.pause_on_focus_loss
-            && !ctx.input(|i| i.focused)
+            && !focused
             && (self.speed > 0 || self.pending.is_some())
         {
             self.pause();
             self.status = "Paused because the game window lost focus.".into();
         }
         self.tick();
+    }
+    /// A minimised or covered window is not drawn, but its campaign goes on or pauses as usual.
+    fn keep_time_unseen(&mut self, ctx: &egui::Context) {
+        if ctx.input(|i| i.viewport().visible()) != Some(false) {
+            return;
+        }
+        let content = self.content.clone();
+        content.pinned(|| self.keep_time(ctx.input(|i| i.raw.focused)));
+        if self.speed > 0 || self.pending.is_some() || self.autosave.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(16));
+        }
+    }
+    fn render(&mut self, ui: &mut egui::Ui) {
+        let ctx = &ui.ctx().clone();
+        self.shell.bar = 0.0;
+        self.console_key(ctx);
+        let console = self.console_open();
+        let keyboard_owned_at_start = self.typing(ctx);
+        let dialog = self.dialog_open(ctx);
+        let game_menu = self.shell.pause_menu.is_some();
+        self.navigation.observe(self.inspection());
+        self.keep_time(ctx.input(|i| i.focused));
         self.refresh_ranking();
         if !self.map.is_clean() {
-            self.resource_bar_if_active(ctx);
+            self.resource_bar_if_active(ui);
         }
         if !self.recovery.is_empty() {
             let mut chosen = None;
@@ -983,7 +1002,7 @@ impl GameApp {
                 self.recovery.clear();
             }
         }
-        self.world_map(ctx);
+        self.world_map(ui);
         let free = !self.preferences.active.keys().contains(&egui::Key::F10);
         if self
             .map
@@ -1030,7 +1049,11 @@ impl Drop for GameApp {
     }
 }
 impl eframe::App for GameApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.keep_time_unseen(ctx);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = &ui.ctx().clone();
         if !self.window_fitted
             && let Some(monitor) = ctx.input(|input| input.viewport().monitor_size)
         {
@@ -1048,7 +1071,7 @@ impl eframe::App for GameApp {
                 .filter(|w| own && w.strategy.is_some())
                 .map(|w| w.money_unit(&w.player)),
         );
-        content.pinned(|| self.render(ctx));
+        content.pinned(|| self.render(ui));
     }
 }
 const WINDOW: Vec2 = Vec2::new(1440.0, 940.0);
@@ -1239,7 +1262,8 @@ mod interface_tests {
                 let mut draw = |treasury: bool| {
                     let mut labels = Vec::new();
                     for _ in 0..3 {
-                        let output = ctx.run(
+                        let output = crate::testing::frame(
+                            &ctx,
                             egui::RawInput {
                                 screen_rect: Some(egui::Rect::from_min_size(
                                     egui::Pos2::ZERO,
@@ -1247,8 +1271,8 @@ mod interface_tests {
                                 )),
                                 ..Default::default()
                             },
-                            |ctx| {
-                                egui::CentralPanel::default().show(ctx, |ui| {
+                            |ui| {
+                                egui::CentralPanel::default().show(ui, |ui| {
                                     egui::ScrollArea::vertical().show(ui, |ui| {
                                         if treasury {
                                             app.treasury(ui);
@@ -1297,8 +1321,8 @@ mod interface_tests {
                     )),
                     ..Default::default()
                 };
-                let output = ctx.run(page, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| app.policies(ui));
+                let output = crate::testing::frame(&ctx, page, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| app.policies(ui));
                 });
                 let policy = output
                     .shapes
@@ -1315,8 +1339,8 @@ mod interface_tests {
                     theme::money(available)
                 )));
                 app.selected = CountryId("USA".into());
-                let output = ctx.run(egui::RawInput::default(), |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| app.treasury(ui));
+                let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| app.treasury(ui));
                 });
                 let foreign = output
                     .shapes
@@ -1346,7 +1370,8 @@ mod interface_tests {
             app.seed = 17;
             ctx.set_zoom_factor(scale);
             let mut frame = |events| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         screen_rect: Some(egui::Rect::from_min_size(
@@ -1356,7 +1381,7 @@ mod interface_tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| app.render(ctx),
+                    |ui| app.render(ui),
                 )
             };
             frame(vec![]);
@@ -1436,7 +1461,8 @@ mod interface_tests {
         scale: f32,
         events: Vec<egui::Event>,
     ) -> egui::FullOutput {
-        ctx.run(
+        crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -1446,7 +1472,7 @@ mod interface_tests {
                 events,
                 ..Default::default()
             },
-            |ctx| app.render(ctx),
+            |ui| app.render(ui),
         )
     }
     fn editor_shortcut_point(output: &egui::FullOutput, label: &str) -> egui::Pos2 {
@@ -1483,6 +1509,8 @@ mod interface_tests {
                     egui::Event::PointerMoved(egui::pos2(400. / scale, 450. / scale)),
                     egui::Event::MouseWheel {
                         unit: egui::MouseWheelUnit::Point,
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Unknown,
                         delta: egui::vec2(0., -120.),
                         modifiers: egui::Modifiers::NONE,
                     },
@@ -1528,7 +1556,7 @@ mod interface_tests {
             );
         }
         if !matches!(label, "Campaign" | "Advance") {
-            assert!(ctx.wants_keyboard_input());
+            assert!(ctx.egui_wants_keyboard_input());
         }
     }
     fn editor_shortcut_keys(key: egui::Key, text: Option<&str>, enter: bool) -> Vec<egui::Event> {
@@ -1604,7 +1632,7 @@ mod interface_tests {
             app.tab = Tab::Society;
             editor_shortcut_focus(&ctx, &mut app, scale, "Campaign");
             let output = editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
-            assert!(!ctx.wants_keyboard_input());
+            assert!(!ctx.egui_wants_keyboard_input());
             let point = editor_shortcut_point(&output, "n");
             // Separate the menu-opening click from the edit click: otherwise
             // egui counts a double-click, selects the word, and replaces "n".
@@ -1629,7 +1657,7 @@ mod interface_tests {
             editor_shortcut_frame(&ctx, &mut app, scale, events);
             assert_eq!(app.save_path, "nn");
             assert!(
-                !ctx.wants_keyboard_input(),
+                !ctx.egui_wants_keyboard_input(),
                 "Enter may finish the edit without releasing its keys to the game"
             );
             assert!(
@@ -1769,7 +1797,7 @@ mod interface_tests {
                 world,
                 "Explicit function-key save stays available during editing"
             );
-            assert!(ctx.wants_keyboard_input());
+            assert!(ctx.egui_wants_keyboard_input());
             app.save_path = other_path.to_string_lossy().into_owned();
             editor_shortcut_frame(
                 &ctx,
@@ -1801,7 +1829,7 @@ mod interface_tests {
                 .join("\n")
         }
         fn click(ctx: &egui::Context, app: &mut GameApp, input: &egui::RawInput, label: &str) {
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let output = crate::testing::frame(ctx, input.clone(), |ui| app.render(ui));
             let pos = output
                 .shapes
                 .iter()
@@ -1829,7 +1857,7 @@ mod interface_tests {
                     modifiers: egui::Modifiers::NONE,
                 },
             ];
-            let _ = ctx.run(pointer, |ctx| app.render(ctx));
+            let _ = crate::testing::frame(ctx, pointer, |ui| app.render(ui));
         }
         let content = Content::from_json(include_str!(
             "../../../data/synthetic-project-events-test.json"
@@ -1898,9 +1926,9 @@ mod interface_tests {
                 );
                 assert!(app.tab == Tab::Policies);
                 for _ in 0..3 {
-                    let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
+                    let _ = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
                 }
-                let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+                let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
                 let text = labels(&output);
                 assert!(
                     text.contains(&format!("Inspecting programme #{request}")),
@@ -1908,7 +1936,7 @@ mod interface_tests {
                 );
                 assert!(text.contains(expected), "{scale}: {text}");
                 click(&ctx, &mut app, &input, "Show all programmes");
-                let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+                let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
                 assert!(!labels(&output).contains("Inspecting programme"));
                 // A prior user collapse must not hide the next event's history.
                 click(&ctx, &mut app, &input, "Programme history · 1 record");
@@ -1920,9 +1948,9 @@ mod interface_tests {
                     &format!("Inspect programme #{request}"),
                 );
                 for _ in 0..3 {
-                    let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
+                    let _ = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
                 }
-                let reopened = ctx.run(input.clone(), |ctx| app.render(ctx));
+                let reopened = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
                 assert!(
                     labels(&reopened).contains(expected),
                     "reopened {scale}: {}",
@@ -1930,7 +1958,7 @@ mod interface_tests {
                 );
                 app.selected = CountryId("BOR".into());
                 app.tab = Tab::Chronicle;
-                let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+                let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
                 assert!(!labels(&output).contains("Inspect programme #"));
                 assert_eq!(app.world, before);
             }
@@ -2008,13 +2036,13 @@ mod interface_tests {
                             modifiers: egui::Modifiers::NONE,
                         },
                     ];
-                    let _ = ctx.run(frame, |ctx| app.render(ctx));
+                    let _ = crate::testing::frame(&ctx, frame, |ui| app.render(ui));
                 }
             };
             let original = app.world.as_ref().unwrap().hash();
             // A new window takes pointer input from its second frame.
-            let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let _ = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             assert!(
                 text(&output).contains("OWN IMPORTANT DECISION"),
                 "{}",
@@ -2022,7 +2050,7 @@ mod interface_tests {
             );
             assert!(!text(&output).contains("PRIVATE FOREIGN DECISION"));
             click(&mut app, &output, "Dismiss");
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             assert!(!text(&output).contains("OWN IMPORTANT DECISION"));
             assert_eq!(app.world.as_ref().unwrap().hash(), original);
             // A foreign notice cannot reopen an acknowledged owner brief.
@@ -2034,7 +2062,7 @@ mod interface_tests {
                 important: true,
                 text: "ANOTHER PRIVATE FOREIGN DECISION".into(),
             });
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             assert!(!text(&output).contains("OWN IMPORTANT DECISION"));
             app.world.as_mut().unwrap().events.push(Event {
                 context: None,
@@ -2045,12 +2073,12 @@ mod interface_tests {
                 text: "NEW OWN IMPORTANT DECISION".into(),
             });
             let expected = app.world.as_ref().unwrap().hash();
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             assert!(text(&output).contains("NEW OWN IMPORTANT DECISION"));
             click(&mut app, &output, "Open chronicle");
             assert_eq!(app.selected.0, "AUR");
             assert!(app.tab == Tab::Chronicle);
-            let output = ctx.run(input, |ctx| app.render(ctx));
+            let output = crate::testing::frame(&ctx, input, |ui| app.render(ui));
             assert!(text(&output).contains("What happened under your government, newest first"));
             assert!(text(&output).contains("NEW OWN IMPORTANT DECISION"));
             assert!(!text(&output).contains("PRIVATE FOREIGN DECISION"));
@@ -2075,7 +2103,7 @@ mod interface_tests {
             app: &mut GameApp,
             input: &egui::RawInput,
         ) -> egui::FullOutput {
-            ctx.run(input.clone(), |ctx| app.render(ctx))
+            crate::testing::frame(ctx, input.clone(), |ui| app.render(ui))
         }
         fn click(ctx: &egui::Context, app: &mut GameApp, input: &egui::RawInput, label: &str) {
             let output = paint(ctx, app, input);
@@ -2110,7 +2138,7 @@ mod interface_tests {
                     modifiers: egui::Modifiers::NONE,
                 },
             ];
-            let _ = ctx.run(pressed, |ctx| app.render(ctx));
+            let _ = crate::testing::frame(ctx, pressed, |ui| app.render(ui));
         }
         for scale in [1.0, 1.4] {
             let content = Content::from_json(include_str!(
@@ -2280,7 +2308,7 @@ mod interface_tests {
                 )),
                 ..Default::default()
             };
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             let position = output
                 .shapes
                 .iter()
@@ -2312,14 +2340,14 @@ mod interface_tests {
                     modifiers: egui::Modifiers::NONE,
                 },
             ];
-            let _ = ctx.run(click, |ctx| app.render(ctx));
+            let _ = crate::testing::frame(&ctx, click, |ui| app.render(ui));
             assert!(app.tab == Tab::Policies);
             assert_eq!(app.policy, "coalition");
             assert_eq!(app.world.as_ref().unwrap().hash(), expected);
             scroll_to(&ctx, &mut app, scale, "You negotiate this yourself");
             app.selected = CountryId("BOR".into());
             app.tab = Tab::Treasury;
-            let output = ctx.run(input, |ctx| app.render(ctx));
+            let output = crate::testing::frame(&ctx, input, |ui| app.render(ui));
             let text = output
                 .shapes
                 .iter()
@@ -2360,8 +2388,8 @@ mod interface_tests {
             }],
             ..Default::default()
         };
-        let _ = ctx.run(input, |ctx| {
-            app.process_shortcuts(ctx, ctx.wants_keyboard_input(), false)
+        let _ = crate::testing::frame(&ctx, input, |_ui| {
+            app.process_shortcuts(&ctx, ctx.egui_wants_keyboard_input(), false)
         });
         assert_eq!(app.speed, 0);
         assert!(app.playback_label().starts_with("Searching for next event"));
@@ -2521,7 +2549,9 @@ mod interface_tests {
                     )),
                     ..Default::default()
                 };
-                let paint = |app: &mut GameApp| ctx.run(input.clone(), |ctx| app.render(ctx));
+                let paint = |app: &mut GameApp| {
+                    crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui))
+                };
                 let _ = paint(&mut app);
                 editor_shortcut_focus(&ctx, &mut app, scale, "Campaign");
                 let output = paint(&mut app);
@@ -2555,7 +2585,7 @@ mod interface_tests {
                         .unwrap();
                     let mut hover = input.clone();
                     hover.events = vec![egui::Event::PointerMoved(position)];
-                    let _ = ctx.run(hover, |ctx| app.render(ctx));
+                    let _ = crate::testing::frame(&ctx, hover, |ui| app.render(ui));
                     for pressed in [true, false] {
                         let mut clicked = input.clone();
                         clicked.events = vec![egui::Event::PointerButton {
@@ -2564,7 +2594,7 @@ mod interface_tests {
                             pressed,
                             modifiers: Default::default(),
                         }];
-                        let _ = ctx.run(clicked, |ctx| app.render(ctx));
+                        let _ = crate::testing::frame(&ctx, clicked, |ui| app.render(ui));
                     }
                 };
                 click(&mut app, &output, "Save");
@@ -2612,8 +2642,8 @@ mod interface_tests {
                 ..Default::default()
             };
             // The first frame only measures the dialog.
-            let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
-            let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let _ = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             for label in ["Save and start", "Start without saving", "Cancel"] {
                 let shape = output.shapes.iter().find(|shape| matches!(&shape.shape, egui::Shape::Text(text) if text.galley.text() == label)).unwrap_or_else(|| panic!("modal action {label} is painted: {:?}", output.shapes.iter().filter_map(|s| match &s.shape { egui::Shape::Text(t) => Some(t.galley.text().to_string()), _ => None }).collect::<Vec<_>>()));
                 if let egui::Shape::Text(text) = &shape.shape {
@@ -2632,17 +2662,19 @@ mod interface_tests {
                 repeat: false,
                 modifiers: egui::Modifiers::NONE,
             };
-            let _ = ctx.run(
+            let _ = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     events: vec![key(egui::Key::N)],
                     ..input.clone()
                 },
-                |ctx| app.render(ctx),
+                |ui| app.render(ui),
             );
             assert!(app.new_setup.is_some());
             assert!(app.pending.is_none());
             assert_eq!(app.speed, 0);
-            let _ = ctx.run(
+            let _ = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     events: vec![egui::Event::Key {
                         key: egui::Key::ArrowLeft,
@@ -2653,17 +2685,18 @@ mod interface_tests {
                     }],
                     ..input.clone()
                 },
-                |ctx| app.render(ctx),
+                |ui| app.render(ui),
             );
             assert!(
                 app.tab == Tab::Treasury && app.new_setup.is_some() && app.navigation.can_back()
             );
-            let _ = ctx.run(
+            let _ = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     events: vec![key(egui::Key::Escape)],
                     ..input
                 },
-                |ctx| app.render(ctx),
+                |ui| app.render(ui),
             );
             assert!(app.new_setup.is_none());
             assert!(app.tab == Tab::Treasury);
@@ -2718,6 +2751,36 @@ mod interface_tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]
+    fn a_minimised_window_keeps_the_campaign_going_or_pauses_it() {
+        let content =
+            Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
+        for (pause, minimized, runs) in [
+            (false, true, true),
+            (true, true, false),
+            // A window that is drawn keeps time in its own frame.
+            (false, false, false),
+        ] {
+            let world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
+            let ctx = egui::Context::default();
+            let mut preferences = settings::Preferences::default();
+            preferences.active.pause_on_focus_loss = pause;
+            let mut app = GameApp::from_context(&ctx, content.clone(), preferences);
+            app.world = Some(world);
+            app.speed = 3;
+            app.last_tick = Instant::now() - Duration::from_secs(60);
+            let mut input = egui::RawInput {
+                focused: false,
+                ..Default::default()
+            };
+            let window = input.viewports.entry(egui::ViewportId::ROOT).or_default();
+            window.minimized = Some(minimized);
+            window.occluded = Some(false);
+            let _ = ctx.run_logic(&input, |ctx| app.keep_time_unseen(ctx));
+            assert_eq!(app.pending.is_some(), runs, "{pause} {minimized}");
+            assert_eq!(app.speed == 0, pause && minimized);
+        }
+    }
+    #[test]
     fn focus_loss_and_escape_pause_while_preserving_country_and_map_context() {
         let content =
             Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
@@ -2730,17 +2793,19 @@ mod interface_tests {
         app.map.camera.longitude = 40.0;
         app.tab = Tab::Policies;
         app.speed = 7;
-        let _ = ctx.run(
+        let _ = crate::testing::frame(
+            &ctx,
             egui::RawInput {
                 focused: false,
                 ..Default::default()
             },
-            |ctx| app.render(ctx),
+            |ui| app.render(ui),
         );
         assert_eq!(app.speed, 0);
         assert_eq!(app.playback_label(), "Paused");
         app.start_advance(DaySpan::ZERO, false);
-        let _ = ctx.run(
+        let _ = crate::testing::frame(
+            &ctx,
             egui::RawInput {
                 focused: true,
                 events: vec![egui::Event::Key {
@@ -2752,7 +2817,7 @@ mod interface_tests {
                 }],
                 ..Default::default()
             },
-            |ctx| app.process_shortcuts(ctx, ctx.wants_keyboard_input(), false),
+            |_ui| app.process_shortcuts(&ctx, ctx.egui_wants_keyboard_input(), false),
         );
         assert!(app.pending.as_ref().unwrap().is_stopping());
         assert_eq!(app.playback_label(), "Stopping at next day boundary");
@@ -2782,7 +2847,8 @@ mod interface_tests {
         app.world = Some(world);
         app.selected = CountryId("CHN".into());
         app.tab = Tab::Inspector;
-        let output = ctx.run(
+        let output = crate::testing::frame(
+            &ctx,
             egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -2790,7 +2856,7 @@ mod interface_tests {
                 )),
                 ..Default::default()
             },
-            |ctx| app.render(ctx),
+            |ui| app.render(ui),
         );
         let text = output
             .shapes
@@ -2821,7 +2887,8 @@ mod interface_tests {
         app.world = Some(world);
         app.tab = Tab::Treasury;
         let render = |app: &mut GameApp, time: f64, events: Vec<egui::Event>| {
-            ctx.run(
+            crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     focused: true,
                     time: Some(time),
@@ -2832,7 +2899,7 @@ mod interface_tests {
                     events,
                     ..Default::default()
                 },
-                |ctx| app.render(ctx),
+                |ui| app.render(ui),
             )
         };
         let visible = |output: &egui::FullOutput, label: &str| {
@@ -2848,6 +2915,8 @@ mod interface_tests {
                 egui::Event::PointerMoved(egui::pos2(450.0, 450.0)),
                 egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
+                    phase: egui::TouchPhase::Move,
+                    source: egui::MouseWheelSource::Unknown,
                     delta: egui::vec2(0.0, -600.0),
                     modifiers: egui::Modifiers::NONE,
                 },
@@ -2901,7 +2970,8 @@ mod interface_tests {
             assert!(!app.developer_mode);
             for (country, own) in [("GBR", true), ("CHN", false)] {
                 app.selected = CountryId(country.into());
-                let output = ctx.run(
+                let output = crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -2909,7 +2979,7 @@ mod interface_tests {
                         )),
                         ..Default::default()
                     },
-                    |ctx| app.render(ctx),
+                    |ui| app.render(ui),
                 );
                 let labels = output
                     .shapes
@@ -2941,7 +3011,8 @@ mod interface_tests {
             assert!(!app.developer_mode);
             for (country, own) in [("GBR", true), ("CHN", false)] {
                 app.selected = CountryId(country.into());
-                let output = ctx.run(
+                let output = crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -2949,7 +3020,7 @@ mod interface_tests {
                         )),
                         ..Default::default()
                     },
-                    |ctx| app.render(ctx),
+                    |ui| app.render(ui),
                 );
                 let labels = output
                     .shapes
@@ -3056,7 +3127,7 @@ mod interface_tests {
                             focused: true,
                             ..Default::default()
                         };
-                        let output = ctx.run(input, |ctx| app.render(ctx));
+                        let output = crate::testing::frame(&ctx, input, |ui| app.render(ui));
                         assert!(!output.shapes.is_empty());
                         assert!(
                             output
@@ -3094,16 +3165,17 @@ mod interface_tests {
         app.world = Some(world);
         app.save_path = dir.join("old.json").display().to_string();
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1440.0, 940.0));
-        let _ = ctx.run(
+        let _ = crate::testing::frame(
+            &ctx,
             egui::RawInput {
                 screen_rect: Some(screen),
                 focused: true,
                 ..Default::default()
             },
-            |ctx| app.render(ctx),
+            |ui| app.render(ui),
         );
         editor_shortcut_focus(&ctx, &mut app, 1.0, "Campaign");
-        ctx.memory_mut(|memory| memory.request_focus(egui::Id::new("campaign_save_path")));
+        ctx.memory_mut(|memory| memory.request_focus(egui::Id::unique("campaign_save_path")));
         let control = egui::Modifiers {
             ctrl: true,
             command: true,
@@ -3131,7 +3203,7 @@ mod interface_tests {
             ],
             ..Default::default()
         };
-        let _ = ctx.run(input, |ctx| app.render(ctx));
+        let _ = crate::testing::frame(&ctx, input, |ui| app.render(ui));
         assert_eq!(app.save_path, path.display().to_string());
         assert_eq!(app.world.as_ref().unwrap().hash(), wanted.hash());
         std::fs::remove_dir_all(dir).unwrap();
@@ -3159,7 +3231,8 @@ mod interface_tests {
             };
             let camera = app.map.camera;
             let render = |app: &mut GameApp, events: Vec<egui::Event>| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         screen_rect: Some(egui::Rect::from_min_size(
@@ -3169,7 +3242,7 @@ mod interface_tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| app.render(ctx),
+                    |ui| app.render(ui),
                 )
             };
             let text = |output: &egui::FullOutput| {
@@ -3241,7 +3314,7 @@ mod interface_tests {
                 "Reference input must not start time advancement"
             );
             assert_eq!(app.speed, 0);
-            assert!(ctx.wants_keyboard_input());
+            assert!(ctx.egui_wants_keyboard_input());
             assert!(text(&output).contains("François Hollande"));
             assert!(text(&output).contains("3 matching entries"));
             click(&mut app, "Open relevant screen");
@@ -3254,7 +3327,7 @@ mod interface_tests {
             assert!(text(&output).contains("3 matching entries"));
             assert_eq!(app.map.camera, camera);
             click(&mut app, "Clear search");
-            assert!(ctx.wants_keyboard_input());
+            assert!(ctx.egui_wants_keyboard_input());
             render(&mut app, confirm("N"));
             assert!(app.pending.is_none());
             assert_eq!(app.speed, 0);
@@ -3283,7 +3356,8 @@ mod interface_tests {
             app.selected = world.player.clone();
             app.tab = Tab::Society;
             let render = |app: &mut GameApp, time, events: Vec<egui::Event>| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         time: Some(time),
@@ -3294,7 +3368,7 @@ mod interface_tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| app.render(ctx),
+                    |ui| app.render(ui),
                 )
             };
             let visible = |output: &egui::FullOutput, label: &str| {
@@ -3442,7 +3516,8 @@ mod interface_tests {
             };
             let first_map = app.map.view();
             let render = |app: &mut GameApp, events: Vec<egui::Event>| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         screen_rect: Some(egui::Rect::from_min_size(
@@ -3452,7 +3527,7 @@ mod interface_tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| app.render(ctx),
+                    |ui| app.render(ui),
                 )
             };
             let click = |app: &mut GameApp, label: &str| {
@@ -3573,7 +3648,8 @@ mod interface_tests {
             app.selected = world.player.clone();
             app.world = Some(world.clone());
             let render = |app: &mut GameApp, time: f64, events: Vec<egui::Event>| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         time: Some(time),
@@ -3584,7 +3660,7 @@ mod interface_tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| app.render(ctx),
+                    |ui| app.render(ui),
                 )
             };
             // The first frame after a zoom change reports a placeholder screen size.
@@ -3617,7 +3693,7 @@ mod interface_tests {
                     ],
                 );
             }
-            assert!(ctx.wants_keyboard_input());
+            assert!(ctx.egui_wants_keyboard_input());
             let key = |key, pressed| egui::Event::Key {
                 key,
                 physical_key: None,
@@ -3659,7 +3735,8 @@ mod interface_tests {
         app.selected = world.player.clone();
         app.world = Some(world);
         let render = |app: &mut GameApp, time: f64, events: Vec<egui::Event>| {
-            ctx.run(
+            crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     focused: true,
                     time: Some(time),
@@ -3670,7 +3747,7 @@ mod interface_tests {
                     events,
                     ..Default::default()
                 },
-                |ctx| app.render(ctx),
+                |ui| app.render(ui),
             )
         };
         let output = render(&mut app, 0.0, vec![]);
@@ -3701,7 +3778,7 @@ mod interface_tests {
                 ],
             );
         }
-        assert!(ctx.wants_keyboard_input());
+        assert!(ctx.egui_wants_keyboard_input());
         let key = |key, pressed| egui::Event::Key {
             key,
             physical_key: None,
@@ -3779,7 +3856,7 @@ mod interface_tests {
         render(&mut app, 1.0, vec![]);
         let output = render(&mut app, 1.1, vec![]);
         point(&output, "Matches: 39");
-        assert!(ctx.wants_keyboard_input());
+        assert!(ctx.egui_wants_keyboard_input());
         let output = render(
             &mut app,
             1.2,
@@ -3847,7 +3924,7 @@ mod interface_tests {
                 let _ = editor_shortcut_frame(&ctx, &mut app, scale, vec![]);
             }
             click(&ctx, &mut app, scale, "Employed residents");
-            assert!(ctx.wants_keyboard_input());
+            assert!(ctx.egui_wants_keyboard_input());
             editor_shortcut_frame(
                 &ctx,
                 &mut app,
@@ -3880,7 +3957,7 @@ mod interface_tests {
         }
         fn click(ctx: &egui::Context, app: &mut GameApp, input: &egui::RawInput, label: &str) {
             for _ in 0..20 {
-                let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+                let output = crate::testing::frame(ctx, input.clone(), |ui| app.render(ui));
                 if let Some(pos) = output.shapes.iter().find_map(|shape| match &shape.shape {
                     egui::Shape::Text(text) if text.galley.text() == label => {
                         let center = text.pos + text.galley.size() / 2.;
@@ -3899,7 +3976,7 @@ mod interface_tests {
                                 modifiers: Default::default(),
                             },
                         ];
-                        let _ = ctx.run(next, |ctx| app.render(ctx));
+                        let _ = crate::testing::frame(ctx, next, |ui| app.render(ui));
                     }
                     return;
                 }
@@ -3908,13 +3985,15 @@ mod interface_tests {
                     egui::Event::PointerMoved(egui::pos2(800., 400.)),
                     egui::Event::MouseWheel {
                         unit: egui::MouseWheelUnit::Point,
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Unknown,
                         delta: egui::vec2(0., -160.),
                         modifiers: Default::default(),
                     },
                 ];
-                let _ = ctx.run(next, |ctx| app.render(ctx));
+                let _ = crate::testing::frame(ctx, next, |ui| app.render(ui));
                 for _ in 0..4 {
-                    let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
+                    let _ = crate::testing::frame(ctx, input.clone(), |ui| app.render(ui));
                 }
             }
             panic!("Missing visible {label}");
@@ -3940,13 +4019,13 @@ mod interface_tests {
                 ..Default::default()
             };
             for _ in 0..4 {
-                let _ = ctx.run(input.clone(), |ctx| app.render(ctx));
+                let _ = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             }
             click(&ctx, &mut app, &input, "Open the law");
             assert!(app.tab == Tab::Politics);
-            let mut output = ctx.run(input.clone(), |ctx| app.render(ctx));
+            let mut output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             for _ in 0..4 {
-                output = ctx.run(input.clone(), |ctx| app.render(ctx));
+                output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
             }
             assert!(labels(&output).contains("High-service appropriation authority"));
             assert!(
@@ -3964,7 +4043,7 @@ mod interface_tests {
             app.selected = CountryId("USA".into());
             for tab in [Tab::Policies, Tab::Politics, Tab::Treasury] {
                 app.tab = tab;
-                let output = ctx.run(input.clone(), |ctx| app.render(ctx));
+                let output = crate::testing::frame(&ctx, input.clone(), |ui| app.render(ui));
                 assert!(!labels(&output).contains("This needs a law first"));
                 assert!(!labels(&output).contains("Open the law"));
             }
@@ -3986,7 +4065,8 @@ mod industry_loading_tests {
         scale: f32,
         events: Vec<egui::Event>,
     ) -> egui::FullOutput {
-        ctx.run(
+        crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -3996,7 +4076,7 @@ mod industry_loading_tests {
                 events,
                 ..Default::default()
             },
-            |ctx| app.render(ctx),
+            |ui| app.render(ui),
         )
     }
 

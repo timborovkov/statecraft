@@ -183,8 +183,8 @@ fn buttons_send_the_order_they_name() {
         };
         let mut outcome = None;
         let mut run = |events| {
-            ctx.run(input(560.0, 6000.0, events), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            crate::testing::frame(&ctx, input(560.0, 6000.0, events), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     outcome = council.show(ui, &content, &world).or(outcome.take());
                 });
             })
@@ -324,8 +324,8 @@ fn alliances_and_flashpoints_open_up_and_give_orders() {
     let press_on = |council: &mut Council, label: &str| {
         let mut outcome = None;
         let mut run = |events| {
-            ctx.run(input(560.0, 6000.0, events), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            crate::testing::frame(&ctx, input(560.0, 6000.0, events), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     outcome = council.show(ui, &content, &world).or(outcome.take());
                 });
             })
@@ -406,9 +406,13 @@ fn a_call_to_arms_offers_a_third_way() {
     let ctx = context();
     let mut words = vec![];
     for _ in 0..3 {
-        words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-            crate::grand::decisions::proposal_popup(ctx, &content, &world);
-        }));
+        words = texts(&crate::testing::frame(
+            &ctx,
+            input(1200.0, 900.0, vec![]),
+            |_ui| {
+                crate::grand::decisions::proposal_popup(&ctx, &content, &world);
+            },
+        ));
     }
     for label in ["Accept", "Decline", "Send aid only"] {
         assert!(words.iter().any(|(t, _)| t == label), "missing {label}");
@@ -522,9 +526,13 @@ fn votes_in_organisations_reach_the_player_everywhere() {
         let ctx = context();
         let mut words = vec![];
         for _ in 0..3 {
-            words = texts(&ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-                crate::grand::decisions::letter_popup(ctx, &content, &world);
-            }));
+            words = texts(&crate::testing::frame(
+                &ctx,
+                input(1200.0, 900.0, vec![]),
+                |_ui| {
+                    crate::grand::decisions::letter_popup(&ctx, &content, &world);
+                },
+            ));
         }
         words
     };

@@ -82,8 +82,8 @@ fn placing_cities_is_cheap() {
     for (scale, center) in [(8.0, [5.0, 50.0]), (40.0, [5.0, 50.0]), (75.0, [5.0, 50.0])] {
         let mut took = vec![];
         for _ in 0..30 {
-            let _ = ctx.run(egui::RawInput::default(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let _ = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     let frame = Frame {
                         rect: Rect::from_min_size(Pos2::ZERO, Vec2::new(1600.0, 1000.0)),
                         center: [center[0], field::miller(center[1])],

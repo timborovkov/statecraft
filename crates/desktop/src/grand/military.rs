@@ -13,7 +13,7 @@ pub enum Page {
     Nuclear,
 }
 fn page_key() -> egui::Id {
-    egui::Id::new("military-page")
+    egui::Id::unique("military-page")
 }
 /// Open the tab on a given page the next time it is drawn.
 pub fn open_page(ctx: &egui::Context, page: Page) {

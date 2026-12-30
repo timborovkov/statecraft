@@ -214,8 +214,8 @@ mod tests {
                 ..Default::default()
             };
             let mut action = None;
-            let output = ctx.run(input.clone(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     action = panel.show(ui, &content, &world);
                 });
             });
@@ -248,8 +248,8 @@ mod tests {
                         modifiers: egui::Modifiers::NONE,
                     },
                 ];
-                let _ = ctx.run(click, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                let _ = crate::testing::frame(&ctx, click, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         action = panel.show(ui, &content, &world);
                     });
                 });

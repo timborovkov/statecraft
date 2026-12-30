@@ -291,7 +291,7 @@ mod tests {
         world.validate(&content).unwrap();
         let before = world.hash();
         let ctx = crate::screens::kit::themed_context();
-        ctx.style_mut(|s| s.animation_time = 0.0);
+        ctx.global_style_mut(|s| s.animation_time = 0.0);
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
@@ -300,8 +300,8 @@ mod tests {
             ..Default::default()
         };
         let frame = |input: egui::RawInput| {
-            ctx.run(input, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            crate::testing::frame(&ctx, input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     assert!(show(ui, &content, &world).is_none());
                 });
             })
@@ -381,7 +381,7 @@ mod tests {
         for scale in [1.0, 1.4] {
             let ctx = crate::screens::kit::themed_context();
             ctx.set_pixels_per_point(scale);
-            ctx.style_mut(|s| s.animation_time = 0.0);
+            ctx.global_style_mut(|s| s.animation_time = 0.0);
             let input = egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -389,8 +389,8 @@ mod tests {
                 )),
                 ..Default::default()
             };
-            let _ = ctx.run(input.clone(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let _ = crate::testing::frame(&ctx, input.clone(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     assert!(show(ui, &content, &world).is_none());
                 });
             });
@@ -411,13 +411,13 @@ mod tests {
                     modifiers: Default::default(),
                 },
             ];
-            let _ = ctx.run(click, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let _ = crate::testing::frame(&ctx, click, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     assert!(show(ui, &content, &world).is_none());
                 });
             });
-            let output = ctx.run(input, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let output = crate::testing::frame(&ctx, input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     assert!(show(ui, &content, &world).is_none());
                 });
             });

@@ -440,7 +440,7 @@ fn row(ui: &mut egui::Ui, item: &Advice) -> bool {
     let why = wrap(ui, &item.why, theme::body(12.5), theme::MUTED, text);
     let height = title.size().y + why.size().y + 13.0;
     let (rect, response) = ui.allocate_exact_size(vec2(width, height), egui::Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &item.title));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &item.title));
     let p = ui.painter();
     let state = material::State::of(&response, true);
     material::button(p, rect, material::Tone::Plain, state);
@@ -521,9 +521,9 @@ impl GameApp {
                     pos2(rect.right() - 17.0, rect.top() + 14.0),
                     Vec2::splat(24.0),
                 );
-                let button = ui.interact(at, Id::new("advisor_fold"), egui::Sense::click());
+                let button = ui.interact(at, Id::unique("advisor_fold"), egui::Sense::click());
                 button.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Fold advice")
+                    egui::WidgetInfo::labeled(egui::Role::Button, true, "Fold advice")
                 });
                 let lit = button.hovered();
                 ui.painter().text(

@@ -196,7 +196,8 @@ mod tests {
             ctx.set_zoom_factor(scale);
             let mut panel = Panel::default();
             let mut frame = |events| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         screen_rect: Some(egui::Rect::from_min_size(
@@ -206,9 +207,9 @@ mod tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| {
+                    |ui| {
                         egui::CentralPanel::default()
-                            .show(ctx, |ui| panel.inner(ui, &content, &world, &world.player));
+                            .show(ui, |ui| panel.inner(ui, &content, &world, &world.player));
                     },
                 )
             };
@@ -261,7 +262,8 @@ mod tests {
             let mut panel = Panel {
                 selected: BTreeSet::from(["employment".into()]),
             };
-            let output = ctx.run(
+            let output = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -269,9 +271,9 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
+                |ui| {
                     egui::CentralPanel::default()
-                        .show(ctx, |ui| panel.inner(ui, &content, &world, &foreign));
+                        .show(ui, |ui| panel.inner(ui, &content, &world, &foreign));
                 },
             );
             let labels = text(&output);
@@ -283,10 +285,9 @@ mod tests {
         let old_world = World::new(&old, CountryId("GBR".into()), 17).unwrap();
         let ctx = crate::screens::kit::test_context();
         let mut panel = Panel::default();
-        let output = ctx.run(Default::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
-                panel.show(ui, &old, &old_world, &old_world.player)
-            });
+        let output = crate::testing::frame(&ctx, Default::default(), |ui| {
+            egui::CentralPanel::default()
+                .show(ui, |ui| panel.show(ui, &old, &old_world, &old_world.player));
         });
         assert!(!text(&output).contains("Social groups & overlap"));
     }

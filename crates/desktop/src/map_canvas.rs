@@ -644,7 +644,6 @@ impl WorldMap {
             let (scroll, pinch) = ui.ctx().input_mut(|i| {
                 let s = i.smooth_scroll_delta.y;
                 i.smooth_scroll_delta = Vec2::ZERO;
-                i.raw_scroll_delta = Vec2::ZERO;
                 (s, i.zoom_delta())
             });
             let factor = (scroll * 0.0035).exp() * pinch;
@@ -2595,7 +2594,7 @@ impl WorldMap {
         let (mut open, mut details, mut focus) = (true, false, None);
         let width = 290.0_f32.min(bounds.width() - 24.0).max(160.0);
         let window = egui::Window::new("Map inspection")
-            .id(egui::Id::new("atlas_inspector"))
+            .id(egui::Id::unique("atlas_inspector"))
             .default_pos(bounds.left_bottom() + Vec2::new(12.0, -260.0))
             .default_width(width)
             .resizable(false)
@@ -2735,7 +2734,7 @@ impl WorldMap {
             egui::Key::Num5,
             egui::Key::Num6,
         ];
-        let taken_by_other = ctx.wants_keyboard_input() && !self.has_keys(ctx);
+        let taken_by_other = ctx.egui_wants_keyboard_input() && !self.has_keys(ctx);
         let modal = ctx.memory(|m| m.top_modal_layer().is_some());
         if taken_by_other || modal || egui::Popup::is_any_open(ctx) {
             return;
@@ -2770,7 +2769,7 @@ impl WorldMap {
             return false;
         };
         if now - since < 3.0 {
-            egui::Area::new(egui::Id::new("clean_view_hint"))
+            egui::Area::new(egui::Id::unique("clean_view_hint"))
                 .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -28.0))
                 .interactable(false)
                 .show(ctx, |ui| {
@@ -2816,9 +2815,7 @@ fn mode_chip(
     name: &str,
 ) -> Response {
     let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::click());
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, name)
-    });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, name));
     if ui.is_rect_visible(rect) {
         let p = ui.painter();
         let state = material::State::of(&response, true).on(on);
@@ -2842,9 +2839,7 @@ fn mode_chip(
 }
 fn icon_button(ui: &mut Ui, icon: &str, on: bool, name: &str, about: &str) -> Response {
     let (rect, response) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::click());
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, name)
-    });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, name));
     if ui.is_rect_visible(rect) {
         let p = ui.painter();
         let state = material::State::of(&response, true).on(on);
@@ -3067,12 +3062,13 @@ impl Preview {
     }
 }
 impl eframe::App for Preview {
-    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
+        let ctx = &ui.ctx().clone();
         let screen = ctx.content_rect();
         self.map.advance_benchmark(ctx);
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 let click =
                     self.map
                         .canvas(ui, &self.content, self.world.as_ref(), &mut self.selected);
@@ -3084,7 +3080,7 @@ impl eframe::App for Preview {
         if self.map.clean_view(ctx, true) {
             return;
         }
-        egui::Area::new("preview_modes".into())
+        egui::Area::new(egui::Id::unique("preview_modes"))
             .anchor(Align2::CENTER_BOTTOM, Vec2::new(0.0, -12.0))
             .show(ctx, |ui| {
                 egui::Frame::new()
@@ -3103,7 +3099,7 @@ impl eframe::App for Preview {
                         });
                     });
             });
-        egui::Area::new("preview_legend".into())
+        egui::Area::new(egui::Id::unique("preview_legend"))
             .anchor(Align2::RIGHT_BOTTOM, Vec2::new(-12.0, -12.0))
             .show(ctx, |ui| {
                 self.map.legend(ui, &self.content, self.world.as_ref())
@@ -3133,17 +3129,18 @@ mod tests {
         events: Vec<egui::Event>,
     ) -> MapClick {
         let mut click = MapClick::None;
-        let _ = ctx.run(
+        let _ = crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(screen()),
                 events,
                 ..Default::default()
             },
-            |ctx| {
+            |ui| {
                 egui::CentralPanel::default()
                     .frame(egui::Frame::NONE)
-                    .show(ctx, |ui| click = map.canvas(ui, content, world, selected));
+                    .show(ui, |ui| click = map.canvas(ui, content, world, selected));
             },
         );
         click
@@ -3259,9 +3256,9 @@ mod tests {
                 events: vec![event],
                 ..Default::default()
             };
-            let _ = ctx.run(input, |ctx| {
-                map.shortcuts(ctx, taken);
-                map.clean_view(ctx, true);
+            let _ = crate::testing::frame(&ctx, input, |_ui| {
+                map.shortcuts(&ctx, taken);
+                map.clean_view(&ctx, true);
             });
         };
         frame(&mut map, vec![]);

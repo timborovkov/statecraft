@@ -30,7 +30,8 @@ pub struct LaunchCheck {
     backend: String,
     adapter: String,
     frames: u32,
-    request: egui::UserData,
+    /// The screenshot, once the renderer has read it back.
+    capture: Arc<Mutex<Option<Arc<egui::ColorImage>>>>,
 }
 
 impl LaunchCheck {
@@ -49,33 +50,23 @@ impl LaunchCheck {
             backend: format!("{:?}", info.backend),
             adapter: info.name,
             frames: 0,
-            request: egui::UserData::new("native-launch-check"),
+            capture: Arc::default(),
         })
     }
 }
 
 impl eframe::App for LaunchCheck {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        self.app.render(ctx);
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = &ui.ctx().clone();
+        self.app.render(ui);
         self.frames += 1;
-        let capture = ctx.input(|input| {
-            input.events.iter().find_map(|event| match event {
-                egui::Event::Screenshot {
-                    viewport_id,
-                    user_data,
-                    image,
-                } if *viewport_id == egui::ViewportId::ROOT && *user_data == self.request => {
-                    Some(image.clone())
-                }
-                _ => None,
-            })
-        });
+        let capture = self.capture.lock().expect("screenshot").take();
         if let Some(image) = capture {
-            let [width, height] = image.size;
+            let [width, height] = image.resolution();
             let nonuniform = image
-                .pixels
+                .pixels()
                 .first()
-                .is_some_and(|first| image.pixels.iter().any(|pixel| pixel != first));
+                .is_some_and(|first| image.pixels().iter().any(|pixel| pixel != first));
             let mut outcome = self.outcome.lock().expect("launch outcome");
             if width < 320 || height < 240 || !nonuniform || self.app.world.is_some() {
                 outcome.error = Some(
@@ -97,7 +88,10 @@ impl eframe::App for LaunchCheck {
             }
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         } else if self.frames == 2 {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(self.request.clone()));
+            let slot = self.capture.clone();
+            ctx.request_screenshot(move |image| {
+                *slot.lock().expect("screenshot") = Some(image);
+            });
         }
         ctx.request_repaint();
     }

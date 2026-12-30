@@ -114,8 +114,8 @@ mod tests {
                 ..Default::default()
             };
             let draw = |i: egui::RawInput| {
-                ctx.run(i, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                crate::testing::frame(&ctx, i, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         assert!(!show(ui, &content, &world, Some(30)));
                     });
                 })

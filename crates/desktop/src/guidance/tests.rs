@@ -54,7 +54,7 @@ fn frame_with(
         events,
         ..Default::default()
     };
-    let output = ctx.run(input, |ctx| app.render(ctx));
+    let output = crate::testing::frame(ctx, input, |ui| app.render(ui));
     let mut found = vec![];
     output
         .shapes
@@ -399,8 +399,8 @@ fn main_numbers_explain_themselves() {
             let before = world.hash();
             let ctx = egui::Context::default();
             theme::install(&ctx);
-            let output = ctx.run(egui::RawInput::default(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     explain::cash(ui, content(), &world);
                     explain::influence(ui, content(), &world);
                     explain::approval(ui, content(), &world);

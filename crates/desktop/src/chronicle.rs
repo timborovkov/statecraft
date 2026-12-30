@@ -406,9 +406,9 @@ mod tests {
                 ..Default::default()
             };
             let frame = |panel: &mut Panel, input: egui::RawInput| {
-                ctx.run(input, |ctx| {
+                crate::testing::frame(&ctx, input, |ui| {
                     egui::CentralPanel::default()
-                        .show(ctx, |ui| panel.show(ui, &content, Some(&world)));
+                        .show(ui, |ui| panel.show(ui, &content, Some(&world)));
                 })
             };
             let text = |output: &egui::FullOutput| {
@@ -495,10 +495,11 @@ mod context_tests {
         for scale in [1.0, 1.4] {
             let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
-            ctx.style_mut(|style| style.animation_time = 0.0);
+            ctx.global_style_mut(|style| style.animation_time = 0.0);
             let mut panel = Panel::default();
             let mut frame = |events| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         screen_rect: Some(egui::Rect::from_min_size(
@@ -508,8 +509,8 @@ mod context_tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::CentralPanel::default().show(ctx, |ui| {
+                    |ui| {
+                        egui::CentralPanel::default().show(ui, |ui| {
                             panel.show(ui, &content, Some(&world));
                         });
                     },

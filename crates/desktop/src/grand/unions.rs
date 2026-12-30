@@ -33,7 +33,7 @@ struct Board {
     budget: Option<i32>,
 }
 fn slot() -> egui::Id {
-    egui::Id::new("statehood-board")
+    egui::Id::unique("statehood-board")
 }
 fn board(ctx: &egui::Context) -> Board {
     ctx.data(|d| d.get_temp(slot())).unwrap_or_default()

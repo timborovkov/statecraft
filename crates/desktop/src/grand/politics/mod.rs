@@ -208,9 +208,8 @@ impl Politics {
         let radius = (width * 0.36).clamp(110.0, 190.0);
         let height = radius + 58.0;
         let (rect, response) = ui.allocate_exact_size(Vec2::new(width, height), Sense::click());
-        response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Interest groups")
-        });
+        response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Interest groups"));
         let center = Pos2::new(rect.center().x, rect.top() + radius + 14.0);
         let clout = p.clout();
         let mut order: Vec<GroupKind> = p.coalition.clone();

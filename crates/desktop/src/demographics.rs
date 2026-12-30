@@ -149,7 +149,8 @@ mod tests {
                 let owner = viewer == Viewer::Government(world.player.clone());
                 let ctx = crate::screens::kit::test_context();
                 ctx.set_zoom_factor(scale);
-                let output = ctx.run(
+                let output = crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -157,8 +158,8 @@ mod tests {
                         )),
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::CentralPanel::default().show(ctx, |ui| {
+                    |ui| {
+                        egui::CentralPanel::default().show(ui, |ui| {
                             show(ui, &content, &world, &world.player, viewer.clone())
                         });
                     },

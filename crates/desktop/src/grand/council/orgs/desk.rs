@@ -92,7 +92,7 @@ impl Desk {
                 let (rect, response) = ui.allocate_exact_size(Vec2::splat(30.0), Sense::click());
                 response.widget_info(|| {
                     egui::WidgetInfo::selected(
-                        egui::WidgetType::RadioButton,
+                        egui::Role::RadioButton,
                         true,
                         d.emblem == *e,
                         e.label(),
@@ -125,7 +125,7 @@ impl Desk {
                         ui.allocate_exact_size(Vec2::new(32.0, 38.0), Sense::click());
                     let label = format!("Strike {}", a.label().to_lowercase());
                     response.widget_info(|| {
-                        egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &label)
+                        egui::WidgetInfo::labeled(egui::Role::Button, true, &label)
                     });
                     let color = if response.hovered() { BAD } else { MUTED };
                     ui.painter().rect_filled(rect, 1.0, ROW);

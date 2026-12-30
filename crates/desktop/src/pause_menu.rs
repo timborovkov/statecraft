@@ -133,7 +133,7 @@ impl GameApp {
         let settled = self.pending.is_none();
         let mut page = open.page.clone();
         let mut choice = Choice::Stay;
-        let modal = egui::Modal::new(egui::Id::new("pause_menu"))
+        let modal = egui::Modal::new(egui::Id::unique("pause_menu"))
             .frame(theme::window_frame())
             .show(ctx, |ui| {
                 ui.set_width(if matches!(page, Page::Country { .. }) {
@@ -388,7 +388,7 @@ fn save_page(ui: &mut egui::Ui, name: &mut String, settled: bool) -> Choice {
     theme::section(ui, "Save game");
     let field = ui.add(
         egui::TextEdit::singleline(name)
-            .id(egui::Id::new("pause_save_name"))
+            .id(egui::Id::unique("pause_save_name"))
             .margin(egui::vec2(8.0, 6.0))
             .desired_width(f32::INFINITY),
     );
@@ -425,9 +425,8 @@ fn save_page(ui: &mut egui::Ui, name: &mut String, settled: bool) -> Choice {
 
 fn country_tile(ui: &mut egui::Ui, width: f32, id: &CountryId, name: &str, picked: bool) -> bool {
     let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 34.0), egui::Sense::click());
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, picked, name)
-    });
+    response
+        .widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, picked, name));
     let p = ui.painter();
     let lit = response.hovered() || response.has_focus();
     p.rect(
@@ -509,7 +508,7 @@ mod tests {
             events,
             ..Default::default()
         };
-        let output = ctx.run(input, |ctx| app.render(ctx));
+        let output = crate::testing::frame(ctx, input, |ui| app.render(ui));
         output
             .shapes
             .iter()

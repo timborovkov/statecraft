@@ -545,7 +545,7 @@ impl Cache {
                     .levels
                     .iter()
                     .rev()
-                    .find(|t| t.size()[0] as f32 >= need)
+                    .find(|t| t.resolution()[0] as f32 >= need)
                     .unwrap_or(&slot.levels[0]);
                 let mut mesh = Mesh::with_texture(texture.id());
                 mesh.add_rect_with_uv(

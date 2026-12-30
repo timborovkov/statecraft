@@ -143,8 +143,8 @@ fn alerts_letters_and_the_map_tell_the_same_story() {
     assert!(decisions::blocking(&ctx, &content, &quiet));
     let mut words = vec![];
     for _ in 0..3 {
-        let output = ctx.run(input(1200.0, 900.0, vec![]), |ctx| {
-            decisions::letter_popup(ctx, &content, &quiet);
+        let output = crate::testing::frame(&ctx, input(1200.0, 900.0, vec![]), |_ui| {
+            decisions::letter_popup(&ctx, &content, &quiet);
         });
         words = texts(&output).into_iter().map(|(t, _)| t).collect();
     }
@@ -170,8 +170,8 @@ fn buttons_send_the_order_they_name() {
         let mut desk = Desk::default();
         let mut outcome = None;
         let mut run = |events| {
-            ctx.run(input(560.0, 6000.0, events), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            crate::testing::frame(&ctx, input(560.0, 6000.0, events), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     outcome = desk
                         .section(ui, &content, &world, &id(other))
                         .or(outcome.take());

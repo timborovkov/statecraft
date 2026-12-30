@@ -244,7 +244,7 @@ fn choose<T: Copy + PartialEq>(ui: &mut Ui, title: &str, value: &mut T, options:
                 let (rect, response) =
                     ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::click());
                 response.widget_info(|| {
-                    egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, chosen, label)
+                    egui::WidgetInfo::selected(egui::Role::RadioButton, true, chosen, label)
                 });
                 let p = ui.painter();
                 let state = material::State::of(&response, true).on(chosen);

@@ -295,7 +295,7 @@ impl Stack {
             shell::ground(ctx, &format!("notice_{i}"), rect, |ui| {
                 theme::glass(ui.painter(), rect, 0.0);
                 let body = ui
-                    .interact(rect, Id::new(("notice", i)), Sense::click())
+                    .interact(rect, Id::unique(("notice", i)), Sense::click())
                     .on_hover_text(match line.target {
                         Some(_) => "Open the page this belongs to",
                         None => "Open the chronicle",

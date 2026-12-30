@@ -224,13 +224,15 @@ fn cards_offer_every_answer_and_hand_back_the_order() {
             assert!(decisions::blocking(&ctx, &content, &world));
             let mut answer = None;
             let mut frame = |events| {
-                texts(
-                    &ctx.run(input(1280.0 / scale, 720.0 / scale, events), |ctx| {
-                        if let Some(a) = matter_popup(ctx, &content, &world) {
+                texts(&crate::testing::frame(
+                    &ctx,
+                    input(1280.0 / scale, 720.0 / scale, events),
+                    |_ui| {
+                        if let Some(a) = matter_popup(&ctx, &content, &world) {
                             answer = Some(a);
                         }
-                    }),
-                )
+                    },
+                ))
             };
             for _ in 0..3 {
                 frame(vec![]);
@@ -285,11 +287,15 @@ fn another_powers_page_leads_to_the_treaty_desk() {
     let mut screen = diplomacy::Diplomacy::default();
     let mut words = vec![];
     for _ in 0..2 {
-        words = texts(&ctx.run(input(420.0, 4000.0, vec![]), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
-                screen.show(ui, &content, &world, &id("GBR"));
-            });
-        }));
+        words = texts(&crate::testing::frame(
+            &ctx,
+            input(420.0, 4000.0, vec![]),
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
+                    screen.show(ui, &content, &world, &id("GBR"));
+                });
+            },
+        ));
     }
     assert!(words.iter().any(|(w, _)| w == "Partners"));
     assert!(!asked_for(&ctx), "the request is used once");

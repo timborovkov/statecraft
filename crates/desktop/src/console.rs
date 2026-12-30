@@ -189,7 +189,7 @@ impl GameApp {
         }
         let screen = ctx.content_rect();
         let height = (screen.height() * 0.45).clamp(200.0, 460.0);
-        let id = egui::Id::new("cheat_console");
+        let id = egui::Id::unique("cheat_console");
         let field_id = id.with("line");
         let before = self.console.input.clone();
         let mut enter = false;
@@ -353,7 +353,7 @@ mod tests {
             events,
             ..Default::default()
         };
-        let output = ctx.run(input, |ctx| app.render(ctx));
+        let output = crate::testing::frame(ctx, input, |ui| app.render(ui));
         output
             .shapes
             .iter()

@@ -120,7 +120,8 @@ mod tests {
         id: &CountryId,
         events: Vec<egui::Event>,
     ) -> String {
-        let output = ctx.run(
+        let output = crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(Rect::from_min_size(
@@ -130,8 +131,8 @@ mod tests {
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| body(ui, c, w, id));
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| body(ui, c, w, id));
             },
         );
         output

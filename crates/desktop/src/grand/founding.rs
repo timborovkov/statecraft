@@ -136,7 +136,7 @@ impl Founder {
                     let (rect, response) =
                         ui.allocate_exact_size(Vec2::splat(26.0), Sense::click());
                     response.widget_info(|| {
-                        egui::WidgetInfo::labeled(egui::WidgetType::Button, true, PARTY_COLORS[i])
+                        egui::WidgetInfo::labeled(egui::Role::Button, true, PARTY_COLORS[i])
                     });
                     ui.painter().circle_filled(rect.center(), 10.0, *color);
                     if usize::from(self.color) == i {

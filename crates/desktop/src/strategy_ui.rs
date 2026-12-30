@@ -4,12 +4,13 @@ use grand::decisions::Answer;
 
 impl GameApp {
     /// The world map fills everything behind the interface.
-    pub(crate) fn world_map(&mut self, ctx: &egui::Context) {
+    pub(crate) fn world_map(&mut self, ui: &mut egui::Ui) {
+        let ctx = &ui.ctx().clone();
         if self.world.is_some() {
             self.map.advance_benchmark(ctx);
         }
         self.map
-            .set_covered(self.map_window(ctx).left() - ctx.available_rect().left());
+            .set_covered(self.map_window(ctx).left() - self.free_rect(ctx).left());
         self.map.mark_province(
             (self.tab == Tab::Provinces)
                 .then(|| self.shell.provinces.selected.clone())
@@ -24,7 +25,7 @@ impl GameApp {
         }
         let click = egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::INK))
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 self.map
                     .canvas(ui, &self.content, self.world.as_ref(), &mut self.selected)
             })
@@ -88,7 +89,7 @@ impl GameApp {
         if area.width() < 480.0 {
             return;
         }
-        egui::Area::new(egui::Id::new("map_legend"))
+        egui::Area::new(egui::Id::unique("map_legend"))
             .order(egui::Order::Background)
             .interactable(false)
             .fixed_pos(area.left_bottom() + Vec2::new(10.0, -10.0))

@@ -323,7 +323,8 @@ mod tests {
             };
             let mut selected = world.player.clone();
             let mut frame = |events, offset| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         screen_rect: Some(egui::Rect::from_min_size(
@@ -333,11 +334,11 @@ mod tests {
                         events,
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::SidePanel::left("test_sidebar")
-                            .exact_width(230.)
-                            .show(ctx, |_| {});
-                        egui::CentralPanel::default().show(ctx, |ui| {
+                    |ui| {
+                        egui::Panel::left("test_sidebar")
+                            .exact_size(230.)
+                            .show(ui, |_| {});
+                        egui::CentralPanel::default().show(ui, |ui| {
                             egui::ScrollArea::vertical()
                                 .vertical_scroll_offset(offset)
                                 .show(ui, |ui| {
