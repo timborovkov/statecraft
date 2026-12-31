@@ -11,12 +11,13 @@ fn order(post: Post, candidate: usize) -> StrategyAction {
 #[test]
 fn every_kind_of_government_has_a_full_table() {
     let all = Content::grand_strategy_bundled().unwrap();
-    let players: Vec<String> = all.countries.iter().map(|c| c.id.0.clone()).collect();
-    assert!(players.len() >= 25);
-    for player in &players {
-        let (content, w) = campaign(player);
+    let whole = Content::grand_strategy_world().unwrap();
+    let powers = all.countries.iter().map(|c| (&all, c.id.0.as_str()));
+    let others = ["PAK", "NGA", "KWT", "POL", "VNM", "BOL", "TUR", "AUS"].map(|c| (&whole, c));
+    for (content, player) in powers.chain(others) {
+        let w = World::new(content, CountryId(player.into()), 9).unwrap();
         // Every country hears plans made for its situation, whatever the situation is.
-        let plans = w.plans_here(&content);
+        let plans = w.plans_here(content);
         let own = (plans.iter()).filter(|p| p.fits != proposals::Fits::Everybody);
         assert!(own.count() >= 3 && plans.len() >= 8, "{player}");
         let t = w.cabinet_table().unwrap();
@@ -29,7 +30,15 @@ fn every_kind_of_government_has_a_full_table() {
         let mut first: Vec<_> = names.iter().map(|n| n.split(' ').next()).collect();
         first.dedup();
         assert_eq!(first.len(), 7, "{player}: {names:?}");
-        w.validate(&content).unwrap();
+        for post in Post::ALL {
+            let mut page: Vec<_> = w.candidates(*post).into_iter().map(|c| c.name).collect();
+            page.push(w.minister(*post).unwrap().name.clone());
+            let mut first: Vec<_> = page.iter().map(|n| n.split(' ').next()).collect();
+            first.sort();
+            first.dedup();
+            assert_eq!(first.len(), 4, "{player}: {page:?}");
+        }
+        w.validate(content).unwrap();
     }
 }
 #[test]
