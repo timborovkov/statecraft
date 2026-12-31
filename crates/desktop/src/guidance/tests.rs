@@ -114,6 +114,33 @@ fn every_country_has_a_brief_and_every_word_leads_somewhere() {
 }
 
 #[test]
+fn the_menu_and_the_campaign_never_share_a_frame() {
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.world = None;
+    let size = (1440.0, 940.0);
+    let words = settle(&ctx, &mut app, size);
+    let begin = "Begin as the United Kingdom";
+    let at = words.iter().find(|(t, _)| t == begin).unwrap().1.center();
+    let mut words = vec![];
+    for pressed in [true, false] {
+        let events = vec![
+            egui::Event::PointerMoved(at),
+            egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ];
+        words = frame_with(&ctx, &mut app, size, events);
+    }
+    assert!(app.world.is_some());
+    assert!(shows(&words, "1 January 2000"), "{words:?}");
+    assert!(!shows(&words, "Load campaign") && !shows(&words, begin));
+}
+
+#[test]
 fn good_first_countries_are_easy_different_and_one_click_away() {
     let mut openings = std::collections::BTreeSet::new();
     for (code, game) in briefs::FIRST_CHOICES {
