@@ -278,7 +278,7 @@ impl World {
         let record = |chain: &str, ended, source: StorySource, told: &[StoryBeat]| {
             let chain = find_chain(chain)?;
             Some(StoryRecord {
-                title: chain.title.into(),
+                title: self.cast_words(content, id, source.cast, chain.title),
                 ended,
                 storyline: chain.storyline(),
                 moments: self.story_moments(content, id, chain, &source, told),

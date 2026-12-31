@@ -474,6 +474,17 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                     let pending = desk.st().decisions[0].clone();
                     let card = desk.decision_card(content, &pending).unwrap();
                     let here = format!("{} / {} / {rule}", chain.id, step.id);
+                    // A story may be named after a town, on the card and in the chronicle.
+                    let told = desk.ledger(&desk.player).unwrap().runs[0].clone();
+                    let day = desk.day;
+                    let mut later = desk.clone();
+                    let me = later.player.clone();
+                    later.ledger_mut(&me).keep_tale(told, day);
+                    let names = later.story_records(&content);
+                    let names = names.iter().map(|r| &r.title).chain([&card.caption]);
+                    for name in names {
+                        assert!(!name.contains('{'), "{here}: {name}");
+                    }
                     assert_eq!(
                         card.options.iter().filter(|o| o.silent).count(),
                         1,
