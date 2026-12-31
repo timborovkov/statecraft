@@ -1,7 +1,9 @@
 //! Plays campaigns without a player and lists every change of leader, illness and struggle.
 //! `cargo run --release -p sim-core --example leader_trials -- GBR 730 1 2 3`
 //! With `SAVE=folder` every campaign is saved on its last day, to go on in the game.
-//! With `SANCTIONS=ARG` your government orders sanctions on that country on day 60.
+//! With `SANCTIONS=ARG` your government orders sanctions on that country on day 60
+//! and lifts them on day 240. With `LETTER=1` the campaign stops at the first letter from
+//! somebody who still remembers what you did more than a year ago.
 use sim_core::*;
 
 fn main() {
@@ -10,6 +12,7 @@ fn main() {
     let days: u32 = args.next().map_or(365, |d| d.parse().expect("days"));
     let seeds: Vec<u64> = args.map(|s| s.parse().expect("seed")).collect();
     let content = Content::grand_strategy_world().expect("bundled world");
+    let stop = std::env::var("LETTER").is_ok();
     std::thread::scope(|scope| {
         for seed in seeds {
             let (content, player) = (&content, CountryId(player.clone()));
@@ -18,20 +21,35 @@ fn main() {
                 let mut lines = vec![];
                 let mut last = world.strategy.as_ref().expect("strategy").leaders.clone();
                 for _ in 0..days {
-                    if world.day.units() == 60
-                        && let Ok(target) = std::env::var("SANCTIONS")
-                    {
-                        let action = StrategyAction::ProposePact {
-                            target: CountryId(target),
-                            pact: Pact::Sanctions,
+                    if let Ok(target) = std::env::var("SANCTIONS") {
+                        let (target, pact) = (CountryId(target), Pact::Sanctions);
+                        let action = match world.day.units() {
+                            60 => Some(StrategyAction::ProposePact { target, pact }),
+                            240 => Some(StrategyAction::BreakPact { target, pact }),
+                            _ => None,
                         };
-                        let order = Action::Strategy { action };
-                        world.issue(content, order).expect("sanctions");
+                        if let Some(action) = action {
+                            let order = Action::Strategy { action };
+                            world.issue(content, order).expect("sanctions");
+                        }
                     }
                     world
                         .advance(content, DaySpan::new(1))
                         .expect("a valid day");
-                    let now = &world.strategy.as_ref().expect("strategy").leaders;
+                    let state = world.strategy.as_ref().expect("strategy");
+                    let old_deed = state.proposals.iter().find_map(|p| {
+                        let deed = world.recalls(&p.from, &world.player)?;
+                        (deed.day.units() + 365 < world.day.units()).then_some((&p.from, deed))
+                    });
+                    if let Some((from, deed)) = old_deed.filter(|_| stop) {
+                        let day = world.day.units();
+                        lines.push(format!(
+                            "seed {seed} day {day} {} writes: {}",
+                            from.0, deed.words
+                        ));
+                        break;
+                    }
+                    let now = &state.leaders;
                     if *now == last {
                         continue;
                     }
@@ -72,7 +90,11 @@ fn main() {
                 }
                 println!("{}", lines.join("\n"));
                 if let Ok(folder) = std::env::var("SAVE") {
-                    let path = format!("{folder}/{}-{seed}-day-{days}.json", world.player.0);
+                    let path = format!(
+                        "{folder}/{}-{seed}-day-{}.json",
+                        world.player.0,
+                        world.day.units()
+                    );
                     persistence::save(path.as_ref(), &world, content).expect("saved");
                 }
             });
