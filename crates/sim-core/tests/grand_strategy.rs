@@ -801,11 +801,30 @@ fn five_unattended_years_stay_lively_and_stable() {
                     assert!((8..85).contains(&s.tension));
                     for (id, c) in &world.countries {
                         let gdp = content.country(id).unwrap().gdp.units();
-                        // Nobody sinks into debt; Italy began above a year's output.
+                        // Nobody borrows without end; Italy began above a year's output.
+                        // Bonds in foreign money count at the opening exchange rate, since a
+                        // falling currency adds to them without any new loan.
+                        let currency = i64::from(s.finance.nations[id].currency);
+                        let added: i64 = (c.financing.iter())
+                            .flat_map(|f| &f.instruments)
+                            .filter(|b| {
+                                matches!(
+                                    b.origin,
+                                    DebtOrigin::Bond {
+                                        foreign_money: true,
+                                        ..
+                                    }
+                                )
+                            })
+                            .map(|b| b.outstanding.0 * (10_000 - currency) / 10_000)
+                            .sum();
                         let opening = credit_opening(id).debt;
-                        // Myanmar opens at 90 and owes in foreign money: over 58 campaigns it
-                        // ended between 92 and 112, as its currency fell or held.
-                        assert!(c.debt.0 <= gdp * (opening + 25).max(100) / 100, "{id:?}");
+                        let limit = gdp * (opening + 20).max(100) / 100;
+                        assert!(
+                            c.debt.0 - added.max(0) <= limit,
+                            "{id:?} owes {} of {limit}, {added} of it by its currency",
+                            c.debt.0
+                        );
                         // Nobody hoards: money, goodwill and popularity all have a pull.
                         assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
                         assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
