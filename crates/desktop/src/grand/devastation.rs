@@ -123,10 +123,20 @@ fn worst<'a>(world: &'a World, code: &'a str) -> Option<(&'a str, i32)> {
         .map(|(p, _)| (p, world.devastation(p)))
         .max_by_key(|p| p.1)
 }
+/// Smaller maps paint a whole country: its average, weighted by people.
+fn average(world: &World, code: &str) -> Option<i32> {
+    let (mut sum, mut people) = (0, 0);
+    for (p, _) in state(world)?.provinces_of(code) {
+        let weight = province_profile(p).map_or(1, |x| x.people.max(1));
+        sum += world.devastation(p) * weight;
+        people += weight;
+    }
+    (people > 0).then(|| sum / people)
+}
 pub(super) fn shade(world: &World, code: &str) -> Option<Shade> {
     let level = match state(world)?.province(code) {
         Some(_) => world.devastation(code),
-        None => worst(world, code)?.1,
+        None => average(world, code)?,
     };
     Some(Shade::plain(color(level)))
 }
@@ -143,12 +153,9 @@ pub(super) fn legend() -> Vec<(Color32, String)> {
 }
 pub(super) fn hint(content: &Content, world: &World, code: &str) -> Option<String> {
     if state(world)?.province(code).is_some() {
-        let v = world.devastation(code);
-        return Some(format!(
-            "Devastation {}: {}",
-            percent(v),
-            word(v).to_lowercase()
-        ));
+        // Damaged places say so in every mode, among their other notes.
+        let whole = map_notes(world, code).is_empty();
+        return whole.then(|| "No lasting damage".into());
     }
     let (place, v) = worst(world, code)?;
     Some(if v < 5 {

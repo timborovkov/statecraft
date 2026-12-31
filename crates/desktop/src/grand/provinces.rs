@@ -212,8 +212,10 @@ impl Provinces {
                 });
             });
         });
+        let repair = devastation::section(ui, content, world, &profile.id);
         population::province(ui, world, &profile.id);
-        let mut outcome = cities::section(ui, content, world, &profile.id, &mut self.naming);
+        let cities = cities::section(ui, content, world, &profile.id, &mut self.naming);
+        let mut outcome = repair.or(cities);
         theme::section(ui, "Known for");
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
@@ -237,7 +239,6 @@ impl Provinces {
             )
             .on_hover_ui(|ui| theatre::resistance_tip(ui, content, world, &profile.id, h));
         }
-        outcome = devastation::section(ui, content, world, &profile.id).or(outcome);
         shocks::province(ui, world, &profile.id);
         outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
         outcome = rebellion::province(ui, content, world, &profile.id).or(outcome);

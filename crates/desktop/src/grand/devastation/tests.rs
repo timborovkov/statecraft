@@ -47,9 +47,13 @@ fn the_map_shows_damage_everywhere_and_nothing_is_left_blank() {
     assert_eq!(map.len(), province_profiles().len());
     assert_eq!(map[place.as_str()], color(310));
     assert_eq!(map["JPN.tokyo"], color(0));
-    assert_eq!(shade(&world, "DEU"), Some(Shade::plain(color(310))));
+    // One ruined province does not paint the whole country.
+    let share = province_profile(&place).unwrap().people;
+    let whole = Some(Shade::plain(color(310 * share / 1000)));
+    assert_eq!(shade(&world, "DEU"), whole);
     assert_eq!(hint(&content, &world, "JPN").unwrap(), "No lasting damage");
-    assert!(hint(&content, &world, &place).unwrap().contains("31%"));
+    assert!(hint(&content, &world, "DEU").unwrap().contains("31%"));
+    assert_eq!(hint(&content, &world, &place), None);
     assert!(map_notes(&world, "JPN.tokyo").is_empty());
     assert_eq!(map_notes(&world, &place).len(), 1);
     let words = panel(460.0, |ui| {
