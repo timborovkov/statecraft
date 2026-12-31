@@ -109,6 +109,14 @@ smallest change that would make them sign.
 | Payment, debt relief | Cash at signature, capped by both economies |
 | Tariff cuts, quotas, supply contracts, free trade, investment protection, most-favoured treatment | See [trade and sanctions](trade-and-sanctions.md) |
 
+A partner that gains a lot (8 points or more) signs at once. Otherwise it **bargains
+back**: a letter names what it wants most of what you can still give, and why it says it
+needs it. You can take its terms, decline, or **hold firm** on your own draft. Your
+ambassador says how risky that is. A partner that liked the draft usually gives way; one
+that did not names its last terms, closer to yours, or leaves the table, which costs
+opinion and 60 days without talks. There are never more than two rounds. The terms and
+the risks are original design values.
+
 Two treaties per pair and eight per country. Renewal opens six months before the end.
 Working in a state you promised to leave breaks the treaty.
 

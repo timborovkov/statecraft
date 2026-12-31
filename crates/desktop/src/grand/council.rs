@@ -127,6 +127,8 @@ pub(super) fn offer_title(
     let them = name_of(content, &offer.from.0);
     match &offer.kind {
         StatecraftOfferKind::Treaty(_) => format!("{them} proposes a treaty"),
+        StatecraftOfferKind::Counter { round: 1, .. } => format!("{them} bargains back"),
+        StatecraftOfferKind::Counter { .. } => format!("The last terms of {them}"),
         StatecraftOfferKind::Embassy(EmbassyOffer::Visit) => {
             format!("{them} proposes a state visit")
         }
@@ -175,7 +177,13 @@ pub(super) fn offer_terms(
             accept,
         })
     };
-    if let StatecraftOfferKind::Treaty(draft) = &offer.kind {
+    if let Some(words) = world.counter_reason(content, offer) {
+        ui.add(egui::Label::new(RichText::new(words).font(body(14.5)).color(PARCHMENT)).wrap());
+        ui.add_space(4.0);
+    }
+    if let StatecraftOfferKind::Treaty(draft) | StatecraftOfferKind::Counter { draft, .. } =
+        &offer.kind
+    {
         two_lists(
             ui,
             content,
@@ -215,6 +223,24 @@ pub(super) fn offer_terms(
         )
         .or(outcome.take());
     });
+    // A partner that bargains back can be told that your draft stands.
+    if matches!(offer.kind, StatecraftOfferKind::Counter { round: 1, .. }) {
+        let firm = craft(StatecraftOrder::HoldFirm { offer: offer.id });
+        if let Ok(q) = world.strategy_quote(content, &world.player, &firm)
+            && let Some(word) = q.lines.first()
+        {
+            note(ui, format!("{word}."));
+        }
+        outcome = order_button(
+            ui,
+            content,
+            world,
+            firm,
+            "Hold firm on your draft",
+            "shield",
+        )
+        .or(outcome.take());
+    }
     outcome
 }
 /// Articles of a deal side by side.

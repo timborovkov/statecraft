@@ -492,10 +492,23 @@ impl World {
                         favour: false,
                     },
                 });
-                if self.strategy_terms(content, id, &order).is_err() {
+                let Ok(quote) = self.strategy_terms(content, id, &order) else {
                     return Later;
+                };
+                // The talks were the focus itself; nobody starts them again at the end.
+                let agreed = quote.acceptance.is_some_and(|a| a.accepted());
+                match order {
+                    StrategyAction::Statecraft(StatecraftOrder::ProposeTreaty {
+                        target,
+                        draft,
+                    }) if agreed
+                        && id == &self.player
+                        && quote.cash.0 <= self.countries[id].available_cash().0 =>
+                    {
+                        self.sign_treaty(content, id, &target, &draft);
+                    }
+                    order => self.focus_free_order(content, id, &order),
                 }
-                self.focus_free_order(content, id, &order);
             }
             R::Embassy(code) => {
                 let to = power(code);

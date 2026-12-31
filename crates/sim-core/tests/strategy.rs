@@ -20,6 +20,7 @@ mod embassies;
 mod espionage;
 mod focus_trees;
 mod grand_strategy;
+mod haggling;
 mod handover;
 mod home_market;
 mod independence;
