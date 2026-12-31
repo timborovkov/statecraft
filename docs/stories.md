@@ -157,9 +157,9 @@ fitting focus that comes earlier, that one sets it off as well. All other countr
 | Pakistan | The Buffalo in Class Two | Staff the Village Schools |
 | Poland | The Brass Band of Pit Seven | Retrain the Miners or Keep the Mines Open |
 | Russia | The Town at the End of the Rails | Far East Development |
-| Saudi Arabia | The First Taxi | Women's Right to Drive or Social Liberalisation |
+| Saudi Arabia | The First Taxi | Women's Right to Drive |
 | South Africa | The Street That Stayed Lit | End of Power Cuts or New Coal Power Stations or Karoo Solar Power |
-| South Korea | Ten O'Clock at Night | Limit Evening Cram Schools or Reward Exam Results |
+| South Korea | Ten O'Clock at Night | Limit Evening Cram Schools |
 | Spain | The Well between Two Regions | Ebro Water Transfer or Desalination and Leak Repair |
 | Sweden | The Winter Pasture | Steel Without Coal or Sami Land Rights |
 | Turkey | Number Fourteen | Earthquake-Safe Housing |

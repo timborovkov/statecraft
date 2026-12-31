@@ -600,7 +600,13 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:line_airfield:camp" => Scene::Road,
         "story:ind_monsoon:cloud" => Scene::Storm,
         "story:zaf_grid:sunroof" | "story:jpn_cradle:dolls" => Scene::Fields,
-        "story:deu_east:letter" => Scene::Desk,
+        "story:deu_east:letter" | "story:deed_ten:after" => Scene::Desk,
+        "story:deed_village:street"
+        | "story:deed_grandmother:closing"
+        | "story:deed_well:dye"
+        | "story:deed_canal:after" => Scene::Square,
+        "story:deed_shop:night" => Scene::NightCity,
+        "story:deed_buffalo:gate" => Scene::Fields,
         "story:junta_barracks:cadet" => Scene::Parade,
         "story:gbr_pound:club"
         | "story:clergy_scholars:friday"
