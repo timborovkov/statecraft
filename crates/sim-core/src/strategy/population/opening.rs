@@ -418,6 +418,7 @@ fn settle_land(code: &str, facts: &LandFacts, grounds: &[Ground]) -> Vec<(String
                     posts: [0; POP_JOBS],
                     homes: g.people * 102 / 100,
                     month: PopFlows::default(),
+                    killed: 0,
                     market: None,
                 },
             )

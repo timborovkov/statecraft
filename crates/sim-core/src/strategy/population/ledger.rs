@@ -196,7 +196,7 @@ impl World {
                     }
                     let after = c.bands();
                     let dead: [i64; 3] = std::array::from_fn(|i| before[i] - after[i]);
-                    p.month.deaths += dead.iter().sum::<i64>();
+                    p.killed += dead.iter().sum::<i64>();
                     if let Some(page) = step.page(self, id, &country.0) {
                         add_bands(&mut page.deaths, dead);
                     }
@@ -230,7 +230,7 @@ impl World {
                 let followed = p.market.is_some();
                 for c in &mut p.communities {
                     let n = c.lose_soldiers(parts.next().unwrap_or(0), followed);
-                    p.month.deaths += n;
+                    p.killed += n;
                     if let Some(page) = step.page(self, id, &code) {
                         add_bands(&mut page.deaths, [0, n, 0]);
                     }
