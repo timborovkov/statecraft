@@ -218,6 +218,30 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
 }
 
 #[test]
+fn the_welcome_names_the_first_problem_and_comes_before_its_letter() {
+    for size in SIZES {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx, start("GBR"));
+        app.shell.announced.clear();
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, "Your mandate begins") && shows(&words, "Flu is filling"));
+        assert!(!shows(&words, "The Hospitals Are Full"), "{words:?}");
+        click(&ctx, &mut app, size, "Continue");
+        let words = settle(&ctx, &mut app, size);
+        assert!(
+            shows(&words, "The Hospitals Are Full"),
+            "{size:?}: {words:?}"
+        );
+        assert!(!shows(&words, "Your mandate begins"));
+    }
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("DEU"));
+    app.shell.announced.clear();
+    let words = settle(&ctx, &mut app, SIZES[0]);
+    assert!(shows(&words, "Your mandate begins") && !shows(&words, "Flu"));
+}
+
+#[test]
 fn cards_stay_inside_the_window_with_and_without_a_panel() {
     for code in ["DEU", "SAU"] {
         for size in SIZES {

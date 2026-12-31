@@ -525,7 +525,7 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         }
         "story:ind_monsoon:cloud" => Scene::Storm,
         "story:zaf_grid:sunroof" | "story:jpn_cradle:dolls" => Scene::Fields,
-        "story:deu_east:letter" => Scene::Desk,
+        "story:deu_east:letter" | "story:gbr_winter:bill" => Scene::Desk,
         "story:junta_barracks:cadet" => Scene::Parade,
         "story:gbr_pound:club"
         | "story:clergy_scholars:friday"

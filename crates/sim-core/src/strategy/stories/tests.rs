@@ -523,6 +523,8 @@ fn a_story_about_this_kind_of_country_comes_before_one_that_fits_anybody() {
         for code in ["SAU", "GBR", "PAK"] {
             let mut w = World::new(&content, CountryId(code.into()), seed).unwrap();
             let me = w.player.clone();
+            // The situation of the first day is not drawn by lot.
+            *w.ledger_mut(&me) = StoryLedger::default();
             for day in (50..4_000).step_by(30) {
                 w.day = CampaignDay::new(day);
                 w.start_story(&content, &me);

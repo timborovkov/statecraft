@@ -2,6 +2,7 @@
 use super::super::roster::home_region;
 use super::super::views::name;
 use super::bubble_run::waits_for_a_bubble;
+use super::openings::opens_the_campaign;
 use super::*;
 
 /// Chance in percent, each month, that a government with little on its plate starts
@@ -73,7 +74,10 @@ impl World {
                 self.end_story(id, &chain);
             } else if id != &self.player {
                 self.ai_story(content, id, &chain, &step);
-            } else if self.card_room() {
+            } else if self.card_room()
+                || opens_the_campaign(&chain) && self.st().decisions.is_empty()
+            {
+                // The first situation comes to its end while the player remembers it.
                 self.open_story(content, &chain, &step);
             }
         }
@@ -133,7 +137,10 @@ impl World {
             day,
             expires: CampaignDay::new(day.units() + DECISION_DAYS),
         });
-        self.note_card();
+        // The card of the first day takes no room from the stories of the first year.
+        if day.units() > 0 {
+            self.note_card();
+        }
         self.event(&player, true, format!("Decision needed: {title}."));
     }
     /// A story about one system of rule ends with that system.
@@ -224,7 +231,7 @@ impl World {
                 Scope::System(r) => r & rule != 0,
                 Scope::World => false,
             })
-            .filter(|c| !waits_for_a_bubble(c.id))
+            .filter(|c| !waits_for_a_bubble(c.id) && !opens_the_campaign(c.id))
             .filter(|c| !ledger.runs.iter().any(|r| r.chain == c.id))
             .filter(|c| {
                 ledger

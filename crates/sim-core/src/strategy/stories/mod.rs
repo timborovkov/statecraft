@@ -33,6 +33,7 @@ mod finland;
 mod italy;
 mod mideast_africa;
 mod occasions;
+mod openings;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
 mod places;
@@ -51,6 +52,7 @@ mod world;
 
 pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
+pub use openings::FirstSituation;
 pub use view::*;
 
 use super::*;
@@ -477,6 +479,7 @@ mod prelude {
 }
 fn chains() -> impl Iterator<Item = &'static Chain> {
     [
+        openings::CHAINS,
         europe::CHAINS,
         russia::CHAINS,
         americas::CHAINS,

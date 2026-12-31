@@ -11,7 +11,8 @@ The situation a national story grows out of is well-known background about the c
 **Everything that happens in a story is invented**, and so is every price, chance and effect. No story
 retells an event after that date, names a person, company, party or armed group, or claims to be a
 forecast. The background is general knowledge; no source is cited for it, and it adds no historical
-fact to the data packs.
+fact to the data packs. First situations are the exception: they say what was true on the first day, and
+[their sources are listed](start-of-2000.md#first-situations).
 
 Land that is disputed is described neutrally. Crimea is Ukrainian, and the fleet in Sevastopol is
 there on a lease. Kashmir is "claimed by both", and Taiwan and the two Koreas take their own decisions
@@ -62,6 +63,15 @@ causes and without a date. The pack itself is unchanged; see
   by what it does for them now: cautious cabinets avoid gambles, shaky ones look after order first,
   poor ones count the money.
 
+### First situations
+
+A country can open with a story of its own instead of waiting for one. Its first card lies on the desk on
+1 January 2000, after the welcome, which names the problem. Its second card comes a month or so after the
+answer, as soon as no other decision is open. Neither the first card nor the wait takes room from the
+pace of the other stories, and the story is never drawn by lot. Computer governments do not have one, and a country
+without one opens as before. The table is in `openings.rs`. Only the United Kingdom has an entry, as the
+model for others. A campaign saved before first situations existed does not get one.
+
 ### Awaited occasions
 
 Three occasions were already being prepared on 1 January 2000: the summit of the United Nations, the
@@ -83,7 +93,7 @@ is told once per campaign. A shared one can begin again after nine years at the 
 
 | Belongs to | Stories |
 |---|---|
-| United Kingdom | The Railways; The Pound and the Continent; The Last Easy Oil; Four Nations, One Kingdom; The Waiting List* |
+| United Kingdom | A Winter of Flu (first situation); The Railways; The Pound and the Continent; The Last Easy Oil; Four Nations, One Kingdom; The Waiting List* |
 | United States | What to Do with a Surplus; Cheap Gasoline; The Town the Factory Left; The Bill in the Envelope; The Machines on the Night Shift* |
 | France | Thirty-Five Hours; The Other Side of the Ring Road; The Nuclear Bargain; Old Friends in Africa; The Age of Sixty* |
 | Germany | The Eastern Bill; Four Million Letters; The Valve in the Snow; The Switch; Empty Classrooms* |

@@ -20,6 +20,21 @@ Four other dated events of the published content pack are taken out while it is 
 correction still opens. The pack also named the Republican candidate chosen during 2000 as leader of his
 party; the campaign now opens with the [Speaker of the House](https://en.wikipedia.org/wiki/Dennis_Hastert).
 
+## First situations
+
+A country can open with a problem of its own: a decision card that waits on 1 January 2000. The
+situation is sourced. The answers, their prices, their effects and the second card are invented, as in
+every [story](stories.md). So far only the United Kingdom has one.
+
+| Country | What the first card says | Source |
+|---|---|---|
+| United Kingdom | Flu had spread through every region since early December, hospitals did little planned surgery to keep beds free, and intensive care was under strain | [House of Commons, 10 January 2000](https://api.parliament.uk/historic-hansard/commons/2000/jan/10/influenza) |
+| United Kingdom | The government had promised to shorten waiting lists by 100,000 | [Written answer, 9 February 2000](https://api.parliament.uk/historic-hansard/written-answers/2000/feb/09/waiting-lists) and [House of Lords, 17 January 2000](https://api.parliament.uk/historic-hansard/lords/2000/jan/17/nhs-waiting-lists) |
+| United Kingdom | It spent a smaller share of its income on health than most neighbours: about 6.8% in total, against an average of 8.0% for the rest of the European Union in 1998 | [House of Lords, 2 February 2000](https://api.parliament.uk/historic-hansard/lords/2000/feb/02/national-health-service), a figure given in a speech, and [written answer, 8 January 2002](https://api.parliament.uk/historic-hansard/written-answers/2002/jan/08/european-health-services), from OECD data |
+
+The debate of 10 January looks back on the weeks before it. The card describes the first day in the
+same words, without its figures, because those are from the days after.
+
 ## Elections
 
 Opening dates are those fixed, or the latest ones allowed, by the law in force on 1 January 2000.
