@@ -304,9 +304,7 @@ impl World {
             self.call_early_election(id);
             "The government falls and the country goes back to the polls.".into()
         } else {
-            // The older rules replace leaders who have lost the elite.
-            let c = &mut **self.countries.get_mut(id).expect("country");
-            c.elite_support = c.elite_support.min(35);
+            self.drop_leader(id);
             "The inner circle turns on the leader. A successor is being chosen.".into()
         };
         self.record_politics(id, true, text);
