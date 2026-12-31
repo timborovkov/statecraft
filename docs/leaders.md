@@ -61,6 +61,9 @@ want a fresh start with one country that was on bad terms (+16 to where the rela
 turn on one that was on good terms (−18). Dealmakers and forgiving leaders do the first more often, proud,
 bold and suspicious ones the second. The leaders of 2000 have neither: the opening relations are theirs.
 
+Successors are invented, and a name does not say whether they are a king or a queen. From the first change on,
+an office such as King, Sultan or Chairman is therefore called Monarch or Chair.
+
 ## Age, illness and death
 
 Leaders age. Once a month the yearly risk of their age (the table monarchs already use) decides whether
