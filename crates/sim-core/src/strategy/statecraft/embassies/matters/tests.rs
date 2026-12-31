@@ -134,6 +134,11 @@ fn grows_into_a_crisis(c: &Content, me: &str, them: &str) {
         assert_eq!(settled.origin.as_ref(), Some(&origin));
         let news = &w.events.last().unwrap().text;
         assert!(news.contains(&origin.about), "{news}");
+        // A damaged save is refused, not opened and then tripped over.
+        w.validate(c).unwrap();
+        let settled = w.sc_mut().settled_crises.last_mut().unwrap();
+        settled.origin.as_mut().unwrap().steps.clear();
+        assert!(w.validate(c).is_err());
         return;
     }
     panic!("no crisis between {me} and {them} in 80 campaigns");

@@ -16,6 +16,7 @@ mod cast;
 mod effects;
 mod lines;
 mod run;
+mod situations;
 mod view;
 
 mod americas;
@@ -116,6 +117,9 @@ pub struct StoryLedger {
     pub ended: BTreeMap<String, CampaignDay>,
     /// Choices that later chapters remember.
     pub marks: BTreeMap<String, CampaignDay>,
+    /// Situations that hold in this country, and since when.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub situations: BTreeMap<String, CampaignDay>,
     /// Days on which cards were shown within the last year.
     pub shown: Vec<CampaignDay>,
     /// Occasional events a computer-run government has already met.
@@ -238,6 +242,8 @@ enum Gauge {
     Towns,
     /// Peoples with at least a twentieth of the population each.
     Peoples,
+    /// Languages that at least a twentieth of the population each speak at home.
+    Tongues,
     Navy,
 }
 /// Families of faith, as the table of peoples groups them.
@@ -282,6 +288,12 @@ enum If {
     Not(&'static [&'static str]),
     /// One of these countries: its land, neighbours or trade are what the story is about.
     Among(&'static [&'static str]),
+    /// A treaty with another country is in force.
+    Bound,
+    /// A crisis or a war with another country ended not long ago.
+    Shaken,
+    /// At least this much ill will between this country and a neighbour.
+    ColdBorder(i32),
     /// The opposite of another fact.
     No(&'static If),
     /// At least one of these.
@@ -364,6 +376,8 @@ struct Chain {
     /// The policies it grows out of. A chain with roots is a storyline: it never begins by
     /// lot, but always some weeks after one of these focuses was finished.
     roots: &'static [Root],
+    /// Lasting situations it can grow out of as well, whatever the plan says.
+    stirs: &'static [Root],
     /// The systems of rule it makes sense under.
     under: Rule,
     /// Who and what it speaks of; a country without them does not live through it.
@@ -390,6 +404,7 @@ const fn chain(
         title,
         scope,
         roots: &[],
+        stirs: &[],
         under: ANY,
         needs: &[],
         cause,
@@ -402,6 +417,10 @@ const fn chain(
 impl Chain {
     const fn grows(mut self, roots: &'static [Root]) -> Self {
         self.roots = roots;
+        self
+    }
+    const fn stirred(mut self, stirs: &'static [Root]) -> Self {
+        self.stirs = stirs;
         self
     }
     const fn under(mut self, rule: Rule) -> Self {
@@ -700,7 +719,7 @@ impl World {
                         })
                         && cause
                             .as_ref()
-                            .is_none_or(|x| x.day <= day && c.roots.iter().any(|r| r.0 == x.focus))
+                            .is_none_or(|x| x.day <= day && c.root(&x.focus).is_some())
                 })
             };
             if l.runs.iter().any(|r| !sound(&r.told, &r.cause, &r.chain))
@@ -715,6 +734,8 @@ impl World {
                 .iter()
                 .any(|(c, d)| *d > day || find_chain(c).is_none())
                 || l.marks.values().chain(l.met.values()).any(|d| *d > day)
+                || (l.situations.iter())
+                    .any(|(s, d)| *d > day || situations::situation(s).is_none())
                 || l.shown.iter().any(|d| *d > day)
                 || l.shown.len() > 16
             {
