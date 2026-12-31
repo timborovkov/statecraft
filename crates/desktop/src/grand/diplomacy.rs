@@ -261,6 +261,13 @@ impl Diplomacy {
         hero(ui, content, world, other, rank_of(&ranking, other));
         gauge(ui, content, world, other, relation.opinion);
         status_chips(ui, content, world, state, other, &relation);
+        if let Some(l) = world.leader_of(other) {
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+                ui.label(RichText::new(&l.name).font(bold(13.0)).color(MUTED));
+                leaders::trait_chips(ui, &l.traits);
+            });
+        }
         deal::relationship(ui, content, world, state, other);
 
         tabs(

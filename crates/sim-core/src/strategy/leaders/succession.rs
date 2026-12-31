@@ -278,9 +278,15 @@ impl World {
             }
             return;
         };
-        if l.government != self.countries[id].government_number {
-            self.welcome(content, id, self.arrival(id), None);
+        if l.government == self.countries[id].government_number {
+            return;
         }
+        let mut came = self.arrival(id);
+        if came == Arrival::Circle && self.crowned(content, id) {
+            self.pass_crown(content, id, "The family council sets the monarch aside");
+            came = Arrival::Crown;
+        }
+        self.welcome(content, id, came, None);
     }
     fn arrival(&self, id: &CountryId) -> Arrival {
         let p = self.polity(id);
@@ -300,6 +306,8 @@ impl World {
         came: Arrival,
         heir: Option<String>,
     ) {
+        let elect = roster::president_elect(id, self.countries[id].government_number.0).is_some();
+        let came = if elect { Arrival::Election } else { came };
         let old = self.ld_mut().leaders.remove(id);
         let was = old.as_ref().map(|l| l.name.clone()).unwrap_or_default();
         let number = self.countries[id].government_number;

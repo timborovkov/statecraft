@@ -1,0 +1,65 @@
+//! Plays campaigns without a player and lists every change of leader, illness and struggle.
+//! `cargo run --release -p sim-core --example leader_trials -- GBR 730 1 2 3`
+use sim_core::*;
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let player = args.next().unwrap_or_else(|| "GBR".into());
+    let days: u32 = args.next().map_or(365, |d| d.parse().expect("days"));
+    let seeds: Vec<u64> = args.map(|s| s.parse().expect("seed")).collect();
+    let content = Content::grand_strategy_world().expect("bundled world");
+    std::thread::scope(|scope| {
+        for seed in seeds {
+            let (content, player) = (&content, CountryId(player.clone()));
+            scope.spawn(move || {
+                let mut world = World::new(content, player, seed).expect("campaign");
+                let mut lines = vec![];
+                let mut last = world.strategy.as_ref().expect("strategy").leaders.clone();
+                for _ in 0..days {
+                    world
+                        .advance(content, DaySpan::new(1))
+                        .expect("a valid day");
+                    let now = &world.strategy.as_ref().expect("strategy").leaders;
+                    if *now == last {
+                        continue;
+                    }
+                    for (id, l) in &now.leaders {
+                        let before = last.leaders.get(id);
+                        let day = world.day.units();
+                        if before.is_none_or(|b| b.name != l.name) {
+                            let was = before.map_or("nobody", |b| b.name.as_str());
+                            let side = |c: &Option<CountryId>| {
+                                c.as_ref().map_or("-", |c| c.0.as_str()).to_owned()
+                            };
+                            lines.push(format!(
+                                "seed {seed} day {day} {}: {was} -> {} ({}), {:?}, warm {} wary {}",
+                                id.0,
+                                l.name,
+                                traits_said(&l.traits),
+                                l.came,
+                                side(&l.warm_to),
+                                side(&l.wary_of),
+                            ));
+                        } else if l.illness.is_some() && before.is_some_and(|b| b.illness.is_none())
+                        {
+                            lines.push(format!("seed {seed} day {day} {}: {} ill", id.0, l.name));
+                        }
+                    }
+                    for id in now
+                        .struggles
+                        .keys()
+                        .filter(|k| !last.struggles.contains_key(k))
+                    {
+                        let day = world.day.units();
+                        lines.push(format!(
+                            "seed {seed} day {day} {}: struggle for power",
+                            id.0
+                        ));
+                    }
+                    last = now.clone();
+                }
+                println!("{}", lines.join("\n"));
+            });
+        }
+    });
+}

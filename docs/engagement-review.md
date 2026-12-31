@@ -1,8 +1,12 @@
 # Making the game engaging
 
 A review of why the [grand-strategy campaign](grand-strategy.md) can feel mechanical, and a list of
-changes in order of importance. **Everything under "Change" is a design proposal; nothing here is built.**
+changes in order of importance. **Everything under "Change" is a design proposal, unless listed under [Built so far](#built-so-far).**
 It adds no requirement IDs. The formal scope stays in the [implementation order](implementation-order.md).
+
+## Built so far
+
+- Item 1: [leaders](leaders.md) with traits, age, illness, death and struggles for power. Written traits exist for Britain and the governments it deals with. Whether players guess reactions right waits for a playtest.
 
 ## In short
 

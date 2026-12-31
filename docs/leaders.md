@@ -1,0 +1,68 @@
+# Leaders
+
+Heads of government in the [grand-strategy campaign](grand-strategy.md) are people. This page
+describes the rules of `crates/sim-core/src/strategy/leaders/`. They answer item 1 of the
+[engagement review](engagement-review.md) and hold for every system of rule.
+
+## Temperament
+
+Every leader has two or three traits. A trait does two things: it moves how assertive the whole
+government is, on the scale of 0 to 100 that its crises, threats, rivalries and wars already use, and it
+stands as a named reason in every answer that government gives ("Lionel Jospin is cautious").
+
+| Trait | Assertive | What it changes |
+|---|---:|---|
+| Proud | +6 | Gives way in a crisis −8, accepts bases −8, compromise −5, peace terms −6 |
+| Cautious | −12 | Gives way +8, non-aggression pacts +8, peace +6, compromise +4, other pacts and treaties −6 |
+| Bold | +14 | Gives way −6, alliances +6, non-aggression −6, peace −5 |
+| Vengeful | +4 | Gives way −3, compromise −6, peace −6 |
+| Forgiving | −6 | Compromise +6, peace and non-aggression +4, gives way +2 |
+| Dealmaker | −3 | Compromise +10, treaties +8, pacts +6, peace and bases +5, gives way +3; proposes treaties more often |
+| Principled | 0 | Treaties and pacts +3 for a clean proposer, −9 for one with 20 infamy or more |
+| Suspicious | +3 | Treaties, trade pacts and alliances −7, non-aggression and bases −4 |
+
+Cautious excludes Bold, Vengeful excludes Forgiving and Dealmaker excludes Suspicious. The reputation of
+your own leader counts a little when you propose: others sign more readily with a dealmaker, and give way
+sooner to somebody bold.
+
+Traits follow only from the seed, the country and the name. That is why the profile of a country can show
+what the leader of its opposition would be like before the vote.
+
+## New leaders
+
+Successors are people already on the stage. An election brings the chair of the winning party, a coup or a
+revolution the leader of the group behind it, and a ruling circle one of its own wings. A new leader may
+want a fresh start with one country that was on bad terms (+16 to where the relationship settles) and may
+turn on one that was on good terms (−18). Dealmakers and forgiving leaders do the first more often, proud,
+bold and suspicious ones the second. The leaders of 2000 have neither: the opening relations are theirs.
+
+## Age, illness and death
+
+Leaders age. Once a month the yearly risk of their age (the table monarchs already use) decides whether
+they fall ill or die suddenly. An illness ends after two to seven months in recovery, resignation or death.
+Elected leaders step down more often, others hold on. A government whose leader is ill is less assertive.
+Where the press is not free, the world only hears rumours.
+
+| System | Who follows |
+|---|---|
+| Elected | The ruling party chooses, usually its chair; partners and bills stay |
+| Absolute monarchy | The crown's own line of succession |
+| Other closed systems, succession at 60 or more | The strongest wing of the ruling circle, the same day |
+| Other closed systems, succession below 60 | A struggle for power |
+
+A struggle lasts 120 days. The strongest claimant holds the office meanwhile, unrest rises, the inner
+circle is less loyal, and others hesitate to sign anything. You may put your government behind one
+claimant once, for 30 influence. The odds are shown. If an embittered old guard loses and loyalty is low,
+its officers begin to plot.
+
+## Facts and inventions
+
+- **From public biographies**: names of the opening leaders (already in the game) and the birth years in
+  `leaders/known.rs`. Where no year is recorded there, the game draws an age and does not show it.
+- **Authored**: the traits of the 26 opening leaders written for Britain and the governments it deals
+  with, and every number above. They are a reading chosen to play well, not a judgement of real people.
+- **Drawn**: traits of everybody else.
+- **Invented**: every successor. No illness, death or change of office in a campaign describes a real event.
+  The two exceptions are the presidents-elect of Guatemala and Uruguay, whose elections were held in 1999.
+
+Old saves gain leaders on their first day and keep playing.

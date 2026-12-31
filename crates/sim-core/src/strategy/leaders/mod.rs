@@ -247,8 +247,10 @@ impl World {
             all.filter(|p| &p.country == id).collect()
         })
     }
+    /// Only the year of birth is kept, so everybody has their birthday in the middle of it.
     pub fn leader_age(&self, leader: &Leader) -> Option<i32> {
-        leader.age_known.then(|| self.year() - leader.born)
+        let early = i32::from(self.day.units() * 100 % 36_525 * 2 < 36_525);
+        leader.age_known.then(|| self.year() - leader.born - early)
     }
     /// A draw about one person that never changes.
     pub(super) fn person_draw(&self, id: &CountryId, name: &str, key: &str, n: i32) -> i32 {

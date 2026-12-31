@@ -76,7 +76,7 @@ fn everybody_who_leads_has_a_temperament() {
     }
     let blair = leader(&w, "GBR");
     assert_eq!(blair.name, "Tony Blair");
-    assert_eq!(w.leader_age(&blair), Some(47));
+    assert_eq!(w.leader_age(&blair), Some(46));
     assert_eq!(blair.traits, [LeaderTrait::Bold, LeaderTrait::Dealmaker]);
     // Countries under a collective have no single face.
     assert!(w.leader_of(&id("SOM")).is_none());
