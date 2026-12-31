@@ -19,6 +19,8 @@ simple_enum!(
 );
 /// Opinion of a government from which the minister lends to it.
 const LEND_AT: i32 = 25;
+/// How every report of the minister begins.
+pub const MINISTER_REPORTS: &str = "On your standing instructions, the foreign minister ";
 
 impl Errand {
     /// The rule the minister follows, told to the player before the instruction is given.
@@ -36,6 +38,22 @@ impl Errand {
             }
             Self::Votes => "Votes as our interests in the matter say.",
         }
+    }
+}
+impl StrategyAction {
+    /// Whether this is an order the minister can give for the player. Only these stand in
+    /// the journal as automatic orders of the player's own government.
+    pub(crate) fn settles_an_errand(&self) -> bool {
+        matches!(
+            self,
+            Self::Respond { .. }
+                | Self::Finance(FinanceOrder::AnswerLoan { .. })
+                | Self::Statecraft(
+                    StatecraftOrder::AnswerOffer { .. }
+                        | StatecraftOrder::Embassy(EmbassyOrder::Settle { .. })
+                        | StatecraftOrder::Organisation(OrgOrder::Vote { .. })
+                )
+        )
     }
 }
 /// What to do with one paper, and how the minister reports it.
@@ -103,14 +121,7 @@ impl World {
         let me = self.player.clone();
         for work in self.errands(content) {
             if self.ai_order(content, &me, work.order) {
-                self.event(
-                    &me,
-                    false,
-                    format!(
-                        "On your standing instructions, the foreign minister {}",
-                        work.report
-                    ),
-                );
+                self.event(&me, false, format!("{MINISTER_REPORTS}{}", work.report));
             }
         }
     }

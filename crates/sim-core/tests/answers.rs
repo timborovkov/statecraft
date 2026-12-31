@@ -223,7 +223,7 @@ fn ministry(errands: &[Errand]) -> (Content, World) {
 }
 fn reports(world: &World) -> Vec<&str> {
     (world.events.iter())
-        .filter(|e| e.text.starts_with("On your standing instructions"))
+        .filter(|e| e.text.starts_with(MINISTER_REPORTS))
         .map(|e| e.text.as_str())
         .collect()
 }
@@ -245,11 +245,16 @@ fn the_foreign_minister_settles_small_matters_only_when_told_to() {
     let (content, mut alone) = ministry(&[]);
     let (_, mut world) = ministry(Errand::ALL);
     let (mut waited, mut left) = (0, 0);
-    for _ in 0..365 {
+    for day in 1..=365 {
         alone.advance(&content, DaySpan::new(1)).unwrap();
         world.advance(&content, DaySpan::new(1)).unwrap();
         waited += small_papers(&alone, &content);
         left += small_papers(&world, &content);
+        if day == 120 {
+            // The minister's orders repeat themselves from the player's own.
+            assert!(!reports(&world).is_empty());
+            assert!(persistence::replay(&world, &content).unwrap() == world);
+        }
     }
     assert!(reports(&alone).is_empty(), "{:?}", reports(&alone));
     let told = reports(&world);
@@ -263,8 +268,8 @@ fn the_foreign_minister_settles_small_matters_only_when_told_to() {
     }
     // The instruction survives saving, can be taken back once, and does not follow the
     // player into another government.
-    let saved = serde_json::to_string(&world).unwrap();
-    let back: World = serde_json::from_str(&saved).unwrap();
+    let saved = persistence::encode(&world, &content).unwrap();
+    let back = persistence::decode(&saved, &content).unwrap();
     assert!(back == world && back.delegated(Errand::Votes));
     let stop = Action::Strategy {
         action: craft(StatecraftOrder::Instruct {

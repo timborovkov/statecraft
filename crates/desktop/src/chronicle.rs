@@ -27,6 +27,9 @@ fn kind(event: &Event) -> (Kind, &'static str) {
         Some(EventContext::Treaty { .. }) => return (Kind::Abroad, "handshake"),
         _ => {}
     }
+    if event.text.starts_with(MINISTER_REPORTS) {
+        return (Kind::Abroad, "handshake");
+    }
     let text = event.text.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|word| text.contains(word));
     if text.contains("review") && !event.important {
