@@ -69,7 +69,9 @@ impl World {
         {
             for pact in [Pact::Alliance, Pact::Nonaggression, Pact::Trade] {
                 if !state.has_pact(me, them, pact)
-                    && !(pact == Pact::Nonaggression && state.has_pact(me, them, Pact::Alliance))
+                    && !(pact == Pact::Nonaggression
+                        && (state.has_pact(me, them, Pact::Alliance)
+                            || self.sc().orgs.pledged(&me.0, &them.0).is_some()))
                     && self.pact_acceptance(content, me, them, pact).accepted()
                 {
                     return Some(Intention::WouldSign(pact));
