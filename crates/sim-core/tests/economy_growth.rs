@@ -108,6 +108,48 @@ fn who_builds_more_eats_less_now_and_makes_more_later() {
     assert!(more * 100 > less * 103, "{more} against {less}");
 }
 #[test]
+fn new_plant_is_better_than_old_plant_only_behind_the_leaders() {
+    let mill = eco_table().kind("textile_mill").unwrap();
+    // Open one mill a fifth larger, and compare what a worker makes in it with before.
+    let better = |code: &str| {
+        let mut s = opening().clone();
+        let place = s.places_of(code).find(|p| p.building(mill).is_some());
+        let place = place.unwrap().id.clone();
+        let skill = |s: &EcoState| {
+            let p = s.places_of(code).find(|p| p.id == place).unwrap();
+            p.building(mill).unwrap().skill
+        };
+        let (before, size) = (
+            skill(&s),
+            s.places_of(code)
+                .find(|p| p.id == place)
+                .and_then(|p| p.building(mill))
+                .unwrap()
+                .size,
+        );
+        let queue = &mut s.lands.get_mut(code).unwrap().queue;
+        queue.clear();
+        queue.push(EcoProject {
+            id: 1,
+            place: place.clone(),
+            kind: mill as u8,
+            size: size / 5 + 1,
+            renews: false,
+            method: None,
+            points: 1,
+            done: 1,
+            pace: 0,
+            private: true,
+            ordered: false,
+        });
+        s.open_ready();
+        (skill(&s) - before) * 1000 / before
+    };
+    let (china, america) = (better("CHN"), better("USA"));
+    assert!((40..=200).contains(&china), "{china}");
+    assert!((0..=10).contains(&america), "{america}");
+}
+#[test]
 fn lost_buyers_abroad_cost_output_and_jobs() {
     let clothes = good("clothes");
     let shut = run(52, |s| {
@@ -130,7 +172,8 @@ fn more_mills_without_more_buyers_lower_prices_and_staffing() {
         }
         for p in s.places.iter_mut().filter(|p| p.land == "IND") {
             for b in p.buildings.iter_mut().filter(|b| usize::from(b.kind) == at) {
-                b.size *= 2;
+                // Investors stop adding, so buyers soon grow into twice as many mills.
+                b.size *= 4;
             }
         }
     });
@@ -142,7 +185,12 @@ fn more_mills_without_more_buyers_lower_prices_and_staffing() {
         n * 1000 / of.max(1)
     };
     assert!(price(&more) < price(&plain));
-    assert!(filled(&more) < filled(&plain));
+    assert!(
+        filled(&more) < filled(&plain),
+        "{} {}",
+        filled(&more),
+        filled(&plain)
+    );
 }
 #[test]
 fn more_people_without_more_buildings_make_less_each() {
@@ -289,4 +337,55 @@ fn currencies_move_against_each_other_and_not_all_the_same_way() {
     let mean = e.lands.values().map(|l| l.rate * trade(l)).sum::<i64>() / all;
     assert!((9_800..=10_200).contains(&mean), "{mean}");
     assert!(e.lands.values().any(|l| (l.rate - mean).abs() > 100));
+}
+
+#[test]
+fn a_big_country_is_not_taken_for_a_closed_one() {
+    let e = EcoState::opening(&eco_world_seeds());
+    // China imports a smaller part of its GDP than the Netherlands because it is big.
+    let mut china = e.lands["CHN"].clone();
+    let share = china.flows.imports * 1000 / china.flows.gdp;
+    assert!(china.openness() > share * 2, "{} {share}", china.openness());
+    china.at_work = 2_700_000;
+    assert!((china.openness() - share).abs() <= 1);
+    china.at_work = 10_000;
+    assert!(china.openness() < share);
+    // Without trade nobody is open.
+    china.at_work = 700_000_000;
+    china.flows.imports = 0;
+    assert_eq!(china.openness(), 0);
+}
+
+#[test]
+fn a_country_that_just_learned_much_copies_less() {
+    let e = EcoState::opening(&eco_world_seeds());
+    let mut land = e.lands["VNM"].clone();
+    let copies = |l: &EcoLand| l.copies(800);
+    let fresh = copies(&land);
+    let year = |methods| EcoGrowthYear {
+        methods,
+        ..EcoGrowthYear::default()
+    };
+    land.growth.years = vec![year(300); 3];
+    assert_eq!(copies(&land), fresh);
+    land.growth.years = vec![year(650); 3];
+    assert!((copies(&land) * 2 - fresh).abs() <= 2);
+    // Nobody learns more than a tenth a year for long; a quiet year or two make room again.
+    land.growth.years = vec![year(1200); 3];
+    assert_eq!(copies(&land), 0);
+    land.growth.years = vec![year(1200), year(0), year(0)];
+    assert!(copies(&land) > fresh / 2);
+}
+
+#[test]
+fn schools_multiply_what_a_country_can_copy() {
+    let e = EcoState::opening(&eco_world_seeds());
+    let mut land = e.lands["VNM"].clone();
+    land.flows.imports = 0;
+    let closed = [0, 100, 900].map(|s| land.copies(s));
+    land.flows.imports = land.flows.gdp;
+    let open = [0, 100, 900].map(|s| land.copies(s));
+    assert!(closed[0] * 3 / 2 < closed[1] && closed[1] < closed[2]);
+    // Trade is worth more where people can read the manual.
+    assert!(open[2] - closed[2] > (open[0] - closed[0]) * 2);
 }

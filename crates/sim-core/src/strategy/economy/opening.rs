@@ -230,6 +230,15 @@ fn plan(seed: &EcoLandSeed) -> Plan {
     }
     let centre = t.maker[ECO_TRADE];
     let points_like = ECO_ALL;
+    // Goods that are mostly another good in a new form, as fuel is crude oil.
+    let mut passes = [false; ECO_GOODS];
+    for k in &kinds {
+        let (info, r) = (&t.kinds[k.kind], recipe(k));
+        if info.main < ECO_GOODS && k.kind == t.maker[info.main] {
+            let made: i64 = r.out.iter().map(|o| o.1).sum();
+            passes[info.main] = r.uses.iter().any(|u| u.0 < ECO_GOODS && u.1 * 3 > made * 2);
+        }
+    }
     for round in 0..120 {
         // What offices and bases use, given what they pay their people.
         let mut used = vec![0.0; ECO_PRICED];
@@ -307,7 +316,9 @@ fn plan(seed: &EcoLandSeed) -> Plan {
             if g < ECO_GOODS {
                 let traded = t.goods[g].traded;
                 let sector = t.kinds[t.maker[g]].sector();
-                let scale = cheap[sector];
+                // Refining does not shrink with the rest: it adds little to output, and the crude for
+                // it comes from abroad all the same.
+                let scale = if passes[g] { 1.0 } else { cheap[sector] };
                 let least = (e * 1.03 - i).max(if traded && !eco_needs_nature(g) {
                     0.02 * (use_now + e)
                 } else {
@@ -728,8 +739,10 @@ pub fn eco_world_report(seeds: &[EcoLandSeed]) -> String {
     }
     s
 }
+/// Thousandths of private building that savers abroad pay for at most on the first day. AUTHORED.
+const LENT_FOR_BUILDING: i64 = 700;
 /// Share of what a business makes that its goods may cost on the first day.
-const WORTH_WORKING: f64 = 0.97;
+const WORTH_WORKING: f64 = 0.9;
 impl EcoState {
     pub fn opening(seeds: &[EcoLandSeed]) -> Self {
         let mut s = Self::default();
@@ -763,8 +776,9 @@ impl EcoState {
     }
     /// Try a first week and open the books on what businesses really earn in it, after merchants,
     /// importers and builders have been paid.
-    /// Later rounds also balance the budget: what a state would pile up, businesses put aside for
-    /// building instead, and what homes lose by that comes back to them as pensions and help.
+    /// Later rounds also balance the purses. The trade of the trial week decides what a country lends
+    /// abroad or borrows. Businesses put back just what that and private building take, and homes get
+    /// or give the rest through pensions, help and taxes. So no purse fills or runs dry by itself.
     fn reopen(&mut self, seeds: &[EcoLandSeed], balance: bool) {
         let mut trial = self.clone();
         trial.build_week();
@@ -796,8 +810,16 @@ impl EcoState {
                 places.push(self.places.swap_remove(at.expect("a place")));
             }
             let flows = &trial.lands[&seed.code].flows;
-            let gap = (flows.revenue() - flows.outlays) as f64 / flows.dividends.max(1) as f64;
-            let kept = balance.then(|| land.reinvest as f64 / ECO_ONE as f64 + gap);
+            let kept = balance.then(|| {
+                let short = flows.imports - flows.exports - flows.near;
+                let built = land.invest * LENT_FOR_BUILDING / 1000;
+                let lent = short.min(built);
+                land.sent_home = (short - lent).max(0);
+                land.arrived = land.sent_home;
+                land.lending = eco_part(lent, 1_000_000, flows.gdp.max(1));
+                let after = flows.dividends - flows.tax_dividends();
+                (land.invest - lent) as f64 / after.max(1) as f64
+            });
             self.open_homes(seed, &plan(seed), &mut land, &mut places, Some(kept));
             self.lands.insert(seed.code.clone(), land);
             self.places.extend(places);
@@ -992,7 +1014,7 @@ impl EcoState {
         let net: f64 = plan.exports.iter().sum::<f64>() - plan.imports.iter().sum::<f64>();
         // Foreign savings pay for most of what is built where the country buys more than it sells. What
         // is more than that is sent to homes, by relatives at work abroad and by donors.
-        let built = (plan.points * 0.85 - plan.wear).max(0.0) * 0.7;
+        let built = (plan.points * 0.85 - plan.wear).max(0.0) * LENT_FOR_BUILDING as f64 / 1000.0;
         let lent = (-net).min(built);
         let sent = (-net - lent).max(0.0);
         let mut land = EcoLand {
@@ -1062,6 +1084,7 @@ impl EcoState {
                 homes: week(plan.homes.iter().sum()),
                 taxes: week(plan.spend_public),
                 outlays: week(plan.spend_public),
+                building: week(plan.points),
                 tax_wages: week(plan.spend_public * TAX_MIX[0]),
                 tax_goods: week(plan.spend_public * TAX_MIX[1]),
                 tax_payroll: week(plan.spend_public * TAX_MIX[3]),
@@ -1154,7 +1177,7 @@ impl EcoState {
             put_back = tried
                 .flatten()
                 .unwrap_or_else(|| private / (own * (1.0 - tax) + state).max(1.0))
-                .clamp(0.02, 0.85);
+                .clamp(0.02, 0.95);
         }
         land.taxes.dividends = whole(tax * ECO_ONE as f64);
         land.reinvest = whole(put_back * ECO_ONE as f64);

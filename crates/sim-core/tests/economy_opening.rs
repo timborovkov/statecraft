@@ -113,3 +113,37 @@ fn state_businesses_have_the_size_that_was_published() {
         assert!((0..=1000).contains(&b.state));
     }
 }
+
+#[test]
+fn no_purse_fills_or_runs_dry_in_the_first_half_year() {
+    let mut e = opening().clone();
+    e.look_ahead();
+    let share = |e: &EcoState, code: &str| {
+        let l = &e.lands[code];
+        l.invest * 1000 / l.flows.gdp.max(1)
+    };
+    let first = e.clone();
+    for _ in 0..26 {
+        e.run_week();
+    }
+    let mut far = vec![];
+    for (code, l) in &e.lands {
+        // A Treasury opens with eight weeks of spending and neither hoards nor empties.
+        let weeks = |e: &EcoState| {
+            let l = &e.lands[code];
+            l.treasury * 10 / l.flows.outlays.max(1)
+        };
+        assert!(
+            (35..=125).contains(&weeks(&first)),
+            "{code} {}",
+            weeks(&first)
+        );
+        // Building for owners goes on at the pace of 2000, in points of a tenth of a per cent of GDP.
+        let (then, now) = (share(&first, code), share(&e, code));
+        let large = l.flows.gdp * ECO_WEEKS / 1_000_000 > 20_000;
+        if large && !(-60..=60).contains(&(now - then)) || !(30..=160).contains(&weeks(&e)) {
+            far.push((code.clone(), then, now, weeks(&e)));
+        }
+    }
+    assert!(far.len() <= 9, "{far:?}");
+}

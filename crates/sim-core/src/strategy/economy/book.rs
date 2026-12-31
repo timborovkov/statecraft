@@ -80,7 +80,7 @@ impl EcoState {
             (l.flows.gdp, l.flows.real) = (gdp, real);
             // The savings of others pay for just the trade that the first week has, so no currency
             // needs to move on the first day, and lenders have some weeks of them in hand.
-            let lent = l.flows.imports - l.flows.exports - l.sent_home;
+            let lent = l.flows.imports - l.flows.exports - l.flows.near - l.sent_home;
             l.lending = eco_part(lent, 1_000_000, gdp.max(1));
             l.pool = l.pool.max(-lent * ECO_POOL_WEEKS / 2);
         }

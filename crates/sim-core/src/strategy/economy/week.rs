@@ -1104,6 +1104,9 @@ impl EcoBuilding {
         } else if !spare && self.profit > due * 5 / 4 {
             // Where everybody has work, people get their part of a good year.
             ((self.profit - due) * 5 / bill.max(1)).clamp(1, 3)
+        } else if self.profit > due * 2 {
+            // A business that earns twice what its owners ask pays more, though others wait for work.
+            ((self.profit - due * 2) * 5 / bill.max(1)).clamp(1, 2)
         } else if come == 1000 && self.profit < due / 2 {
             -2
         } else {

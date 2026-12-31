@@ -16,6 +16,13 @@ const BEFORE_PAY: i64 = 250;
 /// Thousandths by which a new machine beats the worn-out one it replaces, where all that the leaders
 /// know can be copied. Authored.
 const NEWER: i64 = 150;
+/// Thousandths by which new plant beats what stands in a country that can copy all that the leaders
+/// know. Authored.
+const FRESH: i64 = 1000;
+/// Growth of output per worker from new tools and plant, in hundredths of a per cent a year, that
+/// people take in with ease, and that beyond which nothing more can be copied. Authored.
+const LEARNED_EASILY: i64 = 300;
+const LEARNED_MOST: i64 = 1000;
 const QUARTER: u32 = 12;
 /// What owners ask of a building a year after wear, in ten-thousandths of its cost.
 const ASKED: i64 = 350;
@@ -100,12 +107,40 @@ impl EcoBuilding {
     }
 }
 impl EcoLand {
+    /// Millionths by which new plant in a province makes more per worker than what stands there. A
+    /// country behind the leaders buys the machines that others use already, so whoever builds much
+    /// catches up fast. This works less and less for plant that is good already.
+    pub(super) fn fresher(&self, schooling: i64, skill: i64) -> i64 {
+        let over = eco_part(skill, 1000, ECO_ONE * 3 / 2).clamp(1000, 5000);
+        eco_part(self.copies(schooling) * FRESH, 1_000_000, over * over)
+    }
+    /// Imports in thousandths of GDP, as they would be in a country of middling size. A big country
+    /// buys more from its own provinces, so the same share says that it is more open. In the figures
+    /// for 2000 imports fall with the number of people to the power of 0.15 to 0.20.
+    pub fn openness(&self) -> i64 {
+        const MIDDLING: i64 = 2_700_000;
+        let trade = eco_part(self.flows.imports, 1000, self.flows.gdp.max(1)).clamp(0, 1000);
+        // Roots in millionths. An eighth and a sixteenth make the power of 0.19.
+        let root = |v: i64| (v * 1_000_000).isqrt();
+        let size = eco_part(self.at_work.max(1), 1_000_000, MIDDLING);
+        let eighth = root(root(root(size)));
+        trade * eighth * root(eighth) / 1_000_000_000_000
+    }
     /// Thousandths of what the leaders know that a business can simply copy. It must lie behind
-    /// them, see their goods and machines through trade, and have people who can read a manual.
+    /// them, see their goods and machines through trade, and have people who can read a manual and have
+    /// not just learned something else.
     pub fn copies(&self, schooling: i64) -> i64 {
-        let trade = eco_part(self.flows.imports, 1000, self.flows.gdp.max(1));
-        let ways = 400 + trade.clamp(0, 300) + schooling.clamp(0, 1000) * 3 / 10;
-        self.behind() * ways / 1000
+        // Schooling multiplies what comes in from abroad; the first schools matter most.
+        let school = schooling.clamp(0, 1000);
+        let grasp = 350 + 650 * school / (school + 100);
+        let ways = (700 + self.openness().min(300)) * grasp / 1000;
+        // New ways of working have to be learned: the more changed in the last three years, the less
+        // can follow.
+        let years = self.growth.years.iter().rev().take(3);
+        let learned = years.clone().map(|y| i64::from(y.methods)).sum::<i64>()
+            / (years.count() as i64).max(1);
+        let room = (LEARNED_MOST - learned).clamp(0, LEARNED_MOST - LEARNED_EASILY);
+        self.behind() * ways / 1000 * room / (LEARNED_MOST - LEARNED_EASILY)
     }
     /// Thousandths of the cost of new capacity that the same gain in output per worker costs. Who
     /// is far behind copies what others have; who leads has to find out. Whoever makes far more
@@ -213,12 +248,15 @@ impl EcoState {
             l.lending = (l.lending + better.clamp(-500, 500) * 2).clamp(-300_000, 60_000);
         }
     }
-    /// A government left to itself does not hoard: what it has beyond half as much again as its
-    /// reserve is lent to investors over half a year.
+    /// A government left to itself does not hoard. While it has its reserve, the surplus of the week
+    /// goes to investors at home and abroad, as the savings of oil states do; what it has beyond half
+    /// as much again as its reserve follows over half a year.
     pub(super) fn lend_reserves(&mut self) {
         for l in self.lands.values_mut().filter(|l| l.auto_taxes) {
-            let aim = l.flows.outlays * ECO_TREASURY_WEEKS * 3 / 2;
-            let lent = (l.treasury - aim).max(0) / 26;
+            let aim = l.flows.outlays * ECO_TREASURY_WEEKS;
+            let surplus = l.flows.revenue() - l.flows.outlays;
+            let lent = surplus.clamp(0, (l.treasury - aim).max(0))
+                + (l.treasury - aim * 3 / 2).max(0) / 26;
             l.treasury -= lent;
             l.pool += lent;
         }

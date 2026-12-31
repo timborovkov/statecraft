@@ -58,15 +58,18 @@ impl World {
             let Some(l) = economy.lands.get_mut(&id.0) else {
                 continue;
             };
-            let purse = c.accounts.treasury.0 * ECO_MILLION;
-            l.issued += purse - l.treasury;
-            l.treasury = purse;
+            // The Treasury opens with the weeks of spending that the economy gave it; the campaign takes
+            // that sum over below.
             // Interest and the government's own programmes are part of what it spends.
             l.transfers = (l.transfers - interest - PROGRAMMES * 100).max(0);
             l.owed = owed;
             l.last = l.flows;
             economy.books.insert(id.0.clone(), book);
+            let before = self.countries[&id].accounts.treasury.0;
             self.close_book(economy, homes, &id);
+            // The budget of the first year starts from the same sum.
+            let c = self.countries.get_mut(&id).expect("country");
+            c.budget.opening_cash.0 += c.accounts.treasury.0 - before;
         }
         // The homes are not with the economy at this moment.
         economy.own_money = economy.all_money() + homes.purse() - economy.all_issued();
