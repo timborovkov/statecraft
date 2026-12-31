@@ -739,6 +739,7 @@ impl World {
         world.seed_executive_identities(content)?;
         world.open_routes(content);
         world.open_leaders(content);
+        world.cabinet_daily(content);
         for (id, country) in &mut world.countries {
             country.budget.forecast =
                 country.forecast_for_content(content.country(id).expect("definition"), content);

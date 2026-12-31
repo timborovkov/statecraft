@@ -707,6 +707,7 @@ impl World {
             StrategyAction::SelfRule(order) => return self.self_rule_terms(content, actor, order),
             StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
             StrategyAction::Leader(order) => return self.leader_terms(actor, order),
+            StrategyAction::Cabinet(order) => return self.cabinet_terms(actor, order),
             StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
             StrategyAction::Statecraft(order) => {
                 return self.statecraft_terms(content, actor, order);
@@ -762,6 +763,9 @@ impl World {
                     .ok_or("That decision is no longer open.")?;
                 if is_shock_card(&pending.event) {
                     return self.shock_card_terms(content, &pending.event, *option);
+                }
+                if is_cabinet_card(&pending.event) {
+                    return self.cabinet_card_terms(content, &pending.event, *option);
                 }
                 if is_story(&pending.event) {
                     self.story_quote(content, actor, &pending.event, *option, &mut q)?;

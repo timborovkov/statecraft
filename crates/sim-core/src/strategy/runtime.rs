@@ -801,6 +801,7 @@ impl World {
         self.independence_valid()?;
         self.charters_validate()?;
         self.leaders_validate()?;
+        self.cabinets_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);
@@ -897,7 +898,8 @@ impl World {
             d.id >= state.next_id
                 || (rules.event(&d.event).is_none()
                     && !is_story(&d.event)
-                    && !is_shock_card(&d.event))
+                    && !is_shock_card(&d.event)
+                    && !is_cabinet_card(&d.event))
                 || !soon(d.expires, DECISION_DAYS)
         }) || state.proposals.iter().any(|p| {
             p.id >= state.next_id

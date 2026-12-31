@@ -70,6 +70,9 @@ impl World {
         if let Some(card) = self.shock_card(content, &d.event) {
             return Some(card);
         }
+        if is_cabinet_card(&d.event) {
+            return self.cabinet_card(content, &d.event);
+        }
         if let Some((chain, step)) = read_key(&d.event) {
             return Some(self.story_card(content, &self.player, chain, step));
         }

@@ -27,7 +27,12 @@ fn signed(v: i32) -> String {
 }
 impl World {
     /// Icon and direction of an ordinary effect.
-    pub(super) fn effect_tag(&self, content: &Content, id: &CountryId, e: &Effect) -> StoryTag {
+    pub(in crate::strategy) fn effect_tag(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        e: &Effect,
+    ) -> StoryTag {
         use EffectKind as E;
         let icon = match e.kind {
             E::Approval | E::PublicMood => "smiley",

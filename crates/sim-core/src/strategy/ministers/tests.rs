@@ -1,0 +1,153 @@
+use super::*;
+
+fn campaign(player: &str) -> (Content, World) {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, CountryId(player.into()), 9).unwrap();
+    (content, world)
+}
+fn order(post: Post, candidate: usize) -> StrategyAction {
+    StrategyAction::Cabinet(CabinetOrder::Appoint { post, candidate })
+}
+#[test]
+fn every_kind_of_government_has_a_full_table() {
+    for player in ["GBR", "CHN", "SAU", "PRK"] {
+        let (content, w) = campaign(player);
+        let t = w.cabinet_table().unwrap();
+        assert_eq!(t.ministers.len(), 7, "{player}");
+        let mut names: Vec<_> = t.ministers.iter().map(|m| &m.name).collect();
+        names.sort();
+        names.dedup();
+        assert!(names.len() >= 6, "{player}: {names:?}");
+        w.validate(&content).unwrap();
+    }
+}
+#[test]
+fn skill_counts_and_a_dismissal_hurts() {
+    let (content, mut w) = campaign("GBR");
+    let me = w.player.clone();
+    let post = Post::Treasury;
+    let day = w.day;
+    let m = w.table_mut().minister_mut(post);
+    (m.skill, m.ambition, m.loyalty) = (90, 90, 30);
+    let wing = m.wing;
+    let friend = w.table_mut().minister_mut(Post::Health);
+    friend.wing = wing;
+    let before = friend.loyalty;
+    let mood = |w: &World| {
+        let p = w.own_party(&w.player).unwrap();
+        p.factions.iter().find(|f| f.wing == wing).unwrap().mood
+    };
+    let was = mood(&w);
+    let lines = w.dismissal_lines(post);
+    assert!(lines.iter().filter(|l| l.0 < 0).count() >= 3, "{lines:?}");
+    let pick = w.candidates(post);
+    let i = pick.iter().position(|c| c.wing == wing).unwrap();
+    w.nation_mut(&me).influence = 5_000;
+    w.apply_strategy(&content, &me, &order(post, i)).unwrap();
+    let t = w.cabinet_table().unwrap();
+    assert_eq!(t.minister(post).name, pick[i].name);
+    assert_eq!(t.minister(Post::Health).loyalty, (before - 10).max(0));
+    assert_eq!(t.former[0].fate, Fate::Rebel);
+    assert_eq!(t.dismissals, vec![day]);
+    assert!(mood(&w) < was);
+    let n = &w.st().nations[&me];
+    assert_eq!(n.influence, 4_000);
+    assert!(
+        n.modifiers
+            .iter()
+            .any(|m| m.source.ends_with("speaks out") && m.amount < 0)
+    );
+    assert!(
+        (n.modifiers.iter()).any(|m| m.source == post.source() && m.kind == EffectKind::Income)
+    );
+    w.validate(&content).unwrap();
+}
+#[test]
+fn every_card_can_be_answered_every_way() {
+    let (content, w) = campaign("GBR");
+    let mut events: Vec<String> = (proposals::PLANS.iter())
+        .map(|p| format!("cabinet:plan:{}", p.key))
+        .collect();
+    events.extend(["cabinet:leak", "cabinet:rift:0:3", "cabinet:leaving:2"].map(String::from));
+    for event in events {
+        let card = w.cabinet_card(&content, &event).unwrap();
+        assert!(card.options.len() >= 3, "{event}");
+        assert_eq!(
+            card.options.iter().filter(|o| o.silent).count(),
+            1,
+            "{event}"
+        );
+        for o in &card.options {
+            let mut w = w.clone();
+            let me = w.player.clone();
+            w.nation_mut(&me).influence = 9_000;
+            let q = w.cabinet_card_terms(&content, &event, o.index).unwrap();
+            assert!(!q.lines.is_empty(), "{event}");
+            let table = w.cabinet_table().unwrap().clone();
+            w.resolve_cabinet(&content, &event, o.index, false);
+            assert_ne!(w.cabinet_table().unwrap(), &table, "{event} {}", o.label);
+            w.validate(&content).unwrap();
+        }
+    }
+}
+#[test]
+fn no_plan_is_simply_good() {
+    for p in proposals::PLANS {
+        assert!(p.effects.iter().any(|e| e.1 > 0), "{}", p.key);
+        assert!(p.effects.iter().any(|e| e.1 < 0), "{}", p.key);
+        assert_eq!(
+            proposals::PLANS.iter().filter(|q| q.key == p.key).count(),
+            1
+        );
+    }
+}
+#[test]
+fn an_election_and_a_coup_treat_old_ministers_differently() {
+    let (content, w) = campaign("GBR");
+    let me = w.player.clone();
+    let after = |came: Arrival| {
+        let mut w = w.clone();
+        w.welcome(&content, &me, came, Some("Somebody Else".into()));
+        w.cabinet_daily(&content);
+        w.validate(&content).unwrap();
+        w.cabinet_table().unwrap().clone()
+    };
+    let old: Vec<String> = (w.cabinet_table().unwrap().ministers.iter())
+        .map(|m| m.name.clone())
+        .collect();
+    let voted = after(Arrival::Election);
+    assert!(voted.ministers.iter().all(|m| !old.contains(&m.name)));
+    assert_eq!(voted.former.len(), 7);
+    let harsh = |f: &Former| matches!(f.fate, Fate::Prison | Fate::Exile);
+    assert!(!voted.former.iter().any(harsh));
+    assert!(after(Arrival::Coup).former.iter().any(harsh));
+    // The same side goes on after a death, and some of its people stay.
+    let mourned = after(Arrival::Death);
+    assert!(mourned.ministers.iter().any(|m| old.contains(&m.name)));
+}
+#[test]
+fn a_neglected_minister_ends_by_walking_out() {
+    let (content, mut w) = campaign("GBR");
+    let day = CampaignDay::new(42);
+    w.day = day;
+    w.table_mut().quiet_until = day;
+    w.table_mut().minister_mut(Post::Defence).loyalty = 5;
+    w.cabinet_trouble(&content);
+    let state = w.st();
+    let card = state
+        .decisions
+        .iter()
+        .find(|d| is_cabinet_card(&d.event))
+        .unwrap();
+    assert_eq!(card.event, "cabinet:leaving:3");
+    // One matter at a time.
+    w.cabinet_trouble(&content);
+    let cards = w
+        .st()
+        .decisions
+        .iter()
+        .filter(|d| is_cabinet_card(&d.event));
+    assert_eq!(cards.count(), 1);
+    w.resolve_cabinet(&content, "cabinet:leaving:3", 0, false);
+    assert!(w.minister(Post::Defence).unwrap().acting);
+}

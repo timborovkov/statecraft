@@ -201,6 +201,7 @@ impl World {
         match action {
             StrategyAction::Politics(order) => self.politics_apply(content, id, order, &quote)?,
             StrategyAction::Leader(order) => self.leader_apply(id, order)?,
+            StrategyAction::Cabinet(order) => self.cabinet_apply(order)?,
             StrategyAction::Industry(order) => self.industry_apply(content, id, order, &quote)?,
             StrategyAction::Statecraft(order) => {
                 self.statecraft_apply(content, id, order, &quote)?
@@ -577,6 +578,9 @@ impl World {
         let pending = state.decisions.remove(index);
         if is_shock_card(&pending.event) {
             return self.resolve_shock(content, &pending.event, option, lapsed);
+        }
+        if is_cabinet_card(&pending.event) {
+            return self.resolve_cabinet(content, &pending.event, option, lapsed);
         }
         if is_story(&pending.event) {
             return self.resolve_story(content, &pending.event, option, lapsed);
