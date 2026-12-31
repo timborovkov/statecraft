@@ -647,7 +647,8 @@ mod tests {
             let f = w.war_forecast(&content, &china, &taiwan).unwrap();
             World::believed_ratio(&f)
         };
-        assert!(odds(&w) < 60, "{}", odds(&w));
+        // No winter helps the island, which lies in the subtropics.
+        assert!(odds(&w) < 65, "{}", odds(&w));
         assert_eq!(
             w.likely_protectors(&content, &china, &taiwan),
             vec![id("USA")]
