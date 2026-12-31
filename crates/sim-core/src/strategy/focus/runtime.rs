@@ -19,7 +19,10 @@ impl World {
     }
     pub(in crate::strategy) fn focus_daily(&mut self, content: &Content, ids: &[CountryId]) {
         for id in ids {
+            let rule = self.focus_record(id).and_then(|r| r.regime.clone());
+            let turned = rule.is_some_and(|r| r != self.polity(id).regime);
             self.focus_new_rule(content, id);
+            self.focus_review(content, id, turned);
             self.focus_letters(content, id);
             if self.day.units().is_multiple_of(RETRY_DAYS) {
                 self.focus_retry(content, id);

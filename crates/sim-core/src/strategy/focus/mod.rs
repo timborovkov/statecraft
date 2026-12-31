@@ -18,9 +18,12 @@ use std::collections::BTreeSet;
 mod ai;
 #[cfg(test)]
 mod checks;
+mod choose;
 mod conditions;
 mod modules;
 mod orders;
+#[cfg(test)]
+mod part_checks;
 mod rewards;
 mod runtime;
 mod trees;

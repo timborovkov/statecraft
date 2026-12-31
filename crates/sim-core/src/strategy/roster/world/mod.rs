@@ -34,6 +34,20 @@ pub(in crate::strategy) struct WorldPlan {
     /// The two branches it lives from.
     pub sells: [Good; 2],
     pub agendas: [KitAgenda; 3],
+    /// Its situation if nobody fought and no oil flowed.
+    pub otherwise: WorldSituation,
+    /// Where it lies, as finely as the regional parts of a plan ask.
+    pub area: &'static str,
+    /// Countries across a land border.
+    pub near: Vec<&'static str>,
+    pub capital: &'static str,
+    pub capital_at: [i64; 2],
+    /// 0 poor to 3 rich.
+    pub wealth: usize,
+    /// 0 calm to 3 at war with itself, in 2000.
+    pub tension: i32,
+    /// Elections have long been a habit here, as far as income and calm tell.
+    pub settled: bool,
 }
 /// Kits and plans of the countries of the table without a kit of their own, in the order
 /// of their codes.
@@ -99,6 +113,18 @@ fn plan(land: &Land) -> WorldPlan {
         region: land.region,
         sells: [goods[0], goods[1]],
         agendas: words::agendas(land),
+        otherwise: words::settled_situation(land),
+        area: words::area(land),
+        near: land.near.clone(),
+        capital: &land.row.capital,
+        capital_at: land.row.capital_at.map(|x| (x * 10.0).round() as i64),
+        wealth: land.wealth,
+        tension: land.tension,
+        settled: !words::planned(land)
+            && (land.wealth == 3
+                || land.wealth == 2
+                    && (land.tension == 0
+                        || land.tension == 1 && land.regime == Regime::Parliamentary)),
     }
 }
 fn build(lands: &[Land], i: usize) -> PowerKit {

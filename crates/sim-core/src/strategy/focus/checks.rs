@@ -1,4 +1,5 @@
 //! Checks over the authored trees. Everything here runs against every country.
+use super::part_checks::part_plans;
 use super::rewards::FocusDelivery;
 use super::*;
 
@@ -12,6 +13,17 @@ fn campaign(player: &str) -> (Content, World) {
     };
     let world = World::new(&content, CountryId(player.into()), 2000).unwrap();
     (content, world)
+}
+/// Every country on the plan of its table, as in campaigns from before the parts.
+fn without_parts(world: &mut World) {
+    let ids: Vec<CountryId> = world.st().nations.keys().cloned().collect();
+    for id in ids {
+        if world.focus_record(&id).is_some_and(|r| r.brief.is_some()) {
+            let record = world.focus_record_mut(&id);
+            record.brief = None;
+            record.spirits.clear();
+        }
+    }
 }
 fn plan_of(tree: &FocusTree) -> (CountryId, &'static FocusPlan) {
     let id = CountryId(tree.country.into());
@@ -31,7 +43,7 @@ fn default_plans() -> impl Iterator<Item = (CountryId, &'static FocusPlan)> {
         .map(plan_of)
 }
 fn plans() -> impl Iterator<Item = (CountryId, &'static FocusPlan)> {
-    own_plans().chain(default_plans())
+    own_plans().chain(default_plans()).chain(part_plans())
 }
 fn every_reward(plan: &FocusPlan) -> Vec<(&'static str, FocusReward)> {
     let focuses = plan
@@ -190,13 +202,20 @@ fn every_other_country_has_the_shared_tree_in_full() {
 fn links_exclusions_and_keys_are_sound() {
     // The full pack knows every place a plan can name.
     let content = Content::grand_strategy_world().unwrap();
-    let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    let mut world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    without_parts(&mut world);
     let rules = content.strategy.as_ref().unwrap();
     let power = |code: &str| rules.nations.iter().any(|n| n.country.0 == code);
     let place = |code: &str| power(code) || rules.minor(code).is_some();
+    let parted = &part_checks::opening().1;
     for (id, plan) in plans() {
+        let world = if plan.homes.is_empty() {
+            &world
+        } else {
+            parted
+        };
         for f in &plan.focuses {
-            for k in f.all.iter().chain(f.any).chain(f.not) {
+            for k in f.all.iter().chain(f.any).chain(f.not).chain(f.lost) {
                 assert!(plan.focus(k).is_some(), "{} points at {k}", f.id);
                 assert_ne!(*k, f.id);
             }
@@ -327,6 +346,10 @@ fn reachable(plan: &FocusPlan, regime: &Regime) -> BTreeSet<&'static str> {
         for k in f.all {
             now = way(plan, regime, k, &now)?;
         }
+        if !f.lost.is_empty() {
+            // The mission has to be open before it can be missed.
+            now = f.lost.iter().find_map(|k| way(plan, regime, k, &now))?;
+        }
         if f.any.is_empty() {
             return Some(now);
         }
@@ -369,6 +392,7 @@ fn enough_focuses_are_open_to_reach_the_later_ones() {
                 let ready = |done: &BTreeSet<&str>, f: &NationalFocus| {
                     !done.contains(f.id)
                         && open.contains(f.id)
+                        && f.lost.is_empty()
                         && f.open.iter().all(|c| c.fits_rule(&regime))
                         && f.all.iter().all(|k| done.contains(k))
                         && (f.any.is_empty() || f.any.iter().any(|k| done.contains(k)))
@@ -421,8 +445,13 @@ fn every_focus_can_be_reached_under_some_rule() {
             .map(|f| f.id)
             .collect();
         assert!(lost.is_empty(), "{id:?} cannot reach {lost:?}");
-        // Elections and their absence lead to different plans.
-        assert!(trees.len() >= 2, "{id:?} has one tree for every rule");
+        // Elections and their absence lead to different plans. Where a plan is made of parts,
+        // the part for the government is exchanged instead.
+        let parts = !plan.homes.is_empty();
+        assert!(
+            parts || trees.len() >= 2,
+            "{id:?} has one tree for every rule"
+        );
     }
 }
 
@@ -445,52 +474,106 @@ fn a_bill_in_the_plan_suits_the_rule_it_is_offered_under() {
     }
 }
 
-#[test]
-fn every_reward_changes_the_world_it_promises_to_change() {
-    // One kind of reward per country and kind is tried on a fresh world.
+/// Kinds of reward that did something, and rewards that did nothing.
+type Tried = (BTreeMap<String, u32>, Vec<String>);
+/// Try each reward of a list on a fresh world.
+fn try_rewards(id: &CountryId, parts: bool, list: &[(&'static str, FocusReward)]) -> Tried {
     let mut seen: BTreeMap<String, u32> = BTreeMap::new();
     let mut silent = vec![];
-    for (id, plan) in plans() {
-        let (content, fresh) = campaign(&id.0);
-        for (owner, reward) in every_reward(plan) {
-            let shown = format!("{reward:?}");
-            let kind = shown.split('(').next().unwrap().to_string();
-            let mut world = fresh.clone();
-            // Room to move in both directions.
-            world.nation_mut(&id).prestige = 50;
-            let before = world.strategy.clone();
-            let countries = world.countries.clone();
-            let done = world.focus_deliver(&content, &id, "A test", &reward);
-            let changed = world.strategy != before || world.countries != countries;
-            match done {
-                FocusDelivery::Done => {
-                    let idle = matches!(reward, FocusReward::EndSpirit(k)
-                        if !fresh.focus_spirits(&id).iter().any(|(s, _)| s.key == k));
-                    if !changed && !idle {
-                        silent.push(format!("{} {owner}: {shown}", id.0));
-                    }
-                    *seen.entry(kind).or_default() += 1;
+    let (content, world) = part_checks::opening();
+    let mut fresh = world.clone();
+    fresh.player = id.clone();
+    if !parts {
+        without_parts(&mut fresh);
+    }
+    // Room to move in both directions.
+    fresh.nation_mut(id).prestige = 50;
+    let mut all = fresh.clone();
+    let mut given = vec![];
+    for (n, (owner, reward)) in list.iter().copied().enumerate() {
+        let shown = format!("{reward:?}");
+        let kind = shown.split('(').next().unwrap().to_string();
+        let mut world = fresh.clone();
+        let done = world.focus_deliver(content, id, "A test", &reward);
+        let changed = world.strategy != fresh.strategy || world.countries != fresh.countries;
+        match done {
+            FocusDelivery::Done => {
+                let idle = matches!(reward, FocusReward::EndSpirit(k)
+                    if !fresh.focus_spirits(id).iter().any(|(s, _)| s.key == k));
+                if !changed && !idle {
+                    silent.push(format!("{} {owner}: {shown}", id.0));
                 }
-                FocusDelivery::Later => {
-                    // Only what depends on others or on groundwork may wait.
-                    assert!(
-                        matches!(
-                            reward,
-                            FocusReward::Law(_)
-                                | FocusReward::Project(_)
-                                | FocusReward::Offer(..)
-                                | FocusReward::Treaty(..)
-                                | FocusReward::Embassy(_)
-                                | FocusReward::JoinOrg(_)
-                        ),
-                        "{id:?} {owner}: {shown}"
-                    );
-                    assert_eq!(world.strategy, before, "waiting changes nothing");
-                }
+                *seen.entry(kind).or_default() += 1;
             }
-            world
-                .validate(&content)
-                .unwrap_or_else(|e| panic!("{id:?} {owner} {shown}: {e}"));
+            FocusDelivery::Later => {
+                // Only what depends on others or on groundwork may wait.
+                assert!(
+                    matches!(
+                        reward,
+                        FocusReward::Law(_)
+                            | FocusReward::Project(_)
+                            | FocusReward::Offer(..)
+                            | FocusReward::Treaty(..)
+                            | FocusReward::Embassy(_)
+                            | FocusReward::JoinOrg(_)
+                            | FocusReward::Method(..)
+                            | FocusReward::Duty(..)
+                    ),
+                    "{id:?} {owner}: {shown}"
+                );
+                assert!(!changed, "waiting changes nothing");
+            }
+        }
+        // The books are checked with several rewards in one world, as in a real campaign.
+        all.focus_deliver(content, id, "A test", &reward);
+        given.push(format!("{owner} {shown}"));
+        if given.len() == 6 || n + 1 == list.len() {
+            all.validate(content)
+                .unwrap_or_else(|e| panic!("{id:?} one of {given:#?}: {e}"));
+            given.clear();
+        }
+    }
+    (seen, silent)
+}
+#[test]
+fn every_reward_changes_the_world_it_promises_to_change() {
+    // What several countries share is tried in the first of them.
+    let mut tried: BTreeSet<&str> = BTreeSet::new();
+    let mut work = vec![];
+    for (id, plan) in plans() {
+        let parts = !plan.homes.is_empty();
+        let list: Vec<_> = (every_reward(plan).into_iter())
+            .filter(|(owner, _)| !parts || !tried.contains(owner))
+            .collect();
+        if parts {
+            tried.extend(list.iter().map(|(owner, _)| *owner));
+        }
+        // Handed out in small lots, so that no thread waits for the longest plan.
+        work.extend(list.chunks(24).map(|l| (id.clone(), parts, l.to_vec())));
+    }
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
+    let found: Vec<Tried> = std::thread::scope(|s| {
+        let run = || {
+            let mut out = vec![];
+            while let Some((id, parts, list)) =
+                work.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+            {
+                out.push(try_rewards(id, *parts, list));
+            }
+            out
+        };
+        let all: Vec<_> = (0..threads).map(|_| s.spawn(run)).collect();
+        (all.into_iter())
+            .flat_map(|t| t.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
+            .collect()
+    });
+    let mut seen: BTreeMap<String, u32> = BTreeMap::new();
+    let mut silent = vec![];
+    for (kinds, quiet) in found {
+        silent.extend(quiet);
+        for (kind, n) in kinds {
+            *seen.entry(kind).or_default() += n;
         }
     }
     assert!(silent.is_empty(), "nothing happened: {silent:#?}");
@@ -561,10 +644,10 @@ fn words_keep_the_promises_of_the_project() {
 
 // ---- Parts that come and go ------------------------------------------------------------
 
-/// Chad with the trial parts: a real campaign, only the parts are made up.
+/// Ghana with the trial parts: a real campaign, only the parts are made up.
 fn trial(government: &str) -> (Content, World, CountryId) {
-    let (content, mut world) = campaign("TCD");
-    let id = CountryId("TCD".into());
+    let (content, mut world) = campaign("GHA");
+    let id = CountryId("GHA".into());
     world
         .focus_exchange(&content, &id, trial_brief(government))
         .unwrap();
@@ -573,16 +656,16 @@ fn trial(government: &str) -> (Content, World, CountryId) {
 }
 fn trial_brief(government: &str) -> FocusBrief {
     let words = [
-        ("land", "Chad"),
-        ("capital", "N'Djamena"),
-        ("second", "Moundou"),
-        ("poorest", "the Desert North"),
-        ("restive", "the Desert North"),
-        ("coast", "N'Djamena"),
-        ("near", "CMR"),
-        ("near_name", "Cameroon"),
-        ("next", "SDN"),
-        ("next_name", "Sudan"),
+        ("land", "Ghana"),
+        ("capital", "Accra"),
+        ("second", "Ashanti and Brong Ahafo"),
+        ("poorest", "the Northern Savanna"),
+        ("restive", "the Northern Savanna"),
+        ("coast", "Accra"),
+        ("near", "TGO"),
+        ("near_name", "Togo"),
+        ("next", "BFA"),
+        ("next_name", "Burkina Faso"),
         ("region", "africa"),
         ("region_name", "Central Africa"),
         ("mine", "gold_mine"),
@@ -608,10 +691,10 @@ fn a_plan_of_parts_uses_every_new_means() {
     assert_eq!(plan.module_of("trial_pit").unwrap().key, "trial_mines");
     // The words of the country are filled in, also at the start of a sentence.
     let pit = plan.focus("trial_pit").unwrap();
-    assert_eq!(pit.name, "Pits of the Desert North");
+    assert_eq!(pit.name, "Pits of the Northern Savanna");
     assert_eq!(
         pit.text,
-        "The Desert North has gold, and Cameroon wants it."
+        "The Northern Savanna has gold, and Togo wants it."
     );
     for f in &plan.focuses {
         assert!(
@@ -627,22 +710,22 @@ fn a_plan_of_parts_uses_every_new_means() {
     let economy = |w: &World| w.st().economy.clone();
     let before = economy(&world);
     let shares = |e: &EcoState| -> i64 {
-        (e.places_of("TCD").flat_map(|p| &p.buildings))
+        (e.places_of("GHA").flat_map(|p| &p.buildings))
             .map(|b| b.abroad)
             .sum()
     };
     done(&content, &mut world, &id, "trial_pit");
     assert_eq!(
-        economy(&world).lands["TCD"].queue.len(),
-        before.lands["TCD"].queue.len() + 1,
+        economy(&world).lands["GHA"].queue.len(),
+        before.lands["GHA"].queue.len() + 1,
         "a named building is on order"
     );
     done(&content, &mut world, &id, "trial_way");
     done(&content, &mut world, &id, "trial_licence");
     let gold = eco_table().good("gold").unwrap() as u8;
     let grain = eco_table().good("grain").unwrap() as u8;
-    assert_eq!(economy(&world).books["TCD"].border[&gold], [0, 10]);
-    assert!(economy(&world).lands["TCD"].stores[&gold].goal > 0);
+    assert_eq!(economy(&world).books["GHA"].border[&gold], [0, 10]);
+    assert!(economy(&world).lands["GHA"].stores[&gold].goal > 0);
     done(&content, &mut world, &id, "trial_investors");
     assert!(shares(&economy(&world)) > shares(&before));
     for (owner, c) in conditions(plan) {
@@ -651,7 +734,7 @@ fn a_plan_of_parts_uses_every_new_means() {
     }
     world.advance(&content, DaySpan::new(60)).unwrap();
     world.validate(&content).unwrap();
-    assert!(economy(&world).lands["TCD"].stores[&grain].goal > 0);
+    assert!(economy(&world).lands["GHA"].stores[&grain].goal > 0);
 }
 
 #[test]

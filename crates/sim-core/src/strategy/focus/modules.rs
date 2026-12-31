@@ -8,12 +8,11 @@ use super::*;
 use std::sync::{Mutex, OnceLock};
 
 simple_enum!(
-    /// What a part of the plan answers. A country has at most one of each.
+    /// What a part of the plan answers. A country has one of each, and can live on two things.
     FocusSlot {
         Situation => "Situation",
         Region => "Region",
         Living => "What it lives on",
-        SecondLiving => "What else it lives on",
         Government => "Government",
         Trouble => "Trouble",
     }
@@ -127,7 +126,7 @@ impl FocusBrief {
         self.built.0.get_or_init(|| interned(id, self))
     }
     /// Whether every part, name and code can be used by this country.
-    fn sound(&self, content: &Content, id: &CountryId) -> bool {
+    pub(super) fn sound(&self, content: &Content, id: &CountryId) -> bool {
         let Some(rules) = content.strategy.as_ref() else {
             return false;
         };
@@ -141,7 +140,11 @@ impl FocusBrief {
         let old: BTreeSet<&str> = old.map(|f| f.id).collect();
         base_tree(id).is_some()
             && self.modules.iter().chain(&self.gone).all(known)
-            && slots.len() == self.modules.len()
+            && self.modules.iter().collect::<BTreeSet<_>>().len() == self.modules.len()
+            && slots.iter().all(|s| {
+                let most = 1 + usize::from(*s == FocusSlot::Living);
+                self.modules().filter(|m| m.slot == *s).count() <= most
+            })
             && self.gone.iter().all(|k| !self.modules.contains(k))
             && self.gone.iter().collect::<BTreeSet<_>>().len() == self.gone.len()
             && self.past.iter().all(|f| old.contains(f.as_str()))
@@ -166,7 +169,7 @@ impl FocusBrief {
 fn modules() -> &'static BTreeMap<&'static str, &'static FocusModule> {
     static ALL: OnceLock<BTreeMap<&'static str, &'static FocusModule>> = OnceLock::new();
     ALL.get_or_init(|| {
-        let list = trees::MODULES.iter();
+        let list = trees::MODULES.into_iter().flatten();
         #[cfg(test)]
         let list = list.chain(super::trial::MODULES);
         list.map(|m| (m.key, m)).collect()
@@ -189,7 +192,7 @@ fn crossings() -> &'static [FocusCrossing] {
 }
 /// The part of the plan that no change of the country touches.
 fn base_tree(id: &CountryId) -> Option<&'static FocusTree> {
-    focus_plan(id).map(|p| p.tree)
+    trees::base_tree(id)
 }
 
 // ---- Words -------------------------------------------------------------------------
@@ -385,11 +388,20 @@ fn compose(id: &CountryId, brief: &FocusBrief) -> FocusPlan {
         spirits: base.late.spirits,
         letters: base.late.letters,
     };
+    let heading = brief.modules.iter().find_map(|k| trees::heading(k));
+    let (motto, limbs) = heading.unwrap_or((base.motto, base.limbs));
     let tree: &'static FocusTree = Box::leak(Box::new(FocusTree {
+        motto,
+        limbs,
         own: keep(own),
         spirits: keep(spirits),
         letters: keep(letters),
         late,
+        trunk: std::array::from_fn(|i| FocusTrunk {
+            name: fill.text(base.trunk[i].name),
+            text: fill.text(base.trunk[i].text),
+            more: fill.rewards(base.trunk[i].more),
+        }),
         ..*base
     }));
     let mut plan = FocusPlan::build(tree);
@@ -492,8 +504,16 @@ impl World {
         record.missed.retain(|f, _| known(f));
         // The queue may have lost what later work in it builds on.
         self.focus_settle_queue(id);
-        for s in came.iter().flat_map(|m| m.spirits).filter(|s| s.opening) {
-            self.begin_focus_spirit(content, id, s.key);
+        for m in &came {
+            for s in m.spirits.iter().filter(|s| s.opening) {
+                // A burden that was lifted once does not come back with its part.
+                let lifted = (m.focuses.iter())
+                    .filter(|f| f.rewards().any(|r| *r == FocusReward::EndSpirit(s.key)))
+                    .any(|f| self.nation(id).completed.iter().any(|c| c == f.id));
+                if !lifted {
+                    self.begin_focus_spirit(content, id, s.key);
+                }
+            }
         }
         if id == &self.player && (!came.is_empty() || !went.is_empty()) {
             let list = |of: &[&FocusModule]| {

@@ -17,13 +17,30 @@ pub(in crate::strategy) enum WorldSituation {
     Young,
     Middle,
 }
+/// Whether its economy was planned until about ten years before the campaign.
+pub(super) fn planned(land: &Land) -> bool {
+    member("cis", land.code) || formerly_planned(land.code)
+}
+/// The part of the world a country lies in, by its region and where its capital stands.
+pub(super) fn area(land: &Land) -> &'static str {
+    let [east, north] = land.row.capital_at;
+    match land.region {
+        "africa" if east >= 29.0 && north > -13.0 => "east_africa",
+        "africa" if east < 0.0 || east < 14.0 && north > 4.5 => "west_africa",
+        "africa" => "south_central_africa",
+        "caribbean" | "north_america" => "caribbean",
+        "latin_america" => "south_america",
+        "south_asia" | "southeast_asia" => "monsoon",
+        "oceania" | "east_asia" => "pacific",
+        "eurasia" if east >= 40.0 => "steppe",
+        "eurasia" => "east_europe",
+        "europe" if planned(land) => "east_europe",
+        "europe" => "west_europe",
+        "north_africa" => "north_africa",
+        _ => "middle_east",
+    }
+}
 pub(super) fn situation(land: &Land) -> WorldSituation {
-    let planned = member("cis", land.code)
-        || [
-            "EST", "LVA", "LTU", "CZE", "SVK", "HUN", "ROU", "BGR", "ALB", "SRB", "HRV", "SVN",
-            "BIH", "MKD", "MNG",
-        ]
-        .contains(&land.code);
     if land.tension >= 3 {
         WorldSituation::Broken
     } else if economy::oil(land) >= 9 && land.wealth < 3
@@ -31,7 +48,12 @@ pub(super) fn situation(land: &Land) -> WorldSituation {
         || land.code == "BRN"
     {
         WorldSituation::OilState
-    } else if planned {
+    } else {
+        settled_situation(land)
+    }
+}
+pub(super) fn settled_situation(land: &Land) -> WorldSituation {
+    if planned(land) {
         WorldSituation::AfterPlan
     } else if land.wealth == 3 {
         WorldSituation::RichAndCalm

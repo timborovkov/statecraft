@@ -35,6 +35,7 @@ mod netherlands;
 mod north_korea;
 #[path = "../../roster/pakistan/plan.rs"]
 mod pakistan;
+mod parts;
 #[path = "../../roster/poland/plan.rs"]
 mod poland;
 mod russia;
@@ -107,9 +108,18 @@ pub(super) mod short {
     }
 }
 /// Parts that a plan can be made of, and what opens where two of them meet.
-pub(super) const MODULES: &[super::FocusModule] = &[];
-pub(super) const CROSSINGS: &[super::FocusCrossing] = &[];
-/// The shared plan as it reads in each country built from the tables that has none of its own.
+pub(super) use parts::{CROSSINGS, MODULES, heading};
+/// What the plan of a country built from the tables keeps whatever happens: the shared trunk
+/// and the three goals of its own.
+pub(super) fn base_tree(id: &super::CountryId) -> Option<&'static FocusTree> {
+    static TREES: std::sync::OnceLock<Vec<FocusTree>> = std::sync::OnceLock::new();
+    let own = |code: &str| focus_trees().iter().any(|t| t.country == code);
+    let plans = || world_plans().iter().filter(|p| !own(p.code));
+    let trees = TREES.get_or_init(|| plans().map(common::base).collect());
+    trees.iter().find(|t| t.country == id.0)
+}
+/// The shared plan that campaigns from before the parts still play, as it reads in each country
+/// built from the tables that has none of its own.
 pub fn default_focus_trees() -> &'static [FocusTree] {
     static TREES: std::sync::OnceLock<Vec<FocusTree>> = std::sync::OnceLock::new();
     TREES.get_or_init(|| {

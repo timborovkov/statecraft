@@ -79,7 +79,7 @@ const MINES: FocusModule = FocusModule {
             "One good year would settle the doubts.",
         )
         .all(&["trial_pit"])
-        .needs(&[C::Makes("@ore", 100_000)])
+        .needs(&[C::Makes("@ore", 100), C::Sells("@ore", 100)])
         .within(300)
         .gives(&[R::Gain(E::Prestige, 2)]),
         focus(

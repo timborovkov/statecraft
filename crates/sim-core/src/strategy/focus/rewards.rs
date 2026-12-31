@@ -671,13 +671,9 @@ impl World {
                     private / ECO_MILLION,
                     why,
                 );
-                self.pay(
-                    id,
-                    Account::External,
-                    Account::Treasury,
-                    state / ECO_MILLION,
-                    why,
-                );
+                if state > 0 {
+                    self.strategy_receive(id, state / ECO_MILLION, why);
+                }
             }
             R::Skill(good, percent) => self.grant_skill(id, *good, *percent),
             R::Project(key) => {

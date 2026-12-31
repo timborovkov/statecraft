@@ -267,6 +267,15 @@ impl Land {
 pub(super) fn member(org: &str, code: &str) -> bool {
     founding_members(org).split(' ').any(|c| c == code)
 }
+/// Countries whose economies were planned until about 1990, besides the members of the
+/// Commonwealth of Independent States.
+const FORMERLY_PLANNED: [&str; 15] = [
+    "ALB", "BGR", "BIH", "CZE", "EST", "HRV", "HUN", "LTU", "LVA", "MKD", "MNG", "ROU", "SRB",
+    "SVK", "SVN",
+];
+pub(super) fn formerly_planned(code: &str) -> bool {
+    FORMERLY_PLANNED.contains(&code)
+}
 /// Whole parts of a total by weight; the largest remainders get what is left over.
 pub(super) fn split(total: i32, weights: &[i64]) -> Vec<i32> {
     apportion(i64::from(total), weights)
