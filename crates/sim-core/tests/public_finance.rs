@@ -945,6 +945,30 @@ fn the_debt_office_borrows_ahead_of_a_deficit_but_not_against_a_debt_brake() {
     assert!(sold(1, BudgetRule::Free) > 0);
     assert_eq!(sold(1, BudgetRule::Brake), 0);
 }
+/// Lenders who take only part of a sale must not leave the treasury short.
+#[test]
+fn the_debt_office_asks_wary_lenders_for_more_than_it_needs() {
+    for code in ["POL", "BRA", "EGY"] {
+        let (content, mut world) = campaign(code);
+        empty_the_treasury(&mut world);
+        let size = gdp(&content, code);
+        let p = purse(&mut world, code);
+        // A long way below the grades that everybody buys.
+        p.rating = 3;
+        // A deficit of 8% of output: a quarter of it and the reserve make 3%.
+        p.worth = (0..4).map(|m| -m * size / 150).collect();
+        run(&mut world, &content, 15);
+        let sales = news(&world, ROUTINE);
+        assert_eq!(sales.len(), 1, "{code}");
+        let raised = mine(&world).borrowed;
+        // Twelve days of income and the mood of the day may lower it a little.
+        let share = raised * 1000 / size;
+        assert!(
+            (23..=45).contains(&share),
+            "{code} raised {share} thousandths"
+        );
+    }
+}
 #[test]
 fn a_refusal_at_home_does_not_stop_routine_sales_but_a_shut_market_does() {
     let (content, opening) = campaign("GBR");

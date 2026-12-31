@@ -27,14 +27,15 @@ Open it from the treasury, or press B.
   rest is paid in cash. You can choose the new term, or have it pay down up to 3% of GDP a year
   by itself.
 - **Automatic borrowing.** Once a month the debt office also sells bonds for unpaid bills, for
-  what must be repaid in cash within 180 days and for a quarter of the yearly deficit, as far as
-  the treasury cannot cover them. It sells at home first, then abroad, raises the interest
-  offered by up to two points when buyers hold back, and takes part of the money when there is no more.
-  One sale is at most 5% of GDP. It needs no influence and no consent, because it only keeps
-  promises already made, and a refusal of one of your own sales does not stop it. Under a debt
-  brake it no longer borrows for the deficit. These sales are ordinary news. Important news comes
-  when no lender is left, at most twice a year. The other governments decide on their own sales,
-  as described below.
+  what must be repaid in cash within 180 days, for a quarter of the yearly deficit and for a
+  reserve of 1% of GDP, as far as the treasury cannot cover them. Wary lenders take only a part
+  of a sale, so it asks for more than it needs, up to three times as much. It sells at home
+  first, then abroad, raises the interest offered by up to two points when buyers hold back, and
+  takes part of the money when there is no more. One sale is at most 5% of GDP. It needs no
+  influence and no consent, because it only keeps promises already made, and a refusal of one of
+  your own sales does not stop it. Under a debt brake it no longer borrows for the deficit or
+  the reserve. These sales are ordinary news. Important news comes when no lender is left, at
+  most twice a year. The other governments decide on their own sales, as described below.
 - **The switch.** Under *Standing orders* on the Debt page, *Borrow anew* is on at the start in
   every country. *Pay in cash* stops both the swapping and the automatic borrowing.
 - **Other tools.** Early repayment, buy-backs at the market price, a one-off tax rebate, and a
@@ -131,12 +132,14 @@ In six sample runs of ten years with an idle player, average debt went from 57% 
 51% of GDP, new five-year bonds cost 3.4 to 5.2% on average, and each world saw none to two
 defaults, none to three rescues and two to six wealth funds. These are observations, not guarantees.
 
-With automatic borrowing an idle Cuba got through five years without a default in nine of nine runs:
-seeds 7 to 12 with 174 countries and seeds 7 to 9 with 24. Before, it defaulted in all five runs
-measured, between day 1,009 and day 1,203. Its approval ended between 46 and 62. It is not healthy:
-in eight of the nine runs a payment was missed for a while from the fourth year on, two ended with
-unpaid bills of 1.6% of GDP, and with 174 countries its rating ended at or next to the bottom,
-because the yearly deficit remains.
+Automatic borrowing keeps most idle players solvent, but it cannot replace a balanced budget. All
+24 countries of the smaller world were played for five years without orders, with seed 7. Before,
+nine of them defaulted and one more missed payments. Now one defaults, North Korea, and the
+others miss nothing. An idle Cuba, with a deficit of several percent of GDP, came through five
+years without a missed payment in five of six runs with 174 countries (seeds 7 to 12, approval
+57 to 60). In the sixth, lenders stayed away during a scare just before a large bond fell due,
+and it defaulted on day 1,500. Borrowing earlier or more did not help in trials: it lowered the
+rating sooner. A state in that position has to raise revenue, spend less or ask for a rescue.
 
 ## Where the opening figures come from
 
