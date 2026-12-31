@@ -200,11 +200,31 @@ fn base_tree(id: &CountryId) -> Option<&'static FocusTree> {
 /// Fills the names of a country into what several countries share. What needs nothing filled in
 /// is handed on as it is.
 struct Fill<'a>(&'a BTreeMap<String, String>);
+fn capital(text: &str) -> String {
+    let mut letters = text.chars();
+    match letters.next() {
+        Some(first) => first.to_uppercase().chain(letters).collect(),
+        None => String::new(),
+    }
+}
 fn keep<T>(list: Vec<T>) -> &'static [T] {
     Vec::leak(list)
 }
 impl Fill<'_> {
     fn text(&self, text: &'static str) -> &'static str {
+        self.filled(text, str::to_string)
+    }
+    /// The name of a focus is a title: "The Cotton Board", though the crop is "cotton".
+    fn title(&self, text: &'static str) -> &'static str {
+        self.filled(text, |word| {
+            let words = word.split(' ').map(|w| match w {
+                "and" | "of" | "the" => w.to_string(),
+                _ => capital(w),
+            });
+            words.collect::<Vec<_>>().join(" ")
+        })
+    }
+    fn filled(&self, text: &'static str, word: impl Fn(&str) -> String) -> &'static str {
         if !text.contains('{') {
             return text;
         }
@@ -213,16 +233,12 @@ impl Fill<'_> {
         while let Some((before, after)) = rest.split_once('{') {
             out.push_str(before);
             let (key, after) = after.split_once('}').unwrap_or((after, ""));
-            out.push_str(self.0.get(key).map_or(key, String::as_str));
+            out.push_str(&word(self.0.get(key).map_or(key, String::as_str)));
             rest = after;
         }
         out.push_str(rest);
         // A name can open a sentence.
-        let mut letters = out.chars();
-        if let Some(first) = letters.next() {
-            out = first.to_uppercase().chain(letters).collect();
-        }
-        String::leak(out)
+        String::leak(capital(&out))
     }
     fn code(&self, code: &'static str) -> &'static str {
         match code.strip_prefix('@') {
@@ -278,7 +294,7 @@ impl Fill<'_> {
     }
     fn focus(&self, f: &NationalFocus) -> NationalFocus {
         NationalFocus {
-            name: self.text(f.name),
+            name: self.title(f.name),
             text: self.text(f.text),
             open: self.conditions(f.open),
             needs: self.conditions(f.needs),
@@ -289,7 +305,7 @@ impl Fill<'_> {
     }
     fn spirit(&self, s: &FocusSpirit) -> FocusSpirit {
         FocusSpirit {
-            name: self.text(s.name),
+            name: self.title(s.name),
             text: self.text(s.text),
             end: match s.end {
                 FocusSpiritEnd::While(c) => FocusSpiritEnd::While(self.condition(&c)),
@@ -398,7 +414,7 @@ fn compose(id: &CountryId, brief: &FocusBrief) -> FocusPlan {
         letters: keep(letters),
         late,
         trunk: std::array::from_fn(|i| FocusTrunk {
-            name: fill.text(base.trunk[i].name),
+            name: fill.title(base.trunk[i].name),
             text: fill.text(base.trunk[i].text),
             more: fill.rewards(base.trunk[i].more),
         }),

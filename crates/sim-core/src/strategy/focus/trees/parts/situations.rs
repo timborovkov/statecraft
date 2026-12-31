@@ -100,7 +100,7 @@ pub(super) const LIST: [FocusModule; 8] = [
             .gives(&[R::Law(S::OpenTrade), R::Gain(E::Income, 7), R::Group(G::CivilService, -5)]).lean(6),
         mission("inland_friends", WOR, "Two Roads to the Sea", "handshake", "Reach four trade agreements while the country is at peace.").all(&["inland_transit"])
             .needs(&[C::TradePartners(4), C::Peace]).within(2200).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
-        focus("inland_stores", ECO, "Stores for a Closed Border", "package", 120, "The second road never came. Fuel and medicine for months are kept in {capital}.").lost(&["inland_friends"])
+        focus("inland_stores", WOR, "Stores for a Closed Border", "package", 120, "The second road never came. Fuel and medicine for months are kept in {capital}.").lost(&["inland_friends"])
             .gives(&[R::Reserve("fuel", 60), R::Reserve("medicines", 60), R::Gain(E::Cash, -15), R::Gain(E::Administration, 3)]).lean(8),
     ], &[spirit("inland_shut", "No Access to the Sea", "path", "Trade depends on transit through neighbouring countries.", &[(E::Income, -5)], End::Open).opening()], &[]),
     part("young", "A young and poor country", &[
