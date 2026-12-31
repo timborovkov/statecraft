@@ -410,7 +410,10 @@ impl World {
         }
         if let Some(own) = self.own_party(id) {
             if p.regime.competitive() && own.chair != now {
-                list.push(make(&own.chair, format!("if {} needs a new leader", own.name)));
+                list.push(make(
+                    &own.chair,
+                    format!("if {} needs a new leader", own.name),
+                ));
             }
             let mut wings: Vec<&Faction> = own.factions.iter().collect();
             wings.sort_by_key(|f| (std::cmp::Reverse(f.weight), f.wing));

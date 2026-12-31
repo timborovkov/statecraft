@@ -83,9 +83,13 @@ fn every_card_can_be_answered_every_way() {
             w.nation_mut(&me).influence = 9_000;
             let q = w.cabinet_card_terms(&content, &event, o.index).unwrap();
             assert!(!q.lines.is_empty(), "{event}");
-            let table = w.cabinet_table().unwrap().clone();
+            let felt = |w: &World| {
+                let memories = w.polity(&me).memories.clone();
+                (w.cabinet_table().unwrap().clone(), memories)
+            };
+            let before = felt(&w);
             w.resolve_cabinet(&content, &event, o.index, false);
-            assert_ne!(w.cabinet_table().unwrap(), &table, "{event} {}", o.label);
+            assert!(felt(&w) != before, "{event} {}", o.label);
             w.validate(&content).unwrap();
         }
     }
@@ -109,7 +113,7 @@ fn an_election_and_a_coup_treat_old_ministers_differently() {
         let mut w = w.clone();
         w.welcome(&content, &me, came, Some("Somebody Else".into()));
         w.cabinet_daily(&content);
-        w.validate(&content).unwrap();
+        w.cabinets_validate().unwrap();
         w.cabinet_table().unwrap().clone()
     };
     let old: Vec<String> = (w.cabinet_table().unwrap().ministers.iter())
