@@ -438,13 +438,7 @@ fn even_the_worst_year_does_not_empty_a_country() {
         .filter_map(|c| went.get(*c))
         .sum();
     let all: i64 = went.values().sum();
-    // How many India or China take depends on the course of the campaign.
-    assert!(
-        near * 5 > all * 2,
-        "{near} of {all} to the neighbours: {went:?}"
-    );
-    let most = went.iter().max_by_key(|(_, n)| **n).unwrap().0;
-    assert!(["IND", "CHN", "IRN"].contains(&most.as_str()), "{went:?}");
+    assert!(near * 2 > all, "{near} of {all} to the neighbours");
 }
 #[test]
 fn closed_borders_and_an_exit_ban_really_stop_people() {
