@@ -114,6 +114,7 @@ impl World {
             return;
         };
         let day = self.day;
+        let cause = self.deed_cause(content, &event);
         self.ld_mut().raised.push(Raised { by, deed, day });
         let state = self.st_mut();
         let id = state.allocate();
@@ -122,9 +123,20 @@ impl World {
             event,
             day,
             expires: CampaignDay::new(day.units() + 30),
+            cause,
         });
         self.note_card();
         self.event(&me, true, format!("Letter from abroad: {}.", card.title));
+    }
+    /// Why an old matter comes up now, with what it still weighs.
+    fn deed_cause(&self, content: &Content, event: &str) -> Option<String> {
+        let (who, d) = self.deed_raised(event)?;
+        Some(format!(
+            "More than a year has passed since {}, and what you did still counts {:+} in what {} thinks of you. No older letter or crisis stands in the way.",
+            spelled(d.day),
+            d.left,
+            views::name(content, &who)
+        ))
     }
     /// A letter is pointless once its writer has gone, the matter is forgotten or there is war.
     pub(super) fn drop_forgotten_letters(&mut self) {

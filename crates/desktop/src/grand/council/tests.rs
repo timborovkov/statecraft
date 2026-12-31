@@ -237,7 +237,7 @@ fn buttons_send_the_order_they_name() {
 #[test]
 fn map_modes_and_alerts_tell_the_same_story() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let world = tense(&content, "GBR");
+    let mut world = tense(&content, "GBR");
     for lens in [
         Lens::Orgs,
         Lens::Crises,
@@ -290,10 +290,23 @@ fn map_modes_and_alerts_tell_the_same_story() {
         hint(Lens::Crises, &content, &world, "DEU").unwrap(),
         "Stands with United Kingdom"
     );
+    // A small treaty waits in the tray; the same letter from a large partner does not.
+    let waits = |world: &World| {
+        let papers = crate::grand::decisions::tray(&content, world);
+        papers.iter().any(|p| p.id == 904)
+    };
+    let proposal = |world: &World| {
+        let mut found = alerts(&content, world).into_iter().map(|a| a.title);
+        found.find(|t| t.starts_with("Proposal from"))
+    };
+    assert!(waits(&world));
+    assert_eq!(proposal(&world), None);
+    world.strategy.as_mut().unwrap().statecraft.offers[0].from = id("FRA");
+    assert!(!waits(&world));
     let found = alerts(&content, &world);
     for title in [
         "Crisis with Russia",
-        "Proposal from South Africa",
+        "Proposal from France",
         "The council debates us",
     ] {
         assert!(found.iter().any(|a| a.title == title), "missing {title}");
@@ -436,6 +449,7 @@ fn voting(content: &Content) -> (World, u64) {
         pressure: Default::default(),
         lobbied: Default::default(),
         ballot: None,
+        stand: None,
     }];
     let org = eu.id;
     orgs.home = vec![OrgHomeVote {
@@ -522,7 +536,7 @@ fn votes_in_organisations_reach_the_player_everywhere() {
             .iter()
             .any(|a| matches!(a.target, AlertTarget::Organisation(org, _) if org == eu))
     );
-    let letter = || {
+    let letter = |world: &World| {
         let ctx = context();
         let mut words = vec![];
         for _ in 0..3 {
@@ -530,14 +544,28 @@ fn votes_in_organisations_reach_the_player_everywhere() {
                 &ctx,
                 input(1200.0, 900.0, vec![]),
                 |_ui| {
-                    crate::grand::decisions::letter_popup(&ctx, &content, &world);
+                    crate::grand::decisions::letter_popup(&ctx, &content, world);
                 },
             ));
         }
         words
     };
-    let words = letter();
-    for label in ["Admit Czechia", "European Union"] {
+    // It passes without the player, so it waits in the tray.
+    assert_eq!(letter(&world), vec![]);
+    let tray = crate::grand::decisions::tray(&content, &world);
+    assert!(tray.iter().any(|p| p.title.contains("Admit Czechia")));
+    // Sanctions that only the player can stop come as a letter.
+    let mut grave = world.clone();
+    let orgs = &mut grave.strategy.as_mut().unwrap().statecraft.orgs;
+    let o = orgs.list.iter_mut().find(|o| o.id == eu).unwrap();
+    o.motions[0].kind = OrgMotionKind::Sanction { target: id("CHN") };
+    o.motions[0].pressure = (o.members.iter())
+        .filter(|m| m.code != "GBR")
+        .map(|m| (m.code.clone(), 48))
+        .collect();
+    let title = sim_core::with_articles(&o.motions[0].kind.title(&content));
+    let words = letter(&grave);
+    for label in [title.as_str(), "European Union"] {
         assert!(
             words.iter().any(|(t, _)| t.contains(label)),
             "missing {label}: {words:?}"
