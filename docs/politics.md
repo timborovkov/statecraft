@@ -177,6 +177,7 @@ Doing nothing has a price. A month without a national focus under way and withou
 | --- | --- | --- |
 | Approval | Nothing gets done | −16 where people vote, −8 in closed systems |
 | Legitimacy | No results to show | −10 |
+| Loyalty of the inner circle, where nobody votes | The circle sees no results | −6 |
 | Groups in government | Its own government gets nothing done | −10 |
 | Unrest | Problems nobody deals with | +8 |
 

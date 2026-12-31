@@ -386,6 +386,12 @@ impl World {
         if p.laws[&LawCategory::Army] == Statute::PoliticalArmy {
             t.add("Politically controlled army", 5);
         }
+        if !p.regime.competitive() {
+            t.add(
+                "The circle sees no results",
+                -(self.standstill(id) / 3).min(6),
+            );
+        }
         for m in p.remembered(MemoryTopic::Loyalty) {
             t.add(m.reason.clone(), m.amount);
         }

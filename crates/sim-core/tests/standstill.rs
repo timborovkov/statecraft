@@ -69,3 +69,28 @@ fn work_ends_a_standstill_and_a_glance_at_the_settings_does_not() {
     assert_eq!(copy.standstill(&me), world.standstill(&me));
     assert_eq!(copy.hash(), world.hash());
 }
+
+#[test]
+fn every_playable_country_feels_a_standstill_in_its_own_way() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("NZL".into()), 42).unwrap();
+    let all: Vec<CountryId> = world.countries.keys().cloned().collect();
+    assert!(all.len() > 170);
+    let names = |r: Reasons| r.into_iter().map(|(l, _)| l).collect::<Vec<_>>();
+    for who in &all {
+        assert_eq!(world.standstill_mood(who), 0, "{}", who.0);
+        let nations = &mut world.strategy.as_mut().unwrap().nations;
+        nations.get_mut(who).unwrap().standstill = 24;
+        let elected = world.politics_of(who).unwrap().regime.competitive();
+        let cost = world.standstill_mood(who);
+        assert!(cost >= if elected { 12 } else { 5 }, "{}: {cost}", who.0);
+        let outlook = world.approval_outlook(&content, who).unwrap();
+        assert!(outlook.parts.contains(&("Nothing gets done", -cost)));
+        assert!(names(world.unrest_reasons(who)).contains(&"Problems nobody deals with".into()));
+        assert!(names(world.legitimacy_reasons(who)).contains(&"No results to show".into()));
+        // A ruler without voters answers to a circle that wants results.
+        let circle =
+            names(world.loyalty_reasons(who)).contains(&"The circle sees no results".into());
+        assert_eq!(circle, !elected, "{}", who.0);
+    }
+}
