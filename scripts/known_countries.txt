@@ -9,7 +9,6 @@ rule | crates/sim-core/src/strategy/constitution/tenure.rs | term_office | IRN
 rule | crates/sim-core/src/strategy/constitution/tenure.rs | focus_sets_term | FRA
 rule | crates/sim-core/src/strategy/finance/coins.rs | usual_anchor | DEU FRA ITA
 rule | crates/sim-core/src/strategy/finance/currency.rs | TRUSTED_ISSUERS | DEU FRA JPN USA
-rule | crates/sim-core/src/strategy/industry/labs_ai.rs | ai_fork | BRA CHN CUB DEU FRA GBR IND JPN SAU USA ZAF
 rule | crates/sim-core/src/strategy/nuclear/posture.rs | nuclear_politics | DEU GBR
 rule | crates/sim-core/src/strategy/politics/elections.rs | holds | IRN
 rule | crates/sim-core/src/strategy/politics/elections.rs | decides | RUS UKR

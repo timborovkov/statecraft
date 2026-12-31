@@ -160,12 +160,6 @@ fn build(lands: &[Land], i: usize) -> PowerKit {
         turnout: land.row.turnout.unwrap_or(60).clamp(30, 90),
         industry: economy::industry(land),
         character: economy::character(land),
-        habits: ResearchHabits {
-            carriers: false,
-            fast_trains: land.wealth == 3 && land.people > 5_000_000,
-            engineered_crops: land.region.contains("america"),
-            new_reactors: outside::reactors(land.code) > 0,
-        },
         credit: economy::credit(land),
         currency: economy::currency(land),
         former_need: economy::former_need(land),

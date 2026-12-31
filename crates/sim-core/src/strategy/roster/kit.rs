@@ -42,7 +42,6 @@ pub(in crate::strategy) struct PowerKit {
     // Economy.
     pub industry: IndustryProfile,
     pub character: Character,
-    pub habits: ResearchHabits,
     pub credit: CreditOpening,
     pub currency: CurrencyOpening,
     /// Thousandths of the smaller states' joint needs that left with this country.
@@ -124,13 +123,6 @@ pub(in crate::strategy) struct KitAgenda {
     pub text: &'static str,
     /// The last entry names a power or region for effects that need one.
     pub effects: &'static [(EffectKind, i32, Option<&'static str>)],
-}
-/// Which way a computer government turns at the forks of research.
-pub(in crate::strategy) struct ResearchHabits {
-    pub carriers: bool,
-    pub fast_trains: bool,
-    pub engineered_crops: bool,
-    pub new_reactors: bool,
 }
 pub(in crate::strategy) struct KitForces {
     pub officers: Officers,

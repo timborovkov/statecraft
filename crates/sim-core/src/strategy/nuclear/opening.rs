@@ -218,6 +218,7 @@ impl NuclearState {
                     };
                 }
                 n.civil = nuclear_civil(code).unwrap_or(5);
+                n.policy.reactors = opening_reactor_law(code);
                 let regime = content
                     .country(id)
                     .map_or(Regime::Parliamentary, |d| d.regime.clone());

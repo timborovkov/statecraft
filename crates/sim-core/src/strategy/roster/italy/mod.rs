@@ -168,7 +168,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::StartupTowns, ResearchFocus::StateChampions],
         &["printed_parts", "cheap_solar", "industrial_robotics"],
         &["rail_network", "great_collider", "great_port"]),
-    habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: false },
     credit: credit_of("ITA", 113, CreditSource::GeneralGovernment, 35, 0, 290, 72, 250, BankMandate::Independent),
     currency: currency_of("ITA", false, 360, CurrencySource::WorldBank),
     former_need: 62,

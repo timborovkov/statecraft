@@ -70,6 +70,21 @@ fn characters_name_real_things() {
     }
 }
 
+/// Yearly output in millions from which a country can keep carriers at sea.
+const CARRIER_ECONOMY: i64 = 400_000;
+/// Fewest people who make a line of fast trains worth building.
+const FAST_TRAIN_PEOPLE: i64 = 5_000_000;
+/// People near its largest region that justify fast trains in a country of any size.
+const FAST_TRAIN_CROWD: i64 = 150_000_000;
+/// How far from the largest region a day trip goes, in tenths of a degree.
+const FAST_TRAIN_REACH: i64 = 50;
+/// Yearly output per person from which a country pays for fast trains without state plans.
+const FAST_TRAIN_WEALTH: i64 = 4_000;
+/// The least a government that directs the economy needs for them.
+const FAST_TRAIN_STATE_WEALTH: i64 = 400;
+/// A country with this many people wants more from its own fields.
+const MANY_MOUTHS: i64 = 50_000_000;
+
 impl World {
     pub(super) fn lab_order(&mut self, content: &Content, id: &CountryId, order: LabOrder) -> bool {
         self.industry_order(content, id, IndustryOrder::Lab(order))
@@ -85,44 +100,29 @@ impl World {
         self.ai_licence(content, id);
     }
     /// Forks a government takes. Networks follow the system of rule; everything else
-    /// follows wealth, neighbours and habit.
+    /// follows the size, wealth, land and laws of the country.
     fn ai_fork(&self, content: &Content, id: &CountryId, key: &str) -> bool {
         let open = !self.overrules_objections(content, id);
         let science = industry_profile(id).science;
         let hawk = self.assertiveness(content, id);
-        let habit = power_kit(&id.0).map(|k| &k.habits);
-        let seafarer = habit.map_or(
-            matches!(id.0.as_str(), "USA" | "GBR" | "FRA" | "CHN" | "IND"),
-            |h| h.carriers,
-        );
-        let rail = habit.map_or(
-            !matches!(id.0.as_str(), "USA" | "SAU" | "BRA" | "ZAF"),
-            |h| h.fast_trains,
-        );
         match key {
             "open_networks" => open,
             "watched_networks" => !open,
             "professional_core" => science >= 45,
             "mass_reserve" => science < 45,
-            "high_speed_rail" => rail,
-            "smart_motorways" => !rail,
-            "carrier_groups" => seafarer,
-            "silent_submarines" => !seafarer,
+            "high_speed_rail" => self.towns_near(content, id),
+            "smart_motorways" => !self.towns_near(content, id),
+            "carrier_groups" => self.far_seas(content, id),
+            "silent_submarines" => !self.far_seas(content, id),
             "offensive_cyber" => hawk >= 40,
             "hardened_state" => hawk < 40,
             "reusable_rockets" => tech(key)
                 .and_then(|t| t.bond)
                 .is_some_and(|b| self.climate_holds(id, b.climate)),
             "heavy_lift" => !self.ai_fork(content, id, "reusable_rockets"),
-            "engineered_crops" => habit.map_or(
-                !matches!(id.0.as_str(), "FRA" | "DEU" | "CUB" | "ZAF"),
-                |h| h.engineered_crops,
-            ),
+            "engineered_crops" => self.wants_engineered_crops(id),
             "ecological_farming" => !self.ai_fork(content, id, "engineered_crops"),
-            "advanced_reactors" => habit.map_or(
-                !matches!(id.0.as_str(), "DEU" | "JPN" | "SAU" | "BRA"),
-                |h| h.new_reactors,
-            ),
+            "advanced_reactors" => self.wants_reactors(id),
             "green_hydrogen" => !self.ai_fork(content, id, "advanced_reactors"),
             "personal_medicine" => tech("prevention_first")
                 .and_then(|t| t.bond)
@@ -130,6 +130,66 @@ impl World {
             "prevention_first" => !self.ai_fork(content, id, "personal_medicine"),
             _ => true,
         }
+    }
+    /// Carriers are for a rich state with a coast that wants a say far from home: it has
+    /// weapons of last resort, or it is ready to use force.
+    fn far_seas(&self, content: &Content, id: &CountryId) -> bool {
+        self.gdp(content, id) >= CARRIER_ECONOMY
+            && (self.nuclear_nation(id).armed() || self.assertiveness(content, id) >= 60)
+            && self
+                .st()
+                .provinces_of(&id.0)
+                .any(|(p, _)| province_has_coast(p))
+    }
+    /// Fast trains pay where most people live a few hours from the largest region, or where
+    /// that region alone is crowded enough. A state builds them if the country is rich or
+    /// the government directs the economy.
+    fn towns_near(&self, content: &Content, id: &CountryId) -> bool {
+        let places: Vec<([i32; 2], i64)> = self
+            .st()
+            .provinces_of(&id.0)
+            .map(|(p, _)| {
+                let people = self.st().province_people(p);
+                (province_place(p), people.map_or(0, ProvincePeople::count))
+            })
+            .collect();
+        let people: i64 = places.iter().map(|p| p.1).sum();
+        let Some((middle, _)) = places.iter().max_by_key(|p| (p.1, p.0)) else {
+            return false;
+        };
+        let near: i64 = places
+            .iter()
+            .filter(|(at, _)| {
+                province_distance(*at, *middle) <= FAST_TRAIN_REACH * FAST_TRAIN_REACH
+            })
+            .map(|p| p.1)
+            .sum();
+        let directed = matches!(
+            self.law_in_force(id, LawCategory::Economy),
+            Statute::GuidedMarket | Statute::CommandEconomy
+        );
+        let each = self.gdp(content, id) * 1_000_000 / people.max(1);
+        people >= FAST_TRAIN_PEOPLE
+            && (near * 2 >= people || near >= FAST_TRAIN_CROWD)
+            && (each >= FAST_TRAIN_WEALTH || directed && each >= FAST_TRAIN_STATE_WEALTH)
+    }
+    /// Governments with strict rules for the land stay with older ways. Of the others,
+    /// those that live off their harvests or have very many people to feed take
+    /// engineered seeds.
+    fn wants_engineered_crops(&self, id: &CountryId) -> bool {
+        let strict = matches!(
+            self.law_in_force(id, LawCategory::Environment),
+            Statute::CleanAir | Statute::GreenTransition
+        );
+        let n = &self.st().industry.nations[id];
+        let k = Good::Grain.index();
+        let state = self.st();
+        let people = || {
+            let provinces = state.provinces_of(&id.0);
+            let each = provinces.filter_map(|(p, _)| state.province_people(p));
+            each.map(ProvincePeople::count).sum::<i64>()
+        };
+        !strict && (n.made[k] * 10 >= n.need[k] * 11 || people() >= MANY_MOUTHS)
     }
     fn branch_taste(&self, content: &Content, id: &CountryId, branch: TechBranch) -> i32 {
         let base = if character(id).likes.contains(&branch) {
@@ -438,6 +498,91 @@ impl World {
             .cloned();
         if let Some(target) = target {
             self.lab_order(content, id, LabOrder::SetControl { target, on: true });
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn world() -> (Content, World) {
+        let content = Content::grand_strategy_world().unwrap();
+        let world = World::new(&content, CountryId("URY".into()), 7).unwrap();
+        (content, world)
+    }
+    fn c(code: &str) -> CountryId {
+        CountryId(code.into())
+    }
+    /// Who takes a road, among all playable countries.
+    fn takers(content: &Content, world: &World, key: &str) -> Vec<String> {
+        let all = world.st().nations.keys();
+        all.filter(|id| world.ai_fork(content, id, key))
+            .map(|id| id.0.clone())
+            .collect()
+    }
+    #[test]
+    fn every_fork_has_countries_on_both_roads() {
+        let (content, world) = world();
+        for (key, other) in [
+            ("carrier_groups", "silent_submarines"),
+            ("high_speed_rail", "smart_motorways"),
+            ("engineered_crops", "ecological_farming"),
+            ("advanced_reactors", "green_hydrogen"),
+        ] {
+            let (a, b) = (
+                takers(&content, &world, key),
+                takers(&content, &world, other),
+            );
+            assert!(a.len() >= 5 && b.len() >= 5, "{key}: {a:?}");
+            assert_eq!(a.len() + b.len(), world.st().nations.len(), "{key}");
+        }
+    }
+    #[test]
+    fn reactor_research_follows_the_law_in_any_country() {
+        let (content, mut world) = world();
+        for code in ["CZE", "KOR", "ARG", "FRA", "SWE", "ZAF"] {
+            let id = c(code);
+            for (law, wanted) in [(ReactorLaw::Barred, false), (ReactorLaw::Allowed, true)] {
+                let all = &mut world.st_mut().nuclear.nations;
+                all.get_mut(&id).unwrap().policy.reactors = law;
+                assert_eq!(
+                    world.ai_fork(&content, &id, "advanced_reactors"),
+                    wanted,
+                    "{code}"
+                );
+                assert_eq!(
+                    world.ai_fork(&content, &id, "green_hydrogen"),
+                    !wanted,
+                    "{code}"
+                );
+            }
+        }
+    }
+    #[test]
+    fn a_rich_power_that_arms_itself_wants_carriers() {
+        let (content, mut world) = world();
+        for code in ["JPN", "ITA", "BRA"] {
+            assert!(!world.far_seas(&content, &c(code)), "{code}");
+            let all = &mut world.st_mut().nuclear.nations;
+            all.get_mut(&c(code)).unwrap().legs[0].strength = 5;
+            assert!(world.far_seas(&content, &c(code)), "{code}");
+        }
+        // Wealth without a sea is not enough, and neither is a bomb without wealth.
+        for code in ["CHE", "PAK"] {
+            let all = &mut world.st_mut().nuclear.nations;
+            all.get_mut(&c(code)).unwrap().legs[0].strength = 5;
+            assert!(!world.far_seas(&content, &c(code)), "{code}");
+        }
+    }
+    #[test]
+    fn a_strict_law_for_the_land_keeps_engineered_seeds_out() {
+        let (content, mut world) = world();
+        for code in ["USA", "ARG", "IND"] {
+            let id = c(code);
+            assert!(world.ai_fork(&content, &id, "engineered_crops"), "{code}");
+            let laws = &mut world.polity_mut(&id).laws;
+            laws.insert(LawCategory::Environment, Statute::GreenTransition);
+            assert!(world.ai_fork(&content, &id, "ecological_farming"), "{code}");
         }
     }
 }

@@ -170,7 +170,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::BorrowAndImprove, ResearchFocus::Universities],
         &["industrial_robotics", "cloud_platforms", "electric_vehicles"],
         &["motorway_ring", "rail_network", "science_city"]),
-    habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("POL", 39, CreditSource::GeneralGovernment, 45, 45, 310, 62, 990, BankMandate::Independent),
     currency: currency_of("POL", false, 1600, CurrencySource::WorldBank),
     former_need: 11,

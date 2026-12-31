@@ -183,7 +183,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::Universities, ResearchFocus::StartupTowns],
         &["mobile_computing", "broadband_networks", "open_networks", "circular_materials"],
         &["science_city", "supercomputer", "rail_network"]),
-    habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: false, new_reactors: true },
     credit: credit_of("FIN", 44, CreditSource::GeneralGovernment, 50, 10, 275, 86, 300, BankMandate::Independent),
     currency: currency_of("FIN", false, 642, CurrencySource::WorldBank),
     former_need: 7,

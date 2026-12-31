@@ -308,6 +308,10 @@ Limits:
 - The weight of religion says how far religion shapes public life. The shares of believers in [peoples-2000.json](peoples-2000.json) only say who belongs to a faith, so they are not used as this value. The script checks that religion never weighs more than the share of believers.
 - Culture describes what a population has lived with. It is never derived from ethnicity.
 
+## Reactor laws in 2000
+
+[reactor-laws-2000.json](reactor-laws-2000.json) lists the countries whose law, referendum or stated policy barred new nuclear power stations on 1 January 2000, with the decision and a source for each. Its note names the countries left out because the sources do not settle the question.
+
 ## People in 2000
 
 Two files describe the people that a campaign opens with. The game joins them with its own list of
