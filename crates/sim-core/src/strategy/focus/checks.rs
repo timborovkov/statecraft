@@ -952,6 +952,7 @@ fn every_frame_fits_its_tree_and_brings_a_chain_of_missions() {
                 .needs
                 .iter()
                 .all(|c| world.focus_check(&content, &id, c).met);
+            assert!(!open, "{id:?}: {} is reached on the first day", f.id);
             println!(
                 "{} {}: {} {:?}",
                 id.0,

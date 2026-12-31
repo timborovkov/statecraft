@@ -166,7 +166,7 @@ legitimacy, or under elections.
 
 A mission is reached in the economy, not by waiting. One mission of every chain has a time limit; if it is
 missed, a second way on opens in its place. Where the shares stood in January 2000 decides how far away a goal
-is: some are close and must be held, others take a new industry.
+is: none is reached on the first day, some are close, others take a new industry.
 
 | Country | About | If the first goal is missed |
 |---|---|---|
@@ -194,7 +194,7 @@ is: some are close and must be held, others take a new industry.
 | Mexico | Cars, maize, electrical goods | Cables and switches |
 | Argentina | Grain, prepared food, own machines | Beef |
 | Indonesia | Furniture, own rice, electronics | Tyres from its own rubber |
-| Vietnam | Coffee, own cloth, own fuel | Shrimp |
+| Vietnam | Coffee, shirts, own fuel | Shrimp |
 | Ethiopia | Coffee, own grain, clothes | Flowers and vegetables |
 | DR Congo | The river open again, coffee, own fuel | Supplies by air |
 | Kazakhstan | Grain, steel, own machines | Pasture |
