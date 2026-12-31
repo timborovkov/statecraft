@@ -16,15 +16,15 @@ fn settle(w: &mut World, c: &Content, option: usize) {
     }));
     w.issue(c, Action::Strategy { action }).unwrap();
 }
-/// Britain and one other country with nothing on the desk.
-fn start(content: &Content, seed: u64) -> World {
-    let mut w = World::new(content, id("GBR"), seed).unwrap();
-    w.nation_mut(&id("GBR")).influence = 10_000;
+/// A campaign with nothing on the desk and influence for every answer.
+fn start(content: &Content, player: &str, seed: u64) -> World {
+    let mut w = World::new_scenario(content, id(player), seed, crate::Scenario::Sandbox).unwrap();
+    w.nation_mut(&id(player)).influence = 10_000;
     w
 }
-/// The day after `answer` was given to an incident of this kind.
+/// The day after the owner of the embassy, who plays, gave `answer` to an incident.
 fn after(c: &Content, seed: u64, kind: K, owner: &str, host: &str, answer: usize) -> World {
-    let mut w = start(c, seed);
+    let mut w = start(c, owner, seed);
     w.open_trouble(c, kind, &id(owner), &id(host));
     settle(&mut w, c, answer);
     w
@@ -54,7 +54,7 @@ fn stubborn_seed(c: &Content, kind: K, owner: &str, host: &str, answer: usize) -
 #[test]
 fn every_incident_that_can_come_back_has_a_second_card_and_a_demand() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let w = start(&content, 1);
+    let w = start(&content, "GBR", 1);
     let mut growing = 0;
     for kind in K::ALL {
         for (owner, host) in [("GBR", "RUS"), ("RUS", "GBR")] {
@@ -90,49 +90,55 @@ fn every_incident_that_can_come_back_has_a_second_card_and_a_demand() {
 }
 
 #[test]
-fn a_photographer_in_prison_becomes_a_crisis_when_nobody_gives_way() {
-    let c = Content::grand_strategy_bundled().unwrap();
-    let (gbr, rus) = (id("GBR"), id("RUS"));
-    // Diplomatic immunity claimed for ours; a failed visit to the prison for theirs.
-    let mut seen = 0;
+fn a_prisoner_becomes_a_crisis_for_any_country_when_nobody_gives_way() {
+    let c = Content::grand_strategy_world().unwrap();
+    // Free and closed, large and small, against a neighbour and against a great power.
+    for (me, them) in [
+        ("GBR", "RUS"),
+        ("CUB", "USA"),
+        ("KEN", "SDN"),
+        ("IND", "PAK"),
+    ] {
+        grows_into_a_crisis(c, me, them);
+    }
+}
+fn grows_into_a_crisis(c: &Content, me: &str, them: &str) {
+    let (mine, theirs) = (id(me), id(them));
     for seed in 0..80 {
-        let mut w = after(&c, seed, K::Prisoner, "GBR", "RUS", 0);
+        let mut w = after(c, seed, K::Prisoner, me, them, 0);
         if w.em().festering.is_empty() {
             continue;
         }
         let began = w.day;
-        wait_for_it(&mut w, &c);
+        wait_for_it(&mut w, c);
         let back = desk(&w)[0].clone();
         let matter = back.matter.clone().unwrap();
         assert_eq!(matter.began(), began);
         assert!(w.day.units() >= began.units() + 40);
-        assert!(back.story(&c, &gbr).contains(&matter.about));
+        assert!(back.story(c, &mine).contains(&matter.about));
         assert!(back.returned().unwrap().contains(&matter.about));
-        w.validate(&c).unwrap();
-        settle(&mut w, &c, STAND_FIRM);
-        let Some(crisis) = w.sc().crises.iter().find(|x| x.leads(&gbr).is_some()) else {
+        w.validate(c).unwrap();
+        settle(&mut w, c, STAND_FIRM);
+        let Some(crisis) = w.sc().crises.iter().find(|x| x.leads(&mine).is_some()) else {
             continue;
         };
-        seen += 1;
-        assert_eq!((&crisis.claimant, &crisis.target), (&gbr, &rus));
+        assert_eq!((crisis.claimant, crisis.target), (&mine, &theirs));
         assert_eq!(crisis.demand, CrisisDemand::FreePrisoner);
         let origin = crisis.origin.clone().unwrap();
         assert_eq!(origin.began(), began);
         assert_eq!(origin.steps.len(), 4);
-        let bytes = persistence::encode(&w, &c).unwrap();
-        assert_eq!(persistence::decode(&bytes, &c).unwrap(), w);
+        let bytes = persistence::encode(&w, c).unwrap();
+        assert_eq!(persistence::decode(&bytes, c).unwrap(), w);
         // The end of the crisis still knows the beginning.
         let number = crisis.id;
-        w.end_crisis(&c, number, CrisisEnd::Compromise);
+        w.end_crisis(c, number, CrisisEnd::Compromise);
         let settled = w.sc().settled_crises.last().unwrap();
         assert_eq!(settled.origin.as_ref(), Some(&origin));
         let news = &w.events.last().unwrap().text;
         assert!(news.contains(&origin.about), "{news}");
-        if seen == 2 {
-            return;
-        }
+        return;
     }
-    panic!("only {seen} crises in 80 campaigns");
+    panic!("no crisis between {me} and {them} in 80 campaigns");
 }
 
 #[test]
@@ -145,7 +151,7 @@ fn giving_ground_or_saying_nothing_ends_the_matter() {
     }
     // The same free answer grows only if the player gave it.
     let seed = stubborn_seed(&c, K::Accident, "GBR", "RUS", 2);
-    let mut silent = start(&c, seed);
+    let mut silent = start(&c, "GBR", seed);
     silent.open_trouble(&c, K::Accident, &id("GBR"), &id("RUS"));
     let number = desk(&silent)[0].id;
     silent.settle_trouble(&c, number, 2, false);
@@ -168,7 +174,7 @@ fn giving_ground_or_saying_nothing_ends_the_matter() {
 #[test]
 fn friends_are_less_stubborn_and_an_ally_is_never_threatened() {
     let c = Content::grand_strategy_bundled().unwrap();
-    let mut w = start(&c, 5);
+    let mut w = start(&c, "GBR", 5);
     w.open_trouble(&c, K::Accident, &id("GBR"), &id("FRA"));
     let mut t = desk(&w)[0].clone();
     let friendly = w.stubbornness(&t);
