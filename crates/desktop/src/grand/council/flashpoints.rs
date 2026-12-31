@@ -166,7 +166,7 @@ fn dispute(
                 chip(
                     ui,
                     "crosshair",
-                    &format!("Arms from outside {}", f.arms[side]),
+                    &format!("Extra weapons {}", f.arms[side]),
                     WARN,
                 )
                 .on_hover_text("They wear off by 1 point a month and add a third to heat.");
