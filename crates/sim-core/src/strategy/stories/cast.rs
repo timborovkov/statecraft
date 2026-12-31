@@ -12,14 +12,21 @@ use super::*;
 pub(super) const FRIEND: &str = "friend";
 /// Another strong country, which watches the friendship.
 pub(super) const OTHER: &str = "other";
+/// A country this one gets on badly with.
+pub(super) const RIVAL: &str = "rival";
+/// A country across the border.
+pub(super) const NEAR: &str = "near";
 
 /// What a storyline needs before it can begin.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Part {
     Friend,
     Other,
+    Rival,
+    Near,
     /// A town that is not the capital.
     Town,
+    Port,
     /// An industry that employs a town.
     Works,
 }
@@ -30,9 +37,15 @@ pub struct StoryCast {
     pub friend: Option<CountryId>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub other: Option<CountryId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rival: Option<CountryId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub near: Option<CountryId>,
     /// Province and place.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub town: Option<(String, CityKind)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub port: Option<(String, CityKind)>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub works: Option<Good>,
 }
@@ -41,14 +54,17 @@ impl StoryCast {
         match part {
             FRIEND => self.friend.as_ref(),
             OTHER => self.other.as_ref(),
+            RIVAL => self.rival.as_ref(),
+            NEAR => self.near.as_ref(),
             _ => None,
         }
     }
     /// Whether everybody and everything it names is part of this campaign.
     pub(super) fn known(&self, world: &World) -> bool {
-        let who = [&self.friend, &self.other];
+        let who = [&self.friend, &self.other, &self.rival, &self.near];
+        let places = [&self.town, &self.port];
         (who.into_iter().flatten()).all(|c| world.countries.contains_key(c))
-            && self.town.iter().all(|(p, k)| city_profile(p, *k).is_some())
+            && (places.into_iter().flatten()).all(|(p, k)| city_profile(p, *k).is_some())
     }
     fn is_empty(&self) -> bool {
         self == &Self::default()
@@ -112,6 +128,14 @@ impl World {
                     let list = self.cast_powers(content, id, |c| Some(c) != cast.friend.as_ref());
                     cast.other = Some(pick(self, &key, 2, list)?);
                 }
+                Part::Rival => cast.rival = Some(self.cast_rival(content, id)?),
+                Part::Near => {
+                    let rules = content.strategy.as_ref()?;
+                    let list = (rules.nation(id)?.neighbours.iter())
+                        .filter(|c| self.cast_open(id, c) && Some(*c) != cast.rival.as_ref())
+                        .map(|c| (self.scale(content, c), c.clone()));
+                    cast.near = Some(pick(self, &key, 3, list.collect())?);
+                }
                 Part::Works => {
                     let made = &self.st().industry.nations[id].levels;
                     let list = (Good::ALL.iter())
@@ -120,7 +144,8 @@ impl World {
                         .map(|g| (i64::from(made[g.index()] * g.info().size), *g));
                     cast.works = Some(pick(self, &key, 3, list.collect())?);
                 }
-                Part::Town => {
+                Part::Town | Part::Port => {
+                    let port = *part == Part::Port;
                     let capital = &content.country(id)?.capital;
                     let at_work = cast.works;
                     let list = (self.st().provinces_of(&id.0))
@@ -128,14 +153,20 @@ impl World {
                         .flat_map(|(p, group)| {
                             let home = at_work.map(|good| group.home_of(good));
                             (group.hubs.iter())
-                                .filter(|h| &h.name != capital)
+                                .filter(move |h| (h.kind == CityKind::Port) == port || !port)
+                                .filter(|h| port || &h.name != capital)
                                 .map(move |h| {
                                     // Work comes to the town that is known for it.
                                     let fits = i64::from(home == Some(h.kind)) + 1;
                                     (i64::from(h.people) * fits, (p.to_string(), h.kind))
                                 })
                         });
-                    cast.town = Some(pick(self, &key, 5, list.collect())?);
+                    let place = Some(pick(self, &key, 5, list.collect())?);
+                    if port {
+                        cast.port = place;
+                    } else {
+                        cast.town = place;
+                    }
                 }
             }
         }
@@ -172,10 +203,19 @@ impl World {
         let best = |(v, c): &(i64, CountryId)| (v + 40 * i64::from(ally(c)), c.clone());
         list.into_iter().max_by_key(best).map(|(_, c)| c)
     }
+    fn cast_rival(&self, content: &Content, id: &CountryId) -> Option<CountryId> {
+        (self.countries.keys())
+            .filter(|c| self.cast_open(id, c) && self.st().opinion(id, c) <= -10)
+            .min_by_key(|c| {
+                let weight = i64::from(self.scale(content, c).max(1).ilog2()) * 3;
+                i64::from(self.st().opinion(id, c)) - weight
+            })
+            .cloned()
+    }
     /// The country a consequence means. Parts are looked up in the storyline this
     /// government is living through; there is never more than one.
     pub(super) fn story_who(&self, id: &CountryId, code: &'static str) -> Option<&'static str> {
-        if !matches!(code, FRIEND | OTHER) {
+        if !matches!(code, FRIEND | OTHER | RIVAL | NEAR) {
             return Some(code);
         }
         let who = self.storyline_of(id)?.cast.as_ref()?.country(code)?;
@@ -221,7 +261,10 @@ impl World {
             ),
             ("{friend}", who(FRIEND, "your ally")),
             ("{other}", who(OTHER, "another power")),
+            ("{rival}", who(RIVAL, "your rival")),
+            ("{near}", who(NEAR, "your neighbour")),
             ("{town}", place(&cast.town, "the town")),
+            ("{port}", place(&cast.port, "the port")),
             ("{works}", works.map_or("works", works_name).into()),
             (
                 "{goods}",

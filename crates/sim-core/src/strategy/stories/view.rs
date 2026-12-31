@@ -281,6 +281,9 @@ impl World {
             If::Lives(law) => p.statutes().any(|s| s == law),
             If::Opening => self.overhaul_direction(id) > 0,
             If::Closing => self.overhaul_direction(id) < 0,
+            If::Alone => (content.strategy.as_ref())
+                .and_then(|r| r.nation(id))
+                .is_some_and(|n| n.neighbours.is_empty()),
             If::Throne => self.crown(id).is_some(),
             If::Among(codes) => codes.contains(&id.0.as_str()),
             If::Not(codes) => !codes.contains(&id.0.as_str()),

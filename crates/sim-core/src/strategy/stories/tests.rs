@@ -1,7 +1,7 @@
 use super::*;
 
 /// Storylines a country can meet at the least.
-const FITTING: usize = 2;
+const FITTING: usize = 8;
 const RULES: [Rule; 6] = [VOTE, PARTY, CROWN, CLERGY, JUNTA, PERSON];
 /// Icons the desktop client can draw.
 const ICONS: &[&str] = &[
@@ -112,7 +112,10 @@ fn part_of(word: &str) -> Option<&'static [Part]> {
     Some(match word {
         "friend" => &[Part::Friend],
         "other" => &[Part::Other],
+        "rival" => &[Part::Rival],
+        "near" => &[Part::Near],
         "town" => &[Part::Town],
+        "port" => &[Part::Port],
         "works" | "goods" => &[Part::Works],
         // Every country has these.
         "capital" | "house" | "circle" => &[],
@@ -202,7 +205,7 @@ fn every_chapter_is_reachable_and_every_story_ends_under_every_fitting_rule() {
 
 #[test]
 fn every_consequence_names_something_that_exists() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let rules = content.strategy.as_ref().unwrap();
     let power = |code: &str| {
         rules.nation(&CountryId(code.into())).is_some()
@@ -426,16 +429,36 @@ fn rich(w: &mut World, id: &CountryId) {
 
 #[test]
 fn every_answer_of_every_card_can_be_given_and_leads_on() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let bundled = Content::grand_strategy_bundled().unwrap();
+    let world = Content::grand_strategy_world().unwrap();
+    let nations = |c: &Content| -> Vec<CountryId> {
+        let nations = &c.strategy.as_ref().unwrap().nations;
+        nations.iter().map(|n| n.country.clone()).collect()
+    };
+    // The other countries with stories of their own are only in the full world.
+    let few = nations(&bundled);
+    let rest = (nations(&world).into_iter())
+        .filter(|id| !few.contains(id) && chains().any(|c| of_nation(c, id)));
     let mut answered = 0;
     let mut seen = BTreeSet::new();
-    for n in &content.strategy.as_ref().unwrap().nations {
-        let mut base = World::new(&content, n.country.clone(), 5).unwrap();
-        base.advance(&content, DaySpan::new(60)).unwrap();
+    let everyone: Vec<_> = (few.iter().cloned().map(|id| (&bundled, id)))
+        .chain(rest.map(|id| (&world, id)))
+        .collect();
+    for (content, country) in everyone {
+        let wide = std::ptr::eq(content, &world);
+        let sandbox = crate::Scenario::Sandbox;
+        let mut base = if wide {
+            World::new_scenario(content, country.clone(), 5, sandbox).unwrap()
+        } else {
+            World::new(content, country.clone(), 5).unwrap()
+        };
+        if !wide {
+            base.advance(content, DaySpan::new(60)).unwrap();
+        }
         for chain in chains() {
-            let own = of_nation(chain, &n.country);
+            let own = of_nation(chain, &country);
             // Shared stories are told once per system; one power stands for all.
-            if !own && (n.country.0 != "BRA" || matches!(chain.scope, Scope::Nation(_))) {
+            if !own && (country.0 != "BRA" || matches!(chain.scope, Scope::Nation(_))) {
                 continue;
             }
             for rule in rules_of(chain) {
@@ -447,9 +470,9 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                     p.regime = regime_of(rule);
                 }
                 for step in chain.steps {
-                    let desk = on_the_desk(&content, &base, chain, step);
+                    let desk = on_the_desk(content, &base, chain, step);
                     let pending = desk.st().decisions[0].clone();
-                    let card = desk.decision_card(&content, &pending).unwrap();
+                    let card = desk.decision_card(content, &pending).unwrap();
                     let here = format!("{} / {} / {rule}", chain.id, step.id);
                     assert_eq!(
                         card.options.iter().filter(|o| o.silent).count(),
@@ -481,7 +504,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                             decision: pending.id,
                             option: o.index,
                         };
-                        let quote = desk.strategy_quote(&content, &desk.player, &order);
+                        let quote = desk.strategy_quote(content, &desk.player, &order);
                         if c.cash == 0 {
                             quote
                                 .as_ref()
@@ -489,7 +512,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                         }
                         let mut after = desk.clone();
                         after.st_mut().decisions.clear();
-                        after.resolve_story(&content, &pending.event, o.index, false);
+                        after.resolve_story(content, &pending.event, o.index, false);
                         let ends = c.next.is_none() || c.other.is_none();
                         let l = after.ledger(&me).unwrap();
                         assert_eq!(l.runs.len() + l.ended.len(), 1, "{here}");
@@ -504,10 +527,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                                 decision: pending.id,
                                 option: index,
                             };
-                            assert!(
-                                desk.strategy_quote(&content, &me, &order).is_err(),
-                                "{here}"
-                            );
+                            assert!(desk.strategy_quote(content, &me, &order).is_err(), "{here}");
                         }
                     }
                 }
@@ -710,6 +730,7 @@ fn every_playable_country_has_several_fitting_storylines() {
     let me = CountryId(content.countries[0].id.0.clone());
     let world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
     let mut poor = vec![];
+    let mut homes: BTreeMap<&str, usize> = BTreeMap::new();
     for d in &content.countries {
         let rule = rule_of(&d.regime);
         let open = (chains().filter(|c| c.storyline() && c.rules() & rule != 0))
@@ -730,10 +751,15 @@ fn every_playable_country_has_several_fitting_storylines() {
                 assert!(!text.contains(['{', '}']), "{}: {text}", d.id.0);
             }
             told.push(chain.id);
+            *homes.entry(chain.id).or_default() += 1;
         }
         if told.len() < FITTING {
             poor.push(format!("{}: {told:?}", d.id.0));
         }
     }
     assert!(poor.is_empty(), "{}\n{poor:#?}", poor.len());
+    // None of the shared ones is about a single country in disguise.
+    for chain in chains().filter(|c| c.storyline() && matches!(c.scope, Scope::System(_))) {
+        assert!(homes.get(chain.id) >= Some(&20), "{}: {homes:?}", chain.id);
+    }
 }

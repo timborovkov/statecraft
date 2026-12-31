@@ -46,6 +46,9 @@ mod shared;
 #[path = "../roster/south_korea/stories.rs"]
 mod south_korea;
 mod threads;
+mod threads_land;
+mod threads_state;
+mod threads_world;
 #[path = "../roster/turkey/stories.rs"]
 mod turkey;
 #[path = "../roster/ukraine/stories.rs"]
@@ -256,6 +259,8 @@ enum If {
     /// Free elections, or their end, are being prepared.
     Opening,
     Closing,
+    /// No border on land: the sea is all round.
+    Alone,
     /// The country has a monarch.
     Throne,
     /// People expect a parliament and have none.
@@ -551,7 +556,7 @@ mod prelude {
     pub(super) use super::Lean::*;
     pub(super) use super::Scope::{Nation, System, World};
     pub(super) use super::cast::Part as P;
-    pub(super) use super::cast::{FRIEND, OTHER};
+    pub(super) use super::cast::{FRIEND, NEAR, OTHER, RIVAL};
     pub(super) use super::{
         ANY, CLERGY, CLOSED, CROWN, Chain, Family, FlashpointId as At, Good, GroupKind as Of,
         JUNTA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, StoryAct as Act, VOTE, chain,
@@ -572,6 +577,9 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         places::CHAINS,
         world::CHAINS,
         threads::CHAINS,
+        threads_land::CHAINS,
+        threads_state::CHAINS,
+        threads_world::CHAINS,
         bubbles::CHAINS,
         italy::CHAINS,
         turkey::CHAINS,
