@@ -428,7 +428,21 @@ fn standing(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
             theme::grade(-(share / 100) as i32, -110, -70),
         )
         .on_hover_text("Share of a year's output. Nobody lends beyond 150%.");
-        let unsure = match (output_is_estimated(&id.0), debt_is_estimated(&id.0)) {
+        let burden = world.debt_burden(content, id);
+        if burden < share {
+            fact(
+                ui,
+                "As lenders count it",
+                &percent(burden / 100 * 100),
+                theme::grade(-(burden / 100) as i32, -110, -70),
+            )
+            .on_hover_text("Old loans from other states and development banks cost far less than the market asks. A loan that is almost free weighs half.");
+        }
+        let unsure = match content.country(id) {
+            Some(c) => (output_is_estimated(c), debt_is_estimated(c)),
+            None => (false, false),
+        };
+        let unsure = match unsure {
             (true, true) => "The output and the debt of 2000 are estimates.",
             (true, false) => "The output of 2000 is an estimate.",
             (false, true) => "The debt of 2000 is an estimate.",

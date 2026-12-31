@@ -15,6 +15,7 @@ mod outside;
 mod state;
 mod words;
 use data::*;
+pub(super) use data::{Edition, LEAST_GDP};
 pub use data::{debt_is_estimated, output_is_estimated};
 pub(in crate::strategy) use data::{world_peoples, world_power_mix};
 pub(in crate::strategy) use words::WorldSituation;
@@ -71,13 +72,21 @@ pub(super) fn incoming(code: &str) -> Option<Incoming> {
             .collect(),
     })
 }
-pub(super) fn world_countries(by_hand: &[&'static PowerKit]) -> &'static WorldCountries {
+pub(super) fn world_countries(
+    by_hand: &[&'static PowerKit],
+    edition: Edition,
+) -> &'static WorldCountries {
     static WORLD: OnceLock<WorldCountries> = OnceLock::new();
-    WORLD.get_or_init(|| {
+    static RAISED: OnceLock<WorldCountries> = OnceLock::new();
+    let place = match edition {
+        Edition::Current => &WORLD,
+        Edition::Raised => &RAISED,
+    };
+    place.get_or_init(|| {
         let tables = tables();
         let lands: Vec<Land> = (tables.countries.iter())
             .filter(|r| !by_hand.iter().any(|k| k.code == r.code))
-            .map(|row| Land::new(tables, row))
+            .map(|row| Land::new(tables, row, edition))
             .collect();
         WorldCountries {
             kits: (0..lands.len())
@@ -121,7 +130,7 @@ fn build(lands: &[Land], i: usize) -> PowerKit {
             gdp: land.gdp,
             gdp_published: &land.row.gdp_published,
             tax: economy::tax(land),
-            services: land.by_wealth([5, 6, 8, 10]),
+            services: economy::services(land),
             welfare: land.by_wealth([2, 2, 3, 5]),
             energy: economy::energy(land),
             food: economy::food(land),

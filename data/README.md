@@ -495,6 +495,15 @@ rate was set and what it was tied to. `scripts/build_currencies.py` writes it fr
 tables at the top of the script hold the choice between sources and the few rates set by hand. How the sources
 were chosen, and where they disagree, is in [Currencies and prices](../docs/currencies-and-prices.md#where-the-opening-figures-come-from).
 
+## Public debt in 2000
+
+[world-debt-2000.json](world-debt-2000.json), written by `scripts/build_debt_table.py`, gives the public
+debt of the 150 countries built from tables in percent of output at the end of 1999 or in the nearest year
+published, with its source per row: the IMF's Global Debt Database, the World Bank's World Development
+Indicators or its International Debt Statistics. 97 rows also hold the part owed abroad and what was paid
+on it in 2000. `estimated` marks a judgement (Afghanistan, Iraq). See
+[Countries built from tables](../docs/world-countries.md).
+
 ## Named cities
 
 `cities.json` names up to three real places in every province and smaller state: the main city, a port

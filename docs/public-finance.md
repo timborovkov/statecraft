@@ -28,7 +28,11 @@ Open it from the treasury, or press B.
   3% of GDP a year by itself.
 - **Other tools.** Early repayment, buy-backs at the market price, a one-off tax rebate, and a
   debt brake that lifts the rating but turns your own side against new borrowing.
-- **Limit.** Nobody lends beyond 150% of a year's output.
+- **Limit.** Nobody lends beyond 150% of a year's output. Old bonds are still renewed.
+- **Old public loans.** Many poorer countries open with long loans from other states and
+  development banks at a fraction of the market's rate. Holders renew them on the old terms as long
+  as payments are met, and lenders count such a loan for less than its face, down to half when it is
+  almost free. After a missed payment only the market is left.
 
 ## Rates
 

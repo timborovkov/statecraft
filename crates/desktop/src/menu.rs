@@ -525,7 +525,7 @@ impl GameApp {
                                 fact(
                                     ui,
                                     "coins",
-                                    if output_is_estimated(&d.id.0) {
+                                    if output_is_estimated(&d) {
                                         "Economy a year, estimated"
                                     } else {
                                         "Economy a year"

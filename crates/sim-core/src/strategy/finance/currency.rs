@@ -536,7 +536,7 @@ impl World {
         let (mut weight, mut drift, mut prices) = (0i64, 0i64, 0i64);
         for id in &ids {
             let now = self.trade_share(content, id);
-            let w = self.gdp(content, id) / 1000;
+            let w = (self.gdp(content, id) / 1000).max(1);
             let p = self.purse_mut(id);
             let usual = p.money.usual_trade.get_or_insert(now);
             // People grow used to a new balance over some years.

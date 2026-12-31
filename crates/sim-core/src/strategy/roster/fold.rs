@@ -22,12 +22,14 @@ const OWN: [&str; 6] = [
 
 const PUBLISHED: &str = include_str!("../../../../../data/initial-2000-grand-strategy.json");
 
-/// The published pack with the first `count` added countries written into it.
-fn with_kits(count: usize) -> Result<Value, String> {
+/// The published pack with added countries written into it: those by hand, then those built
+/// from the tables.
+fn with_kits(kits: &[&PowerKit]) -> Result<Value, String> {
     let mut pack: Value =
         serde_json::from_str(PUBLISHED).map_err(|e| format!("Content JSON: {e}"))?;
     let misfit = |kit: &PowerKit| format!("{} does not fit the newest content pack", kit.code);
-    for kit in HAND.iter().take(count) {
+    let (by_hand, world) = kits.split_at(kits.len().min(HAND.len()));
+    for kit in by_hand {
         graft(&mut pack, &[*kit]).ok_or_else(|| misfit(kit))?;
         let id = format!(
             "{}+{}",
@@ -37,9 +39,8 @@ fn with_kits(count: usize) -> Result<Value, String> {
         pack["id"] = json!(id);
         settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
     }
-    if count > HAND.len() {
+    if !world.is_empty() {
         // Countries with the same template are written in one walk through the pack.
-        let world = &power_kits()[HAND.len()..count.min(power_kits().len())];
         let mut groups: BTreeMap<&str, Vec<&PowerKit>> = BTreeMap::new();
         for kit in world {
             groups.entry(kit.template).or_default().push(kit);
@@ -90,17 +91,23 @@ impl Content {
     /// The campaign the game opens with: every country of the world a full nation.
     pub fn grand_strategy_world() -> Result<Self, String> {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
-        PACK.get_or_init(|| Self::opening_pack(usize::MAX)).clone()
+        PACK.get_or_init(|| Self::opening_pack(power_kits()))
+            .clone()
     }
     /// The grand-strategy campaign with the countries written by hand: every recommended
     /// system plus diplomacy, spheres, agendas, decision events, forces and wars. The rest
     /// of the world takes part as smaller states.
     pub fn grand_strategy_bundled() -> Result<Self, String> {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
-        PACK.get_or_init(|| Self::opening_pack(HAND.len())).clone()
+        PACK.get_or_init(|| Self::opening_pack(HAND)).clone()
     }
-    fn opening_pack(count: usize) -> Result<Self, String> {
-        let mut pack = with_kits(count)?;
+    /// The whole world as it was while the smallest economies were raised to a billion.
+    fn raised_world() -> Result<Self, String> {
+        let world = &world::world_countries(HAND, Edition::Raised).kits;
+        Self::opening_pack(&[HAND, world].concat())
+    }
+    fn opening_pack(kits: &[&PowerKit]) -> Result<Self, String> {
+        let mut pack = with_kits(kits)?;
         as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
         Self::from_json(&pack.to_string())
     }
@@ -110,9 +117,11 @@ impl Content {
         if count == 0 {
             return Self::from_json(PUBLISHED);
         }
-        Self::from_json(&with_kits(count)?.to_string())
+        let kits = &power_kits()[..count.min(power_kits().len())];
+        Self::from_json(&with_kits(kits)?.to_string())
     }
-    /// The pack of a save begun with fewer added countries, or before `as_of_2000`.
+    /// The pack of a save begun with fewer added countries, before `as_of_2000`, or before the
+    /// smallest economies stood as published.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
         let whole = [Self::grand_strategy_world, Self::grand_strategy_bundled];
         let known = whole.iter().filter_map(|pack| pack().ok());
@@ -120,6 +129,7 @@ impl Content {
         known
             .into_iter()
             .find(|c| c.hash() == hash)
+            .or_else(|| Self::raised_world().ok().filter(|c| c.hash() == hash))
             .or_else(|| earlier.find(|c| c.hash() == hash))
     }
 }
@@ -339,6 +349,12 @@ fn production(country: &Value) -> Option<Value> {
         "construction_unit": unit,
     }))
 }
+fn published_below_a_billion(dollars: &str) -> bool {
+    dollars
+        .split('.')
+        .next()
+        .is_some_and(|whole| whole.len() < 10)
+}
 fn sources(pack: &mut Value, kit: &PowerKit) -> Option<()> {
     let all = list(pack, "/sources")?;
     if !all.iter().any(|s| s["id"] == FACTS) {
@@ -360,7 +376,7 @@ fn sources(pack: &mut Value, kit: &PowerKit) -> Option<()> {
             f.gdp_published.into(),
             "current USD",
             f.gdp,
-            if f.gdp_published.len() < 10 || f.gdp_published.find('.').is_some_and(|i| i < 10) {
+            if f.gdp == LEAST_GDP && published_below_a_billion(f.gdp_published) {
                 "Raised to one billion, the smallest economy whose daily payments the game can count in whole millions; use as bookmark proxy."
             } else {
                 "Divide annual observation by one million and round down; use as bookmark proxy."
@@ -554,4 +570,35 @@ fn strategy(pack: &mut Value, kit: &PowerKit) -> Option<()> {
         );
     }
     Some(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Content hash of the world as published before the smallest economies stood at their
+    /// real size. It names the pack in every save begun until then, so it never changes.
+    const RAISED: u64 = 17_184_110_232_088_843_128;
+
+    #[test]
+    fn a_save_from_before_real_output_finds_its_pack_and_goes_on() {
+        let now = Content::grand_strategy_world().unwrap();
+        assert_ne!(now.hash(), RAISED);
+        let old = Content::earlier_roster(RAISED).expect("the pack of earlier saves");
+        assert_eq!(old.hash(), RAISED);
+        let smallest = |c: &Content| c.countries.iter().map(|c| c.gdp.units()).min();
+        assert_eq!(smallest(&old), Some(LEAST_GDP));
+        assert!(smallest(&now) < Some(LEAST_GDP));
+        // The wording of the source follows the figure.
+        let raised = |c: &Content| {
+            let facts = c.facts.iter();
+            facts
+                .filter(|f| f.transformation.starts_with("Raised"))
+                .count()
+        };
+        assert!(raised(&old) > 20 && raised(&now) == 0);
+        let mut world = World::new(&old, old.countries[0].id.clone(), 7).unwrap();
+        world.advance(&old, DaySpan::new(35)).unwrap();
+        world.validate(&old).unwrap();
+    }
 }
