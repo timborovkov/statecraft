@@ -2,7 +2,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_hill", "The School on the Hill", Nation("BRA"), &[], &[
+    chain("deed_hill", "The School on the Hill", Nation("BRA"), &[Over(G::Towns, 60), Under(G::Wealth, 9000)], &[
         step("guard", "A Guard at the Gate", "graduation",
             "The first new school in the favela has opened, and nobody has stolen so much as a chair. The headteacher tells you why. The young men who rule the hill have posted a guard at the gate, with a rifle and a very good list of who is late. They ask for nothing. They would only like the sports hall on Fridays.",
             &[
@@ -49,7 +49,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("bra_hill_schools", "You brought the state to the hills, where it had only ever sent police.")]),
 
-    chain("deed_table", "The Best Table in Havana", Nation("CUB"), &[], &[
+    chain("deed_table", "The Best Table in Havana", Nation("CUB"), &[Lives(Statute::CommandEconomy)], &[
         step("lobster", "Twelve Chairs", "coins",
             "Your new law allows a family to serve meals at home, on twelve chairs. In an old house near the harbour, a retired teacher of chemistry serves the best lobster on the island. Lobster is reserved for export. Three of your ministers have eaten there, and the state hotel next door has sent you a petition, signed by its cook, who eats there too.",
             &[
@@ -100,7 +100,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("cub_own_account", "You let families go into business for themselves.")]).under(CLOSED),
 
-    chain("deed_base", "The Town outside the Gate", Nation("USA"), &[], &[
+    chain("deed_base", "The Town outside the Gate", Nation("USA"), &[Peace, Over(G::People, 50)], &[
         step("list", "Line Forty-One", "house",
             "Your peace dividend is a list of bases to be closed, and on line forty-one stands a town. It has nine thousand people, seven barbers and one employer, which wears a uniform. The mayor has sent a parcel to the White House: nine thousand keys, each with a name on it. They fill a bathtub.",
             &[
@@ -152,7 +152,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("usa_dividend", "You decided that peace should pay a dividend, and somebody had to pay it out.")]).under(VOTE),
 
-    chain("deed_cod", "The Last Boat Out", Nation("CAN"), &[], &[
+    chain("deed_cod", "The Last Boat Out", Nation("CAN"), &[Over(G::Food, 100), Over(G::Wealth, 9000)], &[
         step("boat", "A Light on the Water", "boat",
             "While the cod recover, nobody may fish for them. Every night, all the same, one boat goes out from a harbour in Newfoundland, with its lights on. Its captain is seventy-four. She catches one fish, weighs it, writes the weight in a book, and throws it back. She has done this for eleven years. A new patrol has arrested her.",
             &[
@@ -202,7 +202,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("can_cod", "You kept the fishing grounds closed so that the cod could recover, and one light stayed on the water.")]),
 
-    chain("deed_sinking", "The City on the Lake", Nation("MEX"), &[], &[
+    chain("deed_sinking", "The City on the Lake", Nation("MEX"), &[Over(G::Towns, 60)], &[
         step("crack", "The Leaning Church", "drop",
             "Engineers have drilled new wells to bring water to the capital, and a church in the east has begun to lean. The city stands on the bed of a lake, and whoever drinks from it sinks. The priest has put a plumb line in the nave and publishes its position every Sunday. In the hills, thirteen villages say that the new pipes are drinking them dry.",
             &[
@@ -252,7 +252,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("harvest_guarantee", "You looked after those who grow the maize, and the capital asked who looks after its water."), ("mex_water", "You set out to mend the capital's water, and the mending took longer than the thirst.")]),
 
-    chain("deed_steak", "The Price of a Steak", Nation("ARG"), &[], &[
+    chain("deed_steak", "The Price of a Steak", Nation("ARG"), &[No(&Lives(Statute::StatePress)), Under(G::Wealth, 15000)], &[
         step("index", "The Woman Who Buys Everything", "coins",
             "The statistics office is supposed to be independent, and has begun to mean it. Its head of prices goes out every month with a shopping bag and buys the same two hundred things. This month they cost far more than your economy minister said on television on Sunday. She intends to publish the figure on Thursday. She has kept the receipts.",
             &[

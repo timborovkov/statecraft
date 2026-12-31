@@ -2,7 +2,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_film", "A Film without an Ending", Nation("IRN"), &[], &[
+    chain("deed_film", "A Film without an Ending", Nation("IRN"), &[No(&Lives(Statute::FreePress))], &[
         step("cut", "The Last Four Minutes", "eye",
             "You gave the cinema more room, and a director in Tehran has walked into it. Her film is about a judge who falls asleep during a trial. It is funny. In the last four minutes the judge wakes up. The censor has cut these four minutes, so that he now sleeps for ever. The film is running like that, sold out, and every evening the audience stays in its seats and tells each other how it ends.",
             &[
@@ -58,7 +58,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("irn_cinema", "You gave the cinema more room, and somebody wrote a comedy.")]),
 
-    chain("deed_taxi", "The First Taxi", Nation("SAU"), &[], &[
+    chain("deed_taxi", "The First Taxi", Nation("SAU"), &[Over(G::Towns, 60)], &[
         step("keys", "Licence Number One", "jeep",
             "Women may drive, and in Jeddah one of them has bought a taxi. She is fifty-eight and has six sons, all of whom learned to drive from her, in the desert, at night, because it was forbidden. Now she drives grandmothers to the doctor. On the first day her tyres were slashed. On the second, forty grandmothers were standing in the street, and would not get into any other car.",
             &[
@@ -113,7 +113,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("sau_women_drive", "You allowed women to drive, and one of them had been able to for forty years."),
     ]),
 
-    chain("deed_classroom", "The Buffalo in Class Two", Nation("PAK"), &[], &[
+    chain("deed_classroom", "The Buffalo in Class Two", Nation("PAK"), &[Under(G::Administration, 75)], &[
         step("count", "Present: Six", "graduation",
             "You had the village schools counted. In the registers there are eight thousand schools that nobody can find. In a village in Sindh an inspector did find one. In class one there was straw. In class two there were six buffaloes. The landlord explained that they come regularly. The teacher has been drawing his salary for nine years, and drives a rickshaw in Karachi.",
             &[
@@ -166,7 +166,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("pak_ghost_schools", "You had the village schools staffed, and first of all they had to be found.")]),
 
-    chain("deed_loaf", "The Weight of a Loaf", Nation("EGY"), &[], &[
+    chain("deed_loaf", "The Weight of a Loaf", Nation("EGY"), &[Under(G::Wealth, 9000), Makes(Good::Grain, 1)], &[
         step("grams", "One Hundred and Ten Grams", "grains",
             "Everybody in Cairo knows what a loaf weighs, without scales. Since your reform of the bread the loaf has become lighter, by twenty grams. Your ministry denies it. A baker in Imbaba has put up scales in front of his shop, and next to them one of his grandfather's loaves, made of plaster. People queue there, not to buy, but to weigh. In the evening, he writes the number on the wall.",
             &[
@@ -225,7 +225,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("egy_card", "You gave money instead of bread, and people began to weigh what was left."),
     ]),
 
-    chain("deed_lit", "The Street That Stayed Lit", Nation("ZAF"), &[], &[
+    chain("deed_lit", "The Street That Stayed Lit", Nation("ZAF"), &[Over(G::Towns, 40), Under(G::Wealth, 9000)], &[
         step("wire", "Zone Six", "lightning",
             "Your plan for the power stations has a timetable, and it says when each quarter will be dark. In Soweto there is a street that never is. A retired electrician, known as Uncle Volt, has connected it, by three wires and a ladder, to the line of a shopping mall. He charges nothing. He has put up a sign: this connection is illegal, please do not touch. It is the best-maintained line in the city.",
             &[
@@ -282,7 +282,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("zaf_sun_plan", "You began to build with the sun, and somebody else had a roof."),
     ]),
 
-    chain("deed_canal", "A Letter from Downstream", Nation("ETH"), &[], &[
+    chain("deed_canal", "A Letter from Downstream", Nation("ETH"), &[Under(G::Wealth, 4500)], &[
         step("letter", "Four Thousand Years of Water", "envelope",
             "You want to dam the Blue Nile, and a letter has come from Cairo. It is friendly. It mentions four thousand years, seventy million people, one river, and the air force. Your own engineers are standing in the gorge with a tape measure. An old priest from a monastery upstream has read the letter as well, and has asked: do they know down there that the rain falls here?",
             &[
@@ -338,7 +338,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("eth_nile", "You decided to dam a river that others had been drinking from for four thousand years.")]),
 
-    chain("deed_stone", "A Stone as Big as a Fist", Nation("COD"), &[], &[
+    chain("deed_stone", "A Stone as Big as a Fist", Nation("COD"), &[Under(G::Wealth, 4500)], &[
         step("find", "What Moïse Found", "star",
             "The small diggers are still digging, and one of them, a man called Moïse, has dug up a diamond as big as a fist. For three days he has slept on it. He now has fourteen new cousins, two offers of marriage, and a visit from a colonel. He has walked to Kinshasa with it, in a sock, and is sitting in your anteroom. He would like a receipt.",
             &[
