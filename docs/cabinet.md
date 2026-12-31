@@ -42,12 +42,16 @@ this is shown before you decide. A minister who has just started stays for 60 da
 
 About every 75 days, at the earliest, one matter reaches your desk:
 
-- **A plan.** A minister asks for something and a colleague speaks against it. Each of the 21 plans helps
-  one thing and hurts another. Seven are written for Britain and come first there.
+- **A plan.** A minister asks for something and a colleague speaks against it. Each of the 30 plans helps
+  one thing and hurts another. Sixteen fit a situation and come first there: a rich country, a poorer one,
+  a rich one with elections, a system without them, a sea power.
 - **A quarrel** between two ambitious ministers.
 - **A leak**, when somebody is disloyal and ambitious enough. Finding out who it was depends on the skill
   at home affairs.
 - **A resignation**, when loyalty falls below 20.
+
+No card comes back within five years. When a second minister leaves the same post, or the cabinet
+leaks again, it simply happens and you read about it.
 
 ## Advice
 
@@ -66,7 +70,7 @@ rulers. The page lists what became of them.
 
 ## Facts and inventions
 
-All ministers and candidates are **invented**, also in Britain. The plans are **authored**; the British
-ones pick up debates of the time without retelling how they ended. All numbers are authored.
+All ministers and candidates are **invented** in every country. The plans are **authored**, and none belongs
+to a named country. All numbers are authored.
 
 Old saves gain a cabinet on their next day.

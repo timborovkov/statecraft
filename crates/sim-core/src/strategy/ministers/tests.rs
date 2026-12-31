@@ -10,8 +10,15 @@ fn order(post: Post, candidate: usize) -> StrategyAction {
 }
 #[test]
 fn every_kind_of_government_has_a_full_table() {
-    for player in ["GBR", "CHN", "SAU", "PRK"] {
+    let all = Content::grand_strategy_bundled().unwrap();
+    let players: Vec<String> = all.countries.iter().map(|c| c.id.0.clone()).collect();
+    assert!(players.len() >= 25);
+    for player in &players {
         let (content, w) = campaign(player);
+        // Every country hears plans made for its situation, whatever the situation is.
+        let own = (proposals::PLANS.iter())
+            .filter(|p| p.fits != proposals::Fits::Everybody && w.plan_fits(&content, p.fits));
+        assert!(own.count() >= 4, "{player}");
         let t = w.cabinet_table().unwrap();
         assert_eq!(t.ministers.len(), 7, "{player}");
         let mut names: Vec<_> = t.ministers.iter().map(|m| &m.name).collect();
@@ -158,4 +165,31 @@ fn a_neglected_minister_ends_by_walking_out() {
     assert_eq!(cards.count(), 1);
     w.resolve_cabinet(&content, "cabinet:leaving:3", 0, false);
     assert!(w.minister(Post::Defence).unwrap().acting);
+}
+#[test]
+fn nobody_reads_the_same_cabinet_card_twice_in_five_years() {
+    let (content, mut w) = campaign("GBR");
+    let calm = |w: &mut World| {
+        w.st_mut().decisions.clear();
+        for m in &mut w.table_mut().ministers {
+            (m.loyalty, m.ambition) = (90, 10);
+        }
+    };
+    calm(&mut w);
+    w.table_mut().minister_mut(Post::Defence).loyalty = 5;
+    w.cabinet_trouble(&content);
+    assert_eq!(w.st().decisions[0].event, "cabinet:leaving:3");
+    // The next one who has had enough simply goes, and nothing is left to answer.
+    calm(&mut w);
+    w.table_mut().minister_mut(Post::Defence).loyalty = 5;
+    w.cabinet_trouble(&content);
+    assert!(w.st().decisions.is_empty());
+    assert!(w.minister(Post::Defence).unwrap().acting);
+    // Years later the matter is a decision again.
+    calm(&mut w);
+    let m = w.table_mut().minister_mut(Post::Defence);
+    (m.loyalty, m.acting) = (5, false);
+    w.day = CampaignDay::new(w.day.units() + 6 * 365);
+    w.cabinet_trouble(&content);
+    assert_eq!(w.st().decisions[0].event, "cabinet:leaving:3");
 }

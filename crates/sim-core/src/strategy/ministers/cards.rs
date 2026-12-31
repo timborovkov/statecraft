@@ -1,11 +1,13 @@
 //! What comes to a head at the cabinet table: plans, quarrels, leaks and resignations. The
 //! cards lie on the same desk as stories.
-use super::proposals::{PLANS, plan_by_key};
+use super::proposals::{Fits, PLANS, plan_by_key};
 use super::*;
 
 const CARD: &str = "cabinet:";
 /// Days between one matter and the next.
 const QUIET: u32 = 75;
+/// Nobody reads the same card twice within this time.
+const FRESH: u32 = 5 * 365;
 
 pub(in crate::strategy) fn is_cabinet_card(event: &str) -> bool {
     event.starts_with(CARD)
@@ -78,13 +80,23 @@ impl World {
             .filter(|m| !m.acting && m.loyalty < 20)
             .min_by_key(|m| m.loyalty);
         if let Some(m) = leaving {
-            return self.table_card(content, format!("{CARD}leaving:{}", at(m.post)));
+            let event = format!("{CARD}leaving:{}", at(m.post));
+            if !self.read_lately(&event) {
+                return self.table_card(content, event);
+            }
+            // The last one was asked to stay. This one does not wait for that.
+            let text = self.walks_out(m.post);
+            return self.table_news(&text);
         }
         if let Some(m) = t.weakest_link()
             && self.roll("cabinet:leak", 100) < m.menace() * 3
         {
             self.shift_approval(&self.player.clone(), -2);
-            return self.table_card(content, format!("{CARD}leak"));
+            let event = format!("{CARD}leak");
+            if !self.read_lately(&event) {
+                return self.table_card(content, event);
+            }
+            return self.table_news("The newspapers know once more what the cabinet said.");
         }
         let proud: Vec<&Minister> = (t.ministers.iter())
             .filter(|m| !m.acting && m.ambition >= 55)
@@ -92,17 +104,20 @@ impl World {
         if proud.len() >= 2 && self.roll("cabinet:rift", 100) < 30 {
             let first = self.roll("cabinet:first", proud.len() as i32) as usize;
             let (a, b) = (proud[first], proud[(first + 1) % proud.len()]);
-            return self.table_card(content, format!("{CARD}rift:{}:{}", at(a.post), at(b.post)));
+            let event = format!("{CARD}rift:{}:{}", at(a.post), at(b.post));
+            if !self.read_lately(&event) {
+                return self.table_card(content, event);
+            }
         }
-        let me = self.player.0.clone();
         let mut open: Vec<_> = (PLANS.iter())
-            .filter(|p| p.only.is_none_or(|c| c == me))
             .filter(|p| !t.heard.iter().any(|h| h == p.key))
             .filter(|p| !t.minister(p.post).acting)
+            .filter(|p| !self.read_lately(&format!("{CARD}plan:{}", p.key)))
+            .filter(|p| self.plan_fits(content, p.fits))
             .collect();
-        // What belongs to the country comes before what could be said anywhere.
-        if open.iter().any(|p| p.only.is_some()) {
-            open.retain(|p| p.only.is_some());
+        // What belongs to the situation of the country comes before what could be said anywhere.
+        if open.iter().any(|p| p.fits != Fits::Everybody) {
+            open.retain(|p| p.fits != Fits::Everybody);
         }
         if open.is_empty() {
             return;
@@ -111,12 +126,37 @@ impl World {
         self.table_mut().heard.push(plan.key.into());
         self.table_card(content, format!("{CARD}plan:{}", plan.key));
     }
+    fn read_lately(&self, event: &str) -> bool {
+        let today = self.day.units();
+        self.cabinet_table().is_some_and(|t| {
+            (t.cards.iter()).any(|(e, day)| e == event && day.units() + FRESH > today)
+        })
+    }
+    /// Something that happens without a decision takes its turn like a card.
+    fn table_news(&mut self, text: &str) {
+        let (day, me) = (self.day, self.player.clone());
+        self.table_mut().quiet_until = CampaignDay::new(day.units() + QUIET);
+        self.record_politics(&me, true, text.into());
+    }
+    /// A minister resigns, and an ambitious one does so loudly.
+    fn walks_out(&mut self, post: Post) -> String {
+        let loud = self.minister(post).is_some_and(|m| m.ambition >= 55);
+        let m = self.vacate(post, if loud { Fate::Rebel } else { Fate::Retired });
+        if loud {
+            self.smear_campaign(&m);
+        }
+        self.wing_mood(m.wing, -5);
+        format!("{} resigns from the cabinet.", m.name)
+    }
     fn table_card(&mut self, content: &Content, event: String) {
         let Some(card) = self.cabinet_card(content, &event) else {
             return;
         };
         let (day, me) = (self.day, self.player.clone());
-        self.table_mut().quiet_until = CampaignDay::new(day.units() + QUIET);
+        let t = self.table_mut();
+        t.quiet_until = CampaignDay::new(day.units() + QUIET);
+        t.cards.retain(|(_, d)| d.units() + FRESH > day.units());
+        t.cards.push((event.clone(), day));
         let state = self.st_mut();
         let id = state.allocate();
         state.decisions.push(PendingDecision {
@@ -476,15 +516,7 @@ impl World {
                 self.all_feel(-6);
                 format!("You dismiss {} before the letter is public.", m.name)
             }
-            (Matter::Leaving(post), _) => {
-                let loud = t.minister(post).ambition >= 55;
-                let m = self.vacate(post, if loud { Fate::Rebel } else { Fate::Retired });
-                if loud {
-                    self.smear_campaign(&m);
-                }
-                self.wing_mood(m.wing, -5);
-                format!("{} resigns from the cabinet.", m.name)
-            }
+            (Matter::Leaving(post), _) => self.walks_out(post),
         };
         self.record_politics(&me, true, text);
     }

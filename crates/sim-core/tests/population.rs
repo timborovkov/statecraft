@@ -100,19 +100,34 @@ fn families_and_the_old_leave_the_dearest_cities_and_the_young_move_in() {
         s.ages[13..].iter().sum::<i64>() * 10_000 / s.people
     };
     let before = old(&world, "GBR.london") - old(&world, "GBR.south_east");
-    wait(&content, &mut world, 360);
-    let rate = |place: &str| {
-        let s = world.population_in(place).unwrap();
-        (s.year.came - s.year.left) * 10_000 / s.people
-    };
+    // `year` is the last month times twelve, and arrivals from abroad can triple from one
+    // month to the next. Only the mean of a whole year says whether a city grows.
+    let mut sums: BTreeMap<&str, [i64; 2]> = BTreeMap::new();
+    for _ in 0..12 {
+        wait(&content, &mut world, 30);
+        for place in [
+            "GBR.london",
+            "FRA.ile_de_france",
+            "GBR.south_east",
+            "POL.masovia",
+            "IND.maharashtra",
+        ] {
+            let y = world.population_in(place).unwrap().year;
+            let sum = sums.entry(place).or_default();
+            sum[0] += y.came - y.left;
+            sum[1] += y.births - y.deaths + y.arrived - y.departed;
+        }
+    }
+    let moved = |place: &str| sums[place][0] / 12;
+    let rate = |place: &str| moved(place) * 10_000 / world.population_in(place).unwrap().people;
     // London and Paris grow, but not at the cost of the rest of the country.
     for place in ["GBR.london", "FRA.ile_de_france"] {
         assert!((-80..=5).contains(&rate(place)), "{place} {}", rate(place));
-        let year = world.population_in(place).unwrap().year;
-        let others = year.births - year.deaths + year.arrived - year.departed;
+        let others = sums[place][1] / 12;
         assert!(
-            others > 0 && others + year.came - year.left > 0,
-            "{place} {year:?}"
+            others > 0 && others + moved(place) > 0,
+            "{place} {others} {}",
+            moved(place)
         );
     }
     assert!(rate("GBR.south_east") > 0);
