@@ -50,6 +50,12 @@ impl World {
         let open = self.is_competitive(content, id);
         let more =
             |now: i32, by: i64, least: i64, most: i64| (i64::from(now) + by).clamp(least, most);
+        // A dispute cools slowly, and a party to it is a poor host for talks. Below 45 the
+        // two sides can sign something at last.
+        let cooler = |dispute: Option<FlashpointId>, by: i32| {
+            let heat = dispute.and_then(|f| Some(state.statecraft.flashpoint(f)?.heat));
+            heat.map_or(vec![], |now| vec![i64::from((now - by).clamp(30, 44))])
+        };
         let fits = match ambition {
             Ambition::Prosperity | Ambition::Concert | Ambition::Hegemony => true,
             Ambition::Peace => {
@@ -67,6 +73,7 @@ impl World {
                     .filter(|o| state.nations.contains_key(o))
                     .collect();
                 out.dispute = self.shared_dispute(id, &out.partners);
+                out.marks = cooler(out.dispute, 8);
                 !out.partners.is_empty()
             }
             Ambition::Union => {
@@ -114,6 +121,7 @@ impl World {
                 let (dispute, foes) = self.own_dispute(id)?;
                 out.dispute = Some(dispute);
                 out.partners = foes;
+                out.marks = cooler(out.dispute, 20);
                 other_halves(id).all(|o| !out.partners.contains(&o))
             }
             Ambition::OldIndustry => {
@@ -133,7 +141,7 @@ impl World {
                     .map(|p| state.opinion(id, p))
                     .min()
                     .unwrap_or(0);
-                out.marks = vec![more(coolest, 20, 45, 75), more(n.prestige, 10, 20, 75)];
+                out.marks = vec![more(coolest, 20, 45, 75), more(n.prestige, 6, 20, 75)];
                 out.partners.len() == 2
             }
             Ambition::Survival => {

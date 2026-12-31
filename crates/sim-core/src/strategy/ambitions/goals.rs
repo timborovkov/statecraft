@@ -136,6 +136,15 @@ impl World {
         };
         let treaties =
             |with: &CountryId| state.statecraft.treaties_between(id, with).count() as i64;
+        // Great powers sign few treaties, so pacts count beside them.
+        let bonds = |with: &CountryId| {
+            let pacts = [Pact::Trade, Pact::Nonaggression, Pact::Alliance];
+            let relation = state.relation(id, with);
+            treaties(with)
+                + relation.map_or(0, |r| {
+                    pacts.iter().filter(|p| r.pacts.contains(p)).count() as i64
+                })
+        };
         let agreements = |target| {
             at_least(
                 "Trade agreements",
@@ -159,7 +168,7 @@ impl World {
             let dispute = subject.dispute.and_then(|f| state.statecraft.flashpoint(f));
             dispute.map(|f| {
                 at_most(format!("Heat of the dispute: {} (ceiling)", f.id.label()), f.heat, target,
-                    "World council > Flashpoints shows what heats it. Talks, observers and calm neighbours cool it.")
+                    "World council > Flashpoints shows what heats it. Observers, better relations and talks cool it.")
             })
         };
         let wars_with_them = || {
@@ -229,7 +238,7 @@ impl World {
                 ];
                 // Whoever has joined the other side in one state is past all this.
                 if !one_state {
-                    out.extend(heat(25));
+                    out.extend(heat(subject.mark(0)));
                     out.push(coolest("Opinion on the other side", 40));
                     out.push(at_least(
                         "Treaties with the other side",
@@ -291,7 +300,7 @@ impl World {
                         "Industry shows what each plant costs and earns.",
                     ),
                     debt(60),
-                    supplied(95),
+                    supplied(90),
                     approval(55),
                 ]
             }
@@ -329,7 +338,7 @@ impl World {
                 unrest(20),
                 approval(55),
             ],
-            Ambition::Dispute => (heat(20).into_iter())
+            Ambition::Dispute => (heat(subject.mark(0)).into_iter())
                 .chain([
                     coolest("Coolest view on the other side", 10),
                     wars_with_them(),
@@ -352,10 +361,10 @@ impl World {
                 for o in &subject.partners {
                     let who = views::name(content, o);
                     out.push(at_least(
-                        with_articles(&format!("Treaties with {who}")),
-                        treaties(o),
-                        1,
-                        TREATIES,
+                        with_articles(&format!("Treaties and pacts with {who}")),
+                        bonds(o),
+                        2,
+                        "Diplomacy offers trade agreements and pacts, and treaties to bargain over.",
                     ));
                 }
                 out.push(wars_with_them());
