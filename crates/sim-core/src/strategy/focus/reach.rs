@@ -1,0 +1,224 @@
+//! How far each mission is from ordinary play. Too slow for every run of the tests:
+//!
+//! `REACH_PLAY=1 cargo test --release -p sim-core --lib how_far -- --ignored --nocapture`
+//!
+//! plays every country towards its missions for fifteen years at once and prints one line for
+//! each condition that was never met. Without `REACH_PLAY` governments do as they please.
+use super::*;
+use std::collections::BTreeMap;
+
+/// One site for a good where it earns most, if anything is left to build on.
+fn site_for(e: &EcoState, land: &str, good: usize) -> Option<(String, String)> {
+    let t = eco_table();
+    let l = e.lands.get(land)?;
+    let mut best: Option<(i64, String, String)> = None;
+    for p in e.places_of(land) {
+        for (i, k) in t.kinds.iter().enumerate().filter(|(_, k)| k.main == good) {
+            let first = &k.methods[0][0];
+            let known = first.needs.is_empty() || l.known.contains(&first.needs);
+            if !known || k.category == "subsistence" || p.room_for(k, &l.queue) < 100 {
+                continue;
+            }
+            let gain = e.forecast(p, &e.new_building(p, i)).yearly_return();
+            if best.as_ref().is_none_or(|b| b.0 < gain) {
+                best = Some((gain, p.id.clone(), k.id.clone()));
+            }
+        }
+    }
+    best.map(|(_, p, k)| (p, k))
+}
+/// The goods that the missions of a plan still ask for.
+fn wanted(content: &Content, world: &World, id: &CountryId, plan: &FocusPlan) -> Vec<usize> {
+    let done = &world.nation(id).completed;
+    let open = plan.focuses.iter().filter(|f| f.is_mission());
+    let mut goods: Vec<usize> = (open.filter(|f| !done.iter().any(|c| c == f.id)))
+        .flat_map(|f| f.needs)
+        .filter(|c| !world.focus_check(content, id, c).met)
+        .filter_map(|c| match c {
+            FocusCondition::Sells(g, _) | FocusCondition::Makes(g, _) => eco_table().good(g),
+            _ => None,
+        })
+        .collect();
+    goods.sort_unstable();
+    goods.dedup();
+    goods
+}
+/// A month of a government that works towards its missions.
+fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
+    let Some(plan) = world.focus_plan(id) else {
+        return;
+    };
+    if world.nation(id).agenda.is_none() {
+        let roads = (plan.focuses.iter().filter(|f| f.is_mission()))
+            .map(|f| world.focus_path(content, id, f.id))
+            .filter(|p| p.len() > 1);
+        if let Some(road) = roads.min_by_key(Vec::len) {
+            for focus in road.iter().map(|f| f.to_string()) {
+                let order = StrategyAction::Focus(FocusOrder::Start { focus });
+                if world.ai_order(content, id, order) {
+                    break;
+                }
+            }
+        }
+    }
+    seek_friends(content, world, id, plan, month);
+    let goods = wanted(content, world, id, plan);
+    let e = &world.st().economy;
+    let (Some(l), Some(b)) = (e.lands.get(&id.0), e.books.get(&id.0)) else {
+        return;
+    };
+    let weeks = l.treasury / l.flows.outlays.max(1);
+    let now = (l.works * 100 / b.first_works.max(1)) as i32;
+    let ordered = l.queue.iter().filter(|q| q.ordered).count();
+    let site = goods
+        .get(month % goods.len().max(1))
+        .and_then(|g| site_for(e, &id.0, *g));
+    // A works a month that is a twentieth of what stands already.
+    let levels = site.as_ref().map_or(1, |(_, kind)| {
+        let k = eco_table().kind(kind).unwrap();
+        let there = e.places_of(&id.0).filter_map(|p| p.building(k));
+        (there.map(|b| b.size).sum::<i64>() / 2000).clamp(1, 20) as i32
+    });
+    if weeks > 8 && now < 200 {
+        let order = EcoOrder::Works { percent: now + 10 };
+        world.ai_order(content, id, StrategyAction::Economy(order));
+    }
+    if let Some((place, kind)) = site.filter(|_| ordered < 8) {
+        for levels in [levels, 1] {
+            let (place, kind) = (place.clone(), kind.clone());
+            let order = EcoOrder::Build {
+                place,
+                kind,
+                levels,
+            };
+            if world.ai_order(content, id, StrategyAction::Economy(order)) {
+                break;
+            }
+        }
+    }
+}
+/// Envoys, aid and agreements for the missions that ask for friends.
+fn seek_friends(
+    content: &Content,
+    world: &mut World,
+    id: &CountryId,
+    plan: &FocusPlan,
+    month: usize,
+) {
+    use FocusCondition as C;
+    let done = &world.nation(id).completed;
+    let open = plan.focuses.iter().filter(|f| f.is_mission());
+    let open: Vec<_> = (open.filter(|f| !done.iter().any(|c| c == f.id)))
+        .flat_map(|f| f.needs)
+        .filter(|c| !world.focus_check(content, id, c).met)
+        .collect();
+    let mut orders = vec![];
+    for c in open {
+        match c {
+            C::Friend(code, _) => {
+                let target = CountryId((*code).into());
+                orders.push(StrategyAction::AssignEnvoy {
+                    target: (*code).into(),
+                });
+                orders.push(StrategyAction::SendAid { target });
+            }
+            C::TradePartners(_) => {
+                let mut near: Vec<_> = (world.st().nations.keys())
+                    .filter(|o| *o != id && !world.st().has_pact(id, o, Pact::Trade))
+                    .map(|o| (world.st().opinion(o, id), o.clone()))
+                    .collect();
+                near.sort_by(|a, b| b.cmp(a));
+                if let Some((_, target)) = near.into_iter().nth(month % 5) {
+                    orders.push(StrategyAction::AssignEnvoy {
+                        target: target.0.clone(),
+                    });
+                    let pact = Pact::Trade;
+                    orders.push(StrategyAction::ProposePact { target, pact });
+                }
+            }
+            C::Sphere(_) | C::Region(..) => {
+                let here = |m: &&MinorProfile| match c {
+                    C::Region(r, _) => m.region == *r,
+                    _ => true,
+                };
+                let rules = content.strategy.as_ref().unwrap();
+                let mut all: Vec<_> = (rules.minors.iter().filter(here))
+                    .filter_map(|m| {
+                        let now = world.st().minors.get(&m.code)?.influence.get(id).copied();
+                        Some((now.unwrap_or(0), m.code.clone()))
+                    })
+                    .collect();
+                all.sort_by(|a, b| b.cmp(a));
+                if let Some((_, target)) = all.into_iter().nth(month % 6) {
+                    orders.push(StrategyAction::AssignEnvoy {
+                        target: target.clone(),
+                    });
+                    orders.push(StrategyAction::Develop { target });
+                }
+            }
+            _ => {}
+        }
+    }
+    for order in orders {
+        world.ai_order(content, id, order);
+    }
+}
+
+#[test]
+#[ignore = "plays every country for fifteen years"]
+fn how_far_the_missions_are() {
+    let number =
+        |k: &str, other: u64| std::env::var(k).map_or(other, |v| v.parse().expect("a number"));
+    let content = Content::grand_strategy_world().unwrap();
+    let player = std::env::var("REACH_PLAYER").unwrap_or("GBR".into());
+    let seed = number("REACH_SEED", 2000);
+    let play = number("REACH_PLAY", 0) == 1;
+    let mut world = World::new(&content, CountryId(player), seed).unwrap();
+    let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
+    // Country, mission and condition: first, best and wanted, and whether it was met.
+    type Seen = BTreeMap<(String, &'static str, usize), (i64, i64, i64, bool, String)>;
+    let mut seen: Seen = BTreeMap::new();
+    let mut whole: BTreeMap<(String, &'static str), bool> = BTreeMap::new();
+    for month in 0..number("REACH_YEARS", 15) as usize * 12 {
+        for id in &ids {
+            let Some(plan) = world.focus_plan(id) else {
+                continue;
+            };
+            for f in plan.focuses.iter().filter(|f| f.is_mission()) {
+                let mut all = f.needs.iter().enumerate().map(|(i, c)| {
+                    let r = world.focus_check(&content, id, c);
+                    let (now, goal) = r.progress.unwrap_or((r.met.into(), 1));
+                    let key = (id.0.clone(), f.id, i);
+                    let s = seen.entry(key).or_insert((now, now, goal, false, r.text));
+                    // Some conditions want little of something.
+                    let closer = (now - goal).abs() < (s.1 - goal).abs() || r.met && !s.3;
+                    if closer {
+                        s.1 = now;
+                    }
+                    s.3 |= r.met;
+                    r.met
+                });
+                let met = all.by_ref().fold(true, |a, b| a & b);
+                *whole.entry((id.0.clone(), f.id)).or_default() |= met;
+            }
+            if play {
+                strive(&content, &mut world, id, month);
+            }
+        }
+        for _ in 0..6 {
+            world.advance(&content, DaySpan::new(5)).unwrap();
+        }
+        if month % 12 == 11 {
+            eprintln!("year {}", month / 12 + 1);
+        }
+    }
+    for ((id, f, i), (first, best, goal, met, text)) in &seen {
+        let done = world
+            .nation(&CountryId(id.clone()))
+            .completed
+            .iter()
+            .any(|c| c == f);
+        let whole = whole[&(id.clone(), *f)];
+        println!("REACH\t{id}\t{f}\t{i}\t{first}\t{best}\t{goal}\t{met}\t{whole}\t{done}\t{text}");
+    }
+}
