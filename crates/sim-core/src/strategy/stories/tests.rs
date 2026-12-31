@@ -915,4 +915,27 @@ fn every_story_at_home_names_a_dated_reason() {
     world.focus_complete(&content, id, "energy_security");
     let cause = world.story_tie(&content, id, chain).unwrap();
     assert!(!cause.open && cause.focus == "energy_security" && cause.day == world.day);
+    // What another choice has ruled out, or what is already under way, does not wait.
+    let mut ruled_out = 0;
+    for chain in chains().filter(|c| !c.storyline()) {
+        let Scope::Nation(n) = chain.scope else {
+            continue;
+        };
+        let id = CountryId(n.into());
+        let plan = focus_plan(&id).unwrap();
+        for f in chain.ties.unwrap() {
+            let rivals = plan.rivals(f).iter();
+            for rival in rivals.filter(|r| !chain.ties.unwrap().contains(r)) {
+                let mut w = world.clone();
+                w.focus_complete(&content, &id, rival);
+                let cause = w.story_tie(&content, &id, chain).unwrap();
+                assert!(!cause.open || cause.focus != *f, "{}: {f}", chain.id);
+                ruled_out += 1;
+            }
+        }
+    }
+    assert!(
+        ruled_out > 0,
+        "no story hangs on a choice between two paths"
+    );
 }

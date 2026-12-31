@@ -7,7 +7,7 @@
 //!
 //! Every answer is kept with its date, so that each card can say what led to it and the
 //! whole story can be read again when it is over.
-use super::super::focus::{focus_plan, focus_trees};
+use super::super::focus::{FocusStatus, focus_plan, focus_trees};
 use super::*;
 
 /// A focus, and one sentence on how the story follows from it.
@@ -234,7 +234,12 @@ impl World {
         if let Some((day, focus)) = done.max() {
             return Some(cause(focus, day, false));
         }
-        if let Some(waiting) = ties.iter().find(fits) {
+        // One that is under way or ruled out is not waiting for anybody.
+        let waits = |f: &&&str| {
+            let status = self.focus_status(content, id, f);
+            !matches!(status, FocusStatus::Running(..) | FocusStatus::Closed(_))
+        };
+        if let Some(waiting) = ties.iter().filter(fits).find(waits) {
             return Some(cause(waiting, office, true));
         }
         let level = self.story_gauge(content, id, chain.shown);

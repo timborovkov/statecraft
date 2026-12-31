@@ -192,7 +192,8 @@ A storyline names the policy it grew out of. Every other story at home, 179 of t
 in the box "How it came to this" from its first card on:
 
 - **A part of your plan.** Each story lists the focuses that deal with its subject, the closest first. If you have
-  finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since when.
+  finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since when. One that is under way, or that an
+  earlier choice has ruled out, is passed over.
   A plan written by hand gives some shared focuses a subject of its own, so there a story relies only on the focuses
   that mean the same everywhere.
 - **How the country stands.** If no part of your plan deals with the subject, the card gives the figure that does,
