@@ -164,7 +164,8 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
   later chapters name the earlier choices they depend on.
 - **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, or
   seven once they have waited for a month, but do not wait for the yearly limit below. No other story begins on
-  your desk meanwhile. A new war or crisis brings the ordinary limits back.
+  your desk meanwhile. A new war or crisis brings the ordinary limits back for up to three months. After that the
+  chapter comes, also if you have left another card unanswered.
 - **Regime.** A storyline about elections ends if elections do, and one about a closed system ends when it opens.
 
 Computer-run governments live through them as well. A test starts the full world and checks that every playable

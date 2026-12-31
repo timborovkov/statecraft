@@ -23,6 +23,8 @@ const ROOT_SPREAD: i32 = 40;
 pub const STORYLINE_GAP: u32 = 30;
 /// The same for a chapter that has already waited a month.
 const LATE_GAP: u32 = 7;
+/// Days for which a new war or crisis may hold up a chapter that is due.
+const TROUBLE_WAIT: u32 = 90;
 /// Stories kept in full for the player to read again.
 pub(super) const STORY_TALES: usize = 60;
 /// Answers kept of one story, the latest ones. Most have four at the most, but prices that
@@ -254,16 +256,28 @@ impl World {
                 .is_some_and(|r| r.due.units() <= today + STORYLINE_GAP);
             return !soon && self.card_room();
         }
-        if self.story_pause(&self.player) {
+        let Some(run) = self.storyline_of(&self.player) else {
+            return false;
+        };
+        // Its own card already lies there.
+        let own = card_key(&run.chain, &run.step);
+        if self.st().decisions.iter().any(|d| d.event == own) {
+            return false;
+        }
+        let quiet = |gap: u32| {
+            let last = self.ledger(&self.player).and_then(|l| l.shown.last());
+            last.is_none_or(|d| today - d.units() >= gap)
+        };
+        // A full desk or a new crisis may hold a chapter up for a while, not for good.
+        let pause = self.story_pause(&self.player);
+        let patience = if pause { TROUBLE_WAIT } else { STORYLINE_GAP };
+        if run.due.units() + patience <= today {
+            return quiet(LATE_GAP);
+        }
+        if pause {
             return self.card_room();
         }
-        let ledger = self.ledger(&self.player);
-        let last = ledger.and_then(|l| l.shown.last());
-        // A busy desk may hold a chapter up for a month, not for good.
-        let late = (self.storyline_of(&self.player))
-            .is_some_and(|r| r.due.units() + STORYLINE_GAP <= today);
-        let gap = if late { LATE_GAP } else { STORYLINE_GAP };
-        self.st().decisions.is_empty() && last.is_none_or(|d| today - d.units() >= gap)
+        self.st().decisions.is_empty() && quiet(STORYLINE_GAP)
     }
     /// Once a month: a policy of the last years may begin to have a story of its own.
     pub(super) fn start_storyline(&mut self, content: &Content, id: &CountryId) {

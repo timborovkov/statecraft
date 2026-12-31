@@ -402,13 +402,23 @@ fn each_chapter_says_what_led_to_it_and_nothing_begins_without_a_deed() {
             }
             settle(&mut world, &content);
         }
-        assert!(lengths.len() >= 4, "{code}: {lengths:?}");
-        assert_eq!(lengths[0], (StoryAct::Opening, 1));
-        assert!(
-            lengths.windows(2).all(|w| w[1].1 == w[0].1 + 1),
-            "{code}: {lengths:?}"
-        );
-        assert_eq!(lengths.last().unwrap().0, StoryAct::Aftermath);
+        // A second storyline can follow the first. Each begins with the deed alone and
+        // grows by one line a card.
+        let starts = |w: &&[(StoryAct, usize)]| w[0].0 == StoryAct::Opening;
+        let tales: Vec<_> = (lengths.chunk_by(|_, b| b.0 != StoryAct::Opening)).collect();
+        assert!(!tales.is_empty() && tales.iter().all(starts), "{code}");
+        for tale in &tales {
+            assert!(
+                tale.iter().map(|t| t.1).eq(1..=tale.len()),
+                "{code}: {lengths:?}"
+            );
+        }
+        assert!(tales[0].len() >= 4, "{code}: {lengths:?}");
+        for tale in &tales[..tales.len() - 1] {
+            assert_eq!(tale.last().unwrap().0, StoryAct::Aftermath, "{code}");
+        }
+        let first = tales[0].last().unwrap().0;
+        assert_eq!(first, StoryAct::Aftermath, "{code}: {lengths:?}");
     }
 }
 
