@@ -53,13 +53,6 @@ pub(in crate::strategy) const PRIVATE_FARMLAND: &str = "ARM";
 /// Law under which women needed a male guardian, outside the Gulf monarchies.
 pub(in crate::strategy) const GUARDIANSHIP: &str = "AFG";
 
-/// Planned economies until about 1990 outside the Commonwealth of Independent States.
-pub(in crate::strategy) const PLANNED_UNTIL_1990: &str =
-    "ALB BGR BIH CZE EST HRV HUN LTU LVA MKD MNG ROU SRB SVK SVN";
-
-/// Oil and gas pay for the state although it counts as rich or lies outside the Gulf.
-pub(in crate::strategy) const OIL_STATES: &str = "BRN";
-
 /// Powers that counted as closed societies. The smaller states are in `org/data.rs`.
 pub(in crate::strategy) const CLOSED_POWERS: &str = "CHN IRN MMR PAK PRK SAU";
 

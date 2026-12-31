@@ -19,6 +19,7 @@ fact | crates/sim-core/src/strategy/economy/seeds.rs | ESTIMATES | TWN
 fact | crates/sim-core/src/strategy/finance/coins.rs | ISSUERS | GBR IND JPN SGP USA ZAF
 fact | crates/sim-core/src/strategy/finance/shared.rs | EURO_OPT_OUTS | DNK GBR
 fact | crates/sim-core/src/strategy/industry/mod.rs | opening_discoveries | USA
+fact | crates/sim-core/src/strategy/roster/world/words.rs | situation | ALB BGR BIH BRN CZE EST HRV HUN LTU LVA MKD MNG ROU SRB SVK SVN
 fact | crates/sim-core/src/strategy/stories/bubble_run.rs | opening | CAN DEU FIN FRA GBR JPN KOR USA
 
 # Harmless: labels, looks, samples for developers and words that only look like a code.
