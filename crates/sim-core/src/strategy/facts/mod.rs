@@ -6,5 +6,8 @@
 use super::*;
 
 mod first;
+mod nuclear;
 pub(in crate::strategy) use first::*;
 pub use first::{CREDIT_OPENINGS, CURRENCY_OPENINGS};
+pub(in crate::strategy) use nuclear::*;
+pub use nuclear::{NUCLEAR_RECORD, RECOGNISED_POWERS};

@@ -202,7 +202,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         borders: &["SWE", "NOR"],
         fronts: &[("RUS", Terrain::Plains, "The lakes and forest front")],
     },
-    nuclear: KitNuclear { force: None, civil: 24, treaty: true, test_ban: AccordStage::Member, sheltered: false },
+    nuclear: KitNuclear { force: None, civil: 24, sheltered: false },
 
     interests: &[
         interest("FIN", InterestKind::SecurityZone, 3, "The southern shore", "Estonia lies eighty kilometres away and shares close language and trade ties.", &["EST"]),

@@ -141,9 +141,6 @@ pub(in crate::strategy) struct KitNuclear {
     /// Strength of land missiles, submarines and aircraft, then early warning.
     pub force: Option<([i32; 3], i32)>,
     pub civil: i32,
-    /// Party to the non-proliferation treaty.
-    pub treaty: bool,
-    pub test_ban: AccordStage,
     /// Under the American umbrella through an alliance.
     pub sheltered: bool,
 }

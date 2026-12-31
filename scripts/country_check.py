@@ -16,6 +16,9 @@ KNOWN = ROOT / "scripts" / "known_countries.txt"
 STRATEGY = "crates/sim-core/src/strategy/"
 KINDS = ("rule", "fact", "harmless")
 
+# Tables of facts, where one string may list many countries: "ARG BRA PRY URY".
+FACTS = STRATEGY + "facts/"
+
 # Catalogues: files and folders that hold facts, names and texts by country. An entry may
 # name its country here; comparing with one is still a rule and still reported.
 CATALOGUES = (
@@ -23,7 +26,7 @@ CATALOGUES = (
     "crates/desktop/src/map_labels.rs",
     "crates/desktop/src/guidance/briefs.rs",
     STRATEGY + "constitution/world_crowns.rs",
-    STRATEGY + "facts/",
+    FACTS,
     STRATEGY + "focus/trees/",
     STRATEGY + "industry/goods.rs",
     STRATEGY + "politics/agitators.rs",
@@ -158,6 +161,7 @@ def scan_text(path, source, codes, names=frozenset()):
     text, code = without_tests(*bare(source))
     catalogue = any(path == c or (c.endswith("/") and path.startswith(c)) for c in CATALOGUES)
     lower = {c.lower(): c for c in codes if c.lower() not in WORDS}
+    tables = [(m.start(), m.group().startswith(("const", "static"))) for m in ITEM.finditer(code)]
     items = [(m.start(), m.group(1)) for m in ITEM.finditer(code)]
     found = {}
 
@@ -182,6 +186,8 @@ def scan_text(path, source, codes, names=frozenset()):
             hits, joined = {value}, False
         else:
             continue
+        if joined and path.startswith(FACTS):
+            joined = not next((table for s, table in reversed(tables) if s <= m.start()), False)
         if not catalogue or joined or compared(code, m.start(), m.end()):
             add(m.start(), hits)
     if not catalogue:

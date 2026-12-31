@@ -187,7 +187,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         borders: &["CHE", "AUT", "SVN", "SMR", "VAT"],
         fronts: &[("FRA", Terrain::Mountains, "The Alpine front")],
     },
-    nuclear: KitNuclear { force: None, civil: 22, treaty: true, test_ban: AccordStage::Member, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 22, sheltered: true },
 
     interests: &[
         interest("ITA", InterestKind::SecurityZone, 3, "The Western Balkans", "Conflict across the Adriatic quickly brings refugees and instability to Italy.", &["ALB", "SVN", "HRV", "SRB", "BIH"]),

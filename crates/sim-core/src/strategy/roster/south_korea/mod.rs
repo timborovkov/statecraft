@@ -171,7 +171,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         borders: &[],
         fronts: &[("PRK", Terrain::Mountains, "The armistice line")],
     },
-    nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Member, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 62, sheltered: true },
 
     interests: &[
         interest("KOR", InterestKind::Rival, 3, "North Korea", "One people, two states and a demilitarised zone four kilometres wide.", &["PRK"]),

@@ -192,7 +192,7 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("RUS", Terrain::Plains, "The Masurian front"),
         ],
     },
-    nuclear: KitNuclear { force: None, civil: 6, treaty: true, test_ban: AccordStage::Member, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 6, sheltered: true },
 
     interests: &[
         interest("POL", InterestKind::SecurityZone, 3, "The eastern border", "Belarus and Lithuania lie between Poland and Russia, and their stability matters.", &["BLR", "LTU"]),

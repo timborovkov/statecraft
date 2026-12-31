@@ -187,7 +187,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         borders: &["LBY", "SDN", "ISR"],
         fronts: &[],
     },
-    nuclear: KitNuclear { force: None, civil: 14, treaty: true, test_ban: AccordStage::Signed, sheltered: false },
+    nuclear: KitNuclear { force: None, civil: 14, sheltered: false },
 
     interests: &[
         interest("EGY", InterestKind::Lifeline, 3, "The Nile", "Nearly all of Egypt's water comes from countries upstream.", &["SDN", "ETH", "UGA"]),

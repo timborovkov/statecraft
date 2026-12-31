@@ -183,7 +183,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         borders: &["GRC", "BGR", "GEO", "ARM", "AZE", "IRQ", "SYR"],
         fronts: &[("IRN", Terrain::Mountains, "The Zagros front")],
     },
-    nuclear: KitNuclear { force: None, civil: 12, treaty: true, test_ban: AccordStage::Signed, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 12, sheltered: true },
 
     interests: &[
         interest("TUR", InterestKind::SecurityZone, 3, "The southern border", "Armed groups, smugglers and refugees cross the mountains from Syria and Iraq.", &["SYR", "IRQ"]),

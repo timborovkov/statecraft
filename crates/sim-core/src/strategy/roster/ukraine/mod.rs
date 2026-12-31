@@ -188,7 +188,7 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("POL", Terrain::Plains, "The Bug front"),
         ],
     },
-    nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Signed, sheltered: false },
+    nuclear: KitNuclear { force: None, civil: 62, sheltered: false },
 
     interests: &[
         interest("UKR", InterestKind::SecurityZone, 3, "Moldova and the northern border", "An unsettled conflict in Moldova and a long, wooded border with Belarus.", &["MDA", "BLR"]),

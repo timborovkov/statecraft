@@ -52,6 +52,12 @@ mod tests {
         self.assertEqual(found('fn f(c: &str) -> bool { c == "GBR" }', CATALOGUE), {"f": {"GBR"}})
         self.assertEqual(found('fn f(c: &str) -> bool { ["GBR", "FRA"].contains(&c) }', CATALOGUE), {"f": {"FRA", "GBR"}})
 
+    def test_only_a_table_of_facts_lists_countries_in_one_string(self):
+        table, facts = 'const UNION: &str = "GBR FRA";', STRATEGY + "facts/world.rs"
+        self.assertEqual(found(table, facts), {})
+        self.assertEqual(found(table, CATALOGUE), {"UNION": {"FRA", "GBR"}})
+        self.assertEqual(found('fn f(c: &str) -> bool { among("GBR FRA", c) }', facts), {"f": {"FRA", "GBR"}})
+
     def test_the_list_can_only_shrink(self):
         known = read_known("# note\n\nrule | a.rs | f | GBR USA\nfact | b.rs | T | FRA\n")
         self.assertEqual(differences({("a.rs", "f"): {"GBR", "USA"}, ("b.rs", "T"): {"FRA"}}, known), [])

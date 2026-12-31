@@ -187,7 +187,7 @@ pub(super) static KIT: PowerKit = PowerKit {
         borders: &[],
         fronts: &[("USA", Terrain::Plains, "The forty-ninth parallel")],
     },
-    nuclear: KitNuclear { force: None, civil: 68, treaty: true, test_ban: AccordStage::Member, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 68, sheltered: true },
 
     interests: &[
         interest("CAN", InterestKind::Lifeline, 3, "The American market", "More than four fifths of Canadian exports go to the United States.", &["USA"]),

@@ -415,28 +415,18 @@ pub(super) fn forces(land: &Land, names: ([&'static str; 8], [&'static str; 12])
         ),
     }
 }
-/// Countries with power reactors at work on 1 January 2000.
+/// Size of the civil nuclear industry of a country with reactors at work, or 0.
 pub(super) fn reactors(code: &str) -> i32 {
-    match code {
-        "SWE" | "BEL" | "CHE" | "ESP" => 60,
-        "CZE" | "SVK" | "HUN" | "BGR" | "LTU" | "TWN" => 45,
-        "NLD" | "ROU" | "SVN" | "ARG" | "MEX" | "ARM" => 32,
-        "AUS" | "ISR" | "KAZ" => 24,
-        _ => 0,
-    }
+    let row = |r: &&(i32, &str)| r.1.split(' ').any(|c| c == code);
+    REACTORS.iter().find(row).map_or(0, |r| r.0)
 }
 pub(super) fn nuclear(land: &Land) -> KitNuclear {
+    let force = UNCONFIRMED_FORCES.iter().find(|f| f.0 == land.code);
     KitNuclear {
         // Never confirmed by its government; widely assumed abroad.
-        force: (land.code == "ISR").then_some(([1, 0, 2], 20)),
+        force: force.map(|f| (f.1, f.2)),
         civil: reactors(land.code).max(2 + 3 * land.wealth as i32),
-        treaty: land.code != "ISR",
-        test_ban: if land.region == "europe" && land.wealth >= 2 {
-            AccordStage::Member
-        } else {
-            AccordStage::Signed
-        },
-        sheltered: member("nato", land.code) || land.code == "AUS",
+        sheltered: member("nato", land.code) || PACIFIC_ALLIES.contains(&land.code),
     }
 }
 pub(super) fn provinces(land: &Land) -> &'static [KitProvince] {

@@ -161,7 +161,7 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("IRN", Terrain::Desert, "The Makran front"),
         ],
     },
-    nuclear: KitNuclear { force: Some(([2, 0, 2], 8)), civil: 40, treaty: false, test_ban: AccordStage::Outside, sheltered: false },
+    nuclear: KitNuclear { force: Some(([2, 0, 2], 8)), civil: 40, sheltered: false },
 
     interests: &[
         interest("PAK", InterestKind::Rival, 3, "New Delhi", "Three wars, a disputed border in Kashmir and nuclear tests on both sides in 1998.", &["IND"]),

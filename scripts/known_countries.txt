@@ -21,15 +21,6 @@ fact | crates/sim-core/src/strategy/finance/coins.rs | ISSUERS | GBR IND JPN SGP
 fact | crates/sim-core/src/strategy/finance/shared.rs | EURO_OPT_OUTS | DNK GBR
 fact | crates/sim-core/src/strategy/industry/mod.rs | opening_discoveries | USA
 fact | crates/sim-core/src/strategy/mod.rs | opening_imposer | GBR USA
-fact | crates/sim-core/src/strategy/nuclear/accords.rs | RECOGNISED_POWERS | CHN FRA GBR RUS USA
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | NUCLEAR_RECORD | BEL BLR BRA CHN CUB DEU FRA GBR IND IRN IRQ ISR ITA JPN KAZ MMR NLD PAK PRK RUS SAU TUR UKR USA ZAF
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | OUTSIDE_NPT | CUB IND
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | TEST_BAN_MEMBERS | BRA DEU FRA GBR JPN ZAF
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | TEST_BAN_SIGNED | CHN IRN MMR RUS USA
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | SMALLER | ISR PAK
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | opening | BRA CHN DEU FRA GBR IND JPN PRK RUS USA ZAF
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | OPENING_HOSTS | BEL DEU GBR ITA NLD TUR
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | opening_treaty | RUS USA
 fact | crates/sim-core/src/strategy/politics/elections.rs | TERM_LIMITS | BRA KOR RUS UKR USA ZAF
 fact | crates/sim-core/src/strategy/politics/laws_people.rs | people_laws | CHN CUB MMR PRK
 fact | crates/sim-core/src/strategy/provinces/table.rs | INLAND | AFG ARM AUT BDI BFA BLR BOL BTN BWA CAF CHE CZE ETH HUN KGZ LAO LSO LUX MDA MKD MLI MNG MWI NER NPL PRY RWA SVK SWZ TCD TJK UGA UZB ZMB ZWE
@@ -37,7 +28,6 @@ fact | crates/sim-core/src/strategy/roster/fold.rs | as_of_2000 | USA
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | open | CHN IRN MMR PAK PRK SAU
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | bond | CHN GBR USA
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | forces | AFG ALB ARM AUT BIH BOL BTN CHE CHL COL ECU ERI ETH GEO KGZ LSO MKD NPL PER RWA TJK
-fact | crates/sim-core/src/strategy/roster/world/outside.rs | nuclear | AUS ISR
 fact | crates/sim-core/src/strategy/roster/world/state.rs | FEDERAL | ARE ARG AUS AUT BEL BIH CHE COM ETH MEX MYS NGA SRB VEN
 fact | crates/sim-core/src/strategy/roster/world/state.rs | court | SOM
 fact | crates/sim-core/src/strategy/roster/world/state.rs | laws | AUS AUT BLR CHE DNK ERI EST IRL IRQ ISL ISR LBY LUX LVA NLD NOR NZL SGP SWE SYR TKM TWN UZB
@@ -87,3 +77,4 @@ harmless | crates/desktop/src/map_provinces.rs | build | RUS USA
 harmless | crates/desktop/src/menu.rs | nation_strip | Saudi_Arabia South_Africa USA United_Kingdom United_States
 harmless | crates/desktop/src/pause_menu.rs | file_name | COM
 harmless | crates/headless/src/main.rs | run | GBR
+harmless | crates/sim-core/src/strategy/roster/gaps.rs | roster_gaps | MMR
