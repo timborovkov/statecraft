@@ -21,6 +21,8 @@ pub enum AlertTarget {
     Politics,
     Diplomacy(CountryId),
     Council,
+    /// The page of alliances.
+    Alliances,
     /// One organisation; true opens its votes.
     Organisation(u64, bool),
     Intelligence(Option<CountryId>),

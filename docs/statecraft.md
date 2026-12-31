@@ -150,8 +150,9 @@ An alliance has terms, a strength and a memory.
 | One-way guarantee | Only the government that gave it, when the other is attacked |
 
 **Strength** (0 to 100) is always the sum of its reasons: opinion, trust, a shared threat,
-the same side in open disputes, years together, bases, recent exercises, uneven military
-effort and strain. **Strain** is what is remembered of disappointments; it wears off by 1
+the same defence treaty, the same side in open disputes, years together, bases, recent
+exercises, uneven military effort and strain. A treaty organisation with mutual defence
+keeps its members allied without a common enemy; a member that leaves loses that support. **Strain** is what is remembered of disappointments; it wears off by 1
 a month unless a cause remains, such as one side disarming while the other pays. Allies
 also fall out over ordinary things, more often when the alliance is weak.
 
