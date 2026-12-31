@@ -186,7 +186,10 @@ impl World {
         let settled = self.polity(id).succession >= SETTLED;
         let contested = !elected
             && !settled
-            && matches!(why, Arrival::Death | Arrival::Illness)
+            && matches!(
+                why,
+                Arrival::Death | Arrival::Illness | Arrival::Resignation
+            )
             && self.open_struggle(id, &old);
         let heir = contested.then(|| self.ld().struggles[id].claimants[0].name.clone());
         self.new_mandate(content, id)?;
@@ -207,6 +210,7 @@ impl World {
         let gone = match why {
             Arrival::Death => format!("{old} has died in office."),
             Arrival::Illness => format!("{old} is too ill to go on and steps down."),
+            Arrival::Resignation => format!("{old} steps down."),
             Arrival::Crown => format!("The crown has passed from {old} to {new}."),
             _ => format!("{old} has left office."),
         };
@@ -348,7 +352,7 @@ impl World {
         self.ld_mut().leaders.insert(id.clone(), leader);
     }
     /// Which of the people already on the stage takes the office.
-    fn next_in_line(&self, id: &CountryId, came: Arrival, was: &str) -> Option<String> {
+    pub(super) fn next_in_line(&self, id: &CountryId, came: Arrival, was: &str) -> Option<String> {
         let c = &self.countries[id];
         if roster::president_elect(id, c.government_number.0).is_some() || came == Arrival::Crown {
             return None;
@@ -563,11 +567,13 @@ impl World {
 
     pub(in crate::strategy) fn leader_terms(
         &self,
+        content: &Content,
         actor: &CountryId,
         order: &LeaderOrder,
     ) -> Result<Quote, String> {
         let mut q = Quote::default();
         match order {
+            LeaderOrder::Resign { exit } => return self.resign_terms(content, actor, *exit),
             LeaderOrder::Back { claimant } => {
                 let s = self
                     .struggle_of(actor)
@@ -594,10 +600,12 @@ impl World {
     }
     pub(in crate::strategy) fn leader_apply(
         &mut self,
+        content: &Content,
         id: &CountryId,
         order: &LeaderOrder,
     ) -> Result<(), String> {
         match order {
+            LeaderOrder::Resign { exit } => self.resign(content, *exit)?,
             LeaderOrder::Back { claimant } => {
                 let s = self
                     .ld_mut()

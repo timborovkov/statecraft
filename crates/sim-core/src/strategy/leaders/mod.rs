@@ -7,9 +7,11 @@
 //! The rules are the same for elected leaders and dictators; who follows them is not.
 mod deeds;
 mod known;
+mod resign;
 mod succession;
 use super::*;
 pub use deeds::*;
+pub use resign::*;
 pub use succession::*;
 
 simple_enum!(
@@ -28,6 +30,7 @@ simple_enum!(
         Coup => "Took power in a coup", Revolution => "Carried in by a revolution",
         Settlement => "Agreed in a constitutional settlement", Circle => "Put forward by the ruling circle",
         Struggle => "Won a struggle for power", Crown => "Inherited the crown",
+        Resignation => "The leader before resigned",
     }
 );
 /// The questions on which a leader's temperament counts.
@@ -210,6 +213,8 @@ impl LeaderState {
 pub enum LeaderOrder {
     /// Put the weight of the government behind one side of a struggle for power.
     Back { claimant: usize },
+    /// Step down and go on as whoever follows.
+    Resign { exit: WayOut },
 }
 /// Somebody who could take over, and what they would be like.
 #[derive(Clone, Debug, PartialEq, Eq)]

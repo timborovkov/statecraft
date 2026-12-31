@@ -194,6 +194,7 @@ impl World {
                 | Arrival::Illness
                 | Arrival::Party
                 | Arrival::Struggle
+                | Arrival::Resignation
                 | Arrival::Crown
                 | Arrival::Circle
         );

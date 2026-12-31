@@ -2113,6 +2113,7 @@ impl GameApp {
             for found in [
                 crate::grand::rivals::show(ui, &self.content, world),
                 crate::grand::cabinet::show(ui, &self.content, world),
+                crate::grand::leaders::step_down(ui, &self.content, world),
             ] {
                 if let Some(crate::grand::Outcome::Order(action)) = found {
                     actions.push(Some(Action::Strategy { action }));

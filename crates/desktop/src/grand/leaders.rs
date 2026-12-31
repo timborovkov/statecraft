@@ -217,3 +217,62 @@ pub(crate) fn struggle(ui: &mut Ui, content: &Content, world: &World) -> Option<
     }
     outcome
 }
+
+/// Stepping down: what it would change, and who the player would be the day after.
+pub(crate) fn step_down(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+    let me = &world.player;
+    let l = world.leader_of(me)?;
+    let voted = (world.politics_of(me)).is_some_and(|p| p.regime.competitive());
+    let mut outcome = None;
+    theme::section(ui, "Step down");
+    theme::card(ui, |ui| {
+        let f = world.farewell(content);
+        let advice = match (&f.flight, f.relief) {
+            (Some(why), _) => format!("Leaving {why} would look like flight."),
+            (None, (a, u)) if a + u >= 8 => {
+                format!(
+                    "Much of the anger is about {}. It would leave with them.",
+                    l.name
+                )
+            }
+            _ => "Nothing would be calmer for it today.".to_owned(),
+        };
+        note(
+            ui,
+            format!("You stay with your country and go on as the next leader. {advice}"),
+        );
+        if let Some(next) = world.next_leader(content) {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 10.0;
+                let (rect, _) = ui.allocate_exact_size(Vec2::splat(46.0), Sense::hover());
+                faces::portrait(ui.painter(), rect, &next.name, &me.0, BRASS);
+                ui.vertical(|ui| {
+                    ui.label(RichText::new(&next.name).font(bold(15.0)).color(PARCHMENT));
+                    ui.horizontal_wrapped(|ui| trait_chips(ui, &next.traits));
+                });
+            });
+        }
+        let ways = [
+            (
+                WayOut::Succession,
+                if voted {
+                    "Let the party choose"
+                } else {
+                    "Hand over power"
+                },
+            ),
+            (WayOut::Voters, "Resign and call a vote"),
+        ];
+        for (exit, label) in ways
+            .into_iter()
+            .filter(|w| voted || w.0 == WayOut::Succession)
+        {
+            let action = StrategyAction::Leader(LeaderOrder::Resign { exit });
+            let warning = format!("{} leaves office today. This cannot be taken back.", l.name);
+            outcome =
+                confirm_order_button(ui, content, world, action, label, "door_open", &warning)
+                    .or(outcome.take());
+        }
+    });
+    outcome
+}

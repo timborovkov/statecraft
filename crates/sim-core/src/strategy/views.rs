@@ -706,7 +706,7 @@ impl World {
             StrategyAction::Charter(order) => return self.charter_terms(content, actor, order),
             StrategyAction::SelfRule(order) => return self.self_rule_terms(content, actor, order),
             StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
-            StrategyAction::Leader(order) => return self.leader_terms(actor, order),
+            StrategyAction::Leader(order) => return self.leader_terms(content, actor, order),
             StrategyAction::Cabinet(order) => return self.cabinet_terms(actor, order),
             StrategyAction::Rival(order) => return self.rival_terms(content, actor, order),
             StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
