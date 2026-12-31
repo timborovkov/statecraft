@@ -615,6 +615,9 @@ impl World {
                 ));
             }
         }
+        if let Some(o) = state.statecraft.orgs.pledged(&actor.0, &target.0) {
+            return Err(o.pledge_text(&them));
+        }
         if state.nations[target].overlord.as_ref() == Some(actor) {
             return Err(format!("{them} is your client."));
         }

@@ -18,6 +18,7 @@ mod economy_orders;
 mod economy_report;
 mod embassies;
 mod espionage;
+mod first_impression;
 mod focus_trees;
 mod grand_strategy;
 mod haggling;
