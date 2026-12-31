@@ -220,43 +220,19 @@ pub(super) fn opening_cases(content: &Content) -> Vec<SanctionsCase> {
         .map(|r| {
             let by = StrategyState::opening_imposer(&r.a, &r.b);
             let target = if by == r.a { r.b.clone() } else { r.a.clone() };
-            let (measures, reason, demand): (Vec<M>, _, _) =
-                match (by.0.as_str(), target.0.as_str()) {
-                    ("USA", "IRN") => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Hostility,
-                        SanctionDemand::HaltProgramme,
-                    ),
-                    ("USA", "PRK") => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Hostility,
-                        SanctionDemand::HaltProgramme,
-                    ),
-                    ("USA", "CUB") => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Repression,
-                        SanctionDemand::Reform,
-                    ),
-                    ("USA", "MMR") => (
-                        vec![M::Travel, M::Arms, M::Finance],
-                        SanctionReason::Repression,
-                        SanctionDemand::Reform,
-                    ),
-                    ("GBR", "MMR") => (
-                        vec![M::Travel, M::Arms],
-                        SanctionReason::Repression,
-                        SanctionDemand::Reform,
-                    ),
-                    _ => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Hostility,
-                        SanctionDemand::MendRelations,
-                    ),
-                };
+            let known = sanctions_of_2000(&by.0, &target.0);
+            let (measures, reason, demand) = known.map_or(
+                (
+                    M::ALL,
+                    SanctionReason::Hostility,
+                    SanctionDemand::MendRelations,
+                ),
+                |s| (s.measures, s.reason, s.demand.clone()),
+            );
             SanctionsCase {
                 by,
                 target,
-                measures,
+                measures: measures.to_vec(),
                 reason,
                 demand,
                 since: start,

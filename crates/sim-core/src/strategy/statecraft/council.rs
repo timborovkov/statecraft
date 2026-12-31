@@ -2,8 +2,6 @@
 use super::super::views::{name, target_name};
 use super::*;
 
-/// Governments whose "no" blocks a binding resolution.
-pub const PERMANENT_MEMBERS: [&str; 5] = ["CHN", "FRA", "GBR", "RUS", "USA"];
 pub const SESSION_DAYS: u32 = 90;
 /// Day of each session on which delegates vote.
 const VOTE_AT: u32 = 74;

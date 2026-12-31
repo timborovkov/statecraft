@@ -74,12 +74,10 @@ impl World {
         }
         let next = if o.key == "eu" && o.members.len() == 15 {
             // The order the fifteen had agreed on.
-            const ORDER: [&str; 15] = [
-                "PRT", "FRA", "SWE", "BEL", "ESP", "DNK", "GRC", "ITA", "IRL", "NLD", "LUX", "GBR",
-                "AUT", "FIN", "DEU",
-            ];
-            let now = ORDER.iter().position(|c| Some(*c) == o.chair.as_deref());
-            now.map(|i| ORDER[(i + 1) % 15].to_string())
+            let now = CHAIR_ORDER
+                .iter()
+                .position(|c| Some(*c) == o.chair.as_deref());
+            now.map(|i| CHAIR_ORDER[(i + 1) % CHAIR_ORDER.len()].to_string())
                 .filter(|c| full.iter().any(|m| &m.code == c))
         } else {
             None

@@ -17,7 +17,7 @@ STRATEGY = "crates/sim-core/src/strategy/"
 KINDS = ("rule", "fact", "harmless")
 
 # Tables of facts, where one string may list many countries: "ARG BRA PRY URY".
-FACTS = STRATEGY + "facts/"
+FACTS = (STRATEGY + "facts/", STRATEGY + "statecraft/org/data.rs")
 
 # Catalogues: files and folders that hold facts, names and texts by country. An entry may
 # name its country here; comparing with one is still a rule and still reported.
@@ -26,7 +26,7 @@ CATALOGUES = (
     "crates/desktop/src/map_labels.rs",
     "crates/desktop/src/guidance/briefs.rs",
     STRATEGY + "constitution/world_crowns.rs",
-    FACTS,
+    *FACTS,
     STRATEGY + "focus/trees/",
     STRATEGY + "industry/goods.rs",
     STRATEGY + "politics/agitators.rs",
@@ -38,7 +38,6 @@ CATALOGUES = (
     STRATEGY + "statecraft/embassies/people.rs",
     STRATEGY + "statecraft/flashpoints.rs",
     STRATEGY + "statecraft/interests.rs",
-    STRATEGY + "statecraft/org/data.rs",
     STRATEGY + "stories/americas.rs",
     STRATEGY + "stories/answers.rs",
     STRATEGY + "stories/asia.rs",

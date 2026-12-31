@@ -49,7 +49,7 @@ fn known(a: &str, b: &str) -> Option<i32> {
     KNOWN.iter().find(|x| same(x)).map(|x| x.2)
 }
 fn open(code: &str) -> bool {
-    !was_closed(code) && !["CHN", "PRK", "SAU", "IRN", "PAK", "MMR"].contains(&code)
+    !was_closed(code) && !among(CLOSED_POWERS, code)
 }
 /// Opinion and pacts with another country, or `None` when nothing sets the pair apart
 /// from any two states of the world.
@@ -81,8 +81,11 @@ fn bond(land: &Land, other: &str) -> Option<(i32, Vec<Pact>)> {
     if story.is_some_and(|v| v < 0) {
         pacts.clear();
     }
+    if sanctions_of_2000(land.code, other).is_some() {
+        pacts = vec![Pact::Sanctions];
+    }
     // Permanent members of the Security Council have a mission nearly everywhere.
-    let council = ["USA", "GBR", "CHN"].contains(&other);
+    let council = PERMANENT_MEMBERS.contains(&other);
     let heard =
         council || near || lean.is_some() || story.is_some() || !pacts.is_empty() || warmth >= 26;
     pacts.sort_unstable();

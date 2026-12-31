@@ -18,17 +18,12 @@ pub(in crate::strategy) enum WorldSituation {
     Middle,
 }
 pub(super) fn situation(land: &Land) -> WorldSituation {
-    let planned = member("cis", land.code)
-        || [
-            "EST", "LVA", "LTU", "CZE", "SVK", "HUN", "ROU", "BGR", "ALB", "SRB", "HRV", "SVN",
-            "BIH", "MKD", "MNG",
-        ]
-        .contains(&land.code);
+    let planned = member("cis", land.code) || among(PLANNED_UNTIL_1990, land.code);
     if land.tension >= 3 {
         WorldSituation::Broken
     } else if economy::oil(land) >= 9 && land.wealth < 3
         || member("gcc", land.code)
-        || land.code == "BRN"
+        || among(OIL_STATES, land.code)
     {
         WorldSituation::OilState
     } else if planned {

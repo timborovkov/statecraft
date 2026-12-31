@@ -63,8 +63,8 @@ fn with_kits(count: usize) -> Result<Value, String> {
 /// Sources: `docs/start-of-2000.md`.
 fn as_of_2000(pack: &mut Value) -> Option<()> {
     // The Republican candidate was chosen during 2000; the Speaker led the party in office.
-    let (later, then) = ("George W. Bush", "Dennis Hastert");
-    let usa = (list(pack, "/countries")?.iter_mut()).find(|c| c["id"] == "USA")?;
+    let (country, later, then) = LEADER_OF_1999;
+    let usa = (list(pack, "/countries")?.iter_mut()).find(|c| c["id"] == country)?;
     let party = (usa["parties"].as_array_mut()?.iter_mut()).find(|p| p["leader"] == later)?;
     party["leader"] = json!(then);
     let people = list(pack, "/identities/people")?;

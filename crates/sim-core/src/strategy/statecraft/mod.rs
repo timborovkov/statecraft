@@ -221,15 +221,6 @@ pub enum StatecraftOrder {
     },
 }
 
-/// Infamy each power starts with: how the others already regard its conduct.
-const OPENING_INFAMY: [(&str, i32); 6] = [
-    ("PRK", 32),
-    ("MMR", 20),
-    ("IRN", 18),
-    ("RUS", 14),
-    ("USA", 8),
-    ("CHN", 8),
-];
 /// Lasting effects owned by this system; anything else is left alone.
 const OWN_SOURCES: [&str; 17] = [
     UPKEEP_SOURCE,

@@ -319,44 +319,6 @@ pub(super) fn region_votes(id: &CountryId, p: &Polity, region: usize) -> Votes {
     normalise(&mut list);
     list
 }
-/// The length of one term, and how long the opening leader already had by 2000. How many
-/// terms are allowed is an article of the constitution.
-struct TermLimit {
-    country: &'static str,
-    before_2000: u32,
-}
-/// As the constitutions in force in 2000 had it: the United States by its
-/// 22nd Amendment, Brazil by article 14 as amended in 1997, Russia by article 81 of 1993,
-/// South Africa by section 88 of 1996 and Ukraine by article 103 of 1996. Leaders took
-/// office on 20 January 1993, 1 January 1995, 31 December 1999, 14 June 1999 and
-/// 19 July 1994. South Korea allows one term of five years by its
-/// constitution of 1987; its president took office on 25 February 1998.
-const TERM_LIMITS: [TermLimit; 6] = [
-    TermLimit {
-        country: "USA",
-        before_2000: 2537,
-    },
-    TermLimit {
-        country: "BRA",
-        before_2000: 1826,
-    },
-    TermLimit {
-        country: "RUS",
-        before_2000: 1,
-    },
-    TermLimit {
-        country: "ZAF",
-        before_2000: 201,
-    },
-    TermLimit {
-        country: "UKR",
-        before_2000: 1992,
-    },
-    TermLimit {
-        country: "KOR",
-        before_2000: 675,
-    },
-];
 impl World {
     pub fn elections_of(&self, id: &CountryId) -> Option<&ElectionState> {
         Some(&self.politics_of(id)?.elections)
@@ -1429,7 +1391,7 @@ impl World {
         if !b.has(Provision::Governing) {
             return false;
         }
-        let known = TERM_LIMITS.iter().find(|l| l.country == id.0);
+        let known = SERVED_BEFORE_2000.iter().find(|l| l.0 == id.0);
         let years = b.provision(Article::TermLength).term_years().unwrap_or(5);
         let days = terms * u32::from(years) * 1461 / 4;
         let c = &self.countries[id];
@@ -1439,7 +1401,7 @@ impl World {
         let served = self.day.units().saturating_sub(office.holder_since.units());
         let before = if office.holder_since == CampaignDay::new(0) {
             let table = || served_before_2000(id, years);
-            known.map(|l| l.before_2000).or_else(table).unwrap_or(0)
+            known.map(|l| l.1).or_else(table).unwrap_or(0)
         } else {
             0
         };
