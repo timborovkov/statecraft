@@ -111,7 +111,7 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
 - **Why this number?** Point at a number in the top bar to see what makes it up and what
   would change it. The Guide holds a searchable list of the game's words and the keys.
 - **Good first countries.** The start screen names six easy or steady starts beside the menu, each with
-  a sentence on the kind of game it gives. One click selects the country. The choice is a design
+  a sentence on the kind of game it gives, in the order of their names. One click selects the country. The choice is a design
   judgement, like the ratings below.
 - **Country briefs.** The main menu rates how hard each start is and names its main problems
   and a first plan. These ratings are design judgements, not measurements.

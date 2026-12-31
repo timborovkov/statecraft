@@ -284,31 +284,31 @@ pub fn of(country: &str) -> Option<Brief> {
     })
 }
 /// Good countries for a first campaign, and the kind of game each of them gives. Easy or
-/// steady starts only, and no two alike. The choice is a design judgement.
+/// steady starts only, and no two alike, in the order of their names. The choice is a design judgement.
 pub const FIRST_CHOICES: &[(&str, &str)] = &[
     (
-        "GBR",
-        "Govern. The hospitals are full on the first day, and voters judge your answer.",
-    ),
-    (
-        "DEU",
-        "Unite. A rich country where the east still trails the west.",
-    ),
-    (
-        "USA",
-        "Lead. Nobody is stronger, and every crisis abroad asks for you.",
+        "BRA",
+        "Build. Peaceful borders, much land, and a quarrel over who shares in it.",
     ),
     (
         "CHN",
         "Transform. Fast growth without elections: keep the party and the streets calm.",
     ),
     (
-        "BRA",
-        "Build. Peaceful borders, much land, and a quarrel over who shares in it.",
+        "DEU",
+        "Unite. A rich country where the east still trails the west.",
     ),
     (
         "JPN",
         "Trade. A rich island that has to buy its food and fuel abroad.",
+    ),
+    (
+        "GBR",
+        "Govern. The hospitals are full on the first day, and voters judge your answer.",
+    ),
+    (
+        "USA",
+        "Lead. Nobody is stronger, and every crisis abroad asks for you.",
     ),
 ];
 /// Name and challenge, for the row of flags.

@@ -126,7 +126,14 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
         assert!(openings.insert(game.split('.').next().unwrap()), "{game}");
     }
     assert!((5..=6).contains(&openings.len()));
-    assert_eq!(briefs::FIRST_CHOICES[0].0, "GBR");
+    let names: Vec<_> = briefs::FIRST_CHOICES
+        .iter()
+        .map(|(code, _)| &content().country(&CountryId((*code).into())).unwrap().name)
+        .collect();
+    assert!(
+        names.is_sorted(),
+        "no country comes first by default: {names:?}"
+    );
 
     let ctx = egui::Context::default();
     let mut app = app(&ctx, start("GBR"));
@@ -136,8 +143,10 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
     for (_, game) in briefs::FIRST_CHOICES {
         assert!(shows(&words, game.split('.').next().unwrap()), "{game}");
     }
-    click(&ctx, &mut app, (1440.0, 940.0), briefs::FIRST_CHOICES[4].1);
-    assert_eq!(app.selected.0, "BRA");
+    for (code, game) in briefs::FIRST_CHOICES {
+        click(&ctx, &mut app, (1440.0, 940.0), game);
+        assert_eq!(app.selected.0, *code);
+    }
 }
 
 #[test]
