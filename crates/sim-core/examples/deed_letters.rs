@@ -4,7 +4,7 @@
 //! ordinary orders only: it helps, scolds, signs, breaks, takes sides and answers its post.
 //! With `WORLD=1` all playable countries take part instead of the small set. With
 //! `SAVE=folder` the campaign stops at the first letter about a deed older than two years
-//! and is saved there, to go on in the game. With `LIST=1` every such letter is shown.
+//! (or `AGE=days`) and is saved there, to go on in the game. With `LIST=1` every such letter is shown.
 use sim_core::*;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -58,7 +58,7 @@ fn govern(world: &mut World, content: &Content) {
         order(world, content, StrategyAction::Statecraft(answer));
     }
     let day = world.day.units();
-    if day % 15 != 0 {
+    if !day.is_multiple_of(15) {
         return;
     }
     for c in &s.statecraft.crises {
@@ -81,7 +81,7 @@ fn govern(world: &mut World, content: &Content) {
             StrategyAction::Statecraft(StatecraftOrder::Crisis { crisis, action }),
         );
     }
-    if day % 45 != 0 {
+    if !day.is_multiple_of(45) {
         return;
     }
     // Governments deal most with those they already have an opinion of.
@@ -170,6 +170,7 @@ fn play(content: &Content, code: &str, seed: u64, years: u32) -> String {
         std::env::var_os("LIST").is_some(),
         std::env::var("SAVE").ok(),
     );
+    let age_wanted = std::env::var("AGE").map_or(730, |d| d.parse().expect("days"));
     while world.day.units() < years * 365 {
         world
             .advance(content, DaySpan::new(1))
@@ -186,7 +187,7 @@ fn play(content: &Content, code: &str, seed: u64, years: u32) -> String {
                 deeds.insert((i.target.clone(), i.day.units(), i.text.clone()));
             }
         }
-        if day % 365 == 0 {
+        if day.is_multiple_of(365) {
             let who = world.countries.keys().filter(|c| **c != world.player);
             remembering += who
                 .filter(|c| {
@@ -217,7 +218,10 @@ fn play(content: &Content, code: &str, seed: u64, years: u32) -> String {
                 let line = world.letter_line(&from, &world.player).unwrap_or_default();
                 lines.push(format!("  day {day} {kind} from {}: {line}", from.0));
             }
-            if let Some(folder) = save.as_ref().filter(|_| age > 730 && kind == "the past") {
+            if let Some(folder) = save
+                .as_ref()
+                .filter(|_| age > age_wanted && kind == "the past")
+            {
                 let path = format!("{folder}/{code}-{seed}-day-{day}.json");
                 persistence::save(path.as_ref(), &world, content).expect("saved");
                 return format!("{code} {seed} day {day}: {} ({kind}) saved", from.0);

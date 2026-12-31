@@ -651,7 +651,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
         );
         body_frame(ui, |ui| {
             story(ui, &terms);
-            sender(ui, content, world, state, &proposal.from);
+            sender(ui, content, world, state, &proposal.from, true);
             let answer = |accept| StrategyAction::Respond {
                 proposal: proposal.id,
                 accept,
