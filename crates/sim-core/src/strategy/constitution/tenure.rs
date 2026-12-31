@@ -376,4 +376,37 @@ mod tests {
         assert!(lines[1].contains("civic"), "{lines:?}");
         assert!(world.conflict_lines(&me, Statute::FreePress).is_empty());
     }
+    #[test]
+    fn a_new_constitution_leaves_an_announced_vote_standing() {
+        for to in [
+            Provision::ToBoth,
+            Provision::PresidentLeads,
+            Provision::TermSeven,
+        ] {
+            let (content, mut world, me) = campaign("UKR");
+            let from = if to == Provision::ToBoth {
+                Provision::PresidentLeads
+            } else {
+                Provision::ToBoth
+            };
+            world.settle_amendment(&content, &me, from, AmendRoute::Regular);
+            world.advance(&content, crate::DaySpan::new(400)).unwrap();
+            world.countries.get_mut(&me).unwrap().legislative_support = 70;
+            world
+                .issue(&content, crate::Action::RequestElection)
+                .unwrap();
+            world.advance(&content, crate::DaySpan::new(10)).unwrap();
+            let vote = world.countries[&me].next_election.unwrap();
+            let authority = world.countries[&me].electoral_authority.as_ref().unwrap();
+            assert_eq!(authority.announced().unwrap().vote_day, vote);
+            world.settle_amendment(&content, &me, to, AmendRoute::Regular);
+            assert_eq!(world.countries[&me].next_election, Some(vote), "{to:?}");
+            world.validate(&content).unwrap();
+            let left = vote.units() + 5 - world.day.units();
+            world.advance(&content, crate::DaySpan::new(left)).unwrap();
+            world.validate(&content).unwrap();
+            let authority = world.countries[&me].electoral_authority.as_ref().unwrap();
+            assert!(authority.announced().is_none(), "the vote was held");
+        }
+    }
 }
