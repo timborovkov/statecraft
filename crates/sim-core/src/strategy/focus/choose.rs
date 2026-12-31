@@ -440,10 +440,11 @@ impl World {
                 .map(|rest| format!("the {rest}"))
                 .unwrap_or(text)
         };
-        // A mission asks for more than the country sells today, in reach of its own works.
+        // A mission asks for more than the country sells today, in reach of its own works. One
+        // point would come by itself, as shares are rounded.
         let goal = |good: &str| {
-            let share = self.focus_export_share(id, good).clamp(0, 98);
-            (share + (1 + share / 8).min(5)).min(99).to_string()
+            let share = self.focus_export_share(id, good).clamp(0, 97);
+            (share + (2 + share / 8).min(5)).min(99).to_string()
         };
         let fresh: [(&str, String); FOCUS_WORDS.len()] = [
             ("land", mid(&id.0)),
