@@ -54,6 +54,11 @@ fn the_map_shows_damage_everywhere_and_nothing_is_left_blank() {
     assert_eq!(hint(&content, &world, "JPN").unwrap(), "No lasting damage");
     assert!(hint(&content, &world, "DEU").unwrap().contains("31%"));
     assert_eq!(hint(&content, &world, &place), None);
+    let mut light = world.clone();
+    let s = light.strategy.as_mut().unwrap();
+    s.devastation.get_mut(&place).unwrap().parts = BTreeMap::from([(Ruin::Battle, 15)]);
+    let said = hint(&content, &light, &place).unwrap();
+    assert!(said.contains("2%: hardly damaged"), "{said}");
     assert!(map_notes(&world, "JPN.tokyo").is_empty());
     assert_eq!(map_notes(&world, &place).len(), 1);
     let words = panel(460.0, |ui| {

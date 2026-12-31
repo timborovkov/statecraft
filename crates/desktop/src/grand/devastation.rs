@@ -155,7 +155,10 @@ pub(super) fn hint(content: &Content, world: &World, code: &str) -> Option<Strin
     if state(world)?.province(code).is_some() {
         // Damaged places say so in every mode, among their other notes.
         let whole = map_notes(world, code).is_empty();
-        return whole.then(|| "No lasting damage".into());
+        return whole.then(|| match world.devastation(code) {
+            ..=4 => "No lasting damage".into(),
+            v => format!("Devastation {}: {}", percent(v), word(v).to_lowercase()),
+        });
     }
     let (place, v) = worst(world, code)?;
     Some(if v < 5 {
