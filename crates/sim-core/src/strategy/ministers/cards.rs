@@ -1,6 +1,6 @@
 //! What comes to a head at the cabinet table: plans, quarrels, leaks and resignations. The
 //! cards lie on the same desk as stories.
-use super::proposals::{Fits, PLANS, plan_by_key};
+use super::proposals::{Fits, plan_by_key};
 use super::*;
 
 const CARD: &str = "cabinet:";
@@ -109,11 +109,10 @@ impl World {
                 return self.table_card(content, event);
             }
         }
-        let mut open: Vec<_> = (PLANS.iter())
+        let mut open: Vec<_> = (self.plans_here(content).into_iter())
             .filter(|p| !t.heard.iter().any(|h| h == p.key))
             .filter(|p| !t.minister(p.post).acting)
             .filter(|p| !self.read_lately(&format!("{CARD}plan:{}", p.key)))
-            .filter(|p| self.plan_fits(content, p.fits))
             .collect();
         // What belongs to the situation of the country comes before what could be said anywhere.
         if open.iter().any(|p| p.fits != Fits::Everybody) {
