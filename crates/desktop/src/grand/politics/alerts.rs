@@ -48,6 +48,19 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             "Work stoppages cost income every month they last.".into(),
         );
     }
+    let still = world.standstill(me);
+    if still > 0 {
+        add(
+            "hourglass",
+            if still > 6 { BAD } else { WARN },
+            "Nothing gets done".into(),
+            format!(
+                "No focus and no decision for months. It costs {} approval and the patience of \
+                 your supporters. Begin a focus or act.",
+                world.standstill_mood(me)
+            ),
+        );
+    }
     if let Some(m) = p
         .movements
         .iter()

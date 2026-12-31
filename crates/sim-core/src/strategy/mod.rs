@@ -38,6 +38,7 @@ mod roster;
 mod routes;
 mod runtime;
 mod shocks;
+mod standstill;
 mod statecraft;
 mod stories;
 mod theatre;
@@ -277,6 +278,11 @@ pub struct Nation {
     /// Approval points households now take for granted after a run of good delivery.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub expectations: i32,
+    /// Months in a row without a focus under way or an order of substance.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub standstill: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_deed: Option<CampaignDay>,
     /// Slow results of taxes and spending; set at the first monthly review.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub long_run: Option<LongRun>,
@@ -614,6 +620,8 @@ impl StrategyState {
                         disarmed_until: None,
                         capacity_changes: vec![],
                         expectations: 0,
+                        standstill: 0,
+                        last_deed: None,
                         long_run: None,
                     },
                 )

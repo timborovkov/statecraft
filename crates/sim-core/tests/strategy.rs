@@ -44,6 +44,7 @@ mod shared_money;
 mod shocks;
 mod slow_effects;
 mod society;
+mod standstill;
 mod start_of_2000;
 mod statecraft;
 mod stories;

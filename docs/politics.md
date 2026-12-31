@@ -169,6 +169,19 @@ On the Promises page a government gives its word, with a date. Up to three promi
 
 Giving your word helps at once. Keeping it earns more, and breaking it costs more than it ever brought and is remembered for two years. A promise of restraint counts for half as much as one that asks for work. The page shows how far each promise has come, the "What now?" list names the next step, and an alert appears when the date is near. Another government is not bound by the promises of the last one. Which promises are on offer and what they are worth are original design values.
 
+## Standstill
+
+Doing nothing has a price. A month without a national focus under way and without an order that changes something is a month of standstill; envoys, settings and promises do not count as work. Five such months are forgiven. After that the country feels it, and the reasons lists name it:
+
+| What suffers | Name in the reasons | At most |
+| --- | --- | --- |
+| Approval | Nothing gets done | −16 where people vote, −8 in closed systems |
+| Legitimacy | No results to show | −10 |
+| Groups in government | Its own government gets nothing done | −10 |
+| Unrest | Problems nobody deals with | +8 |
+
+A month of work makes up for three months of standstill, and a new government starts afresh. The rule is the same for every country; computer-led governments always have work in hand. The amounts are original design values.
+
 ## Movements and unrest
 
 Unhappy groups start movements for a law they want, or against a bill they fear. Support says how many follow; radicalism says how far they will go. In a healthy democracy nobody campaigns for a law that takes freedoms away; that changes when legitimacy falls below 45. You can take up the demand, open talks for 120 days, or break the movement up. Breaking it up costs more legitimacy where the press is free.
