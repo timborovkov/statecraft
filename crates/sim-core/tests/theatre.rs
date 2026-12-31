@@ -642,6 +642,10 @@ fn nuclear_wars_climb_a_ladder_that_warns_at_every_step() {
 #[test]
 fn settlements_price_terms_explain_answers_and_counter() {
     let (content, mut world) = campaign("IND");
+    // This is about the price of terms, so nobody's pride or caution may move it.
+    let leaders = &mut state(&mut world).leaders.leaders;
+    leaders.get_mut(&id("MMR")).unwrap().traits =
+        vec![LeaderTrait::Principled, LeaderTrait::Suspicious];
     let war = declare(&mut world, &content, "MMR", WarGoal::Reparations);
     let offer = |demands: Vec<Demand>, concessions: Vec<Demand>| TheatreOrder::OfferSettlement {
         war,
