@@ -53,7 +53,7 @@ fn open(code: &str) -> bool {
 }
 /// Opinion and pacts with another country, or `None` when nothing sets the pair apart
 /// from any two states of the world.
-fn bond(land: &Land, other: &str) -> Option<(i32, Vec<Pact>)> {
+fn bond(land: &Land, other: &str) -> Option<Bond> {
     let mut warmth = 8;
     let mut pacts = vec![];
     for (org, more, promise) in CIRCLES {
@@ -84,12 +84,30 @@ fn bond(land: &Land, other: &str) -> Option<(i32, Vec<Pact>)> {
     if sanctions_of_2000(land.code, other).is_some() {
         pacts = vec![Pact::Sanctions];
     }
+    let near = near || lean.is_some() || story.is_some() || !pacts.is_empty() || warmth >= 26;
     // Permanent members of the Security Council have a mission nearly everywhere.
-    let council = PERMANENT_MEMBERS.contains(&other);
-    let heard =
-        council || near || lean.is_some() || story.is_some() || !pacts.is_empty() || warmth >= 26;
+    let heard = near || PERMANENT_MEMBERS.contains(&other);
     pacts.sort_unstable();
-    heard.then(|| (story.unwrap_or(warmth).clamp(-90, 78), pacts))
+    heard.then(|| Bond {
+        opinion: story.unwrap_or(warmth).clamp(-90, 78),
+        pacts,
+        mission: !near,
+    })
+}
+/// What a country and another begin with.
+struct Bond {
+    opinion: i32,
+    pacts: Vec<Pact>,
+    /// Nothing but the mission of a permanent member ties the two.
+    mission: bool,
+}
+/// Pairs known to each other only through the mission of a permanent member that the first
+/// edition of the world did not count.
+pub(super) fn later_missions(lands: &[Land]) -> Vec<(&'static str, &'static str)> {
+    let pairs = lands.iter().flat_map(|l| LATER_MISSIONS.map(|m| (l, m)));
+    let only = pairs.filter(|(l, m)| bond(l, m).is_some_and(|b| b.mission));
+    only.map(|(l, m)| if l.code < m { (l.code, m) } else { (m, l.code) })
+        .collect()
 }
 /// Pairs with the powers and hand-made countries, and with rows before this one.
 pub(super) fn relations(
@@ -101,8 +119,8 @@ pub(super) fn relations(
     let first = FIRST_POWERS.into_iter().chain(by_hand);
     let list = first.chain(lands[..i].iter().map(|l| l.code));
     let rows = list.filter_map(|other| {
-        let (opinion, pacts) = bond(land, other)?;
-        Some((other, opinion, hold(pacts)))
+        let b = bond(land, other)?;
+        Some((other, b.opinion, hold(b.pacts)))
     });
     hold(rows.collect())
 }
