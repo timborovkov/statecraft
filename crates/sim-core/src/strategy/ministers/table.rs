@@ -124,7 +124,17 @@ impl World {
         let known = |n: &String| near.contains(n) || around.contains(n);
         let first = |n: &str| n.split(' ').next().unwrap_or_default().to_owned();
         let same = |n: &str, from: &[String]| from.iter().any(|t| first(t) == first(n));
-        let find = |ok: &dyn Fn(&String) -> bool| (0..120).map(tries).find(|n| ok(n));
+        // Nobody new carries the name of somebody who sits at the table or has left it.
+        let table = self.cabinet_table();
+        let met = |n: &String| {
+            table.is_some_and(|t| {
+                t.ministers.iter().any(|m| &m.name == n) || t.former.iter().any(|f| &f.name == n)
+            })
+        };
+        let find = |ok: &dyn Fn(&String) -> bool| {
+            let mut names = (0..120).map(tries).filter(|n| !met(n));
+            names.find(|n| ok(n))
+        };
         find(&|n| !kin(n, near) && !kin(n, around))
             .or_else(|| find(&|n| !kin(n, near) && !known(n)))
             .or_else(|| find(&|n| !same(n, near) && !known(n)))
