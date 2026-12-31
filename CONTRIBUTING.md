@@ -54,7 +54,7 @@ Keep requirements in `docs/implementation-order.md` synchronized with `docs/impl
 
 Before committing, run `python3 scripts/validate.py` for code, manifests, toolchain, validation or CI changes; use `--docs-only` for document-only edits. The document checks compare each requirement's ID, priority, subsystem, order and text between Markdown and CSV, summary counts, source counts, CSV structure and local Markdown file links. They do not verify remote URLs or Markdown fragment anchors. Review `git status --short` and the full diff, including new files, for unintended files or credentials. Keep build output and secrets ignored; keep `Cargo.lock` tracked.
 
-Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. Large work can be a stack of pull requests: the CI check runs only on the one whose base is `main`. When the one below has merged, set the next one's base to `main` and push to it or start the Rust CI workflow on its branch; the check is required before merging. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
+Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. Prefer a [stack of small pull requests](#stacked-pull-requests) to one large one. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
 
 ## Issues
 
@@ -80,7 +80,18 @@ Close an issue when its main work is merged, and move what is left to a related 
 
 ## Pull requests and branch protection
 
-`main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check. That check covers the same ground as `validate.py --quick` on Linux, and runs only what a change can affect:
+`main` and `production` accept changes only through pull requests, and cannot be deleted or force-pushed. Both need every review conversation resolved, and both are squash-merged. A branch need not be up to date with its base. They differ in the status check they need:
+
+| Branch | Purpose | Required check | What it runs |
+|---|---|---|---|
+| `main` | Daily work | **CI** | Quick checks on Linux, only for what changed |
+| `production` | Released state | **Full validation** | Every test, release builds, long replays and native launch on Linux, macOS and Windows |
+
+Auto-merge is available: turn it on for a pull request and it merges once its check passes and its conversations are resolved.
+
+### CI on main
+
+The **CI** check covers the same ground as `validate.py --quick` on Linux, and runs only what a change can affect:
 
 | Files changed | What runs |
 |---|---|
@@ -90,6 +101,34 @@ Close an issue when its main work is merged, and move what is left to a related 
 
 Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. The three longest simulation tests, `NIGHTLY` in `scripts/simulation_tests.py`, run only in the nightly full validation and when CI is started by hand. The parts of the others are balanced by `scripts/simulation_test_seconds.json`; when they drift apart, save their logs and run `python3 scripts/simulation_tests.py learn LOG...`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
 
-The **Full validation** workflow adds release builds, long replay and recovery checks, and native launch checks on Linux, macOS and Windows. It runs nightly when `main` has new commits, and does not block merging. Start it by hand from the Actions tab before merging changes to simulation rules, saves, replay or platform code.
+The **Full validation** workflow adds release builds, long replay and recovery checks, and native launch checks on Linux, macOS and Windows. It runs nightly when `main` has new commits, and does not block merging into `main`. Start it by hand from the Actions tab before merging changes to simulation rules, saves, replay or platform code.
 
-No approving review is required, so a sole maintainer can merge their own work. The rules are recorded in [`.github/rulesets/main.json`](.github/rulesets/main.json); GitHub does not read that file, so change the ruleset in the repository settings and the file together.
+### Stacked pull requests
+
+Split work that has separable steps into a stack: the first branch starts from `main`, and each next one starts from the branch below it and uses that branch as its base. CI runs only on the pull request whose base is `main`, so turn on auto-merge only for that one.
+
+A squash merge replaces the commits of the merged branch with one new commit, so the next branch still carries the old ones. After the bottom one merges, move the next branch to `main`, leaving those out:
+
+```sh
+git fetch origin
+git rebase --onto origin/main MERGED_BRANCH NEXT_BRANCH
+git push --force-with-lease origin NEXT_BRANCH
+```
+
+`MERGED_BRANCH` is the local branch that has just merged, as it was when it merged. If others work on the next branch, run `git merge origin/main` on it instead of rewriting it. Then set the base of its pull request to `main`, which starts CI. Repeat for each branch above.
+
+### Releasing to production
+
+Changes reach `production` only from `main`; fix a released problem on `main` first. Do not open a pull request from `main` itself: a squash merge does not record that `main` was merged, so the next release would conflict with the last. Instead make a release branch whose one commit gives `production` the exact files of `main`:
+
+```sh
+git fetch origin
+git branch release/DATE "$(git commit-tree 'origin/main^{tree}' -p origin/production -m "Release main at $(git rev-parse --short origin/main)")"
+git push origin release/DATE
+```
+
+Open its pull request with `production` as the base. Full validation takes up to several hours, so auto-merge is useful here.
+
+### Rulesets
+
+No approving review is required, so a sole maintainer can merge their own work. The rules are recorded in [`main.json`](.github/rulesets/main.json) and [`production.json`](.github/rulesets/production.json); GitHub does not read these files, so change the rulesets in the repository settings and the files together.
