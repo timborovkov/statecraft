@@ -617,12 +617,11 @@ mod tests {
             s.claimants.iter().any(|c| c.name == who)
         };
         let other = torn.struggle_of(&me).unwrap().claimants[1].name.clone();
-        let locked = go(
-            &torn,
-            RivalOrder::Arrest {
-                name: other.clone(),
-            },
-        );
+        let arrest = StrategyAction::Rival(RivalOrder::Arrest {
+            name: other.clone(),
+        });
+        let mut locked = torn.clone();
+        locked.apply_strategy(&content, &me, &arrest).unwrap();
         assert!(claims(&torn, &other) && !claims(&locked, &other));
         go(&w, RivalOrder::Discredit { name });
         // Where courts are free, nobody can be locked up for ambition.
