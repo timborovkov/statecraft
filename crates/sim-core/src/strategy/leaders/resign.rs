@@ -45,10 +45,11 @@ impl World {
             m if *m == w.defender => Some(&w.attacker),
             _ => None,
         });
+        let named = |foe| views::with_articles(&format!("with {}", views::name(content, foe)));
         let flight = if let Some(foe) = war {
-            Some(format!("in the war with {}", views::name(content, foe)))
+            Some(format!("in the war {}", named(foe)))
         } else if let Some(foe) = crisis {
-            Some(format!("in the crisis with {}", views::name(content, foe)))
+            Some(format!("in the crisis {}", named(foe)))
         } else if p.unrest >= 60 {
             Some("with the streets in uproar".to_owned())
         } else {
@@ -89,6 +90,23 @@ impl World {
             role: role.into(),
             name,
         })
+    }
+    /// Who would take the crown today, and how surely.
+    pub fn next_monarch(&self, content: &Content) -> Option<String> {
+        let me = &self.player;
+        let crown = self.crown(me).filter(|_| self.crowned(content, me))?;
+        let age = self.year() - crown.heirs.first()?.born;
+        let regent = if age < REGNAL_AGE {
+            " and a regent governs for them"
+        } else {
+            ""
+        };
+        let reasons = self.succession_reasons(me);
+        let safe: i32 = reasons.iter().map(|(_, v)| v).sum();
+        Some(format!(
+            "The first in line, aged {age}, takes the crown{regent}. {}% that the claim is disputed",
+            100 - safe.clamp(5, 97)
+        ))
     }
     pub(super) fn resign_terms(
         &self,
@@ -132,7 +150,7 @@ impl World {
             if crown.heirs.is_empty() || crown.disputed_until.is_some() {
                 return Err("The crown cannot be passed on now.".into());
             }
-            q.lines.push("The first in line takes the crown".into());
+            q.lines.extend(self.next_monarch(content));
         } else if p.regime.competitive() || p.succession >= SETTLED {
             if let Some(next) = self.next_leader(content) {
                 q.lines.push(format!(
@@ -253,6 +271,28 @@ mod tests {
         let content = Content::grand_strategy_bundled().unwrap();
         let world = World::new(&content, CountryId(player.into()), 5).unwrap();
         (content, world)
+    }
+    #[test]
+    fn a_monarch_sees_who_is_first_in_line() {
+        let (c, mut w) = campaign("SAU");
+        let me = w.player.clone();
+        let heir = w.crown(&me).unwrap().heirs[0].clone();
+        let text = w.next_monarch(&c).unwrap();
+        assert!(
+            text.contains(&format!("aged {}", w.year() - heir.born)),
+            "{text}"
+        );
+        let order = StrategyAction::Leader(LeaderOrder::Resign {
+            exit: WayOut::Succession,
+        });
+        let quote = w.strategy_quote(&c, &me, &order).unwrap();
+        assert!(quote.lines.contains(&text));
+        let year = w.year();
+        let state = w.st_mut().charters.countries.get_mut(&me).unwrap();
+        state.crown.as_mut().unwrap().heirs[0].born = year - 9;
+        assert!(w.next_monarch(&c).unwrap().contains("a regent governs"));
+        // Nobody inherits an elected office.
+        assert_eq!(campaign("IND").1.next_monarch(&c), None);
     }
     fn go(w: &mut World, c: &Content, exit: WayOut) {
         let me = w.player.clone();

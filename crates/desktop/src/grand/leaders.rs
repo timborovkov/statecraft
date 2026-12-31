@@ -253,6 +253,9 @@ pub(crate) fn step_down(ui: &mut Ui, content: &Content, world: &World) -> Option
                 });
             });
         }
+        if let Some(text) = world.next_monarch(content) {
+            note(ui, format!("{text}."));
+        }
         let ways = [
             (
                 WayOut::Succession,
