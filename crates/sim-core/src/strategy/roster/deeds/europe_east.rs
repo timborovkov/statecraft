@@ -2,7 +2,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_rails", "The Town at the End of the Rails", Nation("RUS"), &[], &[
+    chain("deed_rails", "The Town at the End of the Rails", Nation("RUS"), &[Makes(Good::Oil, 3)], &[
         step("stop", "Kilometre 9,001", "path",
             "New rails have reached a town in the Far East where no train had ever been. The first one arrived with a minister, a choir and a wagon of tangerines. It was meant to leave again an hour later. Half the town was sitting in it, with suitcases. They had waited for forty years, said an old woman to the minister, but not for tangerines.",
             &[
@@ -52,7 +52,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("export_offensive", "You wanted to live from more than oil and gas, and the rails were laid before the factories."), ("rus_far_east", "You set out to develop the Far East, and the rails reached places that maps had left blank.")]),
 
-    chain("deed_band", "The Brass Band of Pit Seven", Nation("POL"), &[], &[
+    chain("deed_band", "The Brass Band of Pit Seven", Nation("POL"), &[Makes(Good::Coal, 1)], &[
         step("note", "The Tuba Stays Below", "music",
             "Pit Seven in Silesia has a brass band older than the republic. It has played at every wedding, strike and funeral for a hundred and ten years. The plan for the mines has now reached Pit Seven, and the bandmaster has replied in his own way. The band went down with the morning shift, in full uniform, and has been playing at six hundred metres ever since.",
             &[
@@ -105,7 +105,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("pol_keep_pits", "You told the miners that the pits would stay, and they began to ask for how long."),
     ]),
 
-    chain("deed_auction", "An Auction on Television", Nation("UKR"), &[], &[
+    chain("deed_auction", "An Auction on Television", Nation("UKR"), &[Makes(Good::Steel, 4)], &[
         step("bid", "One Bidder and His Cousin", "coins",
             "An old steelworks on the Dnipro is to be sold, and there are two sealed offers. One is from a businessman who owns a brewery, a bank and the opinions of several important people. The other is from his cousin. They differ by one hryvnia. A clerk in the privatisation office has quietly added a third envelope, from abroad, for twice the sum.",
             &[
@@ -162,7 +162,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("ukr_friendly_sale", "You sold the great works among friends, and one friend had a cousin."),
     ]),
 
-    chain("deed_fourteen", "Number Fourteen", Nation("TUR"), &[], &[
+    chain("deed_fourteen", "Number Fourteen", Nation("TUR"), &[Over(G::Towns, 50)], &[
         step("sand", "Shells in the Concrete", "house",
             "Your inspectors are testing every apartment house along the fault line. At number fourteen in a street in Istanbul one of them scraped a pillar with a key, and seashells fell out. The concrete was mixed with sand from the beach. Sixty families live there. The builder has put up two hundred such houses, and three football grounds, and is a generous friend of your government.",
             &[
@@ -214,7 +214,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("tur_quake", "You promised houses that would stand when the ground moved, and began to test those that already stood.")]),
 
-    chain("deed_goat", "The Goats of Agathi", Nation("GRC"), &[], &[
+    chain("deed_goat", "The Goats of Agathi", Nation("GRC"), &[Peace, Over(G::Wealth, 8000)], &[
         step("islet", "Sovereign Grazing", "flag",
             "On an islet between Greece and Turkey, which each side calls by a different name, live a widow and nineteen goats. She is the only taxpayer there. Last week, two swam across to the Turkish side of the strait and did not come back. She has written to you, and by the same post to Ankara, asking which of the two governments is responsible for goats.",
             &[
@@ -268,7 +268,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("grc_line", "You drew a firm line across the Aegean, and it went through a pasture."),
     ]),
 
-    chain("deed_savings", "The Box under the Bed", Nation("SRB"), &[], &[
+    chain("deed_savings", "The Box under the Bed", Nation("SRB"), &[Under(G::Wealth, 9000)], &[
         step("counter", "Forty Thousand Marks", "bank",
             "You promised to give back the savings that the banks had swallowed, and now the savers have come. First in the queue is a seamstress. She sewed in Stuttgart for twenty-six years, and has a savings book for forty thousand marks from a state that no longer exists, at a bank that no longer exists, in the currency of another country. Behind her there are four million others.",
             &[

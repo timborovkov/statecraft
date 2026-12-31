@@ -964,3 +964,33 @@ fn a_situation_begins_a_storyline_and_takes_it_away_again() {
     world.drop_faded(&content, &id);
     assert!(world.storyline_of(&id).is_some());
 }
+
+/// A story written for one country is content on the common structure. A situation has to
+/// hold for it, which it does when the campaign opens, and which is not so everywhere. When
+/// it no longer holds, the story does not begin, whatever the country is called.
+#[test]
+fn a_national_storyline_needs_a_situation_and_not_only_a_name() {
+    let content = Content::grand_strategy_world().unwrap();
+    let me = content.countries[0].id.clone();
+    let world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    let (mut absent, mut everywhere) = (vec![], vec![]);
+    for chain in chains().filter(|c| c.storyline()) {
+        let Scope::Nation(code) = chain.scope else {
+            continue;
+        };
+        assert!(!chain.cause.is_empty(), "{} asks for nothing", chain.id);
+        let holds =
+            |id: &CountryId| (chain.cause.iter()).all(|f| world.story_fact(&content, id, *f));
+        if !holds(&CountryId(code.into())) {
+            absent.push(format!("{} {:?}", chain.id, chain.cause));
+        }
+        let others = content.countries.iter().filter(|c| !holds(&c.id)).count();
+        if others < 20 {
+            everywhere.push(format!("{} fails in {others}", chain.id));
+        }
+    }
+    assert!(
+        absent.is_empty() && everywhere.is_empty(),
+        "{absent:#?} {everywhere:#?}"
+    );
+}

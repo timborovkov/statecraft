@@ -2,7 +2,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_pub", "The Last Pub on the Line", Nation("GBR"), &[], &[
+    chain("deed_pub", "The Last Pub on the Line", Nation("GBR"), &[Over(G::Towns, 60)], &[
         step("map", "Platform Three Is the Snug", "path",
             "The new northern railway will save nineteen minutes and cost one public house. The Navigation has stood in its valley since before there were railways. On the plans, its bar lies exactly under platform three. The landlady has written to the ministry, enclosing a beer mat with a bend in the line drawn on it. An engineer has marked the mat: feasible, two minutes.",
             &[
@@ -56,7 +56,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("gbr_works", "You promised the old industrial towns new work, and they asked for a railway to go with it."), ("gbr_northern", "You promised the North a railway, and drew a straight line.")]).under(VOTE),
 
-    chain("deed_pool", "The Pool of Niederau", Nation("DEU"), &[], &[
+    chain("deed_pool", "The Pool of Niederau", Nation("DEU"), &[Over(G::Debt, 30)], &[
         step("close", "Closed until Further Notice", "drop",
             "New rules for public money have reached Niederau, a town of six thousand between two motorways. Its open-air pool loses a little money every summer, and may no longer do so. On the last day the lifeguard blew his whistle, and nobody got out. That was on Sunday. They are still in there, in shifts, and the water is getting cold.",
             &[
@@ -109,7 +109,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("growth_compact", "You brought everybody to one table over money and work, and a swimming pool was not invited."), ("deu_brake", "You wrote into the constitution that the state may not borrow.")]).under(VOTE),
 
-    chain("deed_commune", "The Republic of Saint-Aubin", Nation("FRA"), &[], &[
+    chain("deed_commune", "The Republic of Saint-Aubin", Nation("FRA"), &[No(&Lives(Statute::StatePress)), Over(G::Wealth, 8000)], &[
         step("stamp", "A Village Declares Independence", "flag",
             "You gave power away from Paris, and Saint-Aubin-des-Bois, four hundred and six inhabitants, has taken all of it. When the ministry closed the post office, the mayor declared independence. There is a flag, with a goose. There are stamps. The customs post consists of a table with cheese on it, and every motorist is detained until he has tried it.",
             &[
@@ -159,7 +159,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("fra_regions", "You gave power away from Paris, and a very small village took some of it.")]),
 
-    chain("deed_grove", "The Olive Grove", Nation("ITA"), &[], &[
+    chain("deed_grove", "The Olive Grove", Nation("ITA"), &[No(&Lives(Statute::LoyalCourts))], &[
         step("seized", "Four Thousand Trees", "heart",
             "Your prosecutors have seized an olive grove in Sicily, four thousand trees and a villa with golden taps, from a man whose name nobody in the village can remember. By law it now belongs to everybody. Seven young people have asked to farm it. Their oil is good. Their van has burnt down twice, and the fire brigade calls it the heat.",
             &[
@@ -212,7 +212,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("ita_clans", "You took from the clans what hurt them most, which was land.")]),
 
-    chain("deed_well", "The Well between Two Regions", Nation("ESP"), &[], &[
+    chain("deed_well", "The Well between Two Regions", Nation("ESP"), &[Over(G::Towns, 60), Makes(Good::Grain, 4)], &[
         step("well", "Whose Water Is It?", "drop",
             "Your plan for the water has arrived at a well in the hills. The well stands in one region, and its water, as the engineers have now established with red dye, comes from the other. Both have sent police. They sit on opposite sides, playing cards for matches, while a farmer whom both regions claim waits with twelve hundred thirsty almond trees.",
             &[
@@ -268,7 +268,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("esp_coast_water", "You promised that no drop would be lost, and somebody began to count the drops."),
     ]),
 
-    chain("deed_river", "The Farm in the River", Nation("NLD"), &[], &[
+    chain("deed_river", "The Farm in the River", Nation("NLD"), &[Over(G::Wealth, 9000)], &[
         step("farm", "One Man and Forty Cows", "drop",
             "You decided to give the rivers more room, and the room belongs to somebody. Twenty farms lie on the land that is to be flooded in high winters. Nineteen have signed. The twentieth farmer has read all the plans, checked the calculations, found a mistake in your favour, and corrected it. He agrees with every word. He is simply not going.",
             &[
@@ -315,7 +315,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("nld_river_room", "You decided to give the rivers more room, and somebody lived in it.")]),
 
-    chain("deed_reindeer", "The Winter Pasture", Nation("SWE"), &[], &[
+    chain("deed_reindeer", "The Winter Pasture", Nation("SWE"), &[Over(G::Wealth, 9000), Over(G::Prestige, 30)], &[
         step("ore", "Under the Lichen", "star",
             "Steel needs ore, and the best ore in Europe has been found in the far north, under a pasture where reindeer have wintered for a thousand years. The herder has been to Stockholm once before, to ask for a road sign. The mining company has a model with small green trees. The herder has brought a piece of lichen, and it is older than the kingdom.",
             &[
@@ -374,7 +374,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("swe_sami", "You wrote down who owns the land in the north, and a company had already asked."),
     ]),
 
-    chain("deed_shop", "The Last Shop", Nation("FIN"), &[], &[
+    chain("deed_shop", "The Last Shop", Nation("FIN"), &[Under(G::People, 20)], &[
         step("counter", "Open from Nine to Three", "buildings",
             "Your village services plan has saved a shop at the end of a road near the eastern border. It is also the post office, the pharmacy, the library and, on Wednesdays, the bank. Its owner knows everybody, all thirty-one of them. One is a widower who comes each day for a single egg. In the accounts, your auditor has found the egg, and asks what the state gets for it.",
             &[

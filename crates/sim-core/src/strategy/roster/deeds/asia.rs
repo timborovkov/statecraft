@@ -2,7 +2,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_village", "The Village That Went to the City", Nation("CHN"), &[], &[
+    chain("deed_village", "The Village That Went to the City", Nation("CHN"), &[Under(G::Towns, 70)], &[
         step("thumbs", "Three Hundred Thumbs", "users",
             "Whatever the register says, a village in Sichuan has moved to Shenzhen, all of it, three hundred people, into one street. They have brought the name of the village, its opera and its ancestors, in boxes. Now they ask for a school there. The petition carries three hundred red thumbprints. The city replies that on its papers the village is still in Sichuan.",
             &[
@@ -59,7 +59,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("chn_movers", "You gave rights to the people who had left their villages to work."),
     ]).under(PARTY),
 
-    chain("deed_pupil", "The Last Pupil", Nation("JPN"), &[], &[
+    chain("deed_pupil", "The Last Pupil", Nation("JPN"), &[Over(G::Wealth, 9000), Over(G::Towns, 60)], &[
         step("bell", "One Desk", "graduation",
             "Your government has kept open a school in the mountains with room for four hundred pupils. It has one. She is eleven, and is at once the best in her class, the class president and the football team. Each morning the headmaster rings the bell for her. The ministry has worked out what she costs in a year, and has put a small question mark in the margin.",
             &[
@@ -109,7 +109,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("social_contract", "You promised that nobody's place would simply vanish, and one place was a school in the mountains."), ("jpn_empty_villages", "You promised that the villages would live, and one of them had a school.")]),
 
-    chain("deed_dead", "The Man Who Was Dead", Nation("IND"), &[], &[
+    chain("deed_dead", "The Man Who Was Dead", Nation("IND"), &[Under(G::Administration, 75)], &[
         step("office", "Please Prove That You Are Alive", "book",
             "The offices have put the register of citizens in order, and have found a farmer in Karnataka to be dead. He has come to the office to object. The clerk was polite. A dead man cannot lodge an objection, but his heir may, and the heir is a cousin, who has been farming the dead man's field since the funeral. The farmer has asked for a receipt. It is made out to the late.",
             &[
@@ -159,7 +159,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("civil_service", "You had the offices of the state put in order, and somebody was crossed out."), ("ind_identity", "You gave everybody a number, and some people did not get one.")]).under(VOTE),
 
-    chain("deed_elephants", "The Elephants Are Out of Work", Nation("MMR"), &[], &[
+    chain("deed_elephants", "The Elephants Are Out of Work", Nation("MMR"), &[Under(G::Wealth, 4500)], &[
         step("idle", "Two Thousand Nine Hundred Elephants", "heart",
             "You have protected the teak forest, and nobody had thought about the elephants. Two thousand nine hundred of them used to pull logs for the state. They have ranks, files and a right to a pension from the age of sixty. Now they stand in the clearings, grow fat, and quarrel. Each has a keeper, who has grown up with it. A dozen of them have already gone for a walk through a market.",
             &[
@@ -209,7 +209,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("mmr_forest", "You protected the teak forest, and 2,900 employees of the state had nothing left to pull.")]),
 
-    chain("deed_grandmother", "The Grandmother's Batteries", Nation("PRK"), &[], &[
+    chain("deed_grandmother", "The Grandmother's Batteries", Nation("PRK"), &[No(&Lives(Statute::FreePress)), Under(G::Wealth, 4500)], &[
         step("stall", "What She Sells under the Cabbage", "coins",
             "You allowed old women to sell vegetables. One of them, in Chongjin, sells cabbage, and under the cabbage batteries, and with every third battery a sentence. She says the price of rice in the next province. She says which train is running. It is always right. Your security ministry has listened for a month. It reports that half of the city now sets its day by an old woman.",
             &[
@@ -259,7 +259,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("prk_grandmothers", "You allowed old women to sell what they could carry.")]).under(CLOSED),
 
-    chain("deed_ten", "Ten O'Clock at Night", Nation("KOR"), &[], &[
+    chain("deed_ten", "Ten O'Clock at Night", Nation("KOR"), &[Over(G::Towns, 60), Over(G::Wealth, 8000)], &[
         step("lamp", "The Blackout Curtains of Daechi", "clock",
             "In Seoul the cram schools have been told what you think about sleep. In the quarter of Daechi they have replied with curtains. After ten at night the windows are dark, and behind them ten thousand children are doing differential equations by torchlight. Citizens may report them for a reward. The most successful informer is a pensioner. He has earned enough from it to pay for his grandson's cram school.",
             &[
@@ -311,7 +311,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("kor_lights_out", "You told the cram schools to put their lights out at ten."),
     ]),
 
-    chain("deed_smoke", "The Neighbours' Washing", Nation("IDN"), &[], &[
+    chain("deed_smoke", "The Neighbours' Washing", Nation("IDN"), &[Under(G::Wealth, 9000)], &[
         step("haze", "Brown Shirts in Singapore", "fire",
             "The forests of Sumatra are on fire, as in every dry year since the land was given a price. The smoke does not need a visa. In Singapore, white shirts are turning brown on the line, and a housewife there has sent one to you, unwashed, by registered post. On the maps of your ministry nothing is burning. On the maps from space the fires have straight edges, like a plantation.",
             &[
@@ -370,7 +370,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("idn_palm", "You opened the forest to palm oil and mines, and the cheapest axe is a match."),
     ]),
 
-    chain("deed_buffalo", "The Field with Two Books", Nation("VNM"), &[], &[
+    chain("deed_buffalo", "The Field with Two Books", Nation("VNM"), &[Under(G::Towns, 60)], &[
         step("dyke", "Two Red Books", "book",
             "Every family now receives a red book for its land. In a village in the delta two old men have each been given one, for the same field. Before the war it belonged to the first. After the war it was given to the second. They fought on different sides, and have lived next door to each other for twenty-five years without speaking. Each has asked for the other's book to be withdrawn. They share a buffalo.",
             &[
@@ -420,7 +420,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("vnm_land_books", "You gave every family a red book for its land, and one field got two.")]).under(PARTY),
 
-    chain("deed_ships", "The Ships in the Sand", Nation("KAZ"), &[], &[
+    chain("deed_ships", "The Ships in the Sand", Nation("KAZ"), &[Under(G::Wealth, 9000)], &[
         step("dam", "The Sea Is Forty Kilometres Away", "boat",
             "You are building a dam to save the northern part of the Aral Sea. In the town that was once its harbour, fishing boats lie in the sand, and camels sleep in their shade. The harbour master still comes to work each morning. He writes in the log: no ships. He has heard about the dam, and asks whether he should have the cranes oiled. He is seventy, and has been writing it for twenty-six years.",
             &[
