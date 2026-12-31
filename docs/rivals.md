@@ -36,5 +36,5 @@ One move every 90 days, with all effects shown first:
 
 ## Facts and inventions
 
-Rivals use the names of the politics page: in 2000 those of party leaders and wings in the game's data,
-later invented ones. Their traits and all numbers are authored or drawn from the seed.
+Rivals are the party leaders, wing leaders and ministers of the campaign, and all of those are
+**invented**. Their traits are drawn from the seed; all numbers are authored.
