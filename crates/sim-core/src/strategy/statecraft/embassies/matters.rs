@@ -326,7 +326,7 @@ impl World {
         let stubborn = self.roll(&format!("firm:{}", t.id), 100) < self.stubbornness(t);
         let about = matter.about.clone();
         if !stubborn {
-            self.incident(&me, &them, t.kind.label(), -3);
+            self.incident(&me, &them, &t.headline(), -3);
             self.nation_mut(&me).gain_prestige(GIVE_WAY_PRESTIGE);
             let text = format!(
                 "{who} gives way in the matter of {about}, which began on {}.",
@@ -336,7 +336,7 @@ impl World {
             return;
         }
         if !self.could_escalate(content, t) {
-            self.incident(&me, &them, t.kind.label(), COLD_SPELL);
+            self.incident(&me, &them, &t.headline(), COLD_SPELL);
             let text = format!(
                 "Neither you nor {who} gives way in the matter of {about}, which began on {}. The two governments are not on speaking terms for a while.",
                 spelled(matter.began())
