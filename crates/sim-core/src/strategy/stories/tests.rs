@@ -994,3 +994,21 @@ fn a_national_storyline_needs_a_situation_and_not_only_a_name() {
         "{absent:#?} {everywhere:#?}"
     );
 }
+
+/// Four cards within a year are enough, however far apart they came.
+#[test]
+fn a_fifth_card_waits_until_the_year_is_over() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, CountryId("BRA".into()), 5).unwrap();
+    world.day = CampaignDay::new(1000);
+    let me = world.player.clone();
+    let mut room = |days: &[u32]| {
+        world.st_mut().decisions.clear();
+        let shown = days.iter().map(|d| CampaignDay::new(1000 - d)).collect();
+        world.ledger_mut(&me).shown = shown;
+        world.card_room()
+    };
+    assert!(!room(&[350, 265, 180, 95]));
+    assert!(room(&[366, 265, 180, 95]));
+    assert!(!room(&[265, STORY_GAP - 1]));
+}
