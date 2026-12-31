@@ -13,10 +13,10 @@ struct Later {
     day: u32,
     /// What it is good for, for the news that it is there.
     about: &'static str,
-    /// What brings it sooner.
-    sooner: &'static str,
+    /// What brings it sooner; nothing for a page that only its day brings.
+    sooner: Option<&'static str>,
 }
-const fn later(tab: Tab, day: u32, about: &'static str, sooner: &'static str) -> Later {
+const fn later(tab: Tab, day: u32, about: &'static str, sooner: Option<&'static str>) -> Later {
     Later {
         tab,
         day,
@@ -29,55 +29,55 @@ static LATER: &[Later] = &[
         Tab::Research,
         14,
         "your laboratories wait for a task",
-        "when research needs you",
+        Some("when research needs you"),
     ),
     later(
         Tab::Politics,
         21,
         "your cabinet and how the state is run",
-        "when the government needs you",
+        None,
     ),
     later(
         Tab::Provinces,
         45,
         "roads, ports and the mood in each part of the country",
-        "when a province is in trouble",
+        Some("when a province is in trouble"),
     ),
     later(
         Tab::Military,
         60,
         "your forces, their stores and plans",
-        "when a war, a crisis or an uprising touches you",
+        Some("when a war, a crisis or an uprising touches you"),
     ),
     later(
         Tab::Population,
         75,
         "who your people are and how they live",
-        "when the people need you",
+        None,
     ),
     later(
         Tab::Council,
         90,
         "world organisations, sanctions and intelligence",
-        "when a crisis or a vote concerns you",
+        Some("when a crisis or a vote concerns you"),
     ),
     later(
         Tab::Standing,
         120,
         "your rank and how far your ambition has come",
-        "when your rank changes",
+        None,
     ),
     later(
         Tab::Finance,
         150,
         "bonds, the central bank and loans to others",
-        "when debt becomes a problem",
+        Some("when debt becomes a problem"),
     ),
     later(
         Tab::Analysis,
         180,
         "charts of what has happened so far",
-        "when you ask for it",
+        None,
     ),
 ];
 fn entry(tab: Tab) -> Option<&'static Later> {
@@ -187,7 +187,11 @@ impl GameApp {
         let open = self.tab;
         self.shell.fresh_pages.retain(|tab| *tab != open);
         let pages = &self.guidance.saved.pages;
-        let nuclear = pages.all || pages.nuclear || nuclear_matters(&self.content, world);
+        // Once nothing is held back any more, the list that leads to it is gone as well.
+        let nuclear = pages.all
+            || pages.nuclear
+            || nuclear_matters(&self.content, world)
+            || self.pages_to_come().is_empty();
         grand::military::offer_nuclear(ctx, nuclear);
     }
     /// Pages that are still to come.
@@ -212,12 +216,14 @@ impl GameApp {
         let mut open = None;
         for tab in self.pages_to_come() {
             let Some(page) = entry(tab) else { continue };
+            let sooner = page
+                .sooner
+                .map_or_else(String::new, |s| format!(", or {s}"));
             let hint = format!(
-                "{}: {}.\nComes in {}, or {}.",
+                "{}: {}.\nComes in {}{sooner}.",
                 shell::tab_title(tab),
                 page.about,
                 advisor::time(page.day.saturating_sub(today).max(1)),
-                page.sooner
             );
             let row = theme::menu_row(ui, shell::tab_icon(tab), shell::tab_title(tab));
             if row.on_hover_text(hint).clicked() {
@@ -244,6 +250,18 @@ impl GameApp {
                 grand::military::open_page(ui.ctx(), grand::military::Page::Nuclear);
             }
             self.tab = tab;
+        }
+    }
+    /// On the Guide page, the way back from "Always show every page".
+    pub(super) fn pages_choice(&mut self, ui: &mut egui::Ui) {
+        use screens::kit::advice;
+        if !self.guidance.saved.pages.all {
+            return;
+        }
+        let text = "New campaigns can start with the pages of the first weeks and show the others when you need them.";
+        let labels = &["Show pages step by step"];
+        if advice(ui, BRASS, "list", "Every page is shown", text, labels).is_some() {
+            self.guidance.saved.pages.all = false;
         }
     }
     /// Optional advice waits for its page; duties never do.

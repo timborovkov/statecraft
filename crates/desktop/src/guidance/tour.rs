@@ -762,6 +762,7 @@ impl GameApp {
                 _ => {}
             }
         }
+        self.pages_choice(ui);
         Drawer::new("Keys")
             .icon("list")
             .show(ui, |ui| self.key_list(ui));
