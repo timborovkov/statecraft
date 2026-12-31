@@ -245,9 +245,9 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[("open_government", "You promised a state that answers to its citizens, and somebody asked it a question.")]).under(VOTE).about(&[P::Town]),
 
     // ---- Openness from above ----------------------------------------------------------
-    chain("line_box", "The Red Letterbox", System(ANY), &[], &[
+    chain("line_box", "The Red Letterbox", System(ANY), &[Makes(Good::Grain, 1)], &[
         step("box", "The First Ten Thousand Letters", "envelope",
-            "A red letterbox now hangs in every town, and anyone may write to you without a stamp. The first ten thousand letters are about roofs, buses and bribes. One from {town} has no sender. It says that the harvest figures you read out last autumn were invented, and by whom.",
+            "A red letterbox now hangs in every town, and anyone may write to you without a stamp. The first ten thousand letters are about roofs, buses and bribes. One from {town} has no sender. It says that the harvest figures you read out last year were invented, and by whom.",
             &[
                 choose("Weigh the grain in {town}", "Send people with scales, not with questions.")
                     .pay(8, 0).odds(50, Desk, &[], &[Now(Administration, 2)], &[Mood(Of::CivilService, -4)])
@@ -281,7 +281,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(3), Mood(Of::Civic, -8), Unrest(4)]).mark("box_handwriting").told("Everybody in {town} had to copy out a page for the police.").then("trial", 50, 90),
             ]).act(Act::Turn),
         step("trial", "The Teacher from {town}", "gavel",
-            "The writer has been found: a teacher of arithmetic, who counted the carts on the road to the store for a whole autumn. The trial is tomorrow. The hall is full of former pupils, and {circle} expects a sentence that will be read by everyone who owns a pencil.",
+            "The writer has been found: a teacher of arithmetic, who counted the carts on the road to the store for a whole season. The trial is tomorrow. The hall is full of former pupils, and {circle} expects a sentence that will be read by everyone who owns a pencil.",
             &[
                 choose("Appoint the teacher to count", "Turn the accused into the new head of statistics.")
                     .odds(45, Home, &[(Did("box_weighed"), 15, "you know that the teacher is right"), (Did("box_admitted"), 12, "you have admitted the error"), (Did("box_united"), -10, "the regional heads are waiting for a mistake"), (Did("box_hunted"), -8, "it was you who ordered the search")],
@@ -301,7 +301,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("box_handwriting"), "It was the only page in {town} without a spelling mistake."),
             ]).act(Act::Climax),
         step("after", "The Next Harvest", "grains",
-            "Another autumn, and the figures lie on your desk. They are bad, and for the first time in years you have reason to believe them. You are to read them out on Sunday. Next to them lies a second page, in case you would rather read that one.",
+            "Another harvest, and the figures lie on your desk. They are bad, and for the first time in years you have reason to believe them. You are to read them out on Sunday. Next to them lies a second page, in case you would rather read that one.",
             &[
                 choose("Read out the true figures", "Then say what will be bought abroad, and with what.")
                     .pay(0, 10).does(&[Legit(5), Now(FoodCapacity, 2), Now(Prestige, -2), Loyal(-2)]).told("You read out the true figures. People listened to the end, for once."),

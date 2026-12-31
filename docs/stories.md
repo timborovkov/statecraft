@@ -73,7 +73,7 @@ of rule and for facts about the country, and opens wherever they hold.
 | Fiscal review | The Last Shift | A works asks for a loan that you have ruled out | Elected governments |
 | Fiscal review | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
 | Open budget | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
-| Open budget | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems |
+| Open budget | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems that grow grain |
 | Foreign service | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
 
 The focuses are named here as in the shared plan; in Britain the fiscal review is *Binding Budget Rules*.

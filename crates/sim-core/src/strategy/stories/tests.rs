@@ -784,3 +784,17 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     w.st_mut().decisions.push(letter(own));
     assert!(!w.story_room(chain.id));
 }
+
+/// A sum too small to be paid in a very poor country is left out, not shown as zero.
+#[test]
+fn an_answer_never_promises_nothing() {
+    let content = Content::grand_strategy_world().unwrap();
+    let me = content.countries[0].id.clone();
+    let world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    let gdp = |id: &&CountryId| world.bps(&content, id, 10_000);
+    let poorest = world.countries.keys().min_by_key(gdp).unwrap();
+    let shown = |v: i32| Fx::Now(EffectKind::Cash, v).tag(&world, &content, poorest);
+    assert_eq!(world.bps(&content, poorest, 1), 0);
+    assert!(shown(1).is_none() && shown(-1).is_none());
+    assert!(shown(10_000).is_some());
+}
