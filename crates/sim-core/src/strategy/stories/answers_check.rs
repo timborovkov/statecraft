@@ -1,8 +1,9 @@
-//! The cards a British government can be shown, for the check in `tradeoffs`.
+//! The cards a government can be shown, for the check in `tradeoffs`.
 use super::super::tradeoffs::{Answer, Part, Question, of_effect, of_group, part};
 use super::*;
 
-fn of_fx(fx: &Fx) -> Vec<Part> {
+fn of_fx(fx: &Fx, rule: Rule) -> Vec<Part> {
+    let votes = rule & VOTE != 0;
     vec![match *fx {
         Fx::Now(kind, v) => of_effect(kind, v, None),
         Fx::For(kind, v, days) => of_effect(kind, v, Some(days)),
@@ -14,19 +15,22 @@ fn of_fx(fx: &Fx) -> Vec<Part> {
         Fx::People(folk, v) => part(format!("people {}", folk.label()), v, 10),
         Fx::Legit(v) => part("Legitimacy", v, 30),
         Fx::Unrest(v) => part("Order", -v, 20),
-        Fx::Votes(v) => part("votes", v, 5),
+        // Nobody fears the voters where nobody votes, and only a closed system has an
+        // inner circle and an heir.
+        Fx::Votes(v) if votes => part("votes", v, 5),
         Fx::Infamy(v) => part("Opinion", -v, 20),
         Fx::Plant(good, v) => part(format!("industry {good:?}"), v, 60),
         Fx::Science(v) => part("science", v, 2),
         Fx::Heat(at, v) => part(format!("dispute {at:?}"), -v, 10),
         Fx::Sanction(code) => part(format!("with {code}"), -30, 10),
         Fx::Relief(code) => part(format!("with {code}"), 20, 10),
-        // An elected government has no inner circle and no heir.
-        Fx::Loyal(_) | Fx::Heir(_) => return vec![],
+        Fx::Loyal(v) if !votes => part("loyalty", v, 20),
+        Fx::Heir(v) if !votes => part("succession", v, 10),
+        Fx::Votes(_) | Fx::Loyal(_) | Fx::Heir(_) => return vec![],
     }]
 }
-fn of_choice(c: &Choice) -> Answer {
-    let list = |fx: &[Fx]| -> Vec<Part> { fx.iter().flat_map(of_fx).collect() };
+fn of_choice(c: &Choice, rule: Rule) -> Answer {
+    let list = |fx: &[Fx]| -> Vec<Part> { fx.iter().flat_map(|x| of_fx(x, rule)).collect() };
     Answer {
         label: c.label.into(),
         sure: list(c.sure),
@@ -38,42 +42,41 @@ fn of_choice(c: &Choice) -> Answer {
         closes: false,
     }
 }
-/// Whether a fact about land, people or the system of rule can ever hold in Britain.
-fn may_hold(world: &World, content: &Content, id: &CountryId, fact: If) -> bool {
+/// Whether a fact about land, people or the system of rule can ever hold in a country.
+fn may_hold(world: &World, content: &Content, id: &CountryId, rule: Rule, fact: If) -> bool {
+    let now = || world.story_fact(content, id, fact);
     match fact {
-        If::Ruled(rule) => rule & VOTE != 0,
-        If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne => {
-            world.story_fact(content, id, fact)
-        }
+        If::Ruled(wanted) => wanted & rule != 0,
+        If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne => now(),
         If::Over(Gauge::Wealth | Gauge::People | Gauge::Towns | Gauge::Peoples, _)
-        | If::Under(Gauge::Wealth | Gauge::People | Gauge::Towns | Gauge::Peoples, _) => {
-            world.story_fact(content, id, fact)
-        }
-        If::No(If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne) => {
-            world.story_fact(content, id, fact)
-        }
-        If::Either(list) => (list.iter()).any(|f| may_hold(world, content, id, *f)),
-        If::NoVote | If::Opening => false,
+        | If::Under(Gauge::Wealth | Gauge::People | Gauge::Towns | Gauge::Peoples, _) => now(),
+        If::No(If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne) => now(),
+        If::Either(list) => (list.iter()).any(|f| may_hold(world, content, id, rule, *f)),
+        If::NoVote | If::Opening => rule & VOTE == 0,
         _ => true,
     }
 }
-pub(in crate::strategy) fn british_cards() -> Vec<Question> {
-    let content = Content::grand_strategy_bundled().unwrap();
-    let id = CountryId("GBR".into());
-    let world = World::new(&content, id.clone(), 2000).unwrap();
+/// Every card a country can be shown under a system of rule.
+pub(in crate::strategy) fn cards_of(
+    world: &World,
+    content: &Content,
+    id: &CountryId,
+    regime: &Regime,
+) -> Vec<Question> {
+    let rule = rule_of(regime);
     let mut out = vec![];
     let told = chains().filter(|c| match c.scope {
         Scope::Nation(n) => n == id.0,
-        Scope::System(rule) => rule & VOTE != 0,
+        Scope::System(wanted) => wanted & rule != 0,
         Scope::World => true,
     });
-    let told = told.filter(|c| (c.cause.iter()).all(|f| may_hold(&world, &content, &id, *f)));
+    let told = told.filter(|c| (c.cause.iter()).all(|f| may_hold(world, content, id, rule, *f)));
     for chain in told {
         for step in chain.steps {
-            let open = step.choices.iter().filter(|c| c.rule & VOTE != 0);
+            let open = step.choices.iter().filter(|c| c.rule & rule != 0);
             out.push(Question {
                 name: card_key(chain.id, step.id),
-                answers: open.map(of_choice).collect(),
+                answers: open.map(|c| of_choice(c, rule)).collect(),
             });
         }
     }
@@ -91,7 +94,11 @@ pub(in crate::strategy) fn british_cards() -> Vec<Question> {
                     (EffectKind::Opinion, _) => part("Opinion", x.amount, 60),
                     _ => of_effect(x.kind, x.amount, x.days),
                 })
-                .chain(minds::answer_minds(&e.id, i).iter().flat_map(of_fx))
+                .chain(
+                    minds::answer_minds(&e.id, i)
+                        .iter()
+                        .flat_map(|x| of_fx(x, rule)),
+                )
                 .collect(),
             ..Answer::default()
         });

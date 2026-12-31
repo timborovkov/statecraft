@@ -1,7 +1,7 @@
 //! An automated check that a choice costs something.
 //!
-//! Every focus, law and card Britain meets is taken apart into what it does: who gains,
-//! who loses, what is at risk and which door closes. Two rules follow from the engagement
+//! Every focus, law and card that a playable country meets is taken apart into what it does:
+//! who gains, who loses, what is at risk and which door closes. Two rules follow from the engagement
 //! review. An answer has a price that somebody notices, and no answer is the best one in
 //! every situation a government can be in.
 use super::*;
@@ -135,10 +135,14 @@ fn of_reward(plan: &FocusPlan, reward: &FocusReward) -> Vec<Part> {
         | R::Letter(..) => vec![],
     }
 }
-fn of_focus(plan: &FocusPlan, f: &NationalFocus) -> Answer {
+/// A focus as the government of this country meets it, with those who mind it there.
+fn of_focus(world: &World, id: &CountryId, plan: &FocusPlan, f: &NationalFocus) -> Answer {
+    let minds = world.focus_opponent(id, f).map(|o| o.price);
     Answer {
         label: f.name.into(),
-        sure: f.rewards().flat_map(|r| of_reward(plan, r)).collect(),
+        sure: (f.rewards().copied().chain(minds))
+            .flat_map(|r| of_reward(plan, &r))
+            .collect(),
         closes: !plan.rivals(f.id).is_empty(),
         ..Answer::default()
     }
@@ -269,12 +273,8 @@ impl Question {
         best.map(|i| self.answers[i].label.as_str())
     }
 }
-fn britain() -> CountryId {
-    CountryId("GBR".into())
-}
-/// Rival paths and letters of the British plan.
-fn focus_questions() -> Vec<Question> {
-    let plan = focus_plan(&britain()).unwrap();
+/// Rival paths and letters of a national plan.
+fn focus_questions(world: &World, id: &CountryId, plan: &FocusPlan) -> Vec<Question> {
     let mut out = vec![];
     for f in &plan.focuses {
         let rivals = plan.rivals(f.id);
@@ -286,7 +286,7 @@ fn focus_questions() -> Vec<Question> {
             name: format!("the choice around {}", f.name),
             answers: std::iter::once(f)
                 .chain(others)
-                .map(|f| of_focus(plan, f))
+                .map(|f| of_focus(world, id, plan, f))
                 .collect(),
         });
     }
@@ -310,11 +310,12 @@ const SETTLED: [LawCategory; 3] = [
     LawCategory::Residence,
     LawCategory::Bondage,
 ];
-/// Laws an elected government chooses between, by subject.
-fn law_questions() -> Vec<Question> {
-    let open = |law: Statute| law.suits(&Regime::Parliamentary).is_ok() && !law.repressive();
+/// Laws a government of this kind chooses between, by subject.
+fn law_questions(regime: &Regime) -> Vec<Question> {
+    let elected = regime.competitive();
+    let open = |law: Statute| law.suits(regime).is_ok() && !(elected && law.repressive());
     (LawCategory::ALL.iter())
-        .filter(|c| **c != LawCategory::ALL[0] && !SETTLED.contains(c))
+        .filter(|c| **c != LawCategory::ALL[0] && !(elected && SETTLED.contains(c)))
         .map(|c| Question {
             name: c.label().into(),
             answers: (c.laws().filter(|d| open(d.law)))
@@ -327,60 +328,107 @@ fn law_questions() -> Vec<Question> {
         })
         .collect()
 }
-fn questions() -> &'static [Question] {
-    static ALL: std::sync::OnceLock<Vec<Question>> = std::sync::OnceLock::new();
+/// Every kind of rule that cards and laws tell apart.
+const RULES: [Regime; 6] = [
+    Regime::Parliamentary,
+    Regime::SingleParty,
+    Regime::AbsoluteMonarchy,
+    Regime::Theocracy,
+    Regime::Military,
+    Regime::Personalist,
+];
+/// A fault of the content and the countries that would meet it.
+type Faults = BTreeMap<String, Vec<String>>;
+struct Findings {
+    countries: usize,
+    /// Answers that nobody minds.
+    free: Faults,
+    /// Answers that beat all others in every situation.
+    winners: Faults,
+}
+/// Take apart what every playable country can choose between.
+fn findings() -> &'static Findings {
+    static ALL: std::sync::OnceLock<Findings> = std::sync::OnceLock::new();
     ALL.get_or_init(|| {
-        let mut out = focus_questions();
-        out.extend(law_questions());
-        out.extend(stories::british_cards());
+        let content = Content::grand_strategy_world().unwrap();
+        let first = content.countries[0].id.clone();
+        let world = World::new(&content, first, 2000).unwrap();
+        let mut out = Findings {
+            countries: content.countries.len(),
+            free: Faults::new(),
+            winners: Faults::new(),
+        };
+        for c in &content.countries {
+            let id = &c.id;
+            let polity = world.polity_of(id);
+            let note = |list: &mut Faults, what: String| {
+                let who = list.entry(what).or_default();
+                if who.last() != Some(&id.0) {
+                    who.push(id.0.clone());
+                }
+            };
+            let mut questions = vec![];
+            if let Some(plan) = focus_plan(id) {
+                // A mission is reached in the world and paid for there.
+                for f in plan.focuses.iter().filter(|f| !f.is_mission()) {
+                    if !of_focus(&world, id, plan, f).costs() {
+                        note(&mut out.free, format!("focus {}: {}", f.id, f.name));
+                    }
+                }
+                questions.extend(focus_questions(&world, id, plan));
+            }
+            // A country can change its system of rule, and must not find free answers there.
+            for regime in RULES.iter().chain([&polity.regime]) {
+                questions.extend(law_questions(regime));
+                questions.extend(stories::cards_of(&world, &content, id, regime));
+            }
+            // A law that already stands is not a new choice; to replace it is one.
+            let old: Vec<&str> = polity.statutes().map(|s| s.label()).collect();
+            for q in questions {
+                for a in (q.answers.iter()).filter(|a| !old.contains(&a.label.as_str())) {
+                    if !a.costs() {
+                        note(&mut out.free, format!("{}: {}", q.name, a.label));
+                    }
+                }
+                if let Some(best) = q.champion() {
+                    note(&mut out.winners, format!("{}: {best}", q.name));
+                }
+            }
+        }
         out
     })
 }
+fn told(faults: &Faults) -> String {
+    (faults.iter())
+        .map(|(what, who)| {
+            format!(
+                "{what} [{}: {}]",
+                who.len(),
+                who[..who.len().min(4)].join(" ")
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
 #[test]
-fn somebody_minds_every_choice_britain_can_make() {
-    let plan = focus_plan(&britain()).unwrap();
-    let mut free = vec![];
-    // A mission is reached in the world and paid for there.
-    for f in plan.focuses.iter().filter(|f| !f.is_mission()) {
-        if !of_focus(plan, f).costs() {
-            free.push(format!("focus: {}", f.name));
-        }
-    }
-    // A law that already stands is not a new choice; to replace it is one.
-    let content = Content::grand_strategy_bundled().unwrap();
-    let world = World::new(&content, britain(), 2000).unwrap();
-    let mut old: Vec<&str> = world
-        .polity_of(&britain())
-        .statutes()
-        .map(|s| s.label())
-        .collect();
-    old.sort_unstable();
-    for q in questions() {
-        let new = (q.answers.iter()).filter(|a| old.binary_search(&a.label.as_str()).is_err());
-        for a in new.filter(|a| !a.costs()) {
-            free.push(format!("{}: {}", q.name, a.label));
-        }
-    }
+fn somebody_minds_every_choice_of_every_country() {
+    let f = findings();
+    assert!(f.countries > 150, "{} countries", f.countries);
     assert!(
-        free.is_empty(),
+        f.free.is_empty(),
         "{} are free:\n{}",
-        free.len(),
-        free.join("\n")
+        f.free.len(),
+        told(&f.free)
     );
 }
 #[test]
-fn no_choice_britain_can_make_is_best_in_every_situation() {
-    let mut out = vec![];
-    for q in questions() {
-        if let Some(best) = q.champion() {
-            out.push(format!("{}: {best}", q.name));
-        }
-    }
+fn no_choice_of_any_country_is_best_in_every_situation() {
+    let f = findings();
+    let n = f.winners.len();
     assert!(
-        out.is_empty(),
-        "{} always win:\n{}",
-        out.len(),
-        out.join("\n")
+        f.winners.is_empty(),
+        "{n} always win:\n{}",
+        told(&f.winners)
     );
 }

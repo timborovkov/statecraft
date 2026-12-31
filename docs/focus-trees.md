@@ -60,10 +60,20 @@ Rewards go through the systems that already exist, with their own rules and vote
 Others may refuse. What cannot happen on the day, such as a bill while another is before
 the house, is tried again for three years.
 
-**Every focus of the British plan costs something** besides time, influence and money: a group that
-loses, a law that angers somebody, or a rival path that closes. The effects list shows it before you
-begin. Missions are paid for in the world. The other plans have not been reworked: they wait for a
-playtest of Britain ([engagement review](engagement-review.md), item 7).
+**Every focus costs somebody something** besides time, influence and money. Some focuses say so
+themselves: a group that loses, a law that angers somebody. For the others a shared rule
+(`focus/opponents.rs`) works out who minds from the country's own politics, and the side card names them
+before you begin:
+
+- A plan that passes a group over costs the mood of that group. Which one depends on the kind of plan and on
+  how much each group counts in this country. The unions ask why money goes abroad, farmers see it go to
+  the towns.
+- At a fork, those who wanted the other road are disappointed, and more strongly. The two roads of a fork
+  never have the same supporters.
+- Where nobody votes, a plan that reorders the state costs loyalty in the circle around the ruler.
+
+A new tree needs nothing extra for this. Missions are free of it, because they are paid for in the world.
+These are authored rules and rough sizes, not measured politics.
 
 ## The 36 plans
 
@@ -191,11 +201,13 @@ country. The later chapters of the first 24 are in `late.rs`; the others hold th
 `tests/focus_trees.rs` cover links, loops, reachability, exclusions, every reward, changes
 of rule, saving and replay.
 
-`strategy/tradeoffs.rs` checks the focuses, letters, laws and cards Britain can meet
-(`cargo test -p sim-core --lib tradeoffs`). It takes each answer apart into who gains, who loses and what
-is at risk, and fails in two cases: nobody minds an answer, or one answer has the highest value in every one
-of nineteen situations, such as an empty treasury, falling polls or a government that depends on the
-unions. The points behind the comparison are rough authored values. The check finds options that are plainly
-better; it cannot tell whether a choice is interesting. Three fields of basic freedoms are left out of the
-comparison, and so are laws that already stand in 2000. Disaster and epidemic cards compute their prices from the
-event, and are not covered.
+`strategy/tradeoffs.rs` checks the focuses, letters, laws and cards that each playable country can meet
+(`cargo test -p sim-core --lib tradeoffs`), cards and laws also under every system of rule it could change
+to. It takes each answer apart into who gains, who loses and what is at risk, and fails in two cases: nobody
+minds an answer, or one answer has the highest value in every one of nineteen situations, such as an empty
+treasury, falling polls, rivals around the ruler or a government that depends on the unions. A failure names
+the answer and the countries that meet it. To fix one, give the better answer a loser or the weaker one a
+reason. The points behind the comparison are rough authored values. The check finds options that are plainly
+better; it cannot tell whether a choice is interesting. Elected governments are not asked to weigh the basic
+freedoms to leave, to move and to work freely. Laws that already stand in 2000 are left out, and so are
+disaster and epidemic cards, whose prices come from the event.

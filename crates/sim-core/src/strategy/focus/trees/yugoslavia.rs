@@ -102,7 +102,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Offer customs revenue only", &[R::Unrest(3), R::Gain(E::Administration, 2), R::Legitimacy(2)]),
         ]),
         letter("srb_archive", "Request for Military Archives", "The tribunal asks for the war records of the general staff. Officers say that the papers were destroyed.", &[
-            ("Search and hand them over", &[R::World(5), R::Legitimacy(4), R::Group(G::Security, -7)]),
+            ("Search and hand them over", &[R::World(5), R::Legitimacy(4), R::Group(G::Security, -14), R::Party(-12)]),
             ("Support the officers", &[R::World(-5), R::Group(G::Security, 6), R::Legitimacy(-3)]),
         ]),
     ],

@@ -35,7 +35,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Withdraw the police", "Reopen the station and receive the woman in public as a sign of respect.")
                     .pay(10, 0).odds(57, Circle, &[(Did("egy_bench"), 8, "parliament is used to independents"), (Did("egy_lamp"), -8, "judges were ignored before")], &[Legit(8), Unrest(-7), Mood(Of::Civic, 6)], &[Mood(Of::Security, -9), Now(EliteSupport, -5)]),
                 choose("Repair the polling station", "Improve the building without addressing the conduct of the police.")
-                    .pay(0, 3).does(&[Legit(1), Mood(Of::Farmers, 2)]),
+                    .pay(0, 3).does(&[Legit(1), Mood(Of::Farmers, 2), Mood(Of::Civic, -3)]),
                 choose("Ban voters from using ladders", "Back the police and restrict access to the building further.")
                     .does(&[Mood(Of::Security, 5), Unrest(5), Legit(-5), Now(Prestige, -4)]),
             ]),
@@ -49,9 +49,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Appoint a younger civilian", "Business welcomes a familiar name, but the generals do not support him.")
                     .only(CLOSED).pay(5, 0).does(&[Heir(18), Mood(Of::Business, 8), Mood(Of::Security, -8), Legit(-4)]).mark("egy_face").then("committee", 700, 1200),
                 choose("Write clear succession rules", "Set out in law who takes over and how a successor is chosen.")
-                    .only(VOTE).pay(8, 0).does(&[Legit(5), Now(Administration, 2), Mood(Of::Security, -4)]).then("committee", 700, 1200),
+                    .only(VOTE).pay(8, 0).does(&[Legit(5), Now(Administration, 2), Mood(Of::Security, -9)]).then("committee", 700, 1200),
                 choose("Leave the post empty", "Avoid a conflict now and leave the question open.")
-                    .does(&[Legit(-2), Mood(Of::CivilService, 2)]).then("committee", 700, 1200),
+                    .does(&[Legit(-2), Mood(Of::CivilService, 2), Mood(Of::Security, 4)]).then("committee", 700, 1200),
             ]),
         step("committee", "The Party Policy Committee", "briefcase",
             "A new policy committee of wealthy businessmen has been set up inside the ruling party. It proposes reforms of water, schools and the party itself. Older ministers fear that it will push them aside.",
@@ -67,7 +67,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The head of state is being treated in a clinic abroad, officially for a minor illness. Rumours are spreading, share prices are falling, and the army asks for clear information. The government must decide what to tell the public.",
             &[
                 choose("Show him live on television", "Prove that he is recovering with a short live broadcast from the clinic.")
-                    .odds(63, Luck, &[(Over(G::Legitimacy, 50), 8, "public trust in official statements")], &[Legit(6), Unrest(-5), Now(Approval, 4)], &[Legit(-6), Now(Cash, -10)]),
+                    .odds(63, Luck, &[(Over(G::Legitimacy, 50), 8, "public trust in official statements")], &[Legit(6), Unrest(-5), Now(Approval, 4)], &[Legit(-6), Now(Cash, -10)]).does(&[Mood(Of::Security, -5)]),
                 choose("Name a deputy at once", "Fill the vacant post to reassure the army and the markets.")
                     .only(CLOSED).pay(12, 0).does(&[Heir(30), Loyal(-5), Legit(5), Now(EliteSupport, -4)]),
                 choose("Ban reports on his health", "Newspapers fall silent, but the rumours continue.")
@@ -165,7 +165,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Introduce a shared lesson", "Teach ethics and history to all pupils together, against conservative criticism.")
                     .pay(8, 4).odds(58, Home, &[(Did("egy_midwife"), 8, "local support after the trial")], &[People(Folk::Minorities, 8), Mood(Of::Civic, 7), Unrest(-5)], &[Mood(Of::Faith, -7), Now(Approval, -3)]),
                 choose("Provide a separate classroom", "Give the smaller group a proper room and keep the lessons apart.")
-                    .pay(0, 2).does(&[People(Folk::Minorities, 2)]),
+                    .pay(0, 2).does(&[People(Folk::Minorities, 2), Mood(Of::Civic, -4)]),
                 choose("Keep the current timetable", "Avoid a dispute with religious leaders, disappointing reformers.")
                     .does(&[Mood(Of::Faith, 4), Mood(Of::Civic, -4)]),
             ]),

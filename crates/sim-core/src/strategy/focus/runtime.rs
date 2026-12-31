@@ -104,6 +104,9 @@ impl World {
     }
     fn focus_give(&mut self, content: &Content, id: &CountryId, f: &NationalFocus) {
         let until = CampaignDay::new(self.day.units() + REWARD_PATIENCE);
+        if let Some(o) = self.focus_opponent(id, f) {
+            let _ = self.focus_deliver(content, id, f.name, &o.price);
+        }
         for (i, reward) in f.rewards().enumerate() {
             if matches!(
                 self.focus_deliver(content, id, f.name, reward),

@@ -30,7 +30,7 @@ pub(super) const USA: FocusLate = FocusLate {
     ],
     letters: &[
         letter("usa_toast", "Anniversary Address", "Two drafts of the anniversary speech are ready. One stresses national achievements, the other unfinished promises.", &[
-            ("Stress achievements", &[R::Gain(E::Prestige, 4), R::Gain(E::Approval, 3)]),
+            ("Stress achievements", &[R::Gain(E::Prestige, 4), R::Gain(E::Approval, 3), R::Group(G::Civic, -4)]),
             ("Stress unfinished promises", &[R::Legitimacy(6), R::Group(G::Civic, 6), R::Party(-5)]),
         ]),
     ],
@@ -124,9 +124,9 @@ pub(super) const RUS: FocusLate = FocusLate {
         focus("rus_villages", SOC, "Rural Settlement Support", "house", 180, "Fund roads, clinics and schools in shrinking villages.").any(&["rus_mothers", "rus_pensions"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::Approval, 5), R::Group(G::Farmers, 6), R::Gain(E::Cash, -25)]),
         focus("rus_after_oil", ECO, "Economy beyond Oil", "gear_six", 210, "Invest oil income in machinery, materials and technical training.").any(&["rus_fund", "rus_import_swap", "rus_silicon_forest"]).not(&["rus_last_barrel"]).needs(&[C::Finished(24)])
-            .gives(&[R::Factory(Good::Machinery), R::Tech("advanced_alloys"), R::Gain(E::Cash, -45), R::Group(G::Professionals, 5)]),
+            .gives(&[R::Factory(Good::Machinery), R::Tech("advanced_alloys"), R::Gain(E::Cash, -45), R::Group(G::Professionals, 5), R::Tech("clean_production"), R::Gain(E::Research, 3)]),
         focus("rus_last_barrel", ECO, "Maximum Oil Output", "gas_pump", 170, "Increase production while demand remains high, delaying other industries.").any(&["rus_fund", "rus_tycoons"]).not(&["rus_after_oil"]).needs(&[C::Finished(24)])
-            .gives(&[R::Factory(Good::Oil), R::Gain(E::Cash, 60), R::Group(G::Business, 6), R::World(-2)]),
+            .gives(&[R::Factory(Good::Oil), R::Gain(E::Cash, 60), R::Group(G::Business, 6), R::World(-2), R::Group(G::Professionals, -8), R::Legitimacy(-3)]),
         focus("rus_quiet_house", WOR, "Neighbourhood Settlement", "peace", 210, "Reach security agreements with neighbouring states and respect their independence.").any(&["rus_after_oil", "rus_last_barrel", "rus_partner"]).needs(&[C::Peace, C::Finished(22)])
             .gives(&[R::World(6), R::Infamy(-10), R::Heat(F::Caucasus, -12), R::Region("europe", 3), R::Group(G::Security, -4)]),
     ],
@@ -384,7 +384,7 @@ pub(super) const MMR: FocusLate = FocusLate {
         focus("mmr_temples", ECO, "Bagan Tourism", "map_trifold", 170, "Improve access to the temples while protecting the historic site.").any(&["mmr_garments", "mmr_open_market"]).needs(&[C::Finished(20)])
             .gives(&[R::Gain(E::Income, 7), R::World(2), R::Group(G::Faith, 4)]),
         focus("mmr_return", SOC, "Return of the Refugees", "path", 190, "Members of the Muslim minority who fled to Bangladesh in the early 1990s still live in camps there. Negotiate a safe return.").any(&["mmr_all_peoples", "mmr_federal"]).not(&["mmr_silence"]).needs(&[C::Finished(23)])
-            .gives(&[R::Foothold("BGD", 10), R::Infamy(-12), R::World(6), R::Group(G::Faith, -6), R::Party(-8)]),
+            .gives(&[R::Foothold("BGD", 10), R::Infamy(-12), R::World(6), R::Group(G::Faith, -6), R::Party(-8), R::Loyalty(-9)]),
         focus("mmr_young_army", ARM, "Civilian Control of the Army", "shield_star", 200, "Place military spending and appointments under parliamentary oversight.").any(&["mmr_first_parliament", "mmr_federal"]).open(&[C::Elected]).needs(&[C::Finished(23)])
             .gives(&[R::Law(S::VolunteerArmy), R::Legitimacy(9), R::Group(G::Security, -8), R::Group(G::Civic, 7)]),
         focus("mmr_eight_stars", STA, "Shared National Symbols", "flag", 210, "Adopt a flag and public ceremonies that recognise every community.").any(&["mmr_return", "mmr_young_army", "mmr_delta_rice"]).needs(&[C::UnrestBelow(45), C::Finished(20)])
@@ -395,7 +395,7 @@ pub(super) const MMR: FocusLate = FocusLate {
     ],
     letters: &[
         letter("mmr_rumour", "False Report Spreads Online", "A false report has spread through three townships by telephone, and crowds are gathering.", &[
-            ("Send community leaders to calm the crowds", &[R::Unrest(-3), R::Group(G::Civic, 5), R::Gain(E::Cash, -8)]),
+            ("Send community leaders to calm the crowds", &[R::Unrest(-3), R::Group(G::Civic, 5), R::Gain(E::Cash, -8), R::Loyalty(-3)]),
             ("Shut down the network", &[R::Unrest(4), R::Group(G::Professionals, -6), R::Group(G::Security, 4)]),
         ]),
     ],

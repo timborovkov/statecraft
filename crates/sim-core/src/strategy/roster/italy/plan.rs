@@ -45,10 +45,10 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("ita_3", SOC, "Develop the South", "map", 150, "Invest in the poorer south to reduce a gap that has existed since unification in 1861.").all(&["social_contract"])
             .gives(&[R::EndSpirit("ita_two_speeds"), R::Gain(E::Cash, -35), R::Unrest(-4), R::Legitimacy(3)]).lean(10),
-        focus("ita_clans", SOC, "Fight the Mafia", "gavel", 160, "Give prosecutors full support, in memory of the judges murdered in 1992.").all(&["ita_3"]).not(&["ita_accommodate"])
-            .gives(&[R::Legitimacy(8), R::Service(B::CounterIntelligence, 1), R::Group(G::Civic, 7), R::Group(G::Security, 4), R::Unrest(3)]).lean(10),
+        focus("ita_clans", SOC, "Fight the Mafia", "gavel", 160, "Give prosecutors full support, in memory of the judges murdered in 1992. Some of your own local politicians are named.").all(&["ita_3"]).not(&["ita_accommodate"])
+            .gives(&[R::Legitimacy(8), R::Service(B::CounterIntelligence, 1), R::Group(G::Civic, 7), R::Group(G::Security, 4), R::Unrest(3), R::Party(-20)]).lean(10),
         focus("ita_accommodate", SOC, "Tolerate Organised Crime", "eye_slash", 70, "Leave organised crime alone for quick growth and votes, at a heavy cost to legitimacy.").all(&["ita_3"]).not(&["ita_clans"])
-            .gives(&[R::Gain(E::Income, 5), R::Party(8), R::Legitimacy(-9), R::Group(G::Civic, -8)]).lean(-18),
+            .gives(&[R::Gain(E::Income, 5), R::Party(28), R::Legitimacy(-9), R::Group(G::Civic, -8), R::Gain(E::Cash, 15)]).lean(-18),
         focus("ita_cradles", SOC, "Family Benefits", "heart", 150, "Extend parental leave to raise one of the lowest birth rates in Europe.").any(&["ita_3", "harvest_guarantee"])
             .gives(&[R::Law(S::FamilyLeave), R::Gain(E::PublicMood, 1), R::Gain(E::Income, -5), R::Group(G::Faith, 5)]),
         focus("ita_brains", SOC, "Bring Back Researchers", "graduation", 150, "Offer posts and laboratories to scientists who have left for foreign universities.").any(&["ita_cradles", "ita_clans"])
@@ -138,7 +138,7 @@ const LATE: FocusLate = FocusLate {
     letters: &[
         letter("ita_minister_cries", "The Pension Reform", "The minister for labour has presented a higher pension age. Unions announce strikes, while lenders warn against any retreat.", &[
             ("Carry out the reform", &[R::Gain(E::Income, 7), R::Unrest(8), R::Legitimacy(3)]),
-            ("Soften the reform", &[R::Gain(E::Approval, 5), R::Gain(E::Income, -5), R::Group(G::Labour, 5)]),
+            ("Soften the reform", &[R::Gain(E::Approval, 5), R::Gain(E::Income, -5), R::Group(G::Labour, 5), R::Group(G::Business, -5)]),
         ]),
     ],
 };

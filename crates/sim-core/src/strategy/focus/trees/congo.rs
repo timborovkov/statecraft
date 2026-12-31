@@ -68,9 +68,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("cod_2", WOR, "The Lusaka Agreement", "scroll", 140, "Tell every signatory which clauses it has kept and which it has broken.").all(&["foreign_service"])
             .gives(&[R::Talks(F::GreatLakes, 8), R::Region("africa", 3), R::Gain(E::Prestige, 2)]).lean(14),
         focus("cod_talks", WOR, "Peace by Negotiation", "dove", 170, "Accept United Nations observers and share offices with the rebels.").all(&["cod_2"]).not(&["cod_offensive"])
-            .gives(&[R::EndSpirit("cod_war"), R::Talks(F::GreatLakes, 20), R::Heat(F::GreatLakes, -12), R::Unrest(-8), R::Loyalty(-6), R::Letter("cod_vice", 420)]).lean(6),
+            .gives(&[R::EndSpirit("cod_war"), R::Talks(F::GreatLakes, 20), R::Heat(F::GreatLakes, -12), R::Unrest(-8), R::Loyalty(-9), R::Letter("cod_vice", 420)]).lean(6),
         focus("cod_offensive", WOR, "Offensive in the East", "sword", 150, "Use allied troops and militias to retake Kisangani and the Kivus.").all(&["cod_2"]).not(&["cod_talks"])
-            .gives(&[R::EndSpirit("cod_war"), R::Heat(F::GreatLakes, 13), R::Gain(E::Army, 7), R::Unrest(8), R::Infamy(3), R::Gain(E::Cash, -30)]).lean(2),
+            .gives(&[R::EndSpirit("cod_war"), R::Heat(F::GreatLakes, 13), R::Gain(E::Army, 7), R::Unrest(8), R::Infamy(3), R::Gain(E::Cash, -30), R::Loyalty(6)]).lean(2),
         focus("cod_all_out", WOR, "All Foreign Troops Out", "door_open", 180, "Ask enemies and allies alike to go home on the same timetable.").any(&["cod_talks", "cod_offensive"]).not(&["cod_allies_stay"])
             .gives(&[R::Heat(F::GreatLakes, -10), R::Legitimacy(7), R::Toward("RWA", 5), R::Toward("UGA", 5), R::Toward("ZWE", -5)]).lean(4),
         focus("cod_allies_stay", WOR, "Allies Stay in the Country", "handshake", 140, "Keep the troops of Zimbabwe and Angola and pay them with mining rights.").any(&["cod_talks", "cod_offensive"]).not(&["cod_all_out"])

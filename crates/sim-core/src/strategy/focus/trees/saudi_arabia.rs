@@ -100,7 +100,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("sau_fatwa", "Clerics Condemn Cinemas", "A prominent preacher has condemned the cinema policy before a large congregation.", &[
-            ("Seek an agreement with him", &[R::Group(G::Faith, 5), R::Gain(E::Influence, -8)]),
+            ("Seek an agreement with him", &[R::Group(G::Faith, 5), R::Gain(E::Influence, -8), R::Group(G::Civic, -8)]),
             ("Ban him from preaching", &[R::Group(G::Faith, -7), R::Unrest(5), R::Wing(Wing::Reform, 5)]),
         ]),
     ],

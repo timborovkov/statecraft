@@ -192,8 +192,8 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::WarrantOnly,
         category: LawCategory::Privacy,
-        text: "The state may intercept messages only when a judge has approved it.",
-        stances: [0, 0, 0, 1, 1, 0, 0, 0],
+        text: "A judge must approve every interception. Investigators call it slow.",
+        stances: [0, 0, 0, 1, -1, 0, 0, 0],
         effects: &[(EffectKind::Covert, 2)],
         order: 1,
         legitimacy: 1,

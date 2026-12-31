@@ -117,10 +117,10 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Tech("high_speed_rail"), R::Gain(E::Income, 8), R::Unrest(-3), R::Gain(E::Cash, -45)]).lean(4),
         focus("esp_banks", ECO, "Savings Bank Reform", "vault", 170, "Merge weak savings banks and remove politicians from their boards.").all(&["esp_contracts"]).needs(&[C::Any(&[C::PriceCrash, C::Finished(18)])])
             .gives(&[R::Gain(E::Administration, 5), R::Gain(E::Income, 6), R::Legitimacy(4), R::Gain(E::Cash, -30)]),
-        focus("esp_care", SOC, "Care for the Elderly", "first_aid", 180, "Fund home care and day centres for an ageing population.").all(&["esp_families"]).not(&["esp_young"]).needs(&[C::Finished(14)])
-            .gives(&[R::Law(S::SocialInsurance), R::Gain(E::Approval, 5), R::Gain(E::PublicMood, 1), R::Gain(E::Income, -5)]),
+        focus("esp_care", SOC, "Care for the Elderly", "first_aid", 180, "Fund home care and day centres for an ageing population. The young feel forgotten.").all(&["esp_families"]).not(&["esp_young"]).needs(&[C::Finished(14)])
+            .gives(&[R::Law(S::SocialInsurance), R::Gain(E::Approval, 5), R::Gain(E::PublicMood, 1), R::Gain(E::Income, -5), R::Party(-6), R::Unrest(4)]),
         focus("esp_young", SOC, "Homes for Young Households", "house", 180, "Build public housing for rent so that the young can leave home.").all(&["esp_families"]).not(&["esp_care"]).needs(&[C::Finished(14)])
-            .gives(&[R::Law(S::PublicHousing), R::Unrest(-5), R::Group(G::Business, -5), R::Gain(E::Cash, -30)]),
+            .gives(&[R::Law(S::PublicHousing), R::Unrest(-9), R::Group(G::Business, -5), R::Gain(E::Cash, -30), R::Party(10)]),
         focus("esp_senate", STA, "Reform of the Senate", "bank", 170, "Give the regional governments a direct vote on laws that concern them.").any(&["esp_federal", "esp_devolve", "esp_common"]).open(&[C::Elected]).needs(&[C::Finished(16)])
             .gives(&[R::Legitimacy(7), R::Gain(E::LegislativeSupport, 5), R::Gain(E::Administration, 3)]).lean(4),
         focus("esp_memory", STA, "Records of the Civil War", "scroll", 150, "Open the archives and help families to find those killed and buried unnamed.").any(&["esp_talks", "esp_police"]).needs(&[C::Finished(13)])

@@ -598,8 +598,8 @@ impl World {
 }
 
 #[cfg(test)]
-mod british;
+mod answers_check;
 #[cfg(test)]
-pub(super) use british::british_cards;
+pub(super) use answers_check::cards_of;
 #[cfg(test)]
 mod tests;

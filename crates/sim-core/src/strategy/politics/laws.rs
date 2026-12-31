@@ -311,9 +311,9 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::ApprovedLists,
         category: LawCategory::Ballot,
-        text: "People vote, but someone else decides who may stand.",
+        text: "People vote, but someone else decides who may stand. The show costs money.",
         stances: [0, 0, 0, -1, 1, 1, 1, -1],
-        effects: &[],
+        effects: &[(EffectKind::Income, -4)],
         order: 2,
         legitimacy: -1,
         clout: &[],
@@ -321,8 +321,8 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::OpenBallot,
         category: LawCategory::Ballot,
-        text: "Any party may stand and the winner takes office.",
-        stances: [1, 1, 1, 1, 0, 0, 0, 1],
+        text: "Any party may stand and the winner takes office. Officials serve a new master after every change.",
+        stances: [1, 1, 1, 1, 0, -1, 0, 1],
         effects: &[],
         order: 0,
         legitimacy: 5,
@@ -664,8 +664,8 @@ const FOUNDING: [StatuteDefinition; 56] = [
     StatuteDefinition {
         law: Statute::SocialInsurance,
         category: LawCategory::Welfare,
-        text: "Contributions from wages pay for pensions, sickness and unemployment.",
-        stances: [0, 1, 1, 2, 0, 1, 0, 1],
+        text: "Contributions from wages pay for pensions, sickness and unemployment, and make labour dearer.",
+        stances: [-1, 1, 1, 2, 0, 1, 0, 1],
         effects: &[(EffectKind::PublicMood, 1), (EffectKind::Income, -3)],
         order: 0,
         legitimacy: 1,

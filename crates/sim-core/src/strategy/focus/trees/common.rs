@@ -189,7 +189,7 @@ const LATE: FocusLate = FocusLate {
 const LETTERS: &[FocusLetter] = &[
     letter("home_returners", "Returning Migrants Seek Business Licences", "Citizens returning from abroad wish to invest their savings in new firms. They ask for land and faster licences.", &[
         ("Introduce fast-track licences", &[R::Gain(E::Income, 6), R::Gain(E::Research, 2), R::Group(G::CivilService, -4)]),
-        ("Keep the regular procedure", &[R::Group(G::CivilService, 4), R::Gain(E::Approval, 2), R::Gain(E::Income, -2)]),
+        ("Keep the regular procedure", &[R::Group(G::CivilService, 4), R::Gain(E::Approval, 2), R::Gain(E::Income, -2), R::Group(G::Civic, -4)]),
     ]),
 ];
 fn chapter(situation: WorldSituation) -> &'static Chapter {

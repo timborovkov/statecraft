@@ -94,7 +94,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("deu_monday", "Monday Demonstrations", "Weekly marches against the benefit reforms are growing in the eastern states.", &[
-            ("Soften the reforms", &[R::Unrest(-5), R::Gain(E::Income, -4), R::Party(6)]),
+            ("Soften the reforms", &[R::Unrest(-5), R::Gain(E::Income, -4), R::Party(6), R::Group(G::Business, -8)]),
             ("Defend the reforms unchanged", &[R::Unrest(5), R::Party(-12)]),
         ]),
         letter("deu_bailout", "Partner State Debt Crisis", "A southern partner can no longer finance its pensions and has asked Berlin for help.", &[

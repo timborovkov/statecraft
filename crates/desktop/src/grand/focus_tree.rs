@@ -978,6 +978,12 @@ fn rewards(ui: &mut Ui, content: &Content, world: &World, f: &NationalFocus) {
     for r in f.rewards() {
         reward_row(ui, content, world, r);
     }
+    if let Some(o) = world.focus_opponent(&world.player, f) {
+        reward_row(ui, content, world, &o.price);
+        let text = world.focus_opponent_words(&world.player, &o);
+        let text = RichText::new(text).font(body(13.0)).color(MUTED);
+        ui.add(egui::Label::new(text).wrap());
+    }
 }
 fn small(ui: &mut Ui, title: &str) {
     ui.add_space(7.0);

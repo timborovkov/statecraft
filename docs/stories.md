@@ -51,10 +51,11 @@ causes and without a date. The pack itself is unchanged; see
 - **Answers.** Two to four per card. The card shows the price, every certain effect, the chance of a
   gamble with the reasons for it, and what each outcome brings. At least one answer costs neither money
   nor influence. If nobody answers, the staff choose the last free one, and the card says which it is.
-- **Somebody minds.** Every answer an elected British government can be shown has a loser, a risk or a
-  bill that hurts, and none is best in every situation; a [test](focus-trees.md#for-contributors) checks it.
-  The pack fixes the effects of its occasional events, so what its free answers cost is written in
-  `stories/minds.rs` and holds for every country.
+- **Somebody minds.** Every answer has a loser, a risk or a bill that hurts, and none is best in every
+  situation. A [test](focus-trees.md#for-contributors) checks it for every playable country and system of
+  rule. A government that faces no voters is not charged votes: its prices are the loyalty of its circle,
+  the security services, officials or its good name. The pack fixes the effects of its occasional events, so
+  what its free answers cost is written in `stories/minds.rs` and holds for every country.
 - **Systems of rule.** Some answers exist only for elected governments, others only for closed ones.
   Stories about one system end when that system does.
 - **Price stories.** A crash of share or house prices is never drawn by lot. It needs a

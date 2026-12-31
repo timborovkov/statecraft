@@ -99,7 +99,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("grc_ledger", "Unreported Military Orders", "The statistics office has found arms purchases that were never counted in the deficit reported to Brussels.", &[
-            ("Publish the true figures", &[R::Legitimacy(7), R::Toward("DEU", -4), R::Gain(E::Income, -5), R::Party(-6)]),
+            ("Publish the true figures", &[R::Legitimacy(7), R::Toward("DEU", -4), R::Gain(E::Income, -5), R::Party(-26)]),
             ("Keep the matter internal", &[R::Legitimacy(-7), R::Gain(E::Administration, -3), R::Party(3)]),
         ]),
         letter("grc_cyprus_plan", "Draft Settlement for Cyprus", "Mediators send a draft for one state with two parts. Both sides on the island dislike some of it.", &[

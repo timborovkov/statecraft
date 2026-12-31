@@ -22,11 +22,11 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Demand longer transition periods", "Protect farmers and state firms, with a risk that talks fail.")
                     .odds(55, Abroad, &[(Likes("USA", 10), 8, "good relations with Washington")], &[For(Income, 16, 2200), Mood(Of::Farmers, 4), Now(Prestige, 3)], &[With("USA", -4), For(Income, 5, 1200)]).then("port", 700, 1100),
                 choose("Submit the treaty to parliament", "Let deputies examine every article in public.")
-                    .only(VOTE).pay(15, 0).does(&[Legit(5), For(Income, 14, 2000), Votes(3)]).then("port", 700, 1100),
+                    .only(VOTE).pay(15, 0).does(&[Legit(5), For(Income, 14, 2000), Votes(3), Mood(Of::Farmers, -5)]).then("port", 700, 1100),
                 choose("Test it in one coastal province", "Limit the effects before the whole country opens.")
-                    .only(CLOSED).pay(8, 0).does(&[For(Income, 11, 1800), Loyal(2), Plant(Good::Consumer, 1)]).then("port", 700, 1100),
+                    .only(CLOSED).pay(8, 0).does(&[For(Income, 11, 1800), Loyal(2), Plant(Good::Consumer, 1), Mood(Of::Farmers, -4)]).then("port", 700, 1100),
                 choose("Stay outside for now", "Protect domestic firms and accept slower growth.")
-                    .does(&[Mood(Of::CivilService, 5), Loyal(4), For(Income, -6, 900)]).then("port", 700, 1100),
+                    .does(&[Mood(Of::CivilService, 5), Loyal(4), For(Income, -6, 900), Mood(Of::Business, -6)]).then("port", 700, 1100),
             ]),
         step("port", "The Export Boom", "package",
             "A coastal port now loads a ship every forty minutes. Chinese factories supply the world with toys, clothes and household goods. Foreign governments complain about the competition, and wages remain low.",
@@ -42,11 +42,11 @@ pub(super) static CHAINS: &[Chain] = &[
             "French and Japanese companies complain that Chinese firms copy their products, from handbags to locomotives. Some Chinese inventors now also ask for better protection. The trade ministry wants clear rules.",
             &[
                 choose("Enforce patent law", "Protect inventions and improve relations with trading partners.")
-                    .pay(15, 0).does(&[With("JPN", 6), With("FRA", 5), With("USA", 5), Science(40), Mood(Of::Professionals, 5)]),
+                    .pay(15, 0).does(&[With("JPN", 6), With("FRA", 5), With("USA", 5), Science(40), Mood(Of::Professionals, 5), Mood(Of::Business, -8), For(Income, -8, 900)]),
                 choose("Buy foreign companies", "Acquire technology legally, with a risk of political resistance.")
                     .pay(5, 20).odds(58, Abroad, &[(Did("chn_upmarket"), 10, "your firms can use the technology")], &[Plant(Good::Machinery, 2), Science(60)], &[With("DEU", -6), With("USA", -6), Now(Prestige, -2)]),
                 choose("Tolerate copying", "Help domestic industry and accept complaints from abroad.")
-                    .does(&[Plant(Good::Vehicles, 1), With("JPN", -7), With("FRA", -5), With("USA", -5), Trust("DEU", -5)]),
+                    .does(&[Plant(Good::Vehicles, 1), With("JPN", -7), With("FRA", -5), With("USA", -5), Trust("DEU", -5), For(Income, 8, 900)]),
             ]).echo(&[(Did("chn_joined"), "The World Trade Organization can now rule on such disputes.")]),
     ]),
     chain("chn_bowl", "Reform of State Industry", Nation("CHN"), &[], &[
@@ -88,7 +88,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Grant equal rights in the cities", "Abolish the old registration system, against resistance from mayors.")
                     .pay(25, 12).odds(55, Desk, &[], &[People(Folk::Precarious, 11), For(Income, 14, 2200), Legit(5)], &[Unrest(6), People(Folk::Clerks, -6)]).mark("chn_papers").then("school", 700, 1100),
                 choose("Begin with small towns", "Reform the system step by step.")
-                    .pay(10, 0).does(&[People(Folk::Precarious, 5), For(Income, 6, 1800)]).then("school", 700, 1100),
+                    .pay(10, 0).does(&[People(Folk::Precarious, 5), For(Income, 6, 1800), Mood(Of::Civic, -4)]).then("school", 700, 1100),
                 choose("Keep the registration system", "Maintain control over migration at the expense of the workers.")
                     .does(&[Mood(Of::Security, 5), People(Folk::Precarious, -6), Loyal(3)]).then("school", 700, 1100),
             ]),
@@ -110,7 +110,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Prosecute corrupt mayors", "Set an example and risk conflict within the party.")
                     .odds(65, Desk, &[(Did("chn_papers"), 6, "people depend less on local officials")], &[Legit(6), Unrest(-5)], &[Loyal(-6), Unrest(3)]),
                 choose("Let villages vote on sales", "Give residents control over their land, at the cost of slower building.")
-                    .only(VOTE).pay(10, 0).does(&[Mood(Of::Farmers, 9), Votes(6), Legit(4), For(Income, -4, 900)]),
+                    .only(VOTE).pay(10, 0).does(&[Mood(Of::Farmers, 9), Votes(6), Legit(4), For(Income, -4, 900), Mood(Of::CivilService, -4)]),
                 choose("Open petition offices", "Receive complaints without changing the law.")
                     .only(CLOSED).pay(5, 3).odds(56, Desk, &[], &[Unrest(-6), Legit(4)], &[Unrest(4), Loyal(-2)]),
                 choose("Support the developers", "Promote growth at the expense of the farmers.")
@@ -148,7 +148,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Expand the navy", "Prepare for a conflict and increase tension in the region.")
                     .pay(0, 22).does(&[Now(Navy, 6), Heat(At::Taiwan, 8), With("JPN", -5), Now(Tension, 2)]),
                 choose("Take no new initiative", "Leave relations as they are.")
-                    .does(&[Loyal(2)]),
+                    .does(&[Loyal(2), Mood(Of::Security, -3)]),
             ]),
     ]),
     chain("chn_grey", "China's Ageing Population", Nation("CHN"), &[Over(G::Course, 10)], &[
@@ -158,7 +158,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("End the one-child policy", "Let families decide, although the birth control officials object.")
                     .pay(25, 0).does(&[People(Folk::Clerks, 7), Legit(6), Mood(Of::CivilService, -7)]).mark("chn_children").then("robots", 900, 1400),
                 choose("Allow a second child on request", "Relax the rule and keep the permit system.")
-                    .does(&[People(Folk::Clerks, 2), Loyal(2)]).then("robots", 900, 1400),
+                    .does(&[People(Folk::Clerks, 2), Loyal(2), Mood(Of::CivilService, -4)]).then("robots", 900, 1400),
                 choose("Raise pensions first", "Help the elderly now without changing the policy.")
                     .pay(0, 22).does(&[People(Folk::Pensioners, 11), Legit(3)]).then("robots", 900, 1400),
             ]),
@@ -170,7 +170,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build factories abroad", "Invest in South-East Asia and Africa, where wages are lower.")
                     .pay(15, 20).does(&[Region("southeast_asia", 5), Region("africa", 5), With("IND", -5), With("USA", -4)]),
                 choose("Slow down automation", "Protect jobs and accept lower growth.")
-                    .does(&[People(Folk::Workers, 6), For(Income, -8, 1200), Mood(Of::Labour, 5)]),
+                    .does(&[People(Folk::Workers, 6), For(Income, -8, 1200), Mood(Of::Labour, 5), Mood(Of::Business, -5)]),
             ]).echo(&[(Did("chn_children"), "The birth rate has risen slightly since the one-child policy ended.")]),
     ]),
     // ---- Japan -------------------------------------------------------------------
@@ -183,7 +183,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Merge weak and strong banks", "Avoid failures, with a risk that the strong banks become weak.")
                     .pay(10, 12).odds(50, Desk, &[], &[For(Income, 12, 1800)], &[For(Income, -6, 1200), Mood(Of::Business, -4)]).then("street", 600, 1000),
                 choose("Wait for prices to recover", "Delay the crisis and prolong weak growth.")
-                    .does(&[For(Income, -8, 1200), Now(EliteSupport, 4)]).then("street", 600, 1000),
+                    .does(&[For(Income, -8, 1200), Now(EliteSupport, 4), Legit(-3)]).then("street", 600, 1000),
             ]),
         step("street", "Falling Prices", "buildings",
             "Prices in Japan are falling year after year. Consumers delay purchases, and shops in provincial towns are closing. Economists disagree on how to restore demand.",
@@ -227,15 +227,15 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Hold a referendum", "Seek a clear mandate and risk a serious political defeat.")
                     .pay(35, 3).odds(36, Circle, &[(Over(G::Tension, 40), 14, "voters fear international tension"), (Hot(At::Korea, 55), 10, "the public fears North Korean missiles")], &[Now(Readiness, 8), Now(Navy, 5), With("CHN", -14), With("PRK", -8), With("USA", 6)], &[Votes(-12), Now(Approval, -4)]).then("isle", 800, 1200),
                 choose("Reinterpret the text", "Expand the role of the forces without a public vote.")
-                    .pay(15, 0).does(&[Now(Readiness, 5), Legit(-4), With("USA", 5), With("CHN", -7), Mood(Of::Civic, -7)]).then("isle", 800, 1200),
+                    .pay(15, 0).does(&[Now(Readiness, 5), Legit(-4), With("USA", 5), With("CHN", -7), Mood(Of::Civic, -7), Votes(8), Mood(Of::Security, 8)]).then("isle", 800, 1200),
                 choose("Leave it unchanged", "Keep the peace clause and reassure neighbouring countries.")
-                    .does(&[Mood(Of::Civic, 9), Legit(4), With("CHN", 4), Mood(Of::Security, -5)]).then("isle", 800, 1200),
+                    .does(&[Mood(Of::Civic, 9), Legit(4), With("CHN", 4), Mood(Of::Security, -11), Votes(-12)]).then("isle", 800, 1200),
             ]),
         step("isle", "Disputed Islands", "flag",
             "Several governments claim a group of uninhabited islands in the East China Sea. Six foreign fishing crews have landed there after a storm. Nationalists on all sides demand a firm response.",
             &[
                 choose("Send the crews home", "Resolve the incident quickly and avoid publicity.")
-                    .does(&[With("CHN", 6), Votes(-6), Heat(At::SouthChinaSea, -4)]),
+                    .does(&[With("CHN", 6), Votes(-6), Heat(At::SouthChinaSea, -4), Mood(Of::Security, -4)]),
                 choose("Prosecute them for trespass", "Assert Japan's claim and risk a dispute with China.")
                     .odds(48, Abroad, &[(Did("jpn_sent"), 12, "support from Washington")], &[Votes(8), Now(Prestige, 4), With("CHN", -8)], &[With("CHN", -14), For(Income, -8, 500), Now(Tension, 2)]),
                 choose("Agree on shared fishing", "Set aside the question of ownership and divide the catch.")
@@ -261,9 +261,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Strengthen the coastal defences", "Raise sea walls and move emergency pumps to higher ground.")
                     .pay(5, 18).does(&[Legit(3), Now(Administration, 1), Mood(Of::Professionals, 4)]).mark("jpn_walls").then("day", 500, 1200),
                 choose("Hold evacuation drills", "Teach schoolchildren and residents where to find safety.")
-                    .pay(5, 2).does(&[Legit(2)]).mark("jpn_drills").then("day", 500, 1200),
+                    .pay(5, 2).does(&[Legit(2), Mood(Of::Professionals, -3)]).mark("jpn_drills").then("day", 500, 1200),
                 choose("Ask for a second opinion", "Delay the work and avoid costs for business.")
-                    .does(&[Mood(Of::Business, 3)]).then("day", 500, 1200),
+                    .does(&[Mood(Of::Business, 3), Mood(Of::Professionals, -5)]).then("day", 500, 1200),
             ]),
         step("day", "A Major Earthquake", "warning",
             "A powerful earthquake has struck off the coast, and the sea has drawn back from the harbour. A tsunami may arrive within minutes. The emergency services are waiting for your orders.",
@@ -285,7 +285,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Admit foreign workers", "Bring in nurses, welders and farm workers, although some voters object.")
                     .pay(20, 0).does(&[For(Income, 14, 2200), Mood(Of::Business, 8), Votes(-7), Region("southeast_asia", 4)]).mark("jpn_open").then("nurse", 800, 1200),
                 choose("Adapt to a smaller population", "Plan for decline and accept slower growth.")
-                    .does(&[For(Income, -6, 1800), Legit(2), Mood(Of::Civic, 2)]).then("nurse", 800, 1200),
+                    .does(&[For(Income, -6, 1800), Legit(2), Mood(Of::Civic, 2), Mood(Of::Business, -4)]).then("nurse", 800, 1200),
             ]),
         step("nurse", "Robots in a Care Home", "cpu",
             "A care home in Nagoya uses robot animals to comfort its residents. Staff are in short supply, and the number of elderly people is growing. The health ministry asks where to invest.",
@@ -295,7 +295,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Raise the pay of care workers", "Attract more staff at a high cost.")
                     .pay(5, 22).does(&[People(Folk::Pensioners, 10), Mood(Of::Labour, 6), Votes(6)]),
                 choose("Visit the care home", "Show personal interest without changing policy.")
-                    .does(&[Now(Approval, 2)]),
+                    .does(&[Now(Approval, 2), Mood(Of::Labour, -3)]),
             ]).echo(&[(Did("jpn_open"), "Many of the nurses in the home come from Vietnam.")]),
     ]),
     // ---- India -------------------------------------------------------------------
@@ -366,7 +366,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Connect every village", "Extend the national grid at a high cost.")
                     .pay(5, 25).does(&[Now(EnergyCapacity, 6), People(Folk::Farmers, 8), Votes(8)]),
                 choose("Honour her with a prize", "Recognise her work without funding it.")
-                    .does(&[Now(Approval, 1)]),
+                    .does(&[Now(Approval, 1), People(Folk::Farmers, -3)]),
             ]),
     ]).driven(&[(Under(G::Energy, 95), 8)]),
     chain("ind_valley", "India, Pakistan and Kashmir", Nation("IND"), &[Over(G::Course, 1), Peace], &[
@@ -396,7 +396,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Agree on a joint withdrawal", "Remove both armies on the same day under shared supervision.")
                     .pay(30, 0).odds(46, Abroad, &[(Did("ind_bus"), 10, "earlier contacts built trust"), (Cool(At::Kashmir, 45), 10, "there has been no recent fighting")], &[Heat(At::Kashmir, -20), Now(Tension, -4), Now(Prestige, 8), Land("PAK", 6, 5)], &[Votes(-7), Mood(Of::Security, -6)]),
                 choose("Improve supplies", "Provide better equipment and support for the soldiers.")
-                    .pay(0, 5).does(&[Mood(Of::Security, 7), Now(Readiness, 3)]),
+                    .pay(0, 5).does(&[Mood(Of::Security, 7), Now(Readiness, 3), Heat(At::Kashmir, 3)]),
                 choose("Hold the position", "Defend India's claim to the glacier.")
                     .does(&[Votes(3), Heat(At::Kashmir, 3)]),
             ]).echo(&[(Did("ind_ballots"), "Voters in the Kashmir valley now take part in open elections.")]),
@@ -414,7 +414,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Create a special economic zone", "Offer companies faster permits than the rest of the country.")
                     .only(CLOSED).pay(10, 6).does(&[For(Income, 11, 1600), Mood(Of::Business, 6), Legit(-2)]).then("lab", 700, 1100),
                 choose("Do not intervene", "Let the industry grow without public support or rules.")
-                    .does(&[For(Income, 6, 1400), Mood(Of::Professionals, 4)]).then("lab", 700, 1100),
+                    .does(&[For(Income, 6, 1400), Mood(Of::Professionals, 4), People(Folk::Farmers, -3)]).then("lab", 700, 1100),
             ]),
         step("lab", "Engineers Leave the Country", "briefcase",
             "India trains large numbers of engineers every year. Many of the best move to the United States after a publicly funded education. Domestic companies are beginning to develop their own software.",
@@ -422,7 +422,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fund modern laboratories", "Offer good salaries and freedom in research.")
                     .pay(10, 20).does(&[Science(110), Mood(Of::Professionals, 9), Plant(Good::Pharma, 1)]).mark("ind_labs").then("card", 800, 1200),
                 choose("Let them go and stay in touch", "Benefit from money, ideas and contacts sent home.")
-                    .does(&[For(Income, 8, 1800), With("USA", 6), With("GBR", 3)]).then("card", 800, 1200),
+                    .does(&[For(Income, 8, 1800), With("USA", 6), With("GBR", 3), Science(-20)]).then("card", 800, 1200),
                 choose("Require five years of service", "Keep graduates in the country against their will.")
                     .does(&[Mood(Of::Professionals, -9), People(Folk::Students, -7), Now(Administration, 1)]).then("card", 700, 1100),
             ]),
@@ -504,9 +504,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "The universities have been closed for much of the past decade because the government fears student protest. Many students have waited years for their final examinations. Teachers ask for permission to reopen.",
             &[
                 choose("Reopen all universities", "Restore libraries and student unions, against the wishes of the generals.")
-                    .pay(10, 5).does(&[People(Folk::Students, 12), Mood(Of::Civic, 8), Loyal(-6), Science(40), With("all", 1)]).mark("mmr_open").then("exam", 500, 900),
+                    .pay(10, 5).does(&[People(Folk::Students, 12), Mood(Of::Civic, 8), Loyal(-6), Science(40), With("all", 1), Mood(Of::Security, -9)]).mark("mmr_open").then("exam", 500, 900),
                 choose("Move them outside the city", "Resume teaching where protests are easier to control.")
-                    .pay(0, 10).does(&[People(Folk::Students, 3), Loyal(2)]).then("exam", 500, 900),
+                    .pay(0, 10).does(&[People(Folk::Students, 3), Loyal(2), Mood(Of::Security, 3)]).then("exam", 500, 900),
                 choose("Offer courses by post", "Keep students apart at the expense of their education.")
                     .does(&[People(Folk::Students, -8), Loyal(4), Mood(Of::Professionals, -5)]).then("exam", 500, 900),
             ]),
@@ -518,7 +518,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Seek the abbot's forgiveness", "Show respect for the monks, although other generals object.")
                     .odds(50, Home, &[(Did("mmr_open"), 8, "students call for calm")], &[Unrest(-12), Legit(8), Mood(Of::Faith, 10)], &[Loyal(-9), Unrest(3)]).then("paper", 700, 1100),
                 choose("Debate the crisis in parliament", "Let deputies discuss the causes and possible solutions.")
-                    .only(VOTE).pay(10, 0).does(&[Legit(5), Votes(4), Unrest(-4)]).then("paper", 700, 1100),
+                    .only(VOTE).pay(10, 0).does(&[Legit(5), Votes(4), Unrest(-4), Mood(Of::Security, -4)]).then("paper", 700, 1100),
                 choose("Send ministers to the protest", "Listen to the people without police protection.")
                     .only(CLOSED).pay(5, 3).odds(58, Home, &[], &[Unrest(-9), Legit(6)], &[Loyal(-6)]).then("paper", 700, 1100),
                 choose("Clear the streets by force", "End the protest with violence, as in 1988, and face condemnation.")
@@ -528,11 +528,11 @@ pub(super) static CHAINS: &[Chain] = &[
             "The chief censor reports that banned news spreads through teashops faster than he can delete it. He proposes to suspend censorship for a week. The generals consider this dangerous.",
             &[
                 choose("Suspend censorship", "Begin with one week and continue if it succeeds.")
-                    .pay(15, 0).does(&[Mood(Of::Civic, 11), Legit(6), Loyal(-6), With("USA", 6), With("GBR", 6), Relief("USA")]),
+                    .pay(15, 0).does(&[Mood(Of::Civic, 11), Legit(6), Loyal(-6), With("USA", 6), With("GBR", 6), Relief("USA"), Mood(Of::Security, -12)]),
                 choose("Allow freedom on some subjects", "Lift controls on sport, food and gardening.")
-                    .does(&[Mood(Of::Civic, 3), Legit(1)]),
+                    .does(&[Mood(Of::Civic, 3), Legit(1), Loyal(-3), Mood(Of::Security, -2)]),
                 choose("Hire more censors", "Maintain control at the expense of public trust.")
-                    .does(&[Loyal(4), Mood(Of::Civic, -6)]),
+                    .does(&[Loyal(4), Mood(Of::Civic, -6), Mood(Of::Security, 6)]),
             ]).echo(&[(Did("mmr_cleared"), "People still avoid any mention of the night on which the protest was crushed.")]),
     ]),
     chain("mmr_gas", "Myanmar's Natural Gas", Nation("MMR"), &[Over(G::Course, 1)], &[
@@ -550,11 +550,11 @@ pub(super) static CHAINS: &[Chain] = &[
             "Gas revenue is recorded at the official exchange rate, which is far below the market rate. Powerful officers keep the difference. A young finance official has brought you evidence.",
             &[
                 choose("Introduce a single rate", "End the abuse and risk conflict with the officers.")
-                    .pay(20, 0).does(&[For(Income, 26, 2000), Loyal(-11), Legit(6), Now(Administration, 3)]).mark("mmr_rate").then("fish", 800, 1200),
+                    .pay(20, 0).does(&[For(Income, 26, 2000), Loyal(-11), Legit(6), Now(Administration, 3), Mood(Of::Security, -12)]).mark("mmr_rate").then("fish", 800, 1200),
                 choose("Use part for schools and clinics", "Limit the abuse without punishing those responsible.")
-                    .odds(52, Circle, &[], &[People(Folk::Farmers, 8), Legit(4), Loyal(-3)], &[Loyal(-6)]).then("fish", 800, 1200),
+                    .odds(52, Circle, &[], &[People(Folk::Farmers, 8), Legit(4), Loyal(-3)], &[Loyal(-6)]).does(&[Mood(Of::Security, -3)]).then("fish", 800, 1200),
                 choose("Transfer the official", "Protect the officers and suppress the evidence.")
-                    .does(&[Loyal(7), Legit(-5), Now(Administration, -2)]).then("fish", 700, 1100),
+                    .does(&[Loyal(7), Legit(-5), Now(Administration, -2), Mood(Of::Security, 5)]).then("fish", 700, 1100),
             ]),
         step("fish", "The Pipeline and the Fishermen", "anchor",
             "The gas pipeline reaches the coast at a fishing village. Fishermen have lost part of their waters, and a promised school has not been built. A monk is teaching the children outdoors.",
@@ -562,7 +562,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Give the coast a share of revenue", "Guarantee the payment in the contract.")
                     .pay(10, 8).does(&[People(Folk::Minorities, 9), Unrest(-4), Now(Prestige, 3)]),
                 choose("Build the school", "Keep the promise and support the monk's work.")
-                    .pay(0, 3).does(&[Science(20), Mood(Of::Faith, 6), Now(Approval, 2)]),
+                    .pay(0, 3).does(&[Science(20), Mood(Of::Faith, 6), Now(Approval, 2), Mood(Of::Security, -3)]),
                 choose("Close the beach", "Protect the pipeline and exclude the villagers.")
                     .does(&[Unrest(4), Mood(Of::Security, 4), People(Folk::Minorities, -6)]),
             ]).echo(&[(Did("mmr_lamps"), "Homes along the coast now have electricity for the first time.")]),
@@ -584,9 +584,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Hold an open tender", "Award licences fairly to two foreign companies.")
                     .pay(10, 5).odds(66, Desk, &[(Did("mmr_rate"), 14, "honest accounts and a single rate")], &[For(Income, 34, 1800), People(Folk::Farmers, 9), Science(40)], &[Now(Cash, 10), Mood(Of::Business, -5)]),
                 choose("Prefer regional partners", "Work with familiar companies from neighbouring countries.")
-                    .does(&[For(Income, 18, 1200), Region("southeast_asia", 3), With("CHN", 4)]),
+                    .does(&[For(Income, 18, 1200), Region("southeast_asia", 3), With("CHN", 4), Mood(Of::Professionals, -4)]),
                 choose("Open the market slowly", "Limit change and avoid pressure on local firms.")
-                    .does(&[Loyal(3), Legit(1)]),
+                    .does(&[Loyal(3), Legit(1), Mood(Of::Business, -4)]),
             ]).echo(&[(Did("mmr_vote"), "Many of the new members of parliament are former political prisoners.")]),
     ]),
     // ---- North Korea -------------------------------------------------------------
@@ -595,7 +595,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The worst of the famine is over, but many children have not grown properly. A doctor from the north-east has measured the effects in her district. She asks for more food.",
             &[
                 choose("Accept foreign aid and inspectors", "Receive more food and allow outsiders to check its use.")
-                    .pay(10, 0).does(&[Now(FoodCapacity, 9), With("USA", 5), With("JPN", 4), Loyal(-5), People(Folk::Farmers, 6)]).mark("prk_aid").then("plot", 500, 900),
+                    .pay(10, 0).does(&[Now(FoodCapacity, 9), With("USA", 5), With("JPN", 4), Loyal(-5), People(Folk::Farmers, 6), Mood(Of::Security, -5)]).mark("prk_aid").then("plot", 500, 900),
                 choose("Ask only China for help", "Avoid inspections and accept a smaller supply.")
                     .odds(65, Abroad, &[(Likes("CHN", 20), 12, "good relations with Beijing")], &[Now(FoodCapacity, 6), With("CHN", 3)], &[Now(FoodCapacity, 1), People(Folk::Farmers, -5)]).then("plot", 500, 900),
                 choose("Use the army's food stores", "Give a tenth to civilians, although the marshals object.")
@@ -607,9 +607,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "Farm families may cultivate thirty square metres of their own. These plots produce three times as much as the collective fields. Officials disagree on whether to allow more private farming.",
             &[
                 choose("Let families farm more land", "Allow them to keep a third of the harvest.")
-                    .pay(15, 0).odds(62, Home, &[], &[Now(FoodCapacity, 12), Mood(Of::Farmers, 11), Loyal(-4)], &[Now(FoodCapacity, 4), Loyal(-6)]).mark("prk_family").then("flood", 700, 1100),
+                    .pay(15, 0).odds(62, Home, &[], &[Now(FoodCapacity, 12), Mood(Of::Farmers, 11), Loyal(-4)], &[Now(FoodCapacity, 4), Loyal(-6)]).does(&[Mood(Of::CivilService, -8)]).mark("prk_family").then("flood", 700, 1100),
                 choose("Equip the collective farms", "Provide fertiliser and tractors at a high cost.")
-                    .pay(5, 25).does(&[Now(FoodCapacity, 6), Plant(Good::Chemicals, 1), Loyal(2)]).then("flood", 700, 1100),
+                    .pay(5, 25).does(&[Now(FoodCapacity, 6), Plant(Good::Chemicals, 1), Loyal(2), Mood(Of::CivilService, 4)]).then("flood", 700, 1100),
                 choose("Reduce the private plots", "Enforce ideology at the expense of the harvest.")
                     .does(&[Loyal(5), Now(FoodCapacity, -4), Mood(Of::Farmers, -9)]).then("flood", 700, 1100),
             ]),
@@ -621,7 +621,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Supply villages with coal", "Remove the need to cut wood for heating.")
                     .pay(0, 14).odds(64, Desk, &[(Did("prk_family"), 8, "families care for their own land")], &[Now(FoodCapacity, 5), Now(EnergyCapacity, 4), People(Folk::Farmers, 6)], &[Now(EnergyCapacity, 1)]),
                 choose("Give the forester a medal", "Honour his work without expanding it.")
-                    .does(&[Now(Approval, 1), Loyal(1)]),
+                    .does(&[Now(Approval, 1), Loyal(1), People(Folk::Farmers, -3)]),
             ]).echo(&[(Did("prk_aid"), "People still use the strong sacks in which foreign grain was delivered.")]),
     ]).driven(&[(Under(G::Food, 90), 12)]),
     chain("prk_market", "Private Trade in North Korea", Nation("PRK"), &[], &[
@@ -629,15 +629,15 @@ pub(super) static CHAINS: &[Chain] = &[
             "When food rations stopped, many women began to sell goods to survive. Markets now operate near most railway stations, although they are illegal. Even police officers buy there.",
             &[
                 choose("Legalise the markets", "Build stalls and collect a fee, against ideological objections.")
-                    .does(&[For(Income, 24, 1800), People(Folk::Precarious, 9), Loyal(-5), Mood(Of::Business, 9)]).mark("prk_stalls").then("notes", 700, 1100),
+                    .does(&[For(Income, 24, 1800), People(Folk::Precarious, 9), Loyal(-5), Mood(Of::Business, 9), Mood(Of::CivilService, -10)]).mark("prk_stalls").then("notes", 700, 1100),
                 choose("Tolerate the markets", "Avoid a decision and lose control over trade.")
                     .does(&[For(Income, 10, 1400), Now(Administration, -1)]).then("notes", 700, 1100),
                 choose("Let traders elect a council", "Give them responsibility for running the markets.")
-                    .only(VOTE).pay(5, 0).does(&[For(Income, 18, 1600), Votes(5), People(Folk::Precarious, 7)]).then("notes", 700, 1100),
+                    .only(VOTE).pay(5, 0).does(&[For(Income, 18, 1600), Votes(5), People(Folk::Precarious, 7), Mood(Of::CivilService, -4)]).then("notes", 700, 1100),
                 choose("Collect an unofficial fee", "Raise money through the women's union without legal recognition.")
                     .only(CLOSED).pay(5, 0).does(&[For(Income, 16, 1600), Loyal(3), Legit(-2)]).then("notes", 700, 1100),
                 choose("Restrict who may sell", "Allow only women over fifty, which raises prices.")
-                    .does(&[Loyal(4), People(Folk::Precarious, -5), Now(Approval, -2)]).then("notes", 700, 1100),
+                    .does(&[Loyal(4), People(Folk::Precarious, -5), Now(Approval, -2), Mood(Of::CivilService, 5)]).then("notes", 700, 1100),
             ]),
         step("notes", "A Currency Reform", "coins",
             "Some traders have become wealthy. The planning commission wants to issue new banknotes and limit how many old ones people may exchange. This would destroy most private savings.",
@@ -647,13 +647,13 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Introduce a tax", "Announce the rules in advance and collect regular payments.")
                     .pay(10, 0).odds(58, Desk, &[(Did("prk_stalls"), 14, "traders are already registered")], &[Now(Cash, 30), Now(Administration, 2)], &[Mood(Of::Business, -6), Unrest(3)]).then("king", 800, 1200),
                 choose("Keep the present currency", "Protect savings, to the disappointment of the commission.")
-                    .does(&[Loyal(-2), Now(Approval, 1), Mood(Of::Business, 4)]).then("king", 800, 1200),
+                    .does(&[Loyal(-2), Now(Approval, 1), Mood(Of::Business, 4), Mood(Of::CivilService, -3)]).then("king", 800, 1200),
             ]),
         step("king", "Private Business in Secret", "handshake",
             "A bus company belongs officially to the transport ministry, but a former market trader runs it. The service is reliable and profitable. Some officers want a share, while others want her arrested.",
             &[
                 choose("Give her legal protection", "Allow taxpayers to own a business.")
-                    .pay(20, 0).does(&[For(Income, 26, 1800), Mood(Of::Business, 11), Loyal(-6), Legit(5)]),
+                    .pay(20, 0).does(&[For(Income, 26, 1800), Mood(Of::Business, 11), Loyal(-6), Legit(5), Mood(Of::Security, -8)]),
                 choose("Make the army a partner", "Satisfy the officers at the expense of private profit.")
                     .does(&[Loyal(7), Mood(Of::Security, 7), For(Income, 8, 1200), Mood(Of::Business, -4)]),
                 choose("Nationalise the company", "Restore state control and accept poorer service.")
@@ -667,7 +667,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build the full park", "Move the troops and gain income, against the wishes of the generals.")
                     .pay(15, 0).does(&[For(Income, 38, 1500), Land("KOR", 8, 3), Heat(At::Korea, -14), Mood(Of::Security, -9), Loyal(-3)]).mark("prk_zone").then("pie", 600, 1000),
                 choose("Build a small park", "Employ five hundred workers under strict control.")
-                    .does(&[For(Income, 15, 1500), Land("KOR", 4, 1), Heat(At::Korea, -5)]).mark("prk_zone").then("pie", 600, 1000),
+                    .does(&[For(Income, 15, 1500), Land("KOR", 4, 1), Heat(At::Korea, -5), Mood(Of::Security, -4)]).mark("prk_zone").then("pie", 600, 1000),
                 choose("Refuse the offer", "Keep the troops in place and lose the income.")
                     .does(&[Mood(Of::Security, 6), Loyal(4), Heat(At::Korea, 4)]).then("aunt", 700, 1100),
             ]),
@@ -675,9 +675,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "South Korean managers give workers chocolate cakes, which are then sold on the markets. The cakes have become a sign of the South's wealth. Party officials ask whether to ban them.",
             &[
                 choose("Allow the cakes", "Please the workers, although party officials object.")
-                    .does(&[Now(Approval, 4), Loyal(-4), Land("KOR", 4, 1), People(Folk::Workers, 7)]).then("aunt", 600, 1000),
+                    .does(&[Now(Approval, 4), Loyal(-4), Land("KOR", 4, 1), People(Folk::Workers, 7), Mood(Of::CivilService, -7)]).then("aunt", 600, 1000),
                 choose("Offer a domestic product", "Replace the cakes with sausages made in the North.")
-                    .pay(0, 3).does(&[Loyal(2), Now(Approval, 1)]).then("aunt", 600, 1000),
+                    .pay(0, 3).does(&[Loyal(2), Now(Approval, 1), People(Folk::Workers, -3), Mood(Of::CivilService, 3)]).then("aunt", 600, 1000),
                 choose("Close the park for a month", "Demand more money and risk losing the customers.")
                     .odds(35, Abroad, &[], &[Now(Cash, 25), Loyal(5)], &[For(Income, -28, 800), Land("KOR", -8, -2), Heat(At::Korea, 8), Trust("CHN", -5)]).then("aunt", 600, 1000),
             ]),
@@ -685,9 +685,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "Families divided since the Korean War are to meet for two hours in a hotel. A man of ninety-one will see his sister for the first time since childhood. Many families ask for further contact.",
             &[
                 choose("Allow letters afterwards", "Let families write to each other every month.")
-                    .pay(15, 0).odds(60, Home, &[(Did("prk_zone"), 12, "contact in the park caused no unrest")], &[Land("KOR", 10, 3), Legit(8), Heat(At::Korea, -10), Now(Prestige, 6)], &[Loyal(-7)]),
+                    .pay(15, 0).odds(60, Home, &[(Did("prk_zone"), 12, "contact in the park caused no unrest")], &[Land("KOR", 10, 3), Legit(8), Heat(At::Korea, -10), Now(Prestige, 6)], &[Loyal(-7)]).does(&[Mood(Of::Security, -5)]),
                 choose("Hold the meeting as agreed", "Allow two hours without further contact.")
-                    .does(&[Land("KOR", 4, 1), Now(Prestige, 2), Heat(At::Korea, -3)]),
+                    .does(&[Land("KOR", 4, 1), Now(Prestige, 2), Heat(At::Korea, -3), Loyal(-2), Mood(Of::Security, -2)]),
                 choose("Postpone the meeting", "Wait until military exercises are over, although many relatives are old.")
                     .does(&[Land("KOR", -6, 0), Loyal(3), Legit(-3), Heat(At::Korea, 3)]),
             ]),
@@ -709,7 +709,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build a public network", "Allow ordinary people to use mobile telephones.")
                     .pay(5, 8).does(&[For(Income, 24, 1800), People(Folk::Clerks, 9), Loyal(-6), Science(30)]).mark("prk_phones").then("youth", 800, 1200),
                 choose("Restrict it to officials", "Improve administration without giving the public access.")
-                    .pay(0, 3).does(&[Loyal(5), Now(Administration, 2)]).then("youth", 800, 1200),
+                    .pay(0, 3).does(&[Loyal(5), Now(Administration, 2), People(Folk::Clerks, -4)]).then("youth", 800, 1200),
                 choose("Require court approval for taps", "Protect private calls by law.")
                     .only(VOTE).pay(10, 5).does(&[Mood(Of::Civic, 9), Legit(5), For(Income, 14, 1600)]).then("youth", 800, 1200),
                 choose("Build it with full surveillance", "Allow telephones and let the security service listen.")
