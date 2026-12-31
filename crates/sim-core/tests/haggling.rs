@@ -201,3 +201,80 @@ fn an_eager_partner_signs_at_once() {
     propose(&mut world, &content, &them, &d);
     assert!(craft(&world).offers.is_empty());
 }
+
+/// Whoever plays, partners of every size and system bargain back, ask for something they
+/// want and give a reason.
+#[test]
+fn partners_bargain_with_every_playable_country() {
+    use TreatyArticle as A;
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("NZL"), 42).unwrap();
+    let all: Vec<CountryId> = world.countries.keys().cloned().collect();
+    assert!(all.len() > 170);
+    let mut partners = std::collections::BTreeSet::new();
+    let mut reasons = std::collections::BTreeSet::new();
+    let mut alone = vec![];
+    for me in &all {
+        world.player = me.clone();
+        let nations = &mut world.strategy.as_mut().unwrap().nations;
+        nations.get_mut(me).unwrap().influence = INFLUENCE_CAP;
+        // The governments that think best of this country, which is where talks begin.
+        let state = world.strategy.as_ref().unwrap();
+        let mut near: Vec<_> = all.iter().filter(|c| *c != me).cloned().collect();
+        near.sort_by_key(|c| (-state.opinion(me, c), c.clone()));
+        let gifts = [A::TradeAccess, A::Extradition, A::JointResearch, A::Favour];
+        let wants = [
+            A::TradeAccess,
+            A::CouncilSupport,
+            A::Extradition,
+            A::Investment,
+        ];
+        let mut found = false;
+        'talks: for them in near.iter().take(12) {
+            for (g, w) in gifts.iter().flat_map(|g| wants.iter().map(move |w| (g, w))) {
+                let d = TreatyDraft {
+                    give: vec![g.clone()],
+                    want: vec![w.clone()],
+                    years: 5,
+                    favour: false,
+                };
+                let order = StrategyAction::Statecraft(StatecraftOrder::ProposeTreaty {
+                    target: them.clone(),
+                    draft: d.clone(),
+                });
+                let quote = world.strategy_quote(&content, me, &order);
+                let score = quote.ok().and_then(|q| q.acceptance).map(|a| a.score());
+                if !score.is_some_and(|s| (0..EAGER).contains(&s)) {
+                    continue;
+                }
+                let action = Action::Strategy { action: order };
+                world.issue(&content, action).unwrap();
+                let offer = craft(&world).offers.last().cloned();
+                let Some(offer) = offer.filter(|o| {
+                    matches!(o.kind, StatecraftOfferKind::Counter { .. }) && &o.from == them
+                }) else {
+                    continue 'talks;
+                };
+                let why = world.counter_reason(&content, &offer).unwrap();
+                assert!(
+                    why.contains("It says that") || why.contains("not promise"),
+                    "{why}"
+                );
+                partners.insert(them.clone());
+                reasons.insert(why.split("It says that").last().unwrap().to_string());
+                found = true;
+                break 'talks;
+            }
+        }
+        if !found {
+            alone.push(me.0.clone());
+        }
+    }
+    println!(
+        "{} partners, {} reasons, nobody for {alone:?}",
+        partners.len(),
+        reasons.len()
+    );
+    assert!(alone.is_empty(), "nobody bargains with {alone:?}");
+    assert!(partners.len() > 40 && reasons.len() >= 3, "{reasons:?}");
+}
