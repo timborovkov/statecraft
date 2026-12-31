@@ -26,6 +26,16 @@ mod awaited;
 mod canada;
 mod character;
 mod constitution;
+#[path = "../roster/deeds/americas.rs"]
+mod deeds_americas;
+#[path = "../roster/deeds/asia.rs"]
+mod deeds_asia;
+#[path = "../roster/deeds/europe_east.rs"]
+mod deeds_europe_east;
+#[path = "../roster/deeds/europe_west.rs"]
+mod deeds_europe_west;
+#[path = "../roster/deeds/mideast_africa.rs"]
+mod deeds_mideast_africa;
 #[path = "../roster/egypt/stories.rs"]
 mod egypt;
 mod europe;
@@ -580,6 +590,11 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         threads_land::CHAINS,
         threads_state::CHAINS,
         threads_world::CHAINS,
+        deeds_americas::CHAINS,
+        deeds_asia::CHAINS,
+        deeds_europe_east::CHAINS,
+        deeds_europe_west::CHAINS,
+        deeds_mideast_africa::CHAINS,
         bubbles::CHAINS,
         italy::CHAINS,
         turkey::CHAINS,

@@ -763,3 +763,23 @@ fn every_playable_country_has_several_fitting_storylines() {
         assert!(homes.get(chain.id) >= Some(&20), "{}: {homes:?}", chain.id);
     }
 }
+
+/// A country whose focus tree was written by hand has a storyline of its own as well.
+#[test]
+fn every_own_focus_tree_sets_off_a_storyline_of_its_own() {
+    let content = Content::grand_strategy_world().unwrap();
+    let own = |code: &str| {
+        chains().any(|c| c.storyline() && matches!(c.scope, Scope::Nation(n) if n == code))
+    };
+    let trees = focus::focus_trees();
+    for tree in trees {
+        assert!(own(tree.country), "{}: no storyline", tree.country);
+    }
+    // And each of them is a playable country of the full world.
+    for chain in chains().filter(|c| c.storyline()) {
+        if let Scope::Nation(code) = chain.scope {
+            assert!(content.countries.iter().any(|d| d.id.0 == code), "{code}");
+            assert!(trees.iter().any(|t| t.country == code), "{code}");
+        }
+    }
+}

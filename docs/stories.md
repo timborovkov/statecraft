@@ -65,8 +65,8 @@ causes and without a date. The pack itself is unchanged; see
 ### Storylines
 
 A storyline grows out of **what your government did**, not out of the calendar or a lot. Its root is a
-national focus that every plan has under some name. No storyline belongs to one country: each asks for a system
-of rule and for facts about the country, and opens wherever they hold.
+national focus. The shared storylines belong to no country: each hangs on a focus that every plan has under some
+name, asks for a system of rule and for facts about the country, and opens wherever they hold.
 
 | Focus you finish | Storyline | What it is about | Where |
 |---|---|---|---|
@@ -117,6 +117,52 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
 
 Computer-run governments live through them as well. A test starts the full world and checks that every playable
 country has at least eight storylines that fit it, each told in that country's own names.
+
+#### Storylines of one country
+
+A country whose focus tree was written by hand also has a storyline of its own, set off by a focus of that tree. It
+is an entry in a shared catalogue (`roster/deeds/`), read by the same rules as every other. It is as invented
+as the rest: the places are real, the people and what happens to them are not. If the shared part of the plan has a
+fitting focus that comes earlier, that one sets it off as well. All other countries rely on the shared storylines.
+
+| Country | Storyline | Set off by |
+|---|---|---|
+| Argentina | The Price of a Steak | Independent Statistics |
+| Brazil | The School on the Hill | Favela Public Services |
+| Canada | The Last Boat Out | Recovery of the Cod Stocks |
+| China | The Village That Went to the City | Household Registration or Rights for Migrant Workers |
+| Cuba | The Best Table in Havana | Legal Small Businesses |
+| DR Congo | A Stone as Big as a Fist | Licences for Small Miners or Mines for Foreign Firms |
+| Egypt | The Weight of a Loaf | Bread Subsidy or Targeted Cash Support |
+| Ethiopia | A Letter from Downstream | Dams on the Blue Nile |
+| Finland | The Last Shop | Village Services |
+| France | The Republic of Saint-Aubin | Decentralisation |
+| Germany | The Pool of Niederau | Debt Brake |
+| Greece | The Goats of Agathi | Earthquake Friendship or Firm Line in the Aegean |
+| India | The Man Who Was Dead | National Identity Numbers |
+| Indonesia | The Neighbours' Washing | Halt to Forest Clearing or Palm Oil and Mining |
+| Iran | A Film without an Ending | Iranian Cinema |
+| Italy | The Olive Grove | Fight the Mafia |
+| Japan | The Last Pupil | Rural Revival Plan |
+| Kazakhstan | The Ships in the Sand | Dam for the Northern Aral |
+| Mexico | The City on the Lake | Water for the Capital |
+| Myanmar | The Elephants Are Out of Work | Teak Forest Protection |
+| Netherlands | The Farm in the River | Room for the Rivers |
+| North Korea | The Grandmother's Batteries | Local Markets |
+| Pakistan | The Buffalo in Class Two | Staff the Village Schools |
+| Poland | The Brass Band of Pit Seven | Retrain the Miners or Keep the Mines Open |
+| Russia | The Town at the End of the Rails | Far East Development |
+| Saudi Arabia | The First Taxi | Women's Right to Drive or Social Liberalisation |
+| South Africa | The Street That Stayed Lit | End of Power Cuts or New Coal Power Stations or Karoo Solar Power |
+| South Korea | Ten O'Clock at Night | Limit Evening Cram Schools or Reward Exam Results |
+| Spain | The Well between Two Regions | Ebro Water Transfer or Desalination and Leak Repair |
+| Sweden | The Winter Pasture | Steel Without Coal or Sami Land Rights |
+| Turkey | Number Fourteen | Earthquake-Safe Housing |
+| Ukraine | An Auction on Television | Open Privatisation or Insider Privatisation |
+| United Kingdom | The Last Pub on the Line | Industrial Renewal or Northern Rail Corridor |
+| United States | The Town outside the Gate | Peace Dividend |
+| Vietnam | The Field with Two Books | Land Use Certificates |
+| Yugoslavia | The Box under the Bed | Frozen Savings Repaid |
 
 ### Awaited occasions
 
