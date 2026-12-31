@@ -31,8 +31,19 @@ choices and consequences are fictional.
 ## Ambitions
 
 Three ambitions fit every country: **Golden Age**, **Concert of Nations** and **First Among Powers**. The others open
-for any country whose situation calls for them, and come first on the main menu. No rule asks which country it is, and
-each names the country's own regions, neighbours, export or organisation. All goals must hold at once.
+for any country whose situation calls for them, and come first on the main menu. All of them share one structure, and no
+part of it asks which country it is:
+
+1. **A measured situation offers it.** One rule reads the world as it stands: income, exports, sanctions, movements,
+   disputes, the age of the people, the views of others. The same rule refuses the order where the ambition does not fit.
+2. **It is about something.** The rule finds the country's own regions, partners, export, dispute or organisation.
+3. **Targets start from where the country stands**, such as 15 points better roads, twice today's output or no more debt
+   than today. Only marks of a healthy state, such as approval, legitimacy or calm, are the same for everybody.
+4. **Subject and targets are written down when you choose it.** They stay the same while you work on them, even when the
+   situation changes.
+5. **Names and texts are data** with gaps for the country's own names.
+
+All goals must hold at once, for ten years in total.
 
 | Ambition | Opens for a country that | Countries on 1 January 2000 | It asks for |
 |---|---|---|---|
@@ -44,7 +55,7 @@ each names the country's own regions, neighbours, export or organisation. All go
 | **More Than One Export** | gets half its export money from one group of goods | 42, such as Saudi Arabia and Zambia | Other plants, a smaller share of that export |
 | **Keep the System Alive** | has no free elections | 54, such as China and North Korea | Legitimacy, a loyal inner circle, a settled succession, calm |
 | **Open the System** | has no free elections | the same 54 | Free elections without a coup or a collapse |
-| **Settle the Old Quarrel** | is a party to a long dispute | 27, such as India, Pakistan and Ethiopia | A cooler dispute, a treaty and a better opinion on the other side |
+| **Settle the Old Quarrel** | is a main party to a long dispute | 27, such as India, Pakistan and Ethiopia | A cooler dispute, a treaty and a better opinion on the other side |
 | **Bring Back the Old Industries** | industrialised long ago and has weak industrial regions | 25, such as Poland, Belgium and the United States | Industry and roads there, content workers, no debt spree |
 | **Between Two Capitals** | needs two great powers that disagree | 71, such as South Korea, Japan and Jordan | Both like you, treaties and pacts with each, prestige |
 | **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
@@ -57,15 +68,14 @@ each names the country's own regions, neighbours, export or organisation. All go
 
 Every one of the 174 playable countries has at least one of these, and most have three to five.
 
-- **What it is about is written down when you choose it:** the regions, partners and targets stay the same while you
-  work on them, even when the situation changes.
 - **Where to act:** under **Standing**, each open goal says where you can work on it.
 - **Changing country** in the developer console keeps the ambition if it fits the new country, with that country's own
   regions and partners. Otherwise it becomes Golden Age.
 
-The limits and targets are authored for the game. Only what the simulation already tracks is counted; the ambitions add
-no rules of their own, and governments led by the computer have none. The two pairs of divided states are the only list
-of countries, kept as data beside the interests of the powers.
+How rich a region is, and income a head, start from figures for 2000. The limits and targets are authored for the game.
+Only what the simulation already tracks is counted; the ambitions add no rules of their own, and governments led by the
+computer have none. The two pairs of divided states are the only list of countries, kept as data beside the interests of
+the powers.
 
 ## Systems
 

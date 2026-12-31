@@ -4,8 +4,10 @@
 //! them, whichever it is: [`situation`] reads the world and never a name. What such an aim
 //! is about (its regions, partners, export or organisation) is written down when it is
 //! chosen, together with its targets, so that they do not move while the country works on
-//! them. [`goals`] measures progress only by what the simulation already tracks.
+//! them. [`goals`] measures progress only by what the simulation already tracks, and
+//! [`catalogue`] has the words.
 use super::*;
+mod catalogue;
 mod goals;
 mod situation;
 
@@ -148,32 +150,23 @@ impl World {
                 .map(|p| p.name.clone()),
         );
         let partners = listed((subject.partners.iter()).map(|c| views::name(content, c)));
-        let text = match ambition {
-            Ambition::Peace => "End the fighting, bring every region back under one government and keep the peace".into(),
-            Ambition::Embargo => format!("Keep the shops full and the country calm while sanctions from {partners} last"),
-            Ambition::Reunion => format!("Two governments claim one nation. Turn the border with {partners} from a front line into an open door"),
-            Ambition::Union => format!("Many people in {places} want to govern themselves. Give them reasons to stay"),
-            Ambition::Poverty => "Most families live on very little. Double what the country produces, and feed everybody on the way".into(),
-            Ambition::OneExport => format!("The country lives on {}. Build other industries before the price falls", subject.good.map_or_else(String::new, Good::lower)),
-            Ambition::Regime => "Govern without free elections, and keep people, officers and officials behind the system".into(),
-            Ambition::Opening => "Lead the country to free elections, without a coup or a collapse on the way".into(),
-            Ambition::Dispute => format!("Settle the {} dispute with {partners} before it becomes a war", subject.dispute.map_or("border", FlashpointId::label)),
-            Ambition::OldIndustry => format!("Mines and mills have closed. Bring work back to {places}"),
-            Ambition::Bridge => format!("Stay close to both {partners}, even when they pull apart"),
-            Ambition::Survival => format!("Too small to be feared. Stay free through friends, trade and treaties, first of all with {partners}"),
-            Ambition::Membership => format!("Become a full member of the {}, and be ready for it", (subject.org.as_ref()).and_then(|k| self.organisation(k)).map_or("organisation", |o| o.name.as_str())),
-            Ambition::CatchUp => "Neither poor nor rich. Build what it takes to live like the richest countries".into(),
-            Ambition::Debt => "Free the budget from its creditors, without breaking the people who pay for it".into(),
-            Ambition::Supply => "The country cannot feed or power itself. Close the gap at home, and never run short".into(),
-            Ambition::Regions => format!("{places} fell behind the rest. Bring roads, work and trust there"),
-            Ambition::Ageing => "Fewer workers must pay for more pensions every year. Make the promise last".into(),
-            Ambition::Prosperity => "Raise a well-fed, solvent and contented nation".into(),
-            Ambition::Concert => "Win allies, treaties and influence abroad".into(),
-            Ambition::Hegemony => "Become the leading economic and military power".into(),
-        };
+        let organisation = (subject.org.as_ref()).and_then(|k| self.organisation(k));
+        let text = catalogue::line(ambition)
+            .replace("{places}", &places)
+            .replace("{partners}", &partners)
+            .replace("{good}", &subject.good.map_or(String::new(), Good::lower))
+            .replace(
+                "{dispute}",
+                subject.dispute.map_or("border", FlashpointId::label),
+            )
+            .replace(
+                "{organisation}",
+                organisation.map_or("organisation", |o| &o.name),
+            );
         let text = with_articles(&text);
-        let first = text.chars().next().map(|c| c.to_uppercase().to_string());
-        first.unwrap_or_default() + text.get(1..).unwrap_or_default()
+        let mut letters = text.chars();
+        let first = letters.next().map(|c| c.to_uppercase().to_string());
+        first.unwrap_or_default() + letters.as_str()
     }
     fn organisation(&self, key: &str) -> Option<&Organisation> {
         let orgs = &self.strategy.as_ref()?.statecraft.orgs;

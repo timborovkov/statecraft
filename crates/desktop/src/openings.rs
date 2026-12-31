@@ -5,7 +5,7 @@
 use eframe::egui;
 use sim_core::{Ambition, CountryId, Scenario, SharedContent, World};
 use std::collections::BTreeMap;
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::{self, Receiver, TryRecvError};
 
 /// Ambitions with the line that says what each is about in this country.
 type Aims = BTreeMap<CountryId, Vec<(Ambition, String)>>;
@@ -40,11 +40,16 @@ impl Openings {
                 aims: Aims::new(),
             };
         }
-        if let Some(aims) = self.pending.as_ref().and_then(|r| r.try_recv().ok()) {
-            self.aims = aims;
-            self.pending = None;
+        match self.pending.as_ref().map(Receiver::try_recv) {
+            Some(Err(TryRecvError::Empty)) => return None,
+            // A world that cannot be read leaves the general ambition of a new campaign.
+            Some(read) => {
+                self.aims = read.unwrap_or_default();
+                self.pending = None;
+            }
+            None => {}
         }
-        self.aims.get(country).map(Vec::as_slice)
+        Some(self.aims.get(country).map_or(&[], Vec::as_slice))
     }
 }
 fn read(content: &SharedContent, player: CountryId, seed: u64, scenario: Scenario) -> Aims {
@@ -62,4 +67,35 @@ fn read(content: &SharedContent, player: CountryId, seed: u64, scenario: Scenari
             (id.clone(), aims)
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn the_menu_offers_what_a_new_campaign_of_each_country_would() {
+        let content: SharedContent = sim_core::Content::grand_strategy_bundled().unwrap().into();
+        let ctx = egui::Context::default();
+        let mut openings = Openings::default();
+        let mut aims = |code: &str| loop {
+            let country = CountryId(code.into());
+            let found = openings.aims(&ctx, &content, 7, Scenario::Sandbox, &country);
+            if let Some(aims) = found {
+                break aims.to_vec();
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        };
+        for code in ["CUB", "IND", "POL", "SAU"] {
+            let country = CountryId(code.into());
+            let world = World::new(&content, country.clone(), 7).unwrap();
+            let offered: Vec<_> = aims(code).into_iter().map(|(a, _)| a).collect();
+            assert_eq!(
+                offered,
+                world.ambition_choices(&content, &country),
+                "{code}"
+            );
+            assert!(!offered[0].general(), "{code}");
+        }
+        assert!(aims("nowhere").is_empty());
+    }
 }

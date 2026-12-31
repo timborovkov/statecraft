@@ -46,6 +46,7 @@ impl World {
         let (c, n) = (self.countries.get(id)?, state.nations.get(id)?);
         let mut out = AmbitionSubject::default();
         let debt = self.debt_share(content, id) / 100;
+        let grown = self.grown(id) / 100;
         let income = land_facts(&id.0).map(|f| f.income * self.grown(id) / 10_000);
         let open = self.is_competitive(content, id);
         let more =
@@ -64,8 +65,10 @@ impl World {
             }
             Ambition::Embargo => {
                 out.partners = state.trade.against(id).map(|c| c.by.clone()).collect();
+                out.partners.sort();
+                out.partners.dedup();
                 let trade = state.partners(id, Pact::Trade).len() as i64;
-                out.marks = vec![(trade + 8).min(15)];
+                out.marks = vec![(trade + 6).max(8), grown * 115 / 100];
                 !out.partners.is_empty()
             }
             Ambition::Reunion => {
@@ -104,7 +107,7 @@ impl World {
                 !out.places.is_empty()
             }
             Ambition::Poverty => {
-                out.marks = vec![more(c.administration, 30, 70, 85), debt.max(80)];
+                out.marks = vec![more(c.administration, 30, 70, 85), debt.max(80), grown * 2];
                 income.is_some_and(|v| v < POOR)
             }
             Ambition::OneExport => {
@@ -136,7 +139,7 @@ impl World {
                 out.places = ids(&old);
                 out.marks = self.renewal_marks(&out.places, debt);
                 old.len() >= 2
-                    && above_65(id) >= LONG_INDUSTRIAL
+                    && self.above_65(id) >= LONG_INDUSTRIAL
                     && income.is_some_and(|v| v >= INDUSTRIAL)
             }
             Ambition::Bridge => {
@@ -156,8 +159,7 @@ impl World {
                     .unwrap_or(0);
                 let deals = state.partners(id, Pact::Trade).len() as i64;
                 out.marks = vec![more(coolest, 25, 40, 75), (deals + 4).max(6), debt.max(50)];
-                land_facts(&id.0).is_some_and(|f| f.people < SMALL * 1_000_000)
-                    && out.partners.len() == 2
+                self.people(id) < SMALL * 1_000_000 && out.partners.len() == 2
             }
             Ambition::Membership => {
                 // The closest union first: it changes a country most.
@@ -173,6 +175,7 @@ impl World {
                     more(c.administration, 25, 80, 92),
                     more(self.average_infrastructure(id), 10, 45, 85),
                     debt.max(60),
+                    grown * 160 / 100,
                 ];
                 income.is_some_and(|v| (POOR..RICH).contains(&v))
             }
@@ -207,10 +210,18 @@ impl World {
                     year.payers * 110 / year.pensioners.max(1),
                     debt.max(60),
                 ];
-                above_65(id) >= OLD
+                self.above_65(id) >= OLD
             }
         };
         fits.then_some(out)
+    }
+    fn people(&self, id: &CountryId) -> i64 {
+        self.population_of(&id.0).ages.iter().sum()
+    }
+    /// Percent of the people above 65.
+    fn above_65(&self, id: &CountryId) -> i64 {
+        let old: i64 = self.population_of(&id.0).ages[13..].iter().sum();
+        old * 100 / self.people(id).max(1)
     }
     /// Regions a government holds, less those that a movement runs.
     pub(super) fn governed(&self, id: &CountryId) -> i64 {
@@ -386,10 +397,6 @@ impl World {
         });
         all.into_iter().take(2).cloned().collect()
     }
-}
-/// Percent of the people above 65 in 2000.
-fn above_65(id: &CountryId) -> i64 {
-    land_facts(&id.0).map_or(0, |f| f.ages[13..].iter().sum::<i64>() / 100)
 }
 fn ids(regions: &[Region]) -> Vec<String> {
     (regions.iter().take(PLACES))

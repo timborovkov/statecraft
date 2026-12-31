@@ -225,7 +225,7 @@ impl World {
                 approval(60),
                 unrest(20),
                 agreements(subject.mark(0)),
-                output(115),
+                output(subject.mark(1)),
             ],
             Ambition::Reunion => {
                 let one_state = (state.unions.federations.iter()).any(|f| {
@@ -275,7 +275,7 @@ impl World {
                 ]
             }
             Ambition::Poverty => vec![
-                output(200),
+                output(subject.mark(2)),
                 supplied(95),
                 administration(subject.mark(0)),
                 unrest(25),
@@ -413,7 +413,7 @@ impl World {
                 ]
             }
             Ambition::CatchUp => vec![
-                output(160),
+                output(subject.mark(3)),
                 administration(subject.mark(0)),
                 at_least(
                     "Average roads, ports and grid",

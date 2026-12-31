@@ -58,7 +58,10 @@ fn every_playable_country_has_ambitions_that_fit_it() {
             *seen.entry(ambition).or_default() += 1;
             let subject = world.ambition_subject(&content, country, ambition).unwrap();
             let text = world.ambition_text(&content, ambition, &subject);
-            assert!(text.len() > 40 && !text.contains("  "), "{who}: {text}");
+            assert!(
+                text.len() > 40 && !text.contains(['{', '}']) && !text.contains("  "),
+                "{who}: {text}"
+            );
             assert!(text.chars().next().unwrap().is_uppercase(), "{who}: {text}");
             let goals = world.ambition_progress(&content, country, ambition, &subject);
             assert!(goals.len() >= 4, "{who} {ambition:?}");
@@ -125,14 +128,27 @@ fn an_ambition_keeps_its_places_and_targets_once_chosen() {
 }
 
 #[test]
-fn an_ambition_that_does_not_fit_is_refused() {
-    let (content, mut world) = new("DEU");
-    for ambition in [Ambition::Regime, Ambition::Embargo, Ambition::Poverty] {
-        assert!(world.ambition_goals(&content, ambition).is_empty());
-        let refused = aim(&content, &mut world, ambition).unwrap_err();
-        assert!(refused.contains(ambition.label()), "{refused}");
+fn every_ambition_that_does_not_fit_is_refused() {
+    for code in VARIED {
+        let (content, mut world) = new(code);
+        let choices = world.ambition_choices(&content, &id(code));
+        for ambition in Ambition::ALL.iter().filter(|a| !choices.contains(a)) {
+            assert!(world.ambition_goals(&content, *ambition).is_empty());
+            let refused = aim(&content, &mut world, *ambition).unwrap_err();
+            assert!(refused.contains(ambition.label()), "{refused}");
+        }
+        assert_eq!(now(&world).ambition, Ambition::Prosperity);
     }
-    assert_eq!(now(&world).ambition, Ambition::Prosperity);
+}
+
+#[test]
+fn growth_counts_from_the_day_an_ambition_is_chosen() {
+    let (content, mut world) = new("IND");
+    let target = |world: &World| goal(&content, world, Ambition::Poverty, "Output").target;
+    assert_eq!(target(&world), 200);
+    let book = state(&mut world).economy.books.get_mut("IND").unwrap();
+    book.grown = book.grown * 3 / 2;
+    assert_eq!(target(&world), 300);
 }
 
 #[test]
