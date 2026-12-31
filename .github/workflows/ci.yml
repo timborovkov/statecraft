@@ -1,13 +1,15 @@
 name: Rust CI
 
 # Only pull requests into main run this. One stacked on another pull request is
-# tested when its turn comes: once its base is main, push to it or start this
-# workflow on its branch. Until then the check is missing, so it cannot merge.
+# tested when its turn comes: changing its base to main is an "edited" event. Until
+# then the check is missing, so it cannot merge. Pull requests into production run
+# full-validation.yml instead.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,8 @@ permissions:
 
 concurrency:
   group: rust-ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # An edited title or description waits for the running tests, then reuses their pass.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' }}
 
 env:
   CARGO_TERM_COLOR: always
