@@ -87,11 +87,12 @@
   },
   {
    "code": "BGD",
-   "story": "day_clinic",
-   "scene": "The wells that were dug to save people from dirty water turned out to contain arsenic, and millions drink from them every day.",
-   "lead": "The wells were meant to save lives. There is poison in them.",
+   "story": "day_storm",
+   "scene": "In the summer of 1998 two thirds of the country stood under water for weeks, and many who lost their homes have still not found new ones.",
+   "lead": "The great flood is over, and the next rains come every year.",
    "sources": [
-    "https://en.wikipedia.org/wiki/Arsenic_contamination_of_groundwater"
+    "https://en.wikipedia.org/wiki/1998_Bangladesh_floods",
+    "https://www.fao.org/4/w9872e/pays/bgd9809e.htm"
    ]
   },
   {
@@ -153,9 +154,9 @@
   },
   {
    "code": "BTN",
-   "story": "day_camps",
+   "story": "day_peoples",
    "scene": "Thousands who speak Nepali were expelled from the kingdom, and foreign separatists have built camps of their own in the southern forests.",
-   "lead": "There are camps in your forests, and camps abroad full of people who call this home."
+   "lead": "Many who once called this home sit in camps abroad, and those who stayed are listening."
   },
   {
    "code": "BWA",
@@ -186,7 +187,7 @@
   },
   {
    "code": "CHL",
-   "story": "day_vote",
+   "story": "day_change",
    "scene": "The second round for the presidency is on 16 January 2000, after a first round that nobody won.",
    "lead": "In fifteen days the country chooses a president, and nobody dares to guess whom."
   },
@@ -234,9 +235,9 @@
   },
   {
    "code": "COM",
-   "story": "day_land",
-   "scene": "The island of Anjouan declared itself independent in 1997, and the army has since taken power in the capital.",
-   "lead": "One of your islands has left, and it does not answer letters."
+   "story": "day_soldiers",
+   "scene": "Soldiers took power in April 1999, two years after the island of Anjouan had declared itself independent.",
+   "lead": "The soldiers govern in the capital, and one of your islands does not answer letters."
   },
   {
    "code": "CPV",
@@ -450,7 +451,7 @@
   },
   {
    "code": "HRV",
-   "story": "day_vote",
+   "story": "day_change",
    "scene": "The first president died in December 1999, and a new parliament will be elected on 3 January 2000.",
    "lead": "The first president is dead, and the country votes in two days.",
    "sources": [
@@ -460,8 +461,11 @@
   {
    "code": "HTI",
    "story": "day_result",
-   "scene": "The elections have been put off again and again, and people are killed for their politics.",
-   "lead": "The elections are late, and the streets do not wait for them."
+   "scene": "The result of the Senate election of April 1997 is still disputed, and the vote that should settle it has been put off again and again.",
+   "lead": "An old result is still disputed, the new vote is late, and the streets do not wait.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1997_Haitian_parliamentary_election"
+   ]
   },
   {
    "code": "HUN",
@@ -687,7 +691,7 @@
   },
   {
    "code": "MKD",
-   "story": "day_camps",
+   "story": "day_peoples",
    "scene": "The refugees of the war in Kosovo have mostly gone home, but the strain between the communities has stayed.",
    "lead": "The refugees have gone, and the bill and the mistrust have stayed."
   },

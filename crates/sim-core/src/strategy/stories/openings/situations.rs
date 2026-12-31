@@ -22,7 +22,7 @@ pub(super) static OPENINGS: &[Opening] = &[
     Opening { chain: "day_circle", goals: &["home_strong_hand", "home_books", "civil_service"], ahead: "The circle shows in a few weeks what it thinks of your list." },
     Opening { chain: "day_vote", goals: &["home_books", "open_government"], ahead: "The next surprise of the campaign comes in a few weeks." },
     Opening { chain: "day_result", goals: &["home_handover", "home_ballot", "home_watchdog", "open_government"], ahead: "The other side gives its answer in a few weeks." },
-    Opening { chain: "day_change", goals: &["home_books", "civil_service"], ahead: "Your first weeks in office are judged soon." },
+    Opening { chain: "day_change", goals: &["home_books", "civil_service"], ahead: "The first strike of the new year comes in a few weeks." },
     Opening { chain: "day_case", goals: &["home_watchdog", "open_government"], ahead: "The case returns to your desk in a few weeks." },
     Opening { chain: "day_peoples", goals: &["home_many_languages", "home_councils", "social_contract"], ahead: "The communities answer in a few weeks." },
     Opening { chain: "day_streets", goals: &["home_watchdog", "social_contract"], ahead: "The police count again in a few weeks." },
@@ -150,7 +150,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-4), Mood(Of::Security, 4), Now(Prestige, -2)]).mark("day_soldiers_time").then("pay", 30, 45),
             ]),
         step("pay", "A Delegation of Sergeants", "medal",
-            "Twelve sergeants wait in the courtyard of the ministry. They have left their weapons at the gate, which is meant as a message. They want barracks with roofs, promotion by service, and a word about the winter's events.",
+            "Twelve sergeants wait in the courtyard of the ministry. They have left their weapons at the gate, which is meant as a message. They want barracks with roofs, promotion by service, and a word about how all this began.",
             &[
                 choose("Promise a pardon for all sides", "Nobody is asked what was done. Peace now, and questions for later governments.")
                     .does(&[Mood(Of::Security, 7), Legit(-5), Mood(Of::Civic, -6)]),
@@ -258,7 +258,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]),
     chain("day_surplus", "Money to Spare", System(ANY), &[], &[
         step("wishes", "Eleven Ministries, Eleven Plans", "vault",
-            "{scene} The finance minister calls it the most dangerous moment of all: every ministry in {country} has written down what it would do with the money, and every plan is reasonable.",
+            "{scene} More money comes in than anybody had planned, and the finance minister calls it the most dangerous moment of all: every ministry in {country} has written down what it would do with it, and every plan is reasonable.",
             &[
                 choose("Lower taxes", "People know best what they need. Firms cheer, hospitals do not.")
                     .does(&[Now(Approval, 3), Mood(Of::Business, 6), Mood(Of::Professionals, -5), For(Income, -8, 900)]).mark("day_surplus_tax").then("prices", 30, 45),
@@ -270,7 +270,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, 10), Now(Approval, -2), Mood(Of::Labour, -3)]).mark("day_surplus_save").then("prices", 30, 45),
             ]),
         step("prices", "Too Few Hands", "house",
-            "Builders in {country} answer the telephone in spring and come in autumn. Flats cost more than last year, and firms look for staff who do not exist. A good year has its own way of becoming a problem.",
+            "Builders in {country} answer the telephone today and come next year. Flats cost more than last year, and firms look for staff who do not exist. A good year has its own way of becoming a problem.",
             &[
                 choose("Invite workers from abroad", "The jobs are filled, and the question of who belongs here arrives with them.")
                     .does(&[For(Income, 8, 900), Mood(Of::Business, 6), Mood(Of::Labour, -5), Now(Approval, -1)]),
@@ -326,7 +326,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Income, 8, 900), Mood(Of::Business, 7), Mood(Of::Labour, -8)]).mark("day_work_cheap").then("gate", 30, 45),
                 choose("Look for an investor", "One large factory would change a whole province. Everybody else is courting it too.")
                     .pay(10, 0).odds(45, Abroad, &[], &[For(Production, 3, 1200), Mood(Of::Labour, 5), Now(Approval, 2)], &[Now(Prestige, -2), Now(Approval, -2)]).mark("day_work_guest").then("gate", 30, 45),
-                choose("Say that growth takes time", "It is true, and it is cold outside.")
+                choose("Say that growth takes time", "It is true, and it feeds nobody this month.")
                     .does(&[Now(Approval, -3), Mood(Of::Business, 3)]).mark("day_work_wait").then("gate", 30, 45),
             ]),
         step("gate", "The Works Announce a Closure", "warning",
@@ -493,8 +493,8 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
     ]),
     chain("day_change", "New Names on the Doors", System(ANY), &[], &[
-        step("desk", "A Hundred Days Begin", "briefcase",
-            "{scene} Boxes stand in the corridors, and the telephones ring for people who no longer work here. You can do one thing first, and everybody will remember which one it was.",
+        step("desk", "Boxes in the Corridors", "briefcase",
+            "{scene} Boxes stand in the corridors, and nobody is sure any more whose telephone is ringing. You can do one thing first, and everybody will remember which one it was.",
             &[
                 choose("Open the books", "Show what the treasury really holds. Some of the holes were made by friends.")
                     .does(&[Legit(5), Mood(Of::Business, -4), Mood(Of::CivilService, -4), Now(Approval, 2)]).mark("day_change_books").then("strike", 30, 45),
@@ -506,7 +506,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, 2), Now(Administration, -1)]).mark("day_change_tour").then("strike", 30, 45),
             ]),
         step("strike", "The First Strike", "fist",
-            "The nurses have waited for a new government before asking for new wages. They walk out on Monday. The finance minister says that whoever comes first sets the price for everybody else.",
+            "The nurses have waited for the change at the top before asking for new wages. They walk out on Monday. The finance minister says that whoever comes first sets the price for everybody else.",
             &[
                 choose("Pay what they ask", "The wards open again on Tuesday, and the teachers call on Wednesday.")
                     .pay(0, 9).does(&[Mood(Of::Professionals, 8), Now(Approval, 2), Mood(Of::Business, -4)]),
@@ -517,7 +517,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).echo(&[
                 (Did("day_change_books"), "They have read the books that you opened and found a line that they like."),
                 (Did("day_change_promise"), "They were glad about the promise you kept, and they were promised something too."),
-                (Did("day_change_team"), "The officials who refused them last year are the same ones as this year."),
+                (Did("day_change_team"), "The officials who refused them last year still sit at the same desks."),
                 (Did("day_change_tour"), "You wrote down what they said on your tour, and they ask for the notebook."),
             ]),
     ]),
@@ -560,7 +560,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[People(Folk::Minorities, 6), Mood(Of::CivilService, -7), Legit(2)]).mark("day_peoples_jobs").then("team", 30, 45),
                 choose("Send the elders of all sides on tour", "They arrive in one bus, and that is most of the message.")
                     .odds(60, Home, &[], &[Unrest(-5), Legit(3)], &[Unrest(2), Now(Approval, -2)]).mark("day_peoples_bus").then("team", 30, 45),
-                choose("Speak to the majority", "They vote, they work, and they feel forgotten too.")
+                choose("Speak to the majority", "They work, they pay, and they feel forgotten too.")
                     .does(&[Now(Approval, 4), People(Folk::Minorities, -8), Unrest(2)]).mark("day_peoples_most").then("team", 30, 45),
             ]),
         step("team", "The Football Match", "trophy",
@@ -699,7 +699,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]),
     chain("day_door", "The Open Door", System(ANY), &[], &[
         step("treaty", "A Pen Lies Ready", "globe",
-            "{scene} The trade minister says that a country which opens its door this year will be rich in twenty. The minister for heavy industry says that a door also lets in the cold. Both have brought figures.",
+            "{scene} The trade minister says that a country which opens its door this year will be rich in twenty. The minister for industry says that a door also lets in the cold. Both have brought figures.",
             &[
                 choose("Open quickly", "Foreign firms come first where others hesitate. Old factories get no time to learn.")
                     .does(&[For(Income, 12, 1200), Mood(Of::Business, 6), Mood(Of::Labour, -7), Now(Approval, -1)]).mark("day_door_fast").then("harbour", 30, 45),
@@ -728,9 +728,9 @@ pub(super) static CHAINS: &[Chain] = &[
     ]),
     chain("day_storm", "What Must Be Rebuilt", System(ANY), &[], &[
         step("mud", "The Cameras Have Left", "waves",
-            "{scene} The helicopters and the reporters have gone. What remains is broken stone, people in borrowed coats and a list of everything that was promised while the cameras were there.",
+            "{scene} The helicopters and the reporters have gone. What remains is broken stone, people in borrowed clothes and a list of everything that was promised while the cameras were there.",
             &[
-                choose("Rebuild fast", "Roofs before summer. Nobody asks whether they stand in the right place.")
+                choose("Rebuild fast", "Roofs within months. Nobody asks whether they stand in the right place.")
                     .pay(0, 14).does(&[Now(Approval, 5), Mood(Of::Labour, 5), Unrest(-2)]).mark("day_storm_fast").then("winter", 30, 45),
                 choose("Rebuild in safer places", "It takes longer, and people must leave the graves of their parents.")
                     .pay(0, 8).odds(55, Home, &[], &[Legit(5), Now(Administration, 1)], &[Now(Approval, -4), Unrest(2)]).mark("day_storm_safe").then("winter", 30, 45),
@@ -815,7 +815,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]),
     chain("day_ship", "The Next Ship", System(ANY), &[], &[
         step("quay", "Everything Comes over the Water", "anchor",
-            "{scene} The harbour master has reported to you every New Year for as long as anybody can remember. This time he has brought two photographs. One shows the quay, and the other shows the crack in it.",
+            "{scene} The harbour master has made his report every New Year for as long as anybody can remember. This time he has brought two photographs. One shows the quay, and the other shows the crack in it.",
             &[
                 choose("Repair the harbour now", "Without it there is no flour, no fuel and no postcards.")
                     .pay(0, 10).does(&[For(Income, 10, 1200), Mood(Of::Business, 5), Mood(Of::Labour, 3)]).mark("day_ship_quay").then("guests", 30, 45),
@@ -832,7 +832,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Sign the lease", "Four hundred jobs and one well.")
                     .does(&[For(Income, 14, 1800), Mood(Of::Farmers, -6), Now(Approval, -1), Mood(Of::Business, 5)]),
                 choose("Let them build smaller", "Half the rooms, their own water, and the nets stay.")
-                    .odds(55, Desk, &[(Did("day_ship_quay"), 10, "the new quay makes the island attractive"), (Did("day_ship_rope"), -8, "they have seen the crack")], &[For(Income, 9, 1800), Now(Approval, 3)], &[Mood(Of::Business, -5), Now(Prestige, -1)]),
+                    .odds(55, Desk, &[(Did("day_ship_quay"), 10, "the new quay makes the place attractive"), (Did("day_ship_rope"), -8, "they have seen the crack")], &[For(Income, 9, 1800), Now(Approval, 3)], &[Mood(Of::Business, -5), Now(Prestige, -1)]),
                 choose("Keep the beach for everybody", "It is the only one that is still free on Sundays.")
                     .does(&[Now(Approval, 3), Mood(Of::Business, -6)]),
             ]).echo(&[

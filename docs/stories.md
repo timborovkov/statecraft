@@ -82,7 +82,7 @@ A Winter of Flu.
 | The War at Home | a war inside the country | 11 |
 | The Unquiet Border | soldiers at a border that is not quiet, or beyond it | 9 |
 | The Crown and the Voices | a crown and those who ask for a say | 4 |
-| The Barracks and the Ballot | soldiers who govern | 3 |
+| The Barracks and the Ballot | soldiers who govern | 4 |
 | One Source of Income | a state that lives from one source of income | 11 |
 | The Inner Circle | a small circle around one leader or party | 5 |
 | The Creditors' Letter | old loans | 6 |
@@ -90,21 +90,21 @@ A Winter of Flu.
 | A Classroom without a Teacher | children without teachers | 2 |
 | Looking for Work | people without work | 9 |
 | A Peace on Paper | a peace that is still young | 10 |
-| The Other Side of the Line | a part of the country outside its control | 5 |
-| Guests without a Date | refugees in the country or from it | 3 |
-| The Year of the Vote | a vote in the coming year | 15 |
+| The Other Side of the Line | a part of the country outside its control | 4 |
+| Guests without a Date | refugees in the country or from it | 1 |
+| The Year of the Vote | a vote later in the year | 13 |
 | The Result Nobody Accepts | a result that one side rejects | 5 |
-| New Names on the Doors | a new government or a change of office | 5 |
+| New Names on the Doors | a new government, or one that is about to change | 7 |
 | A File That Will Not Close | a crime, accident or contract that waits for answers | 7 |
-| Under One Roof | communities under one roof | 12 |
+| Under One Roof | communities under one roof | 14 |
 | After Dark | crime and gangs | 4 |
 | Money That Melts | prices that run away | 5 |
 | The Price of a Meal | the cost of living | 2 |
 | The List from Brussels | the road into the European Union | 6 |
 | The Open Door | opening to world trade | 3 |
-| What Must Be Rebuilt | rebuilding after a disaster | 6 |
+| What Must Be Rebuilt | rebuilding after a disaster | 7 |
 | Before the Next Harvest | food that does not last | 3 |
-| A Quiet Emergency | an illness few talk about | 3 |
+| A Quiet Emergency | an illness few talk about | 2 |
 | The Next Ship | islands and coasts that live from the harbour | 6 |
 
 ### Awaited occasions
