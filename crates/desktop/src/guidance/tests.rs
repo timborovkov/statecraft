@@ -443,7 +443,8 @@ fn main_numbers_explain_themselves() {
 fn every_map_mode_can_be_chosen_from_the_menu() {
     let ctx = egui::Context::default();
     let size = (1600.0, 1000.0);
-    let mut app = app(&ctx, start("GBR"));
+    // A country without a letter on its first day, which would cover the map.
+    let mut app = app(&ctx, start("DEU"));
     click(&ctx, &mut app, size, "Political");
     let words = settle(&ctx, &mut app, size);
     for lens in grand::lens::Lens::ALL {
