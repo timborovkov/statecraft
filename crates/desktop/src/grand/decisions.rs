@@ -125,25 +125,36 @@ pub(super) fn instruction(ui: &mut Ui, world: &World, errand: Errand) -> Option<
     let text = RichText::new(errand.label())
         .font(body(13.5))
         .color(PARCHMENT);
-    ui.checkbox(&mut on, text)
-        .on_hover_text(errand.rule())
-        .changed()
-        .then_some(Outcome::Order(StrategyAction::Statecraft(
-            StatecraftOrder::Instruct { errand, on },
-        )))
+    let ticked = ui.scope(|ui| {
+        // An empty box needs a frame to be seen on the dark paper.
+        ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0_f32, MUTED);
+        ui.checkbox(&mut on, text).on_hover_text(errand.rule())
+    });
+    (ticked.inner.changed()).then_some(Outcome::Order(StrategyAction::Statecraft(
+        StatecraftOrder::Instruct { errand, on },
+    )))
 }
-/// Offers on a small paper to leave every matter of its kind to the foreign minister.
-fn leave_to_minister(ui: &mut Ui, world: &World, errand: Option<Errand>) -> Option<Outcome> {
+/// Offers on a small paper to leave every matter of its kind to the foreign minister. The
+/// paper then leaves the desk; the minister answers it the next day.
+fn leave_to_minister(
+    ui: &mut Ui,
+    world: &World,
+    errand: Option<Errand>,
+    id: u64,
+) -> Option<Outcome> {
     let errand = errand?;
-    ui.horizontal_wrapped(|ui| {
+    let given = ui.horizontal_wrapped(|ui| {
         ui.label(
             RichText::new("Leave these to the foreign minister:")
                 .font(body(13.5))
                 .color(MUTED),
         );
         instruction(ui, world, errand)
-    })
-    .inner
+    });
+    if given.inner.is_some() && !world.delegated(errand) {
+        shelve(ui.ctx(), world, id);
+    }
+    given.inner
 }
 /// The reason a paper has come now, below what it says.
 pub(super) fn why_now(ui: &mut Ui, text: &str) {
@@ -844,7 +855,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
             let small = world
                 .proposal_can_wait(content, proposal)
                 .then_some(Errand::Treaties);
-            outcome = leave_to_minister(ui, world, small).or(outcome.take());
+            outcome = leave_to_minister(ui, world, small, proposal.id).or(outcome.take());
             later(ui, world, proposal.expires, proposal.id);
             outcome
         })
@@ -954,7 +965,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 Letter::Vote(o, m) => council::orgs::vote_letter(ui, content, world, o, m),
                 Letter::Home(_, h) => council::orgs::home_terms(ui, content, world, h),
             };
-            let outcome = leave_to_minister(ui, world, small).or(outcome);
+            let outcome = leave_to_minister(ui, world, small, id).or(outcome);
             later(ui, world, expires, id);
             outcome
         })

@@ -44,6 +44,7 @@ impl Board {
                 "No crisis today. A demand backed by friends can win without a shot.",
             );
         }
+        outcome = instructions(ui, world).or(outcome);
         if !crises.iter().any(|c| c.leads(me).is_some()) {
             theme::section(ui, "Press a demand");
             let mut targets: Vec<CountryId> =

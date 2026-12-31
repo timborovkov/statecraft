@@ -80,10 +80,7 @@ impl Council {
         tabs(ui, &mut self.page, &options);
         ui.add_space(2.0);
         match self.page {
-            Page::Crises => {
-                let out = self.board.show(ui, content, world, state);
-                instructions(ui, world).or(out)
-            }
+            Page::Crises => self.board.show(ui, content, world, state),
             Page::Flashpoints => self.flashpoints.show(ui, content, world, state),
             Page::Alliances => self.alliances.show(ui, content, world, state),
             Page::Assembly => self.assembly.show(ui, content, world, state),

@@ -62,7 +62,8 @@ No government asks for a visit, closer relations, sanctions or an embargo while 
 decline, for want of money or for another reason.
 
 **Standing instructions.** You can leave small matters to the foreign minister, kind by kind: tick the
-box on a small paper, or use the list at the foot of the *Crises* page. The minister only touches
+box on a small paper, or use the list on the *Crises* page. A paper you
+hand over leaves your desk. The minister only touches
 papers that would wait in the tray, and reports each one in the news with the main reason.
 
 | Kind | What the minister does |
