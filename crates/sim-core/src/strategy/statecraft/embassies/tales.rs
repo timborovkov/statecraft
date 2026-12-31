@@ -53,6 +53,7 @@ const COLD_LANDS: &[&str] = &["europe", "eurasia", "north_america"];
 const EURASIA: &[&str] = &["eurasia"];
 const DRY_LANDS: &[&str] = &["middle_east", "north_africa"];
 const ASIA: &[&str] = &["south_asia", "southeast_asia", "east_asia"];
+const SOUTHERN_ASIA: &[&str] = &["south_asia", "southeast_asia"];
 const EAST_ASIA: &[&str] = &["east_asia"];
 const TROPICS: &[&str] = &[
     "africa",
@@ -190,7 +191,7 @@ pub(super) const TALES: &[Tale] = &[
     // ---- Our diplomat's car, or worse ---------------------------------------------------
     tale("car_cyclist", K::Accident, Abroad, WEST, Any, "the cyclist",
         "One of your diplomats in {them} has run down a cyclist after a reception. The family wants a trial."),
-    tale("car_rickshaw", K::Accident, Abroad, ASIA, Any, "the row of rickshaws",
+    tale("car_rickshaw", K::Accident, Abroad, SOUTHERN_ASIA, Any, "the row of rickshaws",
         "A car of your embassy in {them} drove through a red light and into a row of rickshaws. Four drivers are in hospital, and the others have parked across the embassy gate. The families want a trial."),
     tale("car_boat", K::Accident, Abroad, SEAS, Any, "the speedboat",
         "Your naval officer in {them} took a speedboat out after dark and hit a fishing boat. A man lost a leg. The family wants a trial."),
