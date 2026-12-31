@@ -219,6 +219,7 @@ impl World {
         let over = |c: &Chain| self.ledger(id).is_some_and(|l| l.ended.contains_key(c.id));
         let ready: Vec<_> = chains()
             .filter(|c| c.storyline() && c.rules() & rule != 0 && !over(c))
+            .filter(|c| self.has_everybody(c))
             .filter(|c| match c.scope {
                 Scope::Nation(n) => n == id.0,
                 Scope::System(_) => true,

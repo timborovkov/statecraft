@@ -111,7 +111,30 @@ fn pick<T>(world: &World, key: &str, most: usize, mut list: Vec<(i64, T)>) -> Op
     Some(list.swap_remove(at).1)
 }
 
+impl Chain {
+    /// The countries that its answers name by their code.
+    pub(super) fn named(&self) -> impl Iterator<Item = &'static str> {
+        let answers = self.steps.iter().flat_map(|s| s.choices);
+        let effects = answers.flat_map(|c| {
+            let odds = c.gamble.iter().flat_map(|g| g.good.iter().chain(g.bad));
+            c.sure.iter().chain(odds)
+        });
+        effects.filter_map(|f| match f {
+            Fx::With(who, _) | Fx::Trust(who, _)
+                if !["all", FRIEND, OTHER, RIVAL, NEAR].contains(who) =>
+            {
+                Some(*who)
+            }
+            _ => None,
+        })
+    }
+}
 impl World {
+    /// Whether every country the story names is part of this campaign. A smaller world
+    /// does not have them all.
+    pub(super) fn has_everybody(&self, chain: &Chain) -> bool {
+        (chain.named()).all(|c| self.countries.contains_key(&CountryId(c.into())))
+    }
     /// Finds everything a storyline speaks of, or nothing if this country lacks a part.
     pub(super) fn story_cast(
         &self,
