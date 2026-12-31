@@ -97,11 +97,15 @@ pub(crate) fn leader_card(ui: &mut Ui, content: &Content, world: &World, id: &Co
             let (icon, text, color) = if warm {
                 (
                     "handshake",
-                    format!("Wants a fresh start with {them}"),
+                    sim_core::with_articles(&format!("Wants a fresh start with {them}")),
                     GOOD,
                 )
             } else {
-                ("x_circle", format!("Has little time for {them}"), BAD)
+                (
+                    "x_circle",
+                    sim_core::with_articles(&format!("Has little time for {them}")),
+                    BAD,
+                )
             };
             chip(ui, icon, &text, color);
         }
