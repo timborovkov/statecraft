@@ -132,7 +132,7 @@ impl World {
         self.table_mut().heard.push(plan.key.into());
         self.table_card(content, format!("{CARD}plan:{}", plan.key));
     }
-    fn read_lately(&self, event: &str) -> bool {
+    pub(super) fn read_lately(&self, event: &str) -> bool {
         let today = self.day.units();
         self.cabinet_table().is_some_and(|t| {
             // Every leak reads the same, whoever it was.
@@ -157,7 +157,7 @@ impl World {
         self.wing_mood(m.wing, -5);
         format!("{} resigns from the cabinet.", m.name)
     }
-    fn table_card(&mut self, content: &Content, event: String) {
+    pub(super) fn table_card(&mut self, content: &Content, event: String) {
         let Some(card) = self.cabinet_card(content, &event) else {
             return;
         };
