@@ -330,12 +330,13 @@ impl World {
         let size = self.gdp(content, id);
         let need = short.max(size / 200);
         let most = (size / 20).min(size * 3 / 2 - self.countries[id].debt.0);
+        let least = self.bps(content, id, SMALLEST_SALE_BPS);
         // The mood of the day moves demand by ten, so a sale at 36 cannot fail.
         let mut offers: Vec<(i64, BondPlan)> = [2, 3, 4, 5, 6]
             .into_iter()
             .map(|halves| (need * halves / 2).min(most))
             .chain([need / 2, need / 4].map(|part| part.min(most)))
-            .filter(|amount| *amount > 0)
+            .filter(|amount| *amount >= least)
             .flat_map(|amount| self.sale_plans(content, id, Money(amount), 36))
             .map(|plan| {
                 let taken = i64::from(self.expected_demand(content, id, &plan));

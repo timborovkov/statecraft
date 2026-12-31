@@ -969,6 +969,26 @@ fn the_debt_office_asks_wary_lenders_for_more_than_it_needs() {
         );
     }
 }
+/// Nobody lends beyond 150% of a year's output, and just below it the office sells no scraps.
+#[test]
+fn the_debt_office_stops_at_the_limit_of_the_debt() {
+    let (content, opening) = campaign("GBR");
+    let sold_with_room = |bps: i64| {
+        let mut world = opening.clone();
+        empty_the_treasury(&mut world);
+        let size = gdp(&content, "GBR");
+        let c = &mut **world.countries.get_mut(&id("GBR")).unwrap();
+        let more = size * 3 / 2 - size * bps / 10_000 - c.debt.0;
+        c.debt.0 += more;
+        let bonds = &mut c.financing.as_mut().unwrap().instruments;
+        let last = bonds.iter_mut().max_by_key(|b| b.maturity_day).unwrap();
+        last.outstanding.0 += more;
+        run(&mut world, &content, 15);
+        mine(&world).borrowed
+    };
+    assert_eq!(sold_with_room(5), 0);
+    assert!(sold_with_room(300) > 0);
+}
 #[test]
 fn a_refusal_at_home_does_not_stop_routine_sales_but_a_shut_market_does() {
     let (content, opening) = campaign("GBR");
