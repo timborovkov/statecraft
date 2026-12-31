@@ -627,7 +627,7 @@ pub fn trouble_title(content: &Content, world: &World, t: &Trouble) -> String {
     } else {
         format!("the embassy of {}", name_of(content, &t.owner.0))
     };
-    with_articles(&format!("{}: {place}", t.kind.label()))
+    with_articles(&format!("{}: {place}", t.headline()))
 }
 fn trouble_card(ui: &mut Ui, content: &Content, world: &World, t: &Trouble) -> Option<Outcome> {
     theme::card(ui, |ui| {

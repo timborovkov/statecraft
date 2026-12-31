@@ -530,6 +530,13 @@ impl Trouble {
     pub fn about(&self) -> Option<&'static str> {
         Some(find_tale(self.tale.as_deref()?)?.about)
     }
+    /// The affair in a few words: "The cyclist". Its kind, if it has no story of its own.
+    pub fn headline(&self) -> String {
+        let text = self.about().unwrap_or(self.kind.label());
+        let mut letters = text.chars();
+        let first = letters.next().map(|c| c.to_uppercase().to_string());
+        first.unwrap_or_default() + letters.as_str()
+    }
     /// What happened, as told to `me`.
     pub fn story(&self, content: &Content, me: &CountryId) -> String {
         if let Some(m) = &self.matter {
@@ -667,7 +674,7 @@ impl World {
         }
         let mut lines = vec![];
         for r in results.into_iter().filter(|r| *r != NONE) {
-            self.incident(&me, &them, t.kind.label(), r.opinion);
+            self.incident(&me, &them, &t.headline(), r.opinion);
             self.shift_trust(&them, &me, r.trust);
             self.nation_mut(&me).gain_prestige(r.prestige);
             self.shift_approval(&me, r.approval);
