@@ -340,11 +340,19 @@ impl World {
             PromiseTo::Wing(_) => [
                 format!("+{} mood of this wing now", 6 * w),
                 format!("Keep it: +{} mood, +{w} legitimacy", 8 * w),
-                format!(
-                    "Break it: −{} mood, −{} party unity, −{w} legitimacy",
-                    16 * w,
-                    4 * w
-                ),
+                if self.polity(id).regime.competitive() {
+                    format!(
+                        "Break it: −{} mood, −{} party unity, −{w} legitimacy",
+                        16 * w,
+                        4 * w
+                    )
+                } else {
+                    format!(
+                        "Break it: −{} mood, −{} loyalty in the inner circle, −{w} legitimacy",
+                        16 * w,
+                        4 * w
+                    )
+                },
             ],
             PromiseTo::Ally(_) => [
                 format!("+{} opinion now", 4 * w),
@@ -500,7 +508,10 @@ impl World {
             }
             (PromiseTo::Wing(wing), false) => {
                 self.move_wing(id, *wing, -16 * w);
-                if self.own_party(id).is_some() {
+                if !self.polity(id).regime.competitive() {
+                    // Who cannot trust the ruler's word looks for another ruler.
+                    self.group_remember(id, MemoryTopic::Loyalty, -4 * w, days, &source);
+                } else if self.own_party(id).is_some() {
                     let x = self.own_party_mut(id);
                     x.cohesion = (x.cohesion - 4 * w).max(0);
                 }

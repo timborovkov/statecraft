@@ -196,3 +196,54 @@ fn open_promises_survive_saving_and_replay() {
     run(&mut again, &content, 60);
     assert_eq!(world.hash(), again.hash());
 }
+
+#[test]
+fn every_playable_country_can_give_its_word_and_pays_for_breaking_it() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("NZL"), 2000).unwrap();
+    let all: Vec<CountryId> = world.countries.keys().cloned().collect();
+    assert!(all.len() > 170);
+    let mut wings = 0;
+    for who in &all {
+        world.player = who.clone();
+        state(&mut world).nations.get_mut(who).unwrap().influence = INFLUENCE_CAP;
+        let offers = world.promise_offers(&content, who);
+        assert!(offers.len() >= 3, "{}: {offers:?}", who.0);
+        let closed = !world.politics_of(who).unwrap().regime.competitive();
+        for o in &offers {
+            let audience = world.promise_audience(&content, who, &o.to);
+            assert!(!audience.is_empty() && !o.goal.words(who).trim().is_empty());
+            let asks_voters = audience == "Voters";
+            assert!(!(closed && asks_voters), "{}: nobody votes there", who.0);
+            let order = StrategyAction::Promise {
+                to: o.to.clone(),
+                goal: o.goal.clone(),
+            };
+            let quote = world.strategy_terms(&content, who, &order).unwrap();
+            assert!(quote.lines.iter().any(|l| l.starts_with("Break it: −")));
+        }
+        // Work promised to the people, and a law to a wing where one wants a new law.
+        for wanted in [to_voters, to_party] {
+            if let Some(o) = offers.iter().find(|o| wanted(o)) {
+                give(&mut world, &content, o).unwrap();
+                wings += usize::from(to_party(o));
+            }
+        }
+        assert!(!world.promises_of(who).is_empty(), "{}: {offers:?}", who.0);
+    }
+    assert!(wings > 100, "{wings} wings were promised something");
+    let tomorrow = CampaignDay::new(world.day.units() + 1);
+    for p in &mut state(&mut world).promises {
+        p.due = tomorrow;
+    }
+    world.player = id("NZL");
+    // Orders of many governments in one journal are no valid campaign, so only the day runs.
+    world.advance(&content, DaySpan::new(1)).unwrap();
+    for who in &all {
+        assert!(world.promises_of(who).is_empty(), "{}", who.0);
+        let memories = &world.politics_of(who).unwrap().memories;
+        let trust = (memories.iter())
+            .find(|m| m.topic == MemoryTopic::Legitimacy && m.reason.starts_with("Broke its word"));
+        assert!(trust.is_some_and(|m| m.amount < 0), "{}", who.0);
+    }
+}
