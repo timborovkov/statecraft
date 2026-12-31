@@ -461,7 +461,7 @@ impl World {
             .into_iter()
             .find(|i| &i.actor == actor && &i.target == target)
         {
-            i.about = Some(what.into());
+            i.about = Some(views::with_articles(what));
         }
     }
     /// Months by which this leader stretches or shortens a memory, as a percentage.

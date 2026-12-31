@@ -15,7 +15,8 @@ pub(in crate::strategy) fn is_cabinet_card(event: &str) -> bool {
 enum Matter {
     Plan(&'static proposals::Plan),
     Rift(Post, Post),
-    Leak,
+    /// Who talked, unless the save is older than that note.
+    Leak(Option<Post>),
     Leaving(Post),
 }
 fn post_at(text: &str) -> Option<Post> {
@@ -26,7 +27,7 @@ fn read(event: &str) -> Option<Matter> {
     Some(match parts.next()? {
         "plan" => Matter::Plan(plan_by_key(parts.next()?)?),
         "rift" => Matter::Rift(post_at(parts.next()?)?, post_at(parts.next()?)?),
-        "leak" => Matter::Leak,
+        "leak" => Matter::Leak(parts.next().and_then(post_at)),
         "leaving" => Matter::Leaving(post_at(parts.next()?)?),
         _ => return None,
     })
@@ -57,7 +58,7 @@ fn price(matter: &Matter, option: usize) -> i32 {
     match (matter, option) {
         (Matter::Plan(_), 1) => 8,
         (Matter::Rift(..), 2) => 12,
-        (Matter::Leak, 1) => 10,
+        (Matter::Leak(_), 1) => 10,
         (Matter::Leaving(_), 1) => 15,
         _ => 0,
     }
@@ -93,7 +94,7 @@ impl World {
             && self.roll("cabinet:leak", 100) < m.menace() * 3
         {
             self.shift_approval(&self.player.clone(), -2);
-            let event = format!("{CARD}leak");
+            let event = format!("{CARD}leak:{}", at(m.post));
             if self.urgent_room() && !self.read_lately(&event) {
                 return self.table_card(content, event);
             }
@@ -113,7 +114,9 @@ impl World {
         if proud.len() >= 2 && self.roll("cabinet:rift", 100) < 30 {
             let first = self.roll("cabinet:first", proud.len() as i32) as usize;
             let (a, b) = (proud[first], proud[(first + 1) % proud.len()]);
-            let event = format!("{CARD}rift:{}:{}", at(a.post), at(b.post));
+            // One order for both, so that the same quarrel counts as the same card.
+            let (a, b) = (a.post.min(b.post), a.post.max(b.post));
+            let event = format!("{CARD}rift:{}:{}", at(a), at(b));
             if !self.read_lately(&event) {
                 return self.table_card(content, event);
             }
@@ -137,7 +140,10 @@ impl World {
     fn read_lately(&self, event: &str) -> bool {
         let today = self.day.units();
         self.cabinet_table().is_some_and(|t| {
-            (t.cards.iter()).any(|(e, day)| e == event && day.units() + FRESH > today)
+            // Every leak reads the same, whoever it was.
+            let leak = format!("{CARD}leak");
+            let same = |e: &str| e == event || (e.starts_with(&leak) && event.starts_with(&leak));
+            (t.cards.iter()).any(|(e, day)| same(e) && day.units() + FRESH > today)
         })
     }
     /// Something that happens without a decision takes its turn like a card.
@@ -186,7 +192,7 @@ impl World {
         self.st_mut().decisions.retain(|d| match read(&d.event) {
             Some(Matter::Plan(p)) => p.post != post,
             Some(Matter::Rift(a, b)) => a != post && b != post,
-            Some(Matter::Leaving(p)) => p != post,
+            Some(Matter::Leaving(p) | Matter::Leak(Some(p))) => p != post,
             _ => true,
         });
     }
@@ -294,7 +300,7 @@ impl World {
                     ],
                 )
             }
-            Matter::Leak => {
+            Matter::Leak(_) => {
                 let odds = self.leak_odds();
                 let mut hunt = answer(
                     1,
@@ -444,6 +450,9 @@ impl World {
         m.loyalty = (m.loyalty + by).clamp(0, 100);
     }
     pub(in crate::strategy) fn all_feel(&mut self, by: i32) {
+        if self.cabinet_table().is_none() {
+            return;
+        }
         for post in Post::ALL {
             self.table_feels(*post, by);
         }
@@ -509,8 +518,8 @@ impl World {
                 self.table_feels(b, -3);
                 "The quarrel in the cabinet is on everybody's lips.".into()
             }
-            (Matter::Leak, 1) => {
-                let culprit = t.weakest_link().map(|m| m.post);
+            (Matter::Leak(post), 1) => {
+                let culprit = post.or_else(|| t.weakest_link().map(|m| m.post));
                 match culprit.filter(|_| self.roll("cabinet:hunt", 100) < self.leak_odds()) {
                     Some(post) => {
                         let m = self.vacate(post, Fate::Retired);
@@ -522,11 +531,11 @@ impl World {
                     }
                 }
             }
-            (Matter::Leak, 2) => {
+            (Matter::Leak(_), 2) => {
                 self.all_feel(-3);
                 "You warn the cabinet. Nobody meets your eye.".into()
             }
-            (Matter::Leak, _) => {
+            (Matter::Leak(_), _) => {
                 self.group_remember(
                     &me,
                     MemoryTopic::Legitimacy,
