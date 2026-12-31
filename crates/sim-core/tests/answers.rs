@@ -206,10 +206,11 @@ fn a_poor_government_is_not_asked_for_what_it_cannot_pay() {
     assert!(idle.is_empty(), "{idle:#?}");
 }
 
-/// Britain and its content on the day before the minister's first work.
-fn ministry(errands: &[Errand]) -> (Content, World) {
+/// A country and its content on the day before the minister's first work.
+fn ministry(code: &str, seed: u64, errands: &[Errand]) -> (Content, World) {
     let content = Content::grand_strategy_world().unwrap();
-    let mut world = World::new(&content, id("GBR"), 3).unwrap();
+    let mut world = World::new(&content, id(code), seed).unwrap();
+    assert!(Errand::ALL.iter().all(|e| !world.delegated(*e)));
     for errand in errands {
         let order = StatecraftOrder::Instruct {
             errand: *errand,
@@ -242,8 +243,8 @@ fn small_papers(world: &World, content: &Content) -> usize {
 
 #[test]
 fn the_foreign_minister_settles_small_matters_only_when_told_to() {
-    let (content, mut alone) = ministry(&[]);
-    let (_, mut world) = ministry(Errand::ALL);
+    let (content, mut alone) = ministry("GBR", 3, &[]);
+    let (_, mut world) = ministry("GBR", 3, Errand::ALL);
     let (mut waited, mut left) = (0, 0);
     for day in 1..=365 {
         alone.advance(&content, DaySpan::new(1)).unwrap();
@@ -284,4 +285,44 @@ fn the_foreign_minister_settles_small_matters_only_when_told_to() {
     let action = StrategyAction::TakeOver { country };
     world.issue(&content, Action::Strategy { action }).unwrap();
     assert!(Errand::ALL.iter().all(|e| !world.delegated(*e)));
+}
+
+/// Whether to help after a disaster is the player's own decision, whatever its size.
+#[test]
+fn the_minister_never_answers_for_the_player_after_a_disaster() {
+    let (content, mut world) = ministry("IND", 1, Errand::ALL);
+    let cards = |world: &World| -> Vec<PendingDecision> {
+        (st(world).decisions.iter())
+            .filter(|d| d.event.starts_with("shock:") || d.event.starts_with("fever:"))
+            .cloned()
+            .collect()
+    };
+    let mut seen = BTreeSet::new();
+    for _ in 0..120 {
+        let before = cards(&world);
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let after = cards(&world);
+        for card in before {
+            // A card leaves the desk only when its time is up.
+            assert!(
+                card.expires <= world.day || after.contains(&card),
+                "{card:?}"
+            );
+        }
+        seen.extend(after.into_iter().map(|c| c.event));
+    }
+    assert!(!seen.is_empty(), "no disaster to decide on");
+    let me = &world.player;
+    for entry in (world.journal.iter()).filter(|e| e.ai && &e.command.issuer == me) {
+        let Action::Strategy { action } = &entry.command.action else {
+            panic!("{entry:?}");
+        };
+        assert!(
+            !matches!(
+                action,
+                StrategyAction::ResolveDecision { .. } | StrategyAction::Shock(_)
+            ),
+            "{entry:?}"
+        );
+    }
 }

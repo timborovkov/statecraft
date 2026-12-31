@@ -62,9 +62,9 @@ No government asks for a visit, closer relations, sanctions or an embargo while 
 decline, for want of money or for another reason.
 
 **Standing instructions.** You can leave small matters to the foreign minister, kind by kind: tick the
-box on a small paper, or use the list on the *Crises* page. A paper you
-hand over leaves your desk. The minister only touches
-papers that would wait in the tray, and reports each one in the news with the main reason.
+box on a small paper, or use the list on the *Crises* page. Every kind is off until you tick
+it. A paper you hand over leaves your desk. The minister only touches papers that would wait in
+the tray, and reports each one in the chronicle.
 
 | Kind | What the minister does |
 | --- | --- |
@@ -75,7 +75,7 @@ papers that would wait in the tray, and reports each one in the news with the ma
 | Routine votes | Votes as your interests in the matter say |
 
 An answer that is not possible, for want of money or influence, stays in the tray. Requests from
-allies to share costs always come to you, and so do occasions. The instructions are part of a saved
+allies to share costs always come to you, and so do occasions, disasters and epidemics. The instructions are part of a saved
 game and end when you take over another government.
 
 ## Embassies
