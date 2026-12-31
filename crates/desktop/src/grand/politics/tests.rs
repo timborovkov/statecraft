@@ -200,6 +200,37 @@ fn a_promise_can_be_given_and_is_then_watched() {
     world.issue(&content, action).unwrap();
     let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &world);
     has(&words, "Next: begin");
+    // The next step is one click away: the focus here, a promised law on its own page.
+    let PromiseGoal::Focus(goal) = &offer.goal else {
+        unreachable!()
+    };
+    let first = world.focus_path(&content, &me, goal)[0];
+    let label = format!(
+        "Begin {}",
+        focus_plan(&me).unwrap().focus(first).unwrap().name
+    );
+    let bench = Bench::new(420.0, 1.0, at(View::Promises));
+    let Some(Outcome::Order(order)) = bench.click(&content, &world, &label) else {
+        panic!("no order returned");
+    };
+    let start = FocusOrder::Start {
+        focus: first.into(),
+    };
+    assert_eq!(order, StrategyAction::Focus(start));
+    let law = (world.promise_offers(&content, &me).into_iter())
+        .find(|o| matches!(o.goal, PromiseGoal::Law(_)))
+        .unwrap();
+    let mut bound = world.clone();
+    let action = Action::Strategy {
+        action: StrategyAction::Promise {
+            to: law.to,
+            goal: law.goal,
+        },
+    };
+    bound.issue(&content, action).unwrap();
+    let bench = Bench::new(420.0, 1.0, at(View::Promises));
+    assert!(bench.click(&content, &bound, "Open the law").is_none());
+    has(&bench.words(&content, &bound), "Propose this law");
     // The alert waits until the date comes near.
     let warned = |w: &World| {
         let title = offer.goal.words(&me);
