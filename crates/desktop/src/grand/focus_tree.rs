@@ -978,8 +978,7 @@ fn rewards(ui: &mut Ui, content: &Content, world: &World, f: &NationalFocus) {
     for r in world.focus_effects(&world.player, f) {
         reward_row(ui, content, world, &r);
     }
-    if let Some(o) = world.focus_opponent(&world.player, f) {
-        let text = world.focus_opponent_words(&world.player, &o);
+    if let Some(text) = world.focus_minders(&world.player, f) {
         let text = RichText::new(text).font(body(13.0)).color(MUTED);
         ui.add(egui::Label::new(text).wrap());
     }

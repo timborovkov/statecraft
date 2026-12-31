@@ -17,9 +17,7 @@ impl World {
         let rewards = |list: &mut Vec<String>, f: &NationalFocus| {
             let effects = self.focus_effects(id, f);
             list.extend((effects.iter()).map(|r| self.focus_reward_text(content, id, r)));
-            if let Some(o) = self.focus_opponent(id, f) {
-                list.push(self.focus_opponent_words(id, &o));
-            }
+            list.extend(self.focus_minders(id, f));
             let shut: Vec<&str> = plan
                 .rivals(f.id)
                 .iter()
