@@ -23,11 +23,13 @@ impl World {
         let Some(t) = self.cabinet_table() else {
             return vec![];
         };
-        self.applicants(post, t.turn)
+        let others = t.ministers.iter().filter(|m| m.post != post);
+        let known: Vec<String> = others.map(|m| m.name.clone()).collect();
+        self.applicants(post, t.turn, &known)
     }
     /// One who knows the field and wants yours, one who owes you everything, and one the
     /// least contented wing would thank you for.
-    fn applicants(&self, post: Post, turn: u32) -> Vec<Candidate> {
+    fn applicants(&self, post: Post, turn: u32, known: &[String]) -> Vec<Candidate> {
         let id = &self.player;
         let factions = self.own_party(id).map(|p| p.factions.clone());
         let factions = factions.unwrap_or_default();
@@ -39,11 +41,14 @@ impl World {
             };
             f.map_or(Wing::Centre, |f| f.wing)
         };
+        let mut taken = known.to_vec();
+        taken.extend(self.leader_of(id).map(|l| l.name.clone()));
         ["expert", "friend", "wing"]
             .iter()
             .map(|kind| {
                 let key = format!("minister:{}:{turn}:{kind}", post.label());
-                let name = invented(id, &key);
+                let name = self.unlike(&key, &taken);
+                taken.push(name.clone());
                 let draw =
                     |what: &str, low: i32, span: i32| low + self.person_draw(id, &key, what, span);
                 let (skill, loyalty, ambition, wing, note) = match *kind {
@@ -80,6 +85,20 @@ impl World {
             })
             .collect()
     }
+    /// A name nobody could confuse with the others: a different first word if there is one
+    /// left, and never the same person twice.
+    fn unlike(&self, key: &str, taken: &[String]) -> String {
+        let first = |n: &str| n.split(' ').next().unwrap_or_default().to_owned();
+        let tries = |n: u32| match n {
+            0 => invented(&self.player, key),
+            n => invented(&self.player, &format!("{key}:{n}")),
+        };
+        (0..40)
+            .map(tries)
+            .find(|n| taken.iter().all(|t| first(t) != first(n)))
+            .or_else(|| (0..40).map(tries).find(|n| !taken.contains(n)))
+            .unwrap_or_else(|| tries(0))
+    }
     fn seat(&self, post: Post, c: Candidate) -> Minister {
         Minister {
             post,
@@ -93,11 +112,11 @@ impl World {
         }
     }
     /// A government chooses its own people: some able, some loyal, some to please a wing.
-    fn first_choice(&self, post: Post, turn: u32) -> Minister {
+    fn first_choice(&self, post: Post, turn: u32, known: &[String]) -> Minister {
         let id = &self.player;
         let key = format!("minister:{}:{turn}", post.label());
         let pick = self.person_draw(id, &key, "kind", 3) as usize;
-        let mut c = self.applicants(post, turn).swap_remove(pick);
+        let mut c = self.applicants(post, turn, known).swap_remove(pick);
         // Whoever has just been invited is grateful for a while.
         c.loyalty = (c.loyalty + 10).min(95);
         self.seat(post, c)
@@ -127,9 +146,11 @@ impl World {
     fn seat_all(&mut self, leader: &str, government: GovernmentId) {
         let me = self.player.clone();
         let turn = self.st().cabinets.get(&me).map_or(0, |t| t.turn + 1);
-        let ministers = (Post::ALL.iter())
-            .map(|p| self.first_choice(*p, turn))
-            .collect();
+        let mut ministers: Vec<Minister> = vec![];
+        for p in Post::ALL {
+            let known: Vec<String> = ministers.iter().map(|m| m.name.clone()).collect();
+            ministers.push(self.first_choice(*p, turn, &known));
+        }
         let day = self.day;
         let quiet_until = CampaignDay::new(day.units() + 30);
         let old = self.st_mut().cabinets.remove(&me);
@@ -208,7 +229,8 @@ impl World {
             } else {
                 Fate::Opposition
             };
-            seats.push(self.first_choice(m.post, turn));
+            let known: Vec<String> = (seats.iter()).map(|s: &Minister| s.name.clone()).collect();
+            seats.push(self.first_choice(m.post, turn, &known));
             if !m.acting {
                 gone.push(Former {
                     name: m.name,
@@ -313,7 +335,9 @@ impl World {
             .collect();
         for post in vacant {
             let turn = self.table_mut().turn;
-            let m = self.first_choice(post, turn);
+            let others = self.table_mut().ministers.iter();
+            let known: Vec<String> = others.map(|m| m.name.clone()).collect();
+            let m = self.first_choice(post, turn, &known);
             let me = self.player.clone();
             let text = format!("{} takes over: {}.", m.name, post.label());
             let t = self.table_mut();
