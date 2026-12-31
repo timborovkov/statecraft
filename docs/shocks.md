@@ -68,7 +68,21 @@ stay unpaid.
 
 ## Answering
 
-A large disaster brings a card: help with what is at hand, spend on full relief, ask other countries
+**Which ones bring a card.** A disaster of the third size or more is news and has to be answered. It comes
+to the player's desk as a card if it is exceptional *for the country*: at least two dead for each million
+people, 0.6% of a year's output, or 16% of the harvest. In a country of up to sixty million people that is
+nearly every one of them; in India or China it takes about two thousand dead. At most two cards come within 365 days,
+counting disasters and first patients of an epidemic. A catastrophe, the highest size, and
+full hospitals always come, and count. Cards of nature are counted apart from
+[stories](stories.md#pace) and do not push them back.
+
+**The standing order** answers the rest at once: *Always help*, the setting at the start, pays for full
+relief while the treasury holds the price and 1% of a year's output besides; *Leave it to the provinces* costs nothing, but trust and lives. Both work
+as the same answers on a card, and the news names the toll, the answer and the price. A drought that outgrows the
+standing order comes to the desk after all, if there is room. Outbreaks found when the year is full are reported to
+other countries, and the rules in force stay. Computer-run governments answer every one themselves, as before.
+
+The card offers: help with what is at hand, spend on full relief, ask other countries
 for help, or play the damage down. Asking costs some prestige and brings money from governments that
 think well of the country, and from rich ones. Playing it down is offered only where the press is not
 free. It avoids the loss of trust at first, delays help and costs lives; if the truth comes out, trust
@@ -106,9 +120,9 @@ weather makes a movement for clean air more likely. The player sees these reason
 
 ## On the screen
 
-Provinces, **Disasters** shows what happened, the six kinds of protection, epidemics and rules, climate
+Provinces, **Disasters** shows what happened, the standing order for smaller disasters, the six kinds of protection, epidemics and rules, climate
 policy, large disasters abroad and the risks of the own provinces. The map modes **Natural hazards**
-and **Epidemics** colour every province. Large events at home bring a card; small ones stay in the
+and **Epidemics** colour every province. Exceptional events at home bring a card; the rest stay in the
 chronicle, and foreign ones reach the news only when thousands die or the damage is very large.
 
 ## How often

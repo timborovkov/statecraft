@@ -24,6 +24,7 @@ fn troubled() -> (Content, World) {
             ready: 700,
             over: Some(day),
             answer: Some(ReliefAnswer::Full),
+            standing: false,
             appeal: appeal.then_some(day),
             helpers: vec![],
             hidden: false,
@@ -81,6 +82,10 @@ fn the_page_shows_what_happened_and_what_can_be_done() {
             &words,
             &[
                 "At home",
+                "Smaller disasters",
+                "Always help",
+                "Leave it to the provinces",
+                "You are asked from about 253 dead",
                 "Protection",
                 "Building rules",
                 "a year",

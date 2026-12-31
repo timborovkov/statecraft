@@ -32,6 +32,9 @@ pub struct Disaster {
     pub over: Option<CampaignDay>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<ReliefAnswer>,
+    /// The standing order gave the answer, not a card.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub standing: bool,
     /// The day on which the government asked other countries for help.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub appeal: Option<CampaignDay>,
@@ -373,6 +376,7 @@ impl World {
             ready,
             over: Some(day),
             answer: None,
+            standing: false,
             appeal: None,
             helpers: vec![],
             hidden: false,
@@ -492,6 +496,7 @@ impl World {
                     ready: stores,
                     over: None,
                     answer: None,
+                    standing: false,
                     appeal: None,
                     helpers: vec![],
                     hidden: false,

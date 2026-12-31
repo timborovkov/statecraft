@@ -4,6 +4,10 @@ use super::*;
 
 const DISASTER: &str = "shock:";
 const FEVER: &str = "fever:";
+const YEAR: u32 = 365;
+/// Cards about disasters and first patients in 365 days. Catastrophes and full hospitals
+/// always bring one, and count.
+pub const CALLS_A_YEAR: usize = 2;
 pub(in crate::strategy) fn is_shock_card(event: &str) -> bool {
     event.starts_with(DISASTER) || event.starts_with(FEVER)
 }
@@ -53,8 +57,17 @@ impl World {
             day,
             expires: CampaignDay::new(day.units() + 30),
         });
-        self.note_card();
+        // Counted apart from stories, so that nature does not take their room.
+        let calls = &mut self.st_mut().shocks.calls;
+        calls.retain(|d| day.units() - d.units() < YEAR);
+        calls.push(day);
         self.event(&me, true, format!("Decision needed: {}.", card.title));
+    }
+    /// Whether nature may put another card on the desk this year.
+    pub(super) fn call_room(&self) -> bool {
+        let today = self.day.units();
+        let recent = |d: &&CampaignDay| today - d.units() < YEAR;
+        self.st().shocks.calls.iter().filter(recent).count() < CALLS_A_YEAR
     }
     /// Disasters that a card on the desk asks about.
     pub(super) fn disasters_asked(&self) -> Vec<u64> {

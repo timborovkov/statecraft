@@ -505,7 +505,17 @@ impl World {
                 target_name(content, code)
             );
             self.event(&land, false, text);
-            self.shock_calls(content, &format!("fever:{id}:here"));
+            if self.call_room() {
+                self.shock_calls(content, &format!("fever:{id}:here"));
+            } else {
+                // The rules in force go on, and nothing is kept secret without an order.
+                self.fever_answer(content, id, false);
+                self.event(
+                    &land,
+                    false,
+                    "Other countries are warned. The rules of daily life stay as they are.",
+                );
+            }
         }
     }
     fn fever_land(&mut self, id: u64, code: &str, change: impl FnOnce(&mut FeverLand)) {

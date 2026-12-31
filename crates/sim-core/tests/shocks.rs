@@ -108,6 +108,28 @@ fn unattended_years_stay_valid_and_a_save_carries_everything() {
     loaded.advance(&content, DaySpan::new(60)).unwrap();
     assert_eq!(loaded.hash(), world.hash());
 }
+/// Two years as India, with the standing order changed on the way, come out the same from a
+/// save and from the list of orders.
+#[test]
+fn the_standing_order_survives_a_save_and_a_replay() {
+    let (content, mut world) = campaign("IND", 2000);
+    // An untouched campaign: a replay starts from the same opening.
+    world = World::new(&content, world.player, 2000).unwrap();
+    world.advance(&content, DaySpan::new(365)).unwrap();
+    let relief = StandingRelief::Local;
+    order(&content, &mut world, ShockOrder::StandingRelief { relief });
+    world.advance(&content, DaySpan::new(365)).unwrap();
+    let given: Vec<_> = (world.strategy.as_ref().unwrap().shocks.disasters.iter())
+        .filter(|d| d.standing)
+        .map(|d| d.answer.unwrap())
+        .collect();
+    for answer in [ReliefAnswer::Full, ReliefAnswer::Local] {
+        assert!(given.contains(&answer), "{given:?}");
+    }
+    let bytes = persistence::encode(&world, &content).unwrap();
+    assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+    assert_eq!(persistence::replay(&world, &content).unwrap(), world);
+}
 #[test]
 fn a_save_from_before_disasters_still_opens() {
     let (content, world) = campaign("FRA", 3);

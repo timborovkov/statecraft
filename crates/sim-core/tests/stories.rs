@@ -14,6 +14,10 @@ fn answer(decision: u64, option: usize) -> StrategyAction {
 fn story(event: &str) -> Option<(&str, &str)> {
     event.strip_prefix("story:")?.split_once(':')
 }
+/// Disasters and epidemics ask apart from the pace of stories.
+fn nature(event: &str) -> bool {
+    event.starts_with("shock:") || event.starts_with("fever:")
+}
 /// Plays on until a card lies on the desk.
 fn await_card(world: &mut World, content: &Content, days: u32) {
     let quiet = |w: &World| state(w).decisions.is_empty();
@@ -74,6 +78,10 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
         }
         for d in settle(&mut world, &content) {
             let day = d.day.units();
+            if nature(&d.event) {
+                decades[(day / 3650).min(2) as usize].insert(d.event);
+                continue;
+            }
             if let Some(gap) = days.last().map(|x| day - x) {
                 // Dated occasions of the pack may fall close to another card.
                 assert!(
@@ -118,6 +126,63 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
         "{} different cards in thirty years",
         all.len()
     );
+}
+
+/// In India and China something strikes every few weeks. It must not fill the desk, nor
+/// keep stories away.
+#[test]
+fn thirty_years_in_a_giant_country_belong_to_its_stories() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    std::thread::scope(|s| {
+        for (code, seed) in [("IND", 7), ("CHN", 2000)] {
+            let content = &content;
+            s.spawn(move || {
+                let mut world = World::new(content, id(code), seed).unwrap();
+                let (mut stories, mut others) = (0, 0);
+                let mut asked: Vec<(u32, u8)> = vec![];
+                let mut handled = BTreeSet::new();
+                while world.day.units() < 30 * 365 {
+                    let left = 30 * 365 - world.day.units();
+                    await_card(&mut world, content, left.min(180));
+                    let shocks = &state(&world).shocks;
+                    let own = shocks.disasters.iter().filter(|d| d.holder == code);
+                    handled.extend(own.filter(|d| d.standing).map(|d| d.id));
+                    for d in &state(&world).decisions {
+                        let struck = (d.event.strip_prefix("shock:"))
+                            .and_then(|n| shocks.disaster(n.parse().unwrap()));
+                        if let Some(struck) = struck {
+                            assert!(!struck.standing && struck.answer.is_none());
+                            asked.push((d.day.units(), struck.size));
+                        } else if nature(&d.event) {
+                            let always = d.event.ends_with(":full");
+                            asked.push((d.day.units(), if always { 5 } else { 0 }));
+                        } else if story(&d.event).is_some() {
+                            stories += 1;
+                        } else {
+                            others += 1;
+                        }
+                    }
+                    settle(&mut world, content);
+                }
+                world.validate(content).unwrap();
+                let shown = format!(
+                    "{code}: {stories} stories, {others} others, {} by standing order, {asked:?}",
+                    handled.len()
+                );
+                println!("{shown}");
+                // As many as a middle-sized country is told, and most of the desk.
+                assert!(stories >= 55, "{shown}");
+                assert!(asked.len() * 3 <= stories + others, "{shown}");
+                // The rest still happened, and was dealt with.
+                assert!(handled.len() >= 50, "{shown}");
+                // Nothing but a catastrophe or full hospitals goes beyond the limit.
+                for (i, (day, size)) in asked.iter().enumerate() {
+                    let year = asked[..i].iter().filter(|(d, _)| day - d < 365).count();
+                    assert!(*size == 5 || year < CALLS_A_YEAR, "{shown}");
+                }
+            });
+        }
+    });
 }
 
 #[test]

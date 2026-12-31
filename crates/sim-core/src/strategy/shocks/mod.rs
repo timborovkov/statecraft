@@ -21,6 +21,7 @@ mod relief;
 mod risk;
 mod strike;
 mod views;
+pub use cards::CALLS_A_YEAR;
 pub(in crate::strategy) use cards::is_shock_card;
 pub use climate::*;
 pub use fever::*;
@@ -77,6 +78,9 @@ pub struct ShockState {
     /// Droughts still running, and what happened lately; oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub disasters: Vec<Disaster>,
+    /// Days on which nature put a card on the player's desk within the last year.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub calls: Vec<CampaignDay>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub outbreaks: Vec<Outbreak>,
     /// Warming since 1 January 2000 in millionths of a degree.
@@ -207,6 +211,9 @@ impl World {
                 || !share(o.vaccine)
         }) {
             return fail("outbreaks");
+        }
+        if s.calls.len() > 100 || s.calls.iter().any(|d| *d > self.day) {
+            return fail("cards");
         }
         if s.warming < 0 || s.toll.values().flatten().any(|v| *v < 0) {
             return fail("totals");
