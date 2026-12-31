@@ -11,7 +11,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send the police up", "A state school is guarded by the state.")
                     .does(&[Mood(Of::Security, 5), Unrest(4), Now(Approval, -1)]).mark("hill_police").told("You sent the police to guard the school on the hill.").then("dance", 50, 90),
                 choose("Hire the mothers", "Forty of them, with whistles and a wage.")
-                    .pay(0, 5).does(&[Mood(Of::Labour, 5), Now(Approval, 2)]).mark("hill_mothers").told("You hired forty mothers with whistles.").then("dance", 60, 110),
+                    .pay(0, 5).does(&[Mood(Of::Labour, 5), Now(Approval, 2), Mood(Of::Security, -3)]).mark("hill_mothers").told("You hired forty mothers with whistles.").then("dance", 60, 110),
             ]).act(Act::Opening),
         step("dance", "Friday Evening", "music",
             "The sports hall is full on Fridays, and the music can be heard at the beach. In the last weeks the dancers have been joined by boys who are not from the hill, and who have been counting the exits. The headteacher has moved the piano in front of a window. A rival gang wants the hill, and it begins with the hall.",
@@ -19,7 +19,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Close the hall on Fridays", "And listen to the silence.")
                     .does(&[Mood(Of::Civic, -5), Unrest(2)]).mark("hill_silence").told("You closed the sports hall on Fridays.").then("night", 40, 80),
                 choose("Send an orchestra", "If it has to be loud, let it have trombones.")
-                    .pay(6, 3).does(&[Mood(Of::Civic, 6), Now(Prestige, 1)]).mark("hill_orchestra").told("You sent forty instruments and a conductor up the hill.").then("night", 60, 110),
+                    .pay(6, 3).does(&[Mood(Of::Civic, 6), Now(Prestige, 1), Mood(Of::Security, -2)]).mark("hill_orchestra").told("You sent forty instruments and a conductor up the hill.").then("night", 60, 110),
             ]).act(Act::Turn),
         step("night", "Three Hundred Children Inside", "crosshair",
             "Shooting broke out on the hill at half past ten in the morning. Three hundred children are lying on the classroom floors, and the headteacher is singing to them. The police have an armoured car at the foot of the steps. Both gangs have telephoned the school to say that they would stop if the other did. You have the same number.",
@@ -40,7 +40,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Go, and bring a pardon", "And build ten more like it, on ten more hills.")
                     .pay(8, 10).does(&[Now(Approval, 5), Mood(Of::Professionals, 6), Unrest(-4)]).told("The school bears the caretaker's name, and ten more have been built on ten more hills."),
                 choose("Send a mattress", "With your compliments.")
-                    .does(&[Now(Approval, 1), Mood(Of::Civic, 2)]).told("You sent a mattress. It hangs in the entrance hall, framed."),
+                    .does(&[Now(Approval, 1), Mood(Of::Civic, 2), Mood(Of::Professionals, -2)]).told("You sent a mattress. It hangs in the entrance hall, framed."),
             ]).echo(&[
                 (Did("hill_line"), "Two telephones lie in a glass case by the stairs."),
                 (Did("hill_dead"), "There are four new names on the wall by the stairs, and nobody wants to be photographed there."),
@@ -117,7 +117,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Three offers have come for the base. A film studio wants the hangars. A prison company wants the fences. A cooperative of the town's own mechanics wants the runway, to repair other people's aeroplanes, and has raised a sum that is both touching and far too small. The state senator prefers the prison, since prisons vote quietly.",
             &[
                 choose("Back the mechanics", "Lend them what is missing.")
-                    .pay(0, 8).does(&[Mood(Of::Labour, 7), Mood(Of::Business, 2)]).mark("base_mechanics").told("You backed the mechanics' cooperative.").then("winter", 80, 130),
+                    .pay(0, 8).does(&[Mood(Of::Labour, 7), Mood(Of::Business, 2), Now(LegislativeSupport, -2)]).mark("base_mechanics").told("You backed the mechanics' cooperative.").then("winter", 80, 130),
                 choose("Take the highest bid", "The fences are already there.")
                     .does(&[Now(Cash, 9), Mood(Of::Civic, -5)]).mark("base_fences").told("You sold the base to the prison company.").then("winter", 70, 120),
             ]).act(Act::Turn),
@@ -167,9 +167,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "The captain's book does not agree with your ministry. The ministry says that the cod are coming back, and has said so in a brochure with a smiling fish. The book says that they are not, and that each year's fish is smaller. The ministry has a model, and the captain has one fish a night. Forty harbours wait for the season to open.",
             &[
                 choose("Send out ten boats to check", "With both the scientists and the captain aboard.")
-                    .pay(0, 5).does(&[Mood(Of::Professionals, 4)]).mark("cod_ten").told("You sent out ten boats to count again.").then("season", 80, 130),
+                    .pay(0, 5).does(&[Mood(Of::Professionals, 4), Mood(Of::Business, -3)]).mark("cod_ten").told("You sent out ten boats to count again.").then("season", 80, 130),
                 choose("Trust the model", "One fish is not a statistic.")
-                    .does(&[Mood(Of::Business, 4), Mood(Of::Professionals, 2)]).mark("cod_model").told("You trusted the ministry's model.").then("season", 60, 110),
+                    .does(&[Mood(Of::Business, 4), Mood(Of::Professionals, 2), Mood(Of::Labour, -4)]).mark("cod_model").told("You trusted the ministry's model.").then("season", 60, 110),
             ]).act(Act::Turn),
         step("season", "Forty Harbours", "anchor",
             "The forty harbours have painted their boats. Tonight the season either opens or it does not. On the quay at St. John's people have lit barrels, and a fiddler is playing something that could still be either a wedding or a funeral. Foreign trawlers are waiting just beyond the line. The captain has gone out as usual, and is not back yet.",
@@ -191,7 +191,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The captain came back at dawn that day, with an engine that had failed and a fish that had not. It was the largest in eleven years. She refuses to say what that means. She is giving up the boat now, and would like to leave the book to somebody who will go out every night, and not only on nights when it is convenient.",
             &[
                 choose("Found a school of the sea", "Forty harbours, forty books, one fish a night.")
-                    .pay(5, 7).does(&[Mood(Of::Professionals, 6), Mood(Of::Labour, 5), Now(Prestige, 2)]).told("There are forty books now, and forty lights on the water. They do not always agree."),
+                    .pay(5, 7).does(&[Mood(Of::Professionals, 6), Mood(Of::Labour, 5), Now(Prestige, 2), Mood(Of::Business, -3)]).told("There are forty books now, and forty lights on the water. They do not always agree."),
                 choose("Put the book in a museum", "Behind glass, open at the last page.")
                     .does(&[Now(Approval, 1), Mood(Of::Labour, -2)]).told("The book is in a museum. Somebody has gone out at night since then, without a licence."),
             ]).echo(&[
@@ -243,7 +243,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Give the lake back its bed", "The herons have waited five hundred years.")
                     .pay(10, 14).does(&[Now(Prestige, 5), Legit(4), Mood(Of::Business, -5), Mood(Of::Farmers, 5)]).told("The lake is coming back. The plumb line has stood still for two months, and people come to look at it."),
                 choose("Build a deeper sewer", "Water goes down. So does everything here.")
-                    .does(&[Mood(Of::Labour, 3), Now(Cash, -5)]).told("You built a deeper sewer. The church leans on, and has become famous."),
+                    .does(&[Mood(Of::Labour, 3), Now(Cash, -5), Mood(Of::Farmers, -3)]).told("You built a deeper sewer. The church leans on, and has become famous."),
             ]).echo(&[
                 (Did("sinking_bucket"), "Your bucket stands in the crypt, with a number on it like all the others."),
                 (Did("sinking_spilt"), "The priest has marked the place where you fell."),
@@ -267,7 +267,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The shopping bag has become a badge. People carry empty ones on Thursdays and bang on pots as they walk. The butchers' association swears that the steak is innocent. Lenders abroad have begun to telephone the woman with the bag directly, instead of your ministry, and she tells them that they can read it on Thursday like everybody else.",
             &[
                 choose("Go shopping with her", "All two hundred things.")
-                    .pay(7, 0).does(&[Now(Approval, 3), Legit(2)]).mark("steak_shopping").told("You went shopping with the head of prices.").then("friday", 60, 110),
+                    .pay(7, 0).does(&[Now(Approval, 3), Legit(2), Mood(Of::Business, -3)]).mark("steak_shopping").told("You went shopping with the head of prices.").then("friday", 60, 110),
                 choose("Freeze the price of steak", "By decree, at last Sunday's level.")
                     .does(&[Now(Approval, 4), Mood(Of::Farmers, -8), Mood(Of::Business, -5)]).mark("steak_frozen").told("You froze the price of steak by decree.").then("friday", 50, 90),
             ]).act(Act::Turn),
@@ -288,7 +288,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The queues are gone. A museum has asked for the shopping bag, and a publisher for the list of two hundred things. The list has to be renewed after all these years. Nobody buys typewriter ribbon any more, and several people have suggested adding therapy. Who decides what belongs to an ordinary life here?",
             &[
                 choose("Let everybody send in a list", "And let the office choose, not you.")
-                    .pay(6, 2).does(&[Legit(5), Mood(Of::Civic, 6), Mood(Of::Professionals, 4)]).told("Four million lists came in. Therapy was added, and the steak was kept unanimously."),
+                    .pay(6, 2).does(&[Legit(5), Mood(Of::Civic, 6), Mood(Of::Professionals, 4), Mood(Of::Business, -4)]).told("Four million lists came in. Therapy was added, and the steak was kept unanimously."),
                 choose("Have the ministry choose", "It knows which prices behave.")
                     .does(&[Legit(-3), Now(Approval, 2)]).told("The ministry chose the list. It contains a surprising amount of rice."),
             ]).echo(&[

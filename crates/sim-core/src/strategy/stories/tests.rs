@@ -764,6 +764,7 @@ fn every_playable_country_has_several_fitting_storylines() {
     }
 }
 
+<<<<<<< HEAD
 /// A country whose focus tree was written by hand has a storyline of its own as well.
 #[test]
 fn every_own_focus_tree_sets_off_a_storyline_of_its_own() {
@@ -782,4 +783,22 @@ fn every_own_focus_tree_sets_off_a_storyline_of_its_own() {
             assert!(trees.iter().any(|t| t.country == code), "{code}");
         }
     }
+=======
+#[test]
+fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut w = World::new(&content, CountryId("IND".into()), 5).unwrap();
+    w.advance(&content, DaySpan::new(120)).unwrap();
+    let chain = chains().find(|c| c.id == "line_folder").unwrap();
+    let mut w = on_the_desk(&content, &w, chain, &chain.steps[0]);
+    let (me, day) = (w.player.clone(), w.day);
+    w.st_mut().decisions.clear();
+    // Something else lay on the desk ten days ago.
+    let l = w.ledger_mut(&me);
+    l.shown = vec![CampaignDay::new(day.units() - 10)];
+    l.runs[0].due = day;
+    assert!(!w.story_room(chain.id));
+    w.ledger_mut(&me).runs[0].due = CampaignDay::new(day.units() - 45);
+    assert!(w.story_room(chain.id));
+>>>>>>> tim/issue-77-storylines-shared
 }

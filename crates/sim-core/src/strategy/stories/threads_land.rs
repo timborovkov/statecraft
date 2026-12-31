@@ -9,9 +9,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "Your new energy plan has a gap, and {near} offers to fill it. One cable, twenty years, cheap power from the day it is switched on. Your engineers like the price. They like it less that the switch stands on the other side of the border.",
             &[
                 choose("Sign for twenty years", "Take the cheap power and close the oldest plants.")
-                    .does(&[Now(EnergyCapacity, 3), With(NEAR, 6), Mood(Of::Business, 4)]).mark("lights_long").told("You signed for twenty years and closed your oldest power plants.").then("winter", 90, 150),
+                    .does(&[Now(EnergyCapacity, 3), With(NEAR, 6), Mood(Of::Business, 4), Legit(-3), Mood(Of::Civic, -4)]).mark("lights_long").told("You signed for twenty years and closed your oldest power plants.").then("winter", 90, 150),
                 choose("Sign for five years", "Pay more, and keep the old plants warm.")
-                    .pay(0, 8).does(&[Now(EnergyCapacity, 2), With(NEAR, 2)]).mark("lights_short").told("You signed for five years and kept the old plants warm.").then("winter", 90, 150),
+                    .pay(0, 8).does(&[Now(EnergyCapacity, 2), With(NEAR, 2), Mood(Of::Business, -2)]).mark("lights_short").told("You signed for five years and kept the old plants warm.").then("winter", 90, 150),
                 choose("Build your own plant at {town}", "Refuse the cable, and ask people for patience.")
                     .pay(0, 18).does(&[With(NEAR, -4), Now(Approval, -1)]).mark("lights_own").told("You refused the cable and began to build a plant at {town}.").then("site", 80, 130),
             ]).act(Act::Opening),
@@ -21,7 +21,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Pay the new price", "It is still cheaper than darkness.")
                     .pay(0, 12).does(&[With(NEAR, 3), Now(Prestige, -2)]).mark("lights_paid").told("You paid the new price.").then("night", 60, 110),
                 choose("Read the contract aloud", "Publish it, with the telephone call.")
-                    .does(&[With(NEAR, -8), Now(Prestige, 2), Legit(2)]).mark("lights_aloud").told("You published the contract and the telephone call.").then("night", 40, 80),
+                    .does(&[With(NEAR, -8), Now(Prestige, 2), Legit(2), Mood(Of::Business, -6), Now(Approval, -3)]).mark("lights_aloud").told("You published the contract and the telephone call.").then("night", 40, 80),
                 choose("Vote as they wish", "Nobody at home follows such votes.")
                     .does(&[With(NEAR, 6), Now(Prestige, -4), Mood(Of::Civic, -4)]).mark("lights_voted").told("You voted as {near} wished, and the price stayed as it was.").then("night", 70, 120),
             ]).echo(&[
@@ -63,7 +63,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The candles are back in their drawers, and the report on the night is on your desk. It says that the fault was small and the silence was large. {near} proposes a common control room on the border, with two flags and one switch. Your own people have three opinions, all of them loud.",
             &[
                 choose("Build the common room", "Two flags, one switch, and somebody to call at night.")
-                    .pay(8, 5).does(&[With(NEAR, 9), Trust(NEAR, 6), Now(Prestige, 1), Mood(Of::Business, 3)]).told("You built a control room on the border. Its coffee machine was the first thing to be shared."),
+                    .pay(8, 5).does(&[With(NEAR, 9), Trust(NEAR, 6), Now(Prestige, 1), Mood(Of::Business, 3), Mood(Of::Security, -3)]).told("You built a control room on the border. Its coffee machine was the first thing to be shared."),
                 choose("Never need them again", "Spend whatever it takes on plants of your own.")
                     .pay(0, 20).does(&[Now(EnergyCapacity, 4), With(NEAR, -6), Legit(2)]).told("You built plants of your own, and the cable ends in a field."),
                 choose("Leave it as it was", "The night will not come back, probably.")
@@ -85,7 +85,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Stop the wells for a month", "Clean the creek, and count what it costs.")
                     .pay(0, 14).does(&[Mood(Of::Farmers, 6), Mood(Of::Business, -7)]).mark("creek_stopped").told("You stopped the wells near {town} for a month.").then("list", 70, 120),
                 choose("Pay the fishermen", "A sum for each boat, and a signature for each sum.")
-                    .pay(0, 6).does(&[Now(Approval, 1), Mood(Of::Farmers, 2)]).mark("creek_paid").told("You paid for each boat, against a signature.").then("tap", 60, 110),
+                    .pay(0, 6).does(&[Now(Approval, 1), Mood(Of::Farmers, 2), Mood(Of::Business, -3)]).mark("creek_paid").told("You paid for each boat, against a signature.").then("tap", 60, 110),
                 choose("Let the company deal with it", "They know their pipes better than you do.")
                     .does(&[Mood(Of::Business, 5), Mood(Of::Farmers, -7), Now(Cash, 5)]).mark("creek_company").told("You left the creek to the company.").then("tap", 50, 90),
             ]).act(Act::Opening),
@@ -95,7 +95,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Grant the tenth", "Money for {town}, paid where people can see it.")
                     .pay(0, 12).does(&[Mood(Of::Farmers, 7), Loyal(-3), Legit(3)]).mark("creek_tenth").told("You granted {town} a tenth of the oil money.").then("fire", 80, 130),
                 choose("Send the doctor first", "Start with the smallest line on the list.")
-                    .pay(0, 3).does(&[Now(Approval, 2)]).mark("creek_doctor").told("You sent {town} a doctor and asked it to wait for the rest.").then("fire", 60, 110),
+                    .pay(0, 3).does(&[Now(Approval, 2), Mood(Of::Farmers, -2)]).mark("creek_doctor").told("You sent {town} a doctor and asked it to wait for the rest.").then("fire", 60, 110),
                 choose("Oil belongs to everybody", "Thank them for the list, and start the pumps.")
                     .does(&[Mood(Of::Farmers, -6), Mood(Of::Business, 4), Unrest(3)]).mark("creek_everybody").told("You told {town} that the oil belongs to everybody.").then("fire", 50, 90),
             ]).act(Act::Turn),
@@ -159,7 +159,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fix a low price by law", "Bread first. Farmers have always managed.")
                     .does(&[Mood(Of::Farmers, -8), Now(Approval, 3)]).mark("grain_cheap").told("You fixed a low price for grain by law.").then("border", 60, 110),
                 choose("Buy half and trust the market", "Fill the granaries to the windows.")
-                    .pay(0, 7).does(&[Mood(Of::Farmers, 2)]).mark("grain_half").told("You filled the granaries halfway.").then("border", 70, 120),
+                    .pay(0, 7).does(&[Mood(Of::Farmers, 2), Mood(Of::Labour, -2)]).mark("grain_half").told("You filled the granaries halfway.").then("border", 70, 120),
             ]).act(Act::Opening),
         step("rats", "Rats as Large as Cats", "search",
             "The granary at {town} reports a loss of four thousand tonnes, eaten by rats. An assistant has worked out how many rats that would take, and how large. The manager has a new roof, a new car and an uncle in the ministry, and shows visitors a stuffed rat of ordinary size.",
@@ -225,7 +225,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Approve the model as it is", "Nine hundred rooms, two thousand wages.")
                     .does(&[Mood(Of::Business, 7), Mood(Of::Farmers, -6), Now(Cash, 6)]).mark("beach_all").told("You approved nine hundred rooms.").then("wall", 80, 130),
                 choose("Half the rooms, and the boats stay", "Put the boats into the glass case.")
-                    .pay(8, 0).does(&[Mood(Of::Business, 2), Mood(Of::Farmers, 2)]).mark("beach_half").told("You approved half of the rooms and kept a place for the boats.").then("wall", 80, 130),
+                    .pay(8, 0).does(&[Mood(Of::Business, 2), Mood(Of::Farmers, 2), Now(EliteSupport, -2)]).mark("beach_half").told("You approved half of the rooms and kept a place for the boats.").then("wall", 80, 130),
                 choose("Give the beach to {port}", "Let the fishing families run a few small houses.")
                     .does(&[Mood(Of::Farmers, 7), Mood(Of::Business, -6)]).mark("beach_families").told("You left the beach to the fishing families.").then("season", 80, 130),
             ]).act(Act::Opening),
@@ -256,7 +256,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Empty the coast tonight", "Guests and families, in the same buses.")
                     .odds(60, Desk, &[(Did("beach_shelter"), 20, "there is a shelter on the hill"), (Did("beach_hill"), -12, "the hill is full of new houses"), (Did("beach_removed"), 6, "the sand still breaks the waves"), (Did("beach_all"), -6, "there are nine hundred rooms to empty")],
-                        &[Legit(7), Now(Approval, 6), Now(Cash, -6)], &[Now(Approval, -5), Now(Cash, -10), Unrest(3)])
+                        &[Legit(7), Now(Approval, 6), Now(Cash, -6), Mood(Of::Business, -7)], &[Now(Approval, -5), Now(Cash, -10), Unrest(3), Mood(Of::Business, -7)])
                     .told("You emptied the coast in one night.")
                     .fates(("beach_saved", "The storm took four hundred houses and nobody in them."), ("beach_jam", "The road jammed at the bridge, and the water found the last buses.")).then("after", 80, 140),
                 choose("Send the guests out first", "They have aeroplanes waiting, and lawyers at home.")
@@ -297,9 +297,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send in the supervisor", "Ask where the eight percent comes from.")
                     .pay(8, 0).does(&[Mood(Of::Business, -5), Now(Administration, 1)]).mark("bank_asked").told("You sent the supervisor into the bank.").then("answer", 60, 110),
                 choose("Take the money, not the picture", "Accept the loan for the plan and stay out of the photograph.")
-                    .does(&[Now(Cash, 14), Mood(Of::Business, 3)]).mark("bank_loan").told("You took the loan and refused the photograph.").then("queue", 70, 120),
+                    .does(&[Now(Cash, 14), Mood(Of::Business, 3), Legit(-2)]).mark("bank_loan").told("You took the loan and refused the photograph.").then("queue", 70, 120),
                 choose("Smile for the photograph", "It is a success story, and your plan needs one.")
-                    .does(&[Now(Cash, 14), Now(Approval, 2), Mood(Of::Business, 6)]).mark("bank_picture").told("You took the loan and smiled for the photograph.").then("queue", 60, 110),
+                    .does(&[Now(Cash, 14), Now(Approval, 2), Mood(Of::Business, 6), Legit(-4), Now(Administration, -1)]).mark("bank_picture").told("You took the loan and smiled for the photograph.").then("queue", 60, 110),
             ]).act(Act::Opening),
         step("answer", "A Very Honest Supervisor", "search",
             "The answer has arrived: the eight percent comes from next month's customers. The supervisor is sure, and has slept badly. If this becomes known, six hundred thousand savers lose their money on the same day. If it does not, it will soon be eight hundred thousand.",
@@ -393,7 +393,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Call your doctors home", "On the radio, by name, one after the other.")
                     .odds(40, Home, &[(Did("doctors_paid"), 15, "there are houses waiting for them"), (Did("doctors_bound"), -10, "they remember the five years"), (Did("doctors_gone"), 8, "you had let them go in peace"), (Did("doctors_board"), -6, "they know what happened to the nurse")],
-                        &[Legit(8), Now(Approval, 6), Mood(Of::Professionals, 6)], &[Now(Approval, -5), Legit(-4)])
+                        &[Legit(8), Now(Approval, 6), Mood(Of::Professionals, 6), With(FRIEND, -8)], &[Now(Approval, -5), Legit(-4), With(FRIEND, -8)])
                     .told("You read the names of your doctors on the radio.")
                     .fates(("doctors_home", "Two hundred and eight of them came, on one ship and some very odd aeroplanes."), ("doctors_silence", "Four of them came, and one was the porter's daughter.")).then("after", 80, 140),
                 choose("Close {town}", "Nobody in, nobody out, until it burns down.")
@@ -434,7 +434,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Give them papers and work", "The nearest factory has been looking for a year.")
                     .does(&[Mood(Of::Business, 6), Mood(Of::Labour, -5), Mood(Of::Civic, 4)]).mark("bus_papers").told("You gave the people from the bus papers and work.").then("street", 80, 130),
                 choose("Spread them over the country", "Ten here, ten there, and no more buses at night.")
-                    .pay(6, 5).does(&[Now(Administration, 1)]).mark("bus_spread").told("You spread them over the country, ten at a time.").then("street", 70, 120),
+                    .pay(6, 5).does(&[Now(Administration, 1), Mood(Of::Farmers, -3)]).mark("bus_spread").told("You spread them over the country, ten at a time.").then("street", 70, 120),
                 choose("Send the bus on", "There is a border, and it is not far.")
                     .does(&[Mood(Of::Civic, -8), Now(Approval, 2), Now(Prestige, -2)]).mark("bus_on").told("You sent the bus on to the border.").then("street", 60, 110),
             ]).act(Act::Opening),

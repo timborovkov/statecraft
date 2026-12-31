@@ -7,9 +7,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "Since your new rules on registration, a village in Sichuan has moved to Shenzhen, all of it, three hundred people, into one street. They have brought the name of the village, its opera and its ancestors, in boxes. Now they ask for a school there. The petition carries three hundred red thumbprints. The city replies that on its papers the village is still in Sichuan.",
             &[
                 choose("Open the city's schools to them", "A child is where it is, not where it is written.")
-                    .pay(0, 9).does(&[Mood(Of::Labour, 8), Loyal(-3), Now(Approval, 3)]).mark("village_school").told("You opened the city's schools to the village from Sichuan.").then("newyear", 70, 120),
+                    .pay(0, 9).does(&[Mood(Of::Labour, 8), Loyal(-3), Now(Approval, 3), Mood(Of::CivilService, -3)]).mark("village_school").told("You opened the city's schools to the village from Sichuan.").then("newyear", 70, 120),
                 choose("Let them run a school of their own", "In the street, at their own expense.")
-                    .does(&[Mood(Of::Labour, 3), Mood(Of::Civic, 3)]).mark("village_street").told("You let the village run a school in its street.").then("newyear", 60, 110),
+                    .does(&[Mood(Of::Labour, 3), Mood(Of::Civic, 3), Mood(Of::Professionals, -3)]).mark("village_street").told("You let the village run a school in its street.").then("newyear", 60, 110),
                 choose("Send them home", "Order in the register is order in the realm.")
                     .does(&[Mood(Of::Labour, -8), Loyal(4), Unrest(3)]).mark("village_home").told("You had the village sent home to Sichuan.").then("newyear", 50, 90),
             ]).act(Act::Opening),
@@ -17,7 +17,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "At New Year two hundred million people go home. This year, a third of them have bought no ticket. In four hundred streets like that one, they are staying where they work, and have hung up the lanterns there. In the villages the old people have laid the table and are waiting. The factories are delighted. The provincial secretaries report empty fields and very quiet evenings.",
             &[
                 choose("Send the old people to the cities", "Free trains, in the other direction.")
-                    .pay(0, 6).does(&[Now(Approval, 5), Mood(Of::Labour, 4)]).mark("village_trains").told("You sent the old people to the cities for New Year, by free train.").then("street", 60, 110),
+                    .pay(0, 6).does(&[Now(Approval, 5), Mood(Of::Labour, 4), Mood(Of::Business, -5)]).mark("village_trains").told("You sent the old people to the cities for New Year, by free train.").then("street", 60, 110),
                 choose("Build workshops in the villages", "Let the work go home for New Year.")
                     .pay(0, 12).does(&[Mood(Of::Farmers, 7), For(Income, 4, 1400)]).mark("village_workshops").told("You began to build workshops in the villages.").then("street", 80, 130),
                 choose("Praise the diligence of the workers", "On the evening news.")
@@ -44,7 +44,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The great census has begun, and there is one box that people do not know how to fill in: where are you from? In the street, two hundred have written Shenzhen, sixty the name of the village, and the cook has written both and drawn a second box round them. The office asks you what is valid. It concerns, it adds, about two hundred million boxes.",
             &[
                 choose("Both are valid", "Print a second box.")
-                    .pay(12, 8).does(&[Mood(Of::Labour, 9), Legit(5), Loyal(-3), For(Income, 4, 1400)]).told("The form has two boxes now. It is the most copied form in the country."),
+                    .pay(12, 8).does(&[Mood(Of::Labour, 9), Legit(5), Loyal(-3), For(Income, 4, 1400), Mood(Of::CivilService, -6), Now(Administration, -2)]).told("The form has two boxes now. It is the most copied form in the country."),
                 choose("Only the first", "One person, one box.")
                     .does(&[Loyal(4), Mood(Of::Labour, -5)]).told("There is one box. Two hundred million people have written over the edge of it."),
             ]).echo(&[
@@ -63,7 +63,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Your government has kept open a school in the mountains with room for four hundred pupils. It has one. She is nine, and is at once the best in her class, the class president and the football team. Each morning the headmaster rings the bell for her. The ministry has worked out what she costs in a year, and has put a small question mark in the margin.",
             &[
                 choose("Keep it open for her", "Until she has finished. A bell needs somebody to ring for.")
-                    .pay(0, 4).does(&[Now(Approval, 4), Mood(Of::Farmers, 5)]).mark("pupil_bell").told("You kept a school open for one pupil.").then("families", 70, 120),
+                    .pay(0, 4).does(&[Now(Approval, 4), Mood(Of::Farmers, 5), Mood(Of::CivilService, -3)]).mark("pupil_bell").told("You kept a school open for one pupil.").then("families", 70, 120),
                 choose("Send a taxi", "Every morning, ninety minutes, to a school with a football team.")
                     .does(&[Now(Cash, 2), Mood(Of::Farmers, -4)]).mark("pupil_taxi").told("You closed the school and sent a taxi for the last pupil.").then("families", 60, 110),
                 choose("Look for a second pupil", "Offer empty houses in the village to families from Tokyo, for nothing.")
@@ -117,13 +117,13 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the register correct itself", "There is a procedure. It has nineteen steps.")
                     .does(&[Mood(Of::CivilService, 3), Now(Approval, -3)]).mark("dead_steps").told("You left the dead farmer to a procedure of nineteen steps.").then("party", 60, 110),
                 choose("Ask how many others are dead", "There may be a pattern.")
-                    .pay(6, 0).does(&[Now(Administration, 2), Mood(Of::Farmers, 3)]).mark("dead_count").told("You asked how many others the register had buried.").then("party", 60, 110),
+                    .pay(6, 0).does(&[Now(Administration, 2), Mood(Of::Farmers, 3), Mood(Of::CivilService, -4)]).mark("dead_count").told("You asked how many others the register had buried.").then("party", 60, 110),
             ]).act(Act::Opening),
         step("party", "The Party of the Dead", "megaphone",
             "He is not alone. Forty thousand of the dead have met on a cricket ground in Lucknow. They have founded a party. They hold funeral processions for themselves, with their own ashes in urns, and demand widows' pensions for their wives. They cannot be arrested, their lawyer points out, because the police have no form for it. On Sunday they will nominate candidates.",
             &[
                 choose("Send the clerks to the cricket ground", "With stamps. Everybody who can shout is alive.")
-                    .pay(0, 5).does(&[Now(Approval, 5), Now(Administration, 1), Mood(Of::Farmers, 5)]).mark("dead_stamps").told("You sent clerks with stamps to the cricket ground.").then("field", 60, 110),
+                    .pay(0, 5).does(&[Now(Approval, 5), Now(Administration, 1), Mood(Of::Farmers, 5), Mood(Of::CivilService, -6), Now(EliteSupport, -4)]).mark("dead_stamps").told("You sent clerks with stamps to the cricket ground.").then("field", 60, 110),
                 choose("Warn against impostors", "Some of them may really be dead.")
                     .does(&[Mood(Of::Civic, -5), Now(EliteSupport, 3)]).mark("dead_impostors").told("You warned the country against impostors among the dead.").then("field", 50, 90),
             ]).act(Act::Turn),
@@ -163,7 +163,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "You have protected the teak forest, and nobody had thought about the elephants. Two thousand nine hundred of them used to pull logs for the state. They have ranks, files and a right to a pension from the age of sixty. Now they stand in the clearings, grow fat, and quarrel. Each has a keeper, who has grown up with it. A dozen of them have already gone for a walk through a market.",
             &[
                 choose("Keep them on the payroll", "They were promised a pension.")
-                    .pay(0, 5).does(&[Mood(Of::Labour, 5), Mood(Of::CivilService, 2)]).mark("elephants_paid").told("You kept 2,900 elephants on the payroll.").then("market", 70, 120),
+                    .pay(0, 5).does(&[Mood(Of::Labour, 5), Mood(Of::CivilService, 2), Mood(Of::Business, -3)]).mark("elephants_paid").told("You kept 2,900 elephants on the payroll.").then("market", 70, 120),
                 choose("Let them carry visitors", "A saddle, a parasol, a dollar.")
                     .does(&[For(Income, 4, 900), Mood(Of::Labour, -2)]).mark("elephants_parasol").told("You put the elephants to work with parasols.").then("market", 70, 120),
                 choose("Set them free", "The forest is protected. So are they.")
@@ -197,7 +197,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "She has turned sixty, or would have. By the regulations, a state elephant receives a certificate, a bath and a basket of sugar cane on that day. The keeper has asked whether you would like to sign the certificate. He has also asked who is to look after the forest in the next sixty years, because teak takes that long, and governments here have not taken as long so far.",
             &[
                 choose("Sign, and plant", "One teak tree for every one that was sold, each with a keeper's name.")
-                    .pay(5, 7).does(&[Mood(Of::Labour, 6), Now(Prestige, 4), Legit(3)]).told("Forty thousand seedlings have been planted, each with a name. They reach the elephants to the knee."),
+                    .pay(5, 7).does(&[Mood(Of::Labour, 6), Now(Prestige, 4), Legit(3), Mood(Of::Business, -4)]).told("Forty thousand seedlings have been planted, each with a name. They reach the elephants to the knee."),
                 choose("Sign", "Sixty years are a long time.")
                     .does(&[Now(Influence, 4), Mood(Of::Farmers, -2)]).told("You signed the certificate. It hangs in a hut beside a photograph of a bridge."),
             ]).echo(&[
@@ -267,7 +267,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Take the hardest questions out of the exam", "What nobody asks, nobody needs to cram.")
                     .does(&[Mood(Of::Professionals, 3), Now(EliteSupport, -5)]).mark("ten_questions").told("You had the hardest questions taken out of the exam.").then("roof", 70, 120),
                 choose("Visit a class at midnight", "Bring a torch. And milk.")
-                    .pay(7, 0).does(&[Now(Approval, 4), Mood(Of::Professionals, 2)]).mark("ten_milk").told("You visited a cram school at midnight, with milk.").then("roof", 60, 110),
+                    .pay(7, 0).does(&[Now(Approval, 4), Mood(Of::Professionals, 2), Mood(Of::Business, -3), Now(EliteSupport, -3)]).mark("ten_milk").told("You visited a cram school at midnight, with milk.").then("roof", 60, 110),
             ]).act(Act::Opening),
         step("roof", "A Letter from the Second Best", "envelope",
             "A girl of seventeen has written an open letter. She is second best in the whole country. She sleeps for four hours and has never been to the sea, which is an hour away by underground. She does not ask for anything. She has only worked out how many hours she has been awake for an exam that lasts eight, and she would like somebody to check the arithmetic. Three hundred thousand have signed it.",
@@ -411,7 +411,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Print a line for a second name", "For all nine thousand, without asking who stood where.")
                     .pay(8, 3).does(&[Legit(6), Mood(Of::Farmers, 6), Mood(Of::Civic, 5), Loyal(-4)]).told("The red book has a second line. In the first year six thousand were filled in."),
                 choose("Make an exception", "For the two of them. Not for the buffalo.")
-                    .does(&[Now(Approval, 1), Loyal(2)]).told("You made an exception for the two. The buffalo has not been informed."),
+                    .does(&[Now(Approval, 1), Loyal(2), Mood(Of::Civic, -2)]).told("You made an exception for the two. The buffalo has not been informed."),
             ]).echo(&[
                 (Did("buffalo_apology"), "People come by bus to be photographed with the buffalo."),
                 (Did("buffalo_uncle"), "The favourite nephew runs a larger district now, without excavators."),
@@ -425,7 +425,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "You are building a dam to save the northern part of the Aral Sea. In the town that was once its harbour, fishing boats lie in the sand, and camels sleep in their shade. The harbour master still comes to work each morning. He writes in the log: no ships. He has heard about the dam, and asks whether he should have the cranes oiled. He is seventy, and has been writing it for twenty-six years.",
             &[
                 choose("Have the cranes oiled", "Give the town a budget, as if the sea were coming.")
-                    .pay(0, 5).does(&[Now(Approval, 4), Mood(Of::Labour, 4)]).mark("ships_oil").told("You had the cranes oiled in a harbour without a sea.").then("fish", 80, 130),
+                    .pay(0, 5).does(&[Now(Approval, 4), Mood(Of::Labour, 4), Mood(Of::Farmers, -3)]).mark("ships_oil").told("You had the cranes oiled in a harbour without a sea.").then("fish", 80, 130),
                 choose("Sell the ships for scrap", "The steel is good, and the sand has kept it dry.")
                     .does(&[Now(Cash, 4), Mood(Of::Labour, -5)]).mark("ships_scrap").told("You sold the ships in the sand for scrap.").then("fish", 60, 110),
                 choose("Promise nothing", "Ask him to go on writing.")
@@ -462,7 +462,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Write it down, and begin with the south", "A treaty for the whole river, from the glacier to the last puddle.")
                     .pay(16, 6).does(&[Now(Prestige, 7), Mood(Of::Farmers, 4), Legit(3)]).told("Five countries have signed for the river. The first meeting was held on a ship, in the sand."),
                 choose("Go and look for the ship", "Bring bread. And salt, perhaps not.")
-                    .does(&[Now(Approval, 3), Now(Influence, 2)]).told("You went to look. There was a ship. The name has been repainted since, and it is his."),
+                    .does(&[Now(Approval, 3), Now(Influence, 2), Mood(Of::Professionals, -2)]).told("You went to look. There was a ship. The name has been repainted since, and it is his."),
             ]).echo(&[
                 (Did("ships_held"), "The sea is eight kilometres from the harbour. The camels have moved into the next street."),
                 (Did("ships_broke"), "The sea is ninety kilometres away again. The dam is being rebuilt, this time of stone."),

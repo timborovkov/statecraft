@@ -83,10 +83,10 @@ name, asks for a system of rule and for facts about the country, and opens where
 | Social contract | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend |
 | Social contract, harvest guarantee | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries |
 | Social contract | Question Seven | The entrance examination was for sale | Anywhere |
-| Civil service | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
+| Civil service, budget review | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
 | Open budget, civil service | Two Names for a town | A second name appears on a station sign | Several peoples |
 | Open budget, social contract | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy |
-| Force review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule |
+| Force review, budget review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule |
 | Joint command | The Nephew's Regiment | A family asks who should command | Closed systems |
 | Joint command | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends |
 | Listening posts | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
@@ -105,14 +105,15 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
   an aftermath that depends on how the climax ended. Different answers lead to different turns, and in
   *The Airfield* to a different climax.
 - **Start.** The first monthly check at least 30 days after the focus is finished starts it. If several fit the
-  same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a focus older than about three years no longer starts one.
-  Only one storyline runs at a time; the oldest deed comes first. Each is told once.
+  same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a
+  focus older than about three years no longer starts one. Only one storyline runs at a time; the oldest deed
+  comes first. Each is told once.
 - **Memory.** Every card of a story lists what led to it, with dates: the policy, each answer, and how each
   gamble ended. **Chronicle → Stories** keeps the last 60 stories to read from cause to end. The odds of
   later chapters name the earlier choices they depend on.
-- **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, but do
-  not wait for the yearly limit below. No other story begins on your desk meanwhile. A new war or crisis
-  brings the ordinary limits back.
+- **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, or
+  seven once they have waited for a month, but do not wait for the yearly limit below. No other story begins on
+  your desk meanwhile. A new war or crisis brings the ordinary limits back.
 - **Regime.** A storyline about elections ends if elections do, and one about a closed system ends when it opens.
 
 Computer-run governments live through them as well. A test starts the full world and checks that every playable

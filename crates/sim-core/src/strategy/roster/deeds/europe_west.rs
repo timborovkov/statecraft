@@ -9,7 +9,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Take the bend", "Seventeen minutes is still a railway.")
                     .pay(0, 8).does(&[Now(Approval, 3), Mood(Of::Business, -3)]).mark("pub_bend").told("You let the railway take the bend on the beer mat.").then("valley", 70, 120),
                 choose("Move the pub", "Every brick, numbered, two hundred yards uphill.")
-                    .pay(0, 5).does(&[Mood(Of::Civic, 3), Now(Administration, 1)]).mark("pub_moved").told("You had the Navigation moved uphill, brick by brick.").then("valley", 70, 120),
+                    .pay(0, 5).does(&[Mood(Of::Civic, 3), Now(Administration, 1), Mood(Of::Business, -2)]).mark("pub_moved").told("You had the Navigation moved uphill, brick by brick.").then("valley", 70, 120),
                 choose("Nineteen minutes is nineteen minutes", "Send a kind letter and a surveyor.")
                     .does(&[Mood(Of::Business, 4), Now(Approval, -3)]).mark("pub_minutes").told("You chose the straight line and sent a surveyor.").then("valley", 50, 90),
             ]).act(Act::Opening),
@@ -44,7 +44,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The landlady of the Navigation is retiring, and has asked you for one favour. The bar needs a name for its new room, from which you can see the line, or the place where it was going to be. She has hung the beer mat over the door. A brewery offers a fortune for it, and the villagers offer to buy the pub themselves, if somebody will guarantee the loan.",
             &[
                 choose("Guarantee the loan", "And change the law so that any village can do the same.")
-                    .pay(4, 6).does(&[Mood(Of::Civic, 7), Now(Approval, 4), Legit(2)]).told("The village owns the Navigation, and two hundred others have followed. The new room is called Two Minutes."),
+                    .pay(4, 6).does(&[Mood(Of::Civic, 7), Now(Approval, 4), Legit(2), Mood(Of::Business, -3)]).told("The village owns the Navigation, and two hundred others have followed. The new room is called Two Minutes."),
                 choose("Have a drink", "It is not the state's business who pulls it.")
                     .does(&[Now(Approval, 2), Mood(Of::Business, 2), Mood(Of::Civic, -3)]).told("You had a drink. The brewery owns the mat, and sells copies of it in airports."),
             ]).echo(&[
@@ -99,7 +99,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .told("You jumped from the springboard at Niederau.")
                     .fates(("pool_jump", "It was, all agreed, a respectable jump."), ("pool_belly", "The photograph is on every calendar.")),
                 choose("Put your feet in", "And talk about a fund for things that lose a little money.")
-                    .pay(0, 7).does(&[Mood(Of::Civic, 6), Legit(3)]).told("You put your feet in. The fund for things that lose a little money is oversubscribed."),
+                    .pay(0, 7).does(&[Mood(Of::Civic, 6), Legit(3), Mood(Of::Business, -2)]).told("You put your feet in. The fund for things that lose a little money is oversubscribed."),
             ]).echo(&[
                 (Did("pool_upheld"), "Somebody has read the forty pages of regret aloud at the shallow end."),
                 (Did("pool_struck"), "The ruling is cut into the edge of the pool, next to the depth."),
@@ -167,13 +167,13 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Sell it at auction", "The highest bidder is a company nobody has heard of.")
                     .does(&[Now(Cash, 8), Mood(Of::Civic, -6), Legit(-2)]).mark("grove_auction").told("You sold the grove to a company nobody had heard of.").then("harvest", 60, 110),
                 choose("Station soldiers in it", "Four thousand trees, forty soldiers.")
-                    .pay(0, 4).does(&[Mood(Of::Security, 3), Unrest(-2)]).mark("grove_soldiers").told("You stationed soldiers in the olive grove.").then("harvest", 70, 120),
+                    .pay(0, 4).does(&[Mood(Of::Security, 3), Unrest(-2), Mood(Of::Civic, -4)]).mark("grove_soldiers").told("You stationed soldiers in the olive grove.").then("harvest", 70, 120),
             ]).act(Act::Opening),
         step("harvest", "Nobody Will Press the Olives", "factory",
             "It has been the best harvest for years, and no mill on the island has time to press it. One has a broken belt, another a sick cousin. The olives lie in crates and begin to smell. In the village shop a woman paid for the seven's bread today, without a word, and went out again quickly. That has not happened before.",
             &[
                 choose("Send a mill from the mainland", "On a ferry, on a lorry, with an escort.")
-                    .pay(0, 5).does(&[Mood(Of::Civic, 5), Legit(2)]).mark("grove_mill").told("You sent an olive mill across the strait with an escort.").then("trial", 70, 120),
+                    .pay(0, 5).does(&[Mood(Of::Civic, 5), Legit(2), Now(EliteSupport, -3)]).mark("grove_mill").told("You sent an olive mill across the strait with an escort.").then("trial", 70, 120),
                 choose("Talk to the owners of the mills", "Somebody must be able to mend a belt.")
                     .pay(8, 0).does(&[Now(EliteSupport, 2), Legit(-1)]).mark("grove_belt").told("You asked the mill owners to mend a belt.").then("trial", 60, 110),
                 choose("Buy the olives and throw them away", "It is cheaper than a quarrel.")
@@ -272,17 +272,17 @@ pub(super) static CHAINS: &[Chain] = &[
             "You decided to give the rivers more room, and the room belongs to somebody. Twenty farms lie on the land that is to be flooded in high winters. Nineteen have signed. The twentieth farmer has read all the plans, checked the calculations, found a mistake in your favour, and corrected it. He agrees with every word. He is simply not going.",
             &[
                 choose("Raise his farm on a mound", "As people did here two thousand years ago.")
-                    .pay(0, 5).does(&[Mood(Of::Farmers, 6), Now(Administration, 1)]).mark("river_mound").told("You had the twentieth farm raised on a mound.").then("nineteen", 70, 120),
+                    .pay(0, 5).does(&[Mood(Of::Farmers, 6), Now(Administration, 1), Mood(Of::CivilService, -2)]).mark("river_mound").told("You had the twentieth farm raised on a mound.").then("nineteen", 70, 120),
                 choose("Expropriate him", "By the book. He will want to check it.")
                     .does(&[Mood(Of::Farmers, -7), Legit(-1), Now(Administration, 1)]).mark("river_book").told("You expropriated the twentieth farmer by the book.").then("nineteen", 60, 110),
                 choose("Drink coffee with him", "For as long as it takes.")
-                    .pay(6, 0).does(&[Legit(2), Now(Approval, 1)]).mark("river_coffee").told("You drank coffee with the twentieth farmer.").then("nineteen", 60, 110),
+                    .pay(6, 0).does(&[Legit(2), Now(Approval, 1), Mood(Of::CivilService, -2)]).mark("river_coffee").told("You drank coffee with the twentieth farmer.").then("nineteen", 60, 110),
             ]).act(Act::Opening),
         step("nineteen", "The Other Nineteen", "users",
             "The nineteen who signed have read in the paper what became of the twentieth. They are not angry. They would like to know, in writing, with a copy to each, whether it pays in this country to say yes first. A professor of ethics has been engaged. A meeting has been called, with an agenda, and point seven is you.",
             &[
                 choose("Offer all of them the same", "Better late than unequal.")
-                    .pay(0, 9).does(&[Mood(Of::Farmers, 7), Legit(3)]).mark("river_equal").told("You offered all twenty farmers the same.").then("high", 80, 130),
+                    .pay(0, 9).does(&[Mood(Of::Farmers, 7), Legit(3), Mood(Of::Business, -3)]).mark("river_equal").told("You offered all twenty farmers the same.").then("high", 80, 130),
                 choose("A signature is a signature", "Point eight, please.")
                     .does(&[Mood(Of::Farmers, -5), Mood(Of::CivilService, 3)]).mark("river_eight").told("You told the nineteen that a signature is a signature.").then("high", 60, 110),
             ]).act(Act::Turn),
@@ -319,7 +319,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Your new steel needs ore, and the best ore in Europe has been found in the far north, under a pasture where reindeer have wintered for a thousand years. The herder has been to Stockholm once before, to ask for a road sign. The mining company has a model with small green trees. The herder has brought a piece of lichen, and it is older than the kingdom.",
             &[
                 choose("Dig next to the pasture, not under it", "It costs more. It is smaller.")
-                    .pay(0, 8).does(&[Mood(Of::Business, 2), Legit(2)]).mark("reindeer_beside").told("You allowed a smaller mine next to the winter pasture.").then("train", 70, 120),
+                    .pay(0, 8).does(&[Mood(Of::Business, 2), Legit(2), Mood(Of::Labour, -2)]).mark("reindeer_beside").told("You allowed a smaller mine next to the winter pasture.").then("train", 70, 120),
                 choose("Dig", "Steel without coal is for the whole planet.")
                     .does(&[Mood(Of::Business, 7), Mood(Of::Civic, -6), For(Income, 6, 1400)]).mark("reindeer_dig").told("You allowed the mine under the winter pasture.").then("train", 60, 110),
                 choose("Let the herders decide", "It is their lichen.")
@@ -331,7 +331,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "An ore train has run into a herd in a snowstorm. A hundred and six reindeer lie along the line, for a kilometre. The herder has walked its whole length and written down the ear marks. The railway offers the usual sum for each animal. The driver, who has not slept since, offers to come and help. The herder has accepted only the driver.",
             &[
                 choose("Go north", "Walk the kilometre.")
-                    .pay(8, 0).does(&[Legit(4), Mood(Of::Civic, 5)]).mark("reindeer_kilometre").told("You walked the kilometre along the line.").then("verdict", 60, 110),
+                    .pay(8, 0).does(&[Legit(4), Mood(Of::Civic, 5), Mood(Of::Business, -3), Now(EliteSupport, -3)]).mark("reindeer_kilometre").told("You walked the kilometre along the line.").then("verdict", 60, 110),
                 choose("Slow the trains in winter", "Ore can wait. It has waited for two billion years.")
                     .does(&[Mood(Of::Business, -5), Mood(Of::Civic, 4), For(Income, -3, 700)]).mark("reindeer_slow").told("You slowed the ore trains in winter.").then("verdict", 70, 120),
                 choose("Double the usual sum", "A generous rate, by return of post.")
@@ -382,7 +382,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send a van instead", "One van serves nine villages, on alternate Tuesdays.")
                     .does(&[Now(Cash, 3), Mood(Of::Farmers, -6)]).mark("shop_van").told("You replaced the shop with a van on alternate Tuesdays.").then("ski", 60, 110),
                 choose("Add the health centre to the shop", "Next to the fishing hooks.")
-                    .pay(0, 4).does(&[Mood(Of::Farmers, 5), Mood(Of::Professionals, 2)]).mark("shop_health").told("You added a health centre to the shop.").then("ski", 70, 120),
+                    .pay(0, 4).does(&[Mood(Of::Farmers, 5), Mood(Of::Professionals, 2), Mood(Of::Business, -2)]).mark("shop_health").told("You added a health centre to the shop.").then("ski", 70, 120),
             ]).act(Act::Opening),
         step("ski", "Tracks That Come from the Wrong Side", "crosshair",
             "There are ski tracks behind the shop, and they come from the east. The border guard follows them to the back door and finds a boy of nineteen, in uniform, eating soup. He has walked away from a barracks on the other side. The owner has put him down in the book as the thirty-second inhabitant. A very polite inquiry has arrived from Moscow, about a pair of skis.",

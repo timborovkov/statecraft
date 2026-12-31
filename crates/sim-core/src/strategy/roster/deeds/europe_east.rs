@@ -7,7 +7,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Your plan for the Far East has carried rails to a town that no train had ever reached. The first one arrived with a minister, a choir and a wagon of tangerines. It was meant to leave again an hour later. Half the town was sitting in it, with suitcases. They had waited for forty years, said an old woman to the minister, but not for tangerines.",
             &[
                 choose("Let them go", "And give a house to anybody who comes the other way.")
-                    .pay(0, 7).does(&[Now(Approval, 3), Mood(Of::Labour, 3)]).mark("rails_houses").told("You let them go, and promised a house to anybody who came the other way.").then("winter", 80, 130),
+                    .pay(0, 7).does(&[Now(Approval, 3), Mood(Of::Labour, 3), Mood(Of::Security, -3)]).mark("rails_houses").told("You let them go, and promised a house to anybody who came the other way.").then("winter", 80, 130),
                 choose("Double the wages there", "For everybody who gets off again.")
                     .pay(0, 12).does(&[Mood(Of::Labour, 7), For(Income, 2, 900)]).mark("rails_wages").told("You doubled the wages at kilometre 9,001.").then("winter", 80, 130),
                 choose("Sell no tickets back", "For the time being. For technical reasons.")
@@ -17,9 +17,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "The boiler house of the town has failed at fifty-one degrees below zero. The spare part was delivered in summer. It is in the governor's sauna. Two thousand people have moved into the station and the wagons, where the locomotive keeps them warm. It has fuel for three days. The governor reports by telegram that the situation is under control and the sauna is out of order.",
             &[
                 choose("Dismiss the governor by telegram", "And have the part carried across the street.")
-                    .does(&[Now(Approval, 4), Loyal(-6)]).mark("rails_sauna").told("You dismissed the governor by telegram.").then("spring", 60, 110),
+                    .does(&[Now(Approval, 4), Loyal(-6), Now(EliteSupport, -6)]).mark("rails_sauna").told("You dismissed the governor by telegram.").then("spring", 60, 110),
                 choose("Fly in a new boiler", "And ask no questions until it is warm.")
-                    .pay(0, 6).does(&[Loyal(2), Now(Approval, 1)]).mark("rails_boiler").told("You had a new boiler flown in, and asked no questions.").then("spring", 60, 110),
+                    .pay(0, 6).does(&[Loyal(2), Now(Approval, 1), Legit(-1)]).mark("rails_boiler").told("You had a new boiler flown in, and asked no questions.").then("spring", 60, 110),
             ]).act(Act::Turn),
         step("spring", "A Government in a Dining Car", "users",
             "It is spring, and the town is no longer sending its taxes to the capital. It elected a council in the dining car during the cold, and the council has not stopped meeting. It has repaired the school, opened a border market with China, and issued a timetable of its own. Your security service calls this separatism. The council calls it Tuesday.",
@@ -57,7 +57,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Pit Seven in Silesia has a brass band older than the republic. It has played at every wedding, strike and funeral for a hundred and ten years. The plan for the mines has now reached Pit Seven, and the bandmaster has replied in his own way. The band went down with the morning shift, in full uniform, and has been playing at six hundred metres ever since.",
             &[
                 choose("Go down and listen", "Uniform optional, helmet compulsory.")
-                    .pay(8, 0).does(&[Mood(Of::Labour, 6), Legit(1)]).mark("band_listened").told("You went down to Pit Seven and listened to the band.").then("lift", 50, 90),
+                    .pay(8, 0).does(&[Mood(Of::Labour, 6), Legit(1), Mood(Of::Business, -3)]).mark("band_listened").told("You went down to Pit Seven and listened to the band.").then("lift", 50, 90),
                 choose("Send down a mediator", "One who can read music.")
                     .odds(50, Desk, &[], &[Mood(Of::Labour, 4), Mood(Of::Business, 2)], &[Mood(Of::Labour, -5)])
                     .told("You sent a mediator down to Pit Seven.")
@@ -82,7 +82,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .told("You had them dig towards the knocking.")
                     .fates(("band_waltz", "They came up at dawn, one after another, and the last one carried the tuba."), ("band_silence", "At dawn they reached the gallery. Nine had stopped knocking.")).then("after", 90, 150),
                 choose("Ask the neighbours for their drill", "The best one stands across the border, two hours away.")
-                    .pay(6, 6).does(&[With("DEU", 6), Now(Prestige, 2), Now(Approval, 4), Mood(Of::Labour, 4)]).mark("band_drill").told("You sent for the drill from across the border.").then("after", 90, 150),
+                    .pay(6, 6).does(&[With("DEU", 6), Now(Prestige, 2), Now(Approval, 4), Mood(Of::Labour, 4), Legit(-2)]).mark("band_drill").told("You sent for the drill from across the border.").then("after", 90, 150),
             ]).echo(&[
                 (Did("band_triangle"), "Somewhere among the knocks there is a triangle."),
                 (Did("band_number"), "Nobody up here is talking about the price of a tonne."),
@@ -122,7 +122,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Walk with him one morning", "In a good suit.")
                     .pay(8, 0).does(&[Legit(5), Now(EliteSupport, -4), Mood(Of::CivilService, 5)]).mark("auction_walk").told("You walked to work with the clerk.").then("night", 60, 110),
                 choose("Give him two guards", "And no statement.")
-                    .pay(0, 1).does(&[Mood(Of::CivilService, 2)]).mark("auction_guards").told("You gave the clerk two guards.").then("night", 60, 110),
+                    .pay(0, 1).does(&[Mood(Of::CivilService, 2), Now(EliteSupport, -2)]).mark("auction_guards").told("You gave the clerk two guards.").then("night", 60, 110),
                 choose("Transfer him for his own safety", "To the archive of river depths.")
                     .does(&[Now(EliteSupport, 4), Mood(Of::CivilService, -6), Legit(-3)]).mark("auction_archive").told("You transferred the clerk to the archive of river depths.").then("night", 50, 90),
             ]).act(Act::Turn),
@@ -180,7 +180,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Seal the houses", "With police, if necessary. The fault does not negotiate.")
                     .does(&[Now(Approval, -5), Mood(Of::Labour, -6), Now(Administration, 1)]).mark("fourteen_sealed").told("You had the condemned houses sealed.").then("tremor", 70, 120),
                 choose("Hold a drill", "Whistles, helmets, a gathering place under the plane trees.")
-                    .pay(3, 2).does(&[Mood(Of::Civic, 4)]).mark("fourteen_drill").told("You had the quarter practise with whistles and helmets.").then("tremor", 70, 120),
+                    .pay(3, 2).does(&[Mood(Of::Civic, 4), Mood(Of::Professionals, -2)]).mark("fourteen_drill").told("You had the quarter practise with whistles and helmets.").then("tremor", 70, 120),
             ]).act(Act::Turn),
         step("tremor", "Nine Seconds at Night", "warning",
             "At 3:07 in the morning the ground moved for nine seconds. It was not the great one. Most of the city has turned over in bed. Number fourteen has knelt down on its left side, slowly, like a camel, and four houses in the next street have not knelt but fallen. There is dust, and there are whistles. The builder's aeroplane has asked for permission to take off.",
@@ -193,7 +193,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the aeroplane go", "It would raise questions about football grounds.")
                     .does(&[Now(EliteSupport, 5), Legit(-9), Now(Approval, -4), Mood(Of::Civic, -6)]).mark("fourteen_plane").told("You let the builder's aeroplane take off.").then("after", 70, 120),
                 choose("Accept the neighbours' rescue teams", "Athens has rung first. They are already on the ferry.")
-                    .does(&[With("GRC", 14), Trust("GRC", 8), Now(Approval, 4), Now(EliteSupport, -4)]).mark("fourteen_ferry").told("You accepted the rescue teams from Athens.").then("after", 80, 140),
+                    .does(&[With("GRC", 14), Trust("GRC", 8), Now(Approval, 4), Now(EliteSupport, -4), Mood(Of::Security, -5), Legit(-3)]).mark("fourteen_ferry").told("You accepted the rescue teams from Athens.").then("after", 80, 140),
             ]).echo(&[
                 (Did("fourteen_cleared"), "Number fourteen was empty. You had cleared it."),
                 (Did("fourteen_list"), "All five houses are on the list that you published, on the same page."),
@@ -241,11 +241,11 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Forbid it, and ring Ankara", "Everybody fishes out everybody.")
                     .odds(55, Abroad, &[(Did("goat_minute"), 12, "both sides have kept to a minute once"), (Did("goat_ships"), -12, "there are too many ships in the bay"), (Did("goat_note"), -5, "their map lies on both tables")],
-                        &[With("TUR", 24), Trust("TUR", 14), Now(Prestige, 8), Now(Tension, -4)], &[With("TUR", -10), Now(Tension, 4), Now(Navy, -2)])
+                        &[With("TUR", 24), Trust("TUR", 14), Now(Prestige, 8), Now(Tension, -4), Now(EliteSupport, -5)], &[With("TUR", -10), Now(Tension, 4), Now(Navy, -2), Now(EliteSupport, -5)])
                     .told("You forbade them to fire and rang Ankara.")
                     .fates(("goat_soup", "Forty-four sailors spent the night on the islet, over one pot of soup."), ("goat_shot", "Somebody had already fired by the time that Ankara answered.")).then("after", 90, 150),
                 choose("Give permission", "They would not hesitate.")
-                    .does(&[With("TUR", -30), Trust("TUR", -20), Now(Tension, 7), Mood(Of::Security, 8), Now(Approval, 4), Infamy(4)]).mark("goat_fire").told("You gave the admiral permission to open fire.").then("after", 80, 140),
+                    .does(&[With("TUR", -30), Trust("TUR", -20), Now(Tension, 7), Mood(Of::Security, 8), Now(Approval, 4), Infamy(4), Now(EliteSupport, 10)]).mark("goat_fire").told("You gave the admiral permission to open fire.").then("after", 80, 140),
             ]).echo(&[
                 (Did("goat_flat"), "The widow, by the way, never answered about the flat."),
                 (Did("goat_clock"), "The widow's clock has stopped at the noon that nobody could agree on."),
