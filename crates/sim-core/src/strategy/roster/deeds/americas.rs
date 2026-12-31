@@ -204,7 +204,7 @@ pub(super) static CHAINS: &[Chain] = &[
 
     chain("deed_sinking", "The City on the Lake", Nation("MEX"), &[], &[
         step("crack", "The Leaning Church", "drop",
-            "Your engineers drilled new wells to bring water to the capital, and a church in the east has begun to lean. The city stands on the bed of a lake, and whoever drinks from it sinks. The priest has put a plumb line in the nave and publishes its position every Sunday. In the hills, thirteen villages say that the new pipes are drinking them dry.",
+            "Engineers have drilled new wells to bring water to the capital, and a church in the east has begun to lean. The city stands on the bed of a lake, and whoever drinks from it sinks. The priest has put a plumb line in the nave and publishes its position every Sunday. In the hills, thirteen villages say that the new pipes are drinking them dry.",
             &[
                 choose("Shut the new wells", "And bring back the water lorries.")
                     .does(&[Now(Approval, -4), Mood(Of::Faith, 5), Mood(Of::Business, -3)]).mark("sinking_shut").told("You shut the new wells of the capital.").then("valve", 50, 90),
@@ -250,11 +250,11 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("sinking_pools"), "Some pools have stayed empty, and children play football in them."),
                 (Did("sinking_army"), "Soldiers sit on the valve now, and the women sell them coffee."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("harvest_guarantee", "You promised that nobody would go without, and the capital was thirsty."), ("mex_water", "You promised the capital water, and it had to come from somewhere.")]),
+    ]).grows(&[("harvest_guarantee", "You looked after those who grow the maize, and the capital asked who looks after its water."), ("mex_water", "You promised the capital water, and it had to come from somewhere.")]),
 
     chain("deed_steak", "The Price of a Steak", Nation("ARG"), &[], &[
         step("index", "The Woman Who Buys Everything", "coins",
-            "You made the statistics office independent, and it took you at your word. Its head of prices goes out every month with a shopping bag and buys the same two hundred things. This month they cost far more than your economy minister said on television on Sunday. She intends to publish the figure on Thursday. She has kept the receipts.",
+            "The statistics office is supposed to be independent, and has begun to mean it. Its head of prices goes out every month with a shopping bag and buys the same two hundred things. This month they cost far more than your economy minister said on television on Sunday. She intends to publish the figure on Thursday. She has kept the receipts.",
             &[
                 choose("Let her publish it", "And learn to like Thursdays.")
                     .does(&[Legit(4), Now(Approval, -4), Mood(Of::Business, 3)]).mark("steak_thursday").told("You let the statistics office publish the real price figure.").then("bag", 50, 90),
@@ -297,5 +297,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("steak_holiday"), "Children have learned from it that not every holiday is one."),
                 (Did("steak_resigned"), "She has opened a shop, where every price is right."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("open_government", "You opened the books of the state, and the price of a steak was in them."), ("arg_statistics", "You promised that the state would never again lie about a number.")]),
+    ]).grows(&[("open_government", "You let the country see what the state pays, and somebody looked up the price of a steak."), ("arg_statistics", "You promised that the state would never again lie about a number.")]),
 ];

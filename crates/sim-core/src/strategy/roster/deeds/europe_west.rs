@@ -4,7 +4,7 @@ use super::prelude::*;
 pub(super) static CHAINS: &[Chain] = &[
     chain("deed_pub", "The Last Pub on the Line", Nation("GBR"), &[], &[
         step("map", "Platform Three Is the Snug", "path",
-            "Your northern railway will save nineteen minutes and cost one public house. The Navigation has stood in its valley since before there were railways. On the plans, its bar lies exactly under platform three. The landlady has written to the ministry, enclosing a beer mat with a bend in the line drawn on it. An engineer has marked the mat: feasible, two minutes.",
+            "The new northern railway will save nineteen minutes and cost one public house. The Navigation has stood in its valley since before there were railways. On the plans, its bar lies exactly under platform three. The landlady has written to the ministry, enclosing a beer mat with a bend in the line drawn on it. An engineer has marked the mat: feasible, two minutes.",
             &[
                 choose("Take the bend", "Seventeen minutes is still a railway.")
                     .pay(0, 8).does(&[Now(Approval, 3), Mood(Of::Business, -3)]).mark("pub_bend").told("You let the railway take the bend on the beer mat.").then("valley", 70, 120),
@@ -57,7 +57,7 @@ pub(super) static CHAINS: &[Chain] = &[
 
     chain("deed_pool", "The Pool of Niederau", Nation("DEU"), &[], &[
         step("close", "Closed until Further Notice", "drop",
-            "The debt brake has reached Niederau, a town of six thousand between two motorways. Its open-air pool loses a little money every summer, and may no longer do so. On the last day the lifeguard blew his whistle, and nobody got out. That was on Sunday. They are still in there, in shifts, and the water is getting cold.",
+            "New rules for public money have reached Niederau, a town of six thousand between two motorways. Its open-air pool loses a little money every summer, and may no longer do so. On the last day the lifeguard blew his whistle, and nobody got out. That was on Sunday. They are still in there, in shifts, and the water is getting cold.",
             &[
                 choose("Pay for the pool", "A small exception, under the heading of public safety.")
                     .pay(0, 3).does(&[Now(Approval, 3), Legit(-3)]).mark("pool_paid").told("You paid for the pool of Niederau under the heading of public safety.").then("whistle", 60, 110),
@@ -106,7 +106,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("pool_changed"), "The new tiles have been paid for by a loan that will end after they do."),
                 (Did("pool_baker"), "The baker has been asked to stand for parliament, and has said that he has dough to look after."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("growth_compact", "You wrote rules for every mark that the state spends, and called them a brake."), ("deu_brake", "You wrote into the constitution that the state may not borrow.")]).under(VOTE),
+    ]).grows(&[("growth_compact", "You brought everybody to one table over money and work, and a swimming pool was not invited."), ("deu_brake", "You wrote into the constitution that the state may not borrow.")]).under(VOTE),
 
     chain("deed_commune", "The Republic of Saint-Aubin", Nation("FRA"), &[], &[
         step("stamp", "A Village Declares Independence", "flag",

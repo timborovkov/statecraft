@@ -4,7 +4,7 @@ use super::prelude::*;
 pub(super) static CHAINS: &[Chain] = &[
     chain("deed_rails", "The Town at the End of the Rails", Nation("RUS"), &[], &[
         step("stop", "Kilometre 9,001", "path",
-            "Your plan for the Far East has carried rails to a town that no train had ever reached. The first one arrived with a minister, a choir and a wagon of tangerines. It was meant to leave again an hour later. Half the town was sitting in it, with suitcases. They had waited for forty years, said an old woman to the minister, but not for tangerines.",
+            "New rails have reached a town in the Far East where no train had ever been. The first one arrived with a minister, a choir and a wagon of tangerines. It was meant to leave again an hour later. Half the town was sitting in it, with suitcases. They had waited for forty years, said an old woman to the minister, but not for tangerines.",
             &[
                 choose("Let them go", "And give a house to anybody who comes the other way.")
                     .pay(0, 7).does(&[Now(Approval, 3), Mood(Of::Labour, 3), Mood(Of::Security, -3)]).mark("rails_houses").told("You let them go, and promised a house to anybody who came the other way.").then("winter", 80, 130),
@@ -50,7 +50,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("rails_troops"), "The soldiers have been there for a year, and half of them have married."),
                 (Did("rails_everywhere"), "Four hundred towns have a dining car by now, and two of them have a train."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("export_offensive", "You wanted to sell more to the East, and the rails had to get there first."), ("rus_far_east", "You sent rails to the Far East, to places that maps had left blank.")]),
+    ]).grows(&[("export_offensive", "You wanted to live from more than oil and gas, and the rails were laid before the factories."), ("rus_far_east", "You sent rails to the Far East, to places that maps had left blank.")]),
 
     chain("deed_band", "The Brass Band of Pit Seven", Nation("POL"), &[], &[
         step("note", "The Tuba Stays Below", "music",

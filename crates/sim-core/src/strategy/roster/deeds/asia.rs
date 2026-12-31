@@ -106,7 +106,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("pupil_late"), "Two chairs were left free, for the people from the end of the last road."),
                 (Did("pupil_out"), "Many of the guests live in the valley now, in the gymnasium's annexe, and had only to cross the yard."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("social_contract", "You promised the same to every child, and one of them lives in the mountains."), ("jpn_empty_villages", "You promised that the villages would live, and one of them had a school.")]),
+    ]).grows(&[("social_contract", "You promised that nobody's place would simply vanish, and one place was a school in the mountains."), ("jpn_empty_villages", "You promised that the villages would live, and one of them had a school.")]),
 
     chain("deed_dead", "The Man Who Was Dead", Nation("IND"), &[], &[
         step("office", "Please Prove That You Are Alive", "book",
@@ -156,7 +156,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("dead_three"), "The patron has sent his congratulations, and a buffalo."),
                 (Did("dead_road"), "The motorway makes a great curve here, and the bus drivers call it the cemetery bend."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("civil_service", "You had the registers of the state put in order, and somebody was crossed out."), ("ind_identity", "You gave everybody a number, and some people did not get one.")]).under(VOTE),
+    ]).grows(&[("civil_service", "You had the offices of the state put in order, and somebody was crossed out."), ("ind_identity", "You gave everybody a number, and some people did not get one.")]).under(VOTE),
 
     chain("deed_elephants", "The Elephants Are Out of Work", Nation("MMR"), &[], &[
         step("idle", "Two Thousand Nine Hundred Elephants", "heart",
