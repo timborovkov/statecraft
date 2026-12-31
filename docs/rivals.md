@@ -32,7 +32,7 @@ One move every 90 days, with all effects shown first:
 - **Bring them into the cabinet** for 8 influence, if they lead a wing of your side. They bring skill and
   ambition, but little loyalty.
 - **Have them arrested** for 20 influence, only where courts are not free. It costs legitimacy, unrest and
-  the loyalty of every minister.
+  the loyalty of every minister. The wing chooses somebody else, also in a struggle for power.
 
 ## Facts and inventions
 
