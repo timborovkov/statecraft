@@ -91,16 +91,14 @@ fn every_incident_that_can_come_back_has_a_second_card_and_a_demand() {
 
 #[test]
 fn a_prisoner_becomes_a_crisis_for_any_country_when_nobody_gives_way() {
-    let c = Content::grand_strategy_world().unwrap();
     // Free and closed, large and small, against a neighbour and against a great power.
-    for (me, them) in [
-        ("GBR", "RUS"),
-        ("CUB", "USA"),
-        ("KEN", "SDN"),
-        ("IND", "PAK"),
-    ] {
-        grows_into_a_crisis(c, me, them);
+    let few = Content::grand_strategy_bundled().unwrap();
+    for (me, them) in [("GBR", "RUS"), ("CUB", "USA"), ("IND", "PAK")] {
+        grows_into_a_crisis(&few, me, them);
     }
+    // A country built from the tables, in the full world.
+    let all = Content::grand_strategy_world().unwrap();
+    grows_into_a_crisis(&all, "KEN", "SDN");
 }
 fn grows_into_a_crisis(c: &Content, me: &str, them: &str) {
     let (mine, theirs) = (id(me), id(them));
@@ -122,7 +120,7 @@ fn grows_into_a_crisis(c: &Content, me: &str, them: &str) {
         let Some(crisis) = w.sc().crises.iter().find(|x| x.leads(&mine).is_some()) else {
             continue;
         };
-        assert_eq!((crisis.claimant, crisis.target), (&mine, &theirs));
+        assert_eq!((&crisis.claimant, &crisis.target), (&mine, &theirs));
         assert_eq!(crisis.demand, CrisisDemand::FreePrisoner);
         let origin = crisis.origin.clone().unwrap();
         assert_eq!(origin.began(), began);
