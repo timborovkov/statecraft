@@ -1,5 +1,4 @@
 //! What a decision card says: the same card for the pack's events and for stories.
-use super::super::views::name;
 pub use super::effects::StoryTag;
 use super::*;
 
@@ -134,13 +133,13 @@ impl World {
             text,
             act: step.act,
             so_far: run.map_or(vec![], |r| {
-                self.story_moments(id, chain, r.cause.as_ref(), &r.told)
+                self.story_moments(content, id, chain, &r.source(), &r.told)
             }),
             options: (step.choices.iter().enumerate())
                 .filter(|(_, c)| c.rule & rule != 0)
                 .map(|(index, c)| StoryOption {
                     index,
-                    label: c.label.into(),
+                    label: self.story_words(content, id, run, c.label),
                     text: self.story_words(content, id, run, c.text),
                     tags: (self.story_tags(content, id, c).into_iter())
                         .chain(self.bubble_tag(chain.id, step.id, index))
@@ -152,7 +151,7 @@ impl World {
                 .collect(),
         }
     }
-    fn story_words(
+    pub(super) fn story_words(
         &self,
         content: &Content,
         id: &CountryId,
@@ -172,11 +171,8 @@ impl World {
                     _ => r,
                 },
             );
-        with_articles(
-            &text
-                .replace("{place}", &place)
-                .replace("{country}", &name(content, id)),
-        )
+        let text = text.replace("{place}", &place);
+        self.cast_words(content, id, run.and_then(|r| r.cast.as_ref()), &text)
     }
     /// Price first, then everything that is certain.
     fn story_tags(&self, content: &Content, id: &CountryId, c: &Choice) -> Vec<StoryTag> {
@@ -235,6 +231,7 @@ impl World {
             Lean::Luck => (0, ""),
         };
         let shift = shift.clamp(-15, 15);
+        let own = self.storyline_of(id).and_then(|r| r.cast.as_ref());
         let sign = |v: i32| {
             if v < 0 {
                 format!("−{}%", -v)
@@ -250,6 +247,7 @@ impl World {
         for (fact, by, why) in g.swings {
             if self.story_fact(content, id, *fact) {
                 total += by;
+                let why = self.cast_words(content, id, own, why);
                 reasons.push(format!("{} because {why}", sign(*by)));
             }
         }
@@ -259,15 +257,18 @@ impl World {
         let state = self.st();
         let p = self.polity_of(id);
         let marks = |m: &str| self.ledger(id).is_some_and(|l| l.marks.contains_key(m));
-        let other = |code: &str| CountryId(code.into());
+        let feels = |code: &'static str| {
+            let who = self.story_who(id, code)?;
+            Some(state.opinion(id, &CountryId(who.into())))
+        };
         let heat = |at: FlashpointId| state.statecraft.flashpoint(at).map_or(0, |f| f.heat);
         let price = |g: Good| state.industry.prices[g.index()] / 100;
         match fact {
             If::Did(m) => marks(m),
             If::Over(g, v) => self.story_gauge(content, id, g) >= v,
             If::Under(g, v) => self.story_gauge(content, id, g) < v,
-            If::Likes(c, v) => state.opinion(id, &other(c)) >= v,
-            If::Dislikes(c, v) => state.opinion(id, &other(c)) <= -v,
+            If::Likes(c, v) => feels(c).is_some_and(|o| o >= v),
+            If::Dislikes(c, v) => feels(c).is_some_and(|o| o <= -v),
             If::Hot(at, v) => heat(at) >= v,
             If::Cool(at, v) => heat(at) < v,
             If::Dear(g, v) => price(g) >= v,

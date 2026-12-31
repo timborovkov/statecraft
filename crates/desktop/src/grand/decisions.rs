@@ -585,13 +585,16 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:chn_floating:station"
         | "story:deu_cradle:border" => Scene::Rails,
         "story:closed_joke:stage" | "story:vote_outsider:debate" => Scene::Stage,
-        "story:closed_joke:square" | "story:gbr_works:gates" => Scene::Square,
-        "story:gbr_works:loan" | "story:gbr_works:ledger" => Scene::Desk,
+        "story:closed_joke:square"
+        | "story:line_works:gates"
+        | "story:line_quota:after"
+        | "story:line_quota:night" => Scene::Square,
+        "story:line_works:loan" | "story:line_works:ledger" => Scene::Desk,
         "story:world_exodus:camp"
         | "story:sau_guests:tents"
         | "story:ind_cities:tap"
-        | "story:gbr_folder:schools"
-        | "story:gbr_airfield:camp" => Scene::Road,
+        | "story:line_folder:schools"
+        | "story:line_airfield:camp" => Scene::Road,
         "story:ind_monsoon:cloud" => Scene::Storm,
         "story:zaf_grid:sunroof" | "story:jpn_cradle:dolls" => Scene::Fields,
         "story:deu_east:letter" => Scene::Desk,

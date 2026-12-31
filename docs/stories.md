@@ -65,19 +65,29 @@ causes and without a date. The pack itself is unchanged; see
 ### Storylines
 
 A storyline grows out of **what your government did**, not out of the calendar or a lot. Its root is a
-national focus. Britain has the first three, as a model:
+national focus that every plan has under some name. No storyline belongs to one country: each asks for a system
+of rule and for facts about the country, and opens wherever they hold.
 
-| Focus you finish | Storyline | What it is about |
-|---|---|---|
-| Binding Budget Rules | The Last Furnace | A steelworks asks for the loan that your own rules forbid |
-| Freedom of Information | The Blue Folder | A reporter uses your new law to ask for a warning that ministers ignored |
-| Transatlantic Bridge or The Special Relationship | The Airfield | Washington asks what your friendship is worth |
+| Focus you finish | Storyline | What it is about | Where |
+|---|---|---|---|
+| Fiscal review | The Last Shift | A works asks for the loan that your own rules forbid | Elected governments |
+| Fiscal review | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
+| Open budget | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
+| Open budget | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems |
+| Foreign service | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
 
+The focuses are named here as in the shared plan; in Britain the fiscal review is *Binding Budget Rules*.
+
+- **Cast.** A storyline speaks of a friend, a neighbour, a town or a works. The country, the place and the industry
+  are looked up in the campaign on the day it begins, by weight and by the campaign's seed, and then stay the
+  same to the end. The friend is an ally or a stronger country on good terms, the town lies outside the capital, and the
+  works makes something the country really makes. A country without one of the parts does not get the story. Texts
+  use the country's own capital, assembly and place names, and consequences reach the countries named.
 - **Shape.** A beginning that names the policy, one or two turns, a climax in which something has to give, and
   an aftermath that depends on how the climax ended. Different answers lead to different turns, and in
   *The Airfield* to a different climax.
-- **Start.** The first monthly check at least 30 days after the focus is finished starts it, without a
-  roll. The first card arrives within 40 days of that, and a focus older than about three years no longer starts one.
+- **Start.** The first monthly check at least 30 days after the focus is finished starts it. If several fit the
+  same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a focus older than about three years no longer starts one.
   Only one storyline runs at a time; the oldest deed comes first. Each is told once.
 - **Memory.** Every card of a story lists what led to it, with dates: the policy, each answer, and how each
   gamble ended. **Chronicle → Stories** keeps the last 60 stories to read from cause to end. The odds of
@@ -85,10 +95,10 @@ national focus. Britain has the first three, as a model:
 - **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, but do
   not wait for the yearly limit below. No other story begins on your desk meanwhile. A new war or crisis
   brings the ordinary limits back.
-- **Regime.** The British storylines are about an elected government and end if elections do.
+- **Regime.** A storyline about elections ends if elections do, and one about a closed system ends when it opens.
 
-A computer-run Britain lives through them as well. Other countries have none yet: the British ones are to be
-played by people first.
+Computer-run governments live through them as well. A test starts the full world and checks that every playable
+country has several storylines that fit it.
 
 ### Awaited occasions
 
@@ -111,7 +121,6 @@ is told once per campaign. A shared one can begin again after nine years at the 
 
 | Belongs to | Stories |
 |---|---|
-| United Kingdom, storylines | The Last Furnace; The Blue Folder; The Airfield |
 | United Kingdom | The Railways; The Pound and the Continent; The Last Easy Oil; Four Nations, One Kingdom; The Waiting List* |
 | United States | What to Do with a Surplus; Cheap Gasoline; The Town the Factory Left; The Bill in the Envelope; The Machines on the Night Shift* |
 | France | Thirty-Five Hours; The Other Side of the Ring Road; The Nuclear Bargain; Old Friends in Africa; The Age of Sixty* |

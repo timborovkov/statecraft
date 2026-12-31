@@ -78,8 +78,8 @@ fn kind(event: &Event) -> (Kind, &'static str) {
 }
 
 /// The stories of this government, each told from its cause to its end.
-fn show_stories(ui: &mut egui::Ui, world: &World) {
-    let records = world.story_records();
+fn show_stories(ui: &mut egui::Ui, content: &Content, world: &World) {
+    let records = world.story_records(content);
     if records.is_empty() {
         ui.line(
             "No story yet. What you decide and what your policies set in motion will be told here.",
@@ -174,7 +174,7 @@ impl Panel {
             });
         }
         if self.filter == Filter::Stories {
-            show_stories(ui, world);
+            show_stories(ui, content, world);
             return None;
         }
         let events: Vec<_> = world
