@@ -206,7 +206,6 @@ pub struct CurrencyOpening {
     pub reserves_source: CurrencySource,
 }
 use CurrencyRegime as R;
-use CurrencySource as C;
 pub(in crate::strategy) const fn currency_of(
     country: &'static str,
     controls: bool,
@@ -220,25 +219,6 @@ pub(in crate::strategy) const fn currency_of(
         reserves_source,
     }
 }
-/// Reserves were read on 23 December 2026 and rounded to a tenth of a percent of GDP.
-#[rustfmt::skip]
-pub const CURRENCY_OPENINGS: [CurrencyOpening; 15] = [
-    currency_of("BRA", false, 610, C::WorldBank),
-    currency_of("CHN", true, 1460, C::WorldBank),
-    currency_of("CUB", true, 300, C::Authored),
-    currency_of("DEU", false, 420, C::WorldBank),
-    currency_of("FRA", false, 460, C::WorldBank),
-    currency_of("GBR", false, 270, C::WorldBank),
-    currency_of("IND", true, 780, C::WorldBank),
-    currency_of("IRN", true, 800, C::Authored),
-    currency_of("JPN", false, 630, C::WorldBank),
-    currency_of("MMR", true, 390, C::WorldBank),
-    currency_of("PRK", true, 200, C::Authored),
-    currency_of("RUS", false, 630, C::WorldBank),
-    currency_of("SAU", false, 1130, C::WorldBank),
-    currency_of("USA", false, 140, C::WorldBank),
-    currency_of("ZAF", false, 490, C::WorldBank),
-];
 /// Every opening currency, those of later countries last.
 pub fn currency_openings() -> impl Iterator<Item = &'static CurrencyOpening> {
     static FIRST: &[CurrencyOpening] = &CURRENCY_OPENINGS;

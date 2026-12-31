@@ -97,11 +97,7 @@ pub fn roster_gaps(content: &Content, code: &str) -> Vec<String> {
         "nuclear/opening.rs",
     );
     // Myanmar's names double as the fallback of both tables.
-    need(
-        code == "MMR" || has_officers(code),
-        "officers' names",
-        "theatre/forces.rs",
-    );
+    need(has_officers(code), "officers' names", "theatre/forces.rs");
     need(
         code == "MMR" || has_envoys(code),
         "ambassadors' names",

@@ -23,6 +23,7 @@ CATALOGUES = (
     "crates/desktop/src/map_labels.rs",
     "crates/desktop/src/guidance/briefs.rs",
     STRATEGY + "constitution/world_crowns.rs",
+    STRATEGY + "facts/",
     STRATEGY + "focus/trees/",
     STRATEGY + "industry/goods.rs",
     STRATEGY + "politics/agitators.rs",

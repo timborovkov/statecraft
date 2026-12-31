@@ -561,12 +561,9 @@ impl World {
     }
     pub fn expected_turnout(&self, id: &CountryId) -> i32 {
         let p = self.polity(id);
-        let base = match id.0.as_str() {
-            "USA" => 54,
-            "ZAF" | "BRA" | "DEU" => 78,
-            "IND" | "GBR" => 60,
-            _ => power_kit(&id.0).map_or(64, |kit| kit.turnout),
-        };
+        let first = || TURNOUTS.iter().find(|t| t.0 == id.0).map(|t| t.1);
+        let kit = power_kit(&id.0).map(|kit| kit.turnout);
+        let base = kit.or_else(first).unwrap_or(64);
         let mut lead: Vec<i32> = self.national_vote(id).into_iter().map(|(_, v)| v).collect();
         lead.sort_unstable_by_key(|v| std::cmp::Reverse(*v));
         let close = lead.first().copied().unwrap_or(0) - lead.get(1).copied().unwrap_or(0) < 40;

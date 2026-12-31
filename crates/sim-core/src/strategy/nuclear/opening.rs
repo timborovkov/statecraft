@@ -141,35 +141,8 @@ pub fn nuclear_record(code: &str) -> impl Iterator<Item = &'static NuclearRecord
     NUCLEAR_RECORD.iter().filter(move |r| r.code == code)
 }
 
-/// Authored strength of land missiles, submarines and bombers, then early warning.
-const FORCES: [(&str, [i32; 3], i32); 6] = [
-    ("USA", [28, 44, 28], 92),
-    ("RUS", [52, 26, 16], 66),
-    ("FRA", [0, 14, 5], 55),
-    ("GBR", [0, 13, 0], 60),
-    ("CHN", [13, 1, 4], 25),
-    ("IND", [2, 0, 4], 12),
-];
-/// Authored size of civil nuclear industry.
-const CIVIL: [(&str, i32); 15] = [
-    ("USA", 95),
-    ("RUS", 85),
-    ("FRA", 95),
-    ("GBR", 80),
-    ("CHN", 45),
-    ("IND", 50),
-    ("JPN", 92),
-    ("DEU", 85),
-    ("BRA", 45),
-    ("ZAF", 55),
-    ("IRN", 24),
-    ("PRK", 30),
-    ("SAU", 4),
-    ("CUB", 6),
-    ("MMR", 2),
-];
 pub(in crate::strategy) fn nuclear_civil(code: &str) -> Option<i32> {
-    let known = CIVIL.iter().find(|x| x.0 == code).map(|x| x.1);
+    let known = CIVIL_NUCLEAR.iter().find(|x| x.0 == code).map(|x| x.1);
     known.or_else(|| power_kit(code).map(|k| k.nuclear.civil))
 }
 const OUTSIDE_NPT: [&str; 2] = ["IND", "CUB"];
@@ -193,7 +166,7 @@ impl NuclearState {
                 let code = id.0.as_str();
                 let mut n = NuclearNation::blank(start);
                 let kit = power_kit(code).map(|k| &k.nuclear);
-                let force = FORCES
+                let force = NUCLEAR_FORCES
                     .iter()
                     .find(|f| f.0 == code)
                     .map(|f| (f.1, f.2))

@@ -1,11 +1,10 @@
 //! How governments the player does not run steer their laboratories: by national
 //! character, by what their laws allow and by who their friends are.
 use super::*;
-use TechBranch as B;
 
 /// What a country is proud of studying, and the far goal it plans towards.
 pub(in crate::strategy) struct Character {
-    id: &'static str,
+    pub id: &'static str,
     likes: &'static [TechBranch],
     /// First focus that the laws allow is taken.
     focus: &'static [ResearchFocus],
@@ -28,25 +27,6 @@ pub(in crate::strategy) const fn character_of(
     }
 }
 use ResearchFocus as F;
-/// AUTHORED GAME VALUES: broad tendencies, not forecasts.
-#[rustfmt::skip]
-const CHARACTERS: [Character; 15] = [
-    character_of("BRA", &[B::Food, B::Energy], &[F::StateChampions, F::BorrowAndImprove], &["engineered_crops", "deepwater_fields", "earth_observation"], &["seed_vault", "great_port"]),
-    character_of("CHN", &[B::Industry, B::Transport, B::Computing], &[F::BorrowAndImprove, F::StateChampions], &["industrial_robotics", "electric_vehicles", "heavy_lift", "autonomous_factories"], &["rail_network", "great_port", "space_station", "navigation_fleet"]),
-    character_of("CUB", &[B::Medicine, B::Society], &[F::Universities], &["targeted_therapies", "messenger_vaccines", "ecological_farming"], &["vaccine_programme", "seed_vault"]),
-    character_of("DEU", &[B::Industry, B::Energy], &[F::StateChampions, F::Universities], &["cheap_solar", "printed_parts", "green_hydrogen"], &["fusion_experiment", "power_spine", "great_collider"]),
-    character_of("FRA", &[B::Energy, B::Transport, B::Society], &[F::GrandProjects, F::Universities], &["advanced_reactors", "automated_ports", "open_networks"], &["rail_network", "fusion_experiment", "great_collider", "navigation_fleet"]),
-    character_of("GBR", &[B::Medicine, B::Society, B::Strategic], &[F::Universities, F::StartupTowns], &["genome_mapping", "gene_editing", "machine_learning"], &["great_collider", "science_city", "vaccine_programme"]),
-    character_of("IND", &[B::Computing, B::Space, B::Food], &[F::StartupTowns, F::BorrowAndImprove], &["cloud_platforms", "precision_farming", "earth_observation"], &["seed_vault", "vaccine_programme", "supercomputer", "navigation_fleet"]),
-    character_of("IRN", &[B::Energy, B::Strategic, B::Land], &[F::ClosedInstitutes, F::DefenceLaboratories], &["unmanned_aircraft", "missile_ships", "watched_networks"], &["closed_city", "desalination_works"]),
-    character_of("JPN", &[B::Industry, B::Computing, B::Medicine], &[F::StateChampions, F::StartupTowns], &["industrial_robotics", "care_robotics", "electric_vehicles"], &["supercomputer", "rail_network", "space_station"]),
-    character_of("MMR", &[B::Food, B::Society, B::Energy], &[F::BorrowAndImprove], &["mass_schooling", "trunk_routes", "drip_irrigation"], &["seed_vault", "desalination_works"]),
-    character_of("PRK", &[B::Land, B::Strategic, B::Space], &[F::ClosedInstitutes, F::DefenceLaboratories], &["guided_weapons", "academy_cities", "mass_reserve", "offensive_cyber"], &["closed_city", "missile_shield"]),
-    character_of("RUS", &[B::Space, B::Energy, B::Land], &[F::DefenceLaboratories, F::ClosedInstitutes], &["satellite_navigation", "hypersonic_weapons", "heavy_lift"], &["navigation_fleet", "space_station", "closed_city"]),
-    character_of("SAU", &[B::Energy, B::Food], &[F::GrandProjects, F::BorrowAndImprove], &["deepwater_fields", "drip_irrigation", "vertical_farms"], &["desalination_works", "great_port", "motorway_ring"]),
-    character_of("USA", &[B::Computing, B::Space, B::AirSea], &[F::StartupTowns, F::DefenceLaboratories], &["cloud_platforms", "reusable_rockets", "general_ai", "carrier_groups"], &["supercomputer", "missile_shield", "space_station", "moon_base"]),
-    character_of("ZAF", &[B::Medicine, B::Society, B::Food], &[F::Universities, F::StateChampions], &["universal_vaccination", "cheap_solar", "ecological_farming"], &["vaccine_programme", "power_spine", "great_port"]),
-];
 pub(in crate::strategy) fn has_character(code: &str) -> bool {
     CHARACTERS.iter().any(|c| c.id == code) || power_kit(code).is_some()
 }
