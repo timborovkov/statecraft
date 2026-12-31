@@ -519,7 +519,7 @@ mod tests {
         assert!(strongest(&w) > quiet + 20);
         let r = &w.home_rivals(&content)[0];
         assert!(r.notes[0].text.starts_with("Your approval fell"), "{r:?}");
-        w.validate(&content).unwrap();
+        w.rivals_validate().unwrap();
     }
     #[test]
     fn a_strong_opposition_leader_is_felt_in_the_polls() {
