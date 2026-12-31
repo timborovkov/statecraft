@@ -382,12 +382,13 @@ mod tests {
     }
     #[test]
     fn invented_people_look_like_the_country_they_come_from() {
-        // Every country of the world has peoples to draw from, and nobody a face by chance.
+        // Every playable country has peoples to draw from, and nobody a face by chance.
         let mean = |code: &str| {
             let skin = |n: i32| i32::from(made_up(&format!("Person {n}"), code, None, false).skin);
             (0..200).map(skin).sum::<i32>() * 10 / 200
         };
-        for code in land_codes() {
+        for c in Content::grand_strategy_world().unwrap().countries {
+            let code = &c.id.0;
             assert!(peoples_in_2000(code).next().is_some(), "{code}");
             assert!((0..=50).contains(&mean(code)), "{code}");
         }
