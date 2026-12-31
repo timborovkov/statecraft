@@ -666,5 +666,5 @@ fn smear(m: &Minister) -> i32 {
 }
 /// Whether a dismissal makes an enemy.
 fn turns_against(m: &Minister) -> bool {
-    !m.acting && m.ambition >= 55
+    !m.acting && m.ambition >= cards::PROUD
 }
