@@ -142,6 +142,14 @@ impl Dice {
         v * (from + self.next((to - from + 1) as u64) as i64) / 100
     }
 }
+/// Thousandths of poverty of a country, from its income in 2000.
+pub(super) fn poverty_of(holder: &str) -> i64 {
+    poverty(income_of(holder))
+}
+/// What the last answer to a disaster adds to repairs in a province.
+pub(super) fn relief_care(state: &StrategyState, province: &str) -> i32 {
+    state.shocks.wound(province).care
+}
 impl World {
     fn dice(&self, key: &str) -> Dice {
         let text = format!("{}:{}:shock:{key}", self.seed, self.day.units());

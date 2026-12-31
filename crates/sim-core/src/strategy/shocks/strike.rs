@@ -350,6 +350,9 @@ impl World {
             let wreck = force * b.wreck / 100 * damage / 1000 * (600 + poor * 4 / 10) / 1000;
             self.harm_people(province, killed, lost);
             self.harm_output(province, (wreck / 10) as i32);
+            // Much of what falls is not back when industry runs again.
+            let lasting = (wreck * 3 / 20).min(600) as i32;
+            self.devastate(content, province, lasting, Ruin::Disaster);
             self.harm_roads(province, (wreck / 90) as i32);
             self.harm_cities(province, (wreck / 45) as i32);
             dead += killed;

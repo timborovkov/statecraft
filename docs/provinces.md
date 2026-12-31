@@ -10,7 +10,7 @@ Province borders fade in as you zoom, thin and inside the stronger country borde
 country names fade behind them. Hover a province for its numbers; click it for its panel. **O** opens
 the list of your own provinces. Three map modes colour each province: **Infrastructure**, **Province
 industry** and **Province mood**; [natural hazards and epidemics](shocks.md) have
-two more. In a war between powers, provinces behind the front are striped in the
+two more, and **Devastation** is among the modes of war. In a war between powers, provinces behind the front are striped in the
 colour of the army that holds them.
 
 ## What a province has
@@ -40,6 +40,32 @@ each in three stages and with at most three under way per country:
 You pay first. Industry there makes 2% less while the work goes on. About one project in three stops once:
 residents go to court, the ground is bad, and so on. You then pay more, take the time or build a smaller
 version. Without an answer the work takes the time.
+
+## Devastation
+
+Each province has one level of lasting damage, from 0 to 100%. It stays when the war or flood is over. The rules
+are the same for every country, played or not.
+
+| Cause | Adds | Up to |
+|---|---|---|
+| [Disasters](shocks.md) | One and a half times the industry that stops at once | 100% |
+| Battles over the province | 3 points a month | 70% |
+| Enemy occupation | 0.8 points a month | 30% |
+| Armed rebels | 1.5 points a month | 4 points for each percent of the province they hold, at least 5% |
+| Nuclear strikes | 0.8 points for each point of ruin, in all provinces of the target | 100% |
+
+At full devastation a province loses 40% of its output, 30% of its births and up to 16 points of its standard of
+living, so people move away. Lower levels cost in proportion. The state loses the taxes on that output.
+
+**Healing.** Nothing heals under fire or occupation. After that, 0.2 to 0.5 points come back each month: more in rich
+countries and where roads are good. The [answer to a disaster](shocks.md#answering) adds up to 0.2 more, or slows it down.
+**Pay to rebuild**, on the page of the province, adds a full point a month and costs 0.6% of the
+province's yearly output each month. A month that the Treasury cannot pay is skipped, and whoever loses the province
+stops paying. Other governments rebuild their worst places too, two at a time, when they have money to spare.
+
+A level of 30% heals in five to twelve years by itself, and in about two when paid for. All these numbers
+are authored for play. The campaign opens without devastation, also where a war is already under way in January 2000.
+Ruined buildings on the [city view](cities.md), broken roads and people without a home are still counted apart.
 
 ## Building abroad
 

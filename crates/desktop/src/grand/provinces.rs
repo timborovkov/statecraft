@@ -237,6 +237,7 @@ impl Provinces {
             )
             .on_hover_ui(|ui| theatre::resistance_tip(ui, content, world, &profile.id, h));
         }
+        outcome = devastation::section(ui, content, world, &profile.id).or(outcome);
         shocks::province(ui, world, &profile.id);
         outcome = theatre::objective(ui, content, world, &profile.id).or(outcome);
         outcome = rebellion::province(ui, content, world, &profile.id).or(outcome);
@@ -903,6 +904,7 @@ impl Lens {
                 | Self::Movements
                 | Self::Hazards
                 | Self::Outbreak
+                | Self::Devastation
         )
     }
 }
@@ -939,6 +941,9 @@ pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
     }
     if matches!(lens, Lens::Hazards | Lens::Outbreak) {
         return shocks::fills(lens, world);
+    }
+    if lens == Lens::Devastation {
+        return devastation::fills(world);
     }
     if lens == Lens::Movements {
         return movements::fills(world);
@@ -1059,6 +1064,7 @@ pub fn map_notes(
         ));
     }
     out.extend(rebellion::map_notes(content, world, id));
+    out.extend(devastation::map_notes(world, id));
     out.extend(shocks::map_notes(world, id));
     out.extend(movements::map_notes(world, id));
     if p.holder != profile.country.0 && p.holder != id {

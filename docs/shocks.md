@@ -30,7 +30,7 @@ province's people and industry, so chance alone never ruins a country.
 ## What it does
 
 An event has a *force*, the part of the province that is hit hard. Deaths depend on force, hazard,
-income a head and protection. The rest builds up and heals slowly:
+income a head and protection. Each blow also leaves lasting [devastation](provinces.md#devastation). The rest builds up and heals slowly:
 
 - people: the dead leave the [population](population-design.md) at the end of the month, by province and
   age. Homeless people return over months, sooner with relief. Each month one in fifty of those still
@@ -101,7 +101,7 @@ its government remembers.
 **Why India and China have so many.** They do not have more disasters than others: in thirty years of nature alone (seed 7)
 India has 259 recorded ones, the United States 212, Japan 355. But a province there holds tens of millions of people, so the same flood
 kills more, and a fixed number of dead made more than a third of theirs *serious*. For comparison, the
-[UN counts](https://www.undrr.org/publication/human-cost-disasters-2000-2019) 321 disaster events in India, 577 in China and
+[UN counts](https://www.undrr.org/publication/human-cost-disasters-overview-last-20-years-2000-2019) 321 disaster events in India, 577 in China and
 467 in the United States for 2000 to 2019, by a broader definition.
 
 ## Epidemics

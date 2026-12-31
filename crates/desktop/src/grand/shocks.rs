@@ -29,7 +29,7 @@ fn size_color(size: u8) -> Color32 {
     }
 }
 /// A label on the left and its value on the right.
-fn fact(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Response {
+pub(super) fn fact(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Response {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 19.0), Sense::hover());
     let p = ui.painter();
@@ -164,6 +164,7 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     if homeless >= 1000 {
         fact(ui, "People without a home", &count_text(homeless), WARN);
     }
+    outcome = devastation::own_places(ui, content, world).or(outcome);
     let lost = world.protection(me).harvest;
     if lost >= 20 {
         fact(ui, "Harvest missing", &format!("{}%", lost / 10), BAD);
