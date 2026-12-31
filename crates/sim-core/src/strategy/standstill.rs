@@ -6,6 +6,8 @@ use super::*;
 /// Months a government may rest before anybody minds.
 const GRACE: i32 = 5;
 const LONGEST: i32 = 36;
+/// Days between two reviews.
+const REVIEW: u32 = 30;
 /// Months of standstill that a month of work makes up for.
 const CLEARED: i32 = 3;
 
@@ -47,15 +49,21 @@ impl World {
         }
     }
     pub(crate) fn note_deed(&mut self, id: &CountryId, action: &Action) {
-        if self.strategy.is_some() && !idle_order(action) {
-            let day = self.day;
+        if self.strategy.is_none() || idle_order(action) {
+            return;
+        }
+        // Writing here copies the shared state of the whole world, so it is done only
+        // where the next review would see nothing else: a focus under way is enough.
+        let (n, day) = (self.nation(id), self.day);
+        let month = |d: CampaignDay| d.units() / REVIEW;
+        if n.agenda.is_none() && n.last_deed.is_none_or(|d| month(d) != month(day)) {
             self.nation_mut(id).last_deed = Some(day);
         }
     }
     pub(super) fn standstill_monthly(&mut self, ids: &[CountryId]) {
         for id in ids {
             let today = self.day.units();
-            let recent = |d: CampaignDay| today.saturating_sub(d.units()) <= 31;
+            let recent = |d: CampaignDay| today.saturating_sub(d.units()) <= REVIEW;
             let n = self.nation(id);
             let before = n.standstill;
             let works = n.agenda.is_some() || n.last_deed.is_some_and(recent);
