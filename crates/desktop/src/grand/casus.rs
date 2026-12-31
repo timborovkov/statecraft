@@ -397,6 +397,7 @@ pub fn clash_terms(ui: &mut Ui, content: &Content, world: &World, c: &Skirmish) 
             format!("Forces of {them} opened fire near {place}. {dead} dead. What now?")
         }),
     );
+    decisions::why_now(ui, &world.why_quarrel(content, c.other(&world.player)));
     let mut outcome = None;
     for (answer, icon) in [
         (ClashAnswer::StrikeBack, "fire"),
