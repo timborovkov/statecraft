@@ -734,7 +734,7 @@ pay, receive income, orders for given prices, pay the bill, lend savings, whethe
 
 | Where | What it shows and orders |
 |---|---|
-| Industry, Buildings | Every kind of building with levels, staff, cash and profit. A kind opens its methods, subsidy, provinces, and for each province what holds it back, its accounts, an extension with a forecast, and its owner |
+| Industry, Buildings | Every kind of building with levels, the share of its posts that is filled, cash and profit. A narrow panel leaves out the less important columns instead of cutting names off. A kind opens its methods, subsidy, provinces, and for each province what holds it back, its accounts, an extension with a forecast, and its owner |
 | Industry, Market | All goods by group with price against the usual price, orders and trade. A good opens its price at home and abroad, who makes it, who uses it, the provinces that make it and its duties |
 | Industry, Construction | Sites of the state and of investors in one queue, the building budget, and where one more level would earn most |
 | Industry, Deals and sanctions; Energy | As before |

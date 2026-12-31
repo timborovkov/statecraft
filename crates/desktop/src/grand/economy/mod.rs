@@ -180,11 +180,12 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str, jobless: i32) {
             &mut cells[1],
             "users",
             if jobless > 100 { WARN } else { GOOD },
-            &count_text(staff),
-            &format!("at work, {}% idle", jobless / 10),
+            &format!("{}.{}%", jobless / 10, jobless % 10),
+            "out of work",
         )
         .on_hover_text(format!(
-            "Idle are those who look for work. {}% of the posts are filled and {} are empty. Businesses that earn money raise wages until somebody comes.",
+            "{} people work in businesses and offices. Out of work are those who look for work and find none. Of the posts that exist, {}% are filled and {} are empty: a country can have empty posts and people out of work at once. Businesses that earn money raise wages until somebody comes.",
+            count_text(staff),
             filled / 10,
             count_text((posts - staff).max(0))
         ));
@@ -207,7 +208,7 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str, jobless: i32) {
             "hammer",
             theme::INFO,
             &cash(building * ECO_WEEKS),
-            "building a year",
+            "built a year",
         )
         .on_hover_text(format!(
             "Construction sectors sell at {} of the usual price. The state's sites take {} a year; investors have {} in hand.",
