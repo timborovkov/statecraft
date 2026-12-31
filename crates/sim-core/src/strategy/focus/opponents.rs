@@ -180,6 +180,27 @@ impl World {
         }
         list
     }
+    /// The sentence about who minds: the opponent, or else those against the new law.
+    pub fn focus_minders(&self, id: &CountryId, f: &NationalFocus) -> Option<String> {
+        if let Some(o) = self.focus_opponent(id, f) {
+            return Some(self.focus_opponent_words(id, &o));
+        }
+        let clout = self.polity_of(id).clout();
+        let (_, _, kind) = (f.rewards())
+            .filter_map(|r| match r {
+                FocusReward::Law(law) => Some(law.definition().stances),
+                _ => None,
+            })
+            .flat_map(|s| {
+                GroupKind::ALL
+                    .iter()
+                    .map(move |g| (s[*g as usize], clout[*g as usize], *g))
+            })
+            .filter(|(stance, ..)| *stance < 0)
+            .min_by_key(|(stance, clout, g)| (*stance, -clout, *g))?;
+        let who = self.group_name(id, kind);
+        Some(format!("Who minds: {who}. They are against the law."))
+    }
     /// Who minds and why, in a sentence.
     pub fn focus_opponent_words(&self, id: &CountryId, o: &FocusOpponent) -> String {
         let who = match o.price {
@@ -201,6 +222,13 @@ fn a_plan_hurts_a_group_that_counts_and_not_always_the_same() {
         let clout = world.polity_of(&c.id).clout();
         let mut hit = BTreeMap::new();
         for f in &plan.focuses {
+            // A plan that passes a law says who is against it.
+            let law = f.rewards().any(|r| match r {
+                FocusReward::Law(law) => law.definition().stances.iter().any(|v| *v < 0),
+                _ => false,
+            });
+            let said = world.focus_minders(&c.id, f).is_some();
+            assert!(said || !law || f.is_mission(), "{} {}", c.id.0, f.id);
             // One line for each group, however many reasons it has.
             let kinds: Vec<_> = (world.focus_effects(&c.id, f).iter())
                 .filter_map(|r| match r {
