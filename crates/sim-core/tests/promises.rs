@@ -117,13 +117,6 @@ fn a_wing_and_an_ally_remember_too() {
     give(&mut world, &content, &o).unwrap();
     assert!(mood(&world) > before);
 
-    let friend = {
-        let state = world.strategy.as_ref().unwrap();
-        let mut all = state.nations.keys().filter(|c| **c != id("GBR"));
-        all.find(|c| state.has_pact(&id("GBR"), c, Pact::Alliance))
-            .cloned()
-    }
-    .expect("an ally at the start");
     let o = (world.promise_offers(&content, &id("GBR")).into_iter())
         .find(|o| {
             matches!(&o.to, PromiseTo::Ally(_)) && matches!(o.goal, PromiseGoal::Readiness(_))
@@ -132,7 +125,8 @@ fn a_wing_and_an_ally_remember_too() {
     let PromiseTo::Ally(ally) = o.to.clone() else {
         unreachable!()
     };
-    let _ = friend;
+    let friends = |c| (world.strategy.as_ref().unwrap()).has_pact(&id("GBR"), c, Pact::Alliance);
+    assert!(friends(&ally));
     give(&mut world, &content, &o).unwrap();
     let trust = world.trust(&ally, &id("GBR"));
     nation(&mut world).readiness = 95;
@@ -155,14 +149,15 @@ fn peace_is_broken_by_an_attack_and_promises_are_few() {
     }
     assert_eq!(given, MAX_PROMISES);
     assert!(last.is_err());
+    // A war begun by a friend is an attack too for whoever joins it.
     let day = world.day;
     let next = state(&mut world).next_id;
     state(&mut world).next_id += 1;
     state(&mut world).wars.push(War {
         id: next,
-        attacker: id("GBR"),
+        attacker: id("USA"),
         defender: id("RUS"),
-        attackers: vec![id("GBR")],
+        attackers: vec![id("USA"), id("GBR")],
         defenders: vec![id("RUS")],
         goal: WarGoal::Humiliate,
         started: day,
@@ -180,6 +175,8 @@ fn peace_is_broken_by_an_attack_and_promises_are_few() {
             .iter()
             .all(|p| p.goal != PromiseGoal::Peace)
     );
+    let offers = world.promise_offers(&content, &id("GBR"));
+    assert!(offers.iter().all(|o| o.goal != PromiseGoal::Peace));
 }
 #[test]
 fn open_promises_survive_saving_and_replay() {

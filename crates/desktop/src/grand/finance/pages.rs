@@ -1137,10 +1137,15 @@ fn budget_year(ui: &mut Ui, content: &Content, world: &World) {
     };
     theme::meter(ui, used.min(1.0), color, &label);
     fact(ui, "Room left", &money(room.left.0), color);
-    fact(ui, "Budget year ends", &short_date(room.ends), PARCHMENT);
     if room.suspended {
-        note(ui, "A war suspends the rule until it is over.");
-    } else if room.broken {
+        note(
+            ui,
+            "A war suspends the rule. A new budget year begins with peace.",
+        );
+        return;
+    }
+    fact(ui, "Budget year ends", &short_date(room.ends), PARCHMENT);
+    if room.broken {
         note(
             ui,
             "The rule was broken this year. Lenders wait for a year in which it is kept.",

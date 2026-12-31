@@ -207,3 +207,38 @@ fn the_rule_binds_every_playable_country() {
         assert_eq!(blamed, room.broken, "{}", who.0);
     }
 }
+#[test]
+fn a_war_suspends_the_rule_and_peace_begins_a_new_year() {
+    let (content, mut world) = britain();
+    bind(&mut world, &content);
+    let me = id("GBR");
+    let day = world.day;
+    let state = world.strategy.as_mut().unwrap();
+    let war = state.next_id;
+    state.next_id += 1;
+    state.wars.push(War {
+        id: war,
+        attacker: id("RUS"),
+        defender: me.clone(),
+        attackers: vec![id("RUS")],
+        defenders: vec![me.clone()],
+        goal: WarGoal::Humiliate,
+        started: day,
+        score: 0,
+        battles: vec![],
+        attacker_losses: 0,
+        defender_losses: 0,
+        offensives: vec![],
+    });
+    assert!(world.budget_room(&content, &me).unwrap().suspended);
+    overspend(&mut world, &content, 900);
+    world.advance(&content, DaySpan::new(31)).unwrap();
+    assert!(!world.budget_room(&content, &me).unwrap().broken);
+    // What the war cost is not held against the peace.
+    world.strategy.as_mut().unwrap().wars.clear();
+    world.advance(&content, DaySpan::new(31)).unwrap();
+    let room = world.budget_room(&content, &me).unwrap();
+    assert!(!room.suspended && !room.broken, "{room:?}");
+    assert!(room.ends.units() > day.units() + BUDGET_YEAR);
+    assert!(legitimacy_memories(&world).is_empty());
+}
