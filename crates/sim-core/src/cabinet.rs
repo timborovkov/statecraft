@@ -507,6 +507,10 @@ impl World {
         for day in cabinet.next_request_day.values_mut() {
             *day = self.day;
         }
+        // The table of ministers of a grand-strategy campaign tells its own story.
+        if self.strategy.is_some() {
+            return;
+        }
         self.event(id,true,"Successor cabinet ended prior ministerial terms and cancelled unapproved appointments. Administration remains spent; the new government may appoint its own ministers. Permanent civil service handles new preparation until appointments complete.");
     }
     pub(crate) fn ai_appointments(&mut self, content: &Content, id: &CountryId) {
