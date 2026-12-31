@@ -43,7 +43,7 @@ impl Step {
         Self::Deal,
     ];
     /// Written to the progress file.
-    fn key(self) -> &'static str {
+    pub(super) fn key(self) -> &'static str {
         match self {
             Self::Numbers => "numbers",
             Self::Focus => "agenda",
@@ -330,8 +330,10 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
             }
         }
         Step::Farewell => {
+            // The second card comes a month after the answer at the earliest.
             let ahead = world
                 .first_situation()
+                .filter(|_| world.day.units() < 30)
                 .map_or_else(String::new, |s| format!("{} ", s.ahead));
             plain(
                 "The country is yours",
@@ -364,7 +366,7 @@ pub struct Tour {
     reading: Option<f64>,
     read: bool,
     /// "Done" shown above the next card until this time.
-    praise: Option<(f64, &'static str)>,
+    praise: Option<(Step, &'static str)>,
     height: f32,
 }
 
@@ -482,6 +484,8 @@ impl GameApp {
                 tour.read && !over && !letter_waits(world)
             }
             Step::Clock => day >= tour.from_day + 3,
+            // Whoever plays on has read it, and "What now?" needs the place.
+            Step::Farewell => day >= tour.from_day + 10,
             _ => false,
         }
     }
@@ -521,12 +525,15 @@ impl GameApp {
         tour.lesson.clone()
     }
     pub(super) fn tour_card(&mut self, ctx: &egui::Context, marks: &[(Spot, Rect)]) {
-        let now = ctx.input(|i| i.time);
         let mut step = self.tour_step();
         if self.tour_done(ctx, step, marks) {
-            self.guidance.tour.praise = Some((now + 6.0, "Well done."));
             self.tour_go_on();
+            if self.guidance.saved.finished {
+                self.advisor_board(ctx);
+                return;
+            }
             step = self.tour_step();
+            self.guidance.tour.praise = Some((step, "Well done."));
         }
         // Steps that make no sense today are passed over.
         let lesson = loop {
@@ -640,12 +647,12 @@ impl GameApp {
         let there = open && matches!(&lesson.go, Some((_, Go::Open(tab))) if *tab == self.tab);
         let height = self.guidance.tour.height.clamp(80.0, slot.height());
         let rect = Rect::from_min_size(slot.min, vec2(slot.width(), height));
-        let now = ctx.input(|i| i.time);
+        // It stays as long as the step, so that no button moves under the pointer.
         let praise = self
             .guidance
             .tour
             .praise
-            .filter(|(until, _)| *until > now)
+            .filter(|(earned, _)| *earned == step)
             .map(|(_, text)| text);
         let mut press = Press::None;
         let icon = if progress.is_some() {
