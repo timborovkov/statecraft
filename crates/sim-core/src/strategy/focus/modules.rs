@@ -164,7 +164,7 @@ impl FocusBrief {
         self.words.get(key).map(String::as_str)
     }
     /// The plan these parts make for a country.
-    fn plan(&self, id: &CountryId) -> &'static FocusPlan {
+    pub(super) fn plan(&self, id: &CountryId) -> &'static FocusPlan {
         self.built.0.get_or_init(|| {
             let bare = self.modules.is_empty() && self.gone.is_empty() && self.past.is_empty();
             // The plan of a country with a tree of its own, as it was written.

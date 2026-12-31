@@ -641,39 +641,42 @@ impl World {
             return;
         };
         let ids: Vec<CountryId> = state.focuses.nations.keys().cloned().collect();
-        let day = self.day;
         for id in ids {
-            let Some(brief) = self.focus_fitting(content, &id, None) else {
-                continue;
-            };
-            debug_assert!(brief.sound(content, &id), "{id:?}: {brief:?}");
-            let record = self.focus_record_mut(&id);
-            if brief.modules().next().is_none() {
-                record.brief = Some(brief);
-                continue;
-            }
-            let old: Vec<String> = record.spirits.drain(..).map(|s| s.key).collect();
-            if let Some(plan) = focus_plan(&id) {
-                for s in old.iter().filter_map(|k| plan.spirit(k)) {
-                    for (kind, _) in s.effects {
-                        self.nation_mut(&id).set_modifier(s.name, *kind, 0);
-                    }
+            self.focus_first_parts(content, &id);
+        }
+    }
+    fn focus_first_parts(&mut self, content: &Content, id: &CountryId) {
+        let day = self.day;
+        let Some(brief) = self.focus_fitting(content, id, None) else {
+            return;
+        };
+        debug_assert!(brief.sound(content, id), "{id:?}: {brief:?}");
+        let record = self.focus_record_mut(id);
+        if brief.modules().next().is_none() {
+            record.brief = Some(brief);
+            return;
+        }
+        let old: Vec<String> = record.spirits.drain(..).map(|s| s.key).collect();
+        if let Some(plan) = focus_plan(id) {
+            for s in old.iter().filter_map(|k| plan.spirit(k)) {
+                for (kind, _) in s.effects {
+                    self.nation_mut(id).set_modifier(s.name, *kind, 0);
                 }
             }
-            self.focus_record_mut(&id).brief = Some(brief);
-            let plan = self.focus_plan(&id).expect("a plan of parts");
-            for s in plan.tree.all_spirits().filter(|s| s.opening) {
-                self.focus_record_mut(&id).spirits.push(NationalSpirit {
-                    key: s.key.into(),
-                    since: day,
-                    until: match s.end {
-                        FocusSpiritEnd::Years(y) => Some(CampaignDay::new(day.units() + 365 * y)),
-                        _ => None,
-                    },
-                });
-                for (kind, amount) in s.effects {
-                    self.nation_mut(&id).set_modifier(s.name, *kind, *amount);
-                }
+        }
+        self.focus_record_mut(id).brief = Some(brief);
+        let plan = self.focus_plan(id).expect("a plan of parts");
+        for s in plan.tree.all_spirits().filter(|s| s.opening) {
+            self.focus_record_mut(id).spirits.push(NationalSpirit {
+                key: s.key.into(),
+                since: day,
+                until: match s.end {
+                    FocusSpiritEnd::Years(y) => Some(CampaignDay::new(day.units() + 365 * y)),
+                    _ => None,
+                },
+            });
+            for (kind, amount) in s.effects {
+                self.nation_mut(id).set_modifier(s.name, *kind, *amount);
             }
         }
     }
@@ -681,6 +684,10 @@ impl World {
     /// otherwise once a year, on a day that differs between countries.
     pub(super) fn focus_review(&mut self, content: &Content, id: &CountryId, now: bool) {
         let Some(brief) = self.focus_record(id).and_then(|r| r.brief.clone()) else {
+            // Old campaigns keep the plan they had. Who has none at all is new in the world.
+            if focus_plan(id).is_none() {
+                self.focus_first_parts(content, id);
+            }
             return;
         };
         // Parts that were put together by hand stay as they are.

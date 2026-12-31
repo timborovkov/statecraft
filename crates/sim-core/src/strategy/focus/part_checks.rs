@@ -337,7 +337,7 @@ fn a_written_plan_changes_with_its_country_too() {
         world.validate(content).unwrap();
     }
 }
-/// A debt that nobody knew in 2000 brings its part to every plan, and goes with it.
+/// A quarrel that nobody knew in 2000 brings its part to every plan.
 #[test]
 fn a_new_trouble_reaches_written_plans() {
     let (content, first) = opening();
@@ -376,6 +376,17 @@ fn parts_can_be_chosen_from_the_campaign_alone() {
         let b = (world.focus_fitting_parts(content, &id, &live, None)).expect("parts");
         assert_eq!(b.modules().count(), 7, "{id:?}: {b:?}");
         assert!(b.sound(content, &id), "{id:?}: {b:?}");
+        // The same parts make a whole plan for a country that no table has heard of.
+        let plan = b.plan(&CountryId("NEW".into()));
+        assert!(plan.focuses.len() >= 48, "{id:?}: {}", plan.focuses.len());
+        for f in &plan.focuses {
+            let links = f.all.iter().chain(f.any).chain(f.lost);
+            assert!(
+                links.into_iter().all(|k| plan.focus(k).is_some()),
+                "{}",
+                f.id
+            );
+        }
         if focus_trees().iter().any(|t| t.country == id.0) {
             continue;
         }
