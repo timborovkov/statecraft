@@ -50,7 +50,8 @@ causes and without a date. The pack itself is unchanged; see
   earlier choices, in their text and in their odds.
 - **Answers.** Two to four per card. The card shows the price and every certain effect in figures. A
   gamble is an adviser's judgement in words: a verdict ("Risky, says the foreign ministry"), what happens
-  if it works, what happens if it fails, and what speaks for and against it. The same words always stand
+  if it works, what happens if it fails, and what speaks for and against it. Every loss is
+  named. The same words always stand
   for the same range of chances, so a player learns to read them. At least one answer costs neither money
   nor influence. If nobody answers, the staff choose the last free one, and the card says which it is.
 - **Somebody minds.** Every answer has a loser, a risk or a bill that hurts, and none is best in every

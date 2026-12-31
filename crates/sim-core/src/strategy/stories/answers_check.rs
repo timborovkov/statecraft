@@ -140,6 +140,14 @@ fn an_adviser_speaks_to_the_ruler_who_asks() {
                     let e = world.story_estimate(&content, id, g, g.percent);
                     let said = format!("{} {} {}", e.hope, e.fear, e.adviser).to_lowercase();
                     asked += 1;
+                    // Every loss is named, however long the list.
+                    for f in g.good.iter().chain(g.bad) {
+                        if f.tag(&world, &content, id).is_some_and(|t| t.tone < 0) {
+                            let loss = f.clause(&world, &content, id).unwrap();
+                            let loss = super::with_articles(&loss).to_lowercase();
+                            assert!(said.contains(&loss), "{} {}: {loss}", id.0, c.label);
+                        }
+                    }
                     if !regime.competitive() {
                         for word in ["voter", "votes", "parliament", "party managers"] {
                             assert!(!said.contains(word), "{} {}: {said}", id.0, c.label);
