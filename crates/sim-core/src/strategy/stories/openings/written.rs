@@ -1,49 +1,53 @@
-//! First situations written for one country each, for positions that no other shares.
+//! First situations told in words written for one country each.
+//!
+//! These are words, not rules. Each tells one of the shared situations, opens only where
+//! that situation is measured, and answers with the kinds of effects, prices and sizes that
+//! the shared stories use.
 //!
 //! The scene comes from the table, as in every first situation. What a first card says
 //! beyond it is listed with its sources in `docs/start-of-2000.md`.
 use super::super::prelude::*;
 use super::super::*;
-use super::Opening;
+use super::{Opening, Telling};
 
 #[rustfmt::skip]
-pub(super) static OPENINGS: &[Opening] = &[
-    Opening { chain: "gbr_winter", goals: &["gbr_hospitals"], ahead: "The bill for the winter reaches your desk in a few weeks." },
-    Opening { chain: "usa_first_surplus", goals: &["usa_lockbox", "usa_tax_cut"], ahead: "Congress answers with its own plan in a few weeks." },
-    Opening { chain: "chn_first_terms", goals: &["chn_2", "chn_movers"], ahead: "The ministries report again in a few weeks." },
-    Opening { chain: "jpn_first_bucket", goals: &["jpn_no_atoms", "jpn_reactors"], ahead: "The inspectors report in a few weeks." },
-    Opening { chain: "fra_first_forests", goals: &["fra_regions", "fra_constellation"], ahead: "The first bills arrive in a few weeks." },
-    Opening { chain: "deu_first_papers", goals: &["deu_new_germans", "deu_leitkultur"], ahead: "The first counts arrive in a few weeks." },
-    Opening { chain: "bra_first_debts", goals: &["bra_slim_state", "bra_strong_state", "bra_open_shop"], ahead: "The governors reply in a few weeks." },
-    Opening { chain: "ind_first_coast", goals: &["ind_strong_centre", "ind_farm_laws", "ind_schools"], ahead: "The coast reports again in a few weeks." },
-    Opening { chain: "rus_first_office", goals: &["rus_1", "rus_tycoons"], ahead: "The campaign begins in earnest in a few weeks." },
-    Opening { chain: "irn_first_names", goals: &["irn_spring", "irn_1"], ahead: "The lists are final in a few weeks." },
-    Opening { chain: "sau_first_barrel", goals: &["sau_beyond", "sau_high_price"], ahead: "The next meeting of the producers is in a few weeks." },
-    Opening { chain: "zaf_first_arms", goals: &["zaf_commission", "zaf_corvettes", "zaf_ploughshares"], ahead: "Parliament returns to the contracts in a few weeks." },
-    Opening { chain: "cub_first_boats", goals: &["cub_2", "cub_3", "cub_tourists"], ahead: "News from the other side of the strait comes in a few weeks." },
-    Opening { chain: "mex_first_campus", goals: &["mex_university", "mex_1"], ahead: "The campaign reaches the campus in a few weeks." },
-    Opening { chain: "prk_first_ration", goals: &["prk_open_kitchens", "prk_closed_door"], ahead: "The next ration is counted in a few weeks." },
-    Opening { chain: "tur_first_tents", goals: &["tur_quake", "tur_seismic"], ahead: "The builders report in a few weeks." },
-    Opening { chain: "nld_first_vows", goals: &["nld_courses"], ahead: "Parliament reads the bill in a few weeks." },
-    Opening { chain: "esp_first_silence", goals: &["esp_talks", "esp_police"], ahead: "The next news from the north comes in a few weeks." },
-    Opening { chain: "swe_first_parish", goals: &["swe_church", "swe_common_school"], ahead: "The municipalities report in a few weeks." },
-    Opening { chain: "ita_first_suitcase", goals: &["ita_3", "ita_clans"], ahead: "The south answers in a few weeks." },
-    Opening { chain: "kor_first_hills", goals: &["kor_2", "kor_guns_north"], ahead: "The next signal from the north comes in a few weeks." },
-    Opening { chain: "can_first_repair", goals: &["can_medicare", "can_debt_first"], ahead: "The provinces answer in a few weeks." },
-    Opening { chain: "egy_first_mills", goals: &["egy_keep_mills", "egy_sell_mills", "egy_3"], ahead: "The mill towns report in a few weeks." },
-    Opening { chain: "pak_first_orders", goals: &["pak_elections", "pak_uniform", "pak_barracks"], ahead: "The judges and the banks answer in a few weeks." },
-    Opening { chain: "pol_first_fields", goals: &["pol_family_farm", "pol_large_farm"], ahead: "The farmers answer in a few weeks." },
-    Opening { chain: "fin_first_winter", goals: &["fin_constitution", "fin_palace"], ahead: "The new rules come into force in a few weeks." },
-    Opening { chain: "ukr_first_wages", goals: &["ukr_1", "ukr_cash_only", "ukr_open_sale"], ahead: "The creditors and the miners answer in a few weeks." },
-    Opening { chain: "arg_first_blocks", goals: &["arg_wages", "arg_3", "arg_unions"], ahead: "The provinces answer in a few weeks." },
-    Opening { chain: "cod_first_lines", goals: &["cod_talks", "cod_1"], ahead: "The observers report in a few weeks." },
-    Opening { chain: "eth_first_season", goals: &["eth_2", "eth_border_court", "eth_own_line"], ahead: "The mediators return in a few weeks." },
-    Opening { chain: "grc_first_drachma", goals: &["grc_euro", "grc_keep_drachma"], ahead: "The figures go to Brussels in a few weeks." },
-    Opening { chain: "idn_first_islands", goals: &["idn_moluccas", "idn_aceh_talks", "idn_aceh_war"], ahead: "Both provinces report in a few weeks." },
-    Opening { chain: "kaz_first_steppe", goals: &["kaz_fund", "kaz_baikonur", "kaz_state_oil"], ahead: "The first payments arrive in a few weeks." },
-    Opening { chain: "mmr_first_gates", goals: &["mmr_lady", "mmr_1"], ahead: "The delegation comes back in a few weeks." },
-    Opening { chain: "vnm_first_treaty", goals: &["vnm_washington", "vnm_partners", "vnm_3"], ahead: "The comrades answer in a few weeks." },
-    Opening { chain: "srb_first_bridges", goals: &["srb_3", "srb_refugees", "srb_kosovo"], ahead: "The first repairs are judged in a few weeks." },
+pub(super) static TELLINGS: &[Telling] = &[
+    Telling { of: "day_clinic", opening: Opening { chain: "gbr_winter", goals: &["gbr_hospitals"], ahead: "The bill for the winter reaches your desk in a few weeks." } },
+    Telling { of: "day_surplus", opening: Opening { chain: "usa_first_surplus", goals: &["usa_lockbox", "usa_tax_cut"], ahead: "Congress answers with its own plan in a few weeks." } },
+    Telling { of: "day_door", opening: Opening { chain: "chn_first_terms", goals: &["chn_2", "chn_movers"], ahead: "The ministries report again in a few weeks." } },
+    Telling { of: "day_case", opening: Opening { chain: "jpn_first_bucket", goals: &["jpn_no_atoms", "jpn_reactors"], ahead: "The inspectors report in a few weeks." } },
+    Telling { of: "day_storm", opening: Opening { chain: "fra_first_forests", goals: &["fra_regions", "fra_constellation"], ahead: "The first bills arrive in a few weeks." } },
+    Telling { of: "day_surplus", opening: Opening { chain: "deu_first_papers", goals: &["deu_new_germans", "deu_leitkultur"], ahead: "The first counts arrive in a few weeks." } },
+    Telling { of: "day_debts", opening: Opening { chain: "bra_first_debts", goals: &["bra_slim_state", "bra_strong_state", "bra_open_shop"], ahead: "The governors reply in a few weeks." } },
+    Telling { of: "day_storm", opening: Opening { chain: "ind_first_coast", goals: &["ind_strong_centre", "ind_farm_laws", "ind_schools"], ahead: "The coast reports again in a few weeks." } },
+    Telling { of: "day_change", opening: Opening { chain: "rus_first_office", goals: &["rus_1", "rus_tycoons"], ahead: "The campaign begins in earnest in a few weeks." } },
+    Telling { of: "day_vote", opening: Opening { chain: "irn_first_names", goals: &["irn_spring", "irn_1"], ahead: "The lists are final in a few weeks." } },
+    Telling { of: "day_income", opening: Opening { chain: "sau_first_barrel", goals: &["sau_beyond", "sau_high_price"], ahead: "The next meeting of the producers is in a few weeks." } },
+    Telling { of: "day_case", opening: Opening { chain: "zaf_first_arms", goals: &["zaf_commission", "zaf_corvettes", "zaf_ploughshares"], ahead: "Parliament returns to the contracts in a few weeks." } },
+    Telling { of: "day_case", opening: Opening { chain: "cub_first_boats", goals: &["cub_2", "cub_3", "cub_tourists"], ahead: "News from the other side of the strait comes in a few weeks." } },
+    Telling { of: "day_vote", opening: Opening { chain: "mex_first_campus", goals: &["mex_university", "mex_1"], ahead: "The campaign reaches the campus in a few weeks." } },
+    Telling { of: "day_hunger", opening: Opening { chain: "prk_first_ration", goals: &["prk_open_kitchens", "prk_closed_door"], ahead: "The next ration is counted in a few weeks." } },
+    Telling { of: "day_storm", opening: Opening { chain: "tur_first_tents", goals: &["tur_quake", "tur_seismic"], ahead: "The builders report in a few weeks." } },
+    Telling { of: "day_surplus", opening: Opening { chain: "nld_first_vows", goals: &["nld_courses"], ahead: "Parliament reads the bill in a few weeks." } },
+    Telling { of: "day_vote", opening: Opening { chain: "esp_first_silence", goals: &["esp_talks", "esp_police"], ahead: "The next news from the north comes in a few weeks." } },
+    Telling { of: "day_surplus", opening: Opening { chain: "swe_first_parish", goals: &["swe_church", "swe_common_school"], ahead: "The municipalities report in a few weeks." } },
+    Telling { of: "day_work", opening: Opening { chain: "ita_first_suitcase", goals: &["ita_3", "ita_clans"], ahead: "The south answers in a few weeks." } },
+    Telling { of: "day_border", opening: Opening { chain: "kor_first_hills", goals: &["kor_2", "kor_guns_north"], ahead: "The next signal from the north comes in a few weeks." } },
+    Telling { of: "day_surplus", opening: Opening { chain: "can_first_repair", goals: &["can_medicare", "can_debt_first"], ahead: "The provinces answer in a few weeks." } },
+    Telling { of: "day_work", opening: Opening { chain: "egy_first_mills", goals: &["egy_keep_mills", "egy_sell_mills", "egy_3"], ahead: "The mill towns report in a few weeks." } },
+    Telling { of: "day_soldiers", opening: Opening { chain: "pak_first_orders", goals: &["pak_elections", "pak_uniform", "pak_barracks"], ahead: "The judges and the banks answer in a few weeks." } },
+    Telling { of: "day_europe", opening: Opening { chain: "pol_first_fields", goals: &["pol_family_farm", "pol_large_farm"], ahead: "The farmers answer in a few weeks." } },
+    Telling { of: "day_vote", opening: Opening { chain: "fin_first_winter", goals: &["fin_constitution", "fin_palace"], ahead: "The new rules come into force in a few weeks." } },
+    Telling { of: "day_debts", opening: Opening { chain: "ukr_first_wages", goals: &["ukr_1", "ukr_cash_only", "ukr_open_sale"], ahead: "The creditors and the miners answer in a few weeks." } },
+    Telling { of: "day_work", opening: Opening { chain: "arg_first_blocks", goals: &["arg_wages", "arg_3", "arg_unions"], ahead: "The provinces answer in a few weeks." } },
+    Telling { of: "day_war", opening: Opening { chain: "cod_first_lines", goals: &["cod_talks", "cod_1"], ahead: "The observers report in a few weeks." } },
+    Telling { of: "day_hunger", opening: Opening { chain: "eth_first_season", goals: &["eth_2", "eth_border_court", "eth_own_line"], ahead: "The mediators return in a few weeks." } },
+    Telling { of: "day_europe", opening: Opening { chain: "grc_first_drachma", goals: &["grc_euro", "grc_keep_drachma"], ahead: "The figures go to Brussels in a few weeks." } },
+    Telling { of: "day_peoples", opening: Opening { chain: "idn_first_islands", goals: &["idn_moluccas", "idn_aceh_talks", "idn_aceh_war"], ahead: "Both provinces report in a few weeks." } },
+    Telling { of: "day_income", opening: Opening { chain: "kaz_first_steppe", goals: &["kaz_fund", "kaz_baikonur", "kaz_state_oil"], ahead: "The first payments arrive in a few weeks." } },
+    Telling { of: "day_soldiers", opening: Opening { chain: "mmr_first_gates", goals: &["mmr_lady", "mmr_1"], ahead: "The delegation comes back in a few weeks." } },
+    Telling { of: "day_door", opening: Opening { chain: "vnm_first_treaty", goals: &["vnm_washington", "vnm_partners", "vnm_3"], ahead: "The comrades answer in a few weeks." } },
+    Telling { of: "day_storm", opening: Opening { chain: "srb_first_bridges", goals: &["srb_3", "srb_refugees", "srb_kosovo"], ahead: "The first repairs are judged in a few weeks." } },
 ];
 
 pub(super) static CHAINS: &[Chain] = &[
@@ -361,7 +365,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send the father with a lawyer", "Let one man ask for his son, and keep the flags at home.")
                     .pay(10, 0).does(&[Now(Prestige, 5), Legit(2)]).mark("cub_first_boats_b").then("next", 30, 45),
                 choose("Offer talks about the boats", "If families could visit, fewer would drown.")
-                    .odds(40, Abroad, &[], &[Now(Prestige, 5), Now(Tension, -2)], &[Now(Prestige, -2), Now(EliteSupport, -1)]).mark("cub_first_boats_c").then("next", 30, 45),
+                    .odds(40, Abroad, &[], &[Now(Prestige, 5), Now(Tension, -1)], &[Now(Prestige, -2), Now(EliteSupport, -1)]).mark("cub_first_boats_c").then("next", 30, 45),
                 choose("Leave it to the courts over there", "You expect nothing from them, and you say so.")
                     .does(&[Now(Approval, -1), Now(EliteSupport, 1)]).mark("cub_first_boats_d").then("next", 30, 45),
             ]),
@@ -436,7 +440,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Take the builders to court", "And the officials who signed. Many of them have friends.")
                     .pay(12, 0).does(&[Legit(5), Mood(Of::Civic, 5), Mood(Of::Business, -6)]).mark("tur_first_tents_b").then("next", 30, 45),
                 choose("Accept help from the neighbours", "Rescue teams came from countries that you have quarrelled with for decades.")
-                    .pay(6, 0).does(&[Now(Prestige, 4), Now(Tension, -2), Mood(Of::Security, -2)]).mark("tur_first_tents_c").then("next", 30, 45),
+                    .pay(6, 0).does(&[Now(Prestige, 4), Now(Tension, -1), Mood(Of::Security, -2)]).mark("tur_first_tents_c").then("next", 30, 45),
                 choose("Promise homes by next winter", "This one will pass, and the tents are new.")
                     .does(&[Now(Approval, -3), Legit(-2)]).mark("tur_first_tents_d").then("next", 30, 45),
             ]),
@@ -557,9 +561,9 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("kor_first_hills", "After the Bailout", Nation("KOR"), &[], &[
         step("first", "An Invitation Without an Address", "path", "{scene} At the same time a messenger says that the north might agree to a meeting of the two leaders, the first since the country was divided. Nobody knows what it would cost.", &[
                 choose("Send somebody you trust", "In secret, to a hotel in a third country.")
-                    .pay(12, 0).does(&[Now(Prestige, 4), Now(Tension, -2), Mood(Of::Security, -4)]).mark("kor_first_hills_a").then("next", 30, 45),
+                    .pay(12, 0).does(&[Now(Prestige, 4), Now(Tension, -1), Mood(Of::Security, -4)]).mark("kor_first_hills_a").then("next", 30, 45),
                 choose("Offer fertiliser and rail lines", "Everybody can see what you give, and ask what you get.")
-                    .pay(0, 8).does(&[Now(Tension, -2), Now(Prestige, 2), Mood(Of::Business, 3)]).mark("kor_first_hills_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Tension, -1), Now(Prestige, 2), Mood(Of::Business, 3)]).mark("kor_first_hills_b").then("next", 30, 45),
                 choose("Look after those without work first", "A programme for people who lost their jobs in the crisis.")
                     .pay(0, 8).does(&[Mood(Of::Labour, 7), Now(Approval, 2)]).mark("kor_first_hills_c").then("next", 30, 45),
                 choose("Wait until after the election", "The hills have waited for fifty years.")
@@ -757,11 +761,11 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("cod_first_lines", "The Paper from Lusaka", Nation("COD"), &[], &[
         step("first", "A Ceasefire on Paper", "map", "{scene} Everybody who signed it accuses everybody else of breaking it. Foreign soldiers dig for diamonds on both sides of the line, and the United Nations asks whether its observers may land.", &[
                 choose("Let the observers land", "They will see what the others do. They will see what your side does too.")
-                    .pay(10, 0).does(&[Now(Prestige, 6), Now(Tension, -2), Mood(Of::Security, -4)]).mark("cod_first_lines_a").then("next", 30, 45),
+                    .pay(10, 0).does(&[Now(Prestige, 6), Now(Tension, -1), Mood(Of::Security, -4)]).mark("cod_first_lines_a").then("next", 30, 45),
                 choose("Offer a national dialogue", "Rebels, parties and churches in one hall. Somebody has to pay for the hall.")
                     .pay(12, 3).does(&[Legit(5), Mood(Of::Civic, 6), Now(EliteSupport, -2)]).mark("cod_first_lines_b").then("next", 30, 45),
                 choose("Pay your allies on time", "Their soldiers hold the south, and they do not do it for love.")
-                    .pay(0, 8).does(&[Now(Army, 2), Mood(Of::Security, 5)]).mark("cod_first_lines_c").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Readiness, 2), Mood(Of::Security, 5)]).mark("cod_first_lines_c").then("next", 30, 45),
                 choose("Use the pause to regroup", "Everybody else does, and nobody admits it.")
                     .does(&[Now(Readiness, 1), Legit(-3), Now(Prestige, -2)]).mark("cod_first_lines_d").then("next", 30, 45),
             ]),
@@ -784,7 +788,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Give half of the trucks to relief", "The generals will complain, and the herders will drink.")
                     .pay(6, 4).does(&[Now(FoodCapacity, 1), Now(Approval, 3), Now(Readiness, -3)]).mark("eth_first_season_a").then("next", 30, 45),
                 choose("Accept the peace plan", "The mediators have waited for your answer. The front has too.")
-                    .pay(12, 0).does(&[Now(Prestige, 6), Now(Tension, -2), Mood(Of::Security, -6)]).mark("eth_first_season_b").then("next", 30, 45),
+                    .pay(12, 0).does(&[Now(Prestige, 6), Now(Tension, -1), Mood(Of::Security, -6)]).mark("eth_first_season_b").then("next", 30, 45),
                 choose("Call for grain from abroad", "It will come, if the donors do not ask about the shells.")
                     .odds(55, Abroad, &[], &[Now(FoodCapacity, 2), Now(Approval, 2)], &[Now(Prestige, -4)]).mark("eth_first_season_c").then("next", 30, 45),
                 choose("Prepare the spring offensive", "First the war, then the wells.")
@@ -792,9 +796,9 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Mediators Return", "dove", "The mediators have come back with the same map and a new pencil. The line on it runs through a small town that few people had heard of two years ago. Now everybody has a cousin who died for it.", &[
                 choose("Let judges draw the line", "Both sides promise beforehand to accept it.")
-                    .pay(12, 0).does(&[Now(Prestige, 5), Now(Tension, -3), Now(Approval, -3)]),
+                    .pay(12, 0).does(&[Now(Prestige, 5), Now(Tension, -1), Now(Approval, -3)]),
                 choose("Ask for observers in between", "It is no peace, but nobody shoots at a white car.")
-                    .pay(8, 2).does(&[Now(Tension, -2), Now(Prestige, 2)]),
+                    .pay(8, 2).does(&[Now(Tension, -1), Now(Prestige, 2)]),
                 choose("Offer the mediators coffee", "It is very good coffee, and it settles nothing.")
                     .does(&[Now(Prestige, -1)]),
             ]).echo(&[

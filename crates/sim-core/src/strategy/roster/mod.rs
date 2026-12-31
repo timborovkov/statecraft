@@ -133,7 +133,7 @@ pub(in crate::strategy) fn kit_ties(a: &str, b: &str) -> Option<(Ties, &'static 
     known(a, b).or_else(|| known(b, a))
 }
 /// The part of the world a country belongs to when it is not one of the smaller states.
-pub(in crate::strategy) fn home_region(code: &str) -> &'static str {
+pub fn home_region(code: &str) -> &'static str {
     power_kit(code).map_or("", |k| k.home)
 }
 /// Codes of added powers under the American nuclear umbrella.

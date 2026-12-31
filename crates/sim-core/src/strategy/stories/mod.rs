@@ -52,7 +52,7 @@ mod world;
 
 pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
-pub use openings::{FirstSituation, first_line};
+pub use openings::{FirstSituation, Opened, first_line, opened_by};
 pub use view::*;
 
 use super::*;
@@ -208,6 +208,10 @@ enum Gauge {
     /// Peoples with at least a twentieth of the population each.
     Peoples,
     Navy,
+    /// How fast prices rise, in percent a year.
+    Prices,
+    /// Days until the next vote; far away where nobody votes.
+    Vote,
 }
 /// Families of faith, as the table of peoples groups them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

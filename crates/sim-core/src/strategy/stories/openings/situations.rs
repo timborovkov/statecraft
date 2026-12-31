@@ -3,44 +3,47 @@
 //! Each is a story of two chapters. Its first card opens with the scene of the country
 //! itself, `{scene}`, from `data/first-situations-2000.json`; the answers, their prices and
 //! the second card are invented and have to be true of any country in the same position.
+//! What the world measures decides whether a country can be in a situation at all.
 use super::super::prelude::*;
 use super::super::*;
-use super::Opening;
+use super::{Opening, Situation};
 
-/// What each of these stories needs besides its cards.
+/// Every kind of situation, and what the world must measure for a country to be in it. An
+/// event such as a storm or a trial leaves no number behind: there the condition only keeps
+/// out countries with greater trouble.
 #[rustfmt::skip]
-pub(super) static OPENINGS: &[Opening] = &[
+pub(super) static SITUATIONS: &[Situation] = &[
     // ---- War and peace -----------------------------------------------------------
-    Opening { chain: "day_war", goals: &["broken_talks", "young_fields", "civil_service"], ahead: "The answer to your first orders comes in a few weeks." },
-    Opening { chain: "day_border", goals: &["home_neighbours", "home_few_good", "foreign_service"], ahead: "Your first orders to the border troops have results in a few weeks." },
-    Opening { chain: "day_truce", goals: &["broken_guns", "home_councils", "social_contract"], ahead: "In a few weeks you will know whether the peace holds." },
-    Opening { chain: "day_land", goals: &["home_many_languages", "home_councils", "foreign_service"], ahead: "An answer from the other side of the line comes in a few weeks." },
-    Opening { chain: "day_camps", goals: &["home_neighbours", "foreign_service"], ahead: "The aid agencies count the tents again in a few weeks." },
+    Situation { when: &[Over(G::Unrest, 22)], game: "Fight.", opening: Opening { chain: "day_war", goals: &["broken_talks", "young_fields", "civil_service"], ahead: "The answer to your first orders comes in a few weeks." } },
+    Situation { when: &[Over(G::Unrest, 14)], game: "Guard.", opening: Opening { chain: "day_border", goals: &["home_neighbours", "home_few_good", "foreign_service"], ahead: "Your first orders to the border troops have results in a few weeks." } },
+    Situation { when: &[Peace, Over(G::Unrest, 15)], game: "Make peace.", opening: Opening { chain: "day_truce", goals: &["broken_guns", "home_councils", "social_contract"], ahead: "In a few weeks you will know whether the peace holds." } },
+    Situation { when: &[Peace, Over(G::Unrest, 15)], game: "Reunite.", opening: Opening { chain: "day_land", goals: &["home_many_languages", "home_councils", "foreign_service"], ahead: "An answer from the other side of the line comes in a few weeks." } },
+    Situation { when: &[Over(G::Unrest, 15), Under(G::Wealth, 3_000)], game: "Shelter.", opening: Opening { chain: "day_camps", goals: &["home_neighbours", "foreign_service"], ahead: "The aid agencies count the tents again in a few weeks." } },
     // ---- Who governs -------------------------------------------------------------
-    Opening { chain: "day_throne", goals: &["home_books", "open_government"], ahead: "The petitioners return in a few weeks to hear more." },
-    Opening { chain: "day_soldiers", goals: &["home_ballot", "home_few_good", "open_government"], ahead: "The barracks give their answer in a few weeks." },
-    Opening { chain: "day_circle", goals: &["home_strong_hand", "home_books", "civil_service"], ahead: "The circle shows in a few weeks what it thinks of your list." },
-    Opening { chain: "day_vote", goals: &["home_books", "open_government"], ahead: "The next surprise of the campaign comes in a few weeks." },
-    Opening { chain: "day_result", goals: &["home_handover", "home_ballot", "home_watchdog", "open_government"], ahead: "The other side gives its answer in a few weeks." },
-    Opening { chain: "day_change", goals: &["home_books", "civil_service"], ahead: "The first strike of the new year comes in a few weeks." },
-    Opening { chain: "day_case", goals: &["home_watchdog", "open_government"], ahead: "The case returns to your desk in a few weeks." },
-    Opening { chain: "day_peoples", goals: &["home_many_languages", "home_councils", "social_contract"], ahead: "The communities answer in a few weeks." },
-    Opening { chain: "day_streets", goals: &["home_watchdog", "social_contract"], ahead: "The police count again in a few weeks." },
+    Situation { when: &[Ruled(CROWN)], game: "Reign.", opening: Opening { chain: "day_throne", goals: &["home_books", "open_government"], ahead: "The petitioners return in a few weeks to hear more." } },
+    Situation { when: &[Ruled(JUNTA)], game: "Command.", opening: Opening { chain: "day_soldiers", goals: &["home_ballot", "home_few_good", "open_government"], ahead: "The barracks give their answer in a few weeks." } },
+    Situation { when: &[Ruled(PERSON | PARTY)], game: "Control.", opening: Opening { chain: "day_circle", goals: &["home_strong_hand", "home_books", "civil_service"], ahead: "The circle shows in a few weeks what it thinks of your list." } },
+    Situation { when: &[Under(G::Vote, 367)], game: "Campaign.", opening: Opening { chain: "day_vote", goals: &["home_books", "open_government"], ahead: "The next surprise of the campaign comes in a few weeks." } },
+    Situation { when: &[Over(G::Unrest, 15), Under(G::Wealth, 3_000)], game: "Reconcile.", opening: Opening { chain: "day_result", goals: &["home_handover", "home_ballot", "home_watchdog", "open_government"], ahead: "The other side gives its answer in a few weeks." } },
+    Situation { when: &[Peace, Under(G::Unrest, 27)], game: "Take over.", opening: Opening { chain: "day_change", goals: &["home_books", "civil_service"], ahead: "The first strike of the new year comes in a few weeks." } },
+    Situation { when: &[Peace, Under(G::Unrest, 27)], game: "Investigate.", opening: Opening { chain: "day_case", goals: &["home_watchdog", "open_government"], ahead: "The case returns to your desk in a few weeks." } },
+    Situation { when: &[Either(&[Over(G::Peoples, 2), Over(G::Unrest, 22)])], game: "Unite.", opening: Opening { chain: "day_peoples", goals: &["home_many_languages", "home_councils", "social_contract"], ahead: "The communities answer in a few weeks." } },
+    Situation { when: &[Over(G::Towns, 25), Under(G::Wealth, 9_000)], game: "Protect.", opening: Opening { chain: "day_streets", goals: &["home_watchdog", "social_contract"], ahead: "The police count again in a few weeks." } },
     // ---- Money and work ----------------------------------------------------------
-    Opening { chain: "day_income", goals: &["oil_refinery", "isle_fish", "mid_zone", "growth_compact"], ahead: "The first results of your budget arrive in a few weeks." },
-    Opening { chain: "day_debts", goals: &["home_lenders", "home_no_lenders", "growth_compact"], ahead: "The creditors send visitors in a few weeks." },
-    Opening { chain: "day_money", goals: &["home_lenders", "home_no_lenders", "growth_compact"], ahead: "The shops show in a few weeks whether they believe you." },
-    Opening { chain: "day_prices", goals: &["home_watchdog", "social_contract"], ahead: "The street gives its answer in a few weeks." },
-    Opening { chain: "day_work", goals: &["plan_slow", "home_workshops", "mid_zone", "growth_compact"], ahead: "The labour offices count again in a few weeks." },
-    Opening { chain: "day_surplus", goals: &["calm_newcomers", "calm_lab", "social_contract"], ahead: "A good year shows its other side in a few weeks." },
-    Opening { chain: "day_europe", goals: &["plan_standards", "isle_banks", "home_watchdog", "civil_service"], ahead: "The first report from Brussels arrives in a few weeks." },
-    Opening { chain: "day_door", goals: &["home_open_door", "export_offensive"], ahead: "The first ships under your answer arrive in a few weeks." },
+    Situation { when: &[Either(&[Over(G::Energy, 95), Under(G::People, 5)])], game: "Diversify.", opening: Opening { chain: "day_income", goals: &["oil_refinery", "isle_fish", "mid_zone", "growth_compact"], ahead: "The first results of your budget arrive in a few weeks." } },
+    Situation { when: &[Either(&[Over(G::Debt, 59), Under(G::Administration, 51)])], game: "Save.", opening: Opening { chain: "day_debts", goals: &["home_lenders", "home_no_lenders", "growth_compact"], ahead: "The creditors send visitors in a few weeks." } },
+    Situation { when: &[Over(G::Prices, 25)], game: "Stabilise.", opening: Opening { chain: "day_money", goals: &["home_lenders", "home_no_lenders", "growth_compact"], ahead: "The shops show in a few weeks whether they believe you." } },
+    Situation { when: &[Under(G::Administration, 51)], game: "Calm.", opening: Opening { chain: "day_prices", goals: &["home_watchdog", "social_contract"], ahead: "The street gives its answer in a few weeks." } },
+    Situation { when: &[Peace, Over(G::Towns, 40)], game: "Employ.", opening: Opening { chain: "day_work", goals: &["plan_slow", "home_workshops", "mid_zone", "growth_compact"], ahead: "The labour offices count again in a few weeks." } },
+    Situation { when: &[Peace, Over(G::Wealth, 9_000)], game: "Invest.", opening: Opening { chain: "day_surplus", goals: &["calm_newcomers", "calm_lab", "social_contract"], ahead: "A good year shows its other side in a few weeks." } },
+    Situation { when: &[Ruled(VOTE), Over(G::Wealth, 3_000)], game: "Join.", opening: Opening { chain: "day_europe", goals: &["plan_standards", "isle_banks", "home_watchdog", "civil_service"], ahead: "The first report from Brussels arrives in a few weeks." } },
+    Situation { when: &[Peace, Under(G::Wealth, 9_000)], game: "Trade.", opening: Opening { chain: "day_door", goals: &["home_open_door", "export_offensive"], ahead: "The first ships under your answer arrive in a few weeks." } },
     // ---- What people live with ---------------------------------------------------
-    Opening { chain: "day_storm", goals: &["isle_storm", "home_roads", "harvest_guarantee"], ahead: "The first families ask in a few weeks when they can go home." },
-    Opening { chain: "day_hunger", goals: &["young_fields", "harvest_guarantee"], ahead: "The next count of the stores comes in a few weeks." },
-    Opening { chain: "day_schools", goals: &["home_schools", "young_girls", "social_contract"], ahead: "The first school reports arrive in a few weeks." },
-    Opening { chain: "day_clinic", goals: &["home_clinics", "social_contract"], ahead: "The clinics report again in a few weeks." },
-    Opening { chain: "day_ship", goals: &["isle_fish", "isle_storm", "home_roads"], ahead: "The next ship brings news in a few weeks." },
+    Situation { when: &[Under(G::Unrest, 27)], game: "Rebuild.", opening: Opening { chain: "day_storm", goals: &["isle_storm", "home_roads", "harvest_guarantee"], ahead: "The first families ask in a few weeks when they can go home." } },
+    Situation { when: &[Under(G::Wealth, 3_000)], game: "Feed.", opening: Opening { chain: "day_hunger", goals: &["young_fields", "harvest_guarantee"], ahead: "The next count of the stores comes in a few weeks." } },
+    Situation { when: &[Under(G::Wealth, 3_000)], game: "Teach.", opening: Opening { chain: "day_schools", goals: &["home_schools", "young_girls", "social_contract"], ahead: "The first school reports arrive in a few weeks." } },
+    Situation { when: &[Peace, Under(G::Unrest, 22)], game: "Heal.", opening: Opening { chain: "day_clinic", goals: &["home_clinics", "social_contract"], ahead: "The clinics report again in a few weeks." } },
+    Situation { when: &[Under(G::People, 1)], game: "Connect.", opening: Opening { chain: "day_ship", goals: &["isle_fish", "isle_storm", "home_roads"], ahead: "The next ship brings news in a few weeks." } },
 ];
 
 #[rustfmt::skip]
