@@ -34,7 +34,71 @@ fn colour(world: &World, p: &Promise, done: i32) -> Color32 {
         BAD
     }
 }
-pub(super) fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+/// Where a promise is kept, when that is another page of politics.
+pub(super) enum Place {
+    Law(Statute),
+    Streets,
+}
+/// What the player can do about a promise today, one click away.
+fn next_step(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    goal: &PromiseGoal,
+    place: &mut Option<Place>,
+) -> Option<Outcome> {
+    let me = &world.player;
+    let link = |ui: &mut Ui, label: &str| {
+        let quote = Ok(Quote::default());
+        order_response(ui, label, "arrow_right", &quote, Tone::Plain).clicked()
+    };
+    let open = |yes: bool, tab| yes.then_some(Outcome::Open(tab));
+    match goal {
+        PromiseGoal::Focus(key) => {
+            let running = world.strategy.as_ref()?.nations[me].agenda.as_ref();
+            let queue = world.focus_record(me).map_or(&[][..], |r| &r.queue);
+            let next = (world.focus_path(content, me, key).into_iter())
+                .find(|k| running.is_none_or(|a| a.id != *k) && !queue.iter().any(|q| q == k))?;
+            let name = focus_plan(me)?.focus(next)?.name;
+            let focus = next.to_string();
+            let (order, label, icon) = match running {
+                None => (FocusOrder::Start { focus }, format!("Begin {name}"), "flag"),
+                Some(_) => (FocusOrder::Queue { focus }, format!("Queue {name}"), "plus"),
+            };
+            order_button(
+                ui,
+                content,
+                world,
+                StrategyAction::Focus(order),
+                &label,
+                icon,
+            )
+        }
+        PromiseGoal::Law(law) => {
+            if link(ui, "Open the law") {
+                *place = Some(Place::Law(*law));
+            }
+            None
+        }
+        PromiseGoal::Prices(_) | PromiseGoal::Debt(_) => {
+            open(link(ui, "Open public finance"), crate::Tab::Finance)
+        }
+        PromiseGoal::Calm(_) => {
+            if link(ui, "See what the streets want") {
+                *place = Some(Place::Streets);
+            }
+            None
+        }
+        PromiseGoal::Readiness(_) => open(link(ui, "Open the forces"), crate::Tab::Military),
+        PromiseGoal::Peace => None,
+    }
+}
+pub(super) fn show(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    place: &mut Option<Place>,
+) -> Option<Outcome> {
     let me = &world.player;
     let mut outcome = None;
     let open = world.promises_of(me);
@@ -64,6 +128,7 @@ pub(super) fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
             );
             theme::meter(ui, standing.done as f32 / 100.0, color, &label);
             note(ui, format!("{}.", standing.text));
+            outcome = next_step(ui, content, world, &promise.goal, place).or(outcome.take());
         });
     }
     let pledges = world.own_party(me).map_or(&[][..], |x| &x.pledges);
@@ -79,6 +144,8 @@ pub(super) fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
                     span(days_left(world, due))
                 ),
             );
+            outcome =
+                next_step(ui, content, world, &PromiseGoal::Law(g.law), place).or(outcome.take());
         });
     }
     theme::section(ui, "What you could promise");
