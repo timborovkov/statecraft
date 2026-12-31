@@ -951,11 +951,11 @@ pub(super) fn status_words(ui: &mut Ui, status: &FocusStatus) {
         }
         FocusStatus::Locked(why) => {
             for text in why {
-                wrapped(ui, "lock", 15.0, MUTED, strong(text.clone(), MUTED));
+                wrapped(ui, "lock", 15.0, MUTED, strong(theme::told(text), MUTED));
             }
         }
         FocusStatus::Closed(why) => {
-            wrapped(ui, "prohibit", 15.0, BAD, strong(why.clone(), BAD));
+            wrapped(ui, "prohibit", 15.0, BAD, strong(theme::told(why), BAD));
         }
     }
 }
@@ -965,7 +965,7 @@ fn reward_row(ui: &mut Ui, content: &Content, world: &World, r: &FocusReward) {
         Some(false) => BAD,
         None => PARCHMENT,
     };
-    let text = world.focus_reward_text(content, &world.player, r);
+    let text = theme::told(&world.focus_reward_text(content, &world.player, r));
     wrapped(
         ui,
         r.icon(),
@@ -1234,6 +1234,7 @@ fn spirit_words(
         .color(MUTED);
     ui.add(egui::Label::new(text).wrap());
     for effect in world.focus_spirit_text(content, &world.player, spirit) {
+        let effect = theme::told(&effect);
         ui.label(RichText::new(effect).font(bold(13.5)).color(PARCHMENT));
     }
     let end = match state.until {
