@@ -21,12 +21,6 @@ pub(crate) fn trait_chips(ui: &mut Ui, traits: &[LeaderTrait]) {
         chip(ui, icon, t.label(), color).on_hover_text(t.note());
     }
 }
-/// The face of a leader until portraits are drawn: the sign of the strongest trait.
-fn medallion(p: &Painter, rect: Rect, traits: &[LeaderTrait]) {
-    theme::plate(p, rect);
-    let (icon, color) = traits.first().map_or(("user", BRASS), |t| trait_look(*t));
-    glyph(p, rect.center(), icon, rect.height() * 0.56, color);
-}
 /// "47 years old · in office since 2 May 1997" and how they got there.
 fn career(world: &World, l: &Leader) -> String {
     let mut parts = vec![];
@@ -64,8 +58,9 @@ pub(crate) fn leader_card(ui: &mut Ui, content: &Content, world: &World, id: &Co
     };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 12.0;
-        let (rect, _) = ui.allocate_exact_size(Vec2::splat(58.0), Sense::hover());
-        medallion(ui.painter(), rect, &l.traits);
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(72.0), Sense::hover());
+        let color = l.traits.first().map_or(BRASS, |t| trait_look(*t).1);
+        faces::leader(ui.ctx(), ui.painter(), rect, world, id, color);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             ui.label(RichText::new(title).font(body(12.5)).color(MUTED));

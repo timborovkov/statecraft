@@ -1,6 +1,5 @@
 //! The two or three people at home who would replace the player.
 use super::*;
-use politics::portrait;
 
 pub(crate) fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let list = world.home_rivals(content);
@@ -25,7 +24,7 @@ pub(crate) fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
                     Camp::Minister(_) => WARN,
                     Camp::Outcast(_) => BAD,
                 };
-                portrait(ui.painter(), rect, &r.name, color);
+                faces::portrait(ui.painter(), rect, &r.name, &world.player.0, color);
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.label(RichText::new(&r.name).font(bold(16.0)).color(PARCHMENT));

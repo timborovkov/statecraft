@@ -1,6 +1,5 @@
 //! The cabinet table: seven people, what each is worth, and what replacing one costs.
 use super::*;
-use politics::portrait;
 
 /// Wing colour, so that friends at the table can be told at a glance.
 fn wing_color(wing: Wing) -> Color32 {
@@ -120,7 +119,7 @@ fn row(ui: &mut Ui, world: &World, m: &Minister, open: bool) -> Response {
         Pos2::new(rect.left() + 32.0, rect.center().y),
         Vec2::splat(44.0),
     );
-    portrait(p, face, &m.name, wing_color(m.wing));
+    faces::portrait(p, face, &m.name, &world.player.0, wing_color(m.wing));
     let left = rect.left() + 64.0;
     let right = rect.right() - 12.0;
     let mid = left + (right - left) * 0.56;
@@ -207,7 +206,13 @@ fn detail(ui: &mut Ui, content: &Content, world: &World, m: &Minister) -> Option
         for (i, c) in world.candidates(m.post).iter().enumerate() {
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(Vec2::splat(38.0), Sense::hover());
-                portrait(ui.painter(), rect, &c.name, wing_color(c.wing));
+                faces::portrait(
+                    ui.painter(),
+                    rect,
+                    &c.name,
+                    &world.player.0,
+                    wing_color(c.wing),
+                );
                 ui.vertical(|ui| {
                     ui.spacing_mut().item_spacing.y = 1.0;
                     ui.label(RichText::new(&c.name).font(bold(14.5)).color(PARCHMENT));
@@ -233,7 +238,7 @@ fn detail(ui: &mut Ui, content: &Content, world: &World, m: &Minister) -> Option
 }
 
 /// What ministers say before a decision, one sentence each.
-pub(crate) fn voices(ui: &mut Ui, list: &[Advice]) {
+pub(crate) fn voices(ui: &mut Ui, home: &str, list: &[Advice]) {
     if list.is_empty() {
         return;
     }
@@ -241,7 +246,7 @@ pub(crate) fn voices(ui: &mut Ui, list: &[Advice]) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
             let (rect, _) = ui.allocate_exact_size(Vec2::splat(36.0), Sense::hover());
-            politics::portrait(ui.painter(), rect, &a.name, BRASS);
+            faces::portrait(ui.painter(), rect, &a.name, home, BRASS);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 1.0;
                 ui.horizontal_wrapped(|ui| {

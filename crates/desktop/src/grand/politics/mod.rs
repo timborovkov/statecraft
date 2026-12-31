@@ -21,7 +21,6 @@ mod society;
 mod tests;
 pub use alerts::alerts;
 pub(super) use constitution::{freedom_hint, freedom_legend, freedom_shade};
-pub(super) use draw::portrait;
 use draw::*;
 pub(super) use elections::party_color;
 pub(super) use lenses::{hint, legend, shade};

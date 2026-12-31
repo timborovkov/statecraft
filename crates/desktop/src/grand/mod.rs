@@ -13,6 +13,7 @@ pub mod decisions;
 pub mod diplomacy;
 pub mod economy;
 pub mod embassies;
+mod faces;
 pub mod finance;
 mod focus_tree;
 pub mod industry;

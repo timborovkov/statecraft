@@ -489,7 +489,7 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
                 .show(ui, |ui| {
                     story(ui, &card.text);
                     ui.add_space(2.0);
-                    cabinet::voices(ui, &world.card_advice(pending, &card));
+                    cabinet::voices(ui, &world.player.0, &world.card_advice(pending, &card));
                     for option in &card.options {
                         let action = StrategyAction::ResolveDecision {
                             decision: pending.id,
@@ -785,6 +785,25 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
 /// Who is writing, and how the two governments stand.
 fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, from: &CountryId) {
     let opinion = state.opinion(&world.player, from);
+    // Without a picture the flag above says enough.
+    if !faces::drawn(world, from) {
+        return words(ui, content, world, from, opinion);
+    }
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 14.0;
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(76.0), Sense::hover());
+        faces::leader(
+            ui.ctx(),
+            ui.painter(),
+            rect,
+            world,
+            from,
+            opinion_color(opinion),
+        );
+        ui.vertical(|ui| words(ui, content, world, from, opinion));
+    });
+}
+fn words(ui: &mut Ui, content: &Content, world: &World, from: &CountryId, opinion: i32) {
     let (_, leader) = government(content, world, from);
     leaders::letter_words(ui, world, from);
     ui.horizontal_wrapped(|ui| {
