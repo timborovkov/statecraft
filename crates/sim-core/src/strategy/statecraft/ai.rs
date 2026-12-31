@@ -235,13 +235,7 @@ impl World {
         match article {
             TreatyArticle::ArmsSales => self.sells_arms(giver) && self.wants_arms(taker, giver),
             TreatyArticle::EnergySupply => {
-                let fuel = [Good::Oil, Good::Gas, Good::Coal];
-                let sum = |id, of: fn(&NationIndustry) -> &[i64; GOODS]| {
-                    self.national_industry(id)
-                        .map_or(0, |n| fuel.iter().map(|g| of(n)[g.index()]).sum::<i64>())
-                };
-                sum(giver, |n| &n.exported) > sum(giver, |n| &n.imported)
-                    && sum(taker, |n| &n.imported) > sum(taker, |n| &n.exported)
+                self.fuel_balance(giver) > 0 && self.fuel_balance(taker) < 0
             }
             // Forgiving a debt is for states that struggle to pay it.
             TreatyArticle::DebtRelief => {

@@ -75,6 +75,24 @@ impl World {
     pub fn national_industry(&self, id: &CountryId) -> Option<&NationIndustry> {
         self.strategy.as_ref()?.industry.nations.get(id)
     }
+    /// Fuel a country sells abroad less what it buys there.
+    pub fn fuel_balance(&self, id: &CountryId) -> i64 {
+        self.national_industry(id).map_or(0, |n| {
+            let fuel = [Good::Oil, Good::Gas, Good::Coal].map(Good::index);
+            fuel.iter().map(|g| n.exported[*g] - n.imported[*g]).sum()
+        })
+    }
+    /// The two other countries that sell most of a good abroad.
+    pub(in crate::strategy) fn main_sellers(&self, good: Good, but: &CountryId) -> Vec<CountryId> {
+        let nations = self.st().industry.nations.iter();
+        let mut sellers: Vec<(i64, &CountryId)> = nations
+            .map(|(c, n)| (n.exported[good.index()], c))
+            .filter(|(sold, c)| *sold > 0 && *c != but)
+            .collect();
+        sellers.sort_by_key(|(sold, c)| (std::cmp::Reverse(*sold), *c));
+        sellers.truncate(2);
+        sellers.into_iter().map(|(_, c)| c.clone()).collect()
+    }
     /// Profit in thousandths of the sales of those who make a group of goods.
     pub fn industry_margin(&self, id: &CountryId, good: Good) -> i64 {
         self.national_industry(id)

@@ -166,7 +166,6 @@ fn build(lands: &[Land], i: usize) -> PowerKit {
         credit: economy::credit(land),
         currency: economy::currency(land),
         former_need: economy::former_need(land),
-        sells_energy: economy::oil(land) > 0,
         forces: outside::forces(land, officers),
         nuclear: outside::nuclear(land),
         interests: outside::interests(land),

@@ -46,7 +46,6 @@ pub(in crate::strategy) struct PowerKit {
     pub currency: CurrencyOpening,
     /// Thousandths of the smaller states' joint needs that left with this country.
     pub former_need: i64,
-    pub sells_energy: bool,
 
     // Arms.
     pub forces: KitForces,

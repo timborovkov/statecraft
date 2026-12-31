@@ -266,6 +266,9 @@ pub(in crate::strategy) const FRONTS: &[(&str, &str, Terrain, &str)] = &[
     ("PRK", "RUS", Terrain::Mountains, "The Tumen front"),
 ];
 
+/// The province millions of Muslims travel to every year.
+pub(in crate::strategy) const MECCA: &str = "SAU.makkah";
+
 #[cfg(test)]
 mod tests {
     use super::*;

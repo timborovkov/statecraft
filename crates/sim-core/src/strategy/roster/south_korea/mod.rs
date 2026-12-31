@@ -155,7 +155,6 @@ pub(super) static KIT: PowerKit = PowerKit {
     credit: credit_of("KOR", 16, CreditSource::GeneralGovernment, 20, 50, 400, 58, 230, BankMandate::Independent),
     currency: currency_of("KOR", false, 1440, CurrencySource::WorldBank),
     former_need: 30,
-    sells_energy: false,
 
     forces: KitForces {
         officers: Officers {

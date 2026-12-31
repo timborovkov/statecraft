@@ -228,6 +228,7 @@ fn every_consequence_names_something_that_exists() {
         }
         for fx in effects_of(c) {
             let ok = match fx {
+                Fx::Sellers(_, v) => v.abs() <= 30,
                 Fx::With(code, v) => {
                     (code == "all" && v.abs() <= 5) || (power(code) && v.abs() <= 30)
                 }
@@ -348,6 +349,7 @@ fn rough(fx: Fx) -> i32 {
         Fx::Now(_, v) | Fx::For(_, v, _) => v * 2,
         Fx::Votes(v) => v,
         Fx::With("all", v) => v * 6,
+        Fx::Sellers(_, v) => v * 4,
         Fx::With(_, v) | Fx::Trust(_, v) | Fx::Land(_, v, _) | Fx::Region(_, v) => v * 2,
         Fx::Legit(v) | Fx::Loyal(v) => v * 4,
         Fx::Mood(_, v) | Fx::People(_, v) | Fx::Heir(v) => v * 2,
@@ -583,4 +585,46 @@ fn a_long_crisis_or_war_does_not_hold_stories_up() {
         assert!(world.story_trouble(&id));
         assert_eq!(world.story_pause(&id), paused, "after {days} days");
     }
+}
+/// Two stories do not fit every land. What keeps them away is measured, so it follows a
+/// change of borders; a list of names would not.
+#[test]
+fn rain_and_the_pilgrimage_are_matters_of_the_land_a_country_holds() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("JOR".into()), 7).unwrap();
+    let id = |c: &str| CountryId(c.into());
+    let fact = |w: &World, c: &str, f: If| w.story_fact(&content, &id(c), f);
+    assert!(!fact(&world, "EGY", If::RainFed), "the Nile feeds Egypt");
+    for rainy in ["IND", "ETH", "BGD", "COD"] {
+        assert!(fact(&world, rainy, If::RainFed), "{rainy}");
+    }
+    assert!(fact(&world, "SAU", If::Keeps(MECCA)));
+    assert!(!fact(&world, "JOR", If::Keeps(MECCA)));
+    // Jordan takes the province: from then on it is the host.
+    let places = &mut world.st_mut().provinces.provinces;
+    places.get_mut(MECCA).unwrap().holder = "JOR".into();
+    assert!(fact(&world, "JOR", If::Keeps(MECCA)));
+    assert!(!fact(&world, "SAU", If::Keeps(MECCA)));
+}
+#[test]
+fn a_supply_contract_is_made_with_whoever_sells_most() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("JPN".into()), 7).unwrap();
+    let id = |c: &str| CountryId(c.into());
+    let japan = id("JPN");
+    let two = vec![id("SAU"), id("RUS")];
+    assert_eq!(world.main_sellers(Good::Oil, &japan), two);
+    assert_eq!(world.main_sellers(Good::Oil, &two[0])[0], two[1]);
+    // Nigeria overtakes both.
+    let nations = &mut world.st_mut().industry.nations;
+    nations.get_mut(&id("NGA")).unwrap().exported[Good::Oil.index()] = 1_000_000;
+    let before = world.st().opinion(&japan, &id("NGA"));
+    world.apply_story(
+        &content,
+        &japan,
+        &[Fx::Sellers(Good::Oil, 4)],
+        "Contract",
+        false,
+    );
+    assert_eq!(world.st().opinion(&japan, &id("NGA")), before + 4);
 }

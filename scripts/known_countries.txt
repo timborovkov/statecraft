@@ -4,9 +4,6 @@
 # the fact in a shared catalogue (see "No hardcoded countries" in CONTRIBUTING.md).
 
 # Rules: they decide something during play by the name of a country.
-rule | crates/sim-core/src/strategy/statecraft/treaties.rs | ENERGY_EXPORTERS | GBR IRN MMR RUS SAU ZAF
-rule | crates/sim-core/src/strategy/stories/character.rs | CHAINS | EGY SAU
-rule | crates/sim-core/src/strategy/stories/world.rs | CHAINS | RUS SAU
 
 # Facts of the year 2000 written into the code of a system instead of a shared catalogue.
 fact | crates/sim-core/src/strategy/roster/world/words.rs | situation | ALB BGR BIH BRN CZE EST HRV HUN LTU LVA MKD MNG ROU SRB SVK SVN
