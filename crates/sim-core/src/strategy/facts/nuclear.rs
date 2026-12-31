@@ -191,7 +191,11 @@ pub(in crate::strategy) const RENOUNCED: [&str; 5] = ["BLR", "BRA", "KAZ", "UKR"
 /// Programmes frozen by an agreement, with their progress. AUTHORED stage.
 pub(in crate::strategy) const FROZEN_PROGRAMMES: [(&str, ProgrammeStage, i32); 1] =
     [("PRK", ProgrammeStage::BuildUp, 60)];
-/// Direct lines that had been announced by the end of the 1990s.
+/// Direct lines between governments that had been announced by the end of the 1990s:
+/// <https://en.wikipedia.org/wiki/Hotline>, and for the American and Chinese presidents their
+/// statement of 29 October 1997,
+/// <https://govinfo.gov/content/pkg/PPP-1997-book2/html/PPP-1997-book2-doc-pg1445.htm>.
+/// Left out: the lines between the Koreas, cut and restored several times.
 pub(in crate::strategy) const HOTLINES: [(&str, &str); 5] = [
     ("RUS", "USA"),
     ("GBR", "RUS"),
