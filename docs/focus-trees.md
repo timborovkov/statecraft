@@ -4,7 +4,8 @@
 
 Thirty-six countries of the [grand-strategy campaign](grand-strategy.md) have a plan of
 their own: the 24 written by hand and twelve [built from tables](world-countries.md). The
-other 138 share one. A plan replaces the shared agenda list of earlier builds; the ids of that
+other 138 get [a plan put together from parts](#plans-made-of-parts) that suit what they are and
+live on. A plan replaces the shared agenda list of earlier builds; the ids of that
 list still work in orders and saves.
 
 The starting points (an ageing Japan, a divided Korea, an epidemic in South Africa,
@@ -79,6 +80,25 @@ whether a certain building is running.
 A plan can be written as one tree or put together from parts, one for each of these: the situation, the
 region, one or two things the country lives on, its system of rule, and its largest trouble. Where two
 parts meet, further focuses can open. Texts name the country's own provinces, neighbours and goods.
+
+The 138 countries without a tree of their own have such a plan. Everyone keeps the shared trunk and the
+three goals of the country's table; 43 parts and 32 meetings of two parts fill the rest:
+
+| Part | How many | Read from |
+|---|---|---|
+| Situation | 8 | Table of the country, later civil war, unrest and what is left of its oil |
+| Region | 12 | Where it lies |
+| What it lives on (two) | 11 | What it really sells abroad, and where its people work |
+| Government | 6 | Its system of rule, and whether democracy is old or new |
+| Trouble | 6 | War and revolt, restive provinces, debt, deaths from disease, cold neighbours, else the weather |
+
+So Chad plans for a landlocked cotton country with a restive region under one strong leader, Jamaica for an
+indebted island of bauxite and hotels, and Laos for forests and sewing halls under one party. In 2000 there
+are 131 different plans; the seven groups that share one still differ in their provinces, neighbours and goods.
+
+The government part changes on the day the system of rule changes. The others are looked at once a year, and
+a new one must fit clearly better, so one bad harvest changes nothing. A trouble whose work is done makes room
+for the next. Campaigns saved before the parts keep the shared plan they began with.
 
 When the country changes, a part can be exchanged. What was finished stays in the record, work that no
 longer exists ends with the usual price, and the spirits of the old part go with it. The save keeps the
@@ -217,4 +237,10 @@ today, `focus_plan` only the opening plan, and `World::focus_exchange` changes t
 with `.within(days)`, and `.lost(&["mission"])` opens a focus when it is missed. `focus/trial.rs` holds a
 small plan for tests that uses all of this.
 
-Waiting for later work: know-how and national specialities as rewards ([#87](https://github.com/timborovkov/statecraft/issues/87), [#88](https://github.com/timborovkov/statecraft/issues/88)).
+The parts are in `trees/parts/`, one file for each kind. `focus/choose.rs` scores them against the country and
+finds its names; no rule there names a country, and a new part needs a score in the same place. The tests in
+`focus/part_checks.rs` go over all 138 countries: every part is used, every promise is possible, every choice
+costs somebody something. `SHOW_PARTS=1 cargo test -p sim-core --lib every_country_gets_parts -- --nocapture`
+lists who has what.
+
+Waiting for later work: plans for countries born during a campaign; know-how and national specialities as rewards ([#87](https://github.com/timborovkov/statecraft/issues/87), [#88](https://github.com/timborovkov/statecraft/issues/88)).

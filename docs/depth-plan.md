@@ -351,6 +351,10 @@ Three examples of what comes out:
 - **Jamaica:** island, Caribbean, tourism and mining, old democracy, debt.
 - **Laos:** inland, South-East Asia, plantation crops and mining, single party, debt.
 
+Status: 43 modules and 32 crossings are in the game, chosen from the data of the opening day and exchanged as a country changes. Three of the
+examples above came out differently because the game's own trade says so: Jamaica also gets mining, Laos gets forests and sewing, and Chad gets
+plantation crops and money from abroad. Countries born during a campaign still wait for theirs. See [plans made of parts](focus-trees.md#plans-made-of-parts).
+
 Rules for modules:
 
 - **They change with the country.** After a coup the government module is exchanged. New oil brings the oil module. What is
@@ -362,7 +366,7 @@ Rules for modules:
 ### What focuses must be able to do
 
 Status: everything in this table exists except what rests on know-how and specialities, which wait for the wave of goods and
-technologies. [National focus trees](focus-trees.md#waiting-for-later-work) lists what is still open.
+technologies. [National focus trees](focus-trees.md#for-contributors) lists what is still open.
 
 | New reward | New condition |
 |---|---|
