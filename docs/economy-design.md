@@ -831,8 +831,6 @@ between two dates:
 Both tables come from `cargo run --release -p headless --example growth_table -- NZL SEED 11`, one file for each seed, and
 `python3 scripts/growth_table.py FILES`.
 
-@@THIRTY@@
-
 Prices follow the plain rule of Victoria 3. A rule three times as steep left 0.9% of the orders without goods after ten years, the plain
 one 1.8%, with no price at the edge of its band. That is no failure, so the plain rule stays; with the later changes to wages and lending about 3% go without. Oil and gas are the
 exception: a quarter more orders than offers takes them to the end of the band, because nobody replaces them in a few weeks.
