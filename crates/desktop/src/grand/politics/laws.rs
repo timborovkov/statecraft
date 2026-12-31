@@ -1078,7 +1078,7 @@ fn field_card(
         for (kind, v) in law.definition().effects {
             let e = effect(*kind, *v);
             ui.label(
-                RichText::new(world.effect_text(content, &world.player, &e))
+                RichText::new(theme::told(&world.effect_text(content, &world.player, &e)))
                     .font(bold(13.5))
                     .color(effect_color(&e)),
             );
@@ -1292,7 +1292,7 @@ fn law_tile(
         for (kind, amount) in d.effects {
             let e = effect(*kind, *amount);
             ui.label(
-                RichText::new(world.effect_text(content, me, &e))
+                RichText::new(theme::told(&world.effect_text(content, me, &e)))
                     .font(bold(13.5))
                     .color(effect_color(&e)),
             );
