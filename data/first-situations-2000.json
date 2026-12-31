@@ -187,9 +187,12 @@
   },
   {
    "code": "CHL",
-   "story": "day_change",
-   "scene": "The second round for the presidency is on 16 January 2000, after a first round that nobody won.",
-   "lead": "In fifteen days the country chooses a president, and nobody dares to guess whom."
+   "story": "day_case",
+   "scene": "The former military ruler has been under arrest in London since October 1998, and families here still search for those who disappeared under him.",
+   "lead": "The former ruler is under arrest in London, and the families at home want answers.",
+   "sources": [
+    "https://api.parliament.uk/historic-hansard/commons/2000/jan/12/senator-pinochet"
+   ]
   },
   {
    "code": "CHN",
