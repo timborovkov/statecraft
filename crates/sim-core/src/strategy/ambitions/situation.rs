@@ -73,7 +73,7 @@ impl World {
                     .filter(|o| state.nations.contains_key(o))
                     .collect();
                 out.dispute = self.shared_dispute(id, &out.partners);
-                out.marks = cooler(out.dispute, 8);
+                out.marks = cooler(out.dispute, 6);
                 !out.partners.is_empty()
             }
             Ambition::Union => {
@@ -104,13 +104,17 @@ impl World {
                 !out.places.is_empty()
             }
             Ambition::Poverty => {
-                out.marks = vec![more(c.administration, 30, 70, 85)];
+                out.marks = vec![more(c.administration, 30, 70, 85), debt.max(80)];
                 income.is_some_and(|v| v < POOR)
             }
             Ambition::OneExport => {
                 let (good, share) = self.main_export(id)?;
                 out.good = Some(good);
-                out.marks = vec![share - 10, self.other_plants(id, good) * 125 / 100 + 2];
+                out.marks = vec![
+                    share - 10,
+                    self.other_plants(id, good) * 125 / 100 + 2,
+                    debt.max(60),
+                ];
                 let sold: i64 = self.national_industry(id)?.exported.iter().sum();
                 share >= ONE_EXPORT
                     && good != Good::Services
@@ -151,7 +155,7 @@ impl World {
                     .min()
                     .unwrap_or(0);
                 let deals = state.partners(id, Pact::Trade).len() as i64;
-                out.marks = vec![more(coolest, 25, 40, 75), (deals + 4).max(6)];
+                out.marks = vec![more(coolest, 25, 40, 75), (deals + 4).max(6), debt.max(50)];
                 land_facts(&id.0).is_some_and(|f| f.people < SMALL * 1_000_000)
                     && out.partners.len() == 2
             }
@@ -161,13 +165,14 @@ impl World {
                     .filter(|o| o.candidate(&id.0).is_some())
                     .max_by_key(|o| (o.depth(), std::cmp::Reverse(o.id)))?;
                 out.org = Some(org.key.clone());
-                out.marks = vec![more(c.administration, 20, 70, 90)];
+                out.marks = vec![more(c.administration, 20, 70, 90), debt.max(60)];
                 true
             }
             Ambition::CatchUp => {
                 out.marks = vec![
                     more(c.administration, 25, 80, 92),
                     more(self.average_infrastructure(id), 10, 45, 85),
+                    debt.max(60),
                 ];
                 income.is_some_and(|v| (POOR..RICH).contains(&v))
             }
@@ -179,6 +184,7 @@ impl World {
                 out.marks = vec![
                     more(c.energy_capacity, 50, 110, 130),
                     more(c.food_capacity, 45, 100, 115),
+                    debt.max(70),
                 ];
                 c.energy_capacity.min(c.food_capacity) < 70
             }
@@ -197,8 +203,9 @@ impl World {
             Ambition::Ageing => {
                 let year = self.pension_year(&id.0);
                 out.marks = vec![
-                    i64::from(year.gap / 2).max(50),
-                    year.payers * 100 / year.pensioners.max(1),
+                    i64::from(year.gap / 2).max(10),
+                    year.payers * 110 / year.pensioners.max(1),
+                    debt.max(60),
                 ];
                 above_65(id) >= OLD
             }

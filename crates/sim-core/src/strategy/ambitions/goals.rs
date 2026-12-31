@@ -279,7 +279,7 @@ impl World {
                 supplied(95),
                 administration(subject.mark(0)),
                 unrest(25),
-                debt(80),
+                debt(subject.mark(1)),
             ],
             Ambition::OneExport => {
                 let good = subject.good.unwrap_or(Good::Oil);
@@ -299,7 +299,7 @@ impl World {
                         subject.mark(1),
                         "Industry shows what each plant costs and earns.",
                     ),
-                    debt(60),
+                    debt(subject.mark(2)),
                     supplied(90),
                     approval(55),
                 ]
@@ -392,7 +392,7 @@ impl World {
                     4,
                     TREATIES,
                 ),
-                debt(50),
+                debt(subject.mark(2)),
                 approval(60),
             ],
             Ambition::Membership => {
@@ -408,7 +408,7 @@ impl World {
                     ),
                     administration(subject.mark(0)),
                     legitimacy(60),
-                    debt(60),
+                    debt(subject.mark(1)),
                     approval(55),
                 ]
             }
@@ -421,7 +421,7 @@ impl World {
                     subject.mark(1),
                     "Select a region on the map and improve its roads, port or power grid.",
                 ),
-                debt(60),
+                debt(subject.mark(2)),
                 approval(55),
             ],
             Ambition::Debt => vec![
@@ -449,7 +449,7 @@ impl World {
                     "Farms, water and a national focus on food raise it.",
                 ),
                 supplied(97),
-                debt(70),
+                debt(subject.mark(2)),
                 approval(55),
             ],
             Ambition::Ageing => {
@@ -467,8 +467,8 @@ impl World {
                         subject.mark(1),
                         "A later retirement age, work for everybody, children and newcomers raise it.",
                     ),
-                    debt(60),
-                    approval(55),
+                    debt(subject.mark(2)),
+                    approval(60),
                 ]
             }
             Ambition::Prosperity => vec![
