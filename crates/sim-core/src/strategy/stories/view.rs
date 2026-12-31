@@ -34,6 +34,10 @@ pub struct StoryCard {
     pub icon: String,
     pub text: String,
     pub options: Vec<StoryOption>,
+    /// Where a storyline stands; none for other cards.
+    pub act: Option<StoryAct>,
+    /// What led here, from the cause to the last answer.
+    pub so_far: Vec<StoryMoment>,
 }
 impl StoryOption {
     /// One paragraph for text interfaces: price, effects, chance and reasons.
@@ -81,6 +85,8 @@ impl World {
             caption: String::new(),
             icon: event.icon.clone(),
             text,
+            act: None,
+            so_far: vec![],
             options: options
                 .map(|(index, o)| StoryOption {
                     index,
@@ -119,13 +125,17 @@ impl World {
         let chapter = run.map_or(0, |r| r.chapter);
         StoryCard {
             title: self.story_words(content, id, run, step.title),
-            caption: if chapter == 0 {
+            caption: if chapter == 0 || step.act.is_some() {
                 chain.title.into()
             } else {
                 format!("{}, part {}", chain.title, chapter + 1)
             },
             icon: step.icon.into(),
             text,
+            act: step.act,
+            so_far: run.map_or(vec![], |r| {
+                self.story_moments(id, chain, r.cause.as_ref(), &r.told)
+            }),
             options: (step.choices.iter().enumerate())
                 .filter(|(_, c)| c.rule & rule != 0)
                 .map(|(index, c)| StoryOption {

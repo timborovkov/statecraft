@@ -131,7 +131,8 @@ fn every_chapter_is_reachable_and_every_story_ends_under_every_fitting_rule() {
     let mut ids = BTreeSet::new();
     for chain in chains() {
         assert!(ids.insert(chain.id), "{} twice", chain.id);
-        assert!((2..=5).contains(&chain.steps.len()), "{}", chain.id);
+        let most = if chain.storyline() { 7 } else { 5 };
+        assert!((2..=most).contains(&chain.steps.len()), "{}", chain.id);
         let names: BTreeSet<_> = chain.steps.iter().map(|s| s.id).collect();
         assert_eq!(names.len(), chain.steps.len(), "{}", chain.id);
         for rule in rules_of(chain) {
@@ -171,7 +172,7 @@ fn every_consequence_names_something_that_exists() {
     let content = Content::grand_strategy_bundled().unwrap();
     let rules = content.strategy.as_ref().unwrap();
     let power = |code: &str| rules.nation(&CountryId(code.into())).is_some();
-    let marks: BTreeSet<_> = every_choice().filter_map(|(_, _, c)| c.mark).collect();
+    let marks: BTreeSet<_> = every_choice().flat_map(|(_, _, c)| c.marks()).collect();
     let fact = |f: &If| match f {
         If::Did(m) => assert!(marks.contains(m), "mark {m} is never set"),
         If::Likes(c, _) | If::Dislikes(c, _) => assert!(power(c), "{c}"),
@@ -373,6 +374,8 @@ fn on_the_desk(content: &Content, base: &World, chain: &Chain, step: &Step) -> W
         since: day,
         due: day,
         region,
+        cause: None,
+        told: vec![],
     });
     w.st_mut().decisions.clear();
     w.open_story(content, chain.id, step.id);
@@ -582,5 +585,55 @@ fn a_long_crisis_or_war_does_not_hold_stories_up() {
         world.day = CampaignDay::new(opening.units() + days);
         assert!(world.story_trouble(&id));
         assert_eq!(world.story_pause(&id), paused, "after {days} days");
+    }
+}
+
+/// A storyline has a root in the plan of its country, and whatever is answered it runs from
+/// a beginning over a turn and a climax to an aftermath that knows how the climax ended.
+#[test]
+fn a_storyline_has_a_cause_a_climax_and_an_aftermath_on_every_road() {
+    let lines: Vec<_> = chains().filter(|c| c.storyline()).collect();
+    assert!(lines.len() >= 3);
+    for chain in lines {
+        let Scope::Nation(code) = chain.scope else {
+            panic!("{}: a storyline belongs to one country", chain.id);
+        };
+        let plan = focus::focus_plan(&CountryId(code.into())).unwrap();
+        for (focus, link) in chain.roots {
+            assert!(plan.focus(focus).is_some(), "{}: {focus}", chain.id);
+            assert!(link.ends_with('.') && link.len() <= 120, "{link}");
+        }
+        assert_eq!(chain.steps[0].act, Some(StoryAct::Opening), "{}", chain.id);
+        // Every road, as the acts it passes through.
+        let mut roads = vec![(0, vec![])];
+        while let Some((at, mut acts)) = roads.pop() {
+            let step = &chain.steps[at];
+            let here = format!("{} / {}", chain.id, step.id);
+            acts.push(step.act.unwrap_or_else(|| panic!("{here}: no act")));
+            for c in step.choices {
+                assert!(c.tale.is_some(), "{here}: {} is not told later", c.label);
+                assert!(c.gamble.is_none_or(|g| g.fate.is_some()), "{here}");
+                let next: Vec<_> = [c.next, c.other].into_iter().flatten().collect();
+                if next.is_empty() {
+                    use StoryAct as A;
+                    assert_eq!(acts.first(), Some(&A::Opening), "{here}");
+                    assert!((4..=5).contains(&acts.len()), "{here}: {acts:?}");
+                    assert_eq!(acts[acts.len() - 2..], [A::Climax, A::Aftermath], "{here}");
+                    assert!(acts[1..acts.len() - 2].iter().all(|a| *a == A::Turn));
+                }
+                for (to, ..) in next {
+                    let to = chain.steps.iter().position(|s| s.id == to).unwrap();
+                    roads.push((to, acts.clone()));
+                    // The last act remembers which way the climax went.
+                    if step.act == Some(StoryAct::Climax) {
+                        for mark in c.marks() {
+                            let known = |(f, _): &&(If, &str)| *f == If::Did(mark);
+                            let told = chain.steps[to].echoes.iter().find(known);
+                            assert!(told.is_some(), "{here}: {mark} is forgotten");
+                        }
+                    }
+                }
+            }
+        }
     }
 }

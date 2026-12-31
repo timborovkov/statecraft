@@ -56,7 +56,7 @@ choices and consequences are fictional.
 | [Population](population-design.md) | People by province with age, work, people, faith and papers; births, deaths and ageing; moving to town and abroad; border guards, visas, refugees, exit bans; pensions; forced labour laws | Jobs and pay come from industry levels and budgets; war deaths are abstract |
 | [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |
 | [Share and house price bubbles](price-bubbles.md) | Prices that overheat from cheap credit, growth and light supervision, with warnings, bank rules and a levy; a crash only where a bubble was left to grow | Authored values; no single companies or cities |
-| [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose | Authored fiction; consequences only through existing systems |
+| [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose. In Britain, policies set off storylines with a cause, a climax and an aftermath | Authored fiction; consequences only through existing systems |
 
 AI governments give the same strategy orders through the same validated command
 handler as the player. World decisions are deterministic and replayable.

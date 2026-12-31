@@ -13,6 +13,7 @@
 mod bubble_run;
 mod bubbles;
 mod effects;
+mod lines;
 mod run;
 mod view;
 
@@ -20,6 +21,7 @@ mod americas;
 mod answers;
 mod asia;
 mod awaited;
+mod britain;
 #[path = "../roster/canada/stories.rs"]
 mod canada;
 mod character;
@@ -51,6 +53,7 @@ mod world;
 
 pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
+pub use lines::*;
 pub use view::*;
 
 use super::*;
@@ -101,6 +104,9 @@ pub struct StoryLedger {
     pub shown: Vec<CampaignDay>,
     /// Occasional events a computer-run government has already met.
     pub met: BTreeMap<String, CampaignDay>,
+    /// Stories the player has lived through, told in full, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tales: Vec<StoryTale>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StoryRun {
@@ -113,6 +119,12 @@ pub struct StoryRun {
     /// Where in the world it happens, for stories that have a place.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub region: Option<String>,
+    /// What the government did that this grew out of.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cause: Option<StoryCause>,
+    /// The answers given so far.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub told: Vec<StoryBeat>,
 }
 
 // ---- The language chains are written in --------------------------------------------
@@ -270,6 +282,8 @@ enum Lean {
     /// Nobody's hand is on this die.
     Luck,
 }
+/// A mark later chapters remember, and one sentence that tells what happened.
+type Fate = (&'static str, &'static str);
 /// The next step and the days until it, earliest and latest.
 type Next = (&'static str, u32, u32);
 #[derive(Clone, Copy, Debug)]
@@ -279,6 +293,8 @@ struct Gamble {
     swings: &'static [Swing],
     good: &'static [Fx],
     bad: &'static [Fx],
+    /// What came of it, if it went well and if not.
+    fate: Option<(Fate, Fate)>,
 }
 #[derive(Clone, Copy, Debug)]
 struct Choice {
@@ -291,6 +307,8 @@ struct Choice {
     sure: &'static [Fx],
     gamble: Option<Gamble>,
     mark: Option<&'static str>,
+    /// One sentence that tells, in hindsight, what was done.
+    tale: Option<&'static str>,
     /// Where the story goes; after a gamble, first if it went well, then if not.
     next: Option<Next>,
     other: Option<Next>,
@@ -301,6 +319,8 @@ struct Step {
     title: &'static str,
     icon: &'static str,
     text: &'static str,
+    /// Its place in a storyline.
+    act: Option<StoryAct>,
     /// Sentences added when a fact holds: how the past comes back.
     echoes: &'static [(If, &'static str)],
     choices: &'static [Choice],
@@ -318,6 +338,11 @@ struct Chain {
     id: &'static str,
     title: &'static str,
     scope: Scope,
+    /// The policies it grows out of. A chain with roots is a storyline: it never begins by
+    /// lot, but always some weeks after one of these focuses was finished.
+    roots: &'static [Root],
+    /// The systems of rule it makes sense under.
+    under: Rule,
     /// All of these must hold before it can begin.
     cause: &'static [If],
     /// Each of these that holds makes it more likely, by so many tenths.
@@ -339,6 +364,8 @@ const fn chain(
         id,
         title,
         scope,
+        roots: &[],
+        under: ANY,
         cause,
         drive: &[],
         rest: 0,
@@ -347,6 +374,17 @@ const fn chain(
     }
 }
 impl Chain {
+    const fn grows(mut self, roots: &'static [Root]) -> Self {
+        self.roots = roots;
+        self
+    }
+    const fn under(mut self, rule: Rule) -> Self {
+        self.under = rule;
+        self
+    }
+    fn storyline(&self) -> bool {
+        !self.roots.is_empty()
+    }
     const fn driven(mut self, drive: &'static [(If, i32)]) -> Self {
         self.drive = drive;
         self
@@ -364,10 +402,11 @@ impl Chain {
     }
     /// The systems of rule under which it can be told.
     fn rules(&self) -> Rule {
-        match self.scope {
-            Scope::System(rule) => rule,
-            Scope::Nation(_) | Scope::World => ANY,
-        }
+        self.under
+            & match self.scope {
+                Scope::System(rule) => rule,
+                Scope::Nation(_) | Scope::World => ANY,
+            }
     }
 }
 const fn step(
@@ -382,11 +421,16 @@ const fn step(
         title,
         icon,
         text,
+        act: None,
         echoes: &[],
         choices,
     }
 }
 impl Step {
+    const fn act(mut self, act: StoryAct) -> Self {
+        self.act = Some(act);
+        self
+    }
     const fn echo(mut self, echoes: &'static [(If, &'static str)]) -> Self {
         self.echoes = echoes;
         self
@@ -406,11 +450,31 @@ const fn choose(label: &'static str, text: &'static str) -> Choice {
         sure: &[],
         gamble: None,
         mark: None,
+        tale: None,
         next: None,
         other: None,
     }
 }
 impl Choice {
+    /// How the choice is told later.
+    const fn told(mut self, tale: &'static str) -> Self {
+        self.tale = Some(tale);
+        self
+    }
+    /// How a gamble is told later, and the marks its two ends leave.
+    const fn fates(mut self, good: Fate, bad: Fate) -> Self {
+        if let Some(g) = &mut self.gamble {
+            g.fate = Some((good, bad));
+        }
+        self
+    }
+    /// Every mark this answer can leave.
+    fn marks(&self) -> impl Iterator<Item = &'static str> {
+        let fate = self.gamble.and_then(|g| g.fate);
+        self.mark
+            .into_iter()
+            .chain(fate.into_iter().flat_map(|(a, b)| [a.0, b.0]))
+    }
     /// Only under these systems of rule.
     const fn only(mut self, rule: Rule) -> Self {
         self.rule = rule;
@@ -439,6 +503,7 @@ impl Choice {
             swings,
             good,
             bad,
+            fate: None,
         });
         self
     }
@@ -472,11 +537,13 @@ mod prelude {
     pub(super) use super::Scope::{Nation, System, World};
     pub(super) use super::{
         ANY, CLERGY, CLOSED, CROWN, Chain, Family, FlashpointId as At, Good, GroupKind as Of,
-        JUNTA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, VOTE, chain, choose, step,
+        JUNTA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, StoryAct as Act, VOTE, chain,
+        choose, step,
     };
 }
 fn chains() -> impl Iterator<Item = &'static Chain> {
     [
+        britain::CHAINS,
         europe::CHAINS,
         russia::CHAINS,
         americas::CHAINS,
@@ -581,6 +648,27 @@ impl World {
                 })
             {
                 return fail(&format!("chapters of {}", id.0));
+            }
+            let sound = |told: &[StoryBeat], cause: &Option<StoryCause>, chain: &str| {
+                find_chain(chain).is_some_and(|c| {
+                    told.len() <= c.steps.len()
+                        && told.iter().all(|b| {
+                            b.day <= day
+                                && (c.step(&b.step))
+                                    .is_some_and(|s| usize::from(b.option) < s.choices.len())
+                        })
+                        && cause
+                            .as_ref()
+                            .is_none_or(|x| x.day <= day && c.roots.iter().any(|r| r.0 == x.focus))
+                })
+            };
+            if l.runs.iter().any(|r| !sound(&r.told, &r.cause, &r.chain))
+                || l.tales.len() > STORY_TALES
+                || l.tales.iter().any(|t| {
+                    t.ended > day || t.since > t.ended || !sound(&t.told, &t.cause, &t.chain)
+                })
+            {
+                return fail(&format!("what is told of {}", id.0));
             }
             if l.ended
                 .iter()

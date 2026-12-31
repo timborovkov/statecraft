@@ -156,6 +156,8 @@ impl World {
             icon: d.hazard.icon().into(),
             text,
             options,
+            act: None,
+            so_far: vec![],
         })
     }
     fn fever_card(&self, content: &Content, id: u64, full: bool) -> Option<StoryCard> {
@@ -247,6 +249,8 @@ impl World {
             icon: "medic".into(),
             text,
             options,
+            act: None,
+            so_far: vec![],
         })
     }
     pub(in crate::strategy) fn shock_card_terms(
