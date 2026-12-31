@@ -222,7 +222,7 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
 }
 
 #[test]
-fn the_british_tour_solves_the_first_problem() {
+fn the_tour_solves_the_first_problem_on_the_first_day() {
     for size in SIZES {
         let ctx = egui::Context::default();
         let mut app = app(&ctx, start("GBR"));
