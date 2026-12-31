@@ -234,12 +234,21 @@ impl World {
                 });
                 let mut out = vec![
                     legitimacy(60),
-                    at_least("Prestige", n.prestige, 50, PRESTIGE),
+                    at_least("Prestige", n.prestige, subject.mark(0), PRESTIGE),
                 ];
                 // Whoever has joined the other side in one state is past all this.
                 if !one_state {
-                    out.extend(heat(subject.mark(0)));
-                    out.push(coolest("Opinion on the other side", 40));
+                    out.push(wars_with_them());
+                    out.push(coolest("Opinion on the other side", 50));
+                    let ties = (subject.partners.iter())
+                        .map(|o| self.ties(id, o).min(Ties::Charge) as i64)
+                        .min();
+                    out.push(at_least(
+                        "Diplomats in both capitals (1 a few officials, 2 open embassies)",
+                        ties.unwrap_or(0),
+                        Ties::Charge as i64,
+                        "Ask for closer relations on the page of that country.",
+                    ));
                     out.push(at_least(
                         "Treaties with the other side",
                         subject.partners.iter().map(treaties).sum::<i64>(),

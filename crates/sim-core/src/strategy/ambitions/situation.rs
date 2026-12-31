@@ -51,12 +51,6 @@ impl World {
         let open = self.is_competitive(content, id);
         let more =
             |now: i32, by: i64, least: i64, most: i64| (i64::from(now) + by).clamp(least, most);
-        // A dispute cools slowly, and a party to it is a poor host for talks. Below 45 the
-        // two sides can sign something at last.
-        let cooler = |dispute: Option<FlashpointId>, by: i32| {
-            let heat = dispute.and_then(|f| Some(state.statecraft.flashpoint(f)?.heat));
-            heat.map_or(vec![], |now| vec![i64::from((now - by).clamp(30, 44))])
-        };
         let fits = match ambition {
             Ambition::Prosperity | Ambition::Concert | Ambition::Hegemony => true,
             Ambition::Peace => {
@@ -75,8 +69,7 @@ impl World {
                 out.partners = other_halves(id)
                     .filter(|o| state.nations.contains_key(o))
                     .collect();
-                out.dispute = self.shared_dispute(id, &out.partners);
-                out.marks = cooler(out.dispute, 6);
+                out.marks = vec![more(n.prestige, 6, 20, 75)];
                 !out.partners.is_empty()
             }
             Ambition::Union => {
@@ -128,7 +121,10 @@ impl World {
                 let (dispute, foes) = self.own_dispute(id)?;
                 out.dispute = Some(dispute);
                 out.partners = foes;
-                out.marks = cooler(out.dispute, 20);
+                // Others stir a dispute too, so its heat need not fall far. Below 45 the two
+                // sides can sign something at last.
+                let heat = state.statecraft.flashpoint(dispute)?.heat;
+                out.marks = vec![more(heat, -12, 30, 44)];
                 other_halves(id).all(|o| !out.partners.contains(&o))
             }
             Ambition::OldIndustry => {
@@ -320,15 +316,6 @@ impl World {
     }
     fn neighbours(&self, a: &CountryId, b: &CountryId) -> bool {
         super::super::theatre::by_land(a, &b.0)
-    }
-    /// The dispute between a country and others, if there is one.
-    fn shared_dispute(&self, id: &CountryId, others: &[CountryId]) -> Option<FlashpointId> {
-        (FlashpointId::ALL.iter().copied()).find(|f| {
-            let d = f.info();
-            party(d, id).is_some_and(|(side, _)| {
-                (others.iter()).any(|o| party(d, o).is_some_and(|(s, _)| s != side))
-            })
-        })
     }
     /// Two great powers that matter to a country and do not see things the same way: one
     /// is a friend, the other a friend too or an important customer.
