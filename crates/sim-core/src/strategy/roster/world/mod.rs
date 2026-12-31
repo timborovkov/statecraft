@@ -40,6 +40,8 @@ pub(in crate::strategy) struct WorldPlan {
 pub(super) struct WorldCountries {
     pub kits: Vec<&'static PowerKit>,
     pub plans: Vec<WorldPlan>,
+    /// Pairs the first edition of the world left without a relation.
+    pub later_missions: Vec<(&'static str, &'static str)>,
 }
 
 /// The province that holds the capital of a country from the tables.
@@ -84,6 +86,7 @@ pub(super) fn world_countries(by_hand: &[&'static PowerKit]) -> &'static WorldCo
                 .map(|i| &*Box::leak(Box::new(build(&lands, i))))
                 .collect(),
             plans: lands.iter().map(plan).collect(),
+            later_missions: outside::later_missions(&lands),
         }
     })
 }

@@ -85,6 +85,21 @@ fn as_of_2000(pack: &mut Value) -> Option<()> {
     }
     Some(())
 }
+/// Takes the relations back to the first edition of the world.
+fn first_relations(pack: &mut Value) -> Option<()> {
+    let later = &world::world_countries(HAND).later_missions;
+    let relations = list(pack, "/strategy/relations")?;
+    relations.retain(|r| !later.iter().any(|(a, b)| r["a"] == *a && r["b"] == *b));
+    for r in relations {
+        if LATER_SANCTIONS
+            .iter()
+            .any(|(a, b)| r["a"] == *a && r["b"] == *b)
+        {
+            r["pacts"] = json!([]);
+        }
+    }
+    Some(())
+}
 
 impl Content {
     /// The campaign the game opens with: every country of the world a full nation.
@@ -104,6 +119,13 @@ impl Content {
         as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
         Self::from_json(&pack.to_string())
     }
+    /// The world as its first edition had it, before relations were corrected.
+    fn first_world() -> Result<Self, String> {
+        let mut pack = with_kits(usize::MAX)?;
+        as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
+        first_relations(&mut pack).ok_or("The newest content pack has another shape")?;
+        Self::from_json(&pack.to_string())
+    }
     /// The newest pack with only the first `count` added countries, as it was before
     /// the later ones joined. None gives the pack exactly as it is on disk.
     pub fn with_added_powers(count: usize) -> Result<Self, String> {
@@ -112,7 +134,8 @@ impl Content {
         }
         Self::from_json(&with_kits(count)?.to_string())
     }
-    /// The pack of a save begun with fewer added countries, or before `as_of_2000`.
+    /// The pack of a save begun with fewer added countries, before `as_of_2000`, or with the
+    /// first edition of the world.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
         let whole = [Self::grand_strategy_world, Self::grand_strategy_bundled];
         let known = whole.iter().filter_map(|pack| pack().ok());
@@ -120,6 +143,7 @@ impl Content {
         known
             .into_iter()
             .find(|c| c.hash() == hash)
+            .or_else(|| Self::first_world().ok().filter(|c| c.hash() == hash))
             .or_else(|| earlier.find(|c| c.hash() == hash))
     }
 }
@@ -554,4 +578,20 @@ fn strategy(pack: &mut Value, kit: &PowerKit) -> Option<()> {
         );
     }
     Some(())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Campaigns begun with the first edition of the world are read with that edition.
+    #[test]
+    fn a_save_from_the_first_edition_of_the_world_finds_its_pack() {
+        const FIRST: u64 = 17_184_110_232_088_843_128;
+        let first = Content::bundled_for_hash(FIRST).unwrap();
+        assert_eq!(first.hash(), FIRST);
+        assert_ne!(Content::grand_strategy_world().unwrap().hash(), FIRST);
+        let mut world = World::new(&first, CountryId("BRA".into()), 7).unwrap();
+        world.advance(&first, DaySpan::new(3)).unwrap();
+        world.validate(&first).unwrap();
+    }
 }

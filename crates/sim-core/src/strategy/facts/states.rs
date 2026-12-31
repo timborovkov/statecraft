@@ -170,6 +170,10 @@ pub(in crate::strategy) const GAMES_HOST: &str = "GRC";
 /// Governments whose "no" blocks a binding resolution.
 pub const PERMANENT_MEMBERS: [&str; 5] = ["CHN", "FRA", "GBR", "RUS", "USA"];
 
+/// Two of them whose missions the first edition of the world left out. A save begun with it
+/// is read with it; see `Content::earlier_roster`.
+pub(in crate::strategy) const LATER_MISSIONS: [&str; 2] = ["FRA", "RUS"];
+
 /// Infamy each power starts with: how the others already regard its conduct.
 pub(in crate::strategy) const OPENING_INFAMY: [(&str, i32); 6] = [
     ("PRK", 32),
@@ -218,6 +222,15 @@ const fn sanctions(
         demand,
     }
 }
+/// Measures the first edition of the world left out, like [`LATER_MISSIONS`].
+pub(in crate::strategy) const LATER_SANCTIONS: [(&str, &str); 6] = [
+    ("AFG", "USA"),
+    ("GBR", "IRQ"),
+    ("IRQ", "USA"),
+    ("LBY", "USA"),
+    ("SDN", "USA"),
+    ("SRB", "USA"),
+];
 use SanctionDemand as D;
 use SanctionMeasure as M;
 use SanctionReason as R;
