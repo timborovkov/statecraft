@@ -110,6 +110,9 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
   reason. Click one to go there, or the heading to fold it.
 - **Why this number?** Point at a number in the top bar to see what makes it up and what
   would change it. The Guide holds a searchable list of the game's words and the keys.
+- **Good first countries.** The start screen names six easy or steady starts beside the menu, each with
+  a sentence on the kind of game it gives. One click selects the country. The choice is a design
+  judgement, like the ratings below.
 - **Country briefs.** The main menu rates how hard each start is and names its main problems
   and a first plan. These ratings are design judgements, not measurements.
 - **Saves.** The game saves itself every 30 days and keeps the four newest copies of a

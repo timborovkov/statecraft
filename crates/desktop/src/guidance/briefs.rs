@@ -283,6 +283,34 @@ pub fn of(country: &str) -> Option<Brief> {
         })
     })
 }
+/// Good countries for a first campaign, and the kind of game each of them gives. Easy or
+/// steady starts only, and no two alike. The choice is a design judgement.
+pub const FIRST_CHOICES: &[(&str, &str)] = &[
+    (
+        "GBR",
+        "Govern. The hospitals are full on the first day, and voters judge your answer.",
+    ),
+    (
+        "DEU",
+        "Unite. A rich country where the east still trails the west.",
+    ),
+    (
+        "USA",
+        "Lead. Nobody is stronger, and every crisis abroad asks for you.",
+    ),
+    (
+        "CHN",
+        "Transform. Fast growth without elections: keep the party and the streets calm.",
+    ),
+    (
+        "BRA",
+        "Build. Peaceful borders, much land, and a quarrel over who shares in it.",
+    ),
+    (
+        "JPN",
+        "Trade. A rich island that has to buy its food and fuel abroad.",
+    ),
+];
 /// Name and challenge, for the row of flags.
 pub fn hint(id: &CountryId, name: &str) -> String {
     of(&id.0).map_or_else(
@@ -315,7 +343,77 @@ fn list(ui: &mut egui::Ui, icon: &str, color: Color32, title: &str, lines: &[&st
         }
     });
 }
+/// One country of the short list: flag, name and the kind of game.
+fn choice(ui: &mut egui::Ui, id: &CountryId, name: &str, game: &str, chosen: bool) -> bool {
+    const FLAG: f32 = 40.0;
+    let width = ui.available_width() - 4.0;
+    let text = width - FLAG - 28.0;
+    let title = ui
+        .painter()
+        .layout_no_wrap(name.into(), theme::bold(14.0), PARCHMENT);
+    let words = ui
+        .painter()
+        .layout(game.into(), theme::body(12.5), MUTED, text);
+    let height = title.size().y + words.size().y + 13.0;
+    let (rect, response) = ui.allocate_exact_size(vec2(width, height), egui::Sense::click());
+    response.widget_info(|| {
+        egui::WidgetInfo::selected(egui::Role::Button, true, chosen, format!("{name}. {game}"))
+    });
+    if ui.is_rect_visible(rect) {
+        let state = material::State::of(&response, true).on(chosen);
+        material::button(ui.painter(), rect, material::Tone::Plain, state);
+        let flag = Rect::from_min_size(
+            pos2(rect.left() + 10.0, rect.center().y - FLAG * 0.375),
+            vec2(FLAG, FLAG * 0.75),
+        );
+        theme::paint_flag(ui.ctx(), ui.painter(), flag, &id.0);
+        let at = pos2(flag.right() + 10.0, rect.top() + 6.0);
+        let below = at + vec2(0.0, title.size().y + 1.0);
+        ui.painter().galley(at, title, PARCHMENT);
+        ui.painter().galley(below, words, MUTED);
+    }
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
+}
 impl GameApp {
+    /// The short list on the start screen. Returns the country the player picked.
+    pub(crate) fn first_choices(&self, ui: &mut egui::Ui) -> Option<CountryId> {
+        let found: Vec<_> = FIRST_CHOICES
+            .iter()
+            .filter_map(|(code, game)| {
+                Some((self.content.country(&CountryId((*code).into()))?, *game))
+            })
+            .collect();
+        if found.is_empty() || self.content.strategy.is_none() {
+            return None;
+        }
+        ui.add_space(10.0);
+        ui.label(
+            RichText::new("Good first countries")
+                .font(theme::display(17.0))
+                .color(BRASS_BRIGHT),
+        );
+        let mut picked = None;
+        egui::ScrollArea::vertical()
+            .id_salt("first_choices")
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 5.0;
+                for (country, game) in found {
+                    if choice(
+                        ui,
+                        &country.id,
+                        &country.name,
+                        game,
+                        country.id == self.selected,
+                    ) {
+                        picked = Some(country.id.clone());
+                    }
+                }
+            });
+        picked
+    }
     /// A plate between the menu and the nation card, above the row of flags.
     pub(crate) fn country_brief(&mut self, ctx: &egui::Context, left: f32, right: f32, foot: f32) {
         let Some(brief) = of(&self.selected.0).filter(|_| self.content.strategy.is_some()) else {

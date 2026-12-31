@@ -114,6 +114,33 @@ fn every_country_has_a_brief_and_every_word_leads_somewhere() {
 }
 
 #[test]
+fn good_first_countries_are_easy_different_and_one_click_away() {
+    let mut openings = std::collections::BTreeSet::new();
+    for (code, game) in briefs::FIRST_CHOICES {
+        let brief = briefs::of(code).unwrap();
+        assert!(brief.challenge <= briefs::Challenge::Steady, "{code}");
+        assert!(
+            game.ends_with('.') && (40..90).contains(&game.len()),
+            "{game}"
+        );
+        assert!(openings.insert(game.split('.').next().unwrap()), "{game}");
+    }
+    assert!((5..=6).contains(&openings.len()));
+    assert_eq!(briefs::FIRST_CHOICES[0].0, "GBR");
+
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.world = None;
+    let words = settle(&ctx, &mut app, (1440.0, 940.0));
+    assert!(shows(&words, "Good first countries"));
+    for (_, game) in briefs::FIRST_CHOICES {
+        assert!(shows(&words, game.split('.').next().unwrap()), "{game}");
+    }
+    click(&ctx, &mut app, (1440.0, 940.0), briefs::FIRST_CHOICES[4].1);
+    assert_eq!(app.selected.0, "BRA");
+}
+
+#[test]
 fn advice_is_short_reasoned_and_leaves_the_world_alone() {
     for code in STARTS {
         for days in [0, 40] {
