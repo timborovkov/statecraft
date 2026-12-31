@@ -406,7 +406,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
     ]),
     chain("day_camps", "Guests without a Date", System(ANY), &[], &[
-        step("tents", "Tents before the Winter Ends", "aid",
+        step("tents", "Tents for Another Season", "aid",
             "{scene} The aid agencies send blankets and a bill. The villages near the camps share their wells and have begun to count the days. The interior minister asks how long the word guest will do.",
             &[
                 choose("Give them land to farm", "Whoever plants something does not queue for flour. The neighbours will ask whose land it is.")
@@ -759,7 +759,7 @@ pub(super) static CHAINS: &[Chain] = &[
         step("stores", "The Bottom of the Store", "tractor",
             "{scene} An inspector has pushed a stick through the grain in the state stores to see how deep it is. He has written the number on a small piece of paper, folded it, and given it to nobody but you.",
             &[
-                choose("Ask the world for grain", "The ships need two months, and everybody will know the number on the paper.")
+                choose("Ask the world for grain", "The grain needs two months, and everybody will know the number on the paper.")
                     .pay(10, 0).does(&[Now(FoodCapacity, 2), Now(Prestige, -4), Unrest(-3)]).mark("day_hunger_ask").then("road", 30, 45),
                 choose("Buy it on the market", "Quiet, quick and paid with the money for everything else.")
                     .pay(0, 12).does(&[Now(FoodCapacity, 2), Now(Approval, 2)]).mark("day_hunger_buy").then("road", 30, 45),
@@ -778,7 +778,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Close the bridge", "The town stays quiet for now.")
                     .does(&[Legit(-6), Unrest(3), Mood(Of::Security, 3)]),
             ]).echo(&[
-                (Did("day_hunger_ask"), "They have heard about the ships and are walking towards the harbour."),
+                (Did("day_hunger_ask"), "They have heard about the foreign grain and want to be there when it comes."),
                 (Did("day_hunger_buy"), "The grain that you bought is in the towns, and the hungry are not."),
                 (Did("day_hunger_sell"), "They saw full stalls on the way and could not pay."),
                 (Did("day_hunger_hush"), "Nobody had told the governor how low the stores were."),
