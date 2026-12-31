@@ -1,7 +1,8 @@
 # Making the game engaging
 
 A review of why the [grand-strategy campaign](grand-strategy.md) can feel mechanical, and a list of
-changes in order of importance. **Everything under "Change" is a design proposal, unless listed under [Built so far](#built-so-far).**
+changes in order of importance. **Everything under "Change" is a design proposal, except where the row
+says "Built" or it stands under [Built so far](#built-so-far).**
 It adds no requirement IDs. The formal scope stays in the [implementation order](implementation-order.md).
 
 ## Built so far
@@ -92,8 +93,8 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 | # | Priority | Change | Done when |
 |---|---|---|---|
 | 20 | A | Each major government follows a visible aim for years ("Russia wants its neighbours back in line"). The aim belongs to the government, not to the country: if a revolt brings a liberal opposition leader to power in Russia, the aim may become joining Europe, and under a harder ruler it may become open empire. In your own country your choices set the aim, and others react when it turns | Players plan around the aims of others, and a change of power abroad makes them plan again |
-| 21 | A | Alliances end for reasons, with a warning and a chance to save them. France and Belgium do not end their alliance with Britain just because time passed. Inside NATO or the EU, membership is the promise: members need no separate alliance and cannot sign non-aggression pacts with one another. Such pacts are for rivals and wary neighbours | Losing an ally is a story, not a notice, and no two members of NATO or the EU promise not to attack each other |
-| 22 | B | Offers have to make sense: only real arms makers sell arms, and to somebody who needs them | No absurd offers in the first year |
+| 21 | A | Alliances end for reasons, with a warning and a chance to save them. France and Belgium do not end their alliance with Britain just because time passed. Inside NATO or the EU, membership is the promise: members need no separate alliance and cannot sign non-aggression pacts with one another. Such pacts are for rivals and wary neighbours | Losing an ally is a story, not a notice, and no two members of NATO or the EU promise not to attack each other. **Built** for [non-aggression pacts](statecraft.md#treaties); alliances still end by drift |
+| 22 | B | Offers have to make sense: only real arms makers sell arms, and to somebody who needs them | No absurd offers in the first year. **Built** for [treaties](statecraft.md#treaties): arms, energy and debt relief only from those who have it to those who lack it |
 | 23 | B | One or two rivals react to your rise: they court your friends, copy your moves, spoil your plans | Success creates opposition |
 | 24 | B | Regions have their own tension, shown on the map before a crisis breaks out | Crises are feared before they arrive |
 
@@ -153,8 +154,8 @@ Not played for this review; taken from the documents and the [war screen](images
 
 | # | Priority | Fault |
 |---|---|---|
-| 50 | A | World news says "Israel sends arms to Israel" and "China sends arms to Beijing" |
-| 51 | B | The focus tree shows a reward in dollars ("+$1.6B a year") while its price is in pounds |
+| 50 | A | World news says "Israel sends arms to Israel" and "China sends arms to Beijing". **Built:** a party to a [dispute](statecraft.md#flashpoints) may strengthen its own side, and the news took the name of that side for a receiver. It now says that the country moves weapons into the area |
+| 51 | B | The focus tree shows a reward in dollars ("+$1.6B a year") while its price is in pounds. **Built:** the rules write sums in dollars and each screen converts them; the rows with rewards, lasting moods and closed reasons did not. Laws, techniques and leaders' traits had the same fault |
 | 52 | B | The national focus tree covers the whole screen, and cards appear on top of it |
 | 53 | C | Notes and titles are cut off with "…", such as "Youth Employment …" and the notes under Policies |
 

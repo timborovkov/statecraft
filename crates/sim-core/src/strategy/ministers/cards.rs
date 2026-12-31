@@ -298,7 +298,7 @@ impl World {
                     good: vec![tag(
                         "eye",
                         1,
-                        "You learn the name, and may dismiss them without anger from their wing"
+                        "The culprit goes, without anger from their wing"
                             .into(),
                     )],
                     bad: vec![tag("user", -1, "−5 loyalty: every minister".into())],
