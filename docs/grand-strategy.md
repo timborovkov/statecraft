@@ -61,7 +61,7 @@ All goals must hold at once, for ten years in total.
 | **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
 | **A Seat at the Table** | is a candidate of an organisation | 34, such as Estonia (EU) and Vietnam (WTO) | Full membership and a state ready for it |
 | **Join the Rich Countries** | earns between $5,000 and $15,000 a head | 56, such as Mexico and Ecuador | Growth, administration, roads and power |
-| **Out of Debt** | owes at least 90% of GDP | 8, such as Italy and Lebanon | A quarter less debt, bills paid, no unrest |
+| **Out of Debt** | owes at least 90% of GDP | 8, such as Italy and Lebanon | Debt down by two fifths without unrest |
 | **Feed and Power the Country** | makes less than 70% of its own food or energy | 17, such as Japan and Israel | Own supply above its needs |
 | **Reach Every Region** | has regions far poorer than the rest | 97, such as Peru and Egypt | Industry, roads and content farmers there |
 | **A Country Growing Old** | has at least 13% of its people above 65 | 30, such as Japan and Uruguay | A pension system that pays for itself, enough workers |

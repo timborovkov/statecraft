@@ -37,7 +37,7 @@ const LINES: [(Ambition, &str); 21] = [
     ),
     (
         Dispute,
-        "Settle the {dispute} dispute with {partners} before it becomes a war",
+        "The {dispute} dispute with {partners} has gone on for too long. Settle it at the table, not on the battlefield",
     ),
     (
         OldIndustry,
