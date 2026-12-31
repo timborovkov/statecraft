@@ -162,6 +162,24 @@ impl World {
             why: (*why).into(),
         })
     }
+    /// Everything a focus does here, with one figure for each group.
+    pub fn focus_effects(&self, id: &CountryId, f: &NationalFocus) -> Vec<FocusReward> {
+        let mut list: Vec<FocusReward> = vec![];
+        let price = self.focus_opponent(id, f).map(|o| o.price);
+        for r in f.rewards().copied().chain(price) {
+            let same = list.iter_mut().find_map(|x| match (x, r) {
+                (FocusReward::Group(k, v), FocusReward::Group(g, more)) if *k == g => {
+                    Some((v, more))
+                }
+                _ => None,
+            });
+            match same {
+                Some((v, more)) => *v += more,
+                None => list.push(r),
+            }
+        }
+        list
+    }
     /// Who minds and why, in a sentence.
     pub fn focus_opponent_words(&self, id: &CountryId, o: &FocusOpponent) -> String {
         let who = match o.price {
@@ -182,6 +200,17 @@ fn a_plan_hurts_a_group_that_counts_and_not_always_the_same() {
         };
         let clout = world.polity_of(&c.id).clout();
         let mut hit = BTreeMap::new();
+        for f in &plan.focuses {
+            // One line for each group, however many reasons it has.
+            let kinds: Vec<_> = (world.focus_effects(&c.id, f).iter())
+                .filter_map(|r| match r {
+                    FocusReward::Group(k, _) => Some(*k),
+                    _ => None,
+                })
+                .collect();
+            let once: BTreeSet<_> = kinds.iter().collect();
+            assert_eq!(kinds.len(), once.len(), "{} {}", c.id.0, f.id);
+        }
         let all: Vec<_> = (plan.focuses.iter())
             .filter_map(|f| world.focus_opponent(&c.id, f))
             .collect();

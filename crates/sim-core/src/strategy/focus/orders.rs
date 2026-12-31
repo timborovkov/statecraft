@@ -15,9 +15,9 @@ impl World {
         let record = self.focus_record(id).unwrap_or(&empty);
         let title = |f: &str| focus_title(content, id, f);
         let rewards = |list: &mut Vec<String>, f: &NationalFocus| {
-            list.extend(f.rewards().map(|r| self.focus_reward_text(content, id, r)));
+            let effects = self.focus_effects(id, f);
+            list.extend((effects.iter()).map(|r| self.focus_reward_text(content, id, r)));
             if let Some(o) = self.focus_opponent(id, f) {
-                list.push(self.focus_reward_text(content, id, &o.price));
                 list.push(self.focus_opponent_words(id, &o));
             }
             let shut: Vec<&str> = plan
