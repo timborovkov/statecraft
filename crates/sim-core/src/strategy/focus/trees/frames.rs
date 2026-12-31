@@ -99,8 +99,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .needs(&[C::Sells("groceries", 6)]).within(1800).gives(&[R::Group(G::Farmers, 7), R::Gain(E::Income, 5)]),
         focus("grc_co_ops", ECO, "Co-operatives Learn to Sell", "users", 120, "Good oil left the country in unmarked barrels. Growers bottle it together; the old dealers fight it.").lost(&["grc_table"])
             .gives(&[R::Site("food_works", P::Usual, 20), R::Group(G::Farmers, 4), R::Group(G::Business, -5)]).lean(10),
-        mission("grc_sun_and_sea", ECO, "A Living on Every Island", "suitcase", "Unrest below thirty and debt below the size of one year's output.").all(&["grc_flag"]).any(&["grc_table", "grc_co_ops"])
-            .needs(&[C::UnrestBelow(30), C::DebtBelow(100)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
+        mission("grc_sun_and_sea", ECO, "A Living on Every Island", "suitcase", "Low unrest, debt below a year's output, and nine tenths of prepared food made at home.").all(&["grc_flag"]).any(&["grc_table", "grc_co_ops"])
+            .needs(&[C::UnrestBelow(30), C::DebtBelow(100), C::Makes("groceries", 90)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
     ] },
     FocusFrame { country: "IDN", without: &[("joint_command", "force_review")], moved: &[
         at("harvest_guarantee", ECO, &["growth_compact"], &[]), at("listening_posts", WOR, &["summit_circuit"], &[]), at("idn_transmigrants", SOC, &["social_contract"], &[]),
@@ -121,13 +121,13 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     FocusFrame { country: "IRN", without: &[("harvest_guarantee", "social_contract")], moved: &[
         at("listening_posts", STA, &["open_government"], &[]), at("social_contract", SOC, &["open_government"], &[]), at("export_offensive", ECO, &["energy_security"], &[]),
     ], chain: &[
-        focus("irn_wells", ECO, "Pressure for Tired Wells", "drop", 150, "Gas is pressed back into old oil fields. It cannot be sold twice.").all(&["energy_security"])
+        focus("irn_reinjection", ECO, "Pressure for Tired Wells", "drop", 150, "Gas is pressed back into old oil fields. It cannot be sold twice.").all(&["energy_security"])
             .gives(&[R::Method("oil_field", "Water and gas injection"), R::Gain(E::Income, 5), R::Gain(E::Cash, -20)]).lean(6),
-        mission("irn_petrol", ECO, "Petrol From Our Own Refineries", "gas_pump", "Refineries at home make all but a twentieth of the fuel the country burns.").all(&["irn_refineries"])
+        mission("irn_own_petrol", ECO, "Petrol From Our Own Refineries", "gas_pump", "Refineries at home make all but a twentieth of the fuel the country burns.").all(&["irn_refineries"])
             .needs(&[C::Makes("fuel", 95)]).within(2200).gives(&[R::Gain(E::Income, 7), R::Gain(E::Prestige, 4)]),
-        focus("irn_cards", ECO, "Petrol on a Card", "receipt", 100, "The refineries fell short. Each driver gets a cheap ration and pays the full price beyond it.").lost(&["irn_petrol"])
+        focus("irn_cards", ECO, "Petrol on a Card", "receipt", 100, "The refineries fell short. Each driver gets a cheap ration and pays the full price beyond it.").lost(&["irn_own_petrol"])
             .gives(&[R::Reserve("fuel", 30), R::Gain(E::Income, 6), R::Unrest(6)]).lean(10),
-        mission("irn_beyond_crude", ECO, "More Than Crude", "factory", "Chemicals make up at least five percent of all exports.").all(&["irn_wells"]).any(&["irn_petrol", "irn_cards"])
+        mission("irn_beyond_crude", ECO, "More Than Crude", "factory", "Chemicals make up at least five percent of all exports.").all(&["irn_reinjection"]).any(&["irn_own_petrol", "irn_cards"])
             .needs(&[C::Sells("chemicals", 5)]).gives(&[R::Gain(E::Income, 9), R::Group(G::Business, 5)]),
         mission("irn_own_steel", ECO, "Steel for Our Own Bridges", "hammer", "Furnaces at home make nine tenths of the steel the country uses.").all(&["irn_beyond_crude"])
             .needs(&[C::Makes("steel", 90)]).gives(&[R::Gain(E::Production, 2), R::Group(G::Labour, 5)]),
