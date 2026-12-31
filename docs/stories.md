@@ -74,36 +74,39 @@ not have one. A campaign saved before first situations existed does not get one.
 One table says which country opens with which story, `data/first-situations-2000.json`; the rules read it and
 know no country by name. Countries in the same position share a story. Its first card begins with a scene of
 their own, so no two countries read the same first card, while the answers and the second card are shared.
-A country in a position like no other can have a story of its own. So far that is the United Kingdom, with
-A Winter of Flu.
+A country in a position like no other has a story of its own. These are the 36 countries with a national plan
+of their own: Argentina, Brazil, Canada, China, Cuba, DR Congo, Egypt, Ethiopia, Finland, France, Germany,
+Greece, India, Indonesia, Iran, Italy, Japan, Kazakhstan, Mexico, Myanmar, the Netherlands, North Korea,
+Pakistan, Poland, Russia, Saudi Arabia, Serbia, South Africa, South Korea, Spain, Sweden, Turkey, Ukraine, the
+United Kingdom, the United States and Vietnam. The table lists the shared stories.
 
 | Story | About | Countries |
 |---|---|---:|
-| The War at Home | a war inside the country | 11 |
-| The Unquiet Border | soldiers at a border that is not quiet, or beyond it | 9 |
+| The War at Home | a war inside the country | 10 |
+| The Unquiet Border | soldiers at a border that is not quiet, or beyond it | 8 |
 | The Crown and the Voices | a crown and those who ask for a say | 4 |
-| The Barracks and the Ballot | soldiers who govern | 3 |
-| One Source of Income | a state that lives from one source of income | 11 |
-| The Inner Circle | a small circle around one leader or party | 5 |
+| The Barracks and the Ballot | soldiers who govern | 1 |
+| One Source of Income | a state that lives from one source of income | 9 |
+| The Inner Circle | a small circle around one leader or party | 4 |
 | The Creditors' Letter | old loans | 6 |
-| Money to Spare | a rich country at peace | 13 |
+| Money to Spare | a rich country at peace | 9 |
 | A Classroom without a Teacher | children without teachers | 2 |
-| Looking for Work | people without work | 9 |
+| Looking for Work | people without work | 4 |
 | A Peace on Paper | a peace that is still young | 10 |
 | The Other Side of the Line | a part of the country outside its control | 5 |
 | Guests without a Date | refugees in the country or from it | 3 |
-| The Year of the Vote | a vote in the coming year | 15 |
+| The Year of the Vote | a vote in the coming year | 8 |
 | The Result Nobody Accepts | a result that one side rejects | 5 |
 | New Names on the Doors | a new government or a change of office | 5 |
-| A File That Will Not Close | a crime, accident or contract that waits for answers | 7 |
-| Under One Roof | communities under one roof | 12 |
+| A File That Will Not Close | a crime, accident or contract that waits for answers | 5 |
+| Under One Roof | communities under one roof | 10 |
 | After Dark | crime and gangs | 4 |
 | Money That Melts | prices that run away | 5 |
 | The Price of a Meal | the cost of living | 2 |
-| The List from Brussels | the road into the European Union | 6 |
-| The Open Door | opening to world trade | 3 |
-| What Must Be Rebuilt | rebuilding after a disaster | 6 |
-| Before the Next Harvest | food that does not last | 3 |
+| The List from Brussels | the road into the European Union | 5 |
+| The Open Door | opening to world trade | 1 |
+| What Must Be Rebuilt | rebuilding after a disaster | 2 |
+| Before the Next Harvest | food that does not last | 2 |
 | A Quiet Emergency | an illness few talk about | 3 |
 | The Next Ship | islands and coasts that live from the harbour | 6 |
 

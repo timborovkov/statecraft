@@ -168,7 +168,7 @@ fn every_chapter_is_reachable_and_every_story_ends_under_every_fitting_rule() {
 
 #[test]
 fn every_consequence_names_something_that_exists() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let rules = content.strategy.as_ref().unwrap();
     let power = |code: &str| rules.nation(&CountryId(code.into())).is_some();
     let marks: BTreeSet<_> = every_choice().filter_map(|(_, _, c)| c.mark).collect();
@@ -386,12 +386,35 @@ fn rich(w: &mut World, id: &CountryId) {
 
 #[test]
 fn every_answer_of_every_card_can_be_given_and_leads_on() {
+    // The larger world is slower, so it only serves the countries that need it.
     let content = Content::grand_strategy_bundled().unwrap();
+    let world = Content::grand_strategy_world().unwrap();
+    let nations = |c: &Content| c.strategy.as_ref().unwrap().nations.clone();
+    let known: BTreeSet<_> = nations(&content).into_iter().map(|n| n.country).collect();
+    let mut told: Vec<_> = nations(&content)
+        .into_iter()
+        .map(|n| (&content, n))
+        .collect();
+    told.extend(nations(&world).into_iter().filter_map(|n| {
+        let own = chains().any(|c| of_nation(c, &n.country));
+        (own && !known.contains(&n.country)).then_some((&world, n))
+    }));
     let mut answered = 0;
     let mut seen = BTreeSet::new();
-    for n in &content.strategy.as_ref().unwrap().nations {
-        let mut base = World::new(&content, n.country.clone(), 5).unwrap();
-        base.advance(&content, DaySpan::new(60)).unwrap();
+    // One such world serves them all, with another country in the player's seat.
+    let mut shared = World::new(&world, CountryId("KEN".into()), 5).unwrap();
+    shared.advance(&world, DaySpan::new(60)).unwrap();
+    shared.st_mut().decisions.clear();
+    for (content, n) in told {
+        let base = if known.contains(&n.country) {
+            let mut base = World::new(content, n.country.clone(), 5).unwrap();
+            base.advance(content, DaySpan::new(60)).unwrap();
+            base
+        } else {
+            let mut base = shared.clone();
+            base.player = n.country.clone();
+            base
+        };
         for chain in chains() {
             let own = of_nation(chain, &n.country);
             // Shared stories are told once per system; one power stands for all.
@@ -407,9 +430,9 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                     p.regime = regime_of(rule);
                 }
                 for step in chain.steps {
-                    let desk = on_the_desk(&content, &base, chain, step);
+                    let desk = on_the_desk(content, &base, chain, step);
                     let pending = desk.st().decisions[0].clone();
-                    let card = desk.decision_card(&content, &pending).unwrap();
+                    let card = desk.decision_card(content, &pending).unwrap();
                     let here = format!("{} / {} / {rule}", chain.id, step.id);
                     assert_eq!(
                         card.options.iter().filter(|o| o.silent).count(),
@@ -441,7 +464,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                             decision: pending.id,
                             option: o.index,
                         };
-                        let quote = desk.strategy_quote(&content, &desk.player, &order);
+                        let quote = desk.strategy_quote(content, &desk.player, &order);
                         if c.cash == 0 {
                             quote
                                 .as_ref()
@@ -449,7 +472,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                         }
                         let mut after = desk.clone();
                         after.st_mut().decisions.clear();
-                        after.resolve_story(&content, &pending.event, o.index, false);
+                        after.resolve_story(content, &pending.event, o.index, false);
                         let ends = c.next.is_none() || c.other.is_none();
                         let l = after.ledger(&me).unwrap();
                         assert_eq!(l.runs.len() + l.ended.len(), 1, "{here}");
@@ -464,10 +487,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                                 decision: pending.id,
                                 option: index,
                             };
-                            assert!(
-                                desk.strategy_quote(&content, &me, &order).is_err(),
-                                "{here}"
-                            );
+                            assert!(desk.strategy_quote(content, &me, &order).is_err(), "{here}");
                         }
                     }
                 }

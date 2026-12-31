@@ -143,6 +143,15 @@ mod tests {
             .and_then(|s| s.decision)
             .expect("a card")
     }
+    /// Moving the player is much faster than building another world.
+    fn moved(base: &World, code: &str) -> World {
+        let mut w = base.clone();
+        w.st_mut().decisions.clear();
+        w.ledger_mut(&base.player).runs.clear();
+        w.player = CountryId(code.into());
+        w.open_first_situation(&WORLD);
+        w
+    }
     fn answer(w: &mut World, option: usize) {
         let decision = first(w);
         let action = StrategyAction::ResolveDecision { decision, option };
@@ -157,12 +166,7 @@ mod tests {
             let code = country.id.0.as_str();
             let (row, opening, chain) = opening_of(&country.id).expect(code);
             *shared.entry(chain.id).or_default() += 1;
-            // Moving the player is much faster than building 174 worlds.
-            let mut w = base.clone();
-            w.st_mut().decisions.clear();
-            w.ledger_mut(&base.player).runs.clear();
-            w.player = country.id.clone();
-            w.open_first_situation(&WORLD);
+            let w = moved(&base, code);
             assert_eq!(w.day.units(), 0);
             let card = w.decision_card(&WORLD, &w.st().decisions[0]).unwrap();
             assert_eq!(
@@ -175,10 +179,16 @@ mod tests {
             assert!(card.text.len() < 640, "{code}: {}", card.text.len());
             assert!(texts.insert(card.text), "{code} reads like another country");
             assert!(leads.insert(&row.lead), "{code}");
-            // A scene is told by the card, or the card is written for this country alone.
-            let own = matches!(chain.scope, Scope::Nation(n) if n == code);
-            assert!(own || chain.steps[0].text.contains("{scene}"), "{code}");
-            assert_eq!(own, row.scene.is_empty(), "{code}");
+            assert!(chain.steps[0].text.starts_with("{scene}"), "{code}");
+            assert!(!row.scene.is_empty(), "{code}");
+            // A card written for one country is told by that country.
+            let theirs = |scope| matches!(scope, Scope::Nation(n) if n != code);
+            assert!(!theirs(chain.scope), "{code}: {}", chain.id);
+            if chain.scope != Scope::System(ANY) {
+                let plan = focus_plan(&country.id).unwrap();
+                let known = opening.goals.iter().all(|g| plan.focus(g).is_some());
+                assert!(known, "{code}: {:?}", opening.goals);
+            }
             let goal = w.first_goal(&WORLD).unwrap();
             let path = w.focus_path(&WORLD, &w.player, goal);
             assert!(!path.is_empty(), "{code}: {} of {:?}", goal, opening.goals);
@@ -224,7 +234,7 @@ mod tests {
                 r.lead
             );
             assert!(r.scene.len() < 200, "{}", r.scene);
-            for text in [&r.lead, &r.scene].into_iter().filter(|t| !t.is_empty()) {
+            for text in [&r.lead, &r.scene] {
                 assert!(text.starts_with(char::is_uppercase), "{text}");
                 assert!(
                     !text.contains(['—', '_', '{']) && !text.contains("  "),
@@ -241,10 +251,11 @@ mod tests {
     }
     #[test]
     fn every_first_answer_is_remembered_by_the_second_card() {
+        let base = play("CHE", 2000);
         for chain in opening_chains() {
             let row = table().iter().find(|r| r.story == chain.id).unwrap();
             let mut told = BTreeSet::new();
-            let open = play(&row.code, 2000);
+            let open = moved(&base, &row.code);
             for option in 0..chain.steps[0].choices.len() {
                 let mut w = open.clone();
                 w.nation_mut(&open.player).influence = 20_000;

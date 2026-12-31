@@ -30,7 +30,7 @@
   },
   {
    "code": "ARG",
-   "story": "day_work",
+   "story": "arg_first_blocks",
    "scene": "Unemployed people block the roads in the provinces, above all in Corrientes, and one in seven has no work.",
    "lead": "There are roadblocks in the provinces, and one in seven has no work."
   },
@@ -138,7 +138,7 @@
   },
   {
    "code": "BRA",
-   "story": "day_work",
+   "story": "bra_first_debts",
    "scene": "The currency lost about a third of its value in early 1999, and the economy has only just begun to recover.",
    "lead": "The currency fell and the country did not. Now people want their jobs back.",
    "sources": [
@@ -171,7 +171,7 @@
   },
   {
    "code": "CAN",
-   "story": "day_surplus",
+   "story": "can_first_repair",
    "scene": "After decades of deficits the budget is in balance again, and the provinces want back what was cut from their hospitals.",
    "lead": "The deficits are gone, and ten provinces remember what they cost.",
    "sources": [
@@ -192,7 +192,7 @@
   },
   {
    "code": "CHN",
-   "story": "day_door",
+   "story": "chn_first_terms",
    "scene": "In November 1999 the country agreed with the United States on the terms for joining the World Trade Organization.",
    "lead": "The terms are agreed. Now the state factories must learn to compete.",
    "sources": [
@@ -213,7 +213,7 @@
   },
   {
    "code": "COD",
-   "story": "day_war",
+   "story": "cod_first_lines",
    "scene": "Rebels and foreign armies hold much of the east and the north, although a ceasefire was signed at Lusaka in July 1999.",
    "lead": "Half of the country is held by other armies, and the ceasefire holds on paper.",
    "sources": [
@@ -252,7 +252,7 @@
   },
   {
    "code": "CUB",
-   "story": "day_circle",
+   "story": "cub_first_boats",
    "scene": "The same leader has governed for forty-one years, to the day, and the embargo of the United States is almost as old.",
    "lead": "Forty-one years to the day since the revolution, and still the same leader.",
    "sources": [
@@ -276,7 +276,7 @@
   },
   {
    "code": "DEU",
-   "story": "day_peoples",
+   "story": "deu_first_papers",
    "scene": "From today, many children of foreign parents who are born here are German citizens by birth.",
    "lead": "From today a new law decides who is German by birth.",
    "sources": [
@@ -315,7 +315,7 @@
   },
   {
    "code": "EGY",
-   "story": "day_work",
+   "story": "egy_first_mills",
    "scene": "The state has sold many of its factories since the early 1990s, and the new owners need fewer people.",
    "lead": "The factories are being sold, and the graduates still wait for a post.",
    "sources": [
@@ -330,7 +330,7 @@
   },
   {
    "code": "ESP",
-   "story": "day_vote",
+   "story": "esp_first_silence",
    "scene": "An armed separatist group ended its ceasefire in December 1999, and an election is due in March 2000.",
    "lead": "The truce is over, and the country votes in the spring.",
    "sources": [
@@ -345,13 +345,13 @@
   },
   {
    "code": "ETH",
-   "story": "day_border",
+   "story": "eth_first_season",
    "scene": "The border war with Eritrea that began in 1998 has paused, and an armed movement in Oromia keeps other troops busy.",
    "lead": "The guns on the northern border are silent for now. Your generals doubt that it will last."
   },
   {
    "code": "FIN",
-   "story": "day_vote",
+   "story": "fin_first_winter",
    "scene": "The first round for the presidency is on 16 January 2000.",
    "lead": "In fifteen days the country chooses a president.",
    "sources": [
@@ -366,7 +366,7 @@
   },
   {
    "code": "FRA",
-   "story": "day_storm",
+   "story": "fra_first_forests",
    "scene": "Two storms crossed the country in the last days of December 1999, tore down whole forests and left millions without electricity.",
    "lead": "Two storms in three days: millions sit in the dark on New Year's Day.",
    "sources": [
@@ -382,8 +382,11 @@
   {
    "code": "GBR",
    "story": "gbr_winter",
-   "scene": "",
-   "lead": "Flu is filling the hospitals, and the health secretary is waiting for a decision today."
+   "scene": "Flu has spread through every part of the country since early December, and many of the sick are old.",
+   "lead": "Flu is filling the hospitals, and the health secretary is waiting for a decision today.",
+   "sources": [
+    "https://api.parliament.uk/historic-hansard/commons/2000/jan/10/influenza"
+   ]
   },
   {
    "code": "GEO",
@@ -423,7 +426,7 @@
   },
   {
    "code": "GRC",
-   "story": "day_vote",
+   "story": "grc_first_drachma",
    "scene": "An election is due by September 2000, and the government wants to bring the country into the euro.",
    "lead": "The drachma or the euro: the coming election will be about both."
   },
@@ -474,7 +477,7 @@
   },
   {
    "code": "IDN",
-   "story": "day_peoples",
+   "story": "idn_first_islands",
    "scene": "Christians and Muslims have fought each other in the Moluccas for a year, and in Aceh a separatist war goes on.",
    "lead": "The Moluccas are burning, and Aceh wants to leave.",
    "sources": [
@@ -483,7 +486,7 @@
   },
   {
    "code": "IND",
-   "story": "day_storm",
+   "story": "ind_first_coast",
    "scene": "A cyclone struck the coast of Orissa in October 1999 and killed about ten thousand people.",
    "lead": "The cyclone was two months ago, and Orissa still sleeps under plastic sheets.",
    "sources": [
@@ -498,7 +501,7 @@
   },
   {
    "code": "IRN",
-   "story": "day_vote",
+   "story": "irn_first_names",
    "scene": "A new parliament will be elected on 18 February 2000, and a council of jurists and clerics decides who may stand.",
    "lead": "The vote is in seven weeks. The harder question is who may stand.",
    "sources": [
@@ -528,7 +531,7 @@
   },
   {
    "code": "ITA",
-   "story": "day_work",
+   "story": "ita_first_suitcase",
    "scene": "Governments have tried to bring industry to the south since the 1950s, and too many of the young there still pack a suitcase.",
    "lead": "In the north firms look for workers. In the south workers look for firms.",
    "sources": [
@@ -549,7 +552,7 @@
   },
   {
    "code": "JPN",
-   "story": "day_case",
+   "story": "jpn_first_bucket",
    "scene": "On 30 September 1999 workers at a uranium plant in Tokaimura set off a nuclear reaction by hand, with buckets, and hundreds were exposed to radiation.",
    "lead": "A nuclear accident with buckets: the country asks who looked away.",
    "sources": [
@@ -558,7 +561,7 @@
   },
   {
    "code": "KAZ",
-   "story": "day_income",
+   "story": "kaz_first_steppe",
    "scene": "More than a quarter of all income comes from oil and other resources, and prices still rise by more than a tenth every year.",
    "lead": "The oil is flowing, and very little else is."
   },
@@ -585,7 +588,7 @@
   },
   {
    "code": "KOR",
-   "story": "day_vote",
+   "story": "kor_first_hills",
    "scene": "A new National Assembly will be elected on 13 April 2000, two years after the currency crisis cost many people their work.",
    "lead": "The currency crisis is over. In April the voters say who gets the credit.",
    "sources": [
@@ -678,7 +681,7 @@
   },
   {
    "code": "MEX",
-   "story": "day_vote",
+   "story": "mex_first_campus",
    "scene": "General elections are due on 2 July 2000, and for the first time in seventy years the governing party may lose the presidency.",
    "lead": "One party has ruled for seventy years. In July it may lose.",
    "sources": [
@@ -705,7 +708,7 @@
   },
   {
    "code": "MMR",
-   "story": "day_soldiers",
+   "story": "mmr_first_gates",
    "scene": "The army has governed since 1988, and it has never handed over power to the winners of the election of 1990.",
    "lead": "The generals have governed for eleven years, and nobody has a calendar.",
    "sources": [
@@ -783,7 +786,7 @@
   },
   {
    "code": "NLD",
-   "story": "day_surplus",
+   "story": "nld_first_vows",
    "scene": "Fewer than three in a hundred people look for work, after years of agreements between unions and employers.",
    "lead": "Unions, employers and the state agree. That is when it becomes difficult."
   },
@@ -813,7 +816,7 @@
   },
   {
    "code": "PAK",
-   "story": "day_soldiers",
+   "story": "pak_first_orders",
    "scene": "The army removed the elected government on 12 October 1999.",
    "lead": "Eleven weeks after the coup the world asks when the soldiers will leave.",
    "sources": [
@@ -846,7 +849,7 @@
   },
   {
    "code": "POL",
-   "story": "day_europe",
+   "story": "pol_first_fields",
    "scene": "Talks about joining the European Union have gone on since March 1998, and the small farmers wonder what will become of them.",
    "lead": "Brussels has a list, and the small farmers have a question.",
    "sources": [
@@ -855,7 +858,7 @@
   },
   {
    "code": "PRK",
-   "story": "day_hunger",
+   "story": "prk_first_ration",
    "scene": "The years of famine between 1994 and 1998 have cost hundreds of thousands of lives, and the ration still does not feed a family.",
    "lead": "The worst of the hunger is over. The stores are still empty.",
    "sources": [
@@ -891,7 +894,7 @@
   },
   {
    "code": "RUS",
-   "story": "day_vote",
+   "story": "rus_first_office",
    "scene": "The first elected president resigned yesterday, in the last hours of the old year. A new one will be elected on 26 March 2000, and there is a war in Chechnya.",
    "lead": "The president resigned last night. You have the keys, a war and three months.",
    "sources": [
@@ -906,7 +909,7 @@
   },
   {
    "code": "SAU",
-   "story": "day_income",
+   "story": "sau_first_barrel",
    "scene": "Oil pays for almost everything the state does, and only two years ago its price fell to the level of 1986.",
    "lead": "The oil price has recovered. The kingdom still remembers how fast it fell.",
    "sources": [
@@ -960,7 +963,7 @@
   },
   {
    "code": "SRB",
-   "story": "day_storm",
+   "story": "srb_first_bridges",
    "scene": "The bombs of spring 1999 destroyed bridges, factories and power stations. Kosovo is now under the administration of the United Nations, with NATO troops.",
    "lead": "The bridges lie in the Danube, and Kosovo is under foreign administration.",
    "sources": [
@@ -996,7 +999,7 @@
   },
   {
    "code": "SWE",
-   "story": "day_surplus",
+   "story": "swe_first_parish",
    "scene": "The deep crisis of the early 1990s is over, the budget is sound again, and from today the church is separate from the state.",
    "lead": "From today church and state go separate ways, and there is money again.",
    "sources": [
@@ -1071,7 +1074,7 @@
   },
   {
    "code": "TUR",
-   "story": "day_storm",
+   "story": "tur_first_tents",
    "scene": "Two earthquakes in August and November 1999 killed more than seventeen thousand people, and many of the homeless spend the winter in tents.",
    "lead": "The earth has shaken twice, and thousands spend the winter in tents.",
    "sources": [
@@ -1099,7 +1102,7 @@
   },
   {
    "code": "UKR",
-   "story": "day_work",
+   "story": "ukr_first_wages",
    "scene": "The economy has not grown in a single year since independence.",
    "lead": "Eight years of independence, and not one of them brought growth.",
    "sources": [
@@ -1114,7 +1117,7 @@
   },
   {
    "code": "USA",
-   "story": "day_surplus",
+   "story": "usa_first_surplus",
    "scene": "The federal budget has had a surplus since 1998, for the first time in a generation, and nobody in the capital agrees whose money it is.",
    "lead": "There is money left over, and everybody knows what it is for.",
    "sources": [
@@ -1138,7 +1141,7 @@
   },
   {
    "code": "VNM",
-   "story": "day_door",
+   "story": "vnm_first_treaty",
    "scene": "More than half of all that is produced is sold abroad, and a trade treaty with the former enemy across the Pacific is within reach.",
    "lead": "The old enemy offers a trade treaty, and the old guard wants to read it again.",
    "sources": [
@@ -1165,7 +1168,7 @@
   },
   {
    "code": "ZAF",
-   "story": "day_case",
+   "story": "zaf_first_arms",
    "scene": "In December 1999 the government signed contracts for ships, submarines and aircraft worth about 30 billion rand, and critics ask how the winners were chosen.",
    "lead": "The new submarines are ordered. Now people ask who has earned from them.",
    "sources": [
