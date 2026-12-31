@@ -11,6 +11,7 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 - Item 3: a [cabinet](cabinet.md) of seven ministers under every system, with seven plans written for Britain. Whether a dismissal feels hard waits for a playtest.
 - Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
 - Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. Whether reading them helps to choose waits for a playtest.
+- Item 6: [portraits](leaders.md#portraits) with age and dress, on letters and crises. Treaties still show flags. Real leaders outside the 26 written ones are shown by their flag.
 
 ## In short
 

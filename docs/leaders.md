@@ -76,6 +76,17 @@ The strongest deed still remembered is quoted in letters and in crises ("You lef
 war with Iraq. That was in 2003, and it still weighs here."). A trifle is mentioned for one year at most.
 The profile of a country lists everything its leader remembers of you.
 
+## Portraits
+
+Every person is drawn as a plain sketch by `crates/desktop/src/grand/faces.rs`, on profiles, letters,
+crises, the cabinet, rivals and party pages. The same person always has the same face.
+
+- 26 real leaders, the same ones who have written traits, are drawn from what is widely known of their
+  public appearance around 2000: hair, glasses, moustache and dress. The sketches claim no likeness.
+- A real leader without such an entry gets no invented face. The flag of the country stands in for them.
+- Invented people get a face from their name and country. Hair turns grey with age, and members of a
+  military government wear uniform.
+
 ## Facts and inventions
 
 - **From public biographies**: names of the opening leaders (already in the game) and the birth years in
