@@ -56,6 +56,28 @@ Before committing, run `python3 scripts/validate.py` for code, manifests, toolch
 
 Use descriptive commits and focused branches; do not rewrite shared history without authorization. After an authorized push, verify the remote commit and inspect the configured CI checks. Large work can be a stack of pull requests: the CI check runs only on the one whose base is `main`. When the one below has merged, set the next one's base to `main` and push to it or start the Rust CI workflow on its branch; the check is required before merging. There is no release process yet; the [Packages workflow](docs/packaging.md) only keeps builds as artifacts.
 
+## Issues
+
+Search the open issues before opening one, and add to an existing issue if it covers the same thing. Use the [bug](.github/ISSUE_TEMPLATE/bug.md) or [feature](.github/ISSUE_TEMPLATE/feature.md) template. GitHub applies templates only in the browser, so an issue created through the API or a command needs the same headings and the type label added by hand.
+
+Each issue gets one type label, `bug` or `enhancement`, and one priority label:
+
+| Label | Meaning |
+|---|---|
+| `priority: high` | Do first: it hurts every campaign, or other work waits for it |
+| `priority: medium` | Clearly improves the game; after the high ones |
+| `priority: low` | Later: it waits for other work, or is polish |
+
+These labels order the issues. They are separate from the priority numbers in the implementation register.
+
+Link issues that depend on each other or belong together:
+
+- **Blocked by**, GitHub's own relation, only when work cannot start before the other issue is closed. Name it under "Needs" as well.
+- **Sub-issues** for the steps of a larger plan.
+- **"See also"** in the text for everything else, with a few words on what connects them.
+
+Close an issue when its main work is merged, and move what is left to a related issue or a new one. Close a duplicate with a link to the issue that stays, after moving over anything only the duplicate says.
+
 ## Pull requests and branch protection
 
 `main` accepts changes only through pull requests. It cannot be deleted or force-pushed, and merging needs the **CI** status check. That check covers the same ground as `validate.py --quick` on Linux, and runs only what a change can affect:
