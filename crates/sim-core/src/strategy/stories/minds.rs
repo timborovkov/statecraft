@@ -12,15 +12,21 @@ static MINDS: &[(&str, usize, &[Fx])] = &[
     ("bumper_harvest", 0, &[Mood(Of::Labour, -3)]),
     ("blackout", 1, &[Mood(Of::Business, -6)]),
     ("border_incident", 0, &[Mood(Of::Security, -4)]),
+    // The loud answers cost more at home than the calm one. Cabinets everywhere draw these
+    // cards, and a price on the calm answer alone would push the whole world to threats.
+    ("border_incident", 1, &[Mood(Of::Civic, -5)]),
+    ("border_incident", 2, &[Mood(Of::Business, -5)]),
     ("concert", 1, &[Mood(Of::Civic, -3)]),
     ("royal_visit", 0, &[Mood(Of::Labour, -4)]),
     ("hackers", 0, &[Mood(Of::Security, -4)]),
+    ("hackers", 2, &[Mood(Of::Professionals, -5)]),
     ("rival_poaches", 1, &[Mood(Of::Business, -3)]),
     ("millennium_summit", 1, &[Mood(Of::Civic, -4)]),
     ("euro_cash", 0, &[Now(EffectKind::Approval, -2)]),
     ("euro_cash", 1, &[Mood(Of::Business, -3)]),
     ("athens", 1, &[Now(EffectKind::Prestige, -2)]),
     ("defector", 2, &[Mood(Of::Security, -4)]),
+    ("defector", 0, &[Mood(Of::Business, -5)]),
     ("bumper_harvest", 1, &[Now(EffectKind::Approval, -2)]),
     ("bumper_harvest", 2, &[Mood(Of::Business, -4)]),
     ("laureate", 1, &[Mood(Of::Professionals, -4)]),
@@ -78,4 +84,35 @@ fn every_price_belongs_to_an_answer_of_the_pack() {
         assert!(*option < event.options.len(), "{id}");
         assert!(seen.insert((id, option)) && !list.is_empty(), "{id}");
     }
+}
+#[test]
+fn a_calm_answer_never_costs_more_than_a_loud_one() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let rules = content.strategy.as_ref().unwrap();
+    let price = |event: &str, option: usize| -> i32 {
+        (answer_minds(event, option).iter())
+            .map(|f| match f {
+                Mood(_, v) => -v,
+                _ => 0,
+            })
+            .sum()
+    };
+    let mut seen = 0;
+    for event in &rules.events {
+        let heat = |option: usize| -> i32 {
+            (event.options[option].effects.iter())
+                .filter(|e| e.kind == EffectKind::Tension)
+                .map(|e| e.amount)
+                .sum()
+        };
+        let all = 0..event.options.len();
+        for loud in all.clone().filter(|o| heat(*o) > 0) {
+            for calm in all.clone().filter(|o| heat(*o) <= 0) {
+                seen += 1;
+                let (loud, calm) = (price(&event.id, loud), price(&event.id, calm));
+                assert!(loud >= calm, "{}: {loud} against {calm}", event.id);
+            }
+        }
+    }
+    assert!(seen > 0);
 }
