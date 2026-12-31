@@ -480,8 +480,8 @@ impl World {
                         ["New power stations with reactors can be built again".to_string()].to_vec()
                     }
                     ReactorLaw::Barred => vec![
-                        "No new power station with a reactor can be started, and the civil industry cannot grow".into(),
-                        "Stations at work or under construction stay".into(),
+                        "No power station with a reactor and no growth of the civil industry can be started".into(),
+                        "What is at work or under construction stays".into(),
                     ],
                 });
             }
