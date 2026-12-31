@@ -36,7 +36,7 @@ pub(super) const LIST: [FocusModule; 11] = [
         focus("lm_after", ECO, "Life After the Mine", "leaf", 150, "The country cannot live on {ore_name} alone. Pits are closed with care and miners learn other trades.").lost(&["lm_backbone"])
             .gives(&[R::Site("@maker", P::Usual, 25), R::Gain(E::PublicMood, 1), R::Group(G::Business, -4)]).lean(10),
     ], &[], &[letter("lm_dust", "Dust at the Pits", "Doctors at the new clinic find the same illness in one miner after another. The mining firms ask them to wait.", &[
-        ("Publish the report", &[R::Group(G::Labour, 6), R::Legitimacy(3), R::Gain(E::Income, -3)]),
+        ("Publish the report", &[R::Group(G::Labour, 6), R::Legitimacy(3), R::Gain(E::Income, -3), R::Group(G::Business, -6)]),
         ("Wait for a second study", &[R::Group(G::Business, 5), R::Group(G::Labour, -7)]),
     ])]),
     part("lives_estates", "Plantation crops", &[
