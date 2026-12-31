@@ -35,7 +35,8 @@ fact | crates/sim-core/src/strategy/nuclear/opening.rs | OUTSIDE_NPT | CUB IND
 fact | crates/sim-core/src/strategy/nuclear/opening.rs | TEST_BAN_MEMBERS | BRA DEU FRA GBR JPN ZAF
 fact | crates/sim-core/src/strategy/nuclear/opening.rs | TEST_BAN_SIGNED | CHN IRN MMR RUS USA
 fact | crates/sim-core/src/strategy/nuclear/opening.rs | SMALLER | ISR PAK
-fact | crates/sim-core/src/strategy/nuclear/opening.rs | opening | BEL BRA CHN DEU FRA GBR IND ITA JPN NLD PRK RUS TUR USA ZAF
+fact | crates/sim-core/src/strategy/nuclear/opening.rs | opening | BRA CHN DEU FRA GBR IND JPN PRK RUS USA ZAF
+fact | crates/sim-core/src/strategy/nuclear/opening.rs | OPENING_HOSTS | BEL DEU GBR ITA NLD TUR
 fact | crates/sim-core/src/strategy/nuclear/opening.rs | opening_treaty | RUS USA
 fact | crates/sim-core/src/strategy/politics/chambers.rs | H | BRA CHN CUB DEU FRA GBR IND IRN JPN PRK RUS SAU USA ZAF
 fact | crates/sim-core/src/strategy/politics/elections.rs | TERM_LIMITS | BRA KOR RUS UKR USA ZAF

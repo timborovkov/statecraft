@@ -184,7 +184,7 @@ fn the_baltic_states_share_a_currency_that_grows_and_breaks_up() {
     assert_eq!(amber.members, ["EST", "LVA"].map(id));
     assert_eq!(amber.bank, "Common Bank in Latvia");
     // Too small for strangers to save in.
-    assert!(!world.currency_trusted(&content, &id("EST")));
+    assert!(!world.currency_trusted(content(), &id("EST")));
     // Lithuania asks to come in, and Estonia has a say.
     let day = world.day;
     let host = id("LTU");
