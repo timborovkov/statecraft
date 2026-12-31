@@ -49,12 +49,9 @@ fn may_hold(world: &World, content: &Content, id: &CountryId, fact: If) -> bool 
         | If::Under(Gauge::Wealth | Gauge::People | Gauge::Towns | Gauge::Peoples, _) => {
             world.story_fact(content, id, fact)
         }
-        If::No(inner) => match *inner {
-            If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne => {
-                world.story_fact(content, id, fact)
-            }
-            _ => true,
-        },
+        If::No(If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne) => {
+            world.story_fact(content, id, fact)
+        }
         If::Either(list) => (list.iter()).any(|f| may_hold(world, content, id, *f)),
         If::NoVote | If::Opening => false,
         _ => true,
