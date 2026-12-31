@@ -724,6 +724,45 @@ fn pages_grow_in_every_kind_of_country_and_none_stays_out_of_reach() {
 }
 
 #[test]
+fn a_page_waits_for_the_situation_and_not_for_the_name() {
+    let size = SIZES[0];
+    let offered = |world: World| {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx, start("DEU"));
+        app.content = Content::grand_strategy_world().unwrap().into();
+        app.world = Some(world);
+        settle(&ctx, &mut app, size);
+        let nuclear = ctx.data(|d| d.get_temp(egui::Id::unique("military-nuclear")));
+        let pages = [Tab::Finance, Tab::Military].map(|tab| app.page_shown(tab));
+        (nuclear.unwrap_or(true), pages[0], pages[1])
+    };
+    let content = Content::grand_strategy_world().unwrap();
+    for code in VARIED {
+        let world = anywhere(code);
+        let me = world.player.clone();
+        let owes =
+            world.debt_share(&content, &me) >= 6_000 || world.debt_trouble(&content, &me).is_some();
+        let armed = world.nuclear_power(&content, &me);
+        let (nuclear, finance, military) = offered(world.clone());
+        assert_eq!((nuclear, finance), (armed, owes), "{code}");
+        // The same country in the other position sees the other pages.
+        let mut other = world;
+        let powers = &mut other.strategy.as_mut().unwrap().nuclear.nations;
+        let mut arsenal = powers.values().find(|n| n.armed()).unwrap().clone();
+        if armed {
+            for leg in &mut arsenal.legs {
+                leg.strength = 0;
+            }
+        }
+        powers.insert(me.clone(), arsenal);
+        let output = other.countries[&me].debt.0 * 10_000 / other.debt_share(&content, &me).max(1);
+        let debt = &mut other.countries.get_mut(&me).unwrap().debt.0;
+        *debt = output.max(*debt);
+        assert_eq!(offered(other), (!armed, true, military), "{code}");
+    }
+}
+
+#[test]
 fn warnings_of_one_campaign_bring_no_pages_to_the_next() {
     let ctx = egui::Context::default();
     let mut app = app(&ctx, start("GBR"));
