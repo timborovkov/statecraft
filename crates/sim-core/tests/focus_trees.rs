@@ -58,7 +58,7 @@ fn a_choice_closes_the_other_road_and_says_so() {
     for player in ["GBR", "FRA", "RUS", "CUB", "SAU"] {
         let (content, mut world) = campaign(player, 4);
         fund(&mut world);
-        let plan = focus_plan(&world.player).unwrap();
+        let plan = world.focus_plan(&world.player).unwrap();
         // The first fork that can be reached once its roots are done.
         let f = plan
             .focuses
@@ -159,7 +159,7 @@ fn a_new_system_of_rule_redraws_the_tree() {
     let (content, mut world) = campaign("MMR", 11);
     fund(&mut world);
     let me = world.player.clone();
-    let plan = focus_plan(&me).unwrap();
+    let plan = world.focus_plan(&me).unwrap();
     let closed = |w: &World| -> Vec<&str> {
         plan.focuses
             .iter()
@@ -225,7 +225,7 @@ fn missions_are_claimed_only_when_the_world_agrees() {
     let mut claimed = 0;
     for tree in focus_trees() {
         let (content, world) = campaign(tree.country, 5);
-        let plan = focus_plan(&world.player).unwrap();
+        let plan = world.focus_plan(&world.player).unwrap();
         for f in plan.focuses.iter().filter(|f| f.is_mission()) {
             let mut world = world.clone();
             let mut roots = f.all.to_vec();
@@ -259,7 +259,7 @@ fn missions_are_claimed_only_when_the_world_agrees() {
 fn letters_arrive_wait_and_answer_themselves() {
     let (content, world) = campaign("BRA", 8);
     let me = world.player.clone();
-    let plan = focus_plan(&me).unwrap();
+    let plan = world.focus_plan(&me).unwrap();
     let text = plan.tree.letters[0];
     let mut world = world;
     let (id, day) = (state(&mut world).next_id, world.day);
@@ -337,10 +337,10 @@ fn older_orders_and_older_plans_still_work() {
     // Every id of the shared list still means something to somebody.
     for a in &content.strategy.as_ref().unwrap().agendas {
         let owner = a.country.clone().unwrap_or(me.clone());
-        assert!(!focus_title(&content, &owner, &a.id).contains('_'));
+        assert!(!world.focus_title(&content, &owner, &a.id).contains('_'));
         if a.country.is_some() {
             assert!(
-                focus_plan(&owner).unwrap().focus(&a.id).is_some(),
+                world.focus_plan(&owner).unwrap().focus(&a.id).is_some(),
                 "{}",
                 a.id
             );
@@ -353,7 +353,7 @@ fn older_orders_and_older_plans_still_work() {
         .unwrap()
         .agendas
         .iter()
-        .find(|a| a.country.is_none() && focus_plan(&me).unwrap().focus(&a.id).is_none())
+        .find(|a| a.country.is_none() && world.focus_plan(&me).unwrap().focus(&a.id).is_none())
         .unwrap();
     let day = world.day;
     let n = state(&mut world).nations.get_mut(&me).unwrap();

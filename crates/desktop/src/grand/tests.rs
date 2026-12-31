@@ -285,7 +285,7 @@ fn every_panel_renders_at_both_widths_without_changing_the_world() {
             let words = panel(width, |ui| {
                 desk().show(ui, &content, &world);
             });
-            let plan = focus_plan(&world.player).unwrap();
+            let plan = world.focus_plan(&world.player).unwrap();
             expect(
                 &words,
                 &[
@@ -718,34 +718,66 @@ fn every_plan_has_its_icons_and_a_tidy_table() {
         {
             assert_ne!(theme::icon(name), missing, "{name}");
         }
-        // Every focus has a place of its own, under everything it follows.
-        let table = focus_tree::Layout::of(plan);
-        assert_eq!(table.at.len(), plan.focuses.len());
-        let node = Vec2::new(172.0, 58.0);
-        let spots: Vec<_> = table
-            .at
-            .iter()
-            .map(|(k, p)| (*k, Rect::from_min_size(*p, node)))
-            .collect();
-        for (i, (k, a)) in spots.iter().enumerate() {
-            assert!(
-                Rect::from_min_size(Pos2::ZERO, table.size).contains_rect(*a),
-                "{k}"
-            );
-            for (other, b) in &spots[i + 1..] {
-                assert!(!a.intersects(*b), "{k} covers {other}");
-            }
-        }
-        for f in &plan.focuses {
-            for k in f
-                .all
-                .iter()
-                .filter(|k| plan.focus(k).unwrap().limb == f.limb)
-            {
-                assert!(table.at[k].y < table.at[f.id].y, "{k} above {}", f.id);
-            }
+        tidy(plan);
+    }
+}
+/// Every focus has a place of its own, under everything it follows.
+fn tidy(plan: &FocusPlan) -> focus_tree::Layout {
+    let table = focus_tree::Layout::of(plan);
+    assert_eq!(table.at.len(), plan.focuses.len());
+    let node = Vec2::new(172.0, 58.0);
+    let spots: Vec<_> = table
+        .at
+        .iter()
+        .map(|(k, p)| (*k, Rect::from_min_size(*p, node)))
+        .collect();
+    for (i, (k, a)) in spots.iter().enumerate() {
+        assert!(
+            Rect::from_min_size(Pos2::ZERO, table.size).contains_rect(*a),
+            "{k}"
+        );
+        for (other, b) in &spots[i + 1..] {
+            assert!(!a.intersects(*b), "{k} covers {other}");
         }
     }
+    for f in &plan.focuses {
+        for k in f
+            .all
+            .iter()
+            .filter(|k| plan.focus(k).unwrap().limb == f.limb)
+        {
+            assert!(table.at[k].y < table.at[f.id].y, "{k} above {}", f.id);
+        }
+    }
+    table
+}
+/// A tree of a hundred and fifty focuses, from the focuses of three countries.
+fn large_plan() -> FocusPlan {
+    let trees: Vec<_> = focus_trees().iter().take(4).collect();
+    let mut own: Vec<NationalFocus> = trees.iter().flat_map(|t| t.national()).copied().collect();
+    own.truncate(138);
+    FocusPlan::build(Box::leak(Box::new(FocusTree {
+        own: own.leak(),
+        late: FocusLate {
+            focuses: &[],
+            spirits: &[],
+            letters: &[],
+        },
+        ..*trees[0]
+    })))
+}
+#[test]
+fn a_tree_of_a_hundred_and_fifty_focuses_stays_in_sight() {
+    let plan = large_plan();
+    assert_eq!(plan.focuses.len(), 150);
+    let table = tidy(&plan);
+    // The whole tree fits a common screen with nodes that can still be hit and told apart.
+    let whole = (1572.0 / table.size.x).min(800.0 / table.size.y);
+    assert!(whole >= 0.3, "{whole}: {:?}", table.size);
+    // A crowded limb grows wider, not only longer.
+    let widest = table.limbs.iter().map(|l| l.1).fold(0.0, f32::max);
+    assert!(widest > 3.0 * 188.0);
+    assert!(table.size.y < 20.0 * 108.0);
 }
 #[test]
 fn the_focus_tree_fits_every_screen_and_takes_orders() {
@@ -759,7 +791,7 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
     ] {
         let world = World::new(&content, id(player), 3).unwrap();
         let before = world.hash();
-        let plan = focus_plan(&world.player).unwrap();
+        let plan = world.focus_plan(&world.player).unwrap();
         let screen = Rect::from_min_size(Pos2::ZERO, Vec2::new(width, height));
         let ctx = context();
         let table = RefCell::new(focus_tree::FocusTable::default());
@@ -836,7 +868,7 @@ fn a_letter_shows_both_answers_and_what_they_do() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("IRN"), 3).unwrap();
     let me = world.player.clone();
-    let text = focus_plan(&me).unwrap().tree.letters[0];
+    let text = world.focus_plan(&me).unwrap().tree.letters[0];
     let arrives = world.day;
     let state = &mut **world.strategy.as_mut().unwrap();
     state.focuses.nations.get_mut(&me).unwrap().letters = vec![PendingLetter {

@@ -19,13 +19,17 @@ mod ai;
 #[cfg(test)]
 mod checks;
 mod conditions;
+mod modules;
 mod orders;
 mod rewards;
 mod runtime;
 mod trees;
+#[cfg(test)]
+mod trial;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use modules::*;
 pub use rewards::*;
 pub use trees::{default_focus_trees, focus_trees};
 pub use trunk::FocusTrunk;
@@ -76,6 +80,10 @@ pub struct NationalFocus {
     pub any: &'static [&'static str],
     /// Finishing or running one of these closes this one.
     pub not: &'static [&'static str],
+    /// At least one of these missions must have run out of time first.
+    pub lost: &'static [&'static str],
+    /// Days a mission stays open once everything before it is finished; zero for ever.
+    pub within: u32,
     /// The path exists only while these hold; if they fail, running work is dropped.
     pub open: &'static [FocusCondition],
     /// Needed on the day it starts or is claimed.
@@ -107,6 +115,8 @@ impl NationalFocus {
             all: &[],
             any: &[],
             not: &[],
+            lost: &[],
+            within: 0,
             open: &[],
             needs: &[],
             gives: &[],
@@ -125,6 +135,18 @@ impl NationalFocus {
     }
     const fn not(mut self, ids: &'static [&'static str]) -> Self {
         self.not = ids;
+        self
+    }
+    /// The other way on, for when one of these missions was missed.
+    #[allow(dead_code)]
+    const fn lost(mut self, ids: &'static [&'static str]) -> Self {
+        self.lost = ids;
+        self
+    }
+    /// A mission that ends after so many days.
+    #[allow(dead_code)]
+    const fn within(mut self, days: u32) -> Self {
+        self.within = days;
         self
     }
     const fn open(mut self, list: &'static [FocusCondition]) -> Self {
@@ -261,9 +283,14 @@ pub struct FocusPlan {
     rivals: Vec<Vec<&'static str>>,
     /// Longest chain of earlier focuses.
     depth: Vec<usize>,
+    /// The part a focus came with, where it came with one.
+    homes: BTreeMap<&'static str, &'static FocusModule>,
+    /// Missions that end after a time.
+    timed: Vec<usize>,
 }
 impl FocusPlan {
-    fn build(tree: &'static FocusTree) -> Self {
+    /// Reads links, exclusions and depths out of a tree.
+    pub fn build(tree: &'static FocusTree) -> Self {
         let mut focuses = trunk::localised(&tree.trunk);
         focuses.extend(tree.national());
         let index: BTreeMap<_, _> = focuses.iter().enumerate().map(|(i, f)| (f.id, i)).collect();
@@ -291,16 +318,29 @@ impl FocusPlan {
                 };
                 let all = below(f.all).into_iter().max().unwrap_or(0);
                 let any = below(f.any).into_iter().max().unwrap_or(0);
-                depth[i] = all.max(any).min(focuses.len());
+                let lost = below(f.lost).into_iter().max().unwrap_or(0);
+                depth[i] = all.max(any).max(lost).min(focuses.len());
             }
         }
+        let timed = (0..focuses.len())
+            .filter(|i| focuses[*i].within > 0)
+            .collect();
         Self {
             tree,
             focuses,
             index,
             rivals,
             depth,
+            homes: BTreeMap::new(),
+            timed,
         }
+    }
+    /// The part a focus came with; nothing for what every plan of the country has.
+    pub fn module_of(&self, id: &str) -> Option<&'static FocusModule> {
+        self.homes.get(id).copied()
+    }
+    pub(super) fn timed(&self) -> impl Iterator<Item = &NationalFocus> {
+        self.timed.iter().map(|i| &self.focuses[*i])
     }
     pub fn focus(&self, id: &str) -> Option<&NationalFocus> {
         self.index.get(id).map(|i| &self.focuses[*i])
@@ -318,7 +358,8 @@ impl FocusPlan {
         self.tree.all_letters().find(|l| l.key == key)
     }
 }
-/// The national plan of a power.
+/// The national plan a power opens with. In a campaign ask `World::focus_plan`, which knows
+/// the parts that were exchanged since.
 pub fn focus_plan(id: &CountryId) -> Option<&'static FocusPlan> {
     static PLANS: std::sync::LazyLock<BTreeMap<&'static str, FocusPlan>> =
         std::sync::LazyLock::new(|| {
@@ -377,6 +418,15 @@ pub struct FocusRecord {
     pub waiting: Vec<WaitingReward>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub finished: BTreeMap<String, FinishedFocus>,
+    /// Missions whose time runs, with the last day of each.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub terms: BTreeMap<String, CampaignDay>,
+    /// Missions that ran out of time.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub missed: BTreeMap<String, CampaignDay>,
+    /// The parts that make up the plan, for a country that has them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub brief: Option<FocusBrief>,
     /// The rule and the government the plan was last checked against.
     pub regime: Option<Regime>,
     pub government: Option<GovernmentId>,

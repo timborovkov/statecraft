@@ -9,8 +9,16 @@ const HEAD: f32 = 4.0;
 const CROWN: f32 = 36.0;
 const FOOT: f32 = 24.0;
 const GAP: f32 = 40.0;
-/// Most focuses side by side in one limb.
-const ACROSS: usize = 3;
+/// Most focuses side by side in one limb, by how many it holds: a large limb grows wider
+/// rather than longer, so that the whole tree stays in sight.
+fn across(focuses: usize) -> usize {
+    match focuses {
+        0..=20 => 3,
+        21..=28 => 4,
+        29..=40 => 5,
+        _ => 6,
+    }
+}
 const SIDE: f32 = 30.0;
 /// Below this zoom only the icons remain.
 const WORDS: f32 = 0.52;
@@ -46,10 +54,12 @@ impl Layout {
         for limb in FocusLimb::ALL {
             let here: Vec<&NationalFocus> =
                 plan.focuses.iter().filter(|f| f.limb == *limb).collect();
+            let most = across(here.len());
             let near = |f: &NationalFocus| -> Vec<&'static str> {
                 f.all
                     .iter()
                     .chain(f.any)
+                    .chain(f.lost)
                     .copied()
                     .filter(|k| here.iter().any(|h| h.id == *k))
                     .collect()
@@ -59,6 +69,7 @@ impl Layout {
                 near(f).is_empty()
                     && f.all.is_empty()
                     && f.any.is_empty()
+                    && f.lost.is_empty()
                     && !here.iter().any(|h| near(h).contains(&f.id))
                     && !plan
                         .rivals(f.id)
@@ -106,14 +117,14 @@ impl Layout {
                 let mut lines: Vec<Vec<(&NationalFocus, f32)>> = vec![];
                 for group in groups {
                     match lines.last_mut() {
-                        Some(l) if l.len() + group.len() <= ACROSS => l.extend(group),
+                        Some(l) if l.len() + group.len() <= most => l.extend(group),
                         _ => lines.push(group),
                     }
                 }
                 for line in lines {
                     let mean = line.iter().map(|l| l.1).sum::<f32>() / line.len() as f32;
                     let mut x = (mean - (line.len() - 1) as f32 / 2.0)
-                        .min((ACROSS - line.len().min(ACROSS)) as f32)
+                        .min((most - line.len().min(most)) as f32)
                         .max(0.0);
                     x = (x * 2.0).round() / 2.0;
                     for (f, _) in &line {
@@ -170,6 +181,8 @@ pub struct FocusTable {
     aim: Option<Option<&'static str>>,
     /// What stands where, for one day and order of the campaign.
     known: Option<(Moment, BTreeMap<&'static str, FocusStatus>)>,
+    /// Where everything stands, for one plan. Plans live as long as the program.
+    laid: Option<(*const FocusPlan, std::rc::Rc<Layout>)>,
 }
 impl FocusTable {
     pub fn show_at(&mut self, focus: Option<&'static str>) {
@@ -199,7 +212,7 @@ impl FocusTable {
         if !self.open {
             return None;
         }
-        let plan = focus_plan(&world.player)?;
+        let plan = world.focus_plan(&world.player)?;
         self.statuses(content, world, plan);
         let screen = ctx.content_rect().shrink(14.0);
         let mut outcome = None;
@@ -223,7 +236,15 @@ impl FocusTable {
         world: &World,
         plan: &'static FocusPlan,
     ) -> Option<Outcome> {
-        let layout = Layout::of(plan);
+        let key = std::ptr::from_ref(plan);
+        let layout = match &self.laid {
+            Some((of, laid)) if *of == key => laid.clone(),
+            _ => {
+                let laid = std::rc::Rc::new(Layout::of(plan));
+                self.laid = Some((key, laid.clone()));
+                laid
+            }
+        };
         let bars = self.head(ui, all, content, world, plan, &layout);
         let mut view = Rect::from_min_max(Pos2::new(all.left(), bars), all.max);
         let mut outcome = None;
@@ -329,11 +350,27 @@ impl FocusTable {
                 ui.spacing_mut().item_spacing.x = 5.0;
                 let wide = bar.width() > 1000.0;
                 ui.label(icon_text("search", 15.0, MUTED));
-                ui.add(
+                let edit = ui.add(
                     egui::TextEdit::singleline(&mut self.search)
                         .hint_text("Find a focus")
                         .desired_width(if wide { 150.0 } else { 96.0 }),
                 );
+                // Enter goes to the next focus that fits the words.
+                if edit.lost_focus()
+                    && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                    && !self.search.trim().is_empty()
+                {
+                    let fits: Vec<_> = plan
+                        .focuses
+                        .iter()
+                        .filter(|f| self.matches(plan, f))
+                        .map(|f| f.id)
+                        .collect();
+                    let now = fits.iter().position(|k| self.picked == Some(*k));
+                    if let Some(next) = fits.get(now.map_or(0, |i| (i + 1) % fits.len())) {
+                        self.show_at(Some(next));
+                    }
+                }
                 for (filter, label) in [
                     (Filter::All, "All"),
                     (Filter::Open, "Open now"),
@@ -477,17 +514,21 @@ impl FocusTable {
         let done = |id: &str| matches!(self.status(id), Some(FocusStatus::Done(_)));
         for f in &plan.focuses {
             let Some(to) = spot(f.id) else { continue };
-            for (key, either) in f
+            for (key, either, lost) in f
                 .all
                 .iter()
-                .map(|k| (*k, false))
-                .chain(f.any.iter().map(|k| (*k, true)))
+                .map(|k| (*k, false, false))
+                .chain(f.any.iter().map(|k| (*k, true, false)))
+                .chain(f.lost.iter().map(|k| (*k, true, true)))
             {
                 let Some(from) = spot(key) else { continue };
                 let lit = path.contains(&f.id) && (path.contains(&key) || done(key));
                 let near = self.picked.is_some_and(|k| k == f.id || k == key);
                 let far = plan.focus(key).is_some_and(|o| o.limb != f.limb);
-                let (width, color) = if lit {
+                let (width, color) = if lost {
+                    // The way on from a mission that was missed.
+                    (1.6, if near { BAD } else { BAD.gamma_multiply(0.6) })
+                } else if lit {
                     (2.8, BRASS_BRIGHT)
                 } else if near {
                     (2.2, BRASS)
@@ -590,6 +631,7 @@ impl FocusTable {
                         .color(BRASS_BRIGHT),
                 );
                 status_words(ui, &status);
+                term_words(ui, world, f, &status);
                 rewards(ui, content, world, f);
             });
             if response.clicked() {
@@ -804,7 +846,8 @@ fn paint_focus(
     let size = if words {
         18.5 * z
     } else {
-        (rect.height() * 0.42).max(7.0)
+        // Without words the icon fills the node, so that a far view stays readable.
+        (rect.height() * 0.56).max(9.0)
     };
     if f.is_mission() {
         // A shield for missions, a medallion for focuses.
@@ -959,6 +1002,22 @@ pub(super) fn status_words(ui: &mut Ui, status: &FocusStatus) {
         }
     }
 }
+/// How long a mission waits, or its last day once the time runs.
+fn term_words(ui: &mut Ui, world: &World, f: &NationalFocus, status: &FocusStatus) {
+    if f.within == 0 || matches!(status, FocusStatus::Done(_) | FocusStatus::Closed(_)) {
+        return;
+    }
+    let text = match world.focus_term(&world.player, f.id) {
+        Some(day) => format!(
+            "Until {}: {} left",
+            long_date(day),
+            span(day.units().saturating_sub(world.day.units()))
+        ),
+        None => format!("{} from the day it opens", span(f.within)),
+    };
+    let text = RichText::new(text).font(bold(13.5)).color(WARN);
+    wrapped(ui, "hourglass", 15.0, WARN, text);
+}
 fn reward_row(ui: &mut Ui, content: &Content, world: &World, r: &FocusReward) {
     let color = match r.welcome() {
         Some(true) => GOOD,
@@ -1009,6 +1068,10 @@ fn card(
     ui.add(egui::Label::new(text).wrap());
     ui.add_space(3.0);
     status_words(ui, &status);
+    term_words(ui, world, f, &status);
+    if let Some(part) = plan.module_of(f.id) {
+        note(ui, format!("Part of the plan: {}", part.name));
+    }
     let outcome = buttons(ui, content, world, f, &status);
     small(ui, "Effects");
     rewards(ui, content, world, f);
@@ -1071,6 +1134,20 @@ fn card(
     };
     go(ui, "Requires all of", f.all, "lock", MUTED);
     go(ui, "Requires any of", f.any, "lock", MUTED);
+    go(
+        ui,
+        "Opens if this mission is missed",
+        f.lost,
+        "hourglass",
+        WARN,
+    );
+    let after: Vec<&'static str> = plan
+        .focuses
+        .iter()
+        .filter(|o| o.lost.contains(&f.id))
+        .map(|o| o.id)
+        .collect();
+    go(ui, "If time runs out", &after, "arrow_right", WARN);
     go(
         ui,
         "Mutually exclusive with",

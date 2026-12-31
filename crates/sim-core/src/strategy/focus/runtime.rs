@@ -23,6 +23,7 @@ impl World {
             self.focus_letters(content, id);
             if self.day.units().is_multiple_of(RETRY_DAYS) {
                 self.focus_retry(content, id);
+                self.focus_missions(content, id);
                 self.focus_spirits_fade(content, id);
             }
             if id == &self.player {
@@ -49,8 +50,9 @@ impl World {
             .insert(focus.into(), FinishedFocus { day, regime });
         record.queue.retain(|q| q != focus);
         record.paused.retain(|p| p.focus != focus);
+        record.terms.remove(focus);
         let own = id == &self.player;
-        let Some(f) = focus_plan(id).and_then(|p| p.focus(focus)).copied() else {
+        let Some(f) = self.focus_plan(id).and_then(|p| p.focus(focus)).copied() else {
             // Work begun under a plan from an earlier version still pays out.
             if let Some(d) = content.strategy.as_ref().and_then(|s| s.agenda(focus)) {
                 self.apply_effects(content, id, &d.effects, &d.name);
@@ -80,7 +82,7 @@ impl World {
         self.focus_give(content, id, &f);
         self.focus_sets_term(content, id, focus);
         // The other road is no longer taken, so its mark on the country fades.
-        let plan = focus_plan(id).expect("plan");
+        let plan = self.focus_plan(id).expect("plan");
         for rival in plan.rivals(focus).iter().filter_map(|r| plan.focus(r)) {
             for reward in rival.rewards() {
                 if let FocusReward::Spirit(key) = reward {
@@ -118,7 +120,7 @@ impl World {
         }
     }
     fn focus_retry(&mut self, content: &Content, id: &CountryId) {
-        let Some(plan) = focus_plan(id) else {
+        let Some(plan) = self.focus_plan(id) else {
             return;
         };
         let day = self.day;
@@ -150,10 +152,104 @@ impl World {
         }
     }
 
+    // ---- Missions with an end ---------------------------------------------------------
+
+    /// The days of a mission run from the moment the way to it is free. One that is met on its
+    /// last day counts even if nobody claimed it.
+    fn focus_missions(&mut self, content: &Content, id: &CountryId) {
+        let Some(plan) = self.focus_plan(id) else {
+            return;
+        };
+        let day = self.day;
+        for f in plan.timed() {
+            let record = self.focus_record(id);
+            if record.is_some_and(|r| r.missed.contains_key(f.id))
+                || self.nation(id).completed.iter().any(|c| c == f.id)
+            {
+                continue;
+            }
+            let end = record.and_then(|r| r.terms.get(f.id)).copied();
+            if !self.focus_reached(content, id, plan, f) {
+                if end.is_some() {
+                    self.focus_record_mut(id).terms.remove(f.id);
+                }
+                continue;
+            }
+            let own = id == &self.player;
+            match end {
+                None => {
+                    let end = CampaignDay::new(day.units() + f.within);
+                    self.focus_record_mut(id).terms.insert(f.id.into(), end);
+                    let until = spelled(end);
+                    self.event(
+                        id,
+                        own,
+                        format!("A new mission: {}, until {until}.", f.name),
+                    );
+                }
+                Some(end) if end > day => {}
+                Some(_) if self.focus_status(content, id, f.id) == FocusStatus::Open => {
+                    self.focus_complete(content, id, f.id);
+                }
+                Some(_) => {
+                    let record = self.focus_record_mut(id);
+                    record.terms.remove(f.id);
+                    record.missed.insert(f.id.into(), day);
+                    let next: Vec<&str> = (plan.focuses.iter())
+                        .filter(|o| o.lost.contains(&f.id))
+                        .map(|o| o.name)
+                        .collect();
+                    let next = match next.as_slice() {
+                        [] => String::new(),
+                        list => format!(" Another way opens: {}.", list.join(", ")),
+                    };
+                    self.event(id, own, format!("Mission missed: {}.{next}", f.name));
+                }
+            }
+        }
+    }
+    /// Everything before a mission is done and the path to it is open.
+    fn focus_reached(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        plan: &FocusPlan,
+        f: &NationalFocus,
+    ) -> bool {
+        self.focus_missing(id, plan, f).is_empty()
+            && self.focus_blocker(id, f.id).is_none()
+            && self.focus_open_reason(content, id, f).is_none()
+    }
+    /// After a part of the plan went: what waits in line for work that is gone leaves too.
+    pub(super) fn focus_settle_queue(&mut self, id: &CountryId) {
+        let Some(plan) = self.focus_plan(id) else {
+            return;
+        };
+        let queue = std::mem::take(&mut self.focus_record_mut(id).queue);
+        let done = |k: &str| {
+            let n = self.nation(id);
+            n.completed.iter().any(|c| c == k) || n.agenda.as_ref().is_some_and(|a| a.id == k)
+        };
+        let missed = |k: &str| (self.focus_record(id)).is_some_and(|r| r.missed.contains_key(k));
+        let mut kept: Vec<String> = vec![];
+        for q in queue {
+            let coming = |k: &&'static str| done(k) || kept.iter().any(|c| c == *k);
+            let ok = plan.focus(&q).is_some_and(|f| {
+                f.all.iter().all(&coming)
+                    && (f.any.is_empty() || f.any.iter().any(&coming))
+                    && (f.lost.is_empty() || f.lost.iter().any(|k| missed(k)))
+            });
+            if ok {
+                kept.push(q);
+            }
+        }
+        self.focus_record_mut(id).queue = kept;
+    }
+
     // ---- National spirits ----------------------------------------------------------
 
     pub(super) fn begin_focus_spirit(&mut self, content: &Content, id: &CountryId, key: &str) {
-        let Some(s) = focus_plan(id).and_then(|p| p.spirit(key)) else {
+        let Some(s) = self.focus_plan(id).and_then(|p| p.spirit(key)) else {
             return;
         };
         let since = self.day;
@@ -181,7 +277,7 @@ impl World {
         }
     }
     pub(super) fn end_focus_spirit(&mut self, id: &CountryId, key: &str) {
-        let Some(s) = focus_plan(id).and_then(|p| p.spirit(key)) else {
+        let Some(s) = self.focus_plan(id).and_then(|p| p.spirit(key)) else {
             return;
         };
         let record = self.focus_record_mut(id);
@@ -198,7 +294,7 @@ impl World {
         }
     }
     fn focus_spirits_fade(&mut self, content: &Content, id: &CountryId) {
-        let Some(plan) = focus_plan(id) else {
+        let Some(plan) = self.focus_plan(id) else {
             return;
         };
         let day = self.day;
@@ -240,7 +336,7 @@ impl World {
             }
         }
         for (letter, key, arrives) in due {
-            let Some(l) = focus_plan(id).and_then(|p| p.letter(&key)) else {
+            let Some(l) = self.focus_plan(id).and_then(|p| p.letter(&key)) else {
                 continue;
             };
             if arrives {
@@ -268,7 +364,7 @@ impl World {
             return;
         };
         let key = record.letters.remove(at).key;
-        let Some(l) = focus_plan(id).and_then(|p| p.letter(&key)) else {
+        let Some(l) = self.focus_plan(id).and_then(|p| p.letter(&key)) else {
             return;
         };
         let (label, rewards) = l.answers[answer.min(l.answers.len() - 1)];
@@ -295,7 +391,7 @@ impl World {
         if old == regime && seen == government {
             return;
         }
-        let Some(plan) = focus_plan(id) else {
+        let Some(plan) = self.focus_plan(id) else {
             return;
         };
         let fits = |f: &NationalFocus| self.focus_open_reason(content, id, f).is_none();
@@ -412,7 +508,7 @@ impl World {
             started: CampaignDay::new(day.units().saturating_sub(worked)),
             ready: CampaignDay::new(day.units() + days),
         });
-        let title = focus_title(content, id, focus);
+        let title = self.focus_title(content, id, focus);
         let verb = if worked > 0 {
             "taken up again"
         } else {
@@ -433,9 +529,14 @@ impl World {
         let day = self.day;
         let fail = |id: &CountryId| Err(format!("Invalid national focus state: {}", id.0));
         for (id, r) in &state.focuses.nations {
-            let (Some(n), Some(plan)) = (state.nations.get(id), focus_plan(id)) else {
+            // Before anything reads the plan: a damaged brief makes none.
+            if !self.focus_brief_sound(content, id) {
+                return fail(id);
+            }
+            let (Some(n), Some(plan)) = (state.nations.get(id), self.focus_plan(id)) else {
                 return fail(id);
             };
+            let timed = |f: &String| plan.focus(f).is_some_and(|f| f.within > 0);
             let known = |f: &String| plan.focus(f).is_some();
             let done = |f: &String| n.completed.contains(f);
             let running = |f: &String| n.agenda.as_ref().is_some_and(|a| &a.id == f);
@@ -464,6 +565,12 @@ impl World {
                         .is_none_or(|f| f.rewards().nth(w.reward).is_none())
                 })
                 || r.finished.iter().any(|(f, x)| !done(f) || x.day > day)
+                || r.terms
+                    .keys()
+                    .any(|f| !timed(f) || done(f) || r.missed.contains_key(f))
+                || r.missed
+                    .iter()
+                    .any(|(f, d)| !timed(f) || done(f) || *d > day)
             {
                 return fail(id);
             }
@@ -472,7 +579,8 @@ impl World {
         let rules = content.strategy.as_ref().expect("strategy rules");
         for (id, n) in &state.nations {
             let known = |f: &str| {
-                rules.agenda(f).is_some() || focus_plan(id).is_some_and(|p| p.focus(f).is_some())
+                rules.agenda(f).is_some()
+                    || self.focus_plan(id).is_some_and(|p| p.focus(f).is_some())
             };
             if !n.completed.iter().all(|f| known(f))
                 || n.agenda.as_ref().is_some_and(|a| !known(&a.id))
@@ -483,17 +591,16 @@ impl World {
         Ok(())
     }
 }
-/// The local name of a focus, or of an agenda from an earlier plan.
-pub fn focus_title(content: &Content, id: &CountryId, focus: &str) -> String {
-    focus_plan(id)
-        .and_then(|p| p.focus(focus))
-        .map(|f| f.name.to_string())
-        .or_else(|| {
-            content
-                .strategy
-                .as_ref()
-                .and_then(|s| s.agenda(focus))
-                .map(|a| a.name.clone())
-        })
-        .unwrap_or_else(|| focus.into())
+impl World {
+    /// The local name of a focus, or of an agenda from an earlier plan.
+    pub fn focus_title(&self, content: &Content, id: &CountryId, focus: &str) -> String {
+        self.focus_plan(id)
+            .and_then(|p| p.focus(focus))
+            .map(|f| f.name.to_string())
+            .or_else(|| {
+                let old = content.strategy.as_ref().and_then(|s| s.agenda(focus));
+                old.map(|a| a.name.clone())
+            })
+            .unwrap_or_else(|| focus.into())
+    }
 }

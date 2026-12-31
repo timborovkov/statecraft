@@ -8,7 +8,7 @@ fn quoted(content: &Content, world: &World, action: &StrategyAction) -> bool {
 /// A focus that can start today: at the root of the plan, quick, and closing no other road.
 pub fn focus(content: &Content, world: &World) -> Option<&'static NationalFocus> {
     let me = &world.player;
-    let plan = sim_core::focus_plan(me)?;
+    let plan = world.focus_plan(me)?;
     plan.focuses
         .iter()
         .filter(|f| !f.is_mission() && plan.rivals(f.id).is_empty())

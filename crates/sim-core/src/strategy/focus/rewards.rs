@@ -30,6 +30,17 @@ impl FocusDeal {
         }
     }
 }
+/// Where in the country a site is meant to rise. The nearest fit counts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FocusPlace {
+    Capital,
+    /// The province with the least output for its people.
+    Poorest,
+    Restive,
+    Coast,
+    /// Where most of that work is done already.
+    Usual,
+}
 /// One consequence of a focus or of an answer to a letter.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum FocusReward {
@@ -55,6 +66,19 @@ pub enum FocusReward {
     Cohesion(i32),
     Rivalry(&'static str),
     Factory(Good),
+    /// The state orders a named building in a kind of province. Its cost in hundredths of a
+    /// percent of GDP comes out of the construction budget.
+    Site(&'static str, FocusPlace, i32),
+    /// Every building of a kind goes over to a named method; the state pays for the refit.
+    Method(&'static str, &'static str),
+    /// A licence on one good: percent of duty on what comes in and on what goes out.
+    Duty(&'static str, i32, i32),
+    /// A reserve of one good that lasts so many days.
+    Reserve(&'static str, i32),
+    /// Investors abroad buy this percent of a kind of business, and take their part of its
+    /// profits home from then on.
+    Investors(&'static str, i32),
+    // Know-how and specialities join this list when the economy has them (#87, #88).
     /// Better work in a group of industries, in percent.
     Skill(Good, i32),
     Project(&'static str),
@@ -116,6 +140,11 @@ impl FocusReward {
             Self::JoinOrg(_) | Self::Cohesion(_) => "users_three",
             Self::Rivalry(_) => "sword",
             Self::Factory(_) => "factory",
+            Self::Site(..) => "hard_hat",
+            Self::Method(..) => "gear",
+            Self::Duty(..) => "scales",
+            Self::Reserve(..) => "package",
+            Self::Investors(..) => "briefcase",
             Self::Skill(..) => "gear",
             Self::Project(_) => "hard_hat",
             Self::Tech(_) | Self::Research(_) => "atom",
@@ -151,6 +180,7 @@ impl FocusReward {
             | Self::Succession(v)
             | Self::Talks(_, v) => Some(*v > 0),
             Self::Factory(_)
+            | Self::Site(..)
             | Self::Skill(..)
             | Self::Tech(_)
             | Self::Research(_)
@@ -237,7 +267,7 @@ impl World {
                 },
             )
         };
-        let plan = focus_plan(id);
+        let plan = self.focus_plan(id);
         match reward {
             R::Gain(kind, v) => effect(*kind, *v, None),
             R::Toward(code, v) => effect(EffectKind::Opinion, *v, Some(code)),
@@ -324,6 +354,65 @@ impl World {
                 "A new plant at no cost: {}, one more level",
                 good.info().industry.to_lowercase()
             ),
+            R::Site(kind, at, size) => match self.focus_site(id, kind, *at, self.focus_levels(content, id, kind, *size)) {
+                Some(province) => format!(
+                    "The state builds {} in {}, for {} from the construction budget",
+                    kind_name(kind),
+                    self.province_name(content, &province),
+                    money_text(self.bps(content, id, *size))
+                ),
+                None => format!("No room for {} anywhere: 12 of cash instead", kind_name(kind)),
+            },
+            R::Method(kind, way) => {
+                let what = kind_name(kind);
+                match self.focus_method(id, kind, way) {
+                    Some(Way::Used) => format!("{what}: {} is the rule already", way.to_lowercase()),
+                    Some(Way::Unknown(needs)) => format!(
+                        "New way of working in {what}: {}. Waits up to three years for this technology: {}",
+                        way.to_lowercase(),
+                        opener(&needs).map_or("unknown yet", |t| t.name)
+                    ),
+                    _ => format!(
+                        "New way of working in {what}: {}. The refit comes out of the construction budget",
+                        way.to_lowercase()
+                    ),
+                }
+            }
+            R::Duty(good, come, leave) => {
+                let mut parts = vec![];
+                for (what, rate) in [("on imports", come), ("on exports", leave)] {
+                    match rate.signum() {
+                        1 => parts.push(format!("{rate}% duty {what}")),
+                        -1 => parts.push(format!("{}% paid by the Treasury {what}", -rate)),
+                        _ => {}
+                    }
+                }
+                if parts.is_empty() {
+                    parts.push("free trade".into());
+                }
+                let bound = if self.focus_own_border(id) {
+                    ""
+                } else {
+                    ". Waits while a customs union sets the duties"
+                };
+                format!("Licence for {}: {}{bound}", good_name(good), parts.join(", "))
+            }
+            R::Reserve(good, days) => format!(
+                "A national reserve of {} for {days} days, bought at market prices",
+                good_name(good)
+            ),
+            R::Investors(kind, share) => {
+                let sum = self.focus_stake(id, kind, *share).2 / ECO_MILLION;
+                if sum == 0 {
+                    format!("Investors abroad look at {}; there is little to buy today", kind_name(kind))
+                } else {
+                    format!(
+                        "Investors abroad buy {share}% of {} for {}. The same part of the profits leaves the country from then on",
+                        kind_name(kind),
+                        money_text(sum)
+                    )
+                }
+            }
             R::Skill(good, percent) => format!(
                 "{} make {percent}% more with the same people, over some years",
                 good.info().industry
@@ -536,6 +625,60 @@ impl World {
                     plain(self, EffectKind::Cash, 12, None);
                 }
             }
+            R::Site(kind, at, size) => {
+                let levels = self.focus_levels(content, id, kind, *size);
+                let place = self.focus_site(id, kind, *at, levels);
+                match (place, eco_table().kind(kind)) {
+                    (Some(place), Some(k)) => {
+                        self.st_mut().economy.order_site(&place, k, levels);
+                    }
+                    _ => plain(self, EffectKind::Cash, 12, None),
+                }
+            }
+            R::Method(kind, way) => match self.focus_method(id, kind, way) {
+                Some(Way::Ready(k, group, method)) => {
+                    let economy = &mut self.st_mut().economy;
+                    economy.order_method(&id.0, k, group, method);
+                }
+                Some(Way::Used) => {}
+                _ => return Later,
+            },
+            R::Duty(good, come, leave) => {
+                if !self.focus_own_border(id) {
+                    return Later;
+                }
+                if let (Some(g), Some(b)) = (
+                    eco_table().good(good),
+                    self.st_mut().economy.books.get_mut(&id.0),
+                ) {
+                    b.border.insert(g as u8, [*come, *leave]);
+                }
+            }
+            R::Reserve(good, days) => self.keep_reserve(id, good, *days),
+            R::Investors(kind, share) => {
+                let (private, state, _) = self.focus_stake(id, kind, *share);
+                if private + state == 0 {
+                    return Later;
+                }
+                if let Some(k) = eco_table().kind(kind) {
+                    self.st_mut().economy.sell_abroad(&id.0, k, *share);
+                }
+                let why = "Shares sold to investors abroad";
+                self.pay(
+                    id,
+                    Account::External,
+                    Account::Firms,
+                    private / ECO_MILLION,
+                    why,
+                );
+                self.pay(
+                    id,
+                    Account::External,
+                    Account::Treasury,
+                    state / ECO_MILLION,
+                    why,
+                );
+            }
             R::Skill(good, percent) => self.grant_skill(id, *good, *percent),
             R::Project(key) => {
                 let Some(p) = project(key) else {
@@ -650,5 +793,110 @@ impl World {
             self.event(id, false, format!("Not carried out: {reason}"));
         }
         self.nation_mut(id).influence = before;
+    }
+}
+/// The technology that brings a way of working.
+fn opener(way: &str) -> Option<&'static Tech> {
+    let opens = |e: &TechEffect| matches!(e, TechEffect::Opens(k) if *k == way);
+    TECHS.iter().find(|t| t.effects.iter().any(opens))
+}
+/// Where a country stands with a way of working.
+enum Way {
+    Used,
+    Unknown(String),
+    /// Kind of building, group of methods and place in it.
+    Ready(usize, usize, u8),
+}
+impl World {
+    fn focus_own_border(&self, id: &CountryId) -> bool {
+        let land = self.st().economy.lands.get(&id.0);
+        land.is_some_and(|l| l.market == id.0)
+    }
+    /// Hundredths of a level of a building that a part of GDP pays for.
+    fn focus_levels(&self, content: &Content, id: &CountryId, kind: &str, bps: i32) -> i64 {
+        let e = &self.st().economy;
+        let Some((k, place)) = eco_table()
+            .kind(kind)
+            .zip(e.places_of(&id.0).max_by_key(|p| p.hands))
+        else {
+            return 0;
+        };
+        let money = i128::from(self.bps(content, id, bps)) * i128::from(ECO_MILLION);
+        let cost = e.forecast(place, &e.new_building(place, k)).cost.max(1);
+        ((money * 100 / i128::from(cost)) as i64).clamp(1, 2000)
+    }
+    /// The province that fits a wish best and still has room.
+    pub(super) fn focus_site(
+        &self,
+        id: &CountryId,
+        kind: &str,
+        at: FocusPlace,
+        size: i64,
+    ) -> Option<String> {
+        let e = &self.st().economy;
+        let (k, land) = eco_table().kind(kind).zip(e.lands.get(&id.0))?;
+        let info = &eco_table().kinds[k];
+        let fit = |p: &EcoPlace| -> i64 {
+            let facts = province_profile(&p.id);
+            let known = |f: fn(&ProvinceProfile) -> i64| facts.map_or(0, f);
+            let there = p.building(k).map_or(0, |b| b.staff);
+            match at {
+                FocusPlace::Capital => i64::from(seat_province(id) == Some(p.id.as_str())),
+                FocusPlace::Poorest => {
+                    -known(|f| i64::from(f.economy) * 1000 / i64::from(f.people).max(1))
+                }
+                FocusPlace::Restive => known(|f| i64::from(f.restive)),
+                FocusPlace::Coast => i64::from(province_has_coast(&p.id)),
+                FocusPlace::Usual => there,
+            }
+        };
+        e.places_of(&id.0)
+            .filter(|p| p.room_for(info, &land.queue) >= size)
+            .max_by_key(|p| (fit(p), p.hands, std::cmp::Reverse(&p.id)))
+            .map(|p| p.id.clone())
+    }
+    fn focus_method(&self, id: &CountryId, kind: &str, way: &str) -> Option<Way> {
+        let e = &self.st().economy;
+        let (k, land) = eco_table().kind(kind).zip(e.lands.get(&id.0))?;
+        let methods = &eco_table().kinds[k].methods;
+        let (group, at) = (0..methods.len()).find_map(|g| {
+            let at = methods[g].iter().position(|m| m.name == way)?;
+            Some((g, at))
+        })?;
+        let needs = &methods[group][at].needs;
+        if !needs.is_empty() && !land.known.contains(needs) {
+            return Some(Way::Unknown(needs.clone()));
+        }
+        let mut all = e.places_of(&id.0).filter_map(|p| p.building(k)).peekable();
+        all.peek()?;
+        // A better way of the same group is never given up for an older one.
+        let done = |b: &EcoBuilding| {
+            let now = usize::from(b.method[group]);
+            now == at || group == 0 && now > at
+        };
+        Some(if all.all(done) {
+            Way::Used
+        } else {
+            Way::Ready(k, group, at as u8)
+        })
+    }
+    /// Dollars that investors abroad pay to private owners and to the state for a part of a
+    /// kind of business, and the sum.
+    fn focus_stake(&self, id: &CountryId, kind: &str, percent: i32) -> (i64, i64, i64) {
+        let e = &self.st().economy;
+        let Some(k) = eco_table().kind(kind) else {
+            return (0, 0, 0);
+        };
+        let (mut private, mut state) = (0, 0);
+        for p in e.places_of(&id.0) {
+            let Some(b) = p.building(k) else { continue };
+            let worth = e.worth_of(&p.id, k);
+            let (a, b) = b.stake(i64::from(percent) * 10);
+            private += eco_part(worth, a, 1000);
+            state += eco_part(worth, b, 1000);
+        }
+        let whole = |v: i64| v / ECO_MILLION * ECO_MILLION;
+        let (private, state) = (whole(private), whole(state));
+        (private, state, private + state)
     }
 }

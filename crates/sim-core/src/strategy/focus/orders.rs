@@ -10,10 +10,12 @@ impl World {
     ) -> Result<Quote, String> {
         let mut q = Quote::default();
         let nation = self.nation(id);
-        let plan = focus_plan(id).ok_or("This government has no national plan.")?;
+        let plan = self
+            .focus_plan(id)
+            .ok_or("This government has no national plan.")?;
         let empty = FocusRecord::default();
         let record = self.focus_record(id).unwrap_or(&empty);
-        let title = |f: &str| focus_title(content, id, f);
+        let title = |f: &str| self.focus_title(content, id, f);
         let rewards = |list: &mut Vec<String>, f: &NationalFocus| {
             list.extend(f.rewards().map(|r| self.focus_reward_text(content, id, r)));
             let shut: Vec<&str> = plan
@@ -79,6 +81,10 @@ impl World {
                         || record.queue.iter().any(|c| c == *k)
                         || nation.agenda.as_ref().is_some_and(|a| a.id == **k)
                 };
+                let missed = |k: &&'static str| record.missed.contains_key(*k);
+                if !f.lost.is_empty() && !f.lost.iter().any(missed) {
+                    return Err("It opens only if a mission is missed.".into());
+                }
                 if !f.all.iter().all(&coming) || !f.any.is_empty() && !f.any.iter().any(coming) {
                     return Err("Put the focuses it needs in line first.".into());
                 }
@@ -168,37 +174,20 @@ impl World {
             FocusOrder::Start { focus } => self.focus_begin(content, id, focus, quote),
             FocusOrder::Queue { focus } => {
                 self.focus_record_mut(id).queue.push(focus.clone());
-                let title = focus_title(content, id, focus);
+                let title = self.focus_title(content, id, focus);
                 self.event(id, false, format!("Next in the national plan: {title}."));
             }
             FocusOrder::Unqueue { focus } => {
                 // Whatever builds on it has to leave the line too.
-                let plan = focus_plan(id).expect("plan");
-                let done = self.nation(id).completed.clone();
-                let running = self.nation(id).agenda.as_ref().map(|a| a.id.clone());
-                let queue = std::mem::take(&mut self.focus_record_mut(id).queue);
-                let mut kept: Vec<String> = vec![];
-                for q in queue.into_iter().filter(|q| q != focus) {
-                    let coming = |k: &&'static str| {
-                        done.iter().any(|c| c == *k)
-                            || kept.iter().any(|c| c == *k)
-                            || running.as_deref() == Some(*k)
-                    };
-                    let ok = plan.focus(&q).is_some_and(|f| {
-                        f.all.iter().all(&coming) && (f.any.is_empty() || f.any.iter().any(coming))
-                    });
-                    if ok {
-                        kept.push(q);
-                    }
-                }
-                self.focus_record_mut(id).queue = kept;
-                let title = focus_title(content, id, focus);
+                self.focus_record_mut(id).queue.retain(|q| q != focus);
+                self.focus_settle_queue(id);
+                let title = self.focus_title(content, id, focus);
                 self.event(id, false, format!("No longer in line: {title}."));
             }
             FocusOrder::Pause => {
                 let day = self.day.units();
                 if let Some(a) = self.nation_mut(id).agenda.take() {
-                    let title = focus_title(content, id, &a.id);
+                    let title = self.focus_title(content, id, &a.id);
                     self.focus_record_mut(id).paused.push(PausedFocus {
                         done: day.saturating_sub(a.started.units()),
                         days: a.ready.units() - a.started.units(),
@@ -214,7 +203,7 @@ impl World {
                 self.focus_record_mut(id)
                     .paused
                     .retain(|p| &p.focus != focus);
-                let title = focus_title(content, id, focus);
+                let title = self.focus_title(content, id, focus);
                 self.event(id, false, format!("National focus abandoned: {title}."));
             }
             FocusOrder::Claim { focus } => self.focus_complete(content, id, focus),

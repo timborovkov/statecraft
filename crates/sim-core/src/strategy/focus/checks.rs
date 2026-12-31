@@ -558,3 +558,204 @@ fn words_keep_the_promises_of_the_project() {
         assert!(plan.focuses.iter().all(|f| f.name.chars().count() <= 48));
     }
 }
+
+// ---- Parts that come and go ------------------------------------------------------------
+
+/// Chad with the trial parts: a real campaign, only the parts are made up.
+fn trial(government: &str) -> (Content, World, CountryId) {
+    let (content, mut world) = campaign("TCD");
+    let id = CountryId("TCD".into());
+    world
+        .focus_exchange(&content, &id, trial_brief(government))
+        .unwrap();
+    world.validate(&content).unwrap();
+    (content, world, id)
+}
+fn trial_brief(government: &str) -> FocusBrief {
+    let words = [
+        ("land", "Chad"),
+        ("capital", "N'Djamena"),
+        ("second", "Moundou"),
+        ("poorest", "the Desert North"),
+        ("restive", "the Desert North"),
+        ("coast", "N'Djamena"),
+        ("near", "CMR"),
+        ("near_name", "Cameroon"),
+        ("next", "SDN"),
+        ("next_name", "Sudan"),
+        ("region", "africa"),
+        ("region_name", "Central Africa"),
+        ("mine", "gold_mine"),
+        ("ore", "gold"),
+        ("ore_name", "gold"),
+        ("estate", "fibre_estate"),
+        ("crop", "fibres"),
+        ("crop_name", "cotton"),
+        ("maker", "textile_mill"),
+    ];
+    let words = words.map(|(k, w)| (k.to_string(), w.to_string()));
+    FocusBrief::new(vec![government.into(), "trial_mines".into()], words.into())
+}
+fn done(content: &Content, world: &mut World, id: &CountryId, focus: &str) {
+    world.focus_complete(content, id, focus);
+    world.validate(content).unwrap();
+}
+
+#[test]
+fn a_plan_of_parts_uses_every_new_means() {
+    let (content, mut world, id) = trial("trial_votes");
+    let plan = world.focus_plan(&id).unwrap();
+    assert_eq!(plan.module_of("trial_pit").unwrap().key, "trial_mines");
+    // The words of the country are filled in, also at the start of a sentence.
+    let pit = plan.focus("trial_pit").unwrap();
+    assert_eq!(pit.name, "Pits of the Desert North");
+    assert_eq!(
+        pit.text,
+        "The Desert North has gold, and Cameroon wants it."
+    );
+    for f in &plan.focuses {
+        assert!(
+            !f.name.contains(['{', '@']) && !f.text.contains(['{', '@']),
+            "{}",
+            f.id
+        );
+    }
+    for (owner, r) in every_reward(plan) {
+        let text = world.focus_reward_text(&content, &id, &r);
+        assert!(!text.contains(['{', '@', '_']), "{owner}: {text}");
+    }
+    let economy = |w: &World| w.st().economy.clone();
+    let before = economy(&world);
+    let shares = |e: &EcoState| -> i64 {
+        (e.places_of("TCD").flat_map(|p| &p.buildings))
+            .map(|b| b.abroad)
+            .sum()
+    };
+    done(&content, &mut world, &id, "trial_pit");
+    assert_eq!(
+        economy(&world).lands["TCD"].queue.len(),
+        before.lands["TCD"].queue.len() + 1,
+        "a named building is on order"
+    );
+    done(&content, &mut world, &id, "trial_way");
+    done(&content, &mut world, &id, "trial_licence");
+    let gold = eco_table().good("gold").unwrap() as u8;
+    let grain = eco_table().good("grain").unwrap() as u8;
+    assert_eq!(economy(&world).books["TCD"].border[&gold], [0, 10]);
+    assert!(economy(&world).lands["TCD"].stores[&gold].goal > 0);
+    done(&content, &mut world, &id, "trial_investors");
+    assert!(shares(&economy(&world)) > shares(&before));
+    for (owner, c) in conditions(plan) {
+        let text = world.focus_check(&content, &id, &c).line();
+        assert!(!text.contains(['{', '@', '_']), "{owner}: {text}");
+    }
+    world.advance(&content, DaySpan::new(60)).unwrap();
+    world.validate(&content).unwrap();
+    assert!(economy(&world).lands["TCD"].stores[&grain].goal > 0);
+}
+
+#[test]
+fn a_missed_mission_opens_another_step() {
+    let (content, mut world, id) = trial("trial_votes");
+    let status = |w: &World, f: &str| w.focus_status(&content, &w.player.clone(), f);
+    assert!(matches!(
+        status(&world, "trial_second"),
+        FocusStatus::Locked(_)
+    ));
+    done(&content, &mut world, &id, "trial_pit");
+    world.advance(&content, DaySpan::new(20)).unwrap();
+    let end = world.focus_term(&id, "trial_first").expect("time runs");
+    assert!(world.focus_path(&content, &id, "trial_second").is_empty());
+    let text = crate::persistence::encode(&world, &content).unwrap();
+    world = crate::persistence::decode(&text, &content).unwrap();
+    assert_eq!(world.focus_term(&id, "trial_first"), Some(end));
+    let left = end.units() - world.day.units() + 10;
+    world.advance(&content, DaySpan::new(left)).unwrap();
+    world.validate(&content).unwrap();
+    assert!(matches!(
+        status(&world, "trial_first"),
+        FocusStatus::Closed(_)
+    ));
+    assert_eq!(status(&world, "trial_second"), FocusStatus::Open);
+    // The chain goes on from there.
+    done(&content, &mut world, &id, "trial_second");
+    world.advance(&content, DaySpan::new(20)).unwrap();
+    assert!(world.focus_term(&id, "trial_third").is_some());
+    assert_eq!(status(&world, "trial_third"), FocusStatus::Open);
+}
+
+#[test]
+fn parts_are_exchanged_and_what_was_done_stays() {
+    let (content, mut world, id) = trial("trial_votes");
+    for f in ["trial_pit", "trial_ballot", "trial_count"] {
+        done(&content, &mut world, &id, f);
+    }
+    assert!(world.focus_plan(&id).unwrap().focus("trial_met").is_none());
+    world
+        .focus_exchange(&content, &id, trial_brief("trial_army"))
+        .unwrap();
+    world.validate(&content).unwrap();
+    let plan = world.focus_plan(&id).unwrap();
+    // Finished work is still there and still counts; the mark of the old rule is gone.
+    assert!(plan.focus("trial_ballot").is_some() && plan.focus("trial_met").is_some());
+    assert!(matches!(
+        world.focus_status(&content, &id, "trial_ballot"),
+        FocusStatus::Done(Some(_))
+    ));
+    let marks: Vec<&str> = world
+        .focus_spirits(&id)
+        .iter()
+        .map(|(s, _)| s.key)
+        .collect();
+    assert!(marks.contains(&"trial_curfew") && !marks.contains(&"trial_trust"));
+    done(&content, &mut world, &id, "trial_parade");
+    done(&content, &mut world, &id, "trial_met");
+    // The save remembers the parts, and the loaded campaign goes on in the same way.
+    let text = crate::persistence::encode(&world, &content).unwrap();
+    let mut loaded = crate::persistence::decode(&text, &content).unwrap();
+    assert_eq!(loaded, world);
+    assert_eq!(
+        loaded.focus_plan(&id).unwrap().focuses.len(),
+        world.focus_plan(&id).unwrap().focuses.len()
+    );
+    for w in [&mut loaded, &mut world] {
+        w.advance(&content, DaySpan::new(30)).unwrap();
+    }
+    assert_eq!(loaded, world);
+    // Back again: nothing is lost and nothing is there twice.
+    world
+        .focus_exchange(&content, &id, trial_brief("trial_votes"))
+        .unwrap();
+    world.validate(&content).unwrap();
+    let ids: Vec<&str> = world
+        .focus_plan(&id)
+        .unwrap()
+        .focuses
+        .iter()
+        .map(|f| f.id)
+        .collect();
+    assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(), ids.len());
+    assert!(ids.contains(&"trial_parade") && ids.contains(&"trial_met"));
+}
+
+#[test]
+fn a_damaged_brief_is_refused() {
+    let (content, mut world, id) = trial("trial_votes");
+    let mut wrong = trial_brief("trial_votes");
+    assert!(
+        world
+            .focus_exchange(
+                &content,
+                &id,
+                FocusBrief::new(vec!["no_such_part".into()], [].into())
+            )
+            .is_err()
+    );
+    wrong = FocusBrief::new(
+        wrong.modules().map(|m| m.key.to_string()).collect(),
+        (FOCUS_WORDS.iter())
+            .map(|(k, _)| (k.to_string(), "nowhere".to_string()))
+            .collect(),
+    );
+    assert!(world.focus_exchange(&content, &id, wrong).is_err());
+}

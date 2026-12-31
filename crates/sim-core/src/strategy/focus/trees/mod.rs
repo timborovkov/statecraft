@@ -53,24 +53,26 @@ mod vietnam;
 mod yugoslavia;
 
 /// Short names, so that a tree reads like a plan rather than like code.
-mod short {
+pub(super) mod short {
     use super::super::FocusLimb;
-    pub(super) use super::super::trunk::local;
-    pub(super) use super::super::{
-        FocusCondition as C, FocusDeal as D, FocusLate, FocusLetter, FocusReward as R,
-        FocusSpiritEnd as End, FocusTree, NationalFocus, spirit,
+    pub(in crate::strategy::focus) use super::super::trunk::local;
+    // Each tree takes the names it needs.
+    #[allow(unused_imports)]
+    pub(in crate::strategy::focus) use super::super::{
+        FocusCondition as C, FocusDeal as D, FocusLate, FocusLetter, FocusPlace as P,
+        FocusReward as R, FocusSpiritEnd as End, FocusTree, NationalFocus, spirit,
     };
-    pub(super) use crate::strategy::{
+    pub(in crate::strategy::focus) use crate::strategy::{
         Doctrine, EffectKind as E, FlashpointId as F, Good, GroupKind as G, OrgField, Pact, Regime,
         ServiceBranch as B, Statute as S, Wing,
     };
-    pub(super) const ECO: FocusLimb = FocusLimb::Economy;
-    pub(super) const SOC: FocusLimb = FocusLimb::Society;
-    pub(super) const STA: FocusLimb = FocusLimb::State;
-    pub(super) const WOR: FocusLimb = FocusLimb::World;
-    pub(super) const ARM: FocusLimb = FocusLimb::Arms;
+    pub(in crate::strategy::focus) const ECO: FocusLimb = FocusLimb::Economy;
+    pub(in crate::strategy::focus) const SOC: FocusLimb = FocusLimb::Society;
+    pub(in crate::strategy::focus) const STA: FocusLimb = FocusLimb::State;
+    pub(in crate::strategy::focus) const WOR: FocusLimb = FocusLimb::World;
+    pub(in crate::strategy::focus) const ARM: FocusLimb = FocusLimb::Arms;
     /// Work that takes time.
-    pub(super) const fn focus(
+    pub(in crate::strategy::focus) const fn focus(
         id: &'static str,
         limb: FocusLimb,
         name: &'static str,
@@ -81,7 +83,7 @@ mod short {
         NationalFocus::new(id, limb, name, icon, days, text)
     }
     /// A goal in the world, claimed when it is reached.
-    pub(super) const fn mission(
+    pub(in crate::strategy::focus) const fn mission(
         id: &'static str,
         limb: FocusLimb,
         name: &'static str,
@@ -90,7 +92,7 @@ mod short {
     ) -> NationalFocus {
         NationalFocus::new(id, limb, name, icon, 0, text)
     }
-    pub(super) const fn letter(
+    pub(in crate::strategy::focus) const fn letter(
         key: &'static str,
         title: &'static str,
         text: &'static str,
@@ -104,6 +106,9 @@ mod short {
         }
     }
 }
+/// Parts that a plan can be made of, and what opens where two of them meet.
+pub(super) const MODULES: &[super::FocusModule] = &[];
+pub(super) const CROSSINGS: &[super::FocusCrossing] = &[];
 /// The shared plan as it reads in each country built from the tables that has none of its own.
 pub fn default_focus_trees() -> &'static [FocusTree] {
     static TREES: std::sync::OnceLock<Vec<FocusTree>> = std::sync::OnceLock::new();

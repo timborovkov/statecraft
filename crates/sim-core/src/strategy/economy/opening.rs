@@ -1046,6 +1046,7 @@ impl EcoState {
             trade_gap: (0, 0),
             aid: 0,
             owed: 0,
+            away: 0,
             crowded: false,
             weather: EcoWeather::default(),
             stores: BTreeMap::new(),
