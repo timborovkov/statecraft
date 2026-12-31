@@ -475,7 +475,10 @@ impl World {
             R::Talks(at, v) => self.focus_stir_flashpoint(*at, 0, *v),
             R::Offer(code, pact) => {
                 let to = power(code);
-                let bound = self.st().has_pact(id, &to, *pact);
+                // Fellow members of a defence treaty have promised it already.
+                let bound = self.st().has_pact(id, &to, *pact)
+                    || *pact == Pact::Nonaggression
+                        && self.st().statecraft.orgs.pledged(&id.0, &to.0).is_some();
                 let order = StrategyAction::ProposePact {
                     target: to.clone(),
                     pact: *pact,
