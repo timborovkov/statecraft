@@ -7,6 +7,8 @@ use super::*;
 
 /// Governments the player could win over before a vote; more would be a campaign.
 pub const ORG_BARGAIN: usize = 3;
+/// Opinion at which the player may well want to stop what helps a government.
+const AT_ODDS: i32 = -10;
 const STAND_COST: i32 = 8;
 const STAND_FRIEND: i32 = 3;
 const STAND_FOE: i32 = -2;
@@ -18,6 +20,8 @@ const STAND_AGAINST: i32 = -7;
 pub enum VoteOutlook {
     /// The delegation's own ballot decides.
     Decides,
+    /// It passes unless the delegation alone vetoes it.
+    Veto,
     /// It falls the other way if these governments are won over as well.
     Open { support: bool, voters: Vec<String> },
     /// Nothing within reach changes it.
@@ -40,6 +44,13 @@ impl World {
         };
         let calm = with(Ballot::Abstain);
         let passes = calm.passes;
+        if passes
+            && calm.rule == OrgRule::Unanimity
+            && with(Ballot::Yes).passes
+            && !with(Ballot::No).passes
+        {
+            return VoteOutlook::Veto;
+        }
         if with(Ballot::Yes).passes != passes || with(Ballot::No).passes != passes {
             return VoteOutlook::Decides;
         }
@@ -84,6 +95,27 @@ impl World {
             }
         }
         VoteOutlook::Settled { passes }
+    }
+    /// Whether a vote may wait in the tray: nothing can turn it, or it passes without the
+    /// player and punishes nobody and favours nobody the player is at odds with.
+    pub fn vote_can_wait(&self, content: &Content, o: &Organisation, m: &OrgMotion) -> bool {
+        use OrgMotionKind as K;
+        let routine = || {
+            let harsh = matches!(
+                m.kind,
+                K::Suspend { .. } | K::Expel { .. } | K::Sanction { .. }
+            );
+            let me = &self.player;
+            let odds = m.kind.subject().is_some_and(|code| {
+                code == me.0 || self.st().opinion(me, &CountryId(code.into())) <= AT_ODDS
+            });
+            !harsh && !odds
+        };
+        match self.org_outlook(content, o, m) {
+            VoteOutlook::Settled { .. } => true,
+            VoteOutlook::Veto | VoteOutlook::Open { support: false, .. } => routine(),
+            VoteOutlook::Decides | VoteOutlook::Open { support: true, .. } => false,
+        }
     }
     /// Who brought a motion, about whom, and since when the matter has been open.
     pub fn why_vote(&self, content: &Content, o: &Organisation, m: &OrgMotion) -> String {

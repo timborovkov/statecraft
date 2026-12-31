@@ -61,13 +61,8 @@ impl World {
             [] => "no single measure stands out".into(),
             list => list.join(" and "),
         };
-        let opening = if mood < ANGRY {
-            "The angriest people are"
-        } else {
-            "The people it touches most are"
-        };
         Some(format!(
-            "{opening} {}: their mood is {mood} of 100, and what weighs most is {about}.",
+            "The angriest people are {}: their mood is {mood} of 100, and what weighs most is {about}.",
             followers(kind)
         ))
     }
@@ -77,14 +72,7 @@ impl World {
             return None;
         }
         let gauge = |g| self.story_gauge(content, id, g);
-        let standing = |code: &str| {
-            let them = CountryId(code.into());
-            Some(format!(
-                "Relations with {} stand at {}.",
-                name(content, &them),
-                signed(i64::from(self.st().opinion(id, &them)))
-            ))
-        };
+        let standing = |code: &str| Some(self.relation_words(content, id, &CountryId(code.into())));
         let plain = |text: String| Some(text);
         match fact {
             If::Did(mark) => {
@@ -109,7 +97,7 @@ impl World {
                     Gauge::Prestige => plain(format!("Your standing abroad is {v} of 100.")),
                     Gauge::Energy => plain(format!("The power supply covers {v}% of the need.")),
                     Gauge::Food => plain(format!("The food supply covers {v}% of the need.")),
-                    Gauge::Tension => plain(format!("World tension stands at {v} of 100.")),
+                    Gauge::Tension => plain(self.tension_words(content)),
                     Gauge::Office => plain(format!(
                         "Your government has been in office since {}.",
                         spelled(self.polity_of(id).office_since)
@@ -152,11 +140,82 @@ impl World {
             If::Opening => plain("The country is preparing for free elections.".into()),
             If::Closing => plain("The country is preparing to end free elections.".into()),
             If::NoVote => plain("People expect a parliament and have none.".into()),
-            If::Either(list) => list.iter().find_map(|f| self.fact_words(content, id, *f)),
+            If::Either(list) => {
+                // Every one that holds is a part of the reason.
+                let all: Vec<String> = (list.iter())
+                    .filter_map(|f| self.fact_words(content, id, *f))
+                    .collect();
+                (!all.is_empty()).then(|| all.join(" "))
+            }
+            If::Happy(kind, _) => plain(format!(
+                "The mood of {} is {} of 100.",
+                followers(kind),
+                self.polity_of(id).group(kind).mood
+            )),
             _ => None,
         }
     }
-    /// The people a card's answers touch, and how they feel today.
+    fn relation_words(&self, content: &Content, id: &CountryId, them: &CountryId) -> String {
+        let opinion = self.st().opinion(id, them);
+        let plain = format!(
+            "Relations with {} stand at {}.",
+            name(content, them),
+            signed(i64::from(opinion))
+        );
+        let quarrel = (opinion < 0 && id == &self.player)
+            .then(|| self.grievance(content, them))
+            .flatten();
+        match quarrel {
+            Some(why) => format!("{plain} {why}"),
+            None => plain,
+        }
+    }
+    /// How tense the world is, and which war or quarrel is behind it, since when.
+    pub(super) fn tension_words(&self, content: &Content) -> String {
+        let state = self.st();
+        let who = |c: &CountryId| name(content, c);
+        let war = (state.wars.iter())
+            .max_by_key(|w| (w.started, w.id))
+            .map(|w| {
+                format!(
+                    "{} and {} have been at war since {}.",
+                    who(&w.attacker),
+                    who(&w.defender),
+                    spelled(w.started)
+                )
+            });
+        let quarrel = || {
+            let list = state.statecraft.incidents.iter().filter(|i| i.left < 0);
+            list.min_by_key(|i| (i.left, std::cmp::Reverse(i.day)))
+                .map(|i| {
+                    format!(
+                        "The worst quarrel, between {} and {}, goes back to {}: “{}”.",
+                        who(&i.actor),
+                        who(&i.target),
+                        spelled(i.day),
+                        i.text
+                    )
+                })
+        };
+        let dispute = || {
+            let open = (state.statecraft.flashpoints.iter()).filter(|f| !f.is_settled());
+            open.max_by_key(|f| (f.heat, std::cmp::Reverse(f.id)))
+                .map(|f| {
+                    format!(
+                        "The hottest dispute is over {}, at {} of 100.",
+                        f.id.info().place(),
+                        f.heat
+                    )
+                })
+        };
+        let level = format!("World tension stands at {} of 100.", state.tension);
+        match war.or_else(quarrel).or_else(dispute) {
+            Some(why) => format!("{level} {why}"),
+            None => level,
+        }
+    }
+    /// The people a card's answers touch, and how they feel today. What else they hold
+    /// against the government is not the reason for this card, so it is left out.
     fn touched(&self, id: &CountryId, step: &Step) -> Option<String> {
         let mut kinds: Vec<GroupKind> = vec![];
         for c in step.choices {
@@ -169,9 +228,20 @@ impl World {
                 }
             }
         }
-        self.anger_words(id, &kinds, 101)
+        let mood = |k: &GroupKind| self.polity_of(id).group(*k).mood;
+        kinds.sort_by_key(|k| (mood(k), *k as usize));
+        let parts: Vec<String> = (kinds.iter().take(2))
+            .map(|k| format!("{} (mood {} of 100)", followers(*k), mood(k)))
+            .collect();
+        (!parts.is_empty()).then(|| format!("Your answer touches {}.", parts.join(" and ")))
     }
-    fn why_chapter(&self, content: &Content, id: &CountryId, chain: &Chain, step: &Step) -> String {
+    pub(super) fn why_chapter(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        chain: &Chain,
+        step: &Step,
+    ) -> String {
         let run = (self.ledger(id)).and_then(|l| l.runs.iter().find(|r| r.chain == chain.id));
         let mut said: Vec<String> = vec![];
         if let Some(r) = run.filter(|r| r.chapter > 0) {
@@ -215,13 +285,7 @@ impl World {
                         self.countries[id].approval
                     )
                 },
-                |c| {
-                    format!(
-                        "Relations with {} stand at {}.",
-                        name(content, &c),
-                        signed(i64::from(self.st().opinion(id, &c)))
-                    )
-                },
+                |c| self.relation_words(content, id, &c),
             ));
         }
         said.join(" ")
@@ -385,9 +449,9 @@ impl World {
             "oil_shock" => cause(
                 3,
                 format!(
-                    "World tension stands at {} of 100, and oil costs {}% of its price at the start.",
-                    self.st().tension,
-                    self.st().industry.prices[Good::Oil.index()] / 100
+                    "Oil costs {}% of its price at the start. {}",
+                    self.st().industry.prices[Good::Oil.index()] / 100,
+                    self.tension_words(content)
                 ),
             ),
             "royal_visit" => {

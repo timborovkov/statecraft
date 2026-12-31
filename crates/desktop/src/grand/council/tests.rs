@@ -536,7 +536,7 @@ fn votes_in_organisations_reach_the_player_everywhere() {
             .iter()
             .any(|a| matches!(a.target, AlertTarget::Organisation(org, _) if org == eu))
     );
-    let letter = || {
+    let letter = |world: &World| {
         let ctx = context();
         let mut words = vec![];
         for _ in 0..3 {
@@ -544,13 +544,30 @@ fn votes_in_organisations_reach_the_player_everywhere() {
                 &ctx,
                 input(1200.0, 900.0, vec![]),
                 |_ui| {
-                    crate::grand::decisions::letter_popup(&ctx, &content, &world);
+                    crate::grand::decisions::letter_popup(&ctx, &content, world);
                 },
             ));
         }
         words
     };
-    let words = letter();
+    // It passes without the player, so it waits in the tray while the two are on good
+    // terms, and comes as a letter when they are at odds.
+    let with = |opinion| {
+        let mut world = world.clone();
+        for r in &mut world.strategy.as_mut().unwrap().relations {
+            if [&r.a, &r.b].contains(&&world.player)
+                && [&r.a.0, &r.b.0].contains(&&"CZE".to_string())
+            {
+                r.opinion = opinion;
+            }
+        }
+        world
+    };
+    let calm = with(20);
+    assert_eq!(letter(&calm), vec![]);
+    let tray = crate::grand::decisions::tray(&content, &calm);
+    assert!(tray.iter().any(|p| p.title.contains("Admit Czechia")));
+    let words = letter(&with(-20));
     for label in ["Admit Czechia", "European Union"] {
         assert!(
             words.iter().any(|(t, _)| t.contains(label)),

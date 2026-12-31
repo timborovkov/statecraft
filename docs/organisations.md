@@ -46,8 +46,9 @@ Lobbying moves one government 12 points, once each. Your delegation abstains unt
 it. Nobody votes on its own case.
 
 You are stopped for a vote only while you can turn it. Either your own ballot decides, or it would if you
-also won over up to three members, whom the letter names with the button to lobby each. Any other vote is
-settled and waits in the [tray](statecraft.md#your-desk). There you can still **take a stand** for 8
+also won over up to three members, whom the letter names with the button to lobby each. A vote that is settled,
+or that passes unless you stop it, waits in the [tray](statecraft.md#your-desk). One that punishes a
+country, or concerns one you are at odds with, stops the clock all the same. On any vote you can **take a stand** for 8
 influence, once per vote: +3 opinion with the three weightiest members on your side, −2 with the three
 on the other, and +5 or −7 with the country concerned. Your delegation then votes as you spoke, and you cannot instruct it otherwise.
 

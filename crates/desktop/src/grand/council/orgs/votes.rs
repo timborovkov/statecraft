@@ -247,6 +247,7 @@ fn vote_terms(
 fn outlook_text(content: &Content, world: &World, o: &Organisation, m: &OrgMotion) -> String {
     sim_core::with_articles(&match world.org_outlook(content, o, m) {
         VoteOutlook::Decides => "Your vote decides it.".into(),
+        VoteOutlook::Veto => "It passes without you. Only your vote against would stop it.".into(),
         VoteOutlook::Open { support, voters } => {
             let names: Vec<String> = voters.iter().map(|c| name_of(content, c)).collect();
             format!(
@@ -316,7 +317,10 @@ pub(in crate::grand) fn vote_letter(
     m: &OrgMotion,
 ) -> Option<Outcome> {
     let mut outcome = vote_terms(ui, content, world, o, m);
-    if world.org_outlook(content, o, m) != VoteOutlook::Decides {
+    if !matches!(
+        world.org_outlook(content, o, m),
+        VoteOutlook::Decides | VoteOutlook::Veto
+    ) {
         outcome = swing(ui, content, world, o, m).or(outcome);
     }
     outcome

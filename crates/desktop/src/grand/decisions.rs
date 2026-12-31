@@ -37,7 +37,7 @@ pub struct Paper {
     pub title: String,
     pub expires: CampaignDay,
 }
-/// Small treaties, courtesies and votes that nothing can turn, the most urgent first.
+/// Small treaties, courtesies and votes that go their way without the player, the most urgent first.
 /// They have a date like every letter, and they neither open by themselves nor stop the
 /// clock.
 pub fn tray(content: &Content, world: &World) -> Vec<Paper> {
@@ -90,7 +90,7 @@ pub fn tray(content: &Content, world: &World) -> Vec<Paper> {
         }
     }
     for (o, m) in world.org_player_votes() {
-        if o.close() && world.org_outlook(content, o, m).settled() {
+        if o.close() && world.vote_can_wait(content, o, m) {
             add(m.id, m.kind.title(content), m.vote_on);
         }
     }
@@ -269,7 +269,7 @@ fn next_letter<'a>(
                 .filter(|(o, m)| {
                     o.close()
                         && !shelved(ctx, world, m.id)
-                        && !aside(ctx, world, m.id, world.org_outlook(content, o, m).settled())
+                        && !aside(ctx, world, m.id, world.vote_can_wait(content, o, m))
                 })
                 .min_by_key(|(_, m)| (m.vote_on, m.id))
                 .map(|(o, m)| Letter::Vote(o, m))

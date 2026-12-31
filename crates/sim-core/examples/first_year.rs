@@ -98,7 +98,7 @@ fn main() {
             if o.close() {
                 say(
                     m.id,
-                    world.org_outlook(&content, o, m).settled(),
+                    world.vote_can_wait(&content, o, m),
                     world.why_vote(&content, o, m),
                     format!(
                         "VOTE {} · {} · {:?}",

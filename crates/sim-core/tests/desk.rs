@@ -68,7 +68,7 @@ fn desk(world: &World, content: &Content) -> Vec<(u64, Paper)> {
     for (o, m) in world.org_player_votes() {
         if o.close() {
             let why = world.why_vote(content, o, m);
-            let waits = world.org_outlook(content, o, m).settled();
+            let waits = world.vote_can_wait(content, o, m);
             add(m.id, None, why, waits, m.kind.title(content));
         }
     }
@@ -274,9 +274,27 @@ fn a_lost_vote_is_a_chance_to_bargain_or_to_take_a_stand() {
             o.motions[0].pressure.insert(code, by);
         }
     };
-    // Everyone else agrees: under unanimity Britain decides alone.
+    // Everyone else agrees: under unanimity only Britain can stop it. Sanctions are worth
+    // stopping the clock for, a new member is not, unless Britain is at odds with it.
     press(&mut world, 48);
-    assert_eq!(outlook(&world), VoteOutlook::Decides);
+    assert_eq!(outlook(&world), VoteOutlook::Veto);
+    let waits = |w: &World, kind: OrgMotionKind| {
+        let o = nato(w);
+        let mut m = o.motion(motion).unwrap().clone();
+        m.kind = kind;
+        w.vote_can_wait(&content, &o, &m)
+    };
+    let sanction = OrgMotionKind::Sanction { target: id("CHN") };
+    assert!(!waits(&world, sanction));
+    for (opinion, waiting) in [(20, true), (-20, false)] {
+        for r in &mut world.strategy.as_mut().unwrap().relations {
+            if r.a == id("GBR") && r.b == id("IND") {
+                r.opinion = opinion;
+            }
+        }
+        let admit = OrgMotionKind::Admit { code: "IND".into() };
+        assert_eq!(waits(&world, admit), waiting, "{opinion}");
+    }
     // Everyone else is against it: nothing Britain says or arranges helps.
     press(&mut world, -48);
     assert_eq!(outlook(&world), VoteOutlook::Settled { passes: false });

@@ -383,6 +383,26 @@ fn rich(w: &mut World, id: &CountryId) {
     w.nation_mut(id).influence = 20_000;
 }
 
+/// A card gives reasons of its own story. What a group holds against the government for
+/// something else is not one of them.
+#[test]
+fn a_card_does_not_borrow_the_grievance_of_another() {
+    let content = Content::grand_strategy_world().unwrap();
+    for code in ["GBR", "NGA", "CHN", "SAU"] {
+        let me = CountryId(code.into());
+        let world = World::new(&content, me.clone(), 1).unwrap();
+        for chain in chains() {
+            for step in chain.steps {
+                let why = world.why_chapter(&content, &me, chain, step);
+                assert!(!why.is_empty(), "{} {}", chain.id, step.id);
+                assert!(!why.contains("Shut out"), "{} {}: {why}", chain.id, step.id);
+            }
+        }
+        // Tension is explained by a war, a quarrel or a dispute.
+        let words = world.tension_words(&content);
+        assert!(words.matches('.').count() > 1, "{words}");
+    }
+}
 #[test]
 fn every_answer_of_every_card_can_be_given_and_leads_on() {
     let content = Content::grand_strategy_bundled().unwrap();

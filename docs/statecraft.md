@@ -51,7 +51,8 @@ happen.
 - a non-aggression pact with a government you have no dispute with;
 - embassy matters, traffic accidents, bugged rooms, and crowds in smaller countries;
 - a loan under 0.2% of your output;
-- a vote that is [settled](organisations.md#charter);
+- a vote that is [settled](organisations.md#charter), or that passes unless you stop it. If it punishes
+  a country, or is about one you are at odds with, it still stops the clock;
 - pleasant or curious [occasions](stories.md#occasional-events-and-their-causes).
 
 Each keeps its last day. Unanswered letters lapse as they always did. A paper in the tray keeps nobody
