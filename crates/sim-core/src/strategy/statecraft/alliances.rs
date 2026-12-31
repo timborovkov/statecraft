@@ -1511,7 +1511,7 @@ impl World {
                 target: ally.clone(),
                 action,
             };
-            let quiet = ally != self.player || self.sc().offers.is_empty();
+            let quiet = ally != self.player || self.room_for_letters(content);
             // An ally left out of a losing war is asked once more.
             let losing = self
                 .st()
