@@ -11,6 +11,15 @@ pub(super) fn order(order: StatecraftOrder) -> StrategyAction {
     StrategyAction::Statecraft(order)
 }
 impl World {
+    /// Close friends come to the player with a matter that both have a stake in. It is the
+    /// first business of their month, before other plans use up the influence.
+    pub(in crate::strategy) fn ai_call_player(&mut self, content: &Content, id: &CountryId) {
+        if self.wants_to_talk(content, id) {
+            let target = self.player.clone();
+            let visit = EmbassyOrder::Visit { target };
+            self.ai_order(content, id, order(StatecraftOrder::Embassy(visit)));
+        }
+    }
     /// Once a month for each government the player does not control.
     pub(in crate::strategy) fn statecraft_ai(&mut self, content: &Content, id: &CountryId) {
         self.ai_treaties(content, id);
@@ -121,7 +130,9 @@ impl World {
                     && self.st().on_the_list(id, c)
                     && !busy(c)
                     && (c != &self.player
-                        || self.sc().offers.is_empty() && self.ai_chance(id, "write", 70))
+                        || self.room_for_letters(content)
+                            && self.ai_chance(id, "write", 70)
+                            && self.heard(content, id))
             })
             .map(|c| {
                 let score = self.st().opinion(id, &c)
@@ -136,6 +147,9 @@ impl World {
             let Some(draft) = self.ai_draft(content, id, &partner) else {
                 continue;
             };
+            if partner == self.player && !self.worth_a_letter(content, id, &draft) {
+                continue;
+            }
             if self.ai_order(
                 content,
                 id,

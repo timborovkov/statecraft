@@ -403,6 +403,9 @@ pub struct PendingDecision {
     pub event: String,
     pub day: CampaignDay,
     pub expires: CampaignDay,
+    /// What brought an occasional event about, as it stood on the day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cause: Option<String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]

@@ -7,6 +7,8 @@ use super::*;
 pub enum AlertTarget {
     Nation,
     Agendas,
+    /// Go through the papers that can wait, with [`decisions::open_tray`].
+    Tray,
     /// Reopen shelved decisions and proposals with [`decisions::reopen`].
     Decisions,
     Envoys,
@@ -88,12 +90,11 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             );
         }
     }
-    if !state.decisions.is_empty() {
-        let first = state
-            .decisions
-            .iter()
-            .min_by_key(|d| d.expires)
-            .expect("a pending decision");
+    let pressing = state.decisions.iter();
+    if let Some(first) = pressing
+        .filter(|d| !world.decision_can_wait(d))
+        .min_by_key(|d| d.expires)
+    {
         let title = (world.decision_card(content, first))
             .map_or_else(|| "A decision".to_string(), |card| card.title);
         add(
@@ -107,7 +108,11 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             AlertTarget::Decisions,
         );
     }
-    if let Some(first) = state.proposals.iter().min_by_key(|p| p.expires) {
+    let pressing = state.proposals.iter();
+    if let Some(first) = pressing
+        .filter(|p| !world.proposal_can_wait(content, p))
+        .min_by_key(|p| p.expires)
+    {
         add(
             "envelope",
             BRASS_BRIGHT,
@@ -118,6 +123,25 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 span(days_left(world, first.expires))
             ),
             AlertTarget::Decisions,
+        );
+    }
+    let papers = decisions::tray(content, world);
+    if let Some(first) = papers.first() {
+        let more = match papers.len() {
+            1 => String::new(),
+            2 => " One more paper waits.".into(),
+            n => format!(" {} more papers wait.", n - 1),
+        };
+        add(
+            "stack",
+            INFO,
+            "Papers that can wait".into(),
+            format!(
+                "{}: {} left to answer.{more}",
+                first.title,
+                span(days_left(world, first.expires))
+            ),
+            AlertTarget::Tray,
         );
     }
     if c.arrears.0 > 0 {
