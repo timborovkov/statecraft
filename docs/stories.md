@@ -153,12 +153,12 @@ eight or more.
 #### Storylines of one country
 
 A country whose focus tree was written by hand also has a storyline of its own, set off by a focus of that tree. It
-is an entry in a shared catalogue (`roster/deeds/`), read by the same rules as every other. Like the
-shared ones it also asks for a situation, such as a poor country, a village population or a short supply of food, and
-does not begin once that is over. A test checks that the situation holds there in 2000 and is missing in at least twenty
-other countries. It is as invented
-as the rest: the places are real, the people and what happens to them are not. If the shared part of the plan has a
-fitting focus that comes earlier, that one sets it off as well. All other countries rely on the shared storylines.
+is an entry in a shared catalogue (`roster/deeds/`), read by the same rules as every other. Like the shared ones it
+also asks for measured facts, such as a poor country or one in which most people still live in villages, and does
+not begin once they no longer hold. A test checks that they hold there in 2000 and are missing in at least twenty
+other countries. It is as invented as the rest: the places are real, the people and what happens to them are not. If
+the shared part of the plan has a fitting focus that comes earlier, that one sets it off as well. All other countries
+rely on the shared storylines.
 
 | Country | Storyline | Set off by |
 |---|---|---|
