@@ -164,6 +164,12 @@ pub fn governments_govern(content: &Content, w: &World) {
     assert!(votes >= 20, "{votes} elections in the whole world");
     let planners = s.nations.values().filter(|n| !n.completed.is_empty());
     assert!(planners.count() >= 100, "few governments follow a plan");
+    // Members of a defence treaty or of the European Union have promised it already.
+    for r in &s.relations {
+        let doubled = r.pacts.contains(&Pact::Nonaggression)
+            && s.statecraft.orgs.pledged(&r.a.0, &r.b.0).is_some();
+        assert!(!doubled, "{} and {} promise peace twice", r.a.0, r.b.0);
+    }
     // Whoever holds the bomb or shelters under it is not attacked by another holder.
     let bombs: BTreeSet<CountryId> = w.nuclear_powers().into_iter().collect();
     let wars = (s.wars.iter().map(|x| (&x.attacker, &x.defender)))

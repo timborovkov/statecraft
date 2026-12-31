@@ -216,7 +216,9 @@ impl World {
                 }
                 for pact in [Pact::Trade, Pact::Alliance, Pact::Nonaggression] {
                     if pact == Pact::Alliance && influence < 70
-                        || pact == Pact::Nonaggression && self.st().has_pact(id, c, Pact::Alliance)
+                        || pact == Pact::Nonaggression
+                            && (self.st().has_pact(id, c, Pact::Alliance)
+                                || self.sc().orgs.pledged(&id.0, &c.0).is_some())
                         // Cabinets do not trade nuclear guarantees among themselves.
                         || pact == Pact::Alliance && c != &self.player && nuclear(id) != nuclear(c)
                         || pact == Pact::Alliance
