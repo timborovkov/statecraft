@@ -58,7 +58,7 @@ fact | crates/sim-core/src/strategy/provinces/table.rs | INLAND | AFG ARM AUT BD
 fact | crates/sim-core/src/strategy/roster/fold.rs | as_of_2000 | USA
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | open | CHN IRN MMR PAK PRK SAU
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | bond | CHN GBR USA
-fact | crates/sim-core/src/strategy/roster/world/outside.rs | forces | AFG ALB ARM AUT BIH BOL BTN CHE CHL COL ECU ERI ETH GEO KGZ LSO MKD MLT NPL PER RWA TJK
+fact | crates/sim-core/src/strategy/roster/world/outside.rs | forces | AFG ALB ARM AUT BIH BOL BTN CHE CHL COL ECU ERI ETH GEO KGZ LSO MKD NPL PER RWA TJK
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | nuclear | AUS ISR
 fact | crates/sim-core/src/strategy/roster/world/state.rs | FEDERAL | ARE ARG AUS AUT BEL BIH CHE COM ETH MEX MYS NGA SRB VEN
 fact | crates/sim-core/src/strategy/roster/world/state.rs | court | SOM
