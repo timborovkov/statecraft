@@ -253,6 +253,7 @@ impl World {
     }
     pub(super) fn open_decision(&mut self, content: &Content, event: &StrategyEvent) {
         let day = self.day;
+        let cause = self.occasion_reason(content, &event.id);
         let state = self.st_mut();
         let id = state.allocate();
         state.decisions.push(PendingDecision {
@@ -260,6 +261,7 @@ impl World {
             event: event.id.clone(),
             day,
             expires: CampaignDay::new(day.units() + DECISION_DAYS),
+            cause,
         });
         state.event_history.insert(event.id.clone(), day);
         self.note_card();

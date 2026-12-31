@@ -373,6 +373,7 @@ fn on_the_desk(content: &Content, base: &World, chain: &Chain, step: &Step) -> W
         since: day,
         due: day,
         region,
+        last: None,
     });
     w.st_mut().decisions.clear();
     w.open_story(content, chain.id, step.id);
@@ -414,7 +415,13 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                         1,
                         "{here}"
                     );
-                    let words = std::iter::once(&card.text)
+                    let why = desk.why_decision(&content, &pending).unwrap();
+                    assert!(
+                        why.ends_with('.') && why.contains(char::is_numeric),
+                        "{here}: {why}"
+                    );
+                    let words = [&card.text, &why]
+                        .into_iter()
                         .chain(card.options.iter().map(|o| &o.text))
                         .chain(
                             card.options

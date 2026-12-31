@@ -436,6 +436,7 @@ fn voting(content: &Content) -> (World, u64) {
         pressure: Default::default(),
         lobbied: Default::default(),
         ballot: None,
+        stand: None,
     }];
     let org = eu.id;
     orgs.home = vec![OrgHomeVote {

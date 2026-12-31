@@ -281,7 +281,18 @@ impl FlashpointId {
             .expect("every flashpoint is defined")
     }
 }
+/// A disputed area inside a sentence; only Kashmir goes without an article.
+pub(super) fn disputed(area: &str) -> String {
+    match area {
+        "Kashmir" => area.into(),
+        _ => format!("the {area}"),
+    }
+}
 impl FlashpointDefinition {
+    /// The name inside a sentence: "the Levant", "Kashmir".
+    pub fn place(&self) -> String {
+        disputed(self.name)
+    }
     pub fn stake(&self, power: &CountryId) -> Option<&'static FlashpointStake> {
         self.powers
             .iter()

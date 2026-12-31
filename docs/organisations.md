@@ -45,6 +45,12 @@ A vote takes 45 days. Every member's position lists its reasons.
 Lobbying moves one government 12 points, once each. Your delegation abstains until you instruct
 it. Nobody votes on its own case.
 
+You are stopped for a vote only while you can turn it. Either your own ballot decides, or it would if you
+also won over up to three members, whom the letter names with the button to lobby each. Any other vote is
+settled and waits in the [tray](statecraft.md#your-desk). There you can still **take a stand** for 8
+influence, once per vote: +3 opinion with the three weightiest members on your side, −2 with the three
+on the other, and +5 or −7 with the country concerned. Your delegation votes as you spoke.
+
 **Cohesion** follows how members get along, what the charter gives them, age, contributions,
 the number of voices, opt-outs, wars and the worst reputation among them. Whoever holds the
 chair can call a summit twice a year. An organisation founded in play falls apart below 14.

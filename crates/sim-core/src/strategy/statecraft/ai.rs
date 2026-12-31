@@ -115,7 +115,9 @@ impl World {
                     && self.st().on_the_list(id, c)
                     && !busy(c)
                     && (c != &self.player
-                        || self.sc().offers.is_empty() && self.ai_chance(id, "write", 70))
+                        || self.sc().offers.is_empty()
+                            && self.ai_chance(id, "write", 70)
+                            && self.heard(content, id))
             })
             .map(|c| {
                 let score = self.st().opinion(id, &c)
@@ -130,6 +132,9 @@ impl World {
             let Some(draft) = self.ai_draft(content, id, &partner) else {
                 continue;
             };
+            if partner == self.player && !self.worth_a_letter(content, id, &draft) {
+                continue;
+            }
             if self.ai_order(
                 content,
                 id,

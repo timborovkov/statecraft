@@ -184,7 +184,7 @@ fn heading(ui: &mut Ui, content: &Content, world: &World, o: &Organisation, m: &
     });
 }
 /// One vote in full, for its card on the page and for the letter that announces it.
-pub(in crate::grand) fn vote_terms(
+fn vote_terms(
     ui: &mut Ui,
     content: &Content,
     world: &World,
@@ -195,6 +195,7 @@ pub(in crate::grand) fn vote_terms(
     let mut outcome = None;
     let t = world.org_tally(content, o, m);
     let rule = lower(t.rule.label());
+    decisions::why_now(ui, &world.why_vote(content, o, m));
     for text in world.org_motion_lines(content, o, &m.kind) {
         note(ui, format!("· {text}"));
     }
@@ -232,11 +233,91 @@ pub(in crate::grand) fn vote_terms(
             .collect(),
         );
         outcome = choice.or(outcome);
+        note(ui, outlook_text(content, world, o, m));
+        outcome = stand(ui, content, world, o, m).or(outcome);
     } else if m.kind.subject() == Some(me) {
         note(
             ui,
             "This vote is about you. Speak to the governments below.",
         );
+    }
+    outcome
+}
+/// What the player's ballot can still do, in one sentence.
+fn outlook_text(content: &Content, world: &World, o: &Organisation, m: &OrgMotion) -> String {
+    sim_core::with_articles(&match world.org_outlook(content, o, m) {
+        VoteOutlook::Decides => "Your vote decides it.".into(),
+        VoteOutlook::Open { support, voters } => {
+            let names: Vec<String> = voters.iter().map(|c| name_of(content, c)).collect();
+            format!(
+                "Your vote alone changes nothing. It {} if you also win over {}.",
+                if support { "passes" } else { "fails" },
+                names.join(" and ")
+            )
+        }
+        VoteOutlook::Settled { passes } => format!(
+            "The vote is settled: it {}. You can still say in public where you stand.",
+            if passes { "passes" } else { "fails" }
+        ),
+    })
+}
+/// A public word for or against a motion, with what it earns and costs.
+fn stand(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    o: &Organisation,
+    m: &OrgMotion,
+) -> Option<Outcome> {
+    if let Some(support) = m.stand {
+        note(
+            ui,
+            if support {
+                "You have spoken for it in public."
+            } else {
+                "You have spoken against it in public."
+            },
+        );
+        return None;
+    }
+    let mut outcome = None;
+    ui.columns(2, |cells| {
+        for (ui, (support, label)) in cells
+            .iter_mut()
+            .zip([(true, "Speak for it"), (false, "Speak against it")])
+        {
+            let action = order(OrgOrder::Stand {
+                org: o.id,
+                motion: m.id,
+                support,
+            });
+            if let Ok(q) = world.strategy_quote(content, &world.player, &action) {
+                let clicked = order_button(ui, content, world, action, label, "megaphone");
+                outcome = clicked.or(outcome.take());
+                // Columns stretch their text; a plain one keeps its letters together.
+                ui.vertical(|ui| {
+                    ui.set_max_width(ui.available_width() - 8.0);
+                    for line in &q.lines {
+                        note(ui, line);
+                    }
+                });
+            }
+        }
+    });
+    outcome
+}
+/// A vote as a letter: with the governments that could still be won over, unless the
+/// player's own ballot is enough.
+pub(in crate::grand) fn vote_letter(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    o: &Organisation,
+    m: &OrgMotion,
+) -> Option<Outcome> {
+    let mut outcome = vote_terms(ui, content, world, o, m);
+    if world.org_outlook(content, o, m) != VoteOutlook::Decides {
+        outcome = swing(ui, content, world, o, m).or(outcome);
     }
     outcome
 }
