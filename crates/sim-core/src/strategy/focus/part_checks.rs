@@ -192,9 +192,8 @@ fn what_a_part_promises_is_possible() {
         for f in &plan.focuses {
             for r in f.rewards() {
                 let ok = match *r {
-                    FocusReward::Site(kind, at, size) => {
+                    FocusReward::Site(kind, at, _) => {
                         let text = world.focus_reward_text(content, &id, r);
-                        let _ = size;
                         !text.starts_with("No room")
                             && (at != FocusPlace::Coast || coast)
                             && table.kind(kind).is_some()
