@@ -125,6 +125,8 @@ impl World {
         let schemer = table.and_then(|t| {
             (t.ministers.iter())
                 .filter(|m| !m.acting && m.ambition >= 60)
+                // Whoever also leads a wing is on the list already.
+                .filter(|m| found.iter().all(|f| f.0 != m.name))
                 .max_by_key(|m| (m.ambition, m.post))
         });
         if let Some(m) = schemer {
@@ -319,6 +321,10 @@ impl World {
             .iter()
             .min_by_key(|m| (!m.acting, m.skill, m.post))
     }
+    fn post_of(&self, name: &str) -> Option<Post> {
+        let mut seats = self.cabinet_table()?.ministers.iter();
+        seats.find(|m| m.name == name).map(|m| m.post)
+    }
     fn rival(&self, content: &Content, name: &str) -> Result<HomeRival, String> {
         let list = self.home_rivals(content);
         let r = list.into_iter().find(|r| r.name == name);
@@ -357,6 +363,9 @@ impl World {
                 let r = self.rival(content, name)?;
                 if !matches!(r.camp, Camp::Wing(_)) {
                     return Err("Only somebody from your own side would accept a ministry.".into());
+                }
+                if self.post_of(name).is_some() {
+                    return Err(format!("{name} already sits in your cabinet."));
                 }
                 let seat = self
                     .seat_for_rival()
@@ -454,10 +463,11 @@ impl World {
                             }
                         }
                     }
-                    Camp::Minister(post) => {
-                        self.vacate(post, Fate::Prison);
-                    }
-                    Camp::Outcast(_) | Camp::Opposition(_) => {}
+                    Camp::Minister(_) | Camp::Outcast(_) | Camp::Opposition(_) => {}
+                }
+                // The leader of a wing may hold a ministry as well.
+                if let Some(post) = self.post_of(name) {
+                    self.vacate(post, Fate::Prison);
                 }
                 self.imprison(name);
                 self.group_remember(&me, MemoryTopic::Unrest, 6, 240, "A rival arrested");
@@ -579,6 +589,28 @@ mod tests {
         assert!(t.ministers.iter().any(|m| m.name == name));
         let jailed = go(&w, RivalOrder::Arrest { name: name.clone() });
         assert!(jailed.home_rivals(&content).iter().all(|r| r.name != name));
+        // The same person is one rival, not two, and leaves the desk for the cell.
+        let mut later = seated.clone();
+        later.book_mut().ready = None;
+        let same = |w: &World| {
+            let list = w.home_rivals(&content);
+            list.iter().filter(|r| r.name == name).count()
+        };
+        assert_eq!(same(&later), 1);
+        let again = StrategyAction::Rival(RivalOrder::Invite { name: name.clone() });
+        assert!(later.strategy_quote(&content, &me, &again).is_err());
+        let gone = go(&later, RivalOrder::Arrest { name: name.clone() });
+        assert_eq!(same(&gone), 0);
+        let t = gone.cabinet_table().unwrap();
+        assert!(t.ministers.iter().all(|m| m.name != name));
+        assert_eq!(t.former[0].fate, Fate::Prison);
+        // Whoever moves up from the table to the top does not keep the desk.
+        let mut risen = seated.clone();
+        risen.welcome(&content, &me, Arrival::Party, Some(name.clone()));
+        risen.cabinet_daily(&content);
+        let t = risen.cabinet_table().unwrap();
+        assert!(t.ministers.iter().all(|m| m.name != name));
+        assert!(t.former.iter().all(|f| f.name != name));
         go(&w, RivalOrder::Discredit { name });
         // Where courts are free, nobody can be locked up for ambition.
         let (content, w) = campaign("JPN");

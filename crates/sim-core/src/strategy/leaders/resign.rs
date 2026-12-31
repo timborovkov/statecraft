@@ -299,6 +299,21 @@ mod tests {
         w.polity_mut(&me).unrest = 5;
         assert_eq!(w.farewell(&c).relief, (0, 0));
     }
+    /// An election or a coup on the same day must not carry the letter over to the newcomer.
+    #[test]
+    fn a_newcomer_does_not_resign_for_the_one_before() {
+        let (c, mut w) = campaign("CHN");
+        let me = w.player.clone();
+        let action = StrategyAction::Leader(LeaderOrder::Resign {
+            exit: WayOut::Succession,
+        });
+        w.issue(&c, Action::Strategy { action }).unwrap();
+        w.succeed(&c, &me, Arrival::Coup).unwrap();
+        let new = w.leader_of(&me).unwrap().name.clone();
+        w.advance(&c, DaySpan::new(2)).unwrap();
+        assert_eq!(w.leader_of(&me).unwrap().name, new);
+        assert!(w.past_leaders(&me).iter().all(|l| l.left == Arrival::Coup));
+    }
     #[test]
     fn a_successor_starts_with_less() {
         let (c, mut w) = campaign("ZAF");
