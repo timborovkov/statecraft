@@ -412,6 +412,9 @@ impl Shell {
         self.council = Default::default();
         self.minor = None;
         self.announced.clear();
+        // Yesterday's warnings must not bring pages to another country.
+        self.marks.clear();
+        self.fresh_pages.clear();
         self.notices = Default::default();
         self.ranking.clear();
         self.ranking_key = Default::default();

@@ -102,9 +102,9 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
   uprising, Public finance when debt reaches 60% of a year's output or payments are in trouble, and any page a
   warning points at. A line beside the map tells of a new page and a mark stays on it until it is opened.
   "More pages" at the foot of the rail lists what is still to come, says what brings it and opens it at once;
-  "Always show every page" ends this for good. Letters open every page as before. The page on nuclear weapons
+  "Always show every page" ends this until you undo it in the Guide. Letters open every page as before. The page on nuclear weapons
   inside Military appears only for a government that has them or stands against one that does; others open it
-  from the same list. The days and the 60% are authored pacing. They belong to the interface, so rules, saves
+  from the same list, and it stands there once every page has come. The days and the 60% are authored pacing. They belong to the interface, so rules, saves
   and replays are unaffected.
 - **What now?** The plate under the pennants lists up to five useful next steps, each with its
   reason. Click one to go there, or the heading to fold it.

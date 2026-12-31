@@ -249,7 +249,7 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
 }
 
 #[test]
-fn the_british_tour_solves_the_first_problem() {
+fn the_tour_solves_the_first_problem_on_the_first_day() {
     for size in SIZES {
         let ctx = egui::Context::default();
         let mut app = app(&ctx, start("GBR"));
@@ -358,6 +358,14 @@ fn the_welcome_names_the_first_problem_and_comes_before_its_letter() {
     app.shell.announced.clear();
     let words = settle(&ctx, &mut app, SIZES[0]);
     assert!(shows(&words, "Your mandate begins") && !shows(&words, "Flu"));
+}
+
+/// Countries of every size, wealth and system of rule.
+const VARIED: [&str; 8] = ["GBR", "DEU", "PRK", "KEN", "SAU", "TON", "COD", "CHE"];
+fn anywhere(code: &str) -> World {
+    static WORLD: std::sync::LazyLock<Content> =
+        std::sync::LazyLock::new(|| Content::grand_strategy_world().unwrap());
+    World::new(&WORLD, CountryId(code.into()), 2000).unwrap()
 }
 
 fn rail(app: &GameApp) -> Vec<&'static str> {
@@ -661,4 +669,48 @@ fn far_fewer_days_stop_the_clock_than_carry_important_news() {
         assert!(halts[1] >= 3, "{code}: {halts:?}");
         assert!(halts[1] * 3 < halts[0] * 2, "{code}: {halts:?}");
     }
+}
+
+#[test]
+fn pages_grow_in_every_kind_of_country_and_none_stays_out_of_reach() {
+    let size = SIZES[0];
+    for code in VARIED {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx, start("DEU"));
+        app.content = Content::grand_strategy_world().unwrap().into();
+        app.world = Some(anywhere(code));
+        settle(&ctx, &mut app, size);
+        let first = rail(&app).len();
+        assert!(first <= 4, "{code}: {:?}", rail(&app));
+        let nuclear =
+            |ctx: &egui::Context| ctx.data(|d| d.get_temp(egui::Id::unique("military-nuclear")));
+        app.world.as_mut().unwrap().day = sim_core::CampaignDay::new(180);
+        settle(&ctx, &mut app, size);
+        assert_eq!(rail(&app).len(), 9, "{code}");
+        // The list is gone by now, so nothing may be left behind on it.
+        assert!(app.pages_to_come().is_empty());
+        assert_eq!(nuclear(&ctx), Some(true), "{code}");
+    }
+}
+
+#[test]
+fn warnings_of_one_campaign_bring_no_pages_to_the_next() {
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.shell.marks = vec![(Tab::Council, theme::WARN)];
+    app.shell.fresh_pages = vec![Tab::Council];
+    app.shell.forget_campaign();
+    app.world = Some(start("FRA"));
+    settle(&ctx, &mut app, SIZES[0]);
+    assert!(!app.page_shown(Tab::Council) && app.shell.fresh_pages.is_empty());
+}
+
+#[test]
+fn showing_every_page_can_be_undone_in_the_guide() {
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("DEU"));
+    app.guidance.saved.pages.all = true;
+    app.tab = Tab::Guide;
+    click(&ctx, &mut app, SIZES[0], "Show pages step by step");
+    assert!(!app.guidance.saved.pages.all);
 }
