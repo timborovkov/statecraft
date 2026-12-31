@@ -71,18 +71,42 @@ pub struct FundWithdrawal {
     pub amount: i64,
     pub ready: CampaignDay,
 }
+/// Percent of output a fund opens with where its size of 1999 is unknown. AUTHORED.
+const UNKNOWN_SIZE: i64 = 5;
+/// A national fund of 2000, from `data/wealth-funds-2000.json`.
+#[derive(Deserialize)]
+struct OpeningFund {
+    #[cfg(test)]
+    founded: i32,
+    purpose: FundPurpose,
+    savings: FundSource,
+    /// Millions of dollars.
+    value: Option<i64>,
+    #[cfg(test)]
+    source: String,
+}
+fn opening_funds() -> &'static BTreeMap<String, OpeningFund> {
+    #[derive(Deserialize)]
+    struct File {
+        funds: BTreeMap<String, OpeningFund>,
+    }
+    static FILE: std::sync::OnceLock<File> = std::sync::OnceLock::new();
+    &FILE
+        .get_or_init(|| {
+            serde_json::from_str(include_str!("../../../../../data/wealth-funds-2000.json"))
+                .expect("the funds of 2000 are readable")
+        })
+        .funds
+}
 impl WealthFund {
-    /// The one fund the world opens with. The Saudi state's investment fund dates from
-    /// 1971, though only a secondary account could be opened; its size is authored.
+    /// The fund a country had when the campaign begins, if it is known to have had one.
     pub(super) fn opening(content: &Content, id: &CountryId, start: CampaignDay) -> Option<Self> {
-        (id.0 == "SAU").then(|| Self {
-            value: gdp(content, id) * 5 / 100,
-            ..Self::new(
-                start,
-                FundPurpose::HomeDevelopment,
-                FundRisk::Careful,
-                FundSource::Reserves,
-            )
+        let fund = opening_funds().get(&id.0)?;
+        Some(Self {
+            value: fund
+                .value
+                .unwrap_or_else(|| gdp(content, id) * UNKNOWN_SIZE / 100),
+            ..Self::new(start, fund.purpose, FundRisk::Careful, fund.savings)
         })
     }
     pub(super) fn new(
@@ -357,5 +381,41 @@ impl World {
             a.add("The state owns everything here", -25);
         }
         a
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_fund_of_2000_opens_with_its_own_country() {
+        let content = Content::grand_strategy_world().unwrap();
+        let world = World::new(&content, CountryId("BRA".into()), 7).unwrap();
+        let funds = opening_funds();
+        let open: Vec<&String> = (world.countries.keys())
+            .filter(|c| world.purse(c).fund.is_some())
+            .map(|c| &c.0)
+            .collect();
+        assert_eq!(open, funds.keys().collect::<Vec<_>>());
+        for (code, f) in funds {
+            assert!(f.founded < 2000 && f.source.starts_with("https://"), "{code}");
+        }
+        let share = |code: &str| {
+            let id = CountryId(code.into());
+            world.purse(&id).fund.as_ref().unwrap().value * 100 / world.gdp(&content, &id)
+        };
+        assert!((12..22).contains(&share("NOR")), "{}", share("NOR"));
+        assert_eq!(share("AZE"), 0);
+    }
+    #[test]
+    fn a_fund_that_opens_empty_fills_from_what_is_sold_abroad() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("BRA".into()), 7).unwrap();
+        let id = CountryId("AZE".into());
+        world.advance(&content, DaySpan::new(120)).unwrap();
+        world.validate(&content).unwrap();
+        let fund = world.purse(&id).fund.clone().expect("still there");
+        assert!(world.energy_exports(&id) == 0 || fund.paid_in > 0, "{fund:?}");
     }
 }

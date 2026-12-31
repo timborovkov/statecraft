@@ -22,7 +22,6 @@ fact | crates/sim-core/src/strategy/economy/seeds.rs | ESTIMATES | TWN
 fact | crates/sim-core/src/strategy/finance/coins.rs | ISSUERS | GBR IND JPN SGP USA ZAF
 fact | crates/sim-core/src/strategy/finance/currency.rs | CURRENCY_OPENINGS | BRA CHN CUB DEU FRA GBR IND IRN JPN MMR PRK RUS SAU USA ZAF
 fact | crates/sim-core/src/strategy/finance/data.rs | CREDIT_OPENINGS | BRA CHN CUB DEU FRA GBR IND IRN JPN MMR PRK RUS SAU USA ZAF
-fact | crates/sim-core/src/strategy/finance/fund.rs | opening | SAU
 fact | crates/sim-core/src/strategy/finance/shared.rs | EURO_OPT_OUTS | DNK GBR
 fact | crates/sim-core/src/strategy/industry/labs_ai.rs | CHARACTERS | BRA CHN CUB DEU FRA GBR IND IRN JPN MMR PRK RUS SAU USA ZAF
 fact | crates/sim-core/src/strategy/industry/mod.rs | opening_discoveries | USA

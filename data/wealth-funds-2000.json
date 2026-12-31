@@ -1,0 +1,71 @@
+{
+  "id": "wealth-funds-2000-v1",
+  "note": "National wealth funds that existed on 1 January 2000. `founded`, and `value` where given, are facts from the source; `purpose` and `savings` choose the nearest option of the game. `value` is in millions of dollars; without it no figure for 1999 was found and the rules use one shared share of output. Funds of a member state or emirate, such as those of Alaska and Abu Dhabi, are left out.",
+  "funds": {
+    "AZE": {
+      "founded": 1999,
+      "purpose": "FutureGenerations",
+      "savings": "Exports",
+      "value": 0,
+      "source": "https://en.wikipedia.org/wiki/State_Oil_Fund_of_Azerbaijan",
+      "note": "Decreed on 29 December 1999, so it opens empty."
+    },
+    "BRN": {
+      "founded": 1983,
+      "purpose": "FutureGenerations",
+      "savings": "Surplus",
+      "source": "https://en.wikipedia.org/wiki/Brunei_Investment_Agency",
+      "note": "Savings for the time after oil and gas."
+    },
+    "BWA": {
+      "founded": 1993,
+      "purpose": "FutureGenerations",
+      "savings": "Surplus",
+      "source": "https://en.wikipedia.org/wiki/Pula_Fund",
+      "note": "Surplus revenue from diamonds. Another article dates it to 1994."
+    },
+    "KWT": {
+      "founded": 1953,
+      "purpose": "FutureGenerations",
+      "savings": "Exports",
+      "source": "https://en.wikipedia.org/wiki/Kuwait_Investment_Authority",
+      "note": "A fixed part of oil revenue goes to its Future Generations Fund."
+    },
+    "MYS": {
+      "founded": 1993,
+      "purpose": "Stakes",
+      "savings": "Surplus",
+      "source": "https://en.wikipedia.org/wiki/Khazanah_Nasional",
+      "note": "Invests surplus revenue."
+    },
+    "NOR": {
+      "founded": 1990,
+      "purpose": "FutureGenerations",
+      "savings": "Exports",
+      "value": 27755,
+      "source": "https://www.norges-bank.no/en/news-events/news/Press-releases/2000/prm20000307100000html/",
+      "note": "222.4 billion kroner at the end of 1999, at 8.0129 kroner to the dollar. The founding year comes from https://en.wikipedia.org/wiki/Sovereign_wealth_fund."
+    },
+    "OMN": {
+      "founded": 1980,
+      "purpose": "RainyDay",
+      "savings": "Exports",
+      "source": "https://en.wikipedia.org/wiki/State_General_Reserve_Fund",
+      "note": "A steady income whatever the price of oil."
+    },
+    "SAU": {
+      "founded": 1971,
+      "purpose": "HomeDevelopment",
+      "savings": "Reserves",
+      "source": "https://saudipedia.com/en/public-investment-fund-pif",
+      "note": "Only a secondary account could be opened."
+    },
+    "SGP": {
+      "founded": 1981,
+      "purpose": "RainyDay",
+      "savings": "Surplus",
+      "source": "https://en.wikipedia.org/wiki/GIC_(sovereign_wealth_fund)",
+      "note": "Invests the reserves of the state. Temasek (1974), which holds companies, is not a second fund here."
+    }
+  }
+}

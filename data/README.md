@@ -293,6 +293,10 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`. `scripts/draw_flags_of_2000.py` redraws the flags of DR Congo, the Comoros, Lesotho and Iraq as they were on 1 January 2000.
 
+### Wealth funds
+
+[wealth-funds-2000.json](wealth-funds-2000.json) lists the national wealth funds that are known to have existed on 1 January 2000, with founding year and source. `value` is there only where a figure for 1999 was found. The file is written by hand.
+
 ### Constitutions, political culture and state capacity
 
 [constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries and 31 of the largest further ones, and opening values of political culture and state capacity for 179 countries. For the other 119 countries `plain` lists facts by article with their source: death penalty, chambers, regions, official religion, choice of the head of state, length and number of terms. The weight of religion is judged for 196 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
