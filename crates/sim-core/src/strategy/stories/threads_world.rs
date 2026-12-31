@@ -249,7 +249,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Answer with a note of your own", "Yes, but in {town}, and no birds.")
                     .odds(50, Abroad, &[], &[With(RIVAL, 5), Now(Prestige, 2)], &[With(RIVAL, -3)])
                     .told("You invited them to {town} instead.")
-                    .fates(("table_town", "Three men with the same umbrella got off the train at {town}."), ("table_no", "No train from there has ever been so empty.")).then("lake", 70, 120),
+                    .fates(("table_town", "Three men with the same umbrella got off the bus at {town}."), ("table_no", "No bus from there has ever been so empty.")).then("lake", 70, 120),
             ]).act(Act::Opening),
         step("lake", "Nine Days and One Chess Set", "handshake",
             "It has gone on for nine days. They have agreed about prisoners, a road and the price of fish. They have not agreed on who apologises first. In the evenings they play chess. Now a reporter has rented a room across the landing, and {circle} would like to know why nobody was told that there was anything to know.",

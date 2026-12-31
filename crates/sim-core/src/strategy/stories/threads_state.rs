@@ -67,7 +67,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ]).about(&[P::Town]),
 
     // ---- An army that has been counted ------------------------------------------------
-    chain("line_garrison", "The Garrison at {town}", System(ANY), &[Either(&[Under(G::Wealth, 9000), Ruled(JUNTA), Ruled(PERSON)])], &[
+    chain("line_garrison", "The Garrison at {town}", System(ANY), &[Over(G::People, 4), Either(&[Under(G::Wealth, 9000), Ruled(JUNTA), Ruled(PERSON)])], &[
         step("count", "Boots for Nine Thousand", "medal",
             "Your auditors have found that the garrison at {town} draws boots for nine thousand soldiers and has five thousand pairs of feet. They have also found that the five thousand have not been paid since spring. The general there is old, loved and very polite, and has invited the auditors to stay for dinner until further notice.",
             &[
@@ -87,7 +87,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(6, 0).odds(50, Circle, &[(Did("garrison_paid"), 12, "their soldiers have been paid")], &[Loyal(4), Mood(Of::Security, 5)], &[Loyal(-3), Now(Prestige, -2)])
                     .told("You joined the colonels for dinner.")
                     .fates(("garrison_dinner", "By midnight you knew what they wanted, and it was less than you had feared."), ("garrison_silent", "They stood up when you came in, and nobody sat down again.")).then("night", 50, 90),
-                choose("Move them to four corners", "Four promotions, four borders, one night train each.")
+                choose("Move them to four corners", "Four promotions, four borders, one early flight each.")
                     .does(&[Mood(Of::Security, -4), Now(Readiness, -2)]).mark("garrison_corners").told("You promoted the four colonels to four distant borders.").then("night", 60, 110),
                 choose("Have the table listened to", "There is room for a microphone in every salt cellar.")
                     .odds(50, Desk, &[], &[Loyal(1), Now(Administration, 1)], &[Mood(Of::Security, -6)])
@@ -132,7 +132,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ]).about(&[P::Town]),
 
     // ---- An heir in uniform -----------------------------------------------------------
-    chain("line_nephew", "The Nephew's Regiment", System(ANY), &[], &[
+    chain("line_nephew", "The Nephew's Regiment", System(ANY), &[Over(G::People, 1)], &[
         step("post", "A Young Commander", "crown",
             "A new joint staff needs a chief. {circle} has a candidate: a nephew of thirty-one, charming, fluent in three languages, who once crashed an aeroplane and walked away laughing. The staff officers have a candidate as well. That one has won an exercise, and has no uncle.",
             &[
@@ -204,7 +204,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[("joint_command", "You rearranged the command of your forces, and a family asked who should have it.")]).under(CLOSED).about(&[P::Town]),
 
     // ---- An order with a commission ---------------------------------------------------
-    chain("line_order", "Forty Helicopters", System(ANY), &[], &[
+    chain("line_order", "Forty Helicopters", System(ANY), &[Over(G::People, 3)], &[
         step("offer", "A Price for Forty", "airplane",
             "Your generals want helicopters that all three forces can fly. {friend} offers forty. {other} offers forty as well, cheaper and slower. The defence minister is in favour of {friend}, very warmly. A junior officer has added a note in pencil: ask who paid for the minister's roof.",
             &[
@@ -273,7 +273,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[("joint_command", "Your forces were to work together, and for that they needed machines.")]).under(VOTE).about(&[P::Friend, P::Other, P::Town]),
 
     // ---- A stolen examination ---------------------------------------------------------
-    chain("line_paper", "Question Seven", System(ANY), &[], &[
+    chain("line_paper", "Question Seven", System(ANY), &[Over(G::People, 1)], &[
         step("leak", "Ninety-Nine Percent in {town}", "graduation",
             "The universities are open to anybody who passes one examination. In {town} ninety-nine percent have passed. All of them gave the same answer to question seven, and it is the same wrong answer. The ministry had printed it by mistake in the key that nobody outside should ever have seen.",
             &[
@@ -346,8 +346,8 @@ pub(super) static CHAINS: &[Chain] = &[
 
     // ---- A second language ------------------------------------------------------------
     chain("line_signs", "Two Names for {town}", System(ANY), &[Over(G::Peoples, 2)], &[
-        step("sign", "The Sign at the Station", "map",
-            "Somebody has added a second name to the station sign at {town}. It is the older one, in the language that half of the town speaks at home. The railway painted it over. The next night it was back, with better lettering. The stationmaster, who speaks both, asks you which town he works in.",
+        step("sign", "The Sign at the Bus Station", "map",
+            "Somebody has added a second name to the bus station at {town}. It is the older one, in the language that half of the town speaks at home. The transport office painted it over. The next night it was back, with better lettering. The stationmaster, who speaks both, asks you which town he works in.",
             &[
                 choose("Put up a sign with both names", "The same size, on the same board.")
                     .does(&[Mood(Of::Civic, 5), Now(EliteSupport, -4), Unrest(-2)]).mark("signs_both").told("You put up a sign with both names.").then("school", 70, 120),
@@ -408,9 +408,9 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).about(&[P::Town]),
 
     // ---- An exile returns -------------------------------------------------------------
-    chain("line_exile", "The One Who Came Back", System(ANY), &[Either(&[Over(G::Unrest, 22), Under(G::Legitimacy, 48)])], &[
+    chain("line_exile", "The One Who Came Back", System(ANY), &[Over(G::People, 1), Either(&[Over(G::Unrest, 22), Under(G::Legitimacy, 48)])], &[
         step("ticket", "One Way, Second Class", "airplane",
-            "Your most famous opponent has bought a ticket home. After thirteen years abroad, says the letter, your promises sound sincere, and it is time to test them. The flight lands on Friday. In {town}, where the family comes from, people are painting the station. Your police would like to know whether they are to bring flowers or handcuffs.",
+            "Your most famous opponent has bought a ticket home. After thirteen years abroad, says the letter, your promises sound sincere, and it is time to test them. The flight lands on Friday. In {town}, where the family comes from, people are painting the market hall. Your police would like to know whether they are to bring flowers or handcuffs.",
             &[
                 choose("Flowers", "Meet the aeroplane, and be seen to.")
                     .does(&[Legit(5), Mood(Of::Civic, 6), Loyal(-5), Now(EliteSupport, -3), Mood(Of::Security, -7)]).mark("exile_flowers").told("You met the exile at the airport, with flowers.").then("tour", 70, 120),
@@ -419,19 +419,19 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Neither", "Stamp the passport like any other.")
                     .does(&[Legit(1), Now(Influence, 3), Mood(Of::Civic, -2)]).mark("exile_stamp").told("You had the passport stamped like any other.").then("tour", 60, 110),
             ]).act(Act::Opening),
-        step("tour", "Every Station on the Line", "path",
-            "The exile is travelling to {town} by the slow train, and speaks at every station. The crowds grow by the hour. The speeches are not about you. They are about bread, wages and a grandmother, which is worse. An old comrade in arms has asked to join the train, with forty men who have not handed in their weapons.",
+        step("tour", "Every Stop on the Road", "path",
+            "The exile is travelling to {town} by the slow bus, and speaks at every stop. The crowds grow by the hour. The speeches are not about you. They are about bread, wages and a grandmother, which is worse. An old comrade in arms has asked to join the journey, with forty men who have not handed in their weapons.",
             &[
                 choose("Offer a ministry", "Agriculture. Let the grandmother be proud.")
                     .pay(10, 0).odds(45, Abroad, &[(Did("exile_flowers"), 14, "you brought flowers")], &[Legit(5), Now(EliteSupport, -4)], &[Now(Prestige, -3)])
                     .told("You offered the exile a ministry.")
-                    .fates(("exile_minister", "The answer was yes, and a list of nine conditions, all of them about bread."), ("exile_laughed", "The answer was read out at the next station, and people laughed kindly.")).then("friday", 70, 120),
-                choose("Collect the forty weapons", "The train may go on. The rifles may not.")
+                    .fates(("exile_minister", "The answer was yes, and a list of nine conditions, all of them about bread."), ("exile_laughed", "The answer was read out at the next stop, and people laughed kindly.")).then("friday", 70, 120),
+                choose("Collect the forty weapons", "The bus may go on. The rifles may not.")
                     .odds(50, Force, &[], &[Unrest(-3), Mood(Of::Security, 4)], &[Unrest(6), Legit(-3)])
-                    .told("You had the train stopped to collect forty weapons.")
-                    .fates(("exile_rifles", "They were handed over against receipts, one by one."), ("exile_smoke", "The first carriage burned, and nobody can say who lit it.")).then("friday", 60, 110),
-                choose("Slow the train down", "Works on the line. Many works.")
-                    .does(&[Mood(Of::Civic, -4), Now(Approval, -2)]).mark("exile_slow").told("You had works begun on every mile of the line.").then("friday", 50, 90),
+                    .told("You had the bus stopped to collect forty weapons.")
+                    .fates(("exile_rifles", "They were handed over against receipts, one by one."), ("exile_smoke", "The bus burned, and nobody can say who lit it.")).then("friday", 60, 110),
+                choose("Slow the bus down", "Works on the road. Many works.")
+                    .does(&[Mood(Of::Civic, -4), Now(Approval, -2)]).mark("exile_slow").told("You had works begun on every mile of the road.").then("friday", 50, 90),
             ]).act(Act::Turn),
         step("cell", "The Most Famous Room in the Country", "bars",
             "The cell has a window, and under the window there has been singing every evening since the arrest. Letters come from abroad with stamps that your own ministers' children collect. The prisoner has stopped eating. The prison doctor writes that it is a matter of three weeks, and that somebody should decide who will be blamed.",
@@ -446,7 +446,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Unrest(6), Mood(Of::Civic, -5), Loyal(2)]).mark("exile_hum").told("You had the singing banned. People hummed.").then("friday", 40, 80),
             ]).act(Act::Turn),
         step("friday", "Friday in {town}", "megaphone",
-            "A hundred thousand people are in {town}, more than have ever lived there. The exile will speak at noon from the painted station. Shortly before, a man with a pistol is found in the crowd, with a badge of your own service in the pocket. He says that he has his orders. You have given none. You have fifty minutes, and a very short list of people who could have.",
+            "A hundred thousand people are in {town}, more than have ever lived there. The exile will speak at noon from the painted market hall. Shortly before, a man with a pistol is found in the crowd, with a badge of your own service in the pocket. He says that he has his orders. You have given none. You have fifty minutes, and a very short list of people who could have.",
             &[
                 choose("Tell the exile the truth", "By telephone, yourself, before noon.")
                     .odds(50, Home, &[(Did("exile_flowers"), 10, "you have met before, with flowers"), (Did("exile_hour"), 14, "you once shared a cell and some soup"), (Did("exile_cuffs"), -10, "the last thing you sent was handcuffs"), (Did("exile_minister"), 10, "you had agreed about bread")],
@@ -457,19 +457,19 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(50, Circle, &[(Did("exile_rifles"), 8, "the police have shown that they obey you")], &[Loyal(-2), Legit(6), Mood(Of::Security, -4)], &[Loyal(-10), Legit(-3), Unrest(4)])
                     .told("You had the head of your own service arrested before noon.")
                     .fates(("exile_service", "The order was found in the desk, unsigned and in green ink."), ("exile_gone", "The office was empty, and the telephone was still warm.")).then("after", 80, 140),
-                choose("Say nothing and end the meeting", "A gas leak at the station. Everybody out.")
+                choose("Say nothing and end the meeting", "A gas leak at the market. Everybody out.")
                     .does(&[Unrest(5), Legit(-4), Loyal(4)]).mark("exile_gas").told("You ended the meeting with a gas leak that nobody could smell.").then("after", 70, 120),
             ]).echo(&[
-                (Did("exile_slow"), "Everybody has come on foot, along the unfinished line."),
-                (Did("exile_smoke"), "The burnt carriage stands behind the platform, with flowers in the windows."),
-                (Did("exile_house"), "The grandmother is on the platform as well, in the only chair."),
+                (Did("exile_slow"), "Everybody has come on foot, along the unfinished road."),
+                (Did("exile_smoke"), "The burnt bus stands behind the market hall, with flowers in the windows."),
+                (Did("exile_house"), "The grandmother is on the steps as well, in the only chair."),
                 (Did("exile_hum"), "The whole square is humming."),
             ]).act(Act::Climax),
         step("after", "Two Chairs", "scales",
             "The exile has asked for a meeting, without banners. The subject is what the country should do with the last thirteen years: the sentences, the lists, the people who signed them. There will be two chairs and one table. {circle} has asked you, one after the other, to bring up the case of a certain signature.",
             &[
                 choose("Open everything", "A commission, in public, with your own signature on the first page.")
-                    .pay(12, 0).does(&[Legit(7), Mood(Of::Civic, 8), Loyal(-9), Now(EliteSupport, -5)]).told("You opened everything. The first witness was the man who had painted the station."),
+                    .pay(12, 0).does(&[Legit(7), Mood(Of::Civic, 8), Loyal(-9), Now(EliteSupport, -5)]).told("You opened everything. The first witness was the man who had painted the market hall."),
                 choose("Forgive both sides", "Nobody asks, nobody answers, everybody goes home.")
                     .does(&[Unrest(-5), Loyal(4), Mood(Of::Civic, -5), Legit(1)]).told("You forgave both sides. In {town} some of them now meet at the baker's, and look at the bread."),
                 choose("Do not go", "One of the chairs stays empty.")
