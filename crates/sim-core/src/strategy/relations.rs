@@ -53,23 +53,33 @@ impl Relations {
         });
         &mut self.list[place]
     }
-    /// The relations of one country, in the order of the list.
-    fn of<'a>(&'a self, id: &'a CountryId) -> Box<dyn Iterator<Item = &'a Relation> + 'a> {
-        match (self.index(), id.letters()) {
-            (Some(index), Some(me)) => Box::new(
-                (index.iter().zip(&self.list))
-                    .filter(move |(pair, _)| (**pair >> 32) as u32 == me || **pair as u32 == me)
-                    .map(|(_, r)| r),
-            ),
-            _ => Box::new((self.list.iter()).filter(move |r| &r.a == id || &r.b == id)),
-        }
-    }
+    /// In the order of the list.
     pub(super) fn partners(&self, id: &CountryId, pact: Pact) -> Vec<CountryId> {
-        self.of(id)
-            .filter(|r| r.pacts.contains(&pact))
-            .map(|r| if &r.a == id { &r.b } else { &r.a })
-            .cloned()
-            .collect()
+        let mut found = vec![];
+        let mut add = |r: &Relation| {
+            if r.pacts.contains(&pact) && (&r.a == id || &r.b == id) {
+                found.push(if &r.a == id { &r.b } else { &r.a }.clone());
+            }
+        };
+        let (Some(index), Some(me)) = (self.index(), id.letters()) else {
+            self.list.iter().for_each(add);
+            return found;
+        };
+        // Most groups hold no entry of the country, which one look at the numbers tells.
+        const GROUP: usize = 64;
+        for (pairs, group) in index.chunks(GROUP).zip(self.list.chunks(GROUP)) {
+            let named = |pair: &u64| (pair >> 32) as u32 == me || *pair as u32 == me;
+            if pairs.iter().fold(false, |any, pair| any | named(pair)) {
+                for (_, r) in pairs.iter().zip(group).filter(|(pair, _)| named(pair)) {
+                    add(r);
+                }
+            }
+        }
+        found
+    }
+    /// Every entry to change, except its two codes, so that the index stays.
+    pub(super) fn values_mut(&mut self) -> std::slice::IterMut<'_, Relation> {
+        self.list.iter_mut()
     }
     pub fn insert(&mut self, at: usize, relation: Relation) {
         let pair = pair(&relation.a, &relation.b);

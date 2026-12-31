@@ -594,7 +594,7 @@ impl World {
                 let n = state.nations.get_mut(loser).expect("nation");
                 n.overlord = Some(winner.clone());
                 n.overlord_since = Some(day);
-                for r in &mut state.relations {
+                for r in state.relations.values_mut() {
                     if &r.a == loser || &r.b == loser {
                         r.pacts.retain(|p| *p != Pact::Alliance);
                     }

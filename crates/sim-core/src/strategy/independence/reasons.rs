@@ -320,12 +320,24 @@ impl World {
     /// Whether the people is the majority of a country next to nobody else's.
     fn kin_state(&self, m: &SelfRuleMovement) -> bool {
         // A region that wants to leave its own people is not drawn to them abroad.
-        !m.regional()
-            && self.st().population.countries.keys().any(|code| {
-                *code != m.country.0
-                    && self.st().peopled(code).next().is_some()
-                    && self.first_people(&CountryId(code.clone())) == Some(m.people)
-            })
+        if m.regional() {
+            return false;
+        }
+        let state = self.st();
+        // Only where some of them live can they be the largest people.
+        let mut hosts = std::collections::BTreeSet::new();
+        for (id, p) in &state.provinces.provinces {
+            if p.holder != m.country.0
+                && (state.population.provinces.get(id))
+                    .is_some_and(|p| p.communities.iter().any(|c| c.people == m.people))
+            {
+                hosts.insert(p.holder.as_str());
+            }
+        }
+        hosts.into_iter().any(|code| {
+            state.population.countries.contains_key(code)
+                && self.first_people(&CountryId(code.into())) == Some(m.people)
+        })
     }
     /// Causes that differ from province to province.
     fn self_rule_local(
