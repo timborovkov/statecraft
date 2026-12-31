@@ -136,8 +136,6 @@ pub(in crate::strategy) struct KitForces {
     pub borders: &'static [&'static str],
     /// Land fronts with neighbouring powers.
     pub fronts: &'static [(&'static str, Terrain, &'static str)],
-    /// Troops trained for the cold.
-    pub winter: bool,
 }
 pub(in crate::strategy) struct KitNuclear {
     /// Strength of land missiles, submarines and aircraft, then early warning.

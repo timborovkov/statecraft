@@ -201,7 +201,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Depth), steps: 2,
         borders: &["SWE", "NOR"],
         fronts: &[("RUS", Terrain::Plains, "The lakes and forest front")],
-        winter: true,
     },
     nuclear: KitNuclear { force: None, civil: 24, treaty: true, test_ban: AccordStage::Member, sheltered: false },
 

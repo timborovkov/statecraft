@@ -413,7 +413,6 @@ pub(super) fn forces(land: &Land, names: ([&'static str; 8], [&'static str; 12])
                 })
                 .collect(),
         ),
-        winter: matches!(land.region, "europe" | "eurasia" | "east_asia") && land.code != "MLT",
     }
 }
 /// Countries with power reactors at work on 1 January 2000.

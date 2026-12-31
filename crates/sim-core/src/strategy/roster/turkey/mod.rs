@@ -182,7 +182,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Firepower), steps: 1,
         borders: &["GRC", "BGR", "GEO", "ARM", "AZE", "IRQ", "SYR"],
         fronts: &[("IRN", Terrain::Mountains, "The Zagros front")],
-        winter: false,
     },
     nuclear: KitNuclear { force: None, civil: 12, treaty: true, test_ban: AccordStage::Signed, sheltered: true },
 

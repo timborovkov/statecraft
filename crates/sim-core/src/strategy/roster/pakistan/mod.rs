@@ -160,7 +160,6 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("CHN", Terrain::Mountains, "The Karakoram front"),
             ("IRN", Terrain::Desert, "The Makran front"),
         ],
-        winter: false,
     },
     nuclear: KitNuclear { force: Some(([2, 0, 2], 8)), civil: 40, treaty: false, test_ban: AccordStage::Outside, sheltered: false },
 

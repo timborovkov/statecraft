@@ -186,7 +186,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Manoeuvre), steps: 1,
         borders: &[],
         fronts: &[("USA", Terrain::Plains, "The forty-ninth parallel")],
-        winter: true,
     },
     nuclear: KitNuclear { force: None, civil: 68, treaty: true, test_ban: AccordStage::Member, sheltered: true },
 

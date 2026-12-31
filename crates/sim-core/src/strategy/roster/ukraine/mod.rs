@@ -187,7 +187,6 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("RUS", Terrain::Plains, "The Donets front"),
             ("POL", Terrain::Plains, "The Bug front"),
         ],
-        winter: true,
     },
     nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Signed, sheltered: false },
 

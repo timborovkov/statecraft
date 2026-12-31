@@ -170,7 +170,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Firepower), steps: 1,
         borders: &[],
         fronts: &[("PRK", Terrain::Mountains, "The armistice line")],
-        winter: true,
     },
     nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Member, sheltered: true },
 

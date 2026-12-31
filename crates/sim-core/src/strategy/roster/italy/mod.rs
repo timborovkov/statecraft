@@ -186,7 +186,6 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Manoeuvre), steps: 1,
         borders: &["CHE", "AUT", "SVN", "SMR", "VAT"],
         fronts: &[("FRA", Terrain::Mountains, "The Alpine front")],
-        winter: false,
     },
     nuclear: KitNuclear { force: None, civil: 22, treaty: true, test_ban: AccordStage::Member, sheltered: true },
 
