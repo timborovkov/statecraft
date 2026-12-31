@@ -422,7 +422,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fund modern laboratories", "Offer good salaries and freedom in research.")
                     .pay(10, 20).does(&[Science(110), Mood(Of::Professionals, 9), Plant(Good::Pharma, 1)]).mark("ind_labs").then("card", 800, 1200),
                 choose("Let them go and stay in touch", "Benefit from money, ideas and contacts sent home.")
-                    .does(&[For(Income, 8, 1800), With("USA", 6), With("GBR", 3), Science(-20)]).then("card", 800, 1200),
+                    .does(&[For(Income, 8, 1800), With("USA", 6), With("GBR", 3), Mood(Of::Professionals, -5)]).then("card", 800, 1200),
                 choose("Require five years of service", "Keep graduates in the country against their will.")
                     .does(&[Mood(Of::Professionals, -9), People(Folk::Students, -7), Now(Administration, 1)]).then("card", 700, 1100),
             ]),
