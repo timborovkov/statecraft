@@ -26,12 +26,21 @@ pub struct FlashpointStake {
     pub side: Option<usize>,
     /// 1 watches, 2 is involved, 3 is a party to the dispute.
     pub weight: i32,
+    /// The side is this country itself, not a friend it backs.
+    pub own: bool,
+}
+/// A power that is a side of the dispute itself.
+const fn party(power: &'static str, side: usize, weight: i32) -> FlashpointStake {
+    let mut stake = on(power, side, weight);
+    stake.own = true;
+    stake
 }
 const fn on(power: &'static str, side: usize, weight: i32) -> FlashpointStake {
     FlashpointStake {
         power,
         side: Some(side),
         weight,
+        own: false,
     }
 }
 const fn between(power: &'static str, weight: i32) -> FlashpointStake {
@@ -39,6 +48,7 @@ const fn between(power: &'static str, weight: i32) -> FlashpointStake {
         power,
         side: None,
         weight,
+        own: false,
     }
 }
 #[derive(Debug, PartialEq, Eq)]
@@ -65,7 +75,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         sides: ["Seoul", "Pyongyang"],
         places: &[("KOR", Some(0))],
         powers: &[
-            on("PRK", 1, 3),
+            party("PRK", 1, 3),
             on("USA", 0, 3),
             on("JPN", 0, 2),
             on("CHN", 1, 2),
@@ -81,7 +91,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         text: "Beijing claims the island. The authorities in Taipei govern it. Who may speak for it is disputed, and both shores hold exercises.",
         sides: ["Taipei", "Beijing"],
         places: &[("TWN", Some(0))],
-        powers: &[on("CHN", 1, 3), on("USA", 0, 2), on("JPN", 0, 1)],
+        powers: &[party("CHN", 1, 3), on("USA", 0, 2), on("JPN", 0, 1)],
         base: 38,
         opening: 46,
     },
@@ -93,7 +103,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         sides: ["New Delhi", "Islamabad"],
         places: &[("PAK", Some(1))],
         powers: &[
-            on("IND", 0, 3),
+            party("IND", 0, 3),
             on("CHN", 1, 2),
             on("RUS", 0, 1),
             on("SAU", 1, 1),
@@ -117,8 +127,8 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
             ("IRQ", None),
         ],
         powers: &[
-            on("SAU", 0, 3),
-            on("IRN", 1, 3),
+            party("SAU", 0, 3),
+            party("IRN", 1, 3),
             on("USA", 0, 3),
             on("GBR", 0, 2),
             on("FRA", 0, 1),
@@ -210,7 +220,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
             ("BRN", Some(0)),
         ],
         powers: &[
-            on("CHN", 1, 3),
+            party("CHN", 1, 3),
             on("USA", 0, 2),
             on("JPN", 0, 2),
             between("GBR", 1),
@@ -312,15 +322,11 @@ impl FlashpointDefinition {
         self.places.iter().any(|(p, _)| *p == code)
     }
     /// The side a country is itself, rather than a friend of: its land is disputed, or the
-    /// side is named after its capital. Such a country arms itself, not somebody else.
+    /// catalogue marks it as a party. Such a country arms itself, not somebody else.
     pub fn own_side(&self, code: &str) -> Option<usize> {
-        use FlashpointId as F;
-        let named = match (self.id, code) {
-            (F::Korea, "PRK") | (F::Taiwan | F::SouthChinaSea, "CHN") | (F::Gulf, "IRN") => Some(1),
-            (F::Kashmir, "IND") | (F::Gulf, "SAU") => Some(0),
-            _ => None,
-        };
-        named.or_else(|| self.places.iter().find(|p| p.0 == code).and_then(|p| p.1))
+        let power = self.powers.iter().find(|s| s.own && s.power == code);
+        let place = || self.places.iter().find(|p| p.0 == code).and_then(|p| p.1);
+        power.and_then(|s| s.side).or_else(place)
     }
     /// The name of a side as it reads inside a sentence.
     pub fn side_name(&self, side: usize) -> String {

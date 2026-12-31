@@ -223,6 +223,19 @@ impl World {
         }
         best.map(|(_, d)| d)
     }
+    /// Whether every article of a draft passes from one that has it to one that lacks it.
+    pub(in crate::strategy) fn sensible_draft(
+        &self,
+        content: &Content,
+        from: &CountryId,
+        to: &CountryId,
+        draft: &TreatyDraft,
+    ) -> bool {
+        let sensible = |giver, taker, list: &[TreatyArticle]| {
+            (list.iter()).all(|x| self.sensible_article(content, giver, taker, x))
+        };
+        sensible(from, to, &draft.give) && sensible(to, from, &draft.want)
+    }
     /// Whether an article is worth a letter: the giver really has the thing and the taker
     /// really lacks it. Players may still ask for anything legal. The limits are authored;
     /// what is made, sold and needed comes from the industry of the day.
