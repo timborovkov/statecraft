@@ -112,8 +112,8 @@ The last column counts those that have words of their own for it.
 | Guests without a Date | refugees in the country or from it | 1 | 0 |
 | The Year of the Vote | a vote later in the year | 10 | 4 |
 | The Result Nobody Accepts | a result that one side rejects | 5 | 0 |
-| New Names on the Doors | a new government, or one that is about to change | 8 | 1 |
-| A File That Will Not Close | a crime, accident or contract that waits for answers | 8 | 3 |
+| New Names on the Doors | a new government, or one that is about to change | 7 | 1 |
+| A File That Will Not Close | a crime, accident or contract that waits for answers | 9 | 3 |
 | Under One Roof | communities under one roof | 13 | 1 |
 | After Dark | crime and gangs | 4 | 0 |
 | Money That Melts | prices that run away | 5 | 0 |
