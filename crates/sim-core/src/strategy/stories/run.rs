@@ -45,6 +45,7 @@ impl World {
         let today = self.day.units();
         for id in ids {
             self.close_misfits(id);
+            self.drop_faded(content, id);
         }
         if today % 30 == 1 {
             self.bubbles_monthly(content, ids);
@@ -55,6 +56,7 @@ impl World {
         for (at, id) in ids.iter().enumerate() {
             // Governments do not all meet on the same morning.
             if today % 30 == (5 + at as u32) % 30 {
+                self.note_situations(content, id);
                 self.start_storyline(content, id);
                 self.start_story(content, id);
                 if id != &self.player {

@@ -48,6 +48,7 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("CUB"), 2000).unwrap();
     let mut days: Vec<u32> = vec![];
+    let mut chapters: Vec<u32> = vec![];
     let mut last: BTreeMap<String, u32> = BTreeMap::new();
     let mut decades: [BTreeSet<String>; 3] = Default::default();
     let mut saved = false;
@@ -74,15 +75,22 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
         }
         for d in settle(&mut world, &content) {
             let day = d.day.units();
-            if let Some(gap) = days.last().map(|x| day - x) {
+            // The chapters of a storyline do not wait for the yearly limit, and count towards
+            // it for everybody else.
+            let line = story(&d.event).is_some_and(|(chain, _)| chain.starts_with("line_"));
+            if let Some(gap) = days.last().max(chapters.last()).map(|x| day - x) {
                 // Dated occasions of the pack may fall close to another card.
                 assert!(
-                    gap >= STORY_GAP || story(&d.event).is_none(),
+                    gap >= if line { 7 } else { STORY_GAP } || story(&d.event).is_none(),
                     "{}: {gap}",
                     d.event
                 );
             }
-            days.push(day);
+            if line {
+                chapters.push(day);
+            } else {
+                days.push(day);
+            }
             if let Some(before) = last.insert(d.event.clone(), day) {
                 assert!(
                     day - before >= 5 * 365,
@@ -103,6 +111,14 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
             year <= STORY_YEARLY + 1,
             "{year} cards in the year after day {from}"
         );
+    }
+    assert!(!chapters.is_empty(), "nothing in thirty years had a story");
+    for (i, from) in chapters.iter().enumerate() {
+        let year = chapters[i..]
+            .iter()
+            .take_while(|d| **d < from + 365)
+            .count();
+        assert!(year <= 5, "{year} chapters in the year after day {from}");
     }
     for (i, d) in decades.iter().enumerate() {
         assert!(
@@ -365,19 +381,39 @@ fn a_policy_sets_off_a_storyline_that_can_be_told_from_cause_to_aftermath() {
 }
 
 #[test]
-fn each_chapter_says_what_led_to_it_and_nothing_begins_without_a_deed() {
+fn a_government_without_a_plan_meets_storylines_out_of_its_situation() {
     let content = Content::grand_strategy_bundled().unwrap();
-    // A government without a plan meets other cards, but no storyline.
-    let mut idle = World::new(&content, id("SAU"), 2000).unwrap();
-    while idle.day.units() < 400 {
-        let left = 400 - idle.day.units();
-        await_card(&mut idle, &content, left);
-        for d in settle(&mut idle, &content) {
-            assert!(!d.event.starts_with("story:line_"), "{}", d.event);
+    let mut causes = BTreeSet::new();
+    // A kingdom, a single party, officers, a rich democracy and a poorer one.
+    for code in ["SAU", "CUB", "MMR", "JPN", "BRA"] {
+        let mut world = World::new(&content, id(code), 2000).unwrap();
+        let told = |w: &World| w.story_records(&content).into_iter().find(over);
+        while world.day.units() < 900 && told(&world).is_none() {
+            let left = 900 - world.day.units();
+            await_card(&mut world, &content, left);
+            settle(&mut world, &content);
         }
+        assert!(
+            world
+                .focus_record(&id(code))
+                .is_none_or(|r| r.finished.is_empty())
+        );
+        let record = told(&world).unwrap_or_else(|| panic!("{code}: no storyline"));
+        let cause = &record.moments[0];
+        assert!(cause.cause && cause.text.ends_with('.'), "{cause:?}");
+        // It had lasted for a while when the first answer was asked for.
+        assert!(record.moments[1].day.units() >= cause.day.units() + 90);
+        causes.insert(cause.title.clone());
+        world.validate(&content).unwrap();
+        let bytes = persistence::encode(&world, &content).unwrap();
+        assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
     }
-    assert!(idle.story_records(&content).iter().all(|r| !r.storyline));
-    // The one with a plan reads the whole way back on every card.
+    assert!(causes.len() >= 3, "{causes:?}");
+}
+
+#[test]
+fn each_chapter_says_what_led_to_it() {
+    let content = Content::grand_strategy_bundled().unwrap();
     for code in ["GBR", "CUB"] {
         let mut world = World::new(&content, id(code), 2000).unwrap();
         let action = StrategyAction::StartAgenda {

@@ -282,6 +282,14 @@ impl World {
             If::Lives(law) => p.statutes().any(|s| s == law),
             If::Opening => self.overhaul_direction(id) > 0,
             If::Closing => self.overhaul_direction(id) < 0,
+            If::Bound => self.bound_since(id).is_some(),
+            If::Shaken => self.shaken_on(id).is_some(),
+            If::ColdBorder(v) => (content.strategy.as_ref())
+                .and_then(|r| r.nation(id))
+                .is_some_and(|n| {
+                    let known = |c: &&CountryId| self.countries.contains_key(*c);
+                    (n.neighbours.iter().filter(known)).any(|c| state.opinion(id, c) <= -v)
+                }),
             If::Throne => self.crown(id).is_some(),
             If::Among(codes) => codes.contains(&id.0.as_str()),
             If::Not(codes) => !codes.contains(&id.0.as_str()),
@@ -337,6 +345,17 @@ impl World {
                 let summary = self.population_of(&id.0);
                 let large = |(_, n): &&(PeopleId, i64)| n * 20 >= summary.people;
                 summary.peoples.iter().filter(large).count() as i32
+            }
+            Gauge::Tongues => {
+                let summary = self.population_of(&id.0);
+                let mut speakers = BTreeMap::new();
+                for (people, n) in &summary.peoples {
+                    *speakers.entry(&people.profile().tongue).or_insert(0) += n;
+                }
+                speakers
+                    .values()
+                    .filter(|n| *n * 20 >= summary.people)
+                    .count() as i32
             }
             Gauge::Navy => n.navy,
             Gauge::Science => state.industry.nations[id].research.known().count() as i32,
