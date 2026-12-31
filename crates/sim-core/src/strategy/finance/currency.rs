@@ -342,6 +342,17 @@ impl World {
             }
         }
     }
+    /// Would the world lose money it saves in if this country gave up its own? True of its
+    /// own money, or of a shared one it stands for a fifth of.
+    pub(super) fn carries_savings(&self, content: &Content, id: &CountryId) -> bool {
+        match self.currency_union_of(id) {
+            Some(u) => {
+                let all: i64 = u.members.iter().map(|m| self.gdp(content, m)).sum();
+                u.tie.is_none() && u.trusted && self.gdp(content, id) * 5 >= all
+            }
+            None => self.world_saver(content, id),
+        }
+    }
     /// Is the economy behind this country's own money large enough for the world to save
     /// in it? The same share counts for a shared currency.
     pub(super) fn world_saver(&self, content: &Content, id: &CountryId) -> bool {
@@ -1004,6 +1015,9 @@ mod tests {
         for c in ["USA", "JPN", "DEU", "FRA"] {
             assert!(world.currency_trusted(&content, &id(c)), "{c}");
         }
+        let carries = |c: &str| world.carries_savings(&content, &id(c));
+        assert!(["USA", "JPN", "DEU", "FRA"].into_iter().all(carries));
+        assert!(!["FIN", "PRT", "GBR", "BRA"].into_iter().any(carries));
         for c in ["BRA", "GBR", "CHN"] {
             assert!(!world.currency_trusted(&content, &id(c)), "{c}");
         }
