@@ -69,8 +69,8 @@ A country can open with a story of its own instead of waiting for one. Its first
 1 January 2000, after the welcome, which names the problem. Its second card comes a month or so after the
 answer, as soon as no other decision is open. Neither the first card nor the wait takes room from the
 pace of the other stories, and the story is never drawn by lot. Computer governments do not have one, and a country
-without one opens as before. The table is in `openings.rs`. Only the United Kingdom has an entry, as the
-model for others. A campaign saved before first situations existed does not get one.
+without one opens as before. The rules read one table, `OPENINGS` in
+`openings.rs`, and know no country by name. A campaign saved before first situations existed does not get one.
 
 ### Awaited occasions
 
