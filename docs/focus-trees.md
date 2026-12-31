@@ -286,6 +286,11 @@ today, `focus_plan` only the opening plan, and `World::focus_exchange` changes t
 with `.within(days)`, and `.lost(&["mission"])` opens a focus when it is missed. `focus/trial.rs` holds a
 small plan for tests that uses all of this.
 
+A mission shared by several countries must not ask one for what it has long had and another for what it can
+never reach. `Sells("@ore", 0)` therefore takes its goal from the country: a little more than the share of all
+exports on the day the plan was written, at most five points more. `{ore_goal}` says the number in the text.
+The goal is saved with the plan and stays where it was set.
+
 The parts are in `trees/parts/`, one file for each kind. `focus/choose.rs` scores them against the country and
 finds its names; no rule there names a country, and a new part needs a score in the same place. The tests in
 `focus/part_checks.rs` go over all 138 countries: every part is used, every promise is possible, every choice

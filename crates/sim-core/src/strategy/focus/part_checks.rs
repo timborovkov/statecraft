@@ -110,6 +110,42 @@ fn texts_name_real_places_and_goods() {
     }
 }
 
+/// What a mission wants sold is more than today and never out of sight, for every country.
+#[test]
+fn a_mission_asks_for_a_little_more_than_today() {
+    let (content, world) = opening();
+    let mut asked = 0;
+    for (id, plan) in part_plans() {
+        for f in &plan.focuses {
+            for need in f.needs {
+                if let FocusCondition::Sells(good, goal) = *need {
+                    let today = world.focus_export_share(&id, good);
+                    assert!(
+                        goal > today && goal <= today + 5,
+                        "{} {}: {today} to {goal}",
+                        id.0,
+                        f.id
+                    );
+                    assert!(
+                        f.text.contains(&format!("{goal} percent")),
+                        "{}: {}",
+                        id.0,
+                        f.text
+                    );
+                    asked += 1;
+                }
+            }
+        }
+        // The goal stays where it was set.
+        let b = brief(world, &id).unwrap();
+        let mut later = world.clone();
+        later.focus_daily(content, std::slice::from_ref(&id));
+        let goal = |b: &FocusBrief| b.word("ore_goal").map(String::from);
+        assert_eq!(goal(b), goal(brief(&later, &id).unwrap()));
+    }
+    assert!(asked >= 40, "{asked}");
+}
+
 /// Nothing asks for a building or a good that the country cannot have.
 #[test]
 fn what_a_part_promises_is_possible() {
