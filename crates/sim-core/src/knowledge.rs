@@ -94,6 +94,8 @@ impl World {
         {
             return office.to_owned();
         }
+        // What stands in brackets describes who else held power in 2000.
+        let office = office.split(" (").next().unwrap_or(office);
         let words = office.split(' ').map(|word| match word {
             "King" | "Queen" | "Sultan" | "Emir" | "Prince" => "Monarch",
             "Chairman" => "Chair",
