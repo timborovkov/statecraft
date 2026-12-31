@@ -765,4 +765,22 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     assert!(!w.story_room(chain.id));
     w.ledger_mut(&me).runs[0].due = CampaignDay::new(day.units() - 45);
     assert!(w.story_room(chain.id));
+    // A letter that the player leaves lying does not stop it, but it is not laid out twice.
+    let letter = |event: String| PendingDecision {
+        id: 9_999,
+        event,
+        day,
+        expires: CampaignDay::new(day.units() + 60),
+    };
+    w.st_mut().decisions = vec![letter("another".into())];
+    assert!(w.story_room(chain.id));
+    // Nor does a crisis in the streets, once it has held the chapter up for three months.
+    let p = w.st_mut().politics.countries.get_mut(&me).unwrap();
+    (p.stage, p.crisis_since) = (UnrestStage::Crisis, Some(day));
+    assert!(!w.story_room(chain.id));
+    w.ledger_mut(&me).runs[0].due = CampaignDay::new(day.units() - 90);
+    assert!(w.story_room(chain.id));
+    let own = card_key(chain.id, chain.steps[0].id);
+    w.st_mut().decisions.push(letter(own));
+    assert!(!w.story_room(chain.id));
 }
