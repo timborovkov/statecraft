@@ -140,7 +140,7 @@ const WORKSHOP_TO_INVENTOR: &[NationalFocus] = &[
         .gives(&[R::Skill(Good::Electronics, 5), R::Gain(E::Prestige, 4), R::Gain(E::Research, 3), R::Gain(E::Cash, -20), R::Toward("JPN", -4)]),
     // Ores.
     focus("chn_rare_cheap", ECO, "Cheap Ores for All", "swap", 80, "Other metals leave at a price no foreign mine can meet. The villages keep the acid.").any(&["chn_joint", "chn_assembly"]).not(&["chn_rare_quota", "chn_rare_refine"])
-        .gives(&[R::Site("metal_mine", P::Usual, 35), R::World(3), R::Gain(E::Income, 5), R::Group(G::Farmers, -5)]),
+        .gives(&[R::Site("metal_mine", P::Usual, 30), R::World(1), R::Gain(E::Income, 4), R::Group(G::Farmers, -7), R::Gain(E::PublicMood, -1)]),
     focus("chn_rare_quota", ECO, "Export Quotas on Metals", "lock", 90, "What the world needs is sold by the licence. Buyers begin to look elsewhere.").any(&["chn_joint", "chn_assembly"]).not(&["chn_rare_cheap", "chn_rare_refine"])
         .gives(&[R::Duty("rare_metals", 0, 25), R::Gain(E::Income, 6), R::Gain(E::InfluenceGain, 6), R::Toward("JPN", -7), R::World(-3)]),
     focus("chn_rare_refine", ECO, "Refine It at Home", "flask", 170, "Metals leave as powder and magnets, not as ore. It takes years and stains two rivers.").any(&["chn_joint", "chn_assembly"]).not(&["chn_rare_cheap", "chn_rare_quota"])
@@ -277,9 +277,9 @@ const THE_PARTY: &[NationalFocus] = &[
 #[rustfmt::skip]
 const STRAIT_AND_WORLD: &[NationalFocus] = &[
     focus("chn_3", WOR, "Peaceful Rise", "dove", 100, "Neighbours are told, and shown, that a richer country need not be a louder one.").not(&["chn_great_power"])
-        .gives(&[R::World(5), R::Heat(F::SouthChinaSea, -8), R::Infamy(-4), R::Wing(Wing::OldGuard, -4), R::Gain(E::Readiness, -6)]).lean(10),
+        .gives(&[R::World(5), R::Heat(F::SouthChinaSea, -8), R::Infamy(-4), R::Loyalty(-5), R::Gain(E::Prestige, -4), R::Gain(E::Readiness, -6)]).lean(10),
     focus("chn_great_power", WOR, "Assertive Diplomacy", "flag_banner", 110, "The century of humiliation is over, and everybody is to hear it.").not(&["chn_3"])
-        .gives(&[R::Heat(F::SouthChinaSea, 12), R::Gain(E::Prestige, 7), R::Toward("JPN", -8), R::Toward("USA", -6), R::Infamy(4)]),
+        .gives(&[R::Heat(F::SouthChinaSea, 12), R::Gain(E::Prestige, 7), R::Loyalty(5), R::Group(G::Security, 8), R::Toward("JPN", -8), R::Toward("USA", -6), R::Infamy(4)]),
     // The quiet road.
     focus("chn_shared_waters", WOR, "Shared Fishing Grounds", "boat", 120, "Boats of five flags fish by one calendar. Admirals call it a retreat.").all(&["chn_3"])
         .gives(&[R::Region("southeast_asia", 6), R::Heat(F::SouthChinaSea, -12), R::Loyalty(-4), R::Gain(E::Navy, -3)]),
@@ -403,7 +403,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Order the bank to pay", &[R::Gain(E::Cash, -20), R::Unrest(-3), R::Wing(Wing::OldGuard, 5)]),
         ]),
         letter("chn_share_fever", "Share Fever", "Taxi drivers give tips on shares. The prices have doubled in a year.", &[
-            ("Raise the price of credit", &[R::Gain(E::Income, -5), R::Legitimacy(3)]),
+            ("Raise the price of credit", &[R::Gain(E::Income, -4), R::Legitimacy(3), R::Gain(E::Approval, -3), R::Group(G::Business, -5)]),
             ("Enjoy it", &[R::Gain(E::Approval, 5), R::Gain(E::Cash, -30), R::Unrest(4)]),
         ]),
         letter("chn_bad_loans", "Loans That Will Not Return", "A third of what the banks lent by instruction is gone.", &[

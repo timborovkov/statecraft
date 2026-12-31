@@ -48,7 +48,7 @@ pub(super) struct Layout {
     pub(super) at: BTreeMap<&'static str, Pos2>,
     pub(super) columns: Vec<Column>,
     /// The column each focus stands in.
-    home: BTreeMap<&'static str, usize>,
+    pub(super) home: BTreeMap<&'static str, usize>,
     pub(super) size: Vec2,
 }
 impl Layout {
