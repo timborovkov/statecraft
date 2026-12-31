@@ -194,9 +194,9 @@ impl World {
         let war = armed || s.wars_of(id).next().is_some();
         let restive = (s.provinces_of(&id.0))
             .filter(|(p, _)| !s.rebels.home_rule.contains_key(*p))
-            .filter_map(|(p, _)| {
+            .map(|(p, _)| {
                 let old = province_profile(p).map_or(0, |f| f.restive);
-                Some(old.max(s.rebels.anger.get(p).copied().unwrap_or(0) / 3))
+                old.max(s.rebels.anger.get(p).copied().unwrap_or(0) / 3)
             })
             .max()
             .unwrap_or(0);
