@@ -978,7 +978,7 @@ fn every_story_at_home_names_a_dated_reason() {
     assert!(!cause.open && cause.focus == "energy_security" && cause.day == world.day);
     // What another choice has ruled out, or what is already under way, does not wait.
     let mut ruled_out = 0;
-    for chain in chains().filter(|c| !c.storyline()) {
+    for chain in chains().filter(by_lot) {
         let Scope::Nation(n) = chain.scope else {
             continue;
         };
