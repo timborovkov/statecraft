@@ -171,10 +171,9 @@ impl World {
         for id in places {
             let causes = self.devastation_causes(&id);
             for (why, step, limit) in &causes {
-                let now = (self.st().devastation.get(&id))
-                    .and_then(|d| d.parts.get(why))
-                    .map_or(0, |v| *v);
-                self.devastate(content, &id, (*step).min(limit - now), *why);
+                // The limit is for the whole level: war cannot ruin what lies in ruins.
+                let room = limit - self.devastation(&id);
+                self.devastate(content, &id, (*step).min(room), *why);
             }
             // Nobody rebuilds under fire.
             if causes.is_empty() && self.st().devastation.contains_key(&id) {

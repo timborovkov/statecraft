@@ -46,13 +46,15 @@ version. Without an answer the work takes the time.
 Each province has one level of lasting damage, from 0 to 100%. It stays when the war or flood is over. The rules
 are the same for every country, played or not.
 
-| Cause | Adds | Up to |
+| Cause | Adds | Until the level is |
 |---|---|---|
 | [Disasters](shocks.md) | One and a half times the industry that stops at once | 100% |
 | Battles over the province | 3 points a month | 70% |
 | Enemy occupation | 0.8 points a month | 30% |
 | Armed rebels | 1.5 points a month | 4 points for each percent of the province they hold, at least 5% |
 | Nuclear strikes | 0.8 points for each point of ruin, in all provinces of the target | 100% |
+
+Several causes add up, but war alone never takes a province beyond 70%.
 
 At full devastation a province loses 40% of its output, 30% of its births and up to 16 points of its standard of
 living, so people move away. Lower levels cost in proportion. The state loses the taxes on that output.

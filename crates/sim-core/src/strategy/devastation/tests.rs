@@ -105,6 +105,7 @@ fn occupation_and_rebels_destroy_to_a_limit_and_nobody_rebuilds_meanwhile() {
                 resistance: 30,
             },
         );
+        w.devastate(&content, &place, 100, Ruin::Disaster);
         months(&content, &mut w, 60);
         assert_eq!(w.devastation(&place), OCCUPATION.1, "{code}");
         let why = rebuild(&mut w, &content, code, &place).unwrap_err();
