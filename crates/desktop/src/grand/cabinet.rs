@@ -61,7 +61,7 @@ pub(crate) fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
             );
         });
     }
-    let key = ui.id().with("cabinet-open");
+    let key = ui.scope_id().with("cabinet-open");
     let mut open: Option<Post> = ui.data(|d| d.get_temp(key)).flatten();
     for m in &table.ministers {
         if row(ui, world, m, open == Some(m.post)).clicked() {
