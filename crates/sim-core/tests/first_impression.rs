@@ -79,6 +79,40 @@ fn members_of_nato_and_the_union_sign_no_pacts_against_fighting_each_other() {
     let quote = world.strategy_quote(&content, &id("GBR"), &offer("IND"));
     assert!(quote.is_ok(), "{quote:?}");
 
+    // The promise binds: neither can attack the other.
+    for (a, b) in [("GBR", "FIN"), ("GBR", "TUR")] {
+        let war = StrategyAction::DeclareWar {
+            target: id(b),
+            goal: WarGoal::Humiliate,
+        };
+        let error = world.strategy_quote(&content, &id(a), &war).unwrap_err();
+        assert!(error.contains("already promised"), "{error}");
+    }
+    // An offer from a save of before is overtaken, not signed.
+    let mut old = world.clone();
+    let day = old.day;
+    let state = old.strategy.as_mut().unwrap();
+    let number = state.next_id;
+    state.next_id += 1;
+    state.proposals.push(Proposal {
+        id: number,
+        from: id("FIN"),
+        kind: ProposalKind::Pact(Pact::Nonaggression),
+        expires: CampaignDay::new(day.units() + 30),
+    });
+    let accept = StrategyAction::Respond {
+        proposal: number,
+        accept: true,
+    };
+    old.issue(&content, Action::Strategy { action: accept })
+        .unwrap();
+    let said: Vec<&str> = old.events.iter().map(|e| e.text.as_str()).collect();
+    assert!(
+        said.iter().any(|t| t.contains("overtaken the offer")),
+        "{said:?}"
+    );
+    assert!(!said.iter().any(|t| t.contains("signed with Finland")));
+
     // A save from before this rule may hold such a pact; it lapses with the month.
     let state = world.strategy.as_mut().unwrap();
     for r in &mut state.relations {
