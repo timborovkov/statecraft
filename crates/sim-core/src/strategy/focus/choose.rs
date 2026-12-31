@@ -4,26 +4,30 @@
 //! The parts are chosen when a campaign begins. After that the government part follows the
 //! system of rule at once, and the others are looked at once a year. A part only gives way
 //! when another fits clearly better, so a plan does not change with every harvest.
+//!
+//! A plan written for one country tells its situation, its region and its living itself. It
+//! begins without parts, and gets one for its system of rule or its trouble once that is no
+//! longer what the plan was written for.
 use super::*;
 use crate::strategy::economy::{EcoState, eco_table};
-use crate::strategy::roster::{WorldPlan, WorldSituation, world_plans};
+use crate::strategy::focus::ground::Ground;
+use crate::strategy::roster::WorldSituation;
 
 /// Days between two looks at the parts that change slowly.
 const REVIEW: u32 = 365;
 /// Two ways to live on visitors and customers from abroad are close to each other, so a country
 /// gets the second only if it lives on nothing else.
 const SERVICES: [&str; 3] = ["lives_tourism", "lives_transit", "lives_finance"];
+/// Weight from which a trouble is part of what a country is known for, and from which a new one
+/// calls for work of its own.
+const KNOWN_TROUBLE: i64 = 250;
+const NEW_TROUBLE: i64 = 450;
 /// Kinds of building behind the words `mine`, `estate` and `maker` where a country has none.
 const NO_MINE: &str = "gold_mine";
 const NO_ESTATE: &str = "garden_farm";
 const NO_MAKER: &str = "food_works";
 
 type Scores = Vec<(&'static str, i64)>;
-fn plan_row(id: &CountryId) -> Option<&'static WorldPlan> {
-    // Countries with a tree of their own are no part of this.
-    trees::base_tree(id)?;
-    world_plans().iter().find(|p| p.code == id.0)
-}
 fn key_of(situation: WorldSituation) -> &'static str {
     use WorldSituation as S;
     match situation {
@@ -64,7 +68,7 @@ fn two_best(scores: Scores) -> [&'static str; 2] {
 impl World {
     /// How much a country lives on each thing, in thousandths of what it sells, weighed with
     /// where its people work.
-    fn focus_livings(&self, id: &CountryId, plan: &WorldPlan) -> Scores {
+    fn focus_livings(&self, id: &CountryId, plan: &Ground) -> Scores {
         let e = &self.st().economy;
         let table = eco_table();
         let Some(land) = e.lands.get(&id.0) else {
@@ -186,7 +190,7 @@ impl World {
         ]
     }
     /// How heavy each trouble weighs.
-    fn focus_troubles(&self, content: &Content, id: &CountryId, plan: &WorldPlan) -> Scores {
+    fn focus_troubles(&self, content: &Content, id: &CountryId, plan: &Ground) -> Scores {
         let s = self.st();
         let years = i64::from(self.day.units().saturating_sub(campaign_start(content))) / 365;
         let fought = i64::from([0, 0, 380, 600][plan.tension.clamp(0, 3) as usize]);
@@ -202,7 +206,7 @@ impl World {
             .unwrap_or(0);
         let deaths = land_facts(&id.0).map_or(0, |f| f.deaths[6..9].iter().sum::<i64>() / 3);
         let coldest = (plan.near.iter())
-            .map(|n| s.opinion(id, &CountryId((*n).into())))
+            .map(|n| s.opinion(id, &CountryId(n.clone())))
             .min()
             .unwrap_or(0);
         vec![
@@ -242,14 +246,18 @@ impl World {
     fn focus_situation(
         &self,
         id: &CountryId,
-        plan: &WorldPlan,
+        plan: &Ground,
         now: Option<&'static str>,
         livings: &Scores,
     ) -> &'static str {
         let s = self.st();
         let oil = of(livings, "lives_oil");
         let Some(now) = now else {
-            return key_of(plan.situation);
+            return match plan.situation {
+                Some(s) => key_of(s),
+                None if oil >= 600 => "oil",
+                None => key_of(plan.otherwise),
+            };
         };
         let rising = |least: RebelStage| s.rebels.against(&id.0).any(|r| r.stage >= least);
         let quiet = !rising(RebelStage::Bands) && self.polity(id).unrest < 40;
@@ -271,7 +279,7 @@ impl World {
     fn focus_rule_part(
         &self,
         id: &CountryId,
-        plan: &WorldPlan,
+        plan: &Ground,
         now: Option<&'static str>,
         situation: &str,
     ) -> &'static str {
@@ -306,7 +314,76 @@ impl World {
         id: &CountryId,
         now: Option<&FocusBrief>,
     ) -> Option<FocusBrief> {
-        let plan = plan_row(id)?;
+        let ground = self.focus_ground(content, id)?;
+        if focus_trees().iter().any(|t| t.country == id.0) {
+            return self.focus_fitting_written(content, id, &ground, now);
+        }
+        self.focus_fitting_parts(content, id, &ground, now)
+    }
+    /// The same for a country with a plan of its own, which knows the system of rule and the
+    /// trouble it began with and asks for a part only when there is another one.
+    fn focus_fitting_written(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        plan: &Ground,
+        now: Option<&FocusBrief>,
+    ) -> Option<FocusBrief> {
+        let troubles = self.focus_troubles(content, id, plan);
+        let Some(b) = now else {
+            let known = |t: &&(&'static str, i64)| t.0 != "trouble_weather" && t.1 >= KNOWN_TROUBLE;
+            let mut told = vec![self.focus_rule_part(id, plan, None, "")];
+            told.extend(troubles.iter().filter(known).map(|t| t.0));
+            let words = self.focus_words(content, id, plan, None, &[]);
+            return Some(FocusBrief::written(told, words));
+        };
+        let told = |k: &str| b.told().any(|t| t == k);
+        let first = b.told().find(|k| k.starts_with("rule_"));
+        let before = b.module(FocusSlot::Government).map(|m| m.key).or(first);
+        let rule = self.focus_rule_part(id, plan, before, "");
+        let mut keys: Vec<&'static str> = vec![];
+        if !told(rule) {
+            keys.push(rule);
+        }
+        let old = b.module(FocusSlot::Trouble).filter(|m| {
+            !self.focus_part_spent(content, id, m) && of(&troubles, m.key) >= KNOWN_TROUBLE
+        });
+        let new = || {
+            (sorted(troubles.clone()).into_iter())
+                .find(|(k, v)| *v >= NEW_TROUBLE && !told(k) && *k != "trouble_weather")
+                .map(|t| t.0)
+                // What was dealt with a year ago does not come back at once.
+                .filter(|k| b.module(FocusSlot::Trouble).is_none_or(|m| m.key != *k))
+        };
+        keys.extend(old.map(|m| m.key).or_else(new));
+        self.focus_brief_of(content, id, plan, now, keys)
+    }
+    /// A brief of these parts, or nothing if they are the ones the country has.
+    fn focus_brief_of(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        plan: &Ground,
+        now: Option<&FocusBrief>,
+        keys: Vec<&'static str>,
+    ) -> Option<FocusBrief> {
+        let new: BTreeSet<&str> = keys.iter().copied().collect();
+        if now.is_some_and(|b| b.modules().map(|m| m.key).collect::<BTreeSet<_>>() == new) {
+            return None;
+        }
+        let words = self.focus_words(content, id, plan, now, &keys);
+        let told = now.map_or(vec![], |b| b.told().collect());
+        let mut next = FocusBrief::written(told, words);
+        next.set_modules(&keys);
+        Some(next)
+    }
+    pub(super) fn focus_fitting_parts(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        plan: &Ground,
+        now: Option<&FocusBrief>,
+    ) -> Option<FocusBrief> {
         let livings = self.focus_livings(id, plan);
         if livings.is_empty() {
             return None;
@@ -344,25 +421,29 @@ impl World {
                     .map_or(old.key, |(k, _)| k)
             }
         };
+        let scores = self.focus_folk(id).scores();
+        let people = match now.and_then(|b| b.module(FocusSlot::People)) {
+            None => sorted(scores)[0].0,
+            Some(old) => {
+                let score = of(&scores, old.key);
+                (sorted(scores).into_iter())
+                    .find(|(k, _)| *k != old.key)
+                    .filter(|(_, v)| *v >= score.max(0) * 8 / 5 + 150)
+                    .map_or(old.key, |(k, _)| k)
+            }
+        };
         let mut keys = vec![situation, plan.area];
         keys.extend(lives);
-        keys.extend([rule, trouble]);
-        if now.is_some_and(|b| b.modules().map(|m| m.key).eq(keys.iter().copied())) {
-            return None;
-        }
-        let words = self.focus_words(content, id, plan, now, trouble);
-        Some(FocusBrief::new(
-            keys.into_iter().map(String::from).collect(),
-            words,
-        ))
+        keys.extend([rule, people, trouble]);
+        self.focus_brief_of(content, id, plan, now, keys)
     }
     fn focus_words(
         &self,
         content: &Content,
         id: &CountryId,
-        plan: &WorldPlan,
+        plan: &Ground,
         now: Option<&FocusBrief>,
-        trouble: &str,
+        keys: &[&'static str],
     ) -> BTreeMap<String, String> {
         let table = eco_table();
         let e = &self.st().economy;
@@ -412,7 +493,7 @@ impl World {
         homes.sort_by(|a, b| a.id.cmp(&b.id));
         let seat = seat_province(id);
         let said = |p: Option<&&'static ProvinceProfile>| {
-            let name = p.map_or(plan.capital, |p| p.name.as_str());
+            let name = p.map_or(plan.capital.as_str(), |p| p.name.as_str());
             match name.strip_prefix("The ") {
                 Some(rest) => format!("the {rest}"),
                 None => name.to_string(),
@@ -432,6 +513,10 @@ impl World {
             .max_by_key(|p| p.people);
         let [near, next] = self.focus_neighbours(content, id, plan);
         let region = plan.region;
+        let folk = |what: FocusFolk| {
+            let now = self.focus_folk_share(id, what);
+            what.goal(now).to_string()
+        };
         let rules = content.strategy.as_ref().expect("strategy rules");
         let place = |c: &str| crate::strategy::views::with_articles(&target_name(content, c));
         let mid = |c: &str| {
@@ -446,9 +531,17 @@ impl World {
             let share = self.focus_export_share(id, good).clamp(0, 97);
             (share + (2 + share / 8).min(5)).min(99).to_string()
         };
+        // Or for a sixth more of its own than it makes now, measured by what it uses.
+        let home = |good: &str| {
+            let now = self.focus_home_share(id, good).clamp(0, 5000);
+            (now + (now / 6).max(10)).to_string()
+        };
+        let miners = self.focus_staff(id, &mine);
+        let debt = self.focus_debt(content, id);
+        let cold = i64::from(self.st().opinion(id, &CountryId(next.clone())));
         let fresh: [(&str, String); FOCUS_WORDS.len()] = [
             ("land", mid(&id.0)),
-            ("capital", plan.capital.to_string()),
+            ("capital", plan.capital.clone()),
             ("second", said(second)),
             ("poorest", said(poorest)),
             ("restive", said(restive)),
@@ -470,16 +563,33 @@ impl World {
             ("fuel_goal", goal("fuel")),
             ("meat_goal", goal("meat")),
             ("machine_tools_goal", goal("machine_tools")),
+            ("fuel_home_goal", home("fuel")),
+            ("meat_home_goal", home("meat")),
+            ("machine_tools_home_goal", home("machine_tools")),
+            ("mine_goal", (miners + (miners / 4).max(1)).to_string()),
+            ("debt_goal", (debt - (debt / 10).max(5)).max(40).to_string()),
+            ("thaw_goal", (cold + 35).clamp(-20, 5).to_string()),
+            ("idle_goal", folk(FocusFolk::Idle)),
+            ("fields_goal", folk(FocusFolk::Fields)),
+            ("taught_goal", folk(FocusFolk::Taught)),
         ];
         let same_ore = now.is_some_and(|b| b.word("ore") == Some(table.goods[ore].id.as_str()));
         // The neighbours a plan began with stay, unless the quarrel is with another one now.
         // So does every goal, or it would run away from a country that comes closer to it.
-        let quarrel = trouble == "trouble_rival";
+        let has = |k: &str| keys.contains(&k);
+        let had = |k: &str| now.is_some_and(|b| b.modules().any(|m| m.key == k));
+        let quarrel = has("trouble_rival");
+        let same_people = now
+            .and_then(|b| b.module(FocusSlot::People))
+            .is_some_and(|m| has(m.key));
         let stays = |k: &str| match k {
             "near" | "near_name" | "next" | "next_name" => !quarrel,
             "ore_goal" => same_ore,
-            "fuel_goal" | "meat_goal" | "machine_tools_goal" => true,
-            _ => false,
+            "idle_goal" | "fields_goal" | "taught_goal" => same_people,
+            "mine_goal" => same_ore,
+            "thaw_goal" => !quarrel || had("trouble_rival"),
+            "debt_goal" => had("trouble_debt") || had("oil"),
+            k => k.ends_with("_goal"),
         };
         (fresh.into_iter())
             .map(|(k, v)| {
@@ -490,10 +600,12 @@ impl World {
     }
     /// The friendliest and the coldest neighbour. Where fewer than two share a border, the
     /// nearest countries stand in.
-    fn focus_neighbours(&self, content: &Content, id: &CountryId, plan: &WorldPlan) -> [String; 2] {
+    fn focus_neighbours(&self, content: &Content, id: &CountryId, plan: &Ground) -> [String; 2] {
         let s = self.st();
         let known = |c: &str| c != id.0 && s.nations.contains_key(&CountryId(c.into()));
-        let mut list: Vec<&str> = (plan.near.iter().copied()).filter(|c| known(c)).collect();
+        let mut list: Vec<&str> = (plan.near.iter().map(String::as_str))
+            .filter(|c| known(c))
+            .collect();
         list.sort_unstable();
         list.dedup();
         let opinion = |c: &str| s.opinion(id, &CountryId(c.into()));
@@ -521,8 +633,9 @@ impl World {
             .expect("two countries");
         [near.to_string(), next.to_string()]
     }
-    /// The first day: every country without a tree of its own gets its parts, and the burdens
-    /// they start with. Campaigns from before the parts keep the plan they had.
+    /// The first day: every country gets its parts and the burdens they start with; one with a
+    /// tree of its own only notes what that tree was written for. Campaigns from before the
+    /// parts keep the plan they had.
     pub(crate) fn open_focus_parts(&mut self, content: &Content) {
         let Some(state) = self.strategy.as_ref() else {
             return;
@@ -535,6 +648,10 @@ impl World {
             };
             debug_assert!(brief.sound(content, &id), "{id:?}: {brief:?}");
             let record = self.focus_record_mut(&id);
+            if brief.modules().next().is_none() {
+                record.brief = Some(brief);
+                continue;
+            }
             let old: Vec<String> = record.spirits.drain(..).map(|s| s.key).collect();
             if let Some(plan) = focus_plan(&id) {
                 for s in old.iter().filter_map(|k| plan.spirit(k)) {
@@ -567,7 +684,7 @@ impl World {
             return;
         };
         // Parts that were put together by hand stay as they are.
-        if brief.module(FocusSlot::Situation).is_none() {
+        if brief.module(FocusSlot::Situation).is_none() && brief.told().next().is_none() {
             return;
         }
         let turn = id.0.bytes().fold(0, |n, b| n * 26 + u32::from(b)) % REVIEW;

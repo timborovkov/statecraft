@@ -4,7 +4,7 @@ use super::*;
 const fn meet(of: [&'static str; 2], focuses: &'static [NationalFocus]) -> FocusCrossing {
     FocusCrossing { of, focuses }
 }
-pub(super) const LIST: [FocusCrossing; 32] = [
+pub(super) const LIST: [FocusCrossing; 41] = [
     meet(["lives_oil", "trouble_leave"], &[focus("x_oil_leave", STA, "Sharing the Oil Money", "coins", 130, "{restive} keeps a fixed part of the oil revenue. The other regions want the same.").all(&["tl_road", "lo_injection"])
         .gives(&[R::Unrest(-10), R::Legitimacy(5), R::Gain(E::Income, -9)]).lean(10)]),
     meet(["lives_mines", "trouble_leave"], &[focus("x_mine_leave", ECO, "Local Hands for the Pits", "hard_hat", 120, "Jobs in the {ore_name} mines go to people from {restive} first. Firms lose their choice.").all(&["tl_road", "lm_contracts"])
@@ -69,4 +69,22 @@ pub(super) const LIST: [FocusCrossing; 32] = [
         .gives(&[R::Unrest(-7), R::Legitimacy(3), R::Loyalty(-5)]).lean(4)]),
     meet(["lives_transit", "trouble_rival"], &[focus("x_transit_rival", ARM, "Guns Above the Harbour", "crosshair", 120, "Coastal batteries protect the quays from {next_name}. Insurers raise their price.").all(&["lp_quays"])
         .gives(&[R::Gain(E::Readiness, 7), R::Gain(E::Navy, 3), R::Group(G::Business, -5)]).lean(4)]),
+    meet(["folk_idle", "rule_young"], &[focus("x_idle_young", STA, "The Party of Those Without Work", "fist", 100, "They elect a speaker, and the speaker gets a chair in the cabinet room. Not every minister nods.").any(&["fi_shovels", "fi_doors"])
+        .gives(&[R::Unrest(-6), R::Legitimacy(4), R::Loyalty(-6)]).lean(6)]),
+    meet(["folk_idle", "lives_works"], &[focus("x_idle_works", ECO, "Four Days for Everybody", "calendar", 120, "The plants share the work instead of dismissing. Everybody earns a little less.").any(&["fi_shovels", "fi_doors"])
+        .gives(&[R::Unrest(-5), R::Group(G::Labour, 5), R::Group(G::Business, -6), R::Gain(E::Income, -4)]).lean(4)]),
+    meet(["folk_young", "trouble_war"], &[focus("x_young_war", SOC, "Fourteen and a Veteran", "hand_heart", 130, "Those who carried a rifle as children sit in the second grade now. Other parents complain.").any(&["fy_spacing", "fy_classrooms"])
+        .gives(&[R::Unrest(-6), R::World(4), R::Gain(E::Approval, -4)]).lean(10)]),
+    meet(["folk_young", "trouble_leave"], &[focus("x_young_leave", SOC, "Students Exchange Rooms", "swap", 120, "A term in {capital} for the young of {restive}, and the other way round. Some come back married.").any(&["fy_spacing", "fy_classrooms"])
+        .gives(&[R::Unrest(-6), R::Gain(E::Research, 2), R::Group(G::Faith, -6)]).lean(8)]),
+    meet(["folk_foreign", "lives_oil"], &[focus("x_foreign_oil", ECO, "Citizens on the Drill Floor", "hard_hat", 130, "Every rig trains citizens beside the foreign crew. For two years each post is paid twice.").any(&["ff_papers", "ff_contract"])
+        .gives(&[R::Loyalty(5), R::Gain(E::Approval, 4), R::Group(G::Business, -6), R::Gain(E::Income, -5)]).lean(6)]),
+    meet(["folk_old", "lives_works"], &[focus("x_old_works", ECO, "The Master Stays Two More Years", "handshake", 110, "Skilled workers past sixty teach the young instead of leaving. Their unions wanted the garden.").any(&["fo_cradle", "fo_machines"])
+        .gives(&[R::Gain(E::Production, 2), R::Group(G::Labour, -6)]).lean(6)]),
+    meet(["folk_fields", "lives_estates"], &[focus("x_fields_estates", ECO, "A Row of {crop_name} for the Family", "plant", 120, "Estate workers may plant a row of their own. Owners say that it is always the best row.").any(&["fa_together", "fa_large"])
+        .gives(&[R::Gain(E::PublicMood, 1), R::Unrest(-4), R::Group(G::Business, -6)]).lean(8)]),
+    meet(["folk_school", "lives_sewing"], &[focus("x_school_sewing", SOC, "Reading Between Two Shifts", "book", 110, "The sewing halls lend a room and half an hour a day. The clock is watched closely.").any(&["fs_evening", "fs_trade"])
+        .gives(&[R::Gain(E::Research, 2), R::Group(G::Labour, 5), R::Group(G::Business, -6)]).lean(6)]),
+    meet(["folk_city", "lives_finance"], &[focus("x_city_finance", ECO, "Banks Pay for the Pavement", "receipt", 100, "Towers in {capital} pay by the floor for streets and drains. Two banks threaten to move.").any(&["fc_rails", "fc_toll"])
+        .gives(&[R::Gain(E::Income, 8), R::Gain(E::PublicMood, 1), R::Group(G::Business, -8)]).lean(6)]),
 ];

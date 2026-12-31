@@ -679,6 +679,15 @@ fn trial_brief(government: &str) -> FocusBrief {
         ("fuel_goal", "1"),
         ("meat_goal", "1"),
         ("machine_tools_goal", "1"),
+        ("fuel_home_goal", "10"),
+        ("meat_home_goal", "90"),
+        ("machine_tools_home_goal", "10"),
+        ("mine_goal", "40"),
+        ("debt_goal", "60"),
+        ("thaw_goal", "5"),
+        ("idle_goal", "10"),
+        ("fields_goal", "50"),
+        ("taught_goal", "40"),
     ];
     let words = words.map(|(k, w)| (k.to_string(), w.to_string()));
     FocusBrief::new(vec![government.into(), "trial_mines".into()], words.into())

@@ -42,8 +42,8 @@ pub(super) const LIST: [FocusModule; 8] = [
             .gives(&[R::World(5), R::Group(G::Labour, 6), R::Group(G::Business, -5)]),
         focus("oil_second", ECO, "A Second Industry", "factory", 180, "Public money builds chemical works in {second}, so that fewer jobs hang on the wells.").any(&["oil_share", "oil_fund"])
             .gives(&[R::Site("chemical_works", P::Usual, 25), R::Skill(Good::Chemicals, 3), R::Group(G::Farmers, -3)]).lean(8),
-        mission("oil_free", ECO, "Books That Stand Without Oil", "star", "Reach six trade agreements and a public debt below forty percent of output.").all(&["oil_second"])
-            .needs(&[C::TradePartners(6), C::DebtBelow(40)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
+        mission("oil_free", ECO, "Books That Stand Without Oil", "star", "Reach six trade agreements and a public debt below {debt_goal} percent of output.").all(&["oil_second"])
+            .needs(&[C::TradePartners(6), C::DebtBelow(GOAL)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
         focus("oil_tax", STA, "The First Income Tax", "receipt", 150, "Citizens pay a tax for the first time in years, and ask what they get for it.").all(&["oil_second"]).needs(&[C::Finished(15)])
             .gives(&[R::Gain(E::Income, 14), R::Gain(E::Approval, -6), R::Legitimacy(4), R::Unrest(5)]),
     ], &[spirit("oil_only", "Dependence on Oil", "drop", "Public revenue follows the oil price, and other industries receive little investment.", &[(E::Production, -2)], End::Open).opening()], &[]),

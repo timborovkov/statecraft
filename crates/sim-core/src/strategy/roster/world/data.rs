@@ -80,6 +80,7 @@ pub(super) struct ProvinceRow {
 }
 #[derive(Deserialize)]
 struct World2000 {
+    formerly_planned: Vec<String>,
     countries: Vec<Row>,
 }
 #[derive(Deserialize)]
@@ -109,6 +110,7 @@ struct PackMinors {
 }
 pub(super) struct Tables {
     pub countries: Vec<Row>,
+    formerly_planned: Vec<String>,
     provinces: Provinces,
     names: NameBook,
     minors: Vec<MinorProfile>,
@@ -118,26 +120,29 @@ pub(super) fn tables() -> &'static Tables {
     fn read<T: serde::de::DeserializeOwned>(what: &str, text: &str) -> T {
         serde_json::from_str(text).unwrap_or_else(|e| panic!("the bundled {what}: {e}"))
     }
-    TABLES.get_or_init(|| Tables {
-        countries: read::<World2000>(
+    TABLES.get_or_init(|| {
+        let world: World2000 = read(
             "country table",
             include_str!("../../../../../../data/world-2000.json"),
-        )
-        .countries,
-        provinces: read(
-            "world provinces",
-            include_str!("../../../../../../data/world-provinces.json"),
-        ),
-        names: read(
-            "book of names",
-            include_str!("../../../../../../data/world-names.json"),
-        ),
-        minors: read::<PackStates>(
-            "content pack",
-            include_str!("../../../../../../data/initial-2000-grand-strategy.json"),
-        )
-        .strategy
-        .minors,
+        );
+        Tables {
+            countries: world.countries,
+            formerly_planned: world.formerly_planned,
+            provinces: read(
+                "world provinces",
+                include_str!("../../../../../../data/world-provinces.json"),
+            ),
+            names: read(
+                "book of names",
+                include_str!("../../../../../../data/world-names.json"),
+            ),
+            minors: read::<PackStates>(
+                "content pack",
+                include_str!("../../../../../../data/initial-2000-grand-strategy.json"),
+            )
+            .strategy
+            .minors,
+        }
     })
 }
 
@@ -267,14 +272,9 @@ impl Land {
 pub(super) fn member(org: &str, code: &str) -> bool {
     founding_members(org).split(' ').any(|c| c == code)
 }
-/// Countries whose economies were planned until about 1990, besides the members of the
-/// Commonwealth of Independent States.
-const FORMERLY_PLANNED: [&str; 15] = [
-    "ALB", "BGR", "BIH", "CZE", "EST", "HRV", "HUN", "LTU", "LVA", "MKD", "MNG", "ROU", "SRB",
-    "SVK", "SVN",
-];
-pub(super) fn formerly_planned(code: &str) -> bool {
-    FORMERLY_PLANNED.contains(&code)
+/// Whether an economy was planned until about 1990, by the list in the table.
+pub(in crate::strategy) fn planned_before(code: &str) -> bool {
+    tables().formerly_planned.iter().any(|c| c == code)
 }
 /// Whole parts of a total by weight; the largest remainders get what is left over.
 pub(super) fn split(total: i32, weights: &[i64]) -> Vec<i32> {

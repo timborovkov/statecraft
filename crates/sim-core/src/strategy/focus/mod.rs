@@ -20,6 +20,8 @@ mod ai;
 mod checks;
 mod choose;
 mod conditions;
+mod folk;
+mod ground;
 mod modules;
 mod orders;
 #[cfg(test)]
@@ -32,6 +34,7 @@ mod trial;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use folk::*;
 pub use modules::*;
 pub use rewards::*;
 pub use trees::{default_focus_trees, focus_trees};

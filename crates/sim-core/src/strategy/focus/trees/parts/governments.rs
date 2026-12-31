@@ -97,7 +97,7 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::World(7), R::Legitimacy(5), R::Group(G::Security, -8), R::Unrest(3)]),
         focus("gr_office", STA, "A Government Office in {restive}", "map_pin", 150, "A desk, a flag and a stamp, where there has been no state for years.").all(&["gr_payroll"])
             .gives(&[R::Site("administration", P::Restive, 15), R::Unrest(-6), R::Gain(E::Administration, 3), R::Gain(E::Readiness, -3)]).lean(8),
-        mission("gr_vote", STA, "The First Quiet Vote", "check_circle", "Legitimacy of fifty and peace inside the borders.").all(&["gr_office"])
-            .needs(&[C::Legitimacy(50), C::Peace, C::UnrestBelow(45)]).gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Income, 9)]),
+        mission("gr_vote", STA, "The First Quiet Vote", "check_circle", "Legitimacy of forty-five and peace inside the borders.").all(&["gr_office"])
+            .needs(&[C::Legitimacy(45), C::Peace, C::UnrestBelow(45)]).gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Income, 9)]),
     ], &[], &[]),
 ];

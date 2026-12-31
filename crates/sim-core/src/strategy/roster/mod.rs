@@ -33,7 +33,8 @@ mod world;
 pub use weight::within_reach;
 pub(in crate::strategy) use weight::{world_quarrels, worth_a_quarrel};
 pub(in crate::strategy) use world::{
-    WorldPlan, WorldSituation, world_capital, world_peoples, world_power_mix,
+    WorldPlan, WorldSituation, planned_before, world_area, world_capital, world_peoples,
+    world_power_mix, world_situation,
 };
 pub use world::{debt_is_estimated, output_is_estimated};
 
