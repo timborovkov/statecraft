@@ -23,6 +23,9 @@ const ROOT_SPREAD: i32 = 40;
 pub const STORYLINE_GAP: u32 = 30;
 /// Stories kept in full for the player to read again.
 pub(super) const STORY_TALES: usize = 60;
+/// Answers kept of one story, the latest ones. Most have four at the most, but prices that
+/// fall a second time begin the story of a crash again before it has ended.
+pub(super) const STORY_BEATS: usize = 12;
 
 simple_enum!(StoryAct {
     Opening => "The beginning",
@@ -84,6 +87,14 @@ pub struct StoryRecord {
 
 pub(super) fn is_storyline(chain: &str) -> bool {
     find_chain(chain).is_some_and(Chain::storyline)
+}
+impl StoryRun {
+    pub(super) fn note(&mut self, beat: StoryBeat) {
+        if self.told.len() >= STORY_BEATS {
+            self.told.remove(0);
+        }
+        self.told.push(beat);
+    }
 }
 impl StoryLedger {
     pub(super) fn keep_tale(&mut self, run: StoryRun, day: CampaignDay) {

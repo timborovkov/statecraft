@@ -141,7 +141,7 @@ impl World {
     pub(super) fn close_misfits(&mut self, id: &CountryId) {
         let rule = rule_of(&self.polity_of(id).regime);
         let misfit = |r: &StoryRun| find_chain(&r.chain).is_none_or(|c| c.rules() & rule == 0);
-        let day = self.day;
+        let (day, own) = (self.day, id == &self.player);
         if !self.ledger(id).is_some_and(|l| l.runs.iter().any(misfit)) {
             return;
         }
@@ -151,18 +151,26 @@ impl World {
         let gone: Vec<StoryRun> = gone;
         let keys: Vec<String> = gone.iter().map(|r| card_key(&r.chain, &r.step)).collect();
         for r in gone {
-            l.ended.insert(r.chain, day);
+            l.ended.insert(r.chain.clone(), day);
+            if own && !r.told.is_empty() {
+                l.keep_tale(r, day);
+            }
         }
-        if id == &self.player {
+        if own {
             self.st_mut().decisions.retain(|d| !keys.contains(&d.event));
         }
     }
     /// The story ends without another card.
     pub(super) fn end_story(&mut self, id: &CountryId, chain: &str) {
-        let day = self.day;
+        let (day, own) = (self.day, id == &self.player);
         self.withdraw_card(id, chain);
         let l = self.ledger_mut(id);
-        l.runs.retain(|r| r.chain != chain);
+        if let Some(at) = l.runs.iter().position(|r| r.chain == chain) {
+            let run = l.runs.remove(at);
+            if own && !run.told.is_empty() {
+                l.keep_tale(run, day);
+            }
+        }
         l.ended.insert(chain.into(), day);
     }
     /// An open card of a story that has moved on is taken back.
@@ -477,7 +485,7 @@ impl World {
             l.marks.insert(if won { good.0 } else { bad.0 }.into(), day);
         }
         if let Some(at) = l.runs.iter().position(|r| r.chain == chain.id) {
-            l.runs[at].told.push(StoryBeat {
+            l.runs[at].note(StoryBeat {
                 day,
                 step: step.id.into(),
                 option: option as u8,
