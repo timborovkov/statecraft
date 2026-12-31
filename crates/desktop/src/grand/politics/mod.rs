@@ -194,17 +194,24 @@ impl Politics {
         ui.add_space(4.0);
         outcome = self.urgent(ui, content, world, p).or(outcome);
         ui.add_space(4.0);
-        match self.view {
+        let mut place = None;
+        outcome = match self.view {
             View::Government => self.government(ui, content, world, p),
             View::Laws => self.laws.show(ui, content, world, p),
             View::Constitution => self.charter.show(ui, content, world),
             View::People => self.people.show(ui, content, world, p),
             View::Elections => self.polls.show(ui, content, world, p),
             View::Party => self.party.show(ui, content, world, p),
-            View::Promises => promises::show(ui, content, world),
+            View::Promises => promises::show(ui, content, world, &mut place),
             View::Streets => self.streets(ui, content, world, p),
         }
-        .or(outcome)
+        .or(outcome);
+        match place {
+            Some(promises::Place::Law(law)) => self.open_law(law),
+            Some(promises::Place::Streets) => self.view = View::Streets,
+            None => {}
+        }
+        outcome
     }
 
     // ---- The chamber -----------------------------------------------------------
