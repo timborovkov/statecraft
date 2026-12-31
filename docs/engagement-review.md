@@ -1,9 +1,8 @@
 # Making the game engaging
 
 A review of why the [grand-strategy campaign](grand-strategy.md) can feel mechanical, and a list of
-changes in order of importance. **Everything under "Change" was a design proposal when this was written.**
-[Issue 84](https://github.com/timborovkov/statecraft/issues/84) tracks what has been built since; item 25 exists
-[for Britain](grand-strategy.md#ambitions).
+changes in order of importance. **Everything under "Change" is a design proposal, except where the row
+says "Built".**
 It adds no requirement IDs. The formal scope stays in the [implementation order](implementation-order.md).
 
 ## In short
@@ -95,7 +94,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 25 | A | Ambitions that fit the country: hold the kingdom together, outlast the embargo, reunite Korea. The three general ones stay | The aim is a reason to pick a country |
+| 25 | A | Ambitions that fit the country: hold the kingdom together, outlast the embargo, reunite Korea. The three general ones stay | The aim is a reason to pick a country. **Built** for [Britain](grand-strategy.md#ambitions) only |
 | 26 | A | Steps on the way: aims for a month, a term and a generation, so that something is always about to finish. The campaign stays open-ended | There is a reason to play one more month |
 | 27 | B | End of term as an event: promises kept, what changed, what the papers say, what the rival says | The player pauses and looks back |
 | 28 | B | A history of your rule, written from your own turning points, to read and share | Players tell others about their campaign |
