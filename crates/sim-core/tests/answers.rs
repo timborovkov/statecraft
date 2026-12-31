@@ -199,6 +199,13 @@ fn every_card_can_change_the_outcome() {
     assert!(idle.is_empty(), "{idle:#?}");
 }
 
+#[test]
+fn a_poor_government_is_not_asked_for_what_it_cannot_pay() {
+    // Pyongyang used to get requests for state visits that it could only decline.
+    let (_, idle) = idle_questions("PRK", 1, 300);
+    assert!(idle.is_empty(), "{idle:#?}");
+}
+
 /// Britain and its content on the day before the minister's first work.
 fn ministry(errands: &[Errand]) -> (Content, World) {
     let content = Content::grand_strategy_world().unwrap();

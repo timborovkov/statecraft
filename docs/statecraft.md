@@ -55,6 +55,8 @@ happen.
   a country, or is about one you are at odds with, it still stops the clock;
 - pleasant or curious [occasions](stories.md#occasional-events-and-their-causes).
 
+No government asks for a visit or closer relations while your treasury could not pay for it.
+
 **Standing instructions.** You can leave small matters to the foreign minister, kind by kind: tick the
 box on a small paper, or use the list at the foot of the *Crises* page. The minister only touches
 papers that would wait in the tray, and reports each one in the news with the main reason.
@@ -62,7 +64,7 @@ papers that would wait in the tray, and reports each one in the news with the ma
 | Kind | What the minister does |
 | --- | --- |
 | Small treaties and pacts | Signs if the terms are worth it to you, by the reckoning other governments use; declines otherwise |
-| Visits and embassies | Accepts a visit on fair terms, and closer relations if your opinion of the government is not negative |
+| Visits and embassies | Accepts from governments you are on fair terms with; declines otherwise |
 | Everyday embassy matters | Takes the free answer that is expected to do the least harm |
 | Small loans | Lends from an opinion of 25; declines otherwise |
 | Routine votes | Votes as your interests in the matter say |

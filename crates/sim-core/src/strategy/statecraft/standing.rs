@@ -156,14 +156,9 @@ impl World {
                     let view = self.visit_answer(content, &o.from, me);
                     (view.accepted(), "a state visit", because(&view))
                 }
-                StatecraftOfferKind::Embassy(EmbassyOffer::Raise(_)) => {
-                    let opinion = self.st().opinion(me, &o.from);
-                    let stand = super::super::views::signed(i64::from(opinion));
-                    (
-                        opinion >= 0,
-                        "closer relations",
-                        format!(" Relations stand at {stand}."),
-                    )
+                StatecraftOfferKind::Embassy(EmbassyOffer::Raise(level)) => {
+                    let view = self.raise_answer(content, &o.from, me, *level);
+                    (view.accepted(), "closer relations", because(&view))
                 }
                 _ => continue,
             };

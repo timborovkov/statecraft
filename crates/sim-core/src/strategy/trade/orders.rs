@@ -964,6 +964,11 @@ impl World {
         {
             return;
         }
+        // A request that could only be declined is not a question.
+        let free = self.countries[&self.player].available_cash().0.max(0);
+        if !(self.appeal_terms(content, from, &appeal)).is_ok_and(|q| q.cash.0 <= free) {
+            return;
+        }
         let player = self.player.clone();
         let expires = CampaignDay::new(self.day.units() + PROPOSAL_DAYS);
         let text = format!(

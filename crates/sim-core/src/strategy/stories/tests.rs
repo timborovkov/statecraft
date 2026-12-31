@@ -626,7 +626,7 @@ fn every_story_opens_with_who_is_angry_and_since_when() {
     // A time is a year, a day of the week, or a stretch of time that has passed.
     let times = [
         "since", " ago", "last ", "years", "months", "weeks", "Thursday", "Tuesday", "Saturday",
-        "winter",
+        "Sunday", "winter",
     ];
     for (id, text) in told {
         let dated = text.contains(char::is_numeric) || times.iter().any(|t| text.contains(t));
