@@ -63,8 +63,9 @@ fn price(matter: &Matter, option: usize) -> i32 {
     }
 }
 impl World {
-    /// Something happens at the table about four times a year; trouble comes sooner when
-    /// somebody has had enough.
+    /// Something may happen at the table every third month; trouble comes sooner when
+    /// somebody has had enough. Cards share the places of the year with stories: a plan or a
+    /// quarrel waits for its turn, and who leaks or leaves on a crowded desk just does it.
     pub(super) fn cabinet_trouble(&mut self, content: &Content) {
         if self
             .st()
@@ -81,10 +82,10 @@ impl World {
             .min_by_key(|m| m.loyalty);
         if let Some(m) = leaving {
             let event = format!("{CARD}leaving:{}", at(m.post));
-            if !self.read_lately(&event) {
+            if self.urgent_room() && !self.read_lately(&event) {
                 return self.table_card(content, event);
             }
-            // The last one was asked to stay. This one does not wait for that.
+            // The last one was asked to stay, or nobody has time to ask.
             let text = self.walks_out(m.post);
             return self.table_news(&text);
         }
@@ -93,7 +94,7 @@ impl World {
         {
             self.shift_approval(&self.player.clone(), -2);
             let event = format!("{CARD}leak");
-            if !self.read_lately(&event) {
+            if self.urgent_room() && !self.read_lately(&event) {
                 return self.table_card(content, event);
             }
             let who = if self.open_press(&self.player) {
@@ -102,6 +103,9 @@ impl World {
                 "The whole capital knows"
             };
             return self.table_news(&format!("{who} once more what the cabinet said."));
+        }
+        if !self.card_room() {
+            return;
         }
         let proud: Vec<&Minister> = (t.ministers.iter())
             .filter(|m| !m.acting && m.ambition >= 55)

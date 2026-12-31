@@ -305,3 +305,21 @@ fn every_system_of_rule_has_plans_of_its_own() {
         );
     }
 }
+/// The cabinet shares the four cards of a year with everything else that wants an answer.
+#[test]
+fn a_full_desk_gets_no_more_cabinet_cards() {
+    let (content, mut w) = campaign("GBR");
+    w.day = CampaignDay::new(300);
+    for _ in 0..4 {
+        w.note_card();
+    }
+    for _ in 0..12 {
+        w.cabinet_trouble(&content);
+    }
+    assert!(!w.st().decisions.iter().any(|d| is_cabinet_card(&d.event)));
+    // Who has had enough does not wait for a free place.
+    w.table_mut().minister_mut(Post::Defence).loyalty = 5;
+    w.cabinet_trouble(&content);
+    assert!(w.minister(Post::Defence).unwrap().acting);
+    assert!(!w.st().decisions.iter().any(|d| is_cabinet_card(&d.event)));
+}
