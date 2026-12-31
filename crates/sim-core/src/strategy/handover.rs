@@ -97,6 +97,7 @@ impl World {
                 name(content, &from)
             ),
         );
+        self.open_cabinet();
     }
     /// Everything addressed to the player lapses today.
     fn clear_desk(&mut self, content: &Content) {
