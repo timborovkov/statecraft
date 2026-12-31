@@ -237,7 +237,7 @@ pub fn money_text(amount: i64) -> String {
         format!("{sign}${v}M")
     }
 }
-fn signed(v: i64) -> String {
+pub(super) fn signed(v: i64) -> String {
     if v < 0 {
         format!("−{}", v.unsigned_abs())
     } else {
