@@ -349,6 +349,10 @@ impl World {
         self.move_up(id, &name);
         let mut leader = self.person(content, id, &name, number, came);
         if was != name {
+            // A letter of resignation is about the person who wrote it, not the next one.
+            if id == &self.player {
+                self.ld_mut().resigning = None;
+            }
             self.deeds_pass_on(id);
             self.take_sides(content, id, &mut leader);
         } else if let Some(l) = &old {
