@@ -18,6 +18,7 @@
 
 - [To-do list](todo.md): what is done, being built and next, in plain words
 - [Making the game engaging](engagement-review.md): why play can feel mechanical, and 54 proposed changes in order
+- [Playtest guide](playtest-guide.md): how to watch five newcomers play Britain's first hour; no session has been held yet
 - [Implementation order](implementation-order.md) and [requirement register](implementation-register.csv)
 - [Development progress](development-progress.md): the latest audit
 

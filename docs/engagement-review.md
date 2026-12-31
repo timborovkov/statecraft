@@ -1,7 +1,9 @@
 # Making the game engaging
 
 A review of why the [grand-strategy campaign](grand-strategy.md) can feel mechanical, and a list of
-changes in order of importance. **Everything under "Change" is a design proposal; nothing here is built.**
+changes in order of importance. **Everything under "Change" was a design proposal when this was written.**
+[Issue 84](https://github.com/timborovkov/statecraft/issues/84) tracks what has been built since; item 25 exists
+[for Britain](grand-strategy.md#ambitions).
 It adds no requirement IDs. The formal scope stays in the [implementation order](implementation-order.md).
 
 ## In short
@@ -165,7 +167,8 @@ crises that good policy can prevent, and campaigns that differ.
 
 ## How to tell whether it works
 
-Let five people who do not know the game play for an hour, and watch without helping.
+Let five people who do not know the game play for an hour, and watch without helping. The
+[playtest guide](playtest-guide.md) says how.
 
 - Do they make a decision they care about in the first five minutes?
 - Can they name two leaders and say what they want?

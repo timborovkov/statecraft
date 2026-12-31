@@ -39,6 +39,18 @@ pub(crate) fn ambition_icon(ambition: Ambition) -> (&'static str, &'static str) 
             "crown",
             "Become the leading power in wealth, influence and military strength.",
         ),
+        Ambition::BritishUnion => (
+            "users_four",
+            "Four nations, one country, and nobody kept by force.",
+        ),
+        Ambition::BritishTowns => (
+            "factory",
+            "Renewal that reaches the towns the boom left behind.",
+        ),
+        Ambition::BritishBridge => (
+            "anchor",
+            "A friend in Washington, Paris and Berlin at the same time.",
+        ),
     }
 }
 
@@ -792,7 +804,11 @@ fn figure(value: i64) -> String {
     if value < 0 { format!("-{out}") } else { out }
 }
 fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
+    if !goal.hint.is_empty() {
+        response.on_hover_text(goal.hint);
+    }
     let p = ui.painter();
     let y = rect.center().y;
     let tick = Pos2::new(rect.left() + 10.0, y);

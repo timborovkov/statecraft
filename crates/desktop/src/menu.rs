@@ -96,18 +96,14 @@ pub fn difficulty_text(difficulty: Difficulty) -> &'static str {
         Difficulty::Ruthless => "Less influence, sharper rivals",
     }
 }
-pub fn ambition_text(ambition: Ambition) -> &'static str {
-    match ambition {
-        Ambition::Prosperity => "Raise a well-fed, solvent and contented nation",
-        Ambition::Concert => "Win allies, treaties and influence abroad",
-        Ambition::Hegemony => "Become the leading economic and military power",
-    }
-}
 pub fn ambition_icon(ambition: Ambition) -> &'static str {
     match ambition {
         Ambition::Prosperity => "heart",
         Ambition::Concert => "dove",
         Ambition::Hegemony => "crown",
+        Ambition::BritishUnion => "users_four",
+        Ambition::BritishTowns => "factory",
+        Ambition::BritishBridge => "anchor",
     }
 }
 
@@ -606,7 +602,27 @@ impl GameApp {
                 .font(theme::body(12.5))
                 .color(theme::MUTED),
         );
-        for ambition in Ambition::ALL.iter().copied() {
+        let choices = Ambition::choices(&self.selected);
+        // A country's own aim is the reason to pick it, so it is marked until the player
+        // decides otherwise.
+        if !self.shell.ambition_picked || !choices.contains(&self.shell.ambition) {
+            self.shell.ambition = choices[0];
+            self.shell.ambition_picked = false;
+        }
+        let own = choices[0].country().is_some();
+        for (i, ambition) in choices.iter().copied().enumerate() {
+            let kind = ambition.country().is_some();
+            if own && (i == 0 || kind != choices[i - 1].country().is_some()) {
+                ui.label(
+                    RichText::new(if kind {
+                        "Only for this country"
+                    } else {
+                        "For any country"
+                    })
+                    .font(theme::bold(12.5))
+                    .color(PARCHMENT),
+                );
+            }
             let selected = self.shell.ambition == ambition;
             let response = egui::Frame::new()
                 .fill(if selected {
@@ -631,7 +647,7 @@ impl GameApp {
                                     .color(PARCHMENT),
                             );
                             ui.label(
-                                RichText::new(ambition_text(ambition))
+                                RichText::new(ambition.text())
                                     .font(theme::body(12.5))
                                     .color(theme::MUTED),
                             );
@@ -650,6 +666,7 @@ impl GameApp {
             });
             if response.clicked() {
                 self.shell.ambition = ambition;
+                self.shell.ambition_picked = true;
             }
         }
         ui.horizontal(|ui| {

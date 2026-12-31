@@ -49,13 +49,6 @@ impl PowerScore {
     }
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct AmbitionGoal {
-    pub label: String,
-    pub current: i64,
-    pub target: i64,
-    pub met: bool,
-}
-#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WarForecast {
     /// Both sides as the attacker's own service sees them.
     pub attacker: Strength,
@@ -727,6 +720,13 @@ impl World {
             } => {
                 if !is_player {
                     return Err("Only the player chooses an ambition.".into());
+                }
+                if !ambition.fits(actor) {
+                    return Err(format!(
+                        "{} is no ambition for {}.",
+                        ambition.label(),
+                        name(content, actor)
+                    ));
                 }
                 if state.ambition_won.is_some() && *ambition != state.ambition {
                     return Err("Your ambition is already fulfilled.".into());
@@ -1972,103 +1972,6 @@ impl World {
         };
         let now = &self.st().minors[code].influence;
         next.influence.get(id).copied().unwrap_or(0) - now.get(id).copied().unwrap_or(0)
-    }
-    pub fn ambition_goals(&self, content: &Content, ambition: Ambition) -> Vec<AmbitionGoal> {
-        let Some(state) = &self.strategy else {
-            return vec![];
-        };
-        let id = &self.player;
-        let (c, n) = (&self.countries[id], &state.nations[id]);
-        let at_least = |label: &str, current: i64, target: i64| AmbitionGoal {
-            label: label.into(),
-            current,
-            target,
-            met: current >= target,
-        };
-        let at_most = |label: &str, current: i64, target: i64| AmbitionGoal {
-            label: label.into(),
-            current,
-            target,
-            met: current <= target,
-        };
-        let weight = i64::from(self.sphere_weight(content, id));
-        let size = self.scale(content, id);
-        match ambition {
-            Ambition::Prosperity => vec![
-                at_least("Public approval", c.approval.into(), 68),
-                at_least(
-                    "Energy and food delivered (%)",
-                    c.report.energy_coverage.min(c.report.food_coverage).into(),
-                    95,
-                ),
-                at_most(
-                    "Public debt, % of GDP (ceiling)",
-                    c.debt.0 * 100 / self.gdp(content, id),
-                    20,
-                ),
-                at_most("Unpaid bills, $M (ceiling)", c.arrears.0, 0),
-                at_least(
-                    "Prestige",
-                    n.prestige.into(),
-                    content
-                        .strategy
-                        .as_ref()
-                        .and_then(|s| s.nation(id))
-                        .map_or(60, |p| i64::from(p.prestige + 10).clamp(40, 90)),
-                ),
-                at_least("Finished national focuses", n.completed.len() as i64, 30),
-            ],
-            Ambition::Concert => vec![
-                at_least(
-                    "Trade agreements",
-                    state.partners(id, Pact::Trade).len() as i64,
-                    10,
-                ),
-                at_least(
-                    "Alliances",
-                    state.partners(id, Pact::Alliance).len() as i64,
-                    4,
-                ),
-                at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)),
-                at_most("World tension (ceiling)", state.tension.into(), 30),
-            ],
-            Ambition::Hegemony => {
-                let opening = self.opening_rank(content, id) as i64;
-                let rank = 1 + self
-                    .power_ranking(content)
-                    .iter()
-                    .position(|s| &s.country == id)
-                    .unwrap_or(0) as i64;
-                // The five strongest must come first; a smaller power may settle for a seat
-                // among the great ones.
-                let target = (opening / 3).max(1);
-                let triumphs = state
-                    .concluded
-                    .iter()
-                    .filter(|w| w.winner.as_ref() == Some(id))
-                    .count()
-                    + state.clients(id).count();
-                vec![
-                    at_most("Power rank", rank, target),
-                    at_least(
-                        "Sphere weight",
-                        weight,
-                        if opening <= 1 {
-                            80
-                        } else {
-                            (12 + size / 80).clamp(12, 45)
-                        },
-                    ),
-                    at_least("Prestige", n.prestige.into(), 60),
-                    at_least(
-                        "Wars won or clients held",
-                        triumphs as i64,
-                        // The strongest power has to prove more than that it is strong.
-                        if opening <= 1 { 5 } else { 3 },
-                    ),
-                ]
-            }
-        }
     }
     /// The older, shorter form of `focus_status`.
     pub fn agenda_status(&self, content: &Content, id: &CountryId, agenda: &str) -> AgendaStatus {

@@ -59,6 +59,14 @@ impl World {
             q.lines
                 .push("Your ambition starts again from nothing".into());
         }
+        if !self.st().ambition.fits(target) {
+            q.lines.push(format!(
+                "Your ambition becomes {}, because {} belongs to {}",
+                Ambition::Prosperity.label(),
+                self.st().ambition.label(),
+                name(content, actor)
+            ));
+        }
         Ok(q)
     }
     pub(super) fn take_over(&mut self, content: &Content, target: &CountryId) {
@@ -70,6 +78,9 @@ impl World {
             command,
             from: from.clone(),
         });
+        if !state.ambition.fits(target) {
+            state.ambition = Ambition::Prosperity;
+        }
         state.ambition_days = 0;
         state.ambition_won = None;
         // The computer had these answers ready; the player gives their own.

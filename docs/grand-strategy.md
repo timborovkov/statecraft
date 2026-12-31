@@ -26,7 +26,28 @@ choices and consequences are fictional.
    same Treasury as every ministry programme.
 9. Steer by your **ambition**. It is a long-term aim, not a finish line: every day with all
    its goals met counts towards ten years, days without them count back, and the world
-   goes on afterwards.
+   goes on afterwards. [Britain has its own](#ambitions).
+
+## Ambitions
+
+Three ambitions fit every country: **Golden Age**, **Concert of Nations** and **First Among Powers**. A country can
+also have its own, which come first on the main menu. So far only Britain does:
+
+| Ambition | All goals must hold at once |
+|---|---|
+| **Hold the Kingdom Together** | All 12 regions governed from London; no movement for self-rule above 40% support; remembered wrongs at 20 or less; legitimacy at 65 or more; unrest at 20 or less |
+| **Bring Back the Old Towns** | 40 levels of industry in Wales, the North East, the North West, Yorkshire and the West Midlands (29 at the start); infrastructure of 80 in the weakest of them; the national spirit "Post-Industrial Decline" ended; the mood of the workers at 60 or more; debt at most 45% of GDP |
+| **Between Two Shores** | An opinion of 75 or more in Washington, Paris and Berlin alike; seats in the EU and NATO; two treaties with Washington and three with Paris and Berlin; prestige of 70 |
+
+- **Where to act:** hover a goal under **Standing** to see where you can work on it.
+- **Costs:** a banned movement remembers it, so the Kingdom is not held by force. Industry built on debt breaks another
+  goal of the same ambition. In the focus tree, "The Special Relationship" and "Closer European Integration" exclude
+  each other.
+- **A region that leaves** stays lost, and with it the first ambition. The campaign goes on.
+- **Changing country** in the developer console turns a British ambition into Golden Age.
+
+The targets are authored for the game. Only what the simulation already tracks is counted; the ambitions add no rules
+of their own, and governments led by the computer have none.
 
 ## Systems
 

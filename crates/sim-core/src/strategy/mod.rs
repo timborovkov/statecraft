@@ -8,6 +8,7 @@
 //! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
+mod ambitions;
 mod cheats;
 mod cities;
 mod constitution;
@@ -44,6 +45,7 @@ mod trade;
 mod unions;
 mod views;
 mod war;
+pub use ambitions::*;
 pub use cheats::*;
 pub use cities::*;
 pub use constitution::*;
@@ -155,10 +157,6 @@ macro_rules! simple_enum {
 /// Lets the system modules below declare their own labelled enumerations.
 pub(crate) use simple_enum;
 simple_enum!(Difficulty { Relaxed => "Relaxed", Standard => "Standard", Ruthless => "Ruthless" });
-simple_enum!(
-    /// A freely chosen long-term victory path.
-    Ambition { Prosperity => "Golden Age", Concert => "Concert of Nations", Hegemony => "First Among Powers" }
-);
 simple_enum!(Pact { Alliance => "Alliance", Trade => "Trade agreement", Nonaggression => "Non-aggression pact", Sanctions => "Sanctions" });
 simple_enum!(Branch { Army => "Army", Navy => "Navy", Air => "Air force" });
 simple_enum!(Mobilisation { Peacetime => "Peacetime", Heightened => "Heightened alert", Mobilised => "Full mobilisation" });

@@ -618,8 +618,12 @@ impl GameApp {
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
         self.shell.ranking_key = None;
+        // Campaign setup may have named another country than the menu shows.
+        let ambition = Some(self.shell.ambition)
+            .filter(|a| (self.world.as_ref()).is_some_and(|w| a.fits(&w.player)))
+            .unwrap_or(sim_core::Ambition::Prosperity);
         if self.content.strategy.is_some()
-            && (self.shell.ambition, self.shell.difficulty)
+            && (ambition, self.shell.difficulty)
                 != (
                     sim_core::Ambition::Prosperity,
                     sim_core::Difficulty::Standard,
@@ -628,7 +632,7 @@ impl GameApp {
             let action = Action::Strategy {
                 action: sim_core::StrategyAction::Configure {
                     difficulty: self.shell.difficulty,
-                    ambition: self.shell.ambition,
+                    ambition,
                 },
             };
             if let Some(world) = &mut self.world {
