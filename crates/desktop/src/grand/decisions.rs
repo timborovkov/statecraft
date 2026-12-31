@@ -489,6 +489,7 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
                 .show(ui, |ui| {
                     story(ui, &card.text);
                     ui.add_space(2.0);
+                    cabinet::voices(ui, &world.card_advice(pending, &card));
                     for option in &card.options {
                         let action = StrategyAction::ResolveDecision {
                             decision: pending.id,

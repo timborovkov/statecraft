@@ -7,11 +7,13 @@
 use super::*;
 use crate::strategy::politics::{Wing, invented};
 
+mod advice;
 mod cards;
 mod proposals;
 mod table;
 #[cfg(test)]
 mod tests;
+pub use advice::Advice;
 pub(in crate::strategy) use cards::is_cabinet_card;
 
 simple_enum!(

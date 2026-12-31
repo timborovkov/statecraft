@@ -117,6 +117,8 @@ impl Board {
                     "handshake",
                 );
             }
+            caption(ui, "Your ministers");
+            cabinet::voices(ui, &world.crisis_advice(content, c));
             caption(ui, "Your move");
             let moves = [
                 (CrisisMove::Mobilise, "Mobilise", "shield"),

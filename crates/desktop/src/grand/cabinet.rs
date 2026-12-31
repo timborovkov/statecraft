@@ -231,3 +231,47 @@ fn detail(ui: &mut Ui, content: &Content, world: &World, m: &Minister) -> Option
     });
     outcome
 }
+
+/// What ministers say before a decision, one sentence each.
+pub(crate) fn voices(ui: &mut Ui, list: &[Advice]) {
+    if list.is_empty() {
+        return;
+    }
+    for a in list {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            let (rect, _) = ui.allocate_exact_size(Vec2::splat(36.0), Sense::hover());
+            politics::portrait(ui.painter(), rect, &a.name, BRASS);
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 1.0;
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    ui.label(
+                        RichText::new(&a.choice)
+                            .font(bold(13.5))
+                            .color(BRASS_BRIGHT),
+                    );
+                    ui.label(
+                        RichText::new(format!(
+                            "{} · {} · skill {}",
+                            a.name,
+                            a.post.label(),
+                            a.skill
+                        ))
+                        .font(body(12.0))
+                        .color(FAINT),
+                    );
+                });
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(theme::told(&format!("“{}”", a.words)))
+                            .font(body(13.5))
+                            .color(MUTED),
+                    )
+                    .wrap(),
+                );
+            });
+        });
+    }
+    ui.add_space(2.0);
+}

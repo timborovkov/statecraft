@@ -10,6 +10,7 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 - Item 2: governments [remember deeds](leaders.md#memory-of-deeds) by their depth and quote them in letters and crises.
 - Item 3: a [cabinet](cabinet.md) of seven ministers under every system, with seven plans written for Britain. Whether a dismissal feels hard waits for a playtest.
 - Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
+- Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. Whether reading them helps to choose waits for a playtest.
 
 ## In short
 

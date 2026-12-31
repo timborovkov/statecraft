@@ -49,6 +49,15 @@ About every 75 days, at the earliest, one matter reaches your desk:
   at home affairs.
 - **A resignation**, when loyalty falls below 20.
 
+## Advice
+
+Up to three ministers comment on every decision card, on a crisis you lead one side of and before a
+declaration of war: one sentence each, with the answer they would choose. Every minister looks only at
+their own field, so they disagree whenever a decision helps one field and hurts another; different answers
+are heard first. A minister with less than 45 skill takes a chance for a promise ("It cannot fail"). Nobody
+knows more than your government does. If one answer is best for everybody, they agree. Deputies keep quiet,
+and the cabinet's own cards have no extra advice, because ministers already speak on them.
+
 ## After you
 
 A successor from your own side keeps the able ministers. An election sends the ambitious ones into

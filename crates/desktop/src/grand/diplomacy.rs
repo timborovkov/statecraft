@@ -421,6 +421,7 @@ impl Diplomacy {
         casus::grounds(ui, content, world, other, self.goal);
         casus::alarm_forecast(ui, content, world, other, self.goal);
         let struck = casus::strikes(ui, content, world, other);
+        cabinet::voices(ui, &world.war_advice(content, other));
         confirm_order_button(
             ui,
             content,
