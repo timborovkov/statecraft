@@ -333,7 +333,7 @@ pub struct Lettering {
 }
 impl Lettering {
     pub fn new(ctx: &egui::Context) -> Self {
-        let [w, h] = ctx.fonts(|f| f.font_image_size());
+        let [w, h] = ctx.fonts(|f| f.font_image_resolution());
         Self {
             mesh: Mesh::default(),
             atlas: [1.0 / w as f32, 1.0 / h as f32],

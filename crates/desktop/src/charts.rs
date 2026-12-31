@@ -421,10 +421,10 @@ mod tests {
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(900.0, 500.0))),
             ..Default::default()
         };
-        let draw = |chart: &mut Chart, ctx: &egui::Context| {
-            egui::CentralPanel::default().show(ctx, |ui| chart.show_funding_forecast(ui, &data));
+        let draw = |chart: &mut Chart, ui: &mut egui::Ui| {
+            egui::CentralPanel::default().show(ui, |ui| chart.show_funding_forecast(ui, &data));
         };
-        let _ = ctx.run(input.clone(), |ctx| draw(&mut chart, ctx));
+        let _ = crate::testing::frame(&ctx, input.clone(), |ui| draw(&mut chart, ui));
         let position = Pos2::new(450.0, 100.0);
         let mut click = input.clone();
         click.events = vec![
@@ -442,7 +442,7 @@ mod tests {
                 modifiers: egui::Modifiers::NONE,
             },
         ];
-        let _ = ctx.run(click, |ctx| draw(&mut chart, ctx));
+        let _ = crate::testing::frame(&ctx, click, |ui| draw(&mut chart, ui));
         let initial = chart.cursor.unwrap();
         assert!(initial > 0 && initial < 89);
         let mut arrow = input.clone();
@@ -453,9 +453,9 @@ mod tests {
             repeat: false,
             modifiers: egui::Modifiers::NONE,
         }];
-        let _ = ctx.run(arrow, |ctx| draw(&mut chart, ctx));
+        let _ = crate::testing::frame(&ctx, arrow, |ui| draw(&mut chart, ui));
         assert_eq!(chart.cursor, Some(initial + 1));
-        let _ = ctx.run(input, |ctx| draw(&mut chart, ctx));
+        let _ = crate::testing::frame(&ctx, input, |ui| draw(&mut chart, ui));
         assert_eq!(chart.cursor, Some(initial + 1));
     }
     #[test]

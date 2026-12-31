@@ -17,8 +17,8 @@ fn words(world: &World, content: &Content, page: &mut Charter, width: f32) -> Ve
             screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(width, 9000.0))),
             ..Default::default()
         };
-        let output = ctx.run(input, |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let output = crate::testing::frame(&ctx, input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 page.show(ui, content, world);
             });
         });

@@ -397,7 +397,7 @@ pub fn install(ctx: &egui::Context) {
         s.expansion = 0.0;
     }
     ctx.set_visuals(v);
-    let mut style = (*ctx.style()).clone();
+    let mut style = (*ctx.global_style()).clone();
     style.spacing.item_spacing = Vec2::new(7.0, 5.0);
     style.spacing.button_padding = Vec2::new(10.0, 4.0);
     style.spacing.window_margin = egui::Margin::same(14);
@@ -416,13 +416,13 @@ pub fn install(ctx: &egui::Context) {
         (egui::TextStyle::Monospace, bold(14.0)),
     ]
     .into();
-    ctx.set_style(style);
+    ctx.set_global_style(style);
 }
 
 /// The packed flag sheet: 96×72 cells, sixteen per row, sorted by code.
 fn flag_sheet(ctx: &egui::Context) -> (egui::TextureId, Arc<BTreeMap<&'static str, usize>>, f32) {
     type Sheet = (egui::TextureHandle, Arc<BTreeMap<&'static str, usize>>);
-    let id = egui::Id::new("flag-sheet");
+    let id = egui::Id::unique("flag-sheet");
     let sheet = ctx.data(|d| d.get_temp::<Sheet>(id)).unwrap_or_else(|| {
         let image = image::load_from_memory_with_format(
             include_bytes!("../assets/flags/flags.png"),
@@ -577,7 +577,7 @@ pub fn window_frame() -> egui::Frame {
 /// Floating window on the panel material. The ground is painted at last frame's
 /// size, since a window only knows its height once its content is laid out.
 pub fn on_material<R>(ui: &mut Ui, margin: Vec2, content: impl FnOnce(&mut Ui) -> R) -> R {
-    let key = ui.id().with("material-size");
+    let key = ui.scope_id().with("material-size");
     if let Some(size) = ui.data(|d| d.get_temp::<Vec2>(key)) {
         let rect = Rect::from_min_size(ui.max_rect().min, size).expand2(margin);
         let painter = ui.painter().with_clip_rect(rect);
@@ -617,7 +617,7 @@ pub fn framed<R>(
                         let (rect, response) =
                             ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::click());
                         response.widget_info(|| {
-                            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Close")
+                            egui::WidgetInfo::labeled(egui::Role::Button, true, "Close")
                         });
                         let lit = response.hovered() || response.has_focus();
                         ui.painter().text(
@@ -736,7 +736,7 @@ pub fn menu_row(ui: &mut Ui, name: &str, label: &str) -> Response {
     };
     let (rect, response) = ui.allocate_exact_size(size, sense);
     let enabled = ui.is_enabled();
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
     let lit = enabled && (response.hovered() || response.has_focus());
     let p = ui.painter();
     if lit {
@@ -780,7 +780,7 @@ pub fn primary_button_sized(ui: &mut Ui, enabled: bool, label: &str, least: f32)
             Sense::hover()
         },
     );
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
     if ui.is_rect_visible(rect) {
         let state = State::of(&response, enabled);
         let (ink, _) = material::button(ui.painter(), rect, Tone::Prime, state);
@@ -845,8 +845,8 @@ mod tests {
                 system_theme: Some(system),
                 ..Default::default()
             };
-            let _ = ctx.run(input, |ctx| {
-                let v = &ctx.style().visuals;
+            let _ = crate::testing::frame(&ctx, input, |ui| {
+                let v = &ui.ctx().global_style().visuals;
                 assert!(v.dark_mode);
                 assert_eq!((v.panel_fill, v.window_fill), (PANEL, PANEL));
             });

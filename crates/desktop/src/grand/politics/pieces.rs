@@ -24,7 +24,7 @@ pub(super) fn banner(
 pub(super) fn gauge(ui: &mut Ui, name: &str, label: &str, value: i32, color: Color32) -> Response {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 42.0), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     let p = ui.painter();
     p.rect_filled(
         rect,

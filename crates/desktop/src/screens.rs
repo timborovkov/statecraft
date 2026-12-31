@@ -902,7 +902,7 @@ impl GameApp {
             id if id.starts_with("industry_") || id.starts_with("retire_") => 2,
             _ => 1,
         };
-        let shown_key = egui::Id::new("policy_card_shown");
+        let shown_key = egui::Id::unique("policy_card_shown");
         let shown = ui.data(|d| d.get_temp::<PolicyId>(shown_key));
         // A draft prepared on another screen has to be on screen when it opens.
         let moved = shown.as_ref().is_some_and(|id| id != &self.policy);
@@ -970,7 +970,7 @@ impl GameApp {
         if selected {
             self.value = self.value.clamp(p.min, p.max);
         }
-        let closed_key = egui::Id::new("policy_card_closed");
+        let closed_key = egui::Id::unique("policy_card_closed");
         if moved {
             ui.data_mut(|d| d.insert_temp(closed_key, false));
         }
@@ -1032,7 +1032,7 @@ impl GameApp {
                 .clamp(p.min, p.max);
                 ui.data_mut(|d| {
                     d.insert_temp(closed_key, false);
-                    d.insert_temp(egui::Id::new("policy_card_shown"), id.clone());
+                    d.insert_temp(egui::Id::unique("policy_card_shown"), id.clone());
                 });
             }
         }
@@ -2473,7 +2473,7 @@ fn policy_header(
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 44.0), egui::Sense::click());
     response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::CollapsingHeader, true, open, name)
+        egui::WidgetInfo::selected(egui::Role::DisclosureTriangle, true, open, name)
     });
     let lit = response.hovered() || response.has_focus();
     let painter = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));

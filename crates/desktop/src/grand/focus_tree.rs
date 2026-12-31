@@ -203,7 +203,7 @@ impl FocusTable {
         self.statuses(content, world, plan);
         let screen = ctx.content_rect().shrink(14.0);
         let mut outcome = None;
-        let modal = egui::Modal::new(egui::Id::new("focus-tree"))
+        let modal = egui::Modal::new(egui::Id::unique("focus-tree"))
             .frame(theme::window_frame().inner_margin(0))
             .backdrop_color(Color32::from_black_alpha(190))
             .show(ctx, |ui| {
@@ -274,8 +274,8 @@ impl FocusTable {
         paint_flag(ui.ctx(), ui.painter(), flag, &me.0);
         let close =
             Rect::from_center_size(top.right_center() - Vec2::new(26.0, 0.0), Vec2::splat(30.0));
-        let response = ui.interact(close, ui.id().with("close"), Sense::click());
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Close"));
+        let response = ui.interact(close, ui.scope_id().with("close"), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Close"));
         let tone = if response.hovered() { PARCHMENT } else { MUTED };
         glyph(ui.painter(), close.center(), "close", 20.0, tone);
         if response.clicked() {
@@ -288,8 +288,12 @@ impl FocusTable {
                 break;
             }
             let seal = Rect::from_center_size(Pos2::new(x, top.center().y), Vec2::splat(34.0));
-            let r = ui.interact(seal, ui.id().with(("spirit", spirit.key)), Sense::hover());
-            r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, spirit.name));
+            let r = ui.interact(
+                seal,
+                ui.scope_id().with(("spirit", spirit.key)),
+                Sense::hover(),
+            );
+            r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, spirit.name));
             spirit_seal(ui.painter(), seal.center(), 16.0, spirit);
             r.on_hover_ui(|ui| spirit_words(ui, content, world, spirit, state));
             x -= 40.0;
@@ -407,7 +411,7 @@ impl FocusTable {
         plan: &'static FocusPlan,
         layout: &Layout,
     ) {
-        let ground = ui.interact(view, ui.id().with("canvas"), Sense::click_and_drag());
+        let ground = ui.interact(view, ui.scope_id().with("canvas"), Sense::click_and_drag());
         if ground.dragged() {
             self.pan += ground.drag_delta();
         }
@@ -562,11 +566,10 @@ impl FocusTable {
             };
             let response = ui.interact(
                 rect.intersect(view),
-                ui.id().with(("focus", f.id)),
+                ui.scope_id().with(("focus", f.id)),
                 Sense::click_and_drag(),
             );
-            response
-                .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, f.name));
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, f.name));
             if response.dragged() {
                 self.pan += response.drag_delta();
             }
@@ -886,9 +889,7 @@ fn toggle(ui: &mut Ui, label: &str, on: bool) -> Response {
     let galley = fit(ui.painter(), label, bold(13.0), color, 140.0);
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(galley.size().x + 14.0, 24.0), Sense::click());
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, label)
-    });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, label));
     if on || response.hovered() {
         let fill = if on { theme::CHOSEN } else { RAISED };
         ui.painter().rect_filled(rect, 1.0, fill);
@@ -899,7 +900,7 @@ fn toggle(ui: &mut Ui, label: &str, on: bool) -> Response {
 }
 fn icon_button(ui: &mut Ui, name: &str, color: Color32, label: &str) -> Response {
     let (rect, response) = ui.allocate_exact_size(Vec2::splat(25.0), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     if response.hovered() {
         ui.painter().rect_filled(rect, 1.0, RAISED_HOVER);
     }

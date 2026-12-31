@@ -559,7 +559,7 @@ pub(crate) fn hero(
         );
         ui.interact(
             tag.expand2(Vec2::new(20.0, 3.0)),
-            ui.id().with(("trait", &id.0)),
+            ui.scope_id().with(("trait", &id.0)),
             Sense::hover(),
         )
         .on_hover_ui(|ui| {
@@ -602,7 +602,7 @@ pub(crate) fn hero(
         let name = name_of(content, &id.0);
         ui.interact(
             Rect::from_center_size(center, Vec2::splat(badge)),
-            ui.id().with(("rank", &id.0)),
+            ui.scope_id().with(("rank", &id.0)),
             Sense::hover(),
         )
         .on_hover_ui(|ui| score_tooltip(ui, &name, &score));

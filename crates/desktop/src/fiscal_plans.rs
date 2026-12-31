@@ -234,7 +234,8 @@ mod tests {
             let plan = &report.fiscal_plans.as_ref().unwrap()[0];
             let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
-            let output = ctx.run(
+            let output = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     focused: true,
                     screen_rect: Some(egui::Rect::from_min_size(
@@ -243,8 +244,8 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         published_delivery(ui, &content, &foreign, plan, true)
                     });
                 },
@@ -339,8 +340,8 @@ mod tests {
             };
             let draw = |p: &mut Panel, input: egui::RawInput| {
                 let mut action = None;
-                let output = ctx.run(input, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                let output = crate::testing::frame(&ctx, input, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         action = p.show(ui, &c, &w);
                     });
                 });

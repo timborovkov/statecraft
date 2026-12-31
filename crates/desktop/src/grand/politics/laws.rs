@@ -260,7 +260,7 @@ impl LawBook {
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 80.0), Sense::click());
         response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "The road to a law")
+            egui::WidgetInfo::labeled(egui::Role::Button, true, "The road to a law")
         });
         let painter = ui.painter();
         let step = rect.width() / route.len() as f32;
@@ -483,7 +483,7 @@ impl LawBook {
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(width, radius * 2.0 + 48.0), Sense::click());
         response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "How laws connect")
+            egui::WidgetInfo::labeled(egui::Role::Button, true, "How laws connect")
         });
         let painter = ui.painter();
         let center = rect.center();

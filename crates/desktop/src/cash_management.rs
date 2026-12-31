@@ -265,8 +265,8 @@ mod tests {
             .unwrap();
         assert_eq!(panel.target, 20);
         let ctx = crate::screens::kit::test_context();
-        let output = ctx.run(egui::RawInput::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 assert!(panel.show(ui, &content, &world).is_none());
             });
         });
@@ -283,8 +283,8 @@ mod tests {
         assert!(text.contains("100M of 100M set aside"));
         assert_eq!(world, before);
         let other = World::new(&content, CountryId("BOR".into()), 17).unwrap();
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let _ = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 assert!(panel.show(ui, &content, &other).is_none());
             });
         });
@@ -320,7 +320,8 @@ mod tests {
             for scale in [1.0, 1.4] {
                 let ctx = crate::screens::kit::test_context();
                 ctx.set_zoom_factor(scale);
-                let output = ctx.run(
+                let output = crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -328,8 +329,8 @@ mod tests {
                         )),
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::CentralPanel::default().show(ctx, |ui| {
+                    |ui| {
+                        egui::CentralPanel::default().show(ui, |ui| {
                             assert!(Panel::default().show(ui, &content, &world).is_none());
                         });
                     },

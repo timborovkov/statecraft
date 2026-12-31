@@ -447,8 +447,8 @@ impl Research {
         status: &TechStatus,
         on_path: bool,
     ) -> bool {
-        let response = ui.interact(rect, ui.id().with(("tech", t.key)), Sense::click());
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, t.name));
+        let response = ui.interact(rect, ui.scope_id().with(("tech", t.key)), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t.name));
         let color = branch_color(t.branch);
         let p = ui.painter();
         let picked = self.picked == Some(t.key) || on_path;

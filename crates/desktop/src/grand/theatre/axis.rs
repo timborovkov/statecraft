@@ -56,7 +56,7 @@ fn target(
     };
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 31.0), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &label));
     let p = ui.painter();
     if response.hovered() {
         p.rect_filled(rect, 1.0, RAISED_HOVER);
@@ -159,7 +159,7 @@ fn choose(
     side: usize,
 ) -> Option<Outcome> {
     let axis = state(world)?.theatre.axes.get(&front.id)?;
-    let key = egui::Id::new(("axis-open", front.id));
+    let key = egui::Id::unique(("axis-open", front.id));
     let mut open = ui.data(|d| d.get_temp::<bool>(key)).unwrap_or(false);
     let label = if open {
         "Close the list"

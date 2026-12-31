@@ -493,7 +493,8 @@ mod tests {
         let hash = world.hash();
         let mut labels = String::new();
         for offset in [0.0, 10000.0] {
-            let output = ctx.run(
+            let output = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     focused: true,
                     screen_rect: Some(egui::Rect::from_min_size(
@@ -502,8 +503,8 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         egui::ScrollArea::vertical()
                             .vertical_scroll_offset(offset)
                             .show(ui, |ui| {

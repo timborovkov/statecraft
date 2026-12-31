@@ -278,7 +278,7 @@ pub fn text_button(ui: &mut Ui, enabled: bool, label: &str, size: f32) -> Respon
             Sense::hover()
         },
     );
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
     if ui.is_rect_visible(rect) {
         let state = State::of(&response, enabled);
         let (ink, _) = button(ui.painter(), rect, Tone::Plain, state);

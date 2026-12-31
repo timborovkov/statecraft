@@ -22,6 +22,8 @@ const DESK_WIDTH: f32 = 316.0;
 pub(crate) const OUTLINER_TRIM: f32 = 42.0;
 
 pub struct Shell {
+    /// Height of the bar at the top in this frame; nothing while it is hidden.
+    pub bar: f32,
     /// News passing by beside the map.
     pub notices: notices::Stack,
     pub saves: Option<Vec<menu::SaveEntry>>,
@@ -77,6 +79,7 @@ pub struct Shell {
 impl Default for Shell {
     fn default() -> Self {
         Self {
+            bar: 0.0,
             notices: Default::default(),
             saves: None,
             browse_saves: false,
@@ -192,7 +195,7 @@ fn resource(
 }
 fn bar_button(ui: &mut egui::Ui, icon: &str, size: f32, lit: bool, hint: &str) -> bool {
     let (rect, response) = ui.allocate_exact_size(vec2(size, size), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, hint));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, hint));
     let p = ui.painter();
     let state = State::of(&response, true).on(lit);
     let (_, ink) = material::button(p, rect, Tone::Plain, state);
@@ -424,14 +427,14 @@ pub(crate) fn ground(
 ) {
     let mut ui = egui::Ui::new(
         ctx.clone(),
-        Id::new(id),
+        Id::unique(id),
         egui::UiBuilder::new()
             .layer_id(egui::LayerId::background())
             .max_rect(rect),
     );
     // Room for the soft shadow around the panel.
     ui.set_clip_rect(rect.expand(40.0));
-    ui.interact(rect, Id::new((id, "ground")), Sense::click_and_drag());
+    ui.interact(rect, Id::unique((id, "ground")), Sense::click_and_drag());
     content(&mut ui);
 }
 
@@ -531,15 +534,17 @@ impl GameApp {
         }
     }
 
-    pub(crate) fn resource_bar_if_active(&mut self, ctx: &egui::Context) {
+    pub(crate) fn resource_bar_if_active(&mut self, ui: &mut egui::Ui) {
+        let ctx = &ui.ctx().clone();
         if self.world.is_none() {
             return;
         }
-        egui::TopBottomPanel::top("command_bar")
-            .exact_height(TOP)
+        self.shell.bar = TOP;
+        egui::Panel::top("command_bar")
+            .exact_size(TOP)
             .frame(egui::Frame::new())
             .show_separator_line(false)
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 let rect = ui.max_rect();
                 theme::wash(ui.painter(), rect, material::PLATE.0, material::BODY.1);
                 material::grained(ui.painter(), rect, 1.0);
@@ -594,13 +599,13 @@ impl GameApp {
                 Stroke::NONE,
             ));
             let hot = ui
-                .interact(rect, Id::new("emblem-flag"), Sense::click())
+                .interact(rect, Id::unique("emblem-flag"), Sense::click())
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                 .on_hover_ui(|ui| {
                     guidance::explain::sheet(ui, &name, tab_about(Tab::Country), &[], &[])
                 });
             hot.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Open your country")
+                egui::WidgetInfo::labeled(egui::Role::Button, true, "Open your country")
             });
             open = hot.clicked();
             let light = if hot.hovered() { 0.10 } else { 0.0 };
@@ -971,7 +976,7 @@ impl GameApp {
             ));
         }
         response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Slider, true, format!("Speed {level}"))
+            egui::WidgetInfo::labeled(egui::Role::Slider, true, format!("Speed {level}"))
         });
         let response = response.on_hover_text("Speed 1–5. Number keys work too.\nA year takes about 12 minutes at speed 1 and a minute and a half at speed 5.");
         if response.clicked()
@@ -1121,7 +1126,7 @@ impl GameApp {
             })
             .collect();
         let rows: usize = areas.iter().map(|a| a.1.len()).sum();
-        let area = ctx.available_rect();
+        let area = self.free_rect(ctx);
         let rect = Rect::from_min_size(area.min, vec2(self.rail_width(ctx), area.height()));
         // Under the emblem, above the switch at the foot.
         let head = EMBLEM.y - TOP + 4.0;
@@ -1176,10 +1181,9 @@ impl GameApp {
                 pos2(rect.right() - 3.0, rect.bottom()),
             );
             let named = self.shell.rail_names;
-            let response = ui.interact(switch, Id::new("rail-names"), Sense::click());
+            let response = ui.interact(switch, Id::unique("rail-names"), Sense::click());
             let hint = if named { "Icons only" } else { "Show names" };
-            response
-                .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, hint));
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, hint));
             let hot = response.hovered() || response.has_focus();
             ui.painter().text(
                 switch.center(),
@@ -1202,9 +1206,8 @@ impl GameApp {
             ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
         let label = tab_title(tab);
         let selected = self.tab == tab;
-        response.widget_info(|| {
-            egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label)
-        });
+        response
+            .widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
         guidance::mark(&response, || guidance::Spot::Ministry(tab));
         let color = tab_color(tab);
         let hot = response.hovered() || response.has_focus();
@@ -1281,7 +1284,7 @@ impl GameApp {
             let mut tip = egui::Tooltip::always_open(
                 ui.ctx().clone(),
                 ui.layer_id(),
-                Id::new("rail-tip"),
+                Id::unique("rail-tip"),
                 rect,
             )
             .gap(6.0);
@@ -1347,7 +1350,7 @@ impl GameApp {
             self.shell.shown_tab = None;
             return;
         }
-        let area = ctx.available_rect();
+        let area = self.free_rect(ctx);
         let left = if menu {
             (area.right() - PANEL_WIDTH).max(area.left() + 8.0)
         } else {
@@ -1494,9 +1497,16 @@ impl GameApp {
         }
     }
 
+    /// The window below the bar at the top, as far as this frame has drawn it.
+    pub(crate) fn free_rect(&self, ctx: &egui::Context) -> Rect {
+        let mut rect = ctx.content_rect();
+        rect.min.y += self.shell.bar;
+        rect
+    }
+
     /// Free space for map controls and notices, right of rail and panel.
     pub(crate) fn map_window(&self, ctx: &egui::Context) -> Rect {
-        let mut rect = ctx.available_rect();
+        let mut rect = self.free_rect(ctx);
         rect.min.x += self.rail_width(ctx);
         if self.tab != Tab::Overview && self.world.is_some() {
             rect.min.x += PANEL_WIDTH.min(rect.width() - 8.0);
@@ -1567,7 +1577,7 @@ impl GameApp {
         }
         let area = self.map_window(ctx);
         let mut area = if area.width() < 320.0 {
-            ctx.available_rect()
+            self.free_rect(ctx)
         } else {
             area
         };
@@ -1650,12 +1660,12 @@ impl GameApp {
             area.max.x = desk.left();
         }
         let area = if area.width() < 260.0 {
-            ctx.available_rect()
+            self.free_rect(ctx)
         } else {
             area
         };
         let bad = self.status.starts_with("Rejected") || self.status.contains("failed");
-        Area::new(Id::new("status_toast"))
+        Area::new(Id::unique("status_toast"))
             .order(Order::Foreground)
             .interactable(false)
             .fixed_pos(Pos2::new(

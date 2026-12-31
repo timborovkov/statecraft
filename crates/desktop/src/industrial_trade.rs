@@ -19,7 +19,7 @@ pub fn show(
         ui.line("Buy scarce industrial inputs or sell surplus stocks. Purchases reserve cash; exports reserve no stocks. Ordinary consent, daily quotas, storage and buyer cash limit actual deliveries.");
         ui.fine("Inputs arrive after production and can feed recipes from the following day. Due funded construction receives packages before exports. Fees are nonrefundable; cancellation keeps completed deliveries and payments.");
         let Some(owned)=&report.owned else {ui.line("Current contracts and stocks are not published for this government.");return;};
-        let key=egui::Id::new(("industrial_trade_draft",content.hash(),country.0.as_str()));
+        let key=egui::Id::unique(("industrial_trade_draft",content.hash(),country.0.as_str()));
         let first=definition.goods.keys().next().expect("validated market").clone();
         let (mut good,mut direction,mut lots)=ui.data_mut(|data|data.get_temp::<(GoodId,IndustrialTradeDirection,u64)>(key).unwrap_or((first,IndustrialTradeDirection::Import,1)));
         if !definition.goods.contains_key(&good) {good=definition.goods.keys().next().unwrap().clone();}
@@ -75,7 +75,8 @@ mod tests {
         events: Vec<egui::Event>,
     ) -> (String, Option<egui::Pos2>, Option<Action>) {
         let mut action = None;
-        let output = ctx.run(
+        let output = crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -85,8 +86,8 @@ mod tests {
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     action = show(ui, content, w, id);
                 });
             },
@@ -149,7 +150,7 @@ mod tests {
             let id = world.player.clone();
             let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
-            let key = egui::Id::new(("industrial_trade_draft", content.hash(), id.0.as_str()));
+            let key = egui::Id::unique(("industrial_trade_draft", content.hash(), id.0.as_str()));
             ctx.data_mut(|data| {
                 data.insert_temp(
                     key,

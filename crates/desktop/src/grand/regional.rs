@@ -329,7 +329,7 @@ fn view(
     weight_dots(p, Pos2::new(left + 50.0, y), profile.weight, 4.2);
     ui.interact(
         Rect::from_min_size(Pos2::new(left, y - 9.0), Vec2::new(176.0, 18.0)),
-        ui.id().with("weight"),
+        ui.scope_id().with("weight"),
         Sense::hover(),
     )
     .on_hover_text(format!(
@@ -502,7 +502,7 @@ fn view(
     outcome = embassies::regional(ui, content, world, &profile.code).or(outcome);
     if world.holder_of(&profile.code).is_none() {
         theme::section(ui, "Build roads and ports");
-        let key = egui::Id::new("regional-work");
+        let key = egui::Id::unique("regional-work");
         let mut work = ui.data(|d| d.get_temp(key)).unwrap_or(ProvinceWork::Port);
         outcome = provinces::abroad(ui, content, world, &profile.code, &mut work).or(outcome);
         ui.data_mut(|d| d.insert_temp(key, work));

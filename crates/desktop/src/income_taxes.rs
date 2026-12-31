@@ -109,13 +109,14 @@ mod tests {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
-                    egui::vec2(1440.0 / scale, 940.0 / scale),
+                    // Tall enough for the whole page, since only painted text is read.
+                    egui::vec2(1440.0 / scale, 2400.0 / scale),
                 )),
                 ..Default::default()
             };
             let draw = |i: egui::RawInput| {
-                ctx.run(i, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                crate::testing::frame(&ctx, i, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         assert!(!show(ui, &content, &world, Some(30)));
                     });
                 })
@@ -145,6 +146,10 @@ mod tests {
                     },
                 ];
                 draw(i);
+            }
+            // Let the drawer finish opening.
+            for _ in 0..30 {
+                draw(input.clone());
             }
             let output = draw(input);
             let labels = output

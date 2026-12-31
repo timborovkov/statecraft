@@ -118,8 +118,8 @@ fn a_press_gives_the_order_for_that_province() {
         let ctx = context();
         let result = RefCell::new(None);
         let run = |events| {
-            ctx.run(input(580.0, 4000.0, events), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            crate::testing::frame(&ctx, input(580.0, 4000.0, events), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     if let Some(outcome) = open(province).show(ui, &content, &world) {
                         result.replace(Some(outcome));
                     }

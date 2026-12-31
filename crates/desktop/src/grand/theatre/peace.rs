@@ -47,7 +47,7 @@ pub(in super::super) fn table(
     } else {
         &war.attacker
     };
-    let key = egui::Id::new(("peace-draft", war.id));
+    let key = egui::Id::unique(("peace-draft", war.id));
     let mut draft: Draft = ui.data(|d| d.get_temp(key)).unwrap_or_default();
     // Terms that events have made impossible leave the table by themselves.
     draft
@@ -273,7 +273,7 @@ fn side(
     if chosen.is_empty() {
         note(ui, "Nothing yet.");
     }
-    let key = egui::Id::new(("peace-more", title));
+    let key = egui::Id::unique(("peace-more", title));
     let mut open = ui.data(|d| d.get_temp::<bool>(key)).unwrap_or(true);
     let label = if open { "Hide choices" } else { "Add a term" };
     if ui

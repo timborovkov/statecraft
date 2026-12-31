@@ -164,9 +164,10 @@ mod tests {
         for scale in [1.0, 1.4] {
             let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
-            ctx.style_mut(|style| style.animation_time = 0.0);
+            ctx.global_style_mut(|style| style.animation_time = 0.0);
             let render = |events| {
-                ctx.run(
+                crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         focused: true,
                         events,
@@ -176,9 +177,9 @@ mod tests {
                         )),
                         ..Default::default()
                     },
-                    |ctx| {
+                    |ui| {
                         egui::CentralPanel::default()
-                            .show(ctx, |ui| show(ui, &content, &world, &world.player));
+                            .show(ui, |ui| show(ui, &content, &world, &world.player));
                     },
                 )
             };
@@ -225,8 +226,8 @@ mod tests {
             ] {
                 assert!(labels.contains(label), "{scale}: {label}: {labels}");
             }
-            let foreign = ctx.run(egui::RawInput::default(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let foreign = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     show(ui, &content, &world, &CountryId("USA".into()))
                 });
             });

@@ -170,9 +170,8 @@ impl People {
     fn skyline(&mut self, ui: &mut Ui, content: &Content, world: &World, p: &Polity) {
         let (rect, response) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 148.0), Sense::click());
-        response.widget_info(|| {
-            egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Social groups")
-        });
+        response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Social groups"));
         let strata = &p.society.strata[..STRATA];
         let floor = rect.bottom() - 8.0;
         let tall = rect.height() - 20.0;

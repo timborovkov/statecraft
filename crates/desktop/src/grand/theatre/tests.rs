@@ -36,8 +36,8 @@ fn click(content: &Content, world: &World, page: Page, labels: &[&str]) -> Optio
     military::open_page(&ctx, page);
     let outcome = std::cell::RefCell::new(None);
     let run = |events| {
-        ctx.run(input(560.0, 6000.0, events), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        crate::testing::frame(&ctx, input(560.0, 6000.0, events), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 if let Some(o) = military::show(ui, content, world) {
                     outcome.replace(Some(o));
                 }

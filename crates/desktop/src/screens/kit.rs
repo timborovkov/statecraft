@@ -140,7 +140,7 @@ impl Prose for Ui {
     }
     fn fine(&mut self, text: impl Into<String>) -> Response {
         let text = tidy(text);
-        let id = self.id().with(("footnote", &text));
+        let id = self.scope_id().with(("footnote", &text));
         let mut open = self.data(|d| d.get_temp::<bool>(id).unwrap_or(false));
         let response = self
             .horizontal_top(|ui| {
@@ -185,7 +185,7 @@ pub fn clipped(
 pub fn page(ui: &mut Ui, icon: &str, title: &str, subtitle: &str) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, title));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, title));
     ui.painter().text(
         rect.left_center() + Vec2::new(9.0, 0.0),
         Align2::CENTER_CENTER,
@@ -239,7 +239,7 @@ pub fn figure(ui: &mut Ui, icon: &str, value: &str, caption: &str, color: Color3
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 46.0), Sense::hover());
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::Label, true, format!("{caption}: {value}"))
+        egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{caption}: {value}"))
     });
     if ui.is_rect_visible(rect) {
         material::well(ui.painter(), rect);
@@ -282,7 +282,7 @@ pub fn entry(ui: &mut Ui, label: &str, value: impl Into<String>, color: Color32)
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 21.0), Sense::hover());
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::Label, true, format!("{label}: {value}"))
+        egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{label}: {value}"))
     });
     if ui.is_rect_visible(rect) {
         // Alternating lines, as on ruled paper; the tint is fixed to the page.
@@ -340,7 +340,7 @@ pub fn gauge(
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 36.0), Sense::hover());
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::Label, true, format!("{label}: {text}"))
+        egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{label}: {text}"))
     });
     if ui.is_rect_visible(rect) {
         let value_rect = ui.painter().text(
@@ -447,9 +447,7 @@ pub fn chip(ui: &mut Ui, on: bool, icon: &str, text: &str) -> Response {
         Vec2::new(galley.size().x + 20.0 + lead, 25.0),
         Sense::click(),
     );
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, text)
-    });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, text));
     let state = material::State::of(&response, true).on(on);
     material::button(ui.painter(), rect, material::Tone::Plain, state);
     if !icon.is_empty() {
@@ -502,8 +500,8 @@ impl Drawer {
         self.aside = Some((text.into(), color));
         self
     }
-    pub fn id_salt(mut self, salt: impl std::hash::Hash) -> Self {
-        self.id = Some(egui::Id::new(salt));
+    pub fn id_salt(mut self, salt: impl std::hash::Hash + std::fmt::Debug) -> Self {
+        self.id = Some(egui::Id::unique(salt));
         self
     }
     pub fn default_open(mut self, open: bool) -> Self {
@@ -515,7 +513,7 @@ impl Drawer {
         self
     }
     pub fn show<R>(self, ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> DrawerResponse<R> {
-        let id = ui.make_persistent_id(self.id.unwrap_or_else(|| egui::Id::new(&self.title)));
+        let id = ui.make_persistent_id(self.id.unwrap_or_else(|| egui::Id::unique(&self.title)));
         let mut state = egui::collapsing_header::CollapsingState::load_with_default_open(
             ui.ctx(),
             id,
@@ -533,7 +531,7 @@ impl Drawer {
         let open = state.is_open();
         header.widget_info(|| {
             egui::WidgetInfo::selected(
-                egui::WidgetType::CollapsingHeader,
+                egui::Role::DisclosureTriangle,
                 ui.is_enabled(),
                 open,
                 &self.title,
@@ -670,7 +668,7 @@ pub fn progress(ui: &mut Ui, icon: &str, title: &str, note: &str, fraction: f32,
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 42.0), Sense::hover());
     response.widget_info(|| {
         egui::WidgetInfo::labeled(
-            egui::WidgetType::ProgressIndicator,
+            egui::Role::ProgressIndicator,
             true,
             format!("{title}: {note}"),
         )
@@ -836,7 +834,7 @@ pub fn versus(ui: &mut Ui, rows: &[(&str, i64, Color32)]) {
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
         response.widget_info(|| {
             egui::WidgetInfo::labeled(
-                egui::WidgetType::Label,
+                egui::Role::Label,
                 true,
                 format!("{label}: {}", exact(*value)),
             )
@@ -966,7 +964,7 @@ pub fn hemicycle(ui: &mut Ui, benches: &[Bench], majority: u32) {
         MUTED,
     );
     if let Some(bench) = hovered {
-        ui.interact(outer, ui.id().with("hemicycle"), Sense::hover())
+        ui.interact(outer, ui.scope_id().with("hemicycle"), Sense::hover())
             .on_hover_text(format!("{} · {} seats", bench.name, bench.seats));
     }
 }
@@ -1452,14 +1450,15 @@ mod tests {
         let long = "An honest caveat that is far too long for one line. ".repeat(8);
         let run = |events: Vec<egui::Event>| {
             let mut rect = Rect::NOTHING;
-            let _ = ctx.run(
+            let _ = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(420.0, 400.0))),
                     events,
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         rect = ui.fine(long.clone()).rect;
                     });
                 },

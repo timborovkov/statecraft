@@ -138,10 +138,10 @@ fn a_struggle_abroad_leads_to_its_movement() {
     assert!(!plain.iter().any(|w| w.contains(&weakest.title())));
     let words = panel(460.0, |ui| {
         if ui
-            .data(|d| d.get_temp::<bool>(egui::Id::new("asked")))
+            .data(|d| d.get_temp::<bool>(egui::Id::unique("asked")))
             .is_none()
         {
-            ui.data_mut(|d| d.insert_temp(egui::Id::new("asked"), true));
+            ui.data_mut(|d| d.insert_temp(egui::Id::unique("asked"), true));
             go_to(ui, weakest.id);
         }
         page(ui, &content, &world);

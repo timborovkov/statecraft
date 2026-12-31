@@ -266,8 +266,8 @@ mod tests {
             screen,
         );
         let square = vec![vec![[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]]];
-        let output = ctx.run(Default::default(), |ctx| {
-            let painter = egui::Painter::new(ctx.clone(), egui::LayerId::background(), screen);
+        let output = crate::testing::frame(&ctx, Default::default(), |ui| {
+            let painter = egui::Painter::new(ui.ctx().clone(), egui::LayerId::background(), screen);
             hatch(
                 &painter,
                 &frame,

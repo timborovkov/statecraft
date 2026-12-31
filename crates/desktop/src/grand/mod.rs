@@ -301,7 +301,7 @@ pub(crate) fn stripe(ui: &Ui, rect: Rect) -> Color32 {
 pub(crate) fn row(ui: &mut Ui, height: f32, label: &str, marked: bool) -> (Rect, Response) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     if ui.is_rect_visible(rect) {
         let fill = if response.hovered() || response.has_focus() {
             RAISED_HOVER
@@ -384,7 +384,7 @@ pub(crate) fn chip(ui: &mut Ui, name: &str, text: &str, color: Color32) -> Respo
     let icon_width = if name.is_empty() { 0.0 } else { 18.0 };
     let size = Vec2::new(galley.size().x + icon_width + 15.0, 20.0);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, text));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, text));
     if ui.is_rect_visible(rect) {
         let p = ui.painter();
         p.rect_filled(rect, 0.0, INK.lerp_to_gamma(color, 0.13));
@@ -701,8 +701,7 @@ pub(crate) fn order_response(
         Sense::hover()
     };
     let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 29.0), sense);
-    response
-        .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, quote.is_ok(), label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, quote.is_ok(), label));
     if ui.is_rect_visible(rect) {
         paint_order(ui, rect, &response, label, name, quote, tone);
     }
@@ -766,7 +765,7 @@ fn confirm(
     warning: &str,
     quote: &Result<Quote, String>,
 ) -> Option<Outcome> {
-    let key = egui::Id::new(("armed-order", format!("{action:?}")));
+    let key = egui::Id::unique(("armed-order", format!("{action:?}")));
     let pass = ui.ctx().cumulative_pass_nr();
     let armed = quote.is_ok()
         && ui
@@ -899,7 +898,7 @@ pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(
                             let (rect, response) =
                                 ui.allocate_exact_size(Vec2::new(170.0, 27.0), Sense::click());
                             response.widget_info(|| {
-                                egui::WidgetInfo::labeled(egui::WidgetType::Button, true, *label)
+                                egui::WidgetInfo::labeled(egui::Role::Button, true, *label)
                             });
                             let p = ui.painter();
                             let lit = response.hovered() || response.has_focus();
@@ -929,9 +928,7 @@ pub(crate) fn tabs<T: Copy + PartialEq>(ui: &mut Ui, value: &mut T, options: &[(
 }
 fn tab(ui: &mut Ui, label: &str, width: f32, chosen: bool, list: bool) -> Response {
     let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 26.0), Sense::click());
-    response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, chosen, label)
-    });
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, chosen, label));
     let p = ui.painter();
     let hot = response.hovered() || response.has_focus();
     let ink = if chosen {
@@ -988,7 +985,7 @@ pub(crate) fn order_choice(
                     if live { Sense::click() } else { Sense::hover() },
                 );
                 response.widget_info(|| {
-                    egui::WidgetInfo::selected(egui::WidgetType::RadioButton, live, chosen, label)
+                    egui::WidgetInfo::selected(egui::Role::RadioButton, live, chosen, label)
                 });
                 let p = ui.painter();
                 let state = material::State::of(&response, live).on(chosen);

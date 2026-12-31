@@ -10,15 +10,15 @@ publish.workspace = true
 sim-core = { path = "../sim-core" }
 # The simulation makes many small allocations; this allocator makes long games much faster.
 mimalloc = { version = "0.1", default-features = false }
-eframe = { version = "0.33", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"] }
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"] }
 
 # Enable native wgpu backends explicitly: eframe disables dependency defaults.
-wgpu = { version = "27", default-features = false, features = ["std", "parking_lot", "dx12", "metal", "vulkan", "gles", "wgsl"] }
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "metal", "vulkan", "gles", "wgsl"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 earcutr = "0.5"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
-sha2 = "0.10"
+sha2 = "0.11"
 # Sound output only; the mixer in src/audio is our own. Linux builds need the ALSA headers.
 cpal = { version = "0.18", default-features = false }
 bytemuck = { version = "1", features = ["derive"] }

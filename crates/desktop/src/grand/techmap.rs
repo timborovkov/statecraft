@@ -80,7 +80,7 @@ impl TechMap {
         }
         let screen = ctx.content_rect().shrink(18.0);
         let mut outcome = None;
-        let modal = egui::Modal::new(egui::Id::new("tech-map"))
+        let modal = egui::Modal::new(egui::Id::unique("tech-map"))
             .frame(theme::window_frame().inner_margin(0))
             .backdrop_color(Color32::from_black_alpha(190))
             .show(ctx, |ui| {
@@ -127,8 +127,8 @@ impl TechMap {
             head.right_center() - Vec2::new(26.0, 0.0),
             Vec2::splat(30.0),
         );
-        let response = ui.interact(close, ui.id().with("close"), Sense::click());
-        response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Close"));
+        let response = ui.interact(close, ui.scope_id().with("close"), Sense::click());
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Close"));
         glyph(
             ui.painter(),
             close.center(),
@@ -183,7 +183,7 @@ impl TechMap {
             Pos2::new(view.right(), view.top() + RULER),
         );
         let view = Rect::from_min_max(ruler.left_bottom(), view.max);
-        let ground = ui.interact(view, ui.id().with("canvas"), Sense::click_and_drag());
+        let ground = ui.interact(view, ui.scope_id().with("canvas"), Sense::click_and_drag());
         if ground.dragged() {
             self.pan += ground.drag_delta();
         }
@@ -280,11 +280,10 @@ impl TechMap {
             }
             let response = ui.interact(
                 rect.intersect(view),
-                ui.id().with(("map", t.key)),
+                ui.scope_id().with(("map", t.key)),
                 Sense::click_and_drag(),
             );
-            response
-                .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, t.name));
+            response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, t.name));
             if response.dragged() {
                 self.pan += response.drag_delta();
             }

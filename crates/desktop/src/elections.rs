@@ -161,8 +161,8 @@ mod tests {
                 ..Default::default()
             };
             let mut action = None;
-            let output = ctx.run(input.clone(), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let output = crate::testing::frame(&ctx, input.clone(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     action = show(ui, &content, &world);
                 });
             });
@@ -202,8 +202,8 @@ mod tests {
                     ],
                     ..input.clone()
                 };
-                let _ = ctx.run(click, |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                let _ = crate::testing::frame(&ctx, click, |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         action = show(ui, &content, &world);
                     });
                 });
@@ -213,8 +213,8 @@ mod tests {
             world.issue(&content, action.take().unwrap()).unwrap();
             world.advance(&content, sim_core::DaySpan::new(7)).unwrap();
             let expected = world.hash();
-            let output = ctx.run(input, |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let output = crate::testing::frame(&ctx, input, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     action = show(ui, &content, &world);
                 });
             });

@@ -189,6 +189,13 @@ impl Atlas {
             .find(|c| c.lods[lod].iter().any(|m| m.contains(p)))
     }
 }
+/// Lower-case hexadecimal, as the manifest writes it.
+fn sha256_hex(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
 pub fn checked_read(root: &Path, name: &str, manifest: &Manifest) -> Result<Vec<u8>, String> {
     if Path::new(name).components().count() != 1 {
         return Err("Invalid map asset path".into());
@@ -198,7 +205,7 @@ pub fn checked_read(root: &Path, name: &str, manifest: &Manifest) -> Result<Vec<
         .get(name)
         .ok_or("Map asset missing from manifest")?;
     let bytes = std::fs::read(root.join(name)).map_err(|e| format!("{name}: {e}"))?;
-    if format!("{:x}", Sha256::digest(&bytes)) != *expected {
+    if sha256_hex(&bytes) != *expected {
         return Err(format!("Map checksum mismatch: {name}"));
     }
     Ok(bytes)
@@ -272,7 +279,7 @@ mod tests {
         };
         manifest
             .files
-            .insert("test".into(), format!("{:x}", Sha256::digest(b"expected")));
+            .insert("test".into(), sha256_hex(b"expected"));
         assert!(checked_read(&root, "test", &manifest).is_err());
         std::fs::write(root.join("test"), b"corrupt").unwrap();
         assert!(

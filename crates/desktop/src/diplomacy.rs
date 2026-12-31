@@ -294,7 +294,8 @@ mod tests {
         events: Vec<Event>,
     ) -> (egui::FullOutput, Option<Action>) {
         let mut order = None;
-        let output = ctx.run(
+        let output = crate::testing::frame(
+            ctx,
             RawInput {
                 focused: true,
                 events,
@@ -304,8 +305,8 @@ mod tests {
                 )),
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     if let Some(action) = panel.show(ui, content, Some(world), selected) {
                         order = Some(action);
                     }
@@ -357,7 +358,7 @@ mod tests {
             let mut world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
             let ctx = crate::screens::kit::themed_context();
             ctx.set_zoom_factor(scale);
-            ctx.style_mut(|style| style.animation_time = 0.0);
+            ctx.global_style_mut(|style| style.animation_time = 0.0);
             let mut panel = Panel::default();
             let selected = world.player.clone();
             let _ = frame(&ctx, &mut panel, &content, &world, &selected, scale, vec![]);

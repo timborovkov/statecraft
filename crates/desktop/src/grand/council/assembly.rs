@@ -481,7 +481,7 @@ pub(super) fn small_button(
         Vec2::new(36.0, 28.0),
         if live { Sense::click() } else { Sense::hover() },
     );
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, live, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, live, label));
     let p = ui.painter();
     p.rect_filled(
         rect,
@@ -609,7 +609,7 @@ fn hemicycle(ui: &mut Ui, content: &Content, world: &World, p: &VoteProjection, 
         );
     }
     if let Some(d) = hovered {
-        ui.interact(rect, ui.id().with("hemicycle"), Sense::hover())
+        ui.interact(rect, ui.scope_id().with("hemicycle"), Sense::hover())
             .on_hover_ui_at_pointer(|ui| {
                 reasons_ui(
                     ui,

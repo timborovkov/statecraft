@@ -277,7 +277,7 @@ impl AdministrativeAtlas {
         let mut chosen = None;
         let button=ui.button("Find division").on_hover_text("Find an attributed geographic subdivision by name, alternate label, country or source ID.");
         egui::Popup::menu(&button)
-            .id(egui::Id::new("administrative_lookup_popup"))
+            .id(egui::Id::unique("administrative_lookup_popup"))
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
             .width(420.0)
             .show(|ui| {

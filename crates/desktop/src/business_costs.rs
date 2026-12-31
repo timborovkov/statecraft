@@ -217,7 +217,8 @@ fn stock<Q: Copy>(ui: &mut egui::Ui, name: &str, v: &ValuedBusinessStock<Q>, uni
 mod tests {
     use super::*;
     fn render(ctx: &egui::Context, c: &Content, w: &World, id: &CountryId) -> String {
-        let output = ctx.run(
+        let output = crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 screen_rect: Some(egui::Rect::from_min_size(
@@ -226,8 +227,8 @@ mod tests {
                 )),
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     body(ui, c, w, id).unwrap();
                 });
             },

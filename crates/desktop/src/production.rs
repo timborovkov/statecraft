@@ -356,7 +356,8 @@ mod tests {
         let mut panel = crate::commitments::Panel::default();
         let mut text = String::new();
         for frame in 0..5 {
-            let output = ctx.run(
+            let output = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     focused: true,
                     time: Some(frame as f64 / 60.),
@@ -366,8 +367,8 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         assert!(panel.show(ui, content, world).is_none());
                     });
                 },
@@ -485,7 +486,8 @@ mod tests {
         time: f64,
         events: Vec<egui::Event>,
     ) -> egui::FullOutput {
-        ctx.run(
+        crate::testing::frame(
+            ctx,
             egui::RawInput {
                 focused: true,
                 time: Some(time),
@@ -496,8 +498,8 @@ mod tests {
                 events,
                 ..Default::default()
             },
-            |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| inner(ui, report));
+            |ui| {
+                egui::CentralPanel::default().show(ui, |ui| inner(ui, report));
             },
         )
     }
@@ -541,6 +543,8 @@ mod tests {
                     egui::Event::PointerMoved(point),
                     egui::Event::MouseWheel {
                         unit: egui::MouseWheelUnit::Point,
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Unknown,
                         delta: egui::vec2(-10000., 0.),
                         modifiers: Default::default(),
                     },
@@ -620,7 +624,8 @@ mod industry_tests {
                         .production_report(&content, viewer, &world.player)
                         .unwrap()
                         .unwrap();
-                    let output = ctx.run(
+                    let output = crate::testing::frame(
+                        &ctx,
                         egui::RawInput {
                             screen_rect: Some(egui::Rect::from_min_size(
                                 egui::Pos2::ZERO,
@@ -628,8 +633,8 @@ mod industry_tests {
                             )),
                             ..Default::default()
                         },
-                        |ctx| {
-                            egui::CentralPanel::default().show(ctx, |ui| inner(ui, &report));
+                        |ui| {
+                            egui::CentralPanel::default().show(ui, |ui| inner(ui, &report));
                         },
                     );
                     let texts = output

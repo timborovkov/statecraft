@@ -31,7 +31,7 @@ pub(in super::super) fn formations(
     let state = state(world)?;
     let command = state.theatre.commands.get(&world.player)?;
     let strengths = world.formation_strengths(&world.player);
-    let key = egui::Id::new("open-formation");
+    let key = egui::Id::unique("open-formation");
     let open: Option<u32> = ui.data(|d| d.get_temp(key));
     let mut outcome = None;
     let garrison = world.garrison_points(&world.player);
@@ -48,8 +48,12 @@ pub(in super::super) fn formations(
         if response.clicked() {
             let next = (!chosen).then_some(f.id);
             ui.data_mut(|d| match next {
-                Some(id) => d.insert_temp(key, id),
-                None => d.remove::<u32>(key),
+                Some(id) => {
+                    d.insert_temp(key, id);
+                }
+                None => {
+                    d.remove::<u32>(key);
+                }
             });
         }
         if chosen {

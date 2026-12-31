@@ -147,12 +147,12 @@ impl Sound {
 }
 /// What was touched this frame: anything that reports itself, and any painted button that does not.
 fn touch(ctx: &egui::Context) -> Touch {
-    use egui::{WidgetType, output::OutputEvent};
+    use egui::{Role, output::OutputEvent};
     let told = ctx.output(|o| {
         o.events.iter().find_map(|event| match event {
-            OutputEvent::Clicked(info) if info.typ != WidgetType::TextEdit => Some(Touch::Press),
+            OutputEvent::Clicked(info) if info.role != Role::TextInput => Some(Touch::Press),
             OutputEvent::ValueChanged(info)
-                if matches!(info.typ, WidgetType::Slider | WidgetType::DragValue) =>
+                if matches!(info.role, Role::Slider | Role::SpinButton) =>
             {
                 Some(Touch::Step)
             }
@@ -166,7 +166,7 @@ fn touch(ctx: &egui::Context) -> Touch {
             .and_then(|id| ctx.read_response(id))
             // The map, a window's ground and text under the pointer are not buttons.
             .is_some_and(|r| r.sense.senses_click() && r.rect.area() < screen * 0.06);
-        let typing = ctx.wants_keyboard_input();
+        let typing = ctx.egui_wants_keyboard_input();
         if small && !typing {
             Touch::Press
         } else {

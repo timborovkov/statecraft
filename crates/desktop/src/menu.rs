@@ -121,7 +121,7 @@ pub(crate) fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -
             egui::Sense::hover()
         },
     );
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
     let p = ui.painter();
     let state = material::State::of(&response, enabled);
     let tone = if icon == "play" {
@@ -362,7 +362,7 @@ impl GameApp {
                             );
                             response.widget_info(|| {
                                 egui::WidgetInfo::selected(
-                                    egui::WidgetType::Button,
+                                    egui::Role::Button,
                                     true,
                                     selected,
                                     &name,
@@ -642,7 +642,7 @@ impl GameApp {
                 .interact(egui::Sense::click());
             response.widget_info(|| {
                 egui::WidgetInfo::selected(
-                    egui::WidgetType::RadioButton,
+                    egui::Role::RadioButton,
                     true,
                     selected,
                     ambition.label(),
@@ -709,7 +709,7 @@ impl GameApp {
         let entries = self.shell.saves.clone().unwrap_or_default();
         let mut open = true;
         let mut chosen = None;
-        let modal = egui::Modal::new(egui::Id::new("save_browser"))
+        let modal = egui::Modal::new(egui::Id::unique("save_browser"))
             .frame(theme::window_frame())
             .show(ctx, |ui| {
                 ui.set_width(460.0);

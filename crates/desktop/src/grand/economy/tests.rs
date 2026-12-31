@@ -24,8 +24,8 @@ fn press_first(label: &str, draw: &dyn Fn(&mut Ui) -> Option<Outcome>) -> Option
     let ctx = context();
     let result = RefCell::new(None);
     let run = |events| {
-        ctx.run(input(580.0, 6000.0, events), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        crate::testing::frame(&ctx, input(580.0, 6000.0, events), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 if let Some(outcome) = draw(ui) {
                     result.replace(Some(outcome));
                 }

@@ -40,7 +40,7 @@ const PARTS: [(Part, &str); 8] = [
     (Part::World, "The world"),
 ];
 fn part_key() -> egui::Id {
-    egui::Id::new("nuclear-part")
+    egui::Id::unique("nuclear-part")
 }
 pub(super) fn open_part(ctx: &egui::Context, part: Part) {
     ctx.data_mut(|d| d.insert_temp(part_key(), part));

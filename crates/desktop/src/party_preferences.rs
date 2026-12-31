@@ -136,7 +136,8 @@ mod tests {
             let ctx = crate::screens::kit::test_context();
             ctx.set_zoom_factor(scale);
             for id in ["AUR", "BOR", "COR"] {
-                let output = ctx.run(
+                let output = crate::testing::frame(
+                    &ctx,
                     egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -144,10 +145,9 @@ mod tests {
                         )),
                         ..Default::default()
                     },
-                    |ctx| {
-                        egui::CentralPanel::default().show(ctx, |ui| {
-                            reference_body(ui, &content, &CountryId(id.into()))
-                        });
+                    |ui| {
+                        egui::CentralPanel::default()
+                            .show(ui, |ui| reference_body(ui, &content, &CountryId(id.into())));
                     },
                 );
                 let text: String = output
@@ -175,7 +175,8 @@ mod tests {
                     assert!(!text.contains(private));
                 }
             }
-            let output = ctx.run(
+            let output = crate::testing::frame(
+                &ctx,
                 egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
@@ -183,8 +184,8 @@ mod tests {
                     )),
                     ..Default::default()
                 },
-                |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| show_owned(ui, &content, &world));
+                |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| show_owned(ui, &content, &world));
                 },
             );
             assert!(output.shapes.iter().any(

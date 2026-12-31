@@ -403,7 +403,7 @@ pub fn more_button(ui: &mut Ui, rest: &[Alert]) -> Option<AlertTarget> {
         1 => "1 more alert".to_owned(),
         n => format!("{n} more alerts"),
     };
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &label));
     let at = pennant(ui, rect, &response, worst.color);
     ui.painter().text(
         at,
@@ -460,8 +460,7 @@ pub fn more_button(ui: &mut Ui, rest: &[Alert]) -> Option<AlertTarget> {
 /// One alert as a pennant hanging from the bar, with its explanation on hover.
 pub fn alert_button(ui: &mut Ui, alert: &Alert) -> Response {
     let (rect, response) = ui.allocate_exact_size(PENNANT, Sense::click());
-    response
-        .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &alert.title));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &alert.title));
     let at = pennant(ui, rect, &response, alert.color);
     let p = ui.painter();
     glyph(
@@ -500,12 +499,12 @@ struct Entry<'a> {
 }
 /// Whether the group being listed is unfolded; set by its heading.
 fn unfolded(ui: &Ui) -> bool {
-    ui.data(|d| d.get_temp(egui::Id::new("outliner-unfolded")))
+    ui.data(|d| d.get_temp(egui::Id::unique("outliner-unfolded")))
         .unwrap_or(true)
 }
 fn entry(ui: &mut Ui, item: &Entry) -> Response {
     if !unfolded(ui) {
-        let nowhere = ui.id().with(("folded", &item.title));
+        let nowhere = ui.scope_id().with(("folded", &item.title));
         return ui.interact(Rect::NOTHING, nowhere, Sense::hover());
     }
     let height = if item.progress.is_some() { 27.0 } else { 25.0 };
@@ -561,16 +560,16 @@ fn heading(ui: &mut Ui, label: &str) {
     ui.add_space(3.0);
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 21.0), Sense::click());
-    let key = egui::Id::new(("outliner-folded", label));
+    let key = egui::Id::unique(("outliner-folded", label));
     let mut folded: bool = ui.data(|d| d.get_temp(key)).unwrap_or(false);
     response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::WidgetType::CollapsingHeader, true, !folded, label)
+        egui::WidgetInfo::selected(egui::Role::DisclosureTriangle, true, !folded, label)
     });
     if response.clicked() {
         folded = !folded;
         ui.data_mut(|d| d.insert_temp(key, folded));
     }
-    ui.data_mut(|d| d.insert_temp(egui::Id::new("outliner-unfolded"), !folded));
+    ui.data_mut(|d| d.insert_temp(egui::Id::unique("outliner-unfolded"), !folded));
     let p = ui.painter();
     material::header(p, rect, response.hovered() || response.has_focus());
     glyph(
@@ -601,7 +600,7 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
     let nation = state.nations.get(me)?;
     let home = || Outcome::Select(me.clone());
     let mut outcome = None;
-    ui.data_mut(|d| d.insert_temp(egui::Id::new("outliner-unfolded"), true));
+    ui.data_mut(|d| d.insert_temp(egui::Id::unique("outliner-unfolded"), true));
     ui.scope(|ui| {
         ui.spacing_mut().item_spacing.y = 1.0;
         let mut show = |ui: &mut Ui, item: Entry, target: Outcome| {

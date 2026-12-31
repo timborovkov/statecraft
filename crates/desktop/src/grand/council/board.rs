@@ -634,17 +634,21 @@ fn leanings(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
             size,
         );
         paint_flag(ui.ctx(), &p, at, &power.0);
-        ui.interact(at, ui.id().with(("lean", c.id, &power.0)), Sense::hover())
-            .on_hover_ui(|ui| {
-                let color = if *lean > 0 { CLAIMANT } else { DEFENDER };
-                reasons_ui(
-                    ui,
-                    &name_of(content, &power.0),
-                    reasons,
-                    &lean_text(content, c, *lean),
-                    color,
-                );
-            });
+        ui.interact(
+            at,
+            ui.scope_id().with(("lean", c.id, &power.0)),
+            Sense::hover(),
+        )
+        .on_hover_ui(|ui| {
+            let color = if *lean > 0 { CLAIMANT } else { DEFENDER };
+            reasons_ui(
+                ui,
+                &name_of(content, &power.0),
+                reasons,
+                &lean_text(content, c, *lean),
+                color,
+            );
+        });
     }
     if hidden > 0 {
         caption(

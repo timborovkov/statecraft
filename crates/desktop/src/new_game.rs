@@ -110,7 +110,8 @@ mod tests {
                     setup.save_path = "saves/my-government.json".into();
                 }
                 let mut frame = |events| {
-                    ctx.run(
+                    crate::testing::frame(
+                        &ctx,
                         egui::RawInput {
                             focused: true,
                             screen_rect: Some(egui::Rect::from_min_size(
@@ -120,9 +121,9 @@ mod tests {
                             events,
                             ..Default::default()
                         },
-                        |ctx| {
+                        |_ui| {
                             assert!(matches!(
-                                setup.show(ctx, true, true, "saves/unchanged.json"),
+                                setup.show(&ctx, true, true, "saves/unchanged.json"),
                                 Choice::Waiting
                             ));
                         },
@@ -164,6 +165,8 @@ mod tests {
                         egui::Event::PointerMoved(point),
                         egui::Event::MouseWheel {
                             unit: egui::MouseWheelUnit::Point,
+                            phase: egui::TouchPhase::Move,
+                            source: egui::MouseWheelSource::Unknown,
                             delta: egui::vec2(0., -30.),
                             modifiers: egui::Modifiers::NONE,
                         },
@@ -203,6 +206,8 @@ mod tests {
                         egui::Event::PointerMoved(point + egui::vec2(50., into)),
                         egui::Event::MouseWheel {
                             unit: egui::MouseWheelUnit::Point,
+                            phase: egui::TouchPhase::Move,
+                            source: egui::MouseWheelSource::Unknown,
                             delta: egui::vec2(0., -70.),
                             modifiers: egui::Modifiers::NONE,
                         },
@@ -400,7 +405,7 @@ impl Setup {
         let mut choice = Choice::Waiting;
         let width = (ctx.content_rect().width() - 60.0).clamp(280.0, 600.0);
         let height = (ctx.content_rect().height() - 64.0).clamp(280.0, 720.0);
-        let id = egui::Id::new("new_campaign_setup");
+        let id = egui::Id::unique("new_campaign_setup");
         let response = egui::Modal::new(id)
             .area(egui::Modal::default_area(id).default_size(egui::vec2(width + 32.0, height + 32.0)))
             .frame(theme::window_frame())

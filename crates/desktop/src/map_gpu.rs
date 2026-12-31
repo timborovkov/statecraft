@@ -523,7 +523,7 @@ impl Renderer {
                 address_mode_v: down,
                 mag_filter: wgpu::FilterMode::Linear,
                 min_filter: wgpu::FilterMode::Linear,
-                mipmap_filter: wgpu::FilterMode::Linear,
+                mipmap_filter: wgpu::MipmapFilterMode::Linear,
                 ..Default::default()
             })
         };
@@ -571,8 +571,8 @@ impl Renderer {
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: None,
-            bind_group_layouts: &[&layout, &tile_layout],
-            push_constant_ranges: &[],
+            bind_group_layouts: &[Some(&layout), Some(&tile_layout)],
+            immediate_size: 0,
         });
         let vertex = wgpu::VertexBufferLayout {
             array_stride: size_of::<Vertex>() as u64,
@@ -584,7 +584,7 @@ impl Renderer {
             step_mode: wgpu::VertexStepMode::Instance,
             attributes: &wgpu::vertex_attr_array![0=>Float32x2,1=>Float32x2,2=>Float32x2,3=>Float32x2,4=>Uint32],
         };
-        let pipeline = |vs, fs, buffers: &[wgpu::VertexBufferLayout<'_>], blend| {
+        let pipeline = |vs, fs, buffers: &[Option<wgpu::VertexBufferLayout<'_>>], blend| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: Some(vs),
                 layout: Some(&pipeline_layout),
@@ -607,14 +607,14 @@ impl Renderer {
                 primitive: wgpu::PrimitiveState::default(),
                 depth_stencil: None,
                 multisample: wgpu::MultisampleState::default(),
-                multiview: None,
+                multiview_mask: None,
                 cache: None,
             })
         };
         let alpha = Some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
-        let fill = pipeline("vs", "fs", std::slice::from_ref(&vertex), None);
-        let line = pipeline("vs_line", "fs_line", std::slice::from_ref(&instance), alpha);
-        let hot = pipeline("vs_hot", "fs_line", std::slice::from_ref(&instance), alpha);
+        let fill = pipeline("vs", "fs", &[Some(vertex)], None);
+        let line = pipeline("vs_line", "fs_line", &[Some(instance.clone())], alpha);
+        let hot = pipeline("vs_hot", "fs_line", &[Some(instance)], alpha);
         let sky = pipeline("vs_sky", "fs_sky", &[], alpha);
         let quad = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Atlas sea"),
