@@ -181,7 +181,7 @@ Doing nothing has a price. A month without a national focus under way and withou
 | Groups in government | Its own government gets nothing done | −10 |
 | Unrest | Problems nobody deals with | +8 |
 
-A month of work makes up for three months of standstill, and a new government starts afresh. The rule is the same for every country; computer-led governments always have work in hand. The amounts are original design values.
+A month of work makes up for three months of standstill, and a new government starts afresh. The rule is the same for every country; computer-led governments nearly always have work in hand. The amounts are original design values.
 
 ## Movements and unrest
 
