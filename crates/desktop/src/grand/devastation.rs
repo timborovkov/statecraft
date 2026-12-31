@@ -62,12 +62,12 @@ pub(super) fn section(
         note(ui, words);
         return None;
     }
-    let payer = book.and_then(|d| d.payer.as_ref());
+    let holder = state.province_holder(province);
+    // Whoever lost the province pays no longer.
+    let payer = (book.and_then(|d| d.payer.as_ref())).filter(|p| holder == Some(p.0.as_str()));
     let months = world.devastation_months(province, payer.is_some());
     fact(ui, "Healed in about", &months_text(months), PARCHMENT);
-    if state.province_holder(province) != Some(world.player.0.as_str())
-        || (payer.is_none() && level < REBUILD_FROM)
-    {
+    if holder != Some(world.player.0.as_str()) || (payer.is_none() && level < REBUILD_FROM) {
         return None;
     }
     let price = world.rebuild_price(content, province, payer.unwrap_or(&world.player));

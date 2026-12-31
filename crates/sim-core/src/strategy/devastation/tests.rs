@@ -149,6 +149,8 @@ fn whoever_loses_a_province_stops_paying_for_it() {
     rebuild(&mut w, &content, "UKR", &place).unwrap();
     let map = &mut w.st_mut().provinces.provinces;
     map.get_mut(&place).unwrap().holder = "POL".into();
+    // The new owner may begin at once.
+    rebuild(&mut w.clone(), &content, "POL", &place).unwrap();
     let cash = w.countries[&CountryId("UKR".into())].available_cash();
     months(&content, &mut w, 1);
     assert_eq!(w.countries[&CountryId("UKR".into())].available_cash(), cash);

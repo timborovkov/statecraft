@@ -247,7 +247,9 @@ impl World {
             .st()
             .devastation
             .get(province)
-            .is_some_and(|d| d.payer.is_some());
+            // Whoever lost the province no longer pays, though the record stays until the
+            // end of the month.
+            .is_some_and(|d| d.payer.as_ref() == Some(actor));
         if running == on {
             return Err(if on {
                 "Rebuilding is already under way.".into()
