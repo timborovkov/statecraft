@@ -84,7 +84,7 @@ fn against_it(post: Post) -> &'static str {
         Post::Home => "I would have to explain it in the street",
         Post::Defence => "My generals would not forgive it",
         Post::Industry => "You would hear the machines stop",
-        Post::Health => "Those who have least would pay",
+        Post::Health => "I would hear about it from those it hits",
         Post::Education => "We would lose years",
     }
 }
