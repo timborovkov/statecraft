@@ -728,16 +728,19 @@ impl World {
             return false;
         }
         let tie = self.closeness(content, me, from).min(150);
-        // Leaders of large economies are on the telephone more often.
+        if tie < FRIEND_AT {
+            return false;
+        }
+        // Leaders of large economies call more often.
         let (gdp, own) = (self.gdp(content, from), self.gdp(content, me));
         let weight = match gdp {
+            v if v >= own * 2 => 250,
             v if v * 2 >= own => 700,
             v if v * 20 >= own => 1500,
             _ => 6000,
         };
         let recent = CampaignDay::new(self.day.units() + VISIT_AGAIN - CALL_REST);
-        tie >= FRIEND_AT
-            && self.ai_chance(from, "call", tie * tie / weight)
+        self.ai_chance(from, "call", tie * tie / weight)
             && self.st().opinion(me, from) >= 0
             && !(self.em().links.iter())
                 .any(|l| (&l.a == me || &l.b == me) && l.next_visit.is_some_and(|d| d > recent))

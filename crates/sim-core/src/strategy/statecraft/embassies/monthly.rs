@@ -481,12 +481,6 @@ impl World {
             }
         }
         let rich = self.spare_influence(id);
-        // Close friends come to the player with a matter that both have a stake in.
-        let host = self.player.clone();
-        if rich >= 15 && self.wants_to_talk(content, id) && embassy(self, E::Visit { target: host })
-        {
-            return;
-        }
         if self.ai_chance(
             id,
             "embassy-quarrel",

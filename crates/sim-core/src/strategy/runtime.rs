@@ -68,6 +68,7 @@ impl World {
         if day % 30 == 12 {
             for id in &ids {
                 if id != &self.player && !self.cabinet_rests(content, id) {
+                    self.ai_call_player(content, id);
                     self.ai_strategy_turn(content, id);
                     self.politics_ai(content, id);
                     self.industry_ai(content, id);

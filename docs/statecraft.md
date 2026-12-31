@@ -37,8 +37,8 @@ others deal with your foreign ministry. Incidents around embassies follow the sa
 crises reach you from anywhere.
 
 A friend of 60 points or more may ask for a meeting at the top when you share a stake in a dispute or
-world tension reaches 40. The closer it is and the larger its economy, the likelier, and at most one
-friend does so in three months.
+world tension reaches 40. The closer it is and the larger its economy, the likelier,
+and at most one friend does so in three months.
 
 **Why now.** Every letter, incident and vote says why it has come: who wants it, what it is about,
 and since when. The reason is read from the state of the world. An incident without a cause does not
