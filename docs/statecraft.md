@@ -26,6 +26,38 @@ or when two governments are [alarmed](theatres-of-war.md#alarm), other powers ma
 (at most 0.24%), and members defend one another against it. It dissolves below 17,
 once its members are no longer alarmed.
 
+## Your desk
+
+A letter reaches you only from a government you have something to do with. Its *closeness* is a sum
+of named ties: war (40), a common border or capitals within 700 km (30), an alliance, a rivalry
+(25 each), sanctions (20), a dispute (10 and more with its heat), a national interest (12 to 36), a
+common organisation (12 to 16), a treaty or trade agreement (8), and the size of its economy next to
+yours (up to 18). From 25 points a government writes to you; so do always the ten closest that have any tie with you. The
+others deal with your foreign ministry. Incidents around embassies follow the same ties. War and
+crises reach you from anywhere.
+
+A friend of 60 points or more may ask for a meeting at the top when you share a stake in a dispute or
+world tension reaches 40. The closer it is and the larger its economy, the likelier,
+and at most one friend does so in three months.
+
+**Why now.** Every letter, incident and vote says why it has come: who wants it, what it is about,
+and since when. The reason is read from the state of the world. An incident without a cause does not
+happen.
+
+**The tray.** These wait in the tray under one alert, *Papers that can wait*, and never stop the clock:
+
+- an offer to visit or to raise an embassy;
+- a trade agreement or a treaty of small articles with a government whose economy is under a quarter of yours;
+- a non-aggression pact with a government you have no dispute with;
+- embassy matters, traffic accidents, bugged rooms, and crowds in smaller countries;
+- a loan under 0.2% of your output;
+- a vote that is [settled](organisations.md#charter), or that passes unless you stop it. If it punishes
+  a country, or is about one you are at odds with, it still stops the clock;
+- pleasant or curious [occasions](stories.md#occasional-events-and-their-causes).
+
+Each keeps its last day. Unanswered letters lapse as they always did. A paper in the tray keeps nobody
+else from writing until three letters, or three pacts, lie there.
+
 ## Embassies
 
 An **envoy** is a travelling negotiator with one job at a time. An **embassy** is a house
