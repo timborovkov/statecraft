@@ -33,7 +33,8 @@ impl Relations {
         let (a, b) = if x < y { (x, y) } else { (y, x) };
         self.place(a, b).ok().map(|i| &self.list[i])
     }
-    /// As `between`, with a neutral entry for two governments that had none.
+    /// As `between`, with a neutral entry for two governments that had none. Its two codes
+    /// must stay as they are, because the index is kept.
     pub(super) fn between_mut(&mut self, x: &CountryId, y: &CountryId) -> &mut Relation {
         let (a, b) = if x < y { (x, y) } else { (y, x) };
         let place = self.place(a, b).unwrap_or_else(|i| {
@@ -183,6 +184,44 @@ mod tests {
             let saved = serde_json::to_string(&all).unwrap();
             assert_eq!(saved, serde_json::to_string(&all[..]).unwrap());
             assert_eq!(serde_json::from_str::<Relations>(&saved).unwrap(), all);
+        }
+    }
+    /// Enough countries for several groups of the search, with partners in all of them.
+    #[test]
+    fn partners_are_found_in_a_long_list() {
+        let ids: Vec<CountryId> = (0..30u8)
+            .map(|n| {
+                let letter = |n: u8| char::from(b'A' + n);
+                id(&format!("{}{}X", letter(n / 26), letter(n % 26)))
+            })
+            .collect();
+        let mut all = Relations::default();
+        for (x, a) in ids.iter().enumerate() {
+            for (y, b) in ids.iter().enumerate().skip(x + 1) {
+                if (x + y) % 5 != 0 {
+                    all.between_mut(b, a).opinion = (x * y) as i32;
+                }
+            }
+        }
+        assert!(all.len() > 300);
+        assert!(all.index().is_some());
+        // The index stays while the entries change.
+        for r in all.values_mut().filter(|r| r.opinion % 3 == 0) {
+            r.pacts.push(Pact::Trade);
+        }
+        assert!(all.index.get().is_some());
+        for me in &ids {
+            let slowly: Vec<CountryId> = (all.iter())
+                .filter(|r| r.pacts.contains(&Pact::Trade))
+                .filter_map(|r| match (&r.a == me, &r.b == me) {
+                    (true, _) => Some(r.b.clone()),
+                    (_, true) => Some(r.a.clone()),
+                    _ => None,
+                })
+                .collect();
+            assert!(!slowly.is_empty());
+            assert_eq!(all.partners(me, Pact::Trade), slowly);
+            assert_eq!(all.partners(me, Pact::Alliance), []);
         }
     }
 }
