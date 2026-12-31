@@ -496,3 +496,77 @@ impl World {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What is counted once for a whole round agrees with what one pair or one country is
+    /// told, also after incidents both ways, treaties, suspensions and double entries.
+    #[test]
+    fn counts_for_a_round_agree_with_those_for_one_country() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("FRA".into()), 7).unwrap();
+        let ids: Vec<CountryId> = world.st().nations.keys().take(12).cloned().collect();
+        let day = world.day;
+        let s = &mut world.st_mut().statecraft;
+        for (n, two) in ids.windows(2).enumerate() {
+            let (a, b) = (&two[0], &two[1]);
+            for (actor, target, left) in [(a, b, -7), (b, a, 3), (a, b, 0)] {
+                s.incidents.push(Incident {
+                    day,
+                    actor: actor.clone(),
+                    target: target.clone(),
+                    text: "A test of patience".into(),
+                    amount: left,
+                    left,
+                });
+            }
+            for id in 0..n as u64 % 4 {
+                s.treaties.push(Treaty {
+                    id: 1_000_000 + id,
+                    a: b.clone(),
+                    b: a.clone(),
+                    a_gives: vec![],
+                    b_gives: vec![],
+                    signed: day,
+                    expires: day,
+                    years: 1,
+                    imposed: false,
+                });
+            }
+        }
+        for o in &mut s.orgs.list {
+            // The first entry counts, so its suspension holds against the second.
+            o.members.push(o.members[0].clone());
+            o.members[0].standing = OrgStanding::Suspended { since: day };
+        }
+        assert!(s.alliances.len() > 3);
+        for (n, b) in s.alliances.iter_mut().enumerate() {
+            b.bases = match n % 4 {
+                0 => vec![],
+                1 => vec![b.a.clone()],
+                2 => vec![b.b.clone(), b.b.clone()],
+                _ => vec![b.a.clone(), b.b.clone()],
+            };
+        }
+
+        let levels = world.conduct_levels();
+        assert_eq!(levels.len(), world.st().relations.len());
+        let counted = world.st().relations.iter().zip(levels);
+        for (r, level) in counted.filter(|(r, _)| ids.contains(&r.a)) {
+            let parts = world.conduct_parts(&r.a, &r.b);
+            let sum: i32 = parts.iter().map(|p| p.1).sum();
+            assert_eq!(level, sum, "{:?} and {:?}: {parts:?}", r.a, r.b);
+        }
+        let soldiers = world.soldiers_abroad();
+        for id in world.st().nations.keys() {
+            let hosted = (world.sc().alliances.iter())
+                .filter(|b| b.joins(id) && b.bases.iter().any(|g| g != id))
+                .count() as i32;
+            let abroad = world.sc().bases_of(id).count() as i32;
+            let counted = soldiers.get(id).copied().unwrap_or_default();
+            assert_eq!(counted, (abroad, hosted), "{id:?}");
+        }
+    }
+}
