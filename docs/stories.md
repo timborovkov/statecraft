@@ -82,13 +82,13 @@ of rule and for facts about the country, and opens wherever they hold.
 | Harvest guarantee | The Empty Granary | What a harvest costs, and where it goes at night | Poor countries with a land border |
 | Social contract | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend |
 | Social contract, harvest guarantee | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries |
-| Social contract | Question Seven | The entrance examination was for sale | Anywhere |
+| Social contract | Question Seven | The entrance examination was for sale | At least a million people |
 | Civil service, budget review | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
 | Open budget, civil service | Two Names for a town | A second name appears on a station sign | Several peoples |
-| Open budget, social contract | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy |
-| Force review, budget review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule |
-| Joint command | The Nephew's Regiment | A family asks who should command | Closed systems |
-| Joint command | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends |
+| Open budget, social contract | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy, at least a million people |
+| Force review, budget review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule, at least four million people |
+| Joint command | The Nephew's Regiment | A family asks who should command | Closed systems, at least a million people |
+| Joint command | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends, at least three million people |
 | Listening posts | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
 | Foreign service, export offensive | A Harbour for a Friend | A gift with an appendix | Poor countries with a port and a friend |
 | Foreign summits | The Guest in Room Nine | A guest at your conference is wanted for a crime | Land border and a friend |
