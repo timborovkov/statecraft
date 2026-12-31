@@ -1,9 +1,9 @@
 //! Drawn portraits. The same person always has the same face, and it ages with them.
 //!
 //! Invented people get a face from their name and country. Real heads of government are
-//! drawn only where their look is written down here, as a plain stylised sketch: hair,
-//! glasses, moustache and dress as widely seen around 2000. Nobody else's face is made up:
-//! a real person without an entry is shown by the flag of their country.
+//! drawn as their look is written down in `known.rs`, as a plain stylised sketch: hair,
+//! glasses, beard and dress. Nobody real gets a made-up face: without an entry the flag of
+//! their country would stand in for them.
 use super::*;
 use egui::epaint::EllipseShape;
 use known::KNOWN;
@@ -17,9 +17,12 @@ enum Hair {
     Curly,
     Long,
     Receding,
-    /// Covered by a head cloth or a turban.
+    Bald,
+    /// Covered by a head cloth, a turban, a scarf or a cap.
     Cloth,
     Turban,
+    Scarf,
+    Cap,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Beard {
@@ -152,9 +155,7 @@ pub(super) fn portrait(p: &Painter, rect: Rect, name: &str, home: &str, color: C
 fn look_of(world: &World, id: &CountryId) -> Option<Look> {
     let l = world.leader_of(id)?;
     let age = world.leader_age(l);
-    // The winners of the elections of 1999 are real as well.
-    let real = l.came == Arrival::Opening
-        || ["Alfonso Portillo", "Jorge Batlle"].contains(&l.name.as_str());
+    let real = l.came == Arrival::Opening;
     look(&l.name, age).or_else(|| {
         let uniform = (world.politics_of(id)).is_some_and(|x| x.regime == Regime::Military);
         (!real).then(|| made_up(&l.name, &id.0, age, uniform))
@@ -205,12 +206,16 @@ fn draw(p: &Painter, rect: Rect, look: &Look, color: Color32) {
         let back = Rect::from_center_size(at(0.0, 0.14), Vec2::new(1.06, 0.92) * r);
         clip.rect_filled(back, r * 0.24, WHITE);
     }
+    if look.hair == Hair::Scarf {
+        let back = Rect::from_center_size(at(0.0, 0.10), Vec2::new(0.94, 0.90) * r);
+        clip.rect_filled(back, r * 0.40, scarf(color));
+    }
     dress(&clip, &at, r, look, color);
     // Neck, ears and head.
     let neck = Rect::from_center_size(at(0.0, 0.40), Vec2::new(0.26, 0.26) * r);
     clip.rect_filled(neck, r * 0.08, shade);
     for side in [-1.0, 1.0] {
-        if !matches!(look.hair, Hair::Long | Hair::Cloth) {
+        if !matches!(look.hair, Hair::Long | Hair::Cloth | Hair::Scarf) {
             oval(
                 &clip,
                 at(side * 0.345, 0.0),
@@ -219,9 +224,14 @@ fn draw(p: &Painter, rect: Rect, look: &Look, color: Color32) {
             );
         }
     }
-    top_of_head(&clip, &at, r, look.hair, hair);
+    top_of_head(&clip, &at, r, look, color);
     oval(&clip, at(0.0, 0.0), Vec2::new(0.335, 0.42) * r, skin);
     fringe(&clip, &at, r, look.hair, hair);
+    if look.hair == Hair::Bald {
+        // A shine on the crown.
+        let light = skin.lerp_to_gamma(Color32::WHITE, 0.30);
+        oval(&clip, at(-0.10, -0.30), Vec2::new(0.09, 0.04) * r, light);
+    }
     if look.beard == Beard::Full {
         oval(&clip, at(0.0, 0.27), Vec2::new(0.27, 0.20) * r, hair);
         oval(&clip, at(0.0, 0.10), Vec2::new(0.24, 0.13) * r, skin);
@@ -234,14 +244,25 @@ fn draw(p: &Painter, rect: Rect, look: &Look, color: Color32) {
             let fold = [at(side * 0.12, 0.10), at(side * 0.17, 0.22)];
             clip.line_segment(fold, Stroke::new(thin, ink));
         }
-        if look.age >= 65 && !matches!(look.hair, Hair::Cloth | Hair::Turban) {
+        if look.age >= 65
+            && !matches!(
+                look.hair,
+                Hair::Cloth | Hair::Turban | Hair::Scarf | Hair::Cap
+            )
+        {
             clip.line_segment([at(-0.14, -0.20), at(0.14, -0.20)], Stroke::new(thin, ink));
         }
     }
+    // Under a cap the colour is that of the cloth, not of the hair.
+    let brows = if look.hair == Hair::Cap {
+        GREY.lerp_to_gamma(INK, 0.5)
+    } else {
+        hair.lerp_to_gamma(INK, 0.25)
+    };
     for side in [-1.0, 1.0] {
         clip.circle_filled(at(side * 0.135, -0.03), (r * 0.036).max(0.8), INK);
         let brow = [at(side * 0.07, -0.115), at(side * 0.20, -0.105)];
-        clip.line_segment(brow, Stroke::new(thin * 1.4, hair.lerp_to_gamma(INK, 0.25)));
+        clip.line_segment(brow, Stroke::new(thin * 1.4, brows));
         if look.glasses {
             let frame = Stroke::new((r * 0.035).max(0.7), INK);
             clip.circle_stroke(at(side * 0.135, -0.03), r * 0.105, frame);
@@ -313,8 +334,12 @@ fn dress(p: &Painter, at: &impl Fn(f32, f32) -> Pos2, r: f32, look: &Look, color
         }
     }
 }
-fn top_of_head(p: &Painter, at: &impl Fn(f32, f32) -> Pos2, r: f32, hair: Hair, color: Color32) {
-    match hair {
+fn scarf(color: Color32) -> Color32 {
+    color.lerp_to_gamma(Color32::from_rgb(120, 112, 104), 0.62)
+}
+fn top_of_head(p: &Painter, at: &impl Fn(f32, f32) -> Pos2, r: f32, look: &Look, accent: Color32) {
+    let color = look.color;
+    match look.hair {
         Hair::Short | Hair::Receding => {
             oval(p, at(0.0, -0.10), Vec2::new(0.37, 0.38) * r, color);
         }
@@ -326,6 +351,10 @@ fn top_of_head(p: &Painter, at: &impl Fn(f32, f32) -> Pos2, r: f32, hair: Hair, 
                 p.circle_filled(at(x, -0.12 - a.sin() * 0.27), r * 0.13, color);
             }
         }
+        // A thin ring of hair above the ears.
+        Hair::Bald => oval(p, at(0.0, -0.02), Vec2::new(0.365, 0.24) * r, color),
+        Hair::Scarf => oval(p, at(0.0, -0.10), Vec2::new(0.45, 0.45) * r, scarf(accent)),
+        Hair::Cap => oval(p, at(0.0, -0.08), Vec2::new(0.36, 0.36) * r, color),
         Hair::Cloth | Hair::Turban => {}
     }
 }
@@ -350,6 +379,15 @@ fn fringe(p: &Painter, at: &impl Fn(f32, f32) -> Pos2, r: f32, hair: Hair, color
         Hair::Receding => {
             oval(p, at(0.0, -0.43), Vec2::new(0.17, 0.05) * r, color);
         }
+        // The hair that shows under the scarf.
+        Hair::Scarf => oval(p, at(0.0, -0.35), Vec2::new(0.25, 0.10) * r, color),
+        Hair::Bald => {}
+        Hair::Cap => {
+            let cap = Rect::from_min_max(at(-0.36, -0.68), at(0.36, -0.24));
+            p.rect_filled(cap, r * 0.10, color);
+            let edge = [at(-0.36, -0.27), at(0.36, -0.27)];
+            p.line_segment(edge, Stroke::new(r * 0.03, color.lerp_to_gamma(GREY, 0.6)));
+        }
         Hair::Cloth => {
             oval(p, at(0.0, -0.33), Vec2::new(0.44, 0.24) * r, WHITE);
             let band = [at(-0.37, -0.27), at(0.37, -0.27)];
@@ -368,16 +406,24 @@ fn fringe(p: &Painter, at: &impl Fn(f32, f32) -> Pos2, r: f32, hair: Hair, color
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// Nobody real is left without a face, and nobody is drawn without a source.
     #[test]
-    fn every_drawn_person_leads_a_government_in_2000() {
+    fn every_real_leader_of_2000_is_drawn_from_a_named_picture() {
         let content = Content::grand_strategy_world().unwrap();
         let world = World::new(&content, CountryId("NER".into()), 1).unwrap();
+        let mut left: Vec<&str> = KNOWN.iter().map(|k| k.0).collect();
+        for id in world.countries.keys() {
+            let l = world.leader_of(id).expect("somebody leads");
+            assert!(drawn(&world, id), "{}: {}", id.0, l.name);
+            if l.came == Arrival::Opening {
+                assert!(look(&l.name, None).is_some(), "{}: {}", id.0, l.name);
+            }
+            left.retain(|n| *n != l.name);
+        }
+        // Elected in 1999, in office a few weeks later.
+        assert_eq!(left, ["Alfonso Portillo", "Jorge Batlle"]);
         for k in KNOWN {
-            let found = (world.countries.keys())
-                .filter_map(|id| world.leader_of(id))
-                .any(|l| l.name == k.0);
-            assert!(found, "{} is not in office", k.0);
-            assert!(look(k.0, None).is_some());
+            assert!(k.7.contains('.'), "{} has no picture", k.0);
         }
     }
     #[test]

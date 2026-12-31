@@ -120,7 +120,7 @@ Every government remembers what others did to it. How long depends on the depth 
 |---|---|---|
 | Trifle | 18 months | Aid, a denunciation, an ultimatum, a vetoed motion, expelled diplomats |
 | Term | 54 months | Taking a side in a crisis, a broken treaty, sanctions, agents caught |
-| Lasting | 25 years | War, land taken, an ally helped or left alone, a separate peace, arming or fighting rebels |
+| Lasting | 25 years | War, nuclear weapons used, land taken, an ally helped or left alone, a separate peace, arming or fighting rebels |
 
 Lasting deeds lose two thirds of their weight within three years, so that peace can return, and keep the
 rest for decades. The other two fade evenly. Good embassies make grievances fade
@@ -156,9 +156,13 @@ moved a relationship by 8 or more.
 Every person is drawn as a plain sketch by `crates/desktop/src/grand/faces.rs`, on profiles, letters,
 crises, treaties, the cabinet, rivals and party pages. The same person always has the same face.
 
-- 71 real leaders from every part of the world (`faces/known.rs`) are drawn from what is widely known of their
-  public appearance around 2000: hair, glasses, moustache and dress. The sketches claim no likeness.
-- A real leader without such an entry gets no invented face. The flag of the country stands in for them.
+- Every real leader of 2000 is drawn, in every playable country. `faces/known.rs` holds hair, beard, glasses
+  and dress for each of them and names the picture they were written from: the lead picture of the person's
+  page on Wikipedia, looked at on 31 December 2026. Pictures from other years are not copied blindly: hair
+  is as grey as the age in 2000 suggests, and dress or beard follow how the person appeared in office where
+  that is known. The sketches claim no likeness.
+- A test fails if a real leader has no sketch or a sketch no picture. Should one ever be missing, the flag of
+  the country stands in, never an invented face.
 - Invented people get a face from their name and from the mix of peoples of their country in 2000. Hair
   turns grey with age, and members of a military government wear uniform.
 

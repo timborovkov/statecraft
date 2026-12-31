@@ -5,7 +5,8 @@
 //! With `SANCTIONS=IND` your government orders sanctions on that country on day 60, lifts
 //! them on day 240 and then sends an envoy. With `LETTER=1` the campaign stops at the first
 //! letter from somebody who still remembers what you did more than a year ago, with `PLAN=1`
-//! on the day a minister brings a plan.
+//! on the day a minister brings a plan and with `TROUBLE=1` on the first day on which leaving
+//! office would look like flight: in a war, in a crisis you lead or with the streets in uproar.
 use sim_core::*;
 
 fn main() {
@@ -19,6 +20,7 @@ fn main() {
     let content = Content::grand_strategy_world().expect("bundled world");
     let stop = std::env::var("LETTER").is_ok();
     let plan = std::env::var("PLAN").is_ok();
+    let trouble = std::env::var("TROUBLE").is_ok();
     std::thread::scope(|scope| {
         let runs = (players.split(',')).flat_map(|p| seeds.iter().map(move |s| (p, *s)));
         for (player, seed) in runs {
@@ -71,6 +73,12 @@ fn main() {
                             "{home} day {day}: {}. {}",
                             card.title, card.text
                         ));
+                        break;
+                    }
+                    let flight = trouble.then(|| world.farewell(content).flight).flatten();
+                    if let Some(why) = flight {
+                        let day = world.day.units();
+                        lines.push(format!("{home} seed {seed} day {day}: {why}"));
                         break;
                     }
                     let now = &state.leaders;
