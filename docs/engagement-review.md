@@ -7,6 +7,7 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 ## Built so far
 
 - Item 1: [leaders](leaders.md) with traits, age, illness, death and struggles for power. Written traits exist for Britain and the governments it deals with. Whether players guess reactions right waits for a playtest.
+- Item 2: governments [remember deeds](leaders.md#memory-of-deeds) by their depth and quote them in letters and crises.
 
 ## In short
 

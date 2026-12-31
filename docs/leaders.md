@@ -55,6 +55,27 @@ circle is less loyal, and others hesitate to sign anything. You may put your gov
 claimant once, for 30 influence. The odds are shown. If an embittered old guard loses and loyalty is low,
 its officers begin to plot.
 
+## Memory of deeds
+
+Every government remembers what others did to it. How long depends on the depth of the deed
+(`leaders/deeds.rs`):
+
+| Depth | Gone after | Examples |
+|---|---|---|
+| Trifle | 18 months | Aid, a denunciation, an ultimatum, a vetoed motion, expelled diplomats |
+| Term | 54 months | Taking a side in a crisis, a broken treaty, sanctions, agents caught |
+| Lasting | 25 years | War, land taken, an ally helped or left alone, a separate peace, arming or fighting rebels |
+
+Lasting deeds lose two thirds of their weight within three years, so that peace can return, and keep the
+rest for decades. The other two fade evenly. A vengeful leader holds a grudge 1.8 times as long, a
+forgiving one drops it after 0.6 of the time.
+
+A new leader inherits only the lasting deeds. When your own leader changes, others keep half of the rest.
+
+The strongest deed still remembered is quoted in letters and in crises ("You left us to fight alone in the
+war with Iraq. That was in 2003, and it still weighs here."). A trifle is mentioned for one year at most.
+The profile of a country lists everything its leader remembers of you.
+
 ## Facts and inventions
 
 - **From public biographies**: names of the opening leaders (already in the game) and the birth years in
