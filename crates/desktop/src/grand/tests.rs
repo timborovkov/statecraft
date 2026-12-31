@@ -1077,7 +1077,7 @@ fn a_storyline_shows_how_it_came_to_this_and_stays_in_the_chronicle() {
         .collect();
     expect(
         &words,
-        &["The Last Furnace", "Not over yet", "Binding Budget Rules"],
+        &["The Last Shift", "Not over yet", "Binding Budget Rules"],
     );
 }
 #[test]

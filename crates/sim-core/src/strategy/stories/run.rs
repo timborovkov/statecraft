@@ -204,6 +204,7 @@ impl World {
             due: CampaignDay::new(day.units() + wait),
             region,
             cause: None,
+            cast: None,
             told: vec![],
         });
     }
@@ -298,7 +299,7 @@ impl World {
     /// How readily one country takes to one card in this campaign, from 1 to 6. It never
     /// changes during a campaign, so two countries with the same choice of cards, or one
     /// country in two campaigns, see different ones and in a different order.
-    fn taste(&self, id: &CountryId, card: &str) -> i32 {
+    pub(super) fn taste(&self, id: &CountryId, card: &str) -> i32 {
         let h = crate::stable_hash(format!("{}:taste:{}:{card}", self.seed, id.0).as_bytes());
         let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         [1, 1, 2, 4, 6][((mixed >> 33) % 5) as usize]
@@ -450,6 +451,13 @@ impl World {
         if cash.0 > 0 {
             self.strategy_spend(id, Account::Firms, cash.0, &card.title, false);
         }
+        let run = (self.ledger(id)).and_then(|l| l.runs.iter().find(|r| r.chain == chain.id));
+        let words = |text: &str| self.story_words(content, id, run, text);
+        let label = words(c.label);
+        let ends = c
+            .gamble
+            .and_then(|g| g.fate)
+            .map(|(a, b)| (words(a.1), words(b.1)));
         let mut told = self.fx_tags(content, id, c.sure);
         let mut won = true;
         let mut verdict = String::new();
@@ -461,8 +469,8 @@ impl World {
             } else {
                 "It went wrong. "
             };
-            verdict = match g.fate {
-                Some((good, bad)) => format!("{end}{} ", if won { good.1 } else { bad.1 }),
+            verdict = match &ends {
+                Some((good, bad)) => format!("{end}{} ", if won { good } else { bad }),
                 None => end.into(),
             };
         }
@@ -519,13 +527,10 @@ impl World {
         self.event(
             id,
             own && odds.is_some(),
-            format!(
-                "{}: {silence}\"{}\". {verdict}({told})",
-                card.title, c.label
-            ),
+            format!("{}: {silence}\"{label}\". {verdict}({told})", card.title),
         );
         if !own && next.is_none() && matches!(chain.scope, Scope::Nation(_)) {
-            let news = format!("{}, {}: \"{}\".", name(content, id), card.title, c.label);
+            let news = format!("{}, {}: \"{}\".", name(content, id), card.title, label);
             self.world_news(&[], &news);
         }
     }

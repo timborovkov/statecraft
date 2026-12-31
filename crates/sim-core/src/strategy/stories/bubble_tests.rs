@@ -216,7 +216,7 @@ fn a_second_crash_goes_on_with_the_story_of_the_first() {
     }
     // Both crashes can be read afterwards, and the record does not grow without end.
     let told = |w: &World| {
-        let r = w.story_records().remove(0);
+        let r = w.story_records(&content).remove(0);
         (r.ended.is_some(), r.moments.len())
     };
     assert_eq!(told(&w), (false, STORY_BEATS));

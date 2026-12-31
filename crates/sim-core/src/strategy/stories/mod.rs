@@ -12,6 +12,7 @@
 //! or armed group is named, and every price, chance and effect is an authored game value.
 mod bubble_run;
 mod bubbles;
+mod cast;
 mod effects;
 mod lines;
 mod run;
@@ -21,7 +22,6 @@ mod americas;
 mod answers;
 mod asia;
 mod awaited;
-mod britain;
 #[path = "../roster/canada/stories.rs"]
 mod canada;
 mod character;
@@ -45,6 +45,7 @@ mod russia;
 mod shared;
 #[path = "../roster/south_korea/stories.rs"]
 mod south_korea;
+mod threads;
 #[path = "../roster/turkey/stories.rs"]
 mod turkey;
 #[path = "../roster/ukraine/stories.rs"]
@@ -53,10 +54,12 @@ mod world;
 
 pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
+pub use cast::StoryCast;
 pub use lines::*;
 pub use view::*;
 
 use super::*;
+use cast::Part;
 use std::collections::BTreeSet;
 
 /// Days a story's mark on groups, legitimacy, unrest and loyalty lasts.
@@ -122,6 +125,9 @@ pub struct StoryRun {
     /// What the government did that this grew out of.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<StoryCause>,
+    /// Who and what it is about, for stories that leave it open.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast: Option<StoryCast>,
     /// The answers given so far.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub told: Vec<StoryBeat>,
@@ -157,7 +163,7 @@ enum Fx {
     Now(EffectKind, i32),
     /// For a number of days.
     For(EffectKind, i32, u32),
-    /// Opinion with one power, or with "all".
+    /// Opinion with one power, with a part of the cast, or with "all".
     With(&'static str, i32),
     /// How far one power trusts this government's word.
     Trust(&'static str, i32),
@@ -179,6 +185,8 @@ enum Fx {
     Infamy(i32),
     /// Levels of one industry.
     Plant(Good, i32),
+    /// Levels of the industry the storyline is about.
+    Works(i32),
     /// Points of research.
     Science(i32),
     /// Heat in a dispute; wears off like any other recent event.
@@ -343,6 +351,8 @@ struct Chain {
     roots: &'static [Root],
     /// The systems of rule it makes sense under.
     under: Rule,
+    /// Who and what it speaks of; a country without them does not live through it.
+    needs: &'static [Part],
     /// All of these must hold before it can begin.
     cause: &'static [If],
     /// Each of these that holds makes it more likely, by so many tenths.
@@ -366,6 +376,7 @@ const fn chain(
         scope,
         roots: &[],
         under: ANY,
+        needs: &[],
         cause,
         drive: &[],
         rest: 0,
@@ -380,6 +391,10 @@ impl Chain {
     }
     const fn under(mut self, rule: Rule) -> Self {
         self.under = rule;
+        self
+    }
+    const fn about(mut self, needs: &'static [Part]) -> Self {
+        self.needs = needs;
         self
     }
     fn storyline(&self) -> bool {
@@ -535,6 +550,8 @@ mod prelude {
     pub(super) use super::If::*;
     pub(super) use super::Lean::*;
     pub(super) use super::Scope::{Nation, System, World};
+    pub(super) use super::cast::Part as P;
+    pub(super) use super::cast::{FRIEND, OTHER};
     pub(super) use super::{
         ANY, CLERGY, CLOSED, CROWN, Chain, Family, FlashpointId as At, Good, GroupKind as Of,
         JUNTA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, StoryAct as Act, VOTE, chain,
@@ -543,7 +560,6 @@ mod prelude {
 }
 fn chains() -> impl Iterator<Item = &'static Chain> {
     [
-        britain::CHAINS,
         europe::CHAINS,
         russia::CHAINS,
         americas::CHAINS,
@@ -555,6 +571,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         character::CHAINS,
         places::CHAINS,
         world::CHAINS,
+        threads::CHAINS,
         bubbles::CHAINS,
         italy::CHAINS,
         turkey::CHAINS,
@@ -642,7 +659,8 @@ impl World {
                     find_chain(&r.chain).is_none_or(|c| {
                         c.step(&r.step).is_none()
                             || matches!(c.scope, Scope::Nation(n) if n != id.0)
-                    }) || r.since > day
+                    }) || r.cast.as_ref().is_some_and(|c| !c.known(self))
+                        || r.since > day
                         || r.due < r.since
                         || !told.insert(&r.chain)
                 })
