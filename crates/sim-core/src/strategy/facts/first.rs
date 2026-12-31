@@ -1020,11 +1020,10 @@ mod tests {
 
     #[test]
     fn no_country_of_the_base_pack_lacks_a_row() {
-        let codes = |rows: Vec<&str>| {
-            let mut rows = rows;
+        fn codes(mut rows: Vec<&str>) -> Vec<&str> {
             rows.sort_unstable();
             rows
-        };
+        }
         let all = codes(CREDIT_OPENINGS.iter().map(|c| c.country).collect());
         assert_eq!(all.len(), 15);
         assert!(all.iter().all(|c| power_kit(c).is_none()));
