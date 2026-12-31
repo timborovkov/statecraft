@@ -61,6 +61,8 @@ pub struct StoryTale {
     pub ended: CampaignDay,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<StoryCause>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast: Option<StoryCast>,
     pub told: Vec<StoryBeat>,
 }
 /// One line of a story told in hindsight.
@@ -88,7 +90,27 @@ pub struct StoryRecord {
 pub(super) fn is_storyline(chain: &str) -> bool {
     find_chain(chain).is_some_and(Chain::storyline)
 }
+/// Where a story comes from and who it is about, while it runs and afterwards.
+#[derive(Clone, Copy, Default)]
+pub(super) struct StorySource<'a> {
+    pub cause: Option<&'a StoryCause>,
+    pub cast: Option<&'a StoryCast>,
+}
+impl StoryTale {
+    fn source(&self) -> StorySource<'_> {
+        StorySource {
+            cause: self.cause.as_ref(),
+            cast: self.cast.as_ref(),
+        }
+    }
+}
 impl StoryRun {
+    pub(super) fn source(&self) -> StorySource<'_> {
+        StorySource {
+            cause: self.cause.as_ref(),
+            cast: self.cast.as_ref(),
+        }
+    }
     pub(super) fn note(&mut self, beat: StoryBeat) {
         if self.told.len() >= STORY_BEATS {
             self.told.remove(0);
@@ -106,6 +128,7 @@ impl StoryLedger {
             since: run.since,
             ended: day,
             cause: run.cause,
+            cast: run.cast,
             told: run.told,
         });
     }
@@ -138,11 +161,13 @@ impl World {
         }
         let rule = rule_of(&self.polity_of(id).regime);
         let over = |c: &Chain| self.ledger(id).is_some_and(|l| l.ended.contains_key(c.id));
-        // The oldest deed comes first, so the player meets consequences in their order.
-        let found = chains()
+        let ready: Vec<_> = chains()
             .filter(|c| c.storyline() && c.rules() & rule != 0 && !over(c))
-            .filter(|c| matches!(c.scope, Scope::Nation(n) if n == id.0))
-            .filter(|c| c.cause.iter().all(|f| self.story_fact(content, id, *f)))
+            .filter(|c| match c.scope {
+                Scope::Nation(n) => n == id.0,
+                Scope::System(_) => true,
+                Scope::World => false,
+            })
             .filter_map(|c| {
                 let deeds = c.roots.iter().filter_map(|(focus, _)| {
                     let day = self.focus_finished_on(id, focus)?;
@@ -151,13 +176,36 @@ impl World {
                 });
                 deeds.min().map(|(day, focus)| (day, focus, c))
             })
-            .min_by_key(|(day, _, c)| (*day, c.id));
-        let Some((day, focus, chain)) = found else {
+            .filter(|(.., c)| c.cause.iter().all(|f| self.story_fact(content, id, *f)))
+            .filter_map(|(day, focus, c)| Some((day, focus, c, self.story_cast(content, id, c)?)))
+            .collect();
+        // The oldest deed comes first, so the player meets consequences in their order.
+        let Some(first) = ready.iter().map(|(day, ..)| *day).min() else {
             return;
         };
-        let wait = self.roll(&format!("story:line:{}:{}", id.0, chain.id), ROOT_SPREAD) as u32;
+        let key = format!("story:line:{}", id.0);
+        let mut ready: Vec<_> = (ready.into_iter())
+            .filter(|(day, ..)| *day == first)
+            .map(|story| {
+                // What was written for this country comes before what fits many.
+                let own = if matches!(story.2.scope, Scope::Nation(_)) {
+                    6
+                } else {
+                    1
+                };
+                (own * self.taste(id, story.2.id), story)
+            })
+            .collect();
+        let mut at = self.roll(&format!("{key}:which"), ready.iter().map(|(w, _)| w).sum());
+        let found = ready.iter().position(|(w, _)| {
+            at -= w;
+            at < 0
+        });
+        let (_, (day, focus, chain, cast)) = ready.swap_remove(found.expect("a weight"));
+        let wait = self.roll(&format!("{key}:{}", chain.id), ROOT_SPREAD) as u32;
         self.begin(id, chain, wait, None);
         let run = self.ledger_mut(id).runs.last_mut().expect("a story");
+        run.cast_as(cast);
         run.cause = Some(StoryCause {
             focus: focus.into(),
             day,
@@ -166,18 +214,20 @@ impl World {
     /// What led to this point: the deed, then every answer and what came of it.
     pub(super) fn story_moments(
         &self,
+        content: &Content,
         id: &CountryId,
         chain: &Chain,
-        cause: Option<&StoryCause>,
+        source: &StorySource,
         told: &[StoryBeat],
     ) -> Vec<StoryMoment> {
-        let cause = cause.and_then(|x| {
+        let words = |text: &str| self.cast_words(content, id, source.cast, text);
+        let cause = source.cause.and_then(|x| {
             let (_, link) = chain.roots.iter().find(|r| r.0 == x.focus)?;
             let name = focus_plan(id).and_then(|p| Some(p.focus(&x.focus)?.name));
             Some(StoryMoment {
                 day: x.day,
                 title: name.unwrap_or("Your policy").into(),
-                text: (*link).into(),
+                text: words(link),
                 cause: true,
                 won: None,
             })
@@ -204,8 +254,8 @@ impl World {
             Some(StoryMoment {
                 day: b.day,
                 // Where it happened is no longer known once the story is over.
-                title: step.title.replace("{place}", "abroad"),
-                text,
+                title: words(&step.title.replace("{place}", "abroad")),
+                text: words(&text),
                 cause: false,
                 won: b.won,
             })
@@ -213,26 +263,26 @@ impl World {
         cause.into_iter().chain(beats).collect()
     }
     /// Every story the player has lived through or is living through, newest first.
-    pub fn story_records(&self) -> Vec<StoryRecord> {
+    pub fn story_records(&self, content: &Content) -> Vec<StoryRecord> {
         let id = &self.player;
         let Some(l) = (self.strategy.as_ref()).and_then(|s| s.stories.nations.get(id)) else {
             return vec![];
         };
-        let record = |chain: &str, ended, cause: Option<&StoryCause>, told: &[StoryBeat]| {
+        let record = |chain: &str, ended, source: StorySource, told: &[StoryBeat]| {
             let chain = find_chain(chain)?;
             Some(StoryRecord {
                 title: chain.title.into(),
                 ended,
                 storyline: chain.storyline(),
-                moments: self.story_moments(id, chain, cause, told),
+                moments: self.story_moments(content, id, chain, &source, told),
             })
         };
         // A story nobody has heard of yet stays a surprise.
         let running = (l.runs.iter().rev())
             .filter(|r| !r.told.is_empty())
-            .filter_map(|r| record(&r.chain, None, r.cause.as_ref(), &r.told));
+            .filter_map(|r| record(&r.chain, None, r.source(), &r.told));
         let over = (l.tales.iter().rev())
-            .filter_map(|t| record(&t.chain, Some(t.ended), t.cause.as_ref(), &t.told));
+            .filter_map(|t| record(&t.chain, Some(t.ended), t.source(), &t.told));
         running.chain(over).collect()
     }
 }
