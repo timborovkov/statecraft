@@ -95,6 +95,17 @@ fn britain_hears_from_its_neighbours_and_partners_and_reads_why() {
     let (mut stops, mut waiting) = (0, 0);
     for _ in 0..365 {
         world.advance(&content, DaySpan::new(1)).unwrap();
+        // A letter is a real question on the day it arrives: the player can say yes.
+        for o in &st(&world).statecraft.offers {
+            if !seen.contains(&o.id) {
+                let answer = StrategyAction::Statecraft(StatecraftOrder::AnswerOffer {
+                    offer: o.id,
+                    accept: true,
+                });
+                let quote = world.strategy_quote(&content, &gbr, &answer);
+                assert!(quote.is_ok(), "{:?} from {}: {quote:?}", o.kind, o.from.0);
+            }
+        }
         for (number, paper) in desk(&world, &content) {
             if !seen.insert(number) {
                 continue;
