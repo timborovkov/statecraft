@@ -167,6 +167,9 @@ impl World {
         }
     }
     pub(super) fn sign_pact(&mut self, x: &CountryId, y: &CountryId, pact: Pact) {
+        if pact == Pact::Nonaggression && self.sc().orgs.pledged(&x.0, &y.0).is_some() {
+            return;
+        }
         let r = self.st_mut().relation_mut(x, y);
         if !r.pacts.contains(&pact) {
             r.pacts.push(pact);

@@ -262,17 +262,14 @@ fn dispute(
         }
         for side in [0, 1] {
             if mine.is_none_or(|m| m == side) {
-                let whom = d.sides[side];
-                actions.push((
-                    FlashpointMove::Deter { side },
-                    format!("Protect {whom}"),
-                    "shield",
-                ));
-                actions.push((
-                    FlashpointMove::Arm { side },
-                    format!("Arm {whom}"),
-                    "crosshair",
-                ));
+                let whom = d.side_name(side);
+                let (guard, arm) = if d.own_side(&me.0) == Some(side) {
+                    ("Warn against an attack".into(), "Move in weapons".into())
+                } else {
+                    (format!("Protect {whom}"), format!("Arm {whom}"))
+                };
+                actions.push((FlashpointMove::Deter { side }, guard, "shield"));
+                actions.push((FlashpointMove::Arm { side }, arm, "crosshair"));
             }
         }
     }

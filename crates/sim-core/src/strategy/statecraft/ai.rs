@@ -167,7 +167,7 @@ impl World {
             .filter(|x| !matches!(x, TreatyArticle::Cash { size: 2.. }))
             .chain(self.contested_with(id, partner))
             .filter(|x| self.article_legal(content, partner, id, x).is_ok())
-            .filter(|x| *x != TreatyArticle::ArmsSales || self.exports_arms(content, partner))
+            .filter(|x| self.sensible_article(content, partner, id, x))
             .map(|x| {
                 let taste = self.roll(&format!("taste:{}:{x:?}", id.0), 9);
                 (
@@ -185,7 +185,7 @@ impl World {
                     && self.article_points(content, id, partner, x, false) > 0
                     // Reform is conceded under pressure, never volunteered.
                     && *x != TreatyArticle::PoliticalReform
-                    && (*x != TreatyArticle::ArmsSales || self.exports_arms(content, id))
+                    && self.sensible_article(content, id, partner, x)
             })
             .collect();
         let mut best: Option<(i32, TreatyDraft)> = None;
@@ -209,17 +209,51 @@ impl World {
         }
         best.map(|(_, d)| d)
     }
-    /// Whether a country plausibly has an arms industry with something to sell: a large
-    /// economy, or a large army for its size. The limits are authored.
-    fn exports_arms(&self, content: &Content, id: &CountryId) -> bool {
-        super::super::views::gdp(content, id) >= 60_000
-            || self.st().nations.get(id).is_some_and(|n| {
-                [Branch::Army, Branch::Navy, Branch::Air]
-                    .into_iter()
-                    .map(|b| n.force(b))
-                    .sum::<i32>()
-                    >= 40
-            })
+    /// Whether an article is worth a letter: the giver really has the thing and the taker
+    /// really lacks it. Players may still ask for anything legal. The limits are authored;
+    /// what is made, sold and needed comes from the industry of the day.
+    pub fn sensible_article(
+        &self,
+        content: &Content,
+        giver: &CountryId,
+        taker: &CountryId,
+        article: &TreatyArticle,
+    ) -> bool {
+        match article {
+            TreatyArticle::ArmsSales => self.sells_arms(giver) && self.wants_arms(taker, giver),
+            TreatyArticle::EnergySupply => {
+                let fuel = [Good::Oil, Good::Gas, Good::Coal];
+                let sum = |id, of: fn(&NationIndustry) -> &[i64; GOODS]| {
+                    self.national_industry(id)
+                        .map_or(0, |n| fuel.iter().map(|g| of(n)[g.index()]).sum::<i64>())
+                };
+                sum(giver, |n| &n.exported) > sum(giver, |n| &n.imported)
+                    && sum(taker, |n| &n.imported) > sum(taker, |n| &n.exported)
+            }
+            // Forgiving a debt is for states that struggle to pay it.
+            TreatyArticle::DebtRelief => {
+                self.purse(taker).rating <= 7 || self.debt_trouble(content, taker).is_some()
+            }
+            _ => true,
+        }
+    }
+    /// An arms industry with customers abroad, not merely a large army or economy.
+    fn sells_arms(&self, id: &CountryId) -> bool {
+        let k = Good::Arms.index();
+        self.national_industry(id)
+            .is_some_and(|n| n.levels[k] >= 2 && n.exported[k] >= 100)
+    }
+    /// At war, short of what its own works deliver, or in a hot dispute with a stronger
+    /// maker at hand.
+    fn wants_arms(&self, id: &CountryId, seller: &CountryId) -> bool {
+        let k = Good::Arms.index();
+        let (Some(n), Some(s)) = (self.national_industry(id), self.national_industry(seller))
+        else {
+            return false;
+        };
+        self.st().wars_of(id).next().is_some()
+            || n.made[k] * 4 < n.need[k] * 3
+            || self.hot_dispute(id) > 0 && s.made[k] > n.made[k]
     }
     /// The regional state both sides want most, as articles worth asking for.
     pub(super) fn contested_with(&self, id: &CountryId, other: &CountryId) -> Vec<TreatyArticle> {

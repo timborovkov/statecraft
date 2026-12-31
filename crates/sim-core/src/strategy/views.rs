@@ -881,6 +881,14 @@ impl World {
                     {
                         return Err(format!("{them} is already your ally."));
                     }
+                    if *pact == Pact::Nonaggression
+                        && let Some(o) = self.sc().orgs.pledged(&actor.0, &target.0)
+                    {
+                        return Err(format!(
+                            "You and {them} already promised not to fight each other as members of the {}.",
+                            o.name
+                        ));
+                    }
                     if *pact == Pact::Alliance
                         && (nation.overlord.is_some() || state.nations[target].overlord.is_some())
                     {

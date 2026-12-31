@@ -300,6 +300,25 @@ impl FlashpointDefinition {
     pub fn covers(&self, code: &str) -> bool {
         self.places.iter().any(|(p, _)| *p == code)
     }
+    /// The side a country is itself, rather than a friend of: its land is disputed, or the
+    /// side is named after its capital. Such a country arms itself, not somebody else.
+    pub fn own_side(&self, code: &str) -> Option<usize> {
+        use FlashpointId as F;
+        let named = match (self.id, code) {
+            (F::Korea, "PRK") | (F::Taiwan | F::SouthChinaSea, "CHN") | (F::Gulf, "IRN") => Some(1),
+            (F::Kashmir, "IND") | (F::Gulf, "SAU") => Some(0),
+            _ => None,
+        };
+        named.or_else(|| self.places.iter().find(|p| p.0 == code).and_then(|p| p.1))
+    }
+    /// The name of a side as it reads inside a sentence.
+    pub fn side_name(&self, side: usize) -> String {
+        let name = self.sides[side.min(1)];
+        match name.split_once(' ') {
+            Some((first @ ("The" | "Its"), rest)) => format!("{} {rest}", first.to_lowercase()),
+            _ => name.into(),
+        }
+    }
 }
 
 /// Heat at which shots may be fired.
@@ -646,7 +665,7 @@ impl World {
             if let Some(p) = self.patron(d, side).filter(|p| p != id) {
                 let v = (self.st().opinion(id, &p) + self.trust(&p, id)) / 12;
                 add(
-                    &format!("The friends of {}", d.sides[side]),
+                    &format!("The friends of {}", d.side_name(side)),
                     v.clamp(-12, 12),
                 );
             }
@@ -693,7 +712,7 @@ impl World {
         let side_of = |side: usize| {
             d.sides
                 .get(side)
-                .copied()
+                .map(|_| d.side_name(side))
                 .ok_or("Choose one of the two sides.")
         };
         if f.is_settled() && action != M::PressClaim {
@@ -736,7 +755,14 @@ impl World {
                 q.influence = 15;
                 q.cash = Money(self.bps(content, actor, 3).max(1));
                 q.lines = vec![
-                    format!("Weapons for {whom}: heat rises by about 8 over the coming months"),
+                    format!(
+                        "{}: heat rises by about 8 over the coming months",
+                        if d.own_side(&actor.0) == Some(side) {
+                            "More of your own weapons there".into()
+                        } else {
+                            format!("Weapons for {whom}")
+                        }
+                    ),
                     "The talks lose 12 points".into(),
                     "+2 infamy".into(),
                 ];
@@ -801,9 +827,13 @@ impl World {
                 q.influence = 20;
                 q.cash = Money(self.bps(content, actor, 2).max(1));
                 q.lines = vec![
-                    format!(
-                        "For a year, no other government invades on the side of {whom} unless it is far stronger than you"
-                    ),
+                    if d.own_side(&actor.0) == Some(side) {
+                        "For a year, no other government invades the disputed land on your side unless it is far stronger than you".into()
+                    } else {
+                        format!(
+                            "For a year, no other government invades on the side of {whom} unless it is far stronger than you"
+                        )
+                    },
                     "Heat settles 6 points lower meanwhile".into(),
                     "If shots are fired anyway: −3 prestige".into(),
                 ];
@@ -958,7 +988,11 @@ impl World {
                     self.incident(actor, &p, &format!("Arms sent into a dispute: {place}"), -8);
                 }
                 self.add_infamy(actor, 2, &format!("Armed one side of a dispute: {place}"));
-                let text = format!("{place}: {me} sends arms to {}.", d.sides[side]);
+                let text = if d.own_side(&actor.0) == Some(side) {
+                    format!("{place}: {me} moves more weapons and troops into the area.")
+                } else {
+                    format!("{place}: {me} sends arms to {}.", d.side_name(side))
+                };
                 self.flash_news(id, actor, &text);
             }
             M::SendObservers => {
@@ -982,10 +1016,14 @@ impl World {
                 for p in self.across(d, side) {
                     self.incident(actor, &p, &format!("A public warning: {place}"), -5);
                 }
-                let text = format!(
-                    "{place}: {me} warns that it will not watch an attack on {}.",
-                    d.sides[side]
-                );
+                let text = if d.own_side(&actor.0) == Some(side) {
+                    format!("{place}: {me} warns that it will answer any attack.")
+                } else {
+                    format!(
+                        "{place}: {me} warns that it will not watch an attack on {}.",
+                        d.side_name(side)
+                    )
+                };
                 self.flash_news(id, actor, &text);
             }
             M::PressClaim => {

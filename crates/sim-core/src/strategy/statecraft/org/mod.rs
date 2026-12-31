@@ -328,6 +328,16 @@ impl OrgState {
             .iter()
             .any(|o| o.in_force() && o.close() && o.active(a) && o.active(b))
     }
+    /// The organisation whose members have already promised not to fight each other: a
+    /// defence treaty, or the European Union. A non-aggression pact would add nothing.
+    pub fn pledged(&self, a: &str, b: &str) -> Option<&Organisation> {
+        let clause = OrgArticle::DefenceClause;
+        self.list.iter().find(|o| {
+            o.in_force()
+                && (o.binds(a, clause) && o.binds(b, clause)
+                    || o.key == "eu" && o.active(a) && o.active(b))
+        })
+    }
     pub fn loose_ties(&self, a: &str, b: &str) -> i32 {
         self.list
             .iter()
