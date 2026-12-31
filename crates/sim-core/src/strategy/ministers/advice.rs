@@ -276,7 +276,7 @@ fn speak(m: &Minister, choice: &str, words: String, weight: i32) -> Advice {
         name: m.name.clone(),
         skill: m.skill,
         choice: choice.into(),
-        words,
+        words: views::with_articles(&words),
         weight,
     }
 }

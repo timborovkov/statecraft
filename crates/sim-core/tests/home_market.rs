@@ -1,6 +1,7 @@
 //! Prices, pay and trade at home by group of goods: what the rest of the campaign reads from the
 //! markets of the economy.
 use sim_core::*;
+use std::collections::BTreeMap;
 
 fn id(code: &str) -> CountryId {
     CountryId(code.into())
@@ -234,6 +235,7 @@ fn five_years_bring_good_and_bad_times_but_no_runaway() {
     let (content, mut world) = campaign("GBR", 77);
     let codes: Vec<CountryId> = world.countries.keys().cloned().collect();
     let mut output = vec![vec![]; codes.len()];
+    let mut war: BTreeMap<CountryId, u32> = BTreeMap::new();
     for _ in 0..60 {
         for _ in 0..6 {
             world.advance(&content, DaySpan::new(5)).unwrap();
@@ -246,7 +248,15 @@ fn five_years_bring_good_and_bad_times_but_no_runaway() {
             let index = 10_000 + parts.iter().map(|p| p.adds).sum::<i32>();
             assert!((6_500..16_000).contains(&index), "{} {index}", code.0);
             let pay = see(&world, &code.0).home.pay;
-            assert!((6_000..17_000).contains(&pay), "{} pay {pay}", code.0);
+            // Pay is measured against output. A lost war can halve output within months while
+            // wages go on, and it takes about a year to come back.
+            let state = world.strategy.as_ref().unwrap();
+            if state.wars_of(code).next().is_some() {
+                war.insert(code.clone(), world.day.units());
+            }
+            let shaken = war.get(code).is_some_and(|d| world.day.units() <= d + 365);
+            let top = if shaken { 20_000 } else { 17_000 };
+            assert!((6_000..=top).contains(&pay), "{} pay {pay}", code.0);
         }
     }
     // Growth differs from country to country, and nobody collapses unattended.
