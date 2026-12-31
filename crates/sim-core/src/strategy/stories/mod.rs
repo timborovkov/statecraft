@@ -228,6 +228,8 @@ enum Gauge {
     Towns,
     /// Peoples with at least a twentieth of the population each.
     Peoples,
+    /// Languages that at least a twentieth of the population each speak at home.
+    Tongues,
     Navy,
 }
 /// Families of faith, as the table of peoples groups them.

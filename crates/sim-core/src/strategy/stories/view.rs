@@ -341,6 +341,17 @@ impl World {
                 let large = |(_, n): &&(PeopleId, i64)| n * 20 >= summary.people;
                 summary.peoples.iter().filter(large).count() as i32
             }
+            Gauge::Tongues => {
+                let summary = self.population_of(&id.0);
+                let mut speakers = BTreeMap::new();
+                for (people, n) in &summary.peoples {
+                    *speakers.entry(&people.profile().tongue).or_insert(0) += n;
+                }
+                speakers
+                    .values()
+                    .filter(|n| *n * 20 >= summary.people)
+                    .count() as i32
+            }
             Gauge::Navy => n.navy,
             Gauge::Science => state.industry.nations[id].research.known().count() as i32,
         }

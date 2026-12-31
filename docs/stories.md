@@ -76,15 +76,15 @@ of rule and for facts about the country, and opens wherever they hold.
 | Open budget | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems |
 | Foreign service | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
 | Energy security | Lights from Next Door | Cheap power over the border, and who holds the switch | Land border |
-| Energy security, export offensive | The Black Creek | More oil or gas turns a creek black | Oil or gas producers |
+| Energy security, export offensive | The Black Creek | More oil turns the water behind the wells black | Oil producers that are not rich |
 | Export offensive | The Long Beach | Nine hundred hotel rooms where boats are pulled up by hand | Islands |
-| Export offensive | The Marble Floor | A bank that pays too much wants to finance your plan | Wealthier countries |
+| Export offensive | The Marble Floor | A bank that pays too much wants to finance your plan | Wealthier countries, at least three million people |
 | Harvest guarantee | The Empty Granary | What a harvest costs, and where it goes at night | Poor countries with a land border |
-| Social contract | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend |
-| Social contract, harvest guarantee | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries |
+| Social contract | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend, at least a million people |
+| Social contract, harvest guarantee | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries where people vote |
 | Social contract | Question Seven | The entrance examination was for sale | Anywhere |
-| Civil service, budget review | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
-| Open budget, civil service | Two Names for a town | A second name appears on a station sign | Several peoples |
+| Civil service, budget review | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration, at least a million people |
+| Open budget, civil service | Two Names for a town | A second name appears on a station sign | Several languages |
 | Open budget, social contract | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy, at least a million people |
 | Force review, budget review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule, at least four million people |
 | Joint command | The Nephew's Regiment | A family asks who should command | Closed systems, at least a million people |
@@ -92,7 +92,7 @@ of rule and for facts about the country, and opens wherever they hold.
 | Listening posts | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
 | Foreign service, export offensive | A Harbour for a Friend | A gift with an appendix | Poor countries with a port and a friend |
 | Foreign summits | The Guest in Room Nine | A guest at your conference is wanted for a crime | Land border and a friend |
-| Foreign summits, foreign service | The Table in the Middle | A note about bird migration, from a rival | Anywhere with a rival |
+| Foreign summits, foreign service | The Table in the Middle | A note about bird migration, from a rival | A neighbour with whom relations are bad |
 
 The focuses are named here as in the shared plan; in Britain the fiscal review is *Binding Budget Rules*.
 

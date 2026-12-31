@@ -132,7 +132,12 @@ impl World {
                 Part::Near => {
                     let rules = content.strategy.as_ref()?;
                     let list = (rules.nation(id)?.neighbours.iter())
-                        .filter(|c| self.cast_open(id, c) && Some(*c) != cast.rival.as_ref())
+                        .filter(|c| self.cast_open(id, c))
+                        .filter(|c| {
+                            ![&cast.rival, &cast.friend]
+                                .iter()
+                                .any(|o| o.as_ref() == Some(*c))
+                        })
                         .map(|c| (self.scale(content, c), c.clone()));
                     cast.near = Some(pick(self, &key, 3, list.collect())?);
                 }
@@ -203,8 +208,9 @@ impl World {
         let best = |(v, c): &(i64, CountryId)| (v + 40 * i64::from(ally(c)), c.clone());
         list.into_iter().max_by_key(best).map(|(_, c)| c)
     }
+    /// The neighbour with whom relations are worst.
     fn cast_rival(&self, content: &Content, id: &CountryId) -> Option<CountryId> {
-        (self.countries.keys())
+        (content.strategy.as_ref()?.nation(id)?.neighbours.iter())
             .filter(|c| self.cast_open(id, c) && self.st().opinion(id, c) <= -10)
             .min_by_key(|c| {
                 let weight = i64::from(self.scale(content, c).max(1).ilog2()) * 3;

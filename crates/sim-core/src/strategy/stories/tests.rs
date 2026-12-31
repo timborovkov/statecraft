@@ -756,6 +756,11 @@ fn every_playable_country_has_several_fitting_storylines() {
                 continue;
             };
             assert!(cast.known(&world));
+            // Nobody plays two parts.
+            let parts = [&cast.friend, &cast.other, &cast.rival, &cast.near];
+            let who: Vec<_> = parts.into_iter().flatten().collect();
+            let different: BTreeSet<_> = who.iter().collect();
+            assert_eq!(who.len(), different.len(), "{} in {}", chain.id, d.id.0);
             // Every word is filled in, and the story is told in this country's own names.
             for text in words_of(chain) {
                 let text = world.cast_words(&content, &d.id, Some(&cast), text);
