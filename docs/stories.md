@@ -218,14 +218,13 @@ is told once per campaign. A shared one can begin again after nine years at the 
 
 ## Why a story comes to you
 
-A storyline names the policy it grew out of. Every other story at home, 179 of them, now names a dated reason as well,
-in the box "How it came to this" from its first card on:
+A storyline names the policy or situation it grew out of. Every other story at home, 179 of them, now names a dated
+reason as well, in the box "How it came to this" from its first card on:
 
 - **A part of your plan.** Each story lists the focuses that deal with its subject, the closest first. If you have
-  finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since when. One that is under way, or that an
-  earlier choice has ruled out, is passed over.
-  A plan written by hand gives some shared focuses a subject of its own, so there a story relies only on the focuses
-  that mean the same everywhere.
+  finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since
+  when. One that is under way, or that an earlier choice has ruled out, is passed over. A plan written by hand gives
+  some shared focuses a subject of its own, so there a story relies only on the focuses that mean the same everywhere.
 - **How the country stands.** If no part of your plan deals with the subject, the card gives the figure that does,
   on the day the story began: food, power, debt, unrest or the skill of your administration.
 - **Your time in office.** Stories about the government itself, such as a challenge to the leader or a quarrel in a
