@@ -122,12 +122,13 @@ impl World {
         }
         let silent = step.silence(rule);
         let chapter = run.map_or(0, |r| r.chapter);
+        let name = self.story_words(content, id, run, chain.title);
         StoryCard {
             title: self.story_words(content, id, run, step.title),
             caption: if chapter == 0 || step.act.is_some() {
-                chain.title.into()
+                name
             } else {
-                format!("{}, part {}", chain.title, chapter + 1)
+                format!("{name}, part {}", chapter + 1)
             },
             icon: step.icon.into(),
             text,
