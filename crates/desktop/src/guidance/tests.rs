@@ -1,5 +1,6 @@
 use super::*;
 use comfort::{Stops, Watch};
+use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 /// The three kinds of start a newcomer is most likely to meet.
@@ -143,21 +144,25 @@ fn every_country_has_a_brief_and_every_word_leads_somewhere() {
 
 #[test]
 fn good_first_countries_are_easy_different_and_one_click_away() {
-    let mut openings = std::collections::BTreeSet::new();
-    for (code, game) in briefs::FIRST_CHOICES {
-        let brief = briefs::of(code).unwrap();
-        assert!(brief.challenge <= briefs::Challenge::Steady, "{code}");
+    let content = world_content();
+    let choices = briefs::first_choices(content);
+    assert_eq!(choices.len(), 6);
+    let (mut situations, mut regions) = (BTreeSet::new(), BTreeSet::new());
+    for c in &choices {
+        let (code, game) = (&c.country, &c.game);
+        let brief = briefs::of(&code.0).unwrap();
+        assert!(brief.challenge <= briefs::Challenge::Steady, "{code:?}");
         assert!(
-            game.ends_with('.') && (40..90).contains(&game.len()),
+            game.ends_with(['.', '?']) && (40..140).contains(&game.len()),
             "{game}"
         );
-        assert!(openings.insert(game.split('.').next().unwrap()), "{game}");
+        // The sentence is the one that greets the player, not another promise.
+        assert!(game.ends_with(sim_core::first_line(code).unwrap()));
+        let opening = sim_core::opened_by(code).unwrap();
+        assert!(situations.insert(opening.situation) && regions.insert(brief.region));
+        assert!(!brief.region.is_empty(), "{code:?}");
     }
-    assert!((5..=6).contains(&openings.len()));
-    let names: Vec<_> = briefs::FIRST_CHOICES
-        .iter()
-        .map(|(code, _)| &content().country(&CountryId((*code).into())).unwrap().name)
-        .collect();
+    let names: Vec<_> = choices.iter().map(|c| &c.name).collect();
     assert!(
         names.is_sorted(),
         "no country comes first by default: {names:?}"
@@ -165,23 +170,36 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
 
     let ctx = egui::Context::default();
     let mut app = app(&ctx, start("GBR"));
+    app.content = content.clone().into();
     app.world = None;
     let words = settle(&ctx, &mut app, (1440.0, 940.0));
     assert!(shows(&words, "Good first countries"));
-    for (_, game) in briefs::FIRST_CHOICES {
-        assert!(shows(&words, game.split('.').next().unwrap()), "{game}");
-    }
-    for (code, game) in briefs::FIRST_CHOICES {
-        click(&ctx, &mut app, (1440.0, 940.0), game);
-        assert_eq!(app.selected.0, *code);
+    for c in &choices {
+        assert!(shows(&words, &c.game), "{}", c.game);
+        click(&ctx, &mut app, (1440.0, 940.0), &c.game);
+        assert_eq!(app.selected, c.country);
     }
     // Each of them is as likely as the others to be the one that is open at the start.
-    let mut opened = std::collections::BTreeSet::new();
+    let mut opened = BTreeSet::new();
     for chance in 100..106 {
         app.suggest_country(chance);
         opened.insert(app.selected.0.clone());
     }
-    assert_eq!(opened.len(), briefs::FIRST_CHOICES.len());
+    assert_eq!(opened.len(), choices.len());
+}
+#[test]
+fn a_harder_start_or_another_situation_changes_the_good_first_countries() {
+    let codes = |c: &Content| -> Vec<_> {
+        let found = briefs::first_choices(c);
+        found.into_iter().map(|c| c.country).collect()
+    };
+    let mut content = world_content().clone();
+    let before = codes(&content);
+    // Whoever is on the list is there for its position: without it, the next one follows.
+    content.countries.retain(|c| c.id != before[0]);
+    let after = codes(&content);
+    assert_eq!(after.len(), before.len());
+    assert!(!after.contains(&before[0]));
 }
 
 #[test]

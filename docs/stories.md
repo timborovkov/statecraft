@@ -71,44 +71,59 @@ answer, as soon as no other decision is open, and remembers the answer. Neither 
 takes room from the pace of the other stories, and the story is never drawn by lot. Computer governments do
 not have one. A campaign saved before first situations existed does not get one.
 
-One table says which country opens with which story, `data/first-situations-2000.json`; the rules read it and
-know no country by name. Countries in the same position share a story. Its first card begins with a scene of
-their own, so no two countries read the same first card, while the answers and the second card are shared.
-A country in a position like no other has a story of its own. These are the 36 countries with a national plan
-of their own: Argentina, Brazil, Canada, China, Cuba, DR Congo, Egypt, Ethiopia, Finland, France, Germany,
-Greece, India, Indonesia, Iran, Italy, Japan, Kazakhstan, Mexico, Myanmar, the Netherlands, North Korea,
-Pakistan, Poland, Russia, Saudi Arabia, Serbia, South Africa, South Korea, Spain, Sweden, Turkey, Ukraine, the
-United Kingdom, the United States and Vietnam. The table lists the shared stories.
+All openings are built the same way, whichever country it is:
 
-| Story | About | Countries |
-|---|---|---:|
-| The War at Home | a war inside the country | 10 |
-| The Unquiet Border | soldiers at a border that is not quiet, or beyond it | 8 |
-| The Crown and the Voices | a crown and those who ask for a say | 4 |
-| The Barracks and the Ballot | soldiers who govern | 2 |
-| One Source of Income | a state that lives from one source of income | 9 |
-| The Inner Circle | a small circle around one leader or party | 4 |
-| The Creditors' Letter | old loans | 6 |
-| Money to Spare | a rich country at peace | 9 |
-| A Classroom without a Teacher | children without teachers | 2 |
-| Looking for Work | people without work | 4 |
-| A Peace on Paper | a peace that is still young | 10 |
-| The Other Side of the Line | a part of the country outside its control | 4 |
-| Guests without a Date | refugees in the country or from it | 1 |
-| The Year of the Vote | a vote later in the year | 6 |
-| The Result Nobody Accepts | a result that one side rejects | 5 |
-| New Names on the Doors | a new government, or one that is about to change | 7 |
-| A File That Will Not Close | a crime, accident or contract that waits for answers | 5 |
-| Under One Roof | communities under one roof | 12 |
-| After Dark | crime and gangs | 4 |
-| Money That Melts | prices that run away | 5 |
-| The Price of a Meal | the cost of living | 2 |
-| The List from Brussels | the road into the European Union | 5 |
-| The Open Door | opening to world trade | 1 |
-| What Must Be Rebuilt | rebuilding after a disaster | 3 |
-| Before the Next Harvest | food that does not last | 2 |
-| A Quiet Emergency | an illness few talk about | 2 |
-| The Next Ship | islands and coasts that live from the harbour | 6 |
+1. **A situation** is a kind of position that any country can be in, such as a war at home, old loans or a
+   vote within the year. There are 27, each with its own condition that the world has to meet on the first
+   day: how much unrest there is, who rules, how large the debt is, how fast prices rise, how far the next
+   vote is. Its answers, their prices and effects, and its second card are the same for everyone.
+2. **A row** for every playable country in `data/first-situations-2000.json` names the most pressing of the
+   situations it is in, with its real scene and the sentence that greets the player. If the world does not
+   meet the condition of that situation, the story does not open.
+3. **Words of its own** tell the situation for the 36 countries with a national plan of their own. They
+   use the kinds of effects that the shared stories use, at most at their prices and sizes, and every
+   system of rule can choose every answer.
+
+An event such as a storm, a trial or an illness leaves no number behind. For those the row is the only
+source, and the condition only keeps out countries with greater trouble. The rules know no country by name,
+and tests hold all three parts to this for all 174 playable countries.
+
+No two countries read the same first card. Words of their own have Argentina, Brazil, Canada, China, Cuba,
+DR Congo, Egypt, Ethiopia, Finland, France, Germany, Greece, India, Indonesia, Iran, Italy, Japan,
+Kazakhstan, Mexico, Myanmar, the Netherlands, North Korea, Pakistan, Poland, Russia, Saudi Arabia, Serbia,
+South Africa, South Korea, Spain, Sweden, Turkey, Ukraine, the United Kingdom, the United States and Vietnam.
+The table lists the situations by the title of their shared story, and how many countries open with each.
+The last column counts those that have words of their own for it.
+
+| Situation | About | Countries | In words of their own |
+|---|---|---:|---:|
+| The War at Home | a war inside the country | 11 | 1 |
+| The Unquiet Border | soldiers at a border that is not quiet, or beyond it | 9 | 1 |
+| The Crown and the Voices | a crown and those who ask for a say | 4 | 0 |
+| The Barracks and the Ballot | soldiers who govern | 4 | 2 |
+| One Source of Income | a state that lives from one source of income | 11 | 2 |
+| The Inner Circle | a small circle around one leader or party | 4 | 0 |
+| The Creditors' Letter | old loans | 8 | 2 |
+| Money to Spare | a rich country at peace | 14 | 5 |
+| A Classroom without a Teacher | children without teachers | 2 | 0 |
+| Looking for Work | people without work | 7 | 3 |
+| A Peace on Paper | a peace that is still young | 10 | 0 |
+| The Other Side of the Line | a part of the country outside its control | 4 | 0 |
+| Guests without a Date | refugees in the country or from it | 1 | 0 |
+| The Year of the Vote | a vote later in the year | 10 | 4 |
+| The Result Nobody Accepts | a result that one side rejects | 5 | 0 |
+| New Names on the Doors | a new government, or one that is about to change | 8 | 1 |
+| A File That Will Not Close | a crime, accident or contract that waits for answers | 8 | 3 |
+| Under One Roof | communities under one roof | 13 | 1 |
+| After Dark | crime and gangs | 4 | 0 |
+| Money That Melts | prices that run away | 5 | 0 |
+| The Price of a Meal | the cost of living | 2 | 0 |
+| The List from Brussels | the road into the European Union or its currency | 7 | 2 |
+| The Open Door | opening to world trade | 3 | 2 |
+| What Must Be Rebuilt | rebuilding after a disaster | 7 | 4 |
+| Before the Next Harvest | food that does not last | 4 | 2 |
+| A Quiet Emergency | an illness few talk about | 3 | 1 |
+| The Next Ship | islands and coasts that live from the harbour | 6 | 0 |
 
 ### Storylines
 

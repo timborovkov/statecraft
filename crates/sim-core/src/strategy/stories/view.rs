@@ -344,6 +344,12 @@ impl World {
                 summary.peoples.iter().filter(large).count() as i32
             }
             Gauge::Navy => n.navy,
+            Gauge::Prices => self.purse(id).inflation / 100,
+            Gauge::Vote => {
+                let votes = self.elections_of(id).into_iter().flat_map(|e| &e.calendar);
+                let next = votes.map(|v| v.day.units().saturating_sub(self.day.units()));
+                next.min().map_or(i32::MAX, |days| days as i32)
+            }
             Gauge::Science => state.industry.nations[id].research.known().count() as i32,
         }
     }
