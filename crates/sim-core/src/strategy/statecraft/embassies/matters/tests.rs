@@ -180,7 +180,7 @@ fn friends_are_less_stubborn_and_an_ally_is_never_threatened() {
     assert!(w.stubbornness(&t) > friendly);
     // France is an ally: the worst that can happen is a cold spell.
     assert!(!w.could_escalate(&c, &t));
-    t.matter = Some(Matter {
+    t.matter = Some(SmallMatter {
         about: "the cyclist".into(),
         steps: vec![MatterStep {
             day: w.day,

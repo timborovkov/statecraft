@@ -134,7 +134,7 @@ fn a_matter_that_comes_back_shows_its_small_beginning() {
         title: title.into(),
         text: text.into(),
     };
-    let matter = Matter {
+    let matter = SmallMatter {
         about: "the photographer".into(),
         steps: vec![
             step("It began", "A photographer was sentenced."),

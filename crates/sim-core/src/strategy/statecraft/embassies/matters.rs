@@ -19,13 +19,13 @@ pub struct MatterStep {
 }
 /// The way back to a small beginning.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub struct Matter {
+pub struct SmallMatter {
     /// What it is about, as in "the photographer".
     pub about: String,
     /// Oldest first, never empty.
     pub steps: Vec<MatterStep>,
 }
-impl Matter {
+impl SmallMatter {
     pub fn began(&self) -> CampaignDay {
         self.steps[0].day
     }
@@ -157,7 +157,7 @@ impl Trouble {
         let m = self.matter.as_ref()?;
         Some(format!("It is not over: {}", m.about))
     }
-    pub(super) fn second_story(&self, me: &CountryId, matter: &Matter) -> String {
+    pub(super) fn second_story(&self, me: &CountryId, matter: &SmallMatter) -> String {
         let text = second_round(self.kind, self.side(me)).replace("{about}", &matter.about);
         // A subject such as "the tractors" may open a sentence.
         let mut out = String::new();
@@ -246,7 +246,7 @@ impl World {
         let about = (t.about()).map_or_else(|| t.kind.label().to_lowercase(), str::to_string);
         let answer = t.answers(&me)[option].label;
         let mut trouble = t.clone();
-        trouble.matter = Some(Matter {
+        trouble.matter = Some(SmallMatter {
             about,
             steps: vec![
                 MatterStep {

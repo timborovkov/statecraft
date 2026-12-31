@@ -33,7 +33,7 @@ pub struct Trouble {
     pub expires: CampaignDay,
     /// How it began, once it has come back to the desk.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub matter: Option<Matter>,
+    pub matter: Option<SmallMatter>,
 }
 /// What an answer changes for the government that gives it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

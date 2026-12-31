@@ -195,7 +195,7 @@ pub struct Crisis {
     pub log: Vec<CrisisEntry>,
     /// The small matter it grew out of, if it did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub origin: Option<Matter>,
+    pub origin: Option<SmallMatter>,
 }
 impl Crisis {
     /// `Some(true)` for the claimant, `Some(false)` for the target.
@@ -257,7 +257,7 @@ pub struct SettledCrisis {
     pub end: CrisisEnd,
     /// The small matter it grew out of, if it did.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub origin: Option<Matter>,
+    pub origin: Option<SmallMatter>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct WarStake {
