@@ -196,6 +196,23 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
                 Go::Alert(AlertTarget::Politics),
             );
         }
+        // A promise with a date is a reason to act today.
+        if let Some((p, standing, left)) = (world.promises_of(me).into_iter())
+            .filter(|p| p.goal != sim_core::PromiseGoal::Peace)
+            .map(|p| (p, world.promise_standing(content, p)))
+            .map(|(p, s)| (p, s, p.due.units().saturating_sub(world.day.units())))
+            // Near its date an alert says the same with more force.
+            .find(|(_, s, left)| s.done < 100 && *left > 180)
+        {
+            add(
+                62,
+                "signature",
+                GOOD,
+                format!("Keep your word: {}", p.goal.words(me)),
+                format!("{} left. {}.", time(left), standing.text),
+                Go::Alert(AlertTarget::Promises),
+            );
+        }
         if polity.regime.competitive() {
             let next = suggest::next_vote(polity);
             if let Some(day) = next

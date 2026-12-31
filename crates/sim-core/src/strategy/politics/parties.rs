@@ -271,7 +271,7 @@ impl World {
         self.politics_of(id)?
             .party(&self.countries.get(id)?.ruling_party)
     }
-    pub(super) fn own_party_mut(&mut self, id: &CountryId) -> &mut Party {
+    pub(in crate::strategy) fn own_party_mut(&mut self, id: &CountryId) -> &mut Party {
         let party = self.countries[id].ruling_party.clone();
         self.polity_mut(id)
             .party_mut(&party)

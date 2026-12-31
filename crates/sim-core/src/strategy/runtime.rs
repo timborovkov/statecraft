@@ -37,6 +37,7 @@ impl World {
         self.nuclear_daily(content);
         self.unions_daily(content);
         self.expire_offers(content);
+        self.promises_daily(content);
         if day % 30 == 2 {
             self.awaited_monthly(content, &ids);
         }
@@ -789,6 +790,7 @@ impl World {
         self.stories_validate()?;
         self.finance_validate(content)?;
         self.focus_validate(content)?;
+        self.promises_validate()?;
         self.nuclear_validate()?;
         self.provinces_validate()?;
         self.population_validate()?;

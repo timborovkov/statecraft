@@ -34,6 +34,7 @@ mod played_world;
 mod politics;
 mod pops;
 mod population;
+mod promises;
 mod province_war;
 mod provinces;
 mod rebellion;

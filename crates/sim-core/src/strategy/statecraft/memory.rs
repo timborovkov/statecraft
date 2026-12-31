@@ -64,7 +64,7 @@ impl World {
         }
     }
     /// `debtor` owes `creditor` one more favour, up to a sensible limit.
-    pub(super) fn owe_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
+    pub(in crate::strategy) fn owe_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
         let e = self.sc_mut().esteem_mut(creditor, debtor);
         e.favours = (e.favours + 1).min(FAVOUR_CAP);
     }

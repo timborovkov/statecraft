@@ -15,6 +15,7 @@ mod lenses;
 #[path = "../parties.rs"]
 mod parties;
 mod pieces;
+mod promises;
 #[path = "../society.rs"]
 mod society;
 #[cfg(test)]
@@ -36,6 +37,7 @@ enum View {
     People,
     Elections,
     Party,
+    Promises,
     Streets,
 }
 #[derive(Default)]
@@ -49,6 +51,9 @@ pub struct Politics {
     party: parties::MyParty,
 }
 impl Politics {
+    pub fn open_promises(&mut self) {
+        self.view = View::Promises;
+    }
     /// The Laws page with one law laid open.
     pub fn open_law(&mut self, law: Statute) {
         self.view = View::Laws;
@@ -175,6 +180,7 @@ impl Politics {
                         circle_name(&p.regime)
                     },
                 ),
+                (View::Promises, "Promises"),
                 (View::Streets, "Streets"),
             ],
         );
@@ -195,6 +201,7 @@ impl Politics {
             View::People => self.people.show(ui, content, world, p),
             View::Elections => self.polls.show(ui, content, world, p),
             View::Party => self.party.show(ui, content, world, p),
+            View::Promises => promises::show(ui, content, world),
             View::Streets => self.streets(ui, content, world, p),
         }
         .or(outcome)

@@ -155,6 +155,7 @@ fn every_view_fits_every_width_for_every_power() {
             View::People,
             View::Elections,
             View::Party,
+            View::Promises,
             View::Streets,
         ] {
             for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
@@ -170,12 +171,47 @@ fn every_view_fits_every_width_for_every_power() {
                         View::Elections if c.regime.competitive() => "Opinion polls",
                         View::Elections => "chance the leadership is confirmed",
                         View::Party => "Organisation and funds",
+                        View::Promises => "What you could promise",
                         View::Streets => "Movements",
                     },
                 );
             }
         }
     }
+}
+#[test]
+fn a_promise_can_be_given_and_is_then_watched() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("GBR"), 1).unwrap();
+    let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &world);
+    for word in ["Voters", "Finish ", "Attack no other country for 3 years"] {
+        has(&words, word);
+    }
+    let me = world.player.clone();
+    let offer = (world.promise_offers(&content, &me).into_iter())
+        .find(|o| matches!(o.goal, PromiseGoal::Focus(_)))
+        .unwrap();
+    let action = Action::Strategy {
+        action: StrategyAction::Promise {
+            to: offer.to,
+            goal: offer.goal.clone(),
+        },
+    };
+    world.issue(&content, action).unwrap();
+    let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &world);
+    has(&words, "Next: begin");
+    // The alert waits until the date comes near.
+    let warned = |w: &World| {
+        let title = offer.goal.words(&me);
+        promises::alerts(&content, w)
+            .iter()
+            .any(|a| a.title.contains(&title) || a.text.contains(&title))
+    };
+    assert!(!warned(&world));
+    world
+        .advance(&content, DaySpan::new(offer.days - 20))
+        .unwrap();
+    assert!(warned(&world), "{:?}", promises::alerts(&content, &world));
 }
 #[test]
 fn trouble_is_shown_and_explained() {

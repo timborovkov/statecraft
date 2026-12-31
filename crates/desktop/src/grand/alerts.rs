@@ -19,6 +19,7 @@ pub enum AlertTarget {
     Route(String),
     Research,
     Politics,
+    Promises,
     Diplomacy(CountryId),
     Council,
     /// One organisation; true opens its votes.

@@ -143,6 +143,16 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             ),
         );
     }
+    found.extend(promises::alerts(content, world));
+    let mut add = |icon, color, title: String, text: String| {
+        found.push(Alert {
+            icon,
+            color,
+            title,
+            text,
+            target: AlertTarget::Politics,
+        });
+    };
     for (icon, title, text) in society::society_alerts(content, world, p) {
         add(icon, WARN, title, text);
     }

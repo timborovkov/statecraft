@@ -31,6 +31,7 @@ mod lag;
 mod nuclear;
 mod politics;
 mod population;
+mod promises;
 mod provinces;
 mod rebellion;
 mod roster;
@@ -66,6 +67,7 @@ pub use lag::*;
 pub use nuclear::*;
 pub use politics::*;
 pub use population::*;
+pub use promises::*;
 pub use provinces::*;
 pub use rebellion::*;
 pub use roster::*;
@@ -226,6 +228,9 @@ pub struct StrategyState {
     /// Names, growth and ruins of cities, where they differ from the table.
     #[serde(default, skip_serializing_if = "CityState::is_empty")]
     pub cities: CityState,
+    /// Promises with a date that are still open, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub promises: Vec<Promise>,
     /// Every time the player left one government for another, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handovers: Vec<Handover>,
@@ -504,6 +509,11 @@ pub enum StrategyAction {
     Charter(CharterOrder),
     /// Answers to movements for self-rule and independence.
     SelfRule(SelfRuleOrder),
+    /// Give voters, a wing of the party or an ally your word, with a date.
+    Promise {
+        to: PromiseTo,
+        goal: PromiseGoal,
+    },
     /// Typed into the console by the player.
     Cheat(CheatOrder),
 }
@@ -679,6 +689,7 @@ impl StrategyState {
             independence: IndependenceState::default(),
             charters: CharterState::opening(content),
             cities: CityState::default(),
+            promises: vec![],
             handovers: vec![],
             cheats: CheatState::default(),
             routes: RouteState::default(),

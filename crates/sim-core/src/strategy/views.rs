@@ -754,6 +754,9 @@ impl World {
                 q = self.focus_terms(content, actor, &FocusOrder::Start { focus })?;
             }
             StrategyAction::Focus(order) => q = self.focus_terms(content, actor, order)?,
+            StrategyAction::Promise { to, goal } => {
+                q = self.promise_terms(content, actor, to, goal)?;
+            }
             StrategyAction::ResolveDecision { decision, option } => {
                 if !is_player {
                     return Err("This decision belongs to another government.".into());
