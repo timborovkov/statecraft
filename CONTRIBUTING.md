@@ -52,6 +52,17 @@ cargo run --release --locked -p sim-core --example campaign_speed -- 3 7 30 FRA 
 
 The numbers are the years, the seed and the days asked for at once: 1 as the running clock of the game does, 30 as a long skip does. The countries follow. For a change that should only make the game faster, run it on `main` and on your branch with the same arguments and compare the `state` lines: they must all be the same. Compare seconds only between builds on the same otherwise idle computer, and take several runs in turn, because one run can differ from the next by a tenth or more.
 
+## No hardcoded countries
+
+The game is a sandbox, not a game about one country. Hardcoding a country is never an option:
+
+- **Rules look at the situation, not the name.** Write "a state with a separatist region" or "a country that lives on one export", never `if country == "GBR"`, and never a type or function such as `Ambition::BritishUnion`.
+- **Flavour is data.** Facts of the year 2000, names, texts, focus trees and stories may belong to a country, as entries in a catalogue that one shared system reads for all of them.
+- **Everybody gets it.** A feature is done when it works for every playable country, at comparable depth and under every kind of regime. Trying it on one country first is fine; stopping there is not.
+- **Tests show it.** Cover all playable countries where that is practical, and otherwise a varied set instead of the same country each time.
+
+Older code still names countries in rules. Do not add to it, and move what you touch into shared data.
+
 ## Native launch check
 
 After the release build, run `python3 scripts/check_native_launch.py`. On Linux use a display or `xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/check_native_launch.py` with Mesa/Vulkan and the X11 keyboard runtime (`libxkbcommon-x11-0` on Debian/Ubuntu) installed. The launcher uses an isolated temporary working directory, requires a nonuniform screenshot read back from the actual wgpu viewport and waits for a clean process exit. It refuses missing reports, failed exits, hangs and unexpected files. `--report NEWFILE.json` retains the platform, backend, adapter, dimensions and executable hash without overwriting existing evidence.
