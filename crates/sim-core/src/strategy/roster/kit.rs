@@ -179,6 +179,7 @@ pub(in crate::strategy) const fn stake_of(
         power,
         side,
         weight,
+        own: false,
     }
 }
 #[allow(clippy::too_many_arguments)]
