@@ -53,7 +53,22 @@ The game is a sandbox, not a game about one country. Hardcoding a country is nev
 - **Everybody gets it.** A feature is done when it works for every playable country, at comparable depth and under every kind of regime. Trying it on one country first is fine; stopping there is not.
 - **Tests show it.** Cover all playable countries where that is practical, and otherwise a varied set instead of the same country each time.
 
-Older code still names countries in rules. Do not add to it, and move what you touch into shared data.
+Every area follows the same structure: the situation in the campaign selects, a vocabulary shared by all countries acts, and what belongs to one country is data. Paths are below `crates/sim-core/src/strategy/`; a pull request number marks what is not on `main` yet.
+
+| Area | What selects | What acts, the same for all | Where flavour lives as data | Test over all playable countries |
+| --- | --- | --- | --- | --- |
+| Focus trees | Exports, work, system of rule, revolt, debt and neighbours choose the parts of a plan (`focus/choose.rs`, #138) | The conditions and rewards in `focus/conditions.rs` and `focus/rewards.rs` | `focus/trees/`: whole plans, and parts any fitting country can get | `every_country_gets_parts_that_suit_it` (#138) |
+| Stories and openings | Conditions of a story on the state of the world; for an opening, one of 27 situations that has to hold on the first day (#160) | The effects of `stories/` | Story catalogues in `stories/`, `data/first-situations-2000.json` (#160) | `every_playable_country_has_several_fitting_storylines` (#126), `every_country_opens_with_a_situation_that_is_measured_in_it` (#160) |
+| Ambitions | Sanctions, regions that want self-rule, one main export, elections, debt, disputes (#111) | The goals in `ambitions/` | Names of a country's own regions, partners and goods, read from the campaign | `every_playable_country_has_ambitions_that_fit_it` (#111) |
+| Leaders and ministers | System of rule, wealth, size, coast, neighbours (#146) | Temperaments, plans and deeds in `leaders/` and `ministers/` | Names and faces of real people | `no_playable_country_is_left_without_people` (#146) |
+| Choices and laws | The constitution, the statutes in force and the measured state, such as the deficit | `laws/`, `constitution/` | Opening rows in `constitution/opening.rs` and the `facts/` catalogue | `plain_facts_hold_for_every_country_without_a_full_row`, `the_rule_binds_every_playable_country` (#151) |
+| Economy | Buildings, workers, prices, schooling and trade | `economy/` | Published figures in `data/`; `facts/economy.rs` | `the_figures_by_group_are_those_of_the_buildings` |
+| Disasters | Climate, ground, people and protection of a province; how grave a disaster is for the size of the country (#107) | `shocks/` | Risks in the shared tables of `shocks/` | `every_country_of_the_world_has_risks_and_protection` |
+| Debt | Bills, bonds that fall due, rating and lenders | `finance/` | Published opening debts; `facts/economy.rs` | `every_country_opens_with_its_own_debt_rate_and_rating` |
+
+`facts/` holds what was true on 1 January 2000, with the source beside each table. A table covers every country its source settles, and says what is missing. It describes the opening only: a rule must not ask it what a country is later.
+
+`scripts/country_check.py` fails when code outside the catalogues names a country. `scripts/known_countries.txt` lists the older places that still do; it may only get shorter.
 
 ## Native launch check
 

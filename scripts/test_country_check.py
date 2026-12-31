@@ -16,6 +16,7 @@ def found(source, path=RULES):
 class CountryTests(unittest.TestCase):
     def test_every_way_to_name_a_country_in_a_rule_is_found(self):
         for body in ('if id.0 == "GBR" { 1 }', 'matches!(id.0.as_str(), "GBR" | "XXX")', '["GBR"].contains(&c)',
+                     'chosen(Nation("GBR"))',
                      'match c { "GBR" => 2, _ => 1 }', '"GBR XXX GBR".len()+f("GBR")', 'party("GBR:labour")',
                      'province("GBR.scotland")', 'done("gbr_devolution")'):
             self.assertEqual(found(f"fn rule(id: &CountryId) {{ {body} }}"), {"rule": {"GBR"}}, body)
