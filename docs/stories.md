@@ -97,8 +97,8 @@ United Kingdom, the United States and Vietnam. The table lists the shared storie
 | Guests without a Date | refugees in the country or from it | 1 |
 | The Year of the Vote | a vote later in the year | 6 |
 | The Result Nobody Accepts | a result that one side rejects | 5 |
-| New Names on the Doors | a new government, or one that is about to change | 7 |
-| A File That Will Not Close | a crime, accident or contract that waits for answers | 5 |
+| New Names on the Doors | a new government, or one that is about to change | 6 |
+| A File That Will Not Close | a crime, accident or contract that waits for answers | 6 |
 | Under One Roof | communities under one roof | 12 |
 | After Dark | crime and gangs | 4 |
 | Money That Melts | prices that run away | 5 |
