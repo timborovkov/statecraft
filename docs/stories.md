@@ -64,17 +64,40 @@ causes and without a date. The pack itself is unchanged; see
 
 ### Storylines
 
-A storyline grows out of **what your government did**, not out of the calendar or a lot. Its root is a
-national focus that every plan has under some name. No storyline belongs to one country: each asks for a system
-of rule and for facts about the country, and opens wherever they hold.
+A storyline grows out of **what your government did or has to live with**, not out of the calendar or a lot. All
+storylines have one structure, and a story is only content on it:
 
-| Focus you finish | Storyline | What it is about | Where |
-|---|---|---|---|
-| Fiscal review | The Last Shift | A works asks for a loan that you have ruled out | Elected governments |
-| Fiscal review | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
-| Open budget | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
-| Open budget | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems |
-| Foreign service | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
+1. **A measured cause** starts it: a focus you finished, or a *situation* that has lasted for 90 days.
+2. **Conditions** say where it fits: a system of rule and facts about the country, never a name in a rule.
+3. **A cast** is found in the campaign: a friend, a neighbour, a town, a works.
+4. **Chapters** follow: a beginning, one or two turns, a climax, an aftermath. Answers act through the same
+   list of effects as every other card.
+
+Names and texts are data, and so are situations: one table (`stories/situations.rs`) that every country is measured
+against once a month, with the day since which each has held.
+
+| Situation | Holds while |
+|---|---|
+| The public debt | debt is at least 60% of a year's output |
+| Slow offices | the administration works below 60 of 100 |
+| Too little power, too little food | supply covers less than the need |
+| Anger in the streets, a government in doubt | unrest is at least 25, legitimacy below 50 |
+| A poor country, wealth and calm | output per head is below $9,000; or at least $8,000 with unrest below 25 |
+| A free press, a silent press | the law on speech says so |
+| More than one language | two languages are each spoken at home by a twentieth of the people |
+| A treaty | one with another country is in force; it counts from the day it was signed |
+| The last quarrel abroad | a crisis or war ended within three years; it counts from its end |
+| A cold border | relations with a neighbour stand at −15 or worse |
+
+The numbers are authored. A government that follows no plan at all therefore meets storylines too.
+
+| Focus you finish | Or a situation | Storyline | What it is about | Where |
+|---|---|---|---|---|
+| Fiscal review | The public debt | The Last Shift | A works asks for a loan that nobody has planned for | Elected governments |
+| Fiscal review | Slow offices, the public debt | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
+| Open budget | A free press | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
+| Open budget | A silent press | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems that grow grain |
+| Foreign service | A treaty, the last quarrel abroad | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
 | Energy security | Lights from Next Door | Cheap power over the border, and who holds the switch | Land border |
 | Energy security, export offensive | The Black Creek | More oil turns the water behind the wells black | Oil producers that are not rich |
 | Export offensive | The Long Beach | Nine hundred hotel rooms where boats are pulled up by hand | Islands |
@@ -104,14 +127,16 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
 - **Cause.** National plans give the same shared focus different names and contents: a fiscal review here, a currency
   reform there. A shared storyline is worded to hold for all of them, and the card names the focus as your own
   plan does.
-- **Shape.** A beginning that follows from the policy, one or two turns, a climax in which something has to
+- **Shape.** A beginning that follows from the cause, one or two turns, a climax in which something has to
   give, and an aftermath that depends on how the climax ended. Different answers lead to different turns, and in
   *The Airfield* to a different climax.
 - **Start.** The first monthly check at least 30 days after the focus is finished starts it. If several fit the
   same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a
   focus older than about three years no longer starts one. Only one storyline runs at a time; the oldest deed
-  comes first. Each is told once.
-- **Memory.** Every card of a story lists what led to it, with dates: the policy, each answer, and how each
+  comes first. If no deed has a story to tell, a situation can begin one, at the earliest 300 days after the last
+  storyline ended. If the situation or a condition is gone before the first card arrives, the story is dropped and
+  may come another time. Once you have answered, it is told to its end. Each is told once.
+- **Memory.** Every card of a story lists what led to it, with dates: the policy or situation, each answer, and how each
   gamble ended. **Chronicle → Stories** keeps the last 60 stories to read from cause to end. The odds of
   later chapters name the earlier choices they depend on.
 - **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, or

@@ -285,6 +285,14 @@ impl World {
             If::Alone => (content.strategy.as_ref())
                 .and_then(|r| r.nation(id))
                 .is_some_and(|n| n.neighbours.is_empty()),
+            If::Bound => self.bound_since(id).is_some(),
+            If::Shaken => self.shaken_on(id).is_some(),
+            If::ColdBorder(v) => (content.strategy.as_ref())
+                .and_then(|r| r.nation(id))
+                .is_some_and(|n| {
+                    let known = |c: &&CountryId| self.countries.contains_key(*c);
+                    (n.neighbours.iter().filter(known)).any(|c| state.opinion(id, c) <= -v)
+                }),
             If::Throne => self.crown(id).is_some(),
             If::Among(codes) => codes.contains(&id.0.as_str()),
             If::Not(codes) => !codes.contains(&id.0.as_str()),

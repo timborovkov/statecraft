@@ -125,7 +125,7 @@ fn part_of(word: &str) -> Option<&'static [Part]> {
 /// Everything a chain says, for looking through its words.
 fn words_of(chain: &Chain) -> Vec<&'static str> {
     let mut all = vec![chain.title];
-    all.extend(chain.roots.iter().map(|r| r.1));
+    all.extend(chain.roots.iter().chain(chain.stirs).map(|r| r.1));
     for s in chain.steps {
         all.extend([s.title, s.text]);
         all.extend(s.echoes.iter().map(|e| e.1));
@@ -678,6 +678,10 @@ fn a_storyline_has_a_cause_a_climax_and_an_aftermath_on_every_road() {
             }
             assert!(link.ends_with('.') && link.len() <= 120, "{link}");
         }
+        for (key, link) in chain.stirs {
+            assert!(situations::situation(key).is_some(), "{}: {key}", chain.id);
+            assert!(link.ends_with('.') && link.len() <= 120, "{link}");
+        }
         // Whatever it speaks of has been looked for before it begins, and nothing else has.
         let mut said: BTreeSet<_> = (words_of(chain).iter())
             .flat_map(|text| text.split('{').skip(1))
@@ -814,4 +818,83 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     let own = card_key(chain.id, chain.steps[0].id);
     w.st_mut().decisions.push(letter(own));
     assert!(!w.story_room(chain.id));
+}
+
+/// A sum too small to be paid in a very poor country is left out, not shown as zero.
+#[test]
+fn an_answer_never_promises_nothing() {
+    let content = Content::grand_strategy_world().unwrap();
+    let me = content.countries[0].id.clone();
+    let world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    let gdp = |id: &&CountryId| world.bps(&content, id, 10_000);
+    let poorest = world.countries.keys().min_by_key(gdp).unwrap();
+    let shown = |v: i32| Fx::Now(EffectKind::Cash, v).tag(&world, &content, poorest);
+    assert_eq!(world.bps(&content, poorest, 1), 0);
+    assert!(shown(1).is_none() && shown(-1).is_none());
+    assert!(shown(10_000).is_some());
+}
+
+/// What a storyline grew out of is measured, dated and has to last. When it is gone before
+/// anybody has heard of the story, so is the story.
+#[test]
+fn a_situation_begins_a_storyline_and_takes_it_away_again() {
+    let content = Content::grand_strategy_world().unwrap();
+    let id = CountryId("TCD".into());
+    let mut world = World::new_scenario(&content, id.clone(), 7, crate::Scenario::Sandbox).unwrap();
+    let debt = |world: &mut World, percent: i64| {
+        let gdp = world.bps(&content, &id, 10_000);
+        world.countries.get_mut(&id).unwrap().debt.0 = gdp * percent / 100;
+    };
+    let since = |world: &World| {
+        let l = world.ledger(&id).unwrap();
+        l.situations.get("in_debt").map(|d| d.units())
+    };
+    debt(&mut world, 90);
+    world.day = CampaignDay::new(20);
+    world.note_situations(&content, &id);
+    assert_eq!(since(&world), Some(0), "so it was from the beginning");
+    debt(&mut world, 10);
+    world.day = CampaignDay::new(50);
+    world.note_situations(&content, &id);
+    assert_eq!(since(&world), None);
+    debt(&mut world, 90);
+    world.day = CampaignDay::new(80);
+    world.note_situations(&content, &id);
+    world.day = CampaignDay::new(110);
+    world.note_situations(&content, &id);
+    assert_eq!(since(&world), Some(80), "it began anew");
+    assert_eq!(world.settled_in(&id, "in_debt"), None, "it has to last");
+    world.day = CampaignDay::new(170);
+    assert_eq!(world.settled_in(&id, "in_debt").unwrap().units(), 80);
+    // A story out of it, of which nobody has heard.
+    let chain = chains()
+        .find(|c| c.stirs.iter().any(|s| s.0 == "in_debt"))
+        .unwrap();
+    let begin = |world: &mut World| {
+        world.begin(&id, chain, 20, None);
+        let run = world.ledger_mut(&id).runs.last_mut().unwrap();
+        run.cause = Some(StoryCause {
+            focus: "in_debt".into(),
+            day: CampaignDay::new(80),
+        });
+    };
+    begin(&mut world);
+    world.drop_faded(&content, &id);
+    assert!(world.storyline_of(&id).is_some(), "the debt is still there");
+    debt(&mut world, 10);
+    world.drop_faded(&content, &id);
+    assert!(world.storyline_of(&id).is_none(), "the debt is gone");
+    assert!(!world.ledger(&id).unwrap().ended.contains_key(chain.id));
+    // Once the player has answered, it is told to its end.
+    begin(&mut world);
+    let run = world.ledger_mut(&id).runs.last_mut().unwrap();
+    run.told.push(StoryBeat {
+        day: CampaignDay::new(170),
+        step: chain.steps[0].id.into(),
+        option: 0,
+        won: None,
+        silent: false,
+    });
+    world.drop_faded(&content, &id);
+    assert!(world.storyline_of(&id).is_some());
 }
