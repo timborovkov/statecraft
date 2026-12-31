@@ -25,8 +25,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     ], chain: &[
         focus("arg_silos", ECO, "Silos on the Parana", "grains", 130, "Farmers can wait for a better price. Traders at the port lose their bargains.").all(&["harvest_guarantee"])
             .gives(&[R::Reserve("grain", 45), R::Site("food_works", P::Usual, 20), R::Group(G::Business, -4)]).lean(6),
-        mission("arg_full_ships", ECO, "Full Ships of Grain", "package", "Grain makes up at least a quarter of all that is sold abroad.").all(&["arg_silos"])
-            .needs(&[C::Sells("grain", 25)]).within(1800).gives(&[R::Gain(E::Income, 8), R::Group(G::Farmers, 5)]),
+        mission("arg_full_ships", ECO, "Full Ships of Grain", "package", "Grain makes up a quarter of all exports, or 850 thousand people work on grain farms.").all(&["arg_silos"])
+            .needs(&[C::Any(&[C::Sells("grain", 25), C::Runs("grain_farm", 850)])]).within(1800).gives(&[R::Gain(E::Income, 8), R::Group(G::Farmers, 5)]),
         focus("arg_beef", ECO, "Beef for Better Prices", "storefront", 140, "Grain alone did not fill the ships. Herds are vaccinated and the meat carries a seal.").lost(&["arg_full_ships"])
             .gives(&[R::Method("ranch", "Modern farming"), R::Gain(E::Income, 4), R::Group(G::Labour, -4)]).lean(10),
         mission("arg_mill_first", ECO, "Milled Before It Is Shipped", "factory", "Prepared food makes up at least an eighth of all exports.").any(&["arg_full_ships", "arg_beef"])
@@ -65,8 +65,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     FocusFrame { country: "CUB", without: &[("civil_service", "open_government"), ("listening_posts", "force_review")], moved: &[
         at("export_offensive", ECO, &["foreign_service"], &[]), at("harvest_guarantee", SOC, &[], &[]), at("joint_command", ARM, &[], &["cub_hedgehog", "cub_barracks_business"]),
     ], chain: &[
-        mission("cub_cigars", ECO, "A Label Everyone Knows", "star", "Tobacco makes up a tenth of all exports, or 400 thousand people work on its fields.").all(&["export_offensive"])
-            .needs(&[C::Any(&[C::Sells("tobacco", 10), C::Runs("tobacco_estate", 400)])]).within(1600).gives(&[R::Gain(E::Income, 7), R::Gain(E::Prestige, 3)]),
+        mission("cub_cigars", ECO, "A Label Everyone Knows", "star", "Tobacco makes up a tenth of all exports, or 360 thousand people work on its fields.").all(&["export_offensive"])
+            .needs(&[C::Any(&[C::Sells("tobacco", 10), C::Runs("tobacco_estate", 360)])]).within(1600).gives(&[R::Gain(E::Income, 7), R::Gain(E::Prestige, 3)]),
         focus("cub_bottles", ECO, "Rum for New Markets", "storefront", 120, "Cigars alone did not pay the bills. Distilleries get new stills and the best rum leaves the island.").lost(&["cub_cigars"])
             .gives(&[R::Site("drinks_works", P::Usual, 20), R::Gain(E::Income, 4), R::Gain(E::PublicMood, -1)]).lean(10),
         mission("cub_medicine_chest", SOC, "The Medicine Chest", "pill", "Home laboratories make a fifth more medicine than the country uses.").all(&["cub_vaccine_lab", "cub_1"])
@@ -143,8 +143,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .gives(&[R::Duty("copper", 0, 10), R::Site("steelworks", P::Usual, 25), R::Group(G::Business, -6)]).lean(4),
         mission("kaz_metal_belt", ECO, "The Metal Belt", "factory", "Steel makes up at least a tenth of all exports.").all(&["kaz_smelt"])
             .needs(&[C::Sells("steel", 10)]).gives(&[R::Gain(E::Income, 8), R::Group(G::Labour, 6)]),
-        mission("kaz_machine_yard", ECO, "Our Own Machines", "engine", "At least six thousand people work in machine works.").all(&["kaz_metal_belt"]).any(&["kaz_virgin_fields", "kaz_fallow"])
-            .needs(&[C::Runs("machine_works", 6)]).gives(&[R::Gain(E::Production, 2), R::Gain(E::Prestige, 5)]),
+        mission("kaz_machine_yard", ECO, "Our Own Machines", "engine", "Six thousand people work in machine works, or four trade agreements bring machines from everywhere.").all(&["kaz_metal_belt"]).any(&["kaz_virgin_fields", "kaz_fallow"])
+            .needs(&[C::Any(&[C::Runs("machine_works", 6), C::TradePartners(4)])]).gives(&[R::Gain(E::Production, 2), R::Gain(E::Prestige, 5)]),
     ] },
     FocusFrame { country: "MEX", without: &[("listening_posts", "force_review"), ("joint_command", "force_review")], moved: &[
         at("export_offensive", ECO, &["foreign_service"], &[]), at("harvest_guarantee", SOC, &["growth_compact"], &[]),
@@ -163,8 +163,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     FocusFrame { country: "MMR", without: &[("summit_circuit", "foreign_service"), ("civil_service", "open_government")], moved: &[
         at("listening_posts", STA, &["open_government"], &[]), at("harvest_guarantee", ECO, &[], &[]), at("export_offensive", ECO, &["harvest_guarantee"], &[]), at("mmr_storm", SOC, &["social_contract"], &[]),
     ], chain: &[
-        mission("mmr_rice_bowl", ECO, "The Rice Bowl Refilled", "grains", "Grain makes up at least four percent of all exports.").all(&["harvest_guarantee"])
-            .needs(&[C::Sells("grain", 4)]).within(1500).gives(&[R::Group(G::Farmers, 8), R::Gain(E::Income, 5)]),
+        mission("mmr_rice_bowl", ECO, "The Rice Bowl Refilled", "grains", "Grain makes up four percent of all exports, or fields grow a fifth more than the country uses.").all(&["harvest_guarantee"])
+            .needs(&[C::Any(&[C::Sells("grain", 4), C::Makes("grain", 120)])]).within(1500).gives(&[R::Group(G::Farmers, 8), R::Gain(E::Income, 5)]),
         focus("mmr_ponds", ECO, "Ponds and Prawns", "boat", 120, "Rice stayed cheap. Fields near the coast become ponds, and the soil turns salty.").lost(&["mmr_rice_bowl"])
             .gives(&[R::Site("fishery", P::Coast, 25), R::Gain(E::Income, 5), R::Gain(E::FoodCapacity, -3)]).lean(10),
         focus("mmr_log_ban", ECO, "Teak Leaves as Furniture", "tree", 130, "A duty on raw teak feeds joiners in the towns. Officers with logging rights lose money.").all(&["export_offensive"])
@@ -211,8 +211,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .gives(&[R::Site("refinery", P::Coast, 35), R::Gain(E::Income, 4), R::World(-2)]).lean(10),
         mission("sau_first_ton", ECO, "Earning From Something Else", "star", "Chemicals make up six percent of all exports, or thirty thousand people work in chemical works.").any(&["sau_plastics", "sau_fuel_ships"])
             .needs(&[C::Any(&[C::Sells("chemicals", 6), C::Runs("chemical_works", 30)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),
-        mission("sau_own_hands", SOC, "Work for the Young", "graduation", "Factories at home make at least 78 percent of the machine tools the country uses.").all(&["sau_first_ton"])
-            .needs(&[C::Makes("machine_tools", 78)]).gives(&[R::Gain(E::PublicMood, 2), R::Unrest(-5)]),
+        mission("sau_own_hands", SOC, "Work for the Young", "graduation", "At least 55 thousand people work in machine works.").all(&["sau_first_ton"])
+            .needs(&[C::Runs("machine_works", 55)]).gives(&[R::Gain(E::PublicMood, 2), R::Unrest(-5)]),
     ] },
     FocusFrame { country: "ZAF", without: &[("listening_posts", "force_review"), ("joint_command", "force_review")], moved: &[
         at("civil_service", STA, &["social_contract"], &[]), at("export_offensive", ECO, &["energy_security"], &[]),
@@ -319,8 +319,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     ], chain: &[
         focus("fin_wood_school", ECO, "The Whole Tree", "tree", 130, "Bark, chips and liquor from the mills become heat and power. Small sawmills cannot follow.").all(&["export_offensive"])
             .gives(&[R::Site("paper_mill", P::Usual, 25), R::Gain(E::EnergyCapacity, 4), R::Group(G::Business, -4)]).lean(6),
-        mission("fin_green_gold", ECO, "Green Gold", "leaf", "Paper makes up more than a fifth of all exports.").all(&["fin_wood_school"])
-            .needs(&[C::Sells("paper", 21)]).within(1800).gives(&[R::Gain(E::Income, 8), R::Group(G::Farmers, 4)]),
+        mission("fin_green_gold", ECO, "Green Gold", "leaf", "Paper makes up more than a fifth of all exports, or 97 thousand people work in paper mills.").all(&["fin_wood_school"])
+            .needs(&[C::Any(&[C::Sells("paper", 21), C::Runs("paper_mill", 97)])]).within(1800).gives(&[R::Gain(E::Income, 8), R::Group(G::Farmers, 4)]),
         focus("fin_mill_closed", ECO, "When the Mill Falls Silent", "wrench", 140, "The last paper machine stops. Its hall gets lifts and engines, and older workers get a pension.").lost(&["fin_green_gold"])
             .gives(&[R::Site("machine_works", P::Usual, 30), R::Gain(E::Cash, -20), R::Group(G::Labour, 3)]).lean(10),
         mission("fin_lifts", ECO, "Lifts, Cranes and Engines", "engine", "Machine tools make up at least fifteen percent of all exports.").any(&["fin_green_gold", "fin_mill_closed"])
@@ -351,8 +351,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .needs(&[C::Sells("household", 20)]).within(1500).gives(&[R::Gain(E::Income, 7), R::Group(G::Labour, 5)]),
         focus("pak_footballs", ECO, "Footballs and Scalpels", "package", 130, "The linen orders went east. Small towns with one skill each get a trade fair and stricter rules on child labour.").lost(&["pak_towels"])
             .gives(&[R::Site("machine_works", P::Usual, 20), R::World(3), R::Group(G::Business, -4)]).lean(10),
-        mission("pak_designer", ECO, "A Name of Our Own", "star", "Fine clothes make up four percent of all exports, or 150 thousand people work in fashion houses.").any(&["pak_towels", "pak_footballs"]).all(&["export_offensive"])
-            .needs(&[C::Any(&[C::Sells("fine_clothes", 4), C::Runs("fashion_house", 150)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
+        mission("pak_designer", ECO, "A Name of Our Own", "star", "Fine clothes make up four percent of all exports, or prestige of forty.").any(&["pak_towels", "pak_footballs"]).all(&["export_offensive"])
+            .needs(&[C::Any(&[C::Sells("fine_clothes", 4), C::Prestige(40)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
         mission("pak_canal_wheat", SOC, "Wheat at the End of the Canal", "grains", "Fields at home grow 115 percent of the grain the country uses.").all(&["pak_3", "social_contract"])
             .needs(&[C::Makes("grain", 115)]).gives(&[R::Group(G::Farmers, 7), R::Unrest(-4)]),
     ] },
@@ -413,7 +413,7 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .gives(&[R::Site("machine_works", P::Usual, 30), R::Group(G::Labour, 4), R::Gain(E::Cash, -20)]).lean(10),
         mission("ukr_black_earth", ECO, "Black Earth", "grains", "Prepared food makes up at least four percent of all exports.").all(&["ukr_3"])
             .needs(&[C::Sells("groceries", 4)]).gives(&[R::Group(G::Farmers, 7), R::Gain(E::Income, 5)]),
-        mission("ukr_warm_without", ECO, "Warm on Our Own Terms", "lightning", "No power provides more than half of the gas. Two thousand people work in gas fields at home.").all(&["ukr_1", "ukr_black_earth"]).any(&["ukr_steel_road", "ukr_pipes"])
-            .needs(&[C::ReliesBelow(Good::Gas, 50), C::Runs("gas_field", 2)]).gives(&[R::Gain(E::EnergyCapacity, 7), R::Legitimacy(5)]),
+        mission("ukr_warm_without", ECO, "Warm on Our Own Terms", "lightning", "No power provides more than half of the gas, and four trade agreements are in force.").all(&["ukr_1", "ukr_black_earth"]).any(&["ukr_steel_road", "ukr_pipes"])
+            .needs(&[C::ReliesBelow(Good::Gas, 50), C::TradePartners(4)]).gives(&[R::Gain(E::EnergyCapacity, 7), R::Legitimacy(5)]),
     ] },
 ];

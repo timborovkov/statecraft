@@ -78,8 +78,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("RUS", Pact::Trade), R::Toward("PRK", 4)]).lean(4),
         focus("cub_peace_table", WOR, "Colombian Peace Talks", "peace", 160, "Host negotiations between Colombia's government and guerrillas.").all(&["summit_circuit"])
             .gives(&[R::Talks(F::Andes, 24), R::Heat(F::Andes, -12), R::Foothold("COL", 10), R::Gain(E::Prestige, 6)]).lean(6),
-        mission("cub_caribbean", WOR, "Caribbean Health Network", "first_aid", "Hold a Caribbean state in the sphere.").all(&["cub_1"])
-            .needs(&[C::Region("caribbean", 1)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Income, 6)]),
+        mission("cub_caribbean", WOR, "Caribbean Health Network", "first_aid", "Hold a Caribbean state in the sphere, or two trade agreements.").all(&["cub_1"])
+            .needs(&[C::Any(&[C::Region("caribbean", 1), C::TradePartners(2)])]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Income, 6)]),
         focus("cub_africa_again", WOR, "Southern Africa Partnerships", "medal", 140, "Build on Cuba's role in Angola through trade and diplomacy.").any(&["cub_1", "joint_command"])
             .gives(&[R::Foothold("AGO", 14), R::Toward("ZAF", 10), R::Offer("ZAF", Pact::Trade)]),
         focus("cub_hedgehog", ARM, "Territorial Defence", "castle_turret", 150, "Make invasion costly through fortifications and trained reserves.").all(&["force_review"]).not(&["cub_barracks_business"])

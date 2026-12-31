@@ -80,8 +80,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("PAK", 12), R::Foothold("LKA", 14), R::Region("southeast_asia", 4), R::Toward("IND", -5)]),
         focus("chn_silk_road", WOR, "Eurasian Trade Routes", "path", 220, "Finance railways, ports and roads across Eurasia and Africa at great cost.").all(&["chn_pearls"]).needs(&[C::Finished(16)])
             .gives(&[R::Region("eurasia", 6), R::Region("africa", 4), R::Project("great_port"), R::Gain(E::Cash, -40), R::Letter("chn_unpaid", 900)]).lean(8),
-        mission("chn_silk_friends", WOR, "Trade Route Partners", "map", "Hold four smaller states in the sphere.").all(&["chn_silk_road"])
-            .needs(&[C::Sphere(4)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 6)]),
+        mission("chn_silk_friends", WOR, "Trade Route Partners", "map", "Hold three smaller states in the sphere.").all(&["chn_silk_road"])
+            .needs(&[C::Sphere(3)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 6)]),
         focus("chn_korea", WOR, "Korean Peninsula Talks", "chats", 140, "Host talks among the states concerned with the Korean dispute.").all(&["summit_circuit"])
             .gives(&[R::Talks(F::Korea, 20), R::Heat(F::Korea, -10), R::Toward("PRK", 5), R::Gain(E::Prestige, 3)]).lean(4),
         focus("chn_blue_navy", ARM, "Ocean-Going Navy", "anchor", 190, "Build ships able to operate beyond the first island chain.").all(&["force_review"]).not(&["chn_missile_wall"])

@@ -90,8 +90,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("BLR", 14), R::Toward("RUS", -6), R::Gain(E::Covert, 6)]),
         focus("pol_advocate", WOR, "Support Ukraine in Europe", "gavel", 140, "Argue in Brussels for closer ties between Ukraine and the European Union.").any(&["pol_full_speed", "pol_hard_bargain", "pol_radio_minsk"])
             .gives(&[R::Toward("UKR", 10), R::Offer("UKR", Pact::Trade), R::Toward("RUS", -4), R::Gain(E::InfluenceGain, 4)]).lean(6),
-        mission("pol_four_crowns", WOR, "Leader of Central Europe", "crown_simple", "Hold two states of Europe in the sphere.").all(&["summit_circuit"])
-            .needs(&[C::Region("europe", 2)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 5), R::Region("europe", 3)]),
+        mission("pol_four_crowns", WOR, "Leader of Central Europe", "crown_simple", "Hold two states of Europe in the sphere, or four trade agreements.").all(&["summit_circuit"])
+            .needs(&[C::Any(&[C::Region("europe", 2), C::TradePartners(4)])]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 5), R::Region("europe", 3)]),
 
         focus("pol_professionals", ARM, "End Conscription", "t_shirt", 150, "Replace compulsory service with a smaller force of professional soldiers.").all(&["force_review"]).not(&["pol_reserve"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Combat, 4), R::Gain(E::Army, -4), R::Gain(E::Approval, 3)]).lean(5),

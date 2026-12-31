@@ -51,6 +51,10 @@ fn wanted(needs: &[&'static FocusCondition]) -> Vec<usize> {
         .filter_map(|c| match c {
             FocusCondition::Sells(g, _) | FocusCondition::Makes(g, _) => eco_table().good(g),
             FocusCondition::Runs(k, _) => eco_table().kind(k).map(|k| eco_table().kinds[k].main),
+            // Workshops give those work who have none, or only a field.
+            FocusCondition::FolkBelow(FocusFolk::Fields | FocusFolk::Idle, _) => {
+                eco_table().good("clothes")
+            }
             _ => None,
         })
         .collect();
@@ -123,6 +127,16 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
         }
     }
 }
+/// An envoy and some money for one power.
+fn court(code: &str) -> [StrategyAction; 2] {
+    let target = CountryId(code.into());
+    [
+        StrategyAction::AssignEnvoy {
+            target: code.into(),
+        },
+        StrategyAction::SendAid { target },
+    ]
+}
 /// Envoys, aid and agreements for the missions that ask for friends.
 fn seek_friends(
     content: &Content,
@@ -136,11 +150,7 @@ fn seek_friends(
     for c in needs {
         match c {
             C::Friend(code, _) => {
-                let target = CountryId((*code).into());
-                orders.push(StrategyAction::AssignEnvoy {
-                    target: (*code).into(),
-                });
-                orders.push(StrategyAction::SendAid { target });
+                orders.extend(court(code));
             }
             C::TradePartners(_) => {
                 let mut near: Vec<_> = (world.st().nations.keys())
@@ -172,12 +182,38 @@ fn seek_friends(
                     })
                     .collect();
                 all.sort_by(|a, b| b.cmp(a));
-                if let Some((_, target)) = all.into_iter().nth(month / 8 % 4) {
+                // Two at a time, those that already listen first.
+                for (_, target) in all.into_iter().take(2) {
                     orders.push(StrategyAction::AssignEnvoy {
                         target: target.clone(),
                     });
                     orders.push(StrategyAction::Develop { target });
                 }
+            }
+            C::Quiet(flashpoint, _) => {
+                use FlashpointMove as M;
+                let place = flashpoint.info();
+                let stake = place.stake(id);
+                let mut moves = vec![M::Mediate, M::SendObservers];
+                if let Some(side) = stake.and_then(|s| s.side) {
+                    moves.push(M::Deter { side });
+                }
+                // The most useful step first; the others follow after a rest.
+                moves.rotate_left(month / 6 % 3 % stake.map_or(2, |_| 3));
+                for action in moves {
+                    let flashpoint = *flashpoint;
+                    let order = StatecraftOrder::Flashpoint { flashpoint, action };
+                    orders.push(StrategyAction::Statecraft(order));
+                }
+                let across = (place.powers.iter())
+                    .filter(|s| stake.is_some_and(|m| m.side.is_some() && s.side != m.side));
+                for power in across.filter(|s| s.side.is_some()).map(|s| s.power) {
+                    orders.extend(court(power));
+                }
+            }
+            C::NoSanctions => {
+                let by = world.st().trade.against(id).map(|c| c.by.0.clone());
+                orders.extend(by.flat_map(|c| court(&c)));
             }
             _ => {}
         }
