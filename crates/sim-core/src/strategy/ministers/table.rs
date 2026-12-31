@@ -313,8 +313,15 @@ impl World {
         let text = if gone.is_empty() {
             format!("{} keeps the whole cabinet.", leader.name)
         } else {
+            // Three of seven can go without anybody calling it a new cabinet.
+            let most = 2 * gone.len() > seats.len();
+            let how = if most {
+                "brings a new cabinet"
+            } else {
+                "keeps most of the cabinet"
+            };
             format!(
-                "{} brings a new cabinet. Of the old ministers: {}.",
+                "{} {how}. Of the old ministers: {}.",
                 leader.name,
                 statecraft::and_list(&parts)
             )
