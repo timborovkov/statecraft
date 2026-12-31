@@ -8,7 +8,7 @@ fn months(world: &mut World, content: &Content, count: u32) {
     world.advance(content, DaySpan::new(count * 30)).unwrap();
 }
 #[test]
-fn an_idle_britain_loses_support_for_reasons_it_can_read() {
+fn an_idle_government_loses_support_for_reasons_it_can_read() {
     let content = content();
     let me = CountryId("GBR".into());
     let mut idle = World::new(&content, me.clone(), 42).unwrap();
