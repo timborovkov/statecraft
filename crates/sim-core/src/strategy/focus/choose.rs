@@ -440,6 +440,11 @@ impl World {
                 .map(|rest| format!("the {rest}"))
                 .unwrap_or(text)
         };
+        // A mission asks for more than the country sells today, in reach of its own works.
+        let goal = |good: &str| {
+            let share = self.focus_export_share(id, good).clamp(0, 98);
+            (share + (1 + share / 8).min(5)).min(99).to_string()
+        };
         let fresh: [(&str, String); FOCUS_WORDS.len()] = [
             ("land", mid(&id.0)),
             ("capital", plan.capital.to_string()),
@@ -460,11 +465,19 @@ impl World {
             ("crop", table.goods[crop].id.clone()),
             ("estate", estate),
             ("maker", maker),
+            ("ore_goal", goal(&table.goods[ore].id)),
+            ("fuel_goal", goal("fuel")),
+            ("meat_goal", goal("meat")),
+            ("machine_tools_goal", goal("machine_tools")),
         ];
+        let same_ore = now.is_some_and(|b| b.word("ore") == Some(table.goods[ore].id.as_str()));
         // The neighbours a plan began with stay, unless the quarrel is with another one now.
+        // So does every goal, or it would run away from a country that comes closer to it.
         let quarrel = trouble == "trouble_rival";
         let stays = |k: &str| match k {
             "near" | "near_name" | "next" | "next_name" => !quarrel,
+            "ore_goal" => same_ore,
+            "fuel_goal" | "meat_goal" | "machine_tools_goal" => true,
             _ => false,
         };
         (fresh.into_iter())

@@ -46,9 +46,12 @@ pub enum FocusWord {
     Building,
     /// Id of one good.
     Good,
+    /// Percent of all exports that a mission asks for: `{ore_goal}` in a text, and
+    /// `Sells("@ore", 0)` as its condition.
+    Goal,
 }
 /// The words that a country lends to its plan: `{near}` in a text, `@near` in a reward.
-pub const FOCUS_WORDS: [(&str, FocusWord); 19] = [
+pub const FOCUS_WORDS: [(&str, FocusWord); 23] = [
     ("land", FocusWord::Name),
     ("capital", FocusWord::Name),
     ("second", FocusWord::Name),
@@ -68,6 +71,10 @@ pub const FOCUS_WORDS: [(&str, FocusWord); 19] = [
     ("crop", FocusWord::Good),
     ("crop_name", FocusWord::Name),
     ("maker", FocusWord::Building),
+    ("ore_goal", FocusWord::Goal),
+    ("fuel_goal", FocusWord::Goal),
+    ("meat_goal", FocusWord::Goal),
+    ("machine_tools_goal", FocusWord::Goal),
 ];
 /// Longest name that a plan takes in.
 const WORD_MOST: usize = 60;
@@ -160,6 +167,7 @@ impl FocusBrief {
                     FocusWord::Region => rules.regions.contains_key(w),
                     FocusWord::Building => eco_table().kind(w).is_some(),
                     FocusWord::Good => eco_table().good(w).is_some(),
+                    FocusWord::Goal => w.parse().is_ok_and(|n: i64| (1..=99).contains(&n)),
                 })
             })
     }
@@ -246,6 +254,12 @@ impl Fill<'_> {
             None => code,
         }
     }
+    /// What the country has set itself for a good, see `FocusWord::Goal`.
+    fn goal(&self, good: &'static str) -> i64 {
+        let key = format!("{}_goal", good.trim_start_matches('@'));
+        let goal = self.0.get(&key).and_then(|n| n.parse().ok());
+        goal.expect("a word for every goal")
+    }
     fn condition(&self, c: &FocusCondition) -> FocusCondition {
         use FocusCondition as C;
         match *c {
@@ -258,6 +272,7 @@ impl Fill<'_> {
             C::State(p) => C::State(self.code(p)),
             C::Foothold(p, n) => C::Foothold(self.code(p), n),
             C::Makes(g, n) => C::Makes(self.code(g), n),
+            C::Sells(g, 0) => C::Sells(self.code(g), self.goal(g)),
             C::Sells(g, n) => C::Sells(self.code(g), n),
             C::Buys(g, n) => C::Buys(self.code(g), n),
             C::Runs(k, n) => C::Runs(self.code(k), n),
