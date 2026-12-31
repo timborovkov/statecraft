@@ -189,6 +189,7 @@ impl World {
         region: Option<String>,
     ) {
         let day = self.day;
+        let cause = self.story_tie(id, chain);
         let l = self.ledger_mut(id);
         // A story told again does not remember how it went the last time.
         for c in chain.steps.iter().flat_map(|s| s.choices) {
@@ -203,7 +204,7 @@ impl World {
             since: day,
             due: CampaignDay::new(day.units() + wait),
             region,
-            cause: None,
+            cause,
             cast: None,
             told: vec![],
         });
@@ -254,6 +255,9 @@ impl World {
                     .filter(|(f, _)| self.story_fact(content, id, *f))
                     .map(|(_, by)| by)
                     .sum::<i32>();
+                // What the plan could have prevented happens sooner if it is not carried out.
+                let left = self.story_tie(id, c).is_some_and(|x| x.open);
+                let pull = if left { pull + NEGLECT } else { pull };
                 let fresh = !ledger.ended.contains_key(c.id);
                 (c, (10 + pull).max(1), closeness(c), fresh)
             })

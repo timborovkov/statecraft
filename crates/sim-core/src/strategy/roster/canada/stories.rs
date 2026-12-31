@@ -41,7 +41,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Make no statement", "Wait for the result without addressing the public.")
                     .does(&[Legit(-3), Now(Approval, -3)]),
             ]).echo(&[(Did("can_deal"), "Supporters of unity recall the agreement that you offered Quebec.")]),
-    ]),
+    ]).tied(&["can_1", "can_meech"]),
     chain("can_plank", "The Lumber Dispute", Nation("CAN"), &[Over(G::Course, 1)], &[
         step("duty", "American Duties on Timber", "tractor",
             "The trade agreement on timber has expired, and Washington has imposed a duty of twenty-seven per cent on Canadian lumber. Sawmills in British Columbia are closing. Thousands of workers wait for the government's answer.",
@@ -75,7 +75,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Only monitor the damage", "Record the losses without taking further action.")
                     .does(&[Mood(Of::Civic, -5), Now(Approval, -3), Now(Administration, 1)]),
             ]).echo(&[(Did("can_osaka"), "Buyers in Japan have accepted timber from the damaged forests.")]),
-    ]),
+    ]).tied(&["can_two_by_four"]),
     chain("can_net", "The Fishing Communities", Nation("CAN"), &[], &[
         step("harbour", "A Coast Without Cod", "boat",
             "The cod fishery has been closed for eight years because stocks collapsed. Support payments to fishing families end in May. Coastal towns ask whether the government will extend them or reopen the fishing grounds.",
@@ -109,7 +109,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send the coastguard", "Remove the traps by force, which will be condemned across the country.")
                     .does(&[Unrest(8), People(Folk::Minorities, -12), Mood(Of::Farmers, 5), Now(Prestige, -4)]),
             ]).echo(&[(Did("can_painted"), "Fishing families on support payments have returned to sea for lobster.")]),
-    ]),
+    ]).tied(&["can_cod"]),
     chain("can_ice", "The Melting Arctic", Nation("CAN"), &[Over(G::Course, 9)], &[
         step("ship", "An Unannounced Ship", "compass",
             "A foreign freighter has entered the Northwest Passage without notice and stopped near a small Arctic settlement. Its captain regards the route as open to all. Canada has no harbour or coastguard station in the area.",
@@ -141,5 +141,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Give her a prepared speech", "Control the message and lose the trust of the communities.")
                     .does(&[Legit(-4), Mood(Of::Civic, -5), Mood(Of::Business, 4)]),
             ]).echo(&[(Did("can_harbour"), "Several ships now call at the Arctic harbour each summer.")]),
-    ]).again(20),
+    ]).tied(&["can_3"]).again(20),
 ];

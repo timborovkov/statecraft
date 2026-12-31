@@ -185,6 +185,20 @@ two cards and 170 days, and new stories begin a third as often. After that the o
 pace returns, however long the trouble lasts. A national story
 is told once per campaign. A shared one can begin again after nine years at the earliest.
 
+## Why a story comes to you
+
+A storyline names the policy it grew out of. Every other story at home, 179 of them, now names a dated reason as well,
+in the box "How it came to this" from its first card on:
+
+- **A part of your plan.** Each story lists the focuses that deal with its subject, the closest first. If you have
+  finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since when.
+- **Your time in office.** Stories about the government itself, such as a challenge to the leader or a quarrel in a
+  ruling family, name the day on which this government took office.
+
+It is a cause and not only a sentence: a story whose part of the plan has not been carried out weighs half as much
+again when the next story is drawn. Stories of the whole world, such as a pandemic, come from the state of the world
+and name no policy of yours.
+
 ## The stories
 
 | Belongs to | Stories |

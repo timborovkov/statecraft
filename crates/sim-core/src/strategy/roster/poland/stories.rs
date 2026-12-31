@@ -39,7 +39,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Pause new legislation", "Avoid conflict for a time and leave reforms unfinished.")
                     .does(&[Now(Administration, -2), Mood(Of::CivilService, 4), Unrest(-2)]),
             ]).echo(&[(Did("pol_alone"), "Former coalition ministers now criticise the government from the opposition benches.")]),
-    ]).driven(&[(Under(G::Approval, 45), 6)]).again(14),
+    ]).tied(&["pol_two_keys"]).driven(&[(Under(G::Approval, 45), 6)]).again(14),
     chain("pol_blockade", "Protests in the Countryside", Nation("POL"), &[], &[
         step("bridge", "Farmers Block the Roads", "tractor",
             "Farmers have blocked the main road to the border with more than a thousand tractors. They are protesting against cheap imported grain and falling prices. Lorry traffic has come to a halt.",
@@ -71,7 +71,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Encourage other careers", "Let small farms close, which helps the economy and angers the countryside.")
                     .does(&[For(Income, 6, 900), Mood(Of::Farmers, -7), Now(Prestige, 1)]),
             ]).echo(&[(Did("pol_cannon"), "Farmers still blame the government for the use of water cannon at the blockade.")]),
-    ]).driven(&[(Cheap(Good::Grain, 95), 9)]),
+    ]).tied(&["pol_family_farm", "pol_large_farm"]).driven(&[(Cheap(Good::Grain, 95), 9)]),
     chain("pol_border", "The Eastern Border", Nation("POL"), &[Over(G::Course, 2)], &[
         step("stamp", "Small Traders at the Border", "path",
             "Thousands of Ukrainians cross the border at Medyka on foot each week to trade in small goods, and towns on both sides depend on them. The European Union wants stricter controls before Poland joins. A new visa rule is being prepared.",
@@ -103,7 +103,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Decline to commit", "Avoid a dispute with Paris and Moscow, and disappoint Kyiv.")
                     .does(&[With("UKR", -7), With("RUS", 4), With("FRA", 3)]),
             ]).echo(&[(Did("pol_fence"), "Ukraine's ambassador points to the new border fence as a sign of distrust.")]),
-    ]),
+    ]).tied(&["pol_3"]),
     chain("pol_home", "Emigration and Housing", Nation("POL"), &[Over(G::Course, 8)], &[
         step("bus", "Leaving for Britain", "people",
             "Young workers are leaving small towns for jobs in Britain and Ireland. Local firms cannot find plumbers, dentists or builders. Mayors ask the government for a way to bring people back.",
@@ -137,5 +137,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Leave it to the market", "Construction continues, but prices stay out of reach for the young.")
                     .does(&[Mood(Of::Business, 5), People(Folk::Students, -8), For(Income, 4, 900)]),
             ]).echo(&[(Did("pol_guests"), "Ukrainian workers now make up a large part of the building trade."), (Did("pol_return"), "Several emigrants have returned to the town and opened businesses.")]),
-    ]).again(20),
+    ]).tied(&["pol_jobs", "pol_home_again"]).again(20),
 ];

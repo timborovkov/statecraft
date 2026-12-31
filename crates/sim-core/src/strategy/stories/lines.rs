@@ -39,8 +39,12 @@ simple_enum!(StoryAct {
 /// The deed a storyline grew out of.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StoryCause {
+    /// Empty for a story that comes from the government's time in office.
     pub focus: String,
     pub day: CampaignDay,
+    /// The focus was not finished: nobody had carried out this part of the plan.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub open: bool,
 }
 /// One answer, as it is remembered.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -135,7 +139,52 @@ impl StoryLedger {
         });
     }
 }
+/// Tenths by which a story becomes likelier while its part of the plan is not carried out.
+pub(super) const NEGLECT: i32 = 5;
+
+/// How a story that began by lot follows from the plan or the time in office.
+fn tie_words(cause: &StoryCause) -> &'static str {
+    match cause {
+        c if c.focus.is_empty() => {
+            "This government has been in office since that day, and it has made friends and enemies."
+        }
+        c if c.open => {
+            "Your plan has an answer to this. It has waited since that day, and nobody has carried it out."
+        }
+        _ => "You carried this out, and it put the matter on everybody's lips.",
+    }
+}
+impl Chain {
+    /// Whether a saved cause belongs to this story.
+    pub(super) fn may_come_of(&self, x: &StoryCause) -> bool {
+        self.roots.iter().any(|r| r.0 == x.focus && !x.open)
+            || self.ties.is_some_and(|t| {
+                (t.is_empty() && x.focus.is_empty()) || t.iter().any(|f| *f == x.focus)
+            })
+    }
+}
 impl World {
+    /// The dated reason why a story that begins by lot comes to this government: the last
+    /// policy on its subject, or the closest one that is still waiting in the plan.
+    pub(super) fn story_tie(&self, id: &CountryId, chain: &Chain) -> Option<StoryCause> {
+        let ties = chain.ties?;
+        let office = self.polity_of(id).office_since;
+        let cause = |focus: &str, day, open| StoryCause {
+            focus: focus.into(),
+            day,
+            open,
+        };
+        if ties.is_empty() {
+            return Some(cause("", office, false));
+        }
+        let done = (ties.iter()).filter_map(|f| Some((self.focus_finished_on(id, f)?, *f)));
+        if let Some((day, focus)) = done.max() {
+            return Some(cause(focus, day, false));
+        }
+        let plan = focus_plan(id)?;
+        let waiting = ties.iter().find(|f| plan.focus(f).is_some())?;
+        Some(cause(waiting, office, true))
+    }
     /// The storyline a government is living through. There is never more than one.
     pub(super) fn storyline_of(&self, id: &CountryId) -> Option<&StoryRun> {
         (self.ledger(id)?.runs.iter()).find(|r| is_storyline(&r.chain))
@@ -216,6 +265,7 @@ impl World {
         run.cause = Some(StoryCause {
             focus: focus.into(),
             day,
+            open: false,
         });
     }
     /// What led to this point: the deed, then every answer and what came of it.
@@ -228,16 +278,22 @@ impl World {
         told: &[StoryBeat],
     ) -> Vec<StoryMoment> {
         let words = |text: &str| self.cast_words(content, id, source.cast, text);
-        let cause = source.cause.and_then(|x| {
-            let (_, link) = chain.roots.iter().find(|r| r.0 == x.focus)?;
+        let cause = source.cause.map(|x| {
+            let root = chain.roots.iter().find(|r| r.0 == x.focus);
+            let link = root.map_or_else(|| tie_words(x), |r| r.1);
             let name = focus_plan(id).and_then(|p| Some(p.focus(&x.focus)?.name));
-            Some(StoryMoment {
+            let else_ = if x.focus.is_empty() {
+                "In office"
+            } else {
+                "Your policy"
+            };
+            StoryMoment {
                 day: x.day,
-                title: name.unwrap_or("Your policy").into(),
+                title: name.unwrap_or(else_).into(),
                 text: words(link),
                 cause: true,
                 won: None,
-            })
+            }
         });
         let beats = told.iter().filter_map(|b| {
             let step = chain.step(&b.step)?;

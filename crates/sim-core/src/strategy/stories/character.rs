@@ -29,7 +29,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Give the money to the districts", "Let local councils decide, and accept that some money will disappear.")
                     .odds(50, Desk, &[], &[Legit(5), Mood(Of::Farmers, 5)], &[Legit(-4), Now(Administration, -1)]),
             ]).echo(&[(Did("poor_stores"), "The public stores fed three districts through the worst months.")]),
-    ]).again(7).driven(&[(Under(G::Food, 95), 10), (Under(G::Wealth, 1_200), 6)]),
+    ]).tied(&["home_weather", "harvest_guarantee"]).again(7).driven(&[(Under(G::Food, 95), 10), (Under(G::Wealth, 1_200), 6)]),
     chain("poor_clinic", "The Vaccination Teams", System(ANY), &[Under(G::Wealth, 2_500)], &[
         step("measles", "Measles in the Provinces", "medic",
             "Measles is spreading through provinces where few children have been vaccinated. The health ministry has enough vaccine for half of them. Rumours say that the injections make children ill.",
@@ -51,7 +51,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let them go and train more", "Accept shortages now and rely on the wages they send home.")
                     .does(&[For(Income, 3, 1500), Mood(Of::Professionals, 2), Legit(-3)]),
             ]).echo(&[(Did("poor_teams"), "Many of them learned their work in the vaccination teams.")]),
-    ]).again(12),
+    ]).tied(&["home_clinics", "social_contract"]).again(12),
     chain("poor_dark", "Power Cuts", System(ANY), &[Under(G::Wealth, 2_000), Under(G::Energy, 104)], &[
         step("generator", "Six Hours of Electricity", "lightning",
             "The capital has electricity for six hours a day. Shops, clinics and mills run on their own diesel generators. The power company says that half of its customers do not pay.",
@@ -73,7 +73,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep the list secret", "Protect the officials and accept the risk that a newspaper reports it.")
                     .does(&[Legit(-5), Loyal(3), Mood(Of::Civic, -5)]),
             ]),
-    ]).again(8).driven(&[(Under(G::Energy, 95), 10)]),
+    ]).tied(&["energy_security"]).again(8).driven(&[(Under(G::Energy, 95), 10)]),
     chain("poor_pastures", "Herders and Farmers", System(ANY), &[Under(G::Wealth, 3_000), Under(G::Towns, 60), Over(G::Peoples, 3)], &[
         step("path", "A Fight over Grazing Land", "path",
             "Herders and farmers have fought over a cattle route that now crosses new fields. Eleven people are dead. Each side comes from a different community, and politicians from both regions are travelling there.",
@@ -95,7 +95,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("File the map away", "Avoid a decision until the next clash.")
                     .does(&[Legit(-4), Unrest(3)]),
             ]),
-    ]).again(9).driven(&[(Over(G::Unrest, 30), 6)]),
+    ]).tied(&["harvest_guarantee"]).again(9).driven(&[(Over(G::Unrest, 30), 6)]),
     chain("poor_letters", "Money from Abroad", System(ANY), &[Under(G::Wealth, 7_000), Over(G::Course, 1), Lives(Statute::FreeDeparture)], &[
         step("queue", "The Queue at the Money Counter", "envelope",
             "Every month citizens who work abroad send home more money than all foreign aid together. The agencies that transfer it keep a tenth. Whole streets in small towns live on these payments.",
@@ -117,7 +117,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Welcome the building boom", "Protect the jobs of the building workers.")
                     .does(&[Mood(Of::Labour, 4), People(Folk::Precarious, -4)]),
             ]),
-    ]).again(12),
+    ]).tied(&["home_abroad", "foreign_service"]).again(12),
     chain("poor_diggers", "The Unlicensed Mines", System(ANY), &[Under(G::Wealth, 4_000), Makes(Good::Metals, 1), Over(G::Course, 1)], &[
         step("pit", "Thousands Dig by Hand", "mountains",
             "Thousands of men dig for ore by hand beside a licensed mine. The tunnels have no supports, and traders pay them in cash at night. The mining company demands that the state clear the site.",
@@ -139,7 +139,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send condolences", "Declare the site closed and promise an inquiry.")
                     .does(&[Legit(-6), Unrest(4)]),
             ]),
-    ]).again(11),
+    ]).tied(&["young_mine", "home_dig", "open_government"]).again(11),
     // ---- Countries that live from oil -------------------------------------------
     chain("oil_villages", "The Oil Villages", System(ANY), &[Makes(Good::Oil, 3), Under(G::Wealth, 6_000)], &[
         step("spill", "Oil in the River", "drop",
@@ -162,7 +162,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accept the losses", "Treat the theft as a cost of peace in the region.")
                     .does(&[For(Income, -4, 900), Legit(-4), Unrest(-2)]),
             ]),
-    ]).again(8).driven(&[(Dear(Good::Oil, 120), 8), (Over(G::Unrest, 30), 6)]),
+    ]).tied(&["oil_share", "open_government"]).again(8).driven(&[(Dear(Good::Oil, 120), 8), (Over(G::Unrest, 30), 6)]),
     chain("oil_heirs", "Jobs for the Young", System(ANY), &[Makes(Good::Oil, 3), Over(G::Wealth, 6_000), Under(G::Wealth, 25_000)], &[
         step("graduates", "Graduates without Work", "graduation",
             "Half of the population is under twenty, and the state can no longer hire every graduate. Private firms prefer foreign workers, who cost a third as much. Fathers bring their sons' diplomas to the ministries.",
@@ -186,7 +186,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep everything cheap", "Avoid protests and pay the bill from the oil money.")
                     .does(&[Now(Approval, 3), Now(Cash, -14)]),
             ]).echo(&[(Did("oil_quota"), "Firms already complain about the quotas for citizens.")]),
-    ]).again(9).driven(&[(Cheap(Good::Oil, 85), 10)]),
+    ]).tied(&["social_contract"]).again(9).driven(&[(Cheap(Good::Oil, 85), 10)]),
     // ---- Monarchies -------------------------------------------------------------
     chain("crown_builders", "The Workers' Camps", System(CROWN), &[Over(G::Wealth, 6_000)], &[
         step("camp", "Wages Unpaid since Spring", "people",
@@ -209,7 +209,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Return the draft", "Side with the merchants.")
                     .does(&[Mood(Of::Business, 5), Now(Prestige, -4)]),
             ]),
-    ]).again(10),
+    ]).tied(&["oil_guests", "social_contract"]).again(10),
     chain("crown_stipends", "The Family Allowances", System(CROWN), &[Over(G::Course, 1)], &[
         step("list", "Four Thousand Relatives", "crown",
             "The finance ministry pays monthly allowances to four thousand members of the ruling family. The list grows by two hundred names a year. An official asks, very politely, whether there is a limit.",
@@ -231,7 +231,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Close the bookshop", "Show that the family is not a subject for leaflets.")
                     .does(&[Loyal(4), Mood(Of::Civic, -8), Legit(-4)]),
             ]),
-    ]).again(12),
+    ]).tied(&["growth_compact"]).again(12),
     // ---- One-party states ---------------------------------------------------------
     chain("party_land", "The Village Land", System(PARTY), &[Under(G::Wealth, 8_000)], &[
         step("fence", "Fields behind a Fence", "tractor",
@@ -254,7 +254,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send the letters back", "Trust the provinces to correct themselves.")
                     .does(&[Loyal(5), Legit(-6)]),
             ]),
-    ]).again(9),
+    ]).tied(&["home_councils", "harvest_guarantee"]).again(9),
     chain("party_factory", "The Model Factory", System(PARTY), &[Over(G::Course, 1)], &[
         step("wages", "The Factory Cannot Pay", "factory",
             "The state factory that every textbook praises has lost money for nine years. Forty thousand people depend on it for work, housing and a hospital. The bank asks whether its next loan is also a gift.",
@@ -276,7 +276,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Clear the hall", "Allow no speakers whom the party did not choose.")
                     .does(&[Loyal(5), Unrest(6), Mood(Of::Labour, -9)]),
             ]).echo(&[(Did("party_closed"), "Those who lost their jobs last year are in the hall as well.")]),
-    ]).again(11),
+    ]).tied(&["growth_compact"]).again(11),
     // ---- Faith -------------------------------------------------------------------
     chain("faith_pilgrims", "The Pilgrim Season", System(ANY), &[Under(G::Wealth, 20_000), Faithful(Family::Islam, 60), Not(&["SAU"])], &[
         step("tickets", "Too Few Places for the Pilgrimage", "airplane",
@@ -299,7 +299,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the preachers thank whom they like", "Keep the state out of the season.")
                     .does(&[Mood(Of::Civic, 3), Mood(Of::Faith, -2)]),
             ]),
-    ]).again(8),
+    ]).tied(&["foreign_service"]).again(8),
     chain("faith_bells", "The Parish School", System(ANY), &[Faithful(Family::Christian, 60), Under(G::Wealth, 12_000), Over(G::Course, 1)], &[
         step("bishop", "The Bishop's Request", "bell",
             "The church asks for the return of schools and hospitals that the state took over two generations ago. Many of them are the best in their towns. Parents' associations are divided.",
@@ -321,7 +321,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Leave the timetable alone", "Postpone the question for another government.")
                     .does(&[Mood(Of::Faith, -4)]),
             ]).echo(&[(Did("faith_returned"), "The returned church schools have already printed a textbook of their own.")]),
-    ]).again(14),
+    ]).tied(&["home_schools", "social_contract"]).again(14),
     // ---- Countries in between ------------------------------------------------------
     chain("middle_yard", "The Shipyard", System(VOTE), &[Over(G::Wealth, 3_000), Under(G::Wealth, 13_000), Makes(Good::Steel, 1)], &[
         step("order", "The Last Order", "anchor",
@@ -344,7 +344,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Wait for private buyers", "Leave the halls to the market.")
                     .odds(42, Luck, &[(Did("middle_orders"), 10, "the yard is still partly at work")], &[For(Income, 4, 1200)], &[People(Folk::Workers, -7)]),
             ]),
-    ]).again(12),
+    ]).tied(&["home_workshops", "export_offensive"]).again(12),
     chain("middle_queue", "Two Prices for a Doctor", System(ANY), &[Over(G::Wealth, 1_500), Under(G::Wealth, 13_000), Over(G::Course, 2), No(&Lives(Statute::StatePress))], &[
         step("envelope", "An Envelope for the Surgeon", "envelope",
             "Hospital treatment is free by law. In practice patients give the surgeon an envelope before the operation. A journalist has published the usual prices for every hospital in the capital.",
@@ -366,7 +366,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Welcome the competition", "Let those who can pay leave the queue.")
                     .does(&[Mood(Of::Business, 4), People(Folk::Precarious, -4)]),
             ]),
-    ]).again(13),
+    ]).tied(&["home_clinics", "social_contract"]).again(13),
     // ---- Rich democracies -----------------------------------------------------------
     chain("rich_rails", "The Late Trains", System(VOTE), &[Over(G::Wealth, 15_000)], &[
         step("signal", "A Signal Fails", "clock",
@@ -389,7 +389,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Hold a public inquiry", "Let experts examine the plan for two years.")
                     .does(&[Mood(Of::Civic, 4), Mood(Of::Business, -3)]),
             ]),
-    ]).again(11),
+    ]).tied(&["home_roads", "growth_compact"]).again(11),
     chain("rich_ward", "The Waiting List", System(VOTE), &[Over(G::Wealth, 15_000), Over(G::Course, 1)], &[
         step("bed", "Fourteen Months for a New Hip", "medic",
             "A retired teacher has published a diary of her fourteen months on a hospital waiting list. Thousands of people have written to say that theirs was longer. The opposition reads from it in parliament.",
@@ -411,7 +411,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Leave it to the councils", "Keep the present rules and leave each council to pay for care.")
                     .does(&[Legit(-3), Now(Approval, -2)]),
             ]).echo(&[(Did("rich_nurses"), "Many of the nurses who came from abroad now work in private care.")]),
-    ]).again(12),
+    ]).tied(&["social_contract"]).again(12),
     // ---- Small and large -------------------------------------------------------------
     chain("small_airline", "The National Airline", System(ANY), &[Under(G::People, 12), Over(G::Wealth, 1_000)], &[
         step("wings", "An Offer for the Airline", "airplane",
@@ -434,7 +434,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let people watch what they like", "Save the money.")
                     .does(&[Legit(-1)]),
             ]),
-    ]).again(12),
+    ]).tied(&["growth_compact"]).again(12),
     chain("large_city", "The City without a Plan", System(ANY), &[Over(G::People, 60), Under(G::Wealth, 9_000), Under(G::Towns, 70), Over(G::Course, 1)], &[
         step("arrivals", "A Thousand Arrivals a Day", "buildings",
             "A thousand people arrive in the largest city every day. They build houses from sheet metal along the railway line, on land that belongs to the state. A judge has ordered that the settlement be cleared.",
@@ -456,5 +456,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Drill public wells", "Give families clean water nearby while the pipes wait.")
                     .does(&[Now(Approval, 1), Now(Cash, -4)]),
             ]),
-    ]).again(10),
+    ]).tied(&["home_big_city", "civil_service"]).again(10),
 ];

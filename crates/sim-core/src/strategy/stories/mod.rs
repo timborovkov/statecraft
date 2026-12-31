@@ -364,6 +364,10 @@ struct Chain {
     /// The policies it grows out of. A chain with roots is a storyline: it never begins by
     /// lot, but always some weeks after one of these focuses was finished.
     roots: &'static [Root],
+    /// For a story that begins by lot: the focuses that deal with its subject, the closest
+    /// first. An empty list means that it is about the government itself and its time in
+    /// office. None for stories of the whole world.
+    ties: Option<&'static [&'static str]>,
     /// The systems of rule it makes sense under.
     under: Rule,
     /// Who and what it speaks of; a country without them does not live through it.
@@ -390,6 +394,7 @@ const fn chain(
         title,
         scope,
         roots: &[],
+        ties: None,
         under: ANY,
         needs: &[],
         cause,
@@ -402,6 +407,10 @@ const fn chain(
 impl Chain {
     const fn grows(mut self, roots: &'static [Root]) -> Self {
         self.roots = roots;
+        self
+    }
+    const fn tied(mut self, ties: &'static [&'static str]) -> Self {
+        self.ties = Some(ties);
         self
     }
     const fn under(mut self, rule: Rule) -> Self {
@@ -700,7 +709,7 @@ impl World {
                         })
                         && cause
                             .as_ref()
-                            .is_none_or(|x| x.day <= day && c.roots.iter().any(|r| r.0 == x.focus))
+                            .is_none_or(|x| x.day <= day && c.may_come_of(x))
                 })
             };
             if l.runs.iter().any(|r| !sound(&r.told, &r.cause, &r.chain))

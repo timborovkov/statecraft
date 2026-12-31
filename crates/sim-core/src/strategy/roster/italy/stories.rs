@@ -41,7 +41,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep the present system", "The founders wanted strong checks on government after the dictatorship.")
                     .does(&[Legit(2), Now(Administration, -1), Mood(Of::Civic, 3)]),
             ]).echo(&[(Did("ita_harbour"), "The new harbour has been completed but is hardly used.")]),
-    ]).driven(&[(Under(G::Approval, 42), 6)]).again(12),
+    ]).tied(&["ita_ballot", "ita_grand_coalition"]).driven(&[(Under(G::Approval, 42), 6)]).again(12),
     chain("ita_workshop", "Craft Industry Under Pressure", Nation("ITA"), &[Over(G::Course, 2)], &[
         step("tap", "Cheap Imports from China", "gear",
             "A valley near Brescia lives from the production of taps and valves. Imports from China now sell for a third of the price. The oldest manufacturers ask the government for protection or help.",
@@ -75,7 +75,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Consult consumers", "A public survey is popular but does not settle the matter.")
                     .only(VOTE).does(&[Votes(5), Mood(Of::Civic, 3), For(Income, -3, 700)]),
             ]).echo(&[(Did("ita_moved"), "Factories in Romania have asked for the right to use the label as well."), (Did("ita_wall"), "Since the tariffs, more imported goods are being finished in Italy to avoid them.")]),
-    ]).driven(&[(Cheap(Good::Consumer, 95), 8)]),
+    ]).tied(&["ita_districts", "ita_small_firms"]).driven(&[(Cheap(Good::Consumer, 95), 8)]),
     chain("ita_landing", "Arrivals by Sea", Nation("ITA"), &[Over(G::Course, 1)], &[
         step("night", "A Boat in Distress", "anchor",
             "A boat with three hundred and ten people and no working engine is drifting near a small Italian island. The closest patrol ship is an hour away. Italy and Malta disagree over who is responsible for the rescue.",
@@ -107,7 +107,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Take no action", "Food stays cheap, and the abuses continue.")
                     .does(&[Mood(Of::Farmers, 5), Legit(-4), For(Income, 4, 700)]),
             ]).echo(&[(Did("ita_line"), "Survivors of the boat that was turned back have given evidence to the press."), (Did("ita_soup"), "Some of the people rescued that night now work legally on the farms.")]),
-    ]),
+    ]).tied(&["ita_landings", "ita_push_back"]),
     chain("ita_cradle", "An Ageing Country", Nation("ITA"), &[Over(G::Course, 10)], &[
         step("bell", "A Village School Closes", "graduation",
             "A mountain village in Molise has only one schoolchild left, and its school is due to close after a hundred and forty years. Hundreds of villages face the same future. Mayors ask for help to attract young families.",
@@ -139,5 +139,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Postpone the reform", "Pensioners are satisfied, and the deficit keeps growing.")
                     .does(&[People(Folk::Pensioners, 5), For(Income, -9, 1800), Legit(-2)]),
             ]).echo(&[(Did("ita_euro_house"), "New families have settled in the village in Molise."), (Did("ita_nursery"), "Parents have presented a petition in support of the new nurseries.")]),
-    ]).again(20),
+    ]).tied(&["ita_cradles"]).again(20),
 ];

@@ -39,7 +39,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Strengthen the border fence", "Install new cameras and barriers instead of a railway.")
                     .pay(0, 12).does(&[Mood(Of::Security, 7), Now(Readiness, 5), With("PRK", -6), Heat(At::Korea, 5)]),
             ]).echo(&[(Did("kor_flew"), "The engineers point to the summit in Pyongyang as proof that agreement is possible."), (Did("kor_struck"), "The northern colonel has been promoted but no longer attends the meetings.")]),
-    ]),
+    ]).tied(&["kor_2", "kor_tit_for_tat"]),
     chain("kor_keys", "The Conglomerate Crisis", Nation("KOR"), &[], &[
         step("chairman", "A Giant Close to Collapse", "briefcase",
             "One of the country's largest groups cannot repay its debts, and auditors have found false accounts. Its chairman has gone abroad. Four hundred thousand jobs depend on its car works, shipyards and hotels.",
@@ -73,7 +73,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Rent it to new firms", "Offer cheap space to young internet companies.")
                     .pay(10, 9).odds(50, Desk, &[(Did("kor_broken"), 12, "small firms have room to grow"), (Did("kor_loan"), -10, "banks have little left to lend")], &[Plant(Good::Services, 2), Science(90), Mood(Of::Professionals, 7)], &[Now(Cash, -4), Mood(Of::Civic, -4)]),
             ]).echo(&[(Did("kor_soup"), "The union leaders from the car plant have been invited to the site."), (Did("kor_dawn"), "Workers from the cleared plant refuse to take part.")]),
-    ]),
+    ]).tied(&["kor_1", "kor_champions"]),
     chain("kor_crabs", "The Yellow Sea Boundary", Nation("KOR"), &[Hot(At::Korea, 25)], &[
         step("nets", "Fishing Boats Cross the Line", "boat",
             "In June, fishing boats from both Koreas follow the crabs across the disputed sea boundary, and patrol boats follow them. This morning, two naval vessels collided. Commanders ask for clear instructions.",
@@ -107,7 +107,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep the present rules", "Avoid escalation, although the navy feels let down.")
                     .does(&[Heat(At::Korea, -2), Mood(Of::Security, -5)]),
             ]).echo(&[(Did("kor_cap"), "The families of the fallen sailors have thanked you for attending the funeral.")]),
-    ]).again(18),
+    ]).tied(&["kor_quiet_line"]).again(18),
     chain("kor_evening", "Education and Family Life", Nation("KOR"), &[Over(G::Course, 8)], &[
         step("bus", "Children at Evening Schools", "graduation",
             "Many children attend private cram schools until midnight. Parents spend a large part of their income on them because everyone else does the same. Teachers and doctors warn of exhaustion.",
@@ -139,5 +139,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Rely on robots for care", "Fund machines for the elderly and keep the forecast secret.")
                     .does(&[Plant(Good::Electronics, 1), Legit(-5), Mood(Of::Civic, -5), People(Folk::Pensioners, -4)]),
             ]).echo(&[(Did("kor_flats"), "Many of the new flats are now home to young couples.")]),
-    ]).again(20),
+    ]).tied(&["kor_lights_out", "kor_more_exams"]).again(20),
 ];

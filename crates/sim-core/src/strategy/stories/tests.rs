@@ -812,3 +812,55 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     w.ledger_mut(&me).runs[0].due = CampaignDay::new(day.units() - 45);
     assert!(w.story_room(chain.id));
 }
+
+/// A story that begins by lot says what it has to do with this government, and since when.
+#[test]
+fn every_story_at_home_names_a_dated_reason() {
+    let content = Content::grand_strategy_world().unwrap();
+    let me = CountryId(content.countries[0].id.0.clone());
+    let mut world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
+    for chain in chains().filter(|c| c.scope != Scope::World && !c.storyline()) {
+        assert!(chain.ties.is_some(), "{} has no tie", chain.id);
+        if let Scope::Nation(n) = chain.scope {
+            let plan = focus_plan(&CountryId(n.into())).unwrap();
+            for f in chain.ties.unwrap() {
+                assert!(
+                    plan.focus(f).is_some(),
+                    "{}: {f} is not in the plan",
+                    chain.id
+                );
+            }
+        }
+        for id in &ids {
+            let fits = match chain.scope {
+                Scope::Nation(n) => n == id.0,
+                _ => chain.rules() & rule_of(&world.polity_of(id).regime) != 0,
+            };
+            if !fits {
+                continue;
+            }
+            let cause = world.story_tie(id, chain);
+            let cause = cause.unwrap_or_else(|| panic!("{} in {}", chain.id, id.0));
+            assert!(cause.day <= world.day && chain.may_come_of(&cause));
+            let source = StorySource {
+                cause: Some(&cause),
+                cast: None,
+            };
+            let told = world.story_moments(&content, id, chain, &source, &[]);
+            assert!(
+                told.len() == 1 && told[0].title != "Your policy",
+                "{told:?}"
+            );
+        }
+    }
+    // Once the policy is carried out, the story says so.
+    let chain = chains()
+        .find(|c| c.ties.is_some_and(|t| t == ["energy_security"]))
+        .expect("a story about power alone");
+    let id = &ids[0];
+    assert!(world.story_tie(id, chain).unwrap().open);
+    world.focus_complete(&content, id, "energy_security");
+    let cause = world.story_tie(id, chain).unwrap();
+    assert!(!cause.open && cause.focus == "energy_security" && cause.day == world.day);
+}
