@@ -14,7 +14,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Expenditure Ceiling", "Parliament fixes total spending three years ahead and keeps a surplus.", &[]),
         local("Nordic Power Exchange", "Trade electricity with the neighbours and strengthen lines to the north.", &[R::Toward("NOR", 4)]),
         local("Norrland Farm Support", "Support dairy and grain farms where the growing season is short.", &[]),
-        local("Trade Council Offices", "Help engineering and telecom firms to win orders in new markets.", &[R::Factory(Good::Electronics)]),
+        local("Trade Council Offices", "Help engineering and telecom firms to win orders in new markets.", &[R::Site("electronics_works", P::Usual, 25)]),
         local("Public Access Principle", "Defend the long-standing right of anyone to read official documents.", &[R::Legitimacy(2)]),
         local("Agency Performance Targets", "Independent agencies publish goals and results every year.", &[]),
         local("School and Health Billions", "Raise state grants to municipalities after years of cuts.", &[]),
@@ -29,7 +29,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("swe_3", ECO, "Broadband for Every Town", "broadcast", 150, "Lay fibre through public networks where private firms see no profit.").all(&["growth_compact"])
             .gives(&[R::Tech("broadband_networks"), R::Gain(E::Research, 2), R::Gain(E::Income, 4)]).lean(12),
         focus("swe_wage_funds", ECO, "Stronger Public Ownership", "factory", 160, "Keep telecoms, mines and power in state hands and invest their profits.").all(&["swe_3"]).not(&["swe_sell"])
-            .gives(&[R::Law(S::NationalChampion), R::Factory(Good::Metals), R::Group(G::Labour, 6), R::Group(G::Business, -5)]).lean(2),
+            .gives(&[R::Law(S::NationalChampion), R::Site("iron_mine", P::Usual, 25), R::Group(G::Labour, 6), R::Group(G::Business, -5)]).lean(2),
         focus("swe_sell", ECO, "Sale of State Companies", "storefront", 130, "Sell shares in telecoms, banks and transport and cut taxes on work.").all(&["swe_3"]).not(&["swe_wage_funds"])
             .gives(&[R::Gain(E::Cash, 40), R::Gain(E::Income, 6), R::Group(G::Business, 6), R::Group(G::Labour, -6)]).lean(2),
         focus("swe_phase_out", ECO, "Nuclear Phase-Out", "leaf", 180, "Close the remaining reactors step by step and replace them with wind and biofuel.").all(&["energy_security"]).not(&["swe_reactors"])
@@ -37,7 +37,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("swe_reactors", ECO, "Reactors Kept in Service", "nuclear_plant", 140, "Repeal the closing date and renew the remaining eleven reactors.").all(&["energy_security"]).not(&["swe_phase_out"])
             .gives(&[R::Gain(E::EnergyCapacity, 8), R::Gain(E::Income, 5), R::Group(G::Labour, 4), R::Group(G::Civic, -7)]),
         focus("swe_exports", ECO, "Engineering and Medicine", "gear", 170, "Finance joint laboratories for vehicles, medicines and telecoms.").any(&["swe_wage_funds", "swe_sell"])
-            .gives(&[R::Factory(Good::Vehicles), R::Factory(Good::Pharma), R::Gain(E::Research, 3), R::Gain(E::Cash, -25)]).lean(6),
+            .gives(&[R::Site("car_works", P::Usual, 25), R::Site("medicine_works", P::Usual, 25), R::Gain(E::Research, 3), R::Gain(E::Cash, -25)]).lean(6),
         mission("swe_full_work", ECO, "Return to Full Employment", "briefcase", "Reach approval of sixty with public debt below half of output.").all(&["swe_exports"])
             .needs(&[C::Approval(60), C::DebtBelow(50)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
 
@@ -87,7 +87,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("swe_alliance", ARM, "Membership of the Alliance", "handshake", 190, "Give up two centuries outside alliances and apply to join NATO.").all(&["force_review"]).not(&["swe_free"])
             .gives(&[R::JoinOrg("nato"), R::Toward("USA", 8), R::Toward("RUS", -9), R::Party(-9), R::Unrest(4)]).lean(-2),
         focus("swe_fighter", ARM, "Fighter Aircraft Exports", "airplane", 170, "Sell the national fighter abroad so that its makers can go on developing.").any(&["swe_free", "swe_alliance"])
-            .gives(&[R::Factory(Good::Arms), R::Gain(E::Air, 8), R::Toward("HUN", 4), R::Toward("CZE", 4)]).lean(4),
+            .gives(&[R::Site("aircraft_works", P::Usual, 25), R::Gain(E::Air, 8), R::Toward("HUN", 4), R::Toward("CZE", 4)]).lean(4),
         focus("swe_battlegroup", ARM, "Rapid Reaction Battalion", "parachute", 150, "Train volunteers who can leave for a peace mission within weeks.").all(&["joint_command"])
             .gives(&[R::Commander, R::Gain(E::Combat, 5), R::Gain(E::Prestige, 4), R::Gain(E::Cash, -15)]),
     ],
@@ -106,7 +106,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("swe_green_steel", ECO, "Steel Without Coal", "leaf", 210, "Test hydrogen in the northern steelworks and build power for it.").all(&["swe_exports"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("green_hydrogen"), R::Factory(Good::Steel), R::Gain(E::Cash, -40)]).lean(4),
+            .gives(&[R::Tech("green_hydrogen"), R::Site("steelworks", P::Usual, 35), R::Gain(E::Cash, -40)]).lean(4),
         focus("swe_start_ups", ECO, "Capital for New Firms", "lightbulb", 150, "Ease share options and patents so that young firms stay in the country.").all(&["swe_exports"]).needs(&[C::Finished(13)])
             .gives(&[R::Tech("cloud_platforms"), R::Gain(E::Income, 8), R::Group(G::Professionals, 5)]).lean(4),
         focus("swe_asylum_open", SOC, "Generous Asylum", "house", 150, "Admit refugees on humanitarian grounds and spread them over the country.").all(&["swe_suburbs"]).not(&["swe_asylum_strict"]).needs(&[C::Finished(14)])

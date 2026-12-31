@@ -14,7 +14,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Use of the Budget Surplus", "Decide priorities for the first lasting federal surplus in a generation.", &[]),
         local("Northern Hydropower", "Expand dams in the north to supply cheap and clean electricity.", &[]),
         local("Prairie Grain", "Support grain farmers and storage on the prairies.", &[R::Group(G::Farmers, 4)]),
-        local("Cross-Border Car Industry", "Speed up deliveries between car plants on both sides of the American border.", &[R::Factory(Good::Vehicles)]),
+        local("Cross-Border Car Industry", "Speed up deliveries between car plants on both sides of the American border.", &[R::Site("car_works", P::Usual, 25)]),
         local("Access to Information", "Give citizens a right to request government documents in both official languages.", &[]),
         local("A Professional Civil Service", "Rely on experienced officials who remain in office when governments change.", &[]),
         local("Winter Emergency Plan", "Keep shelters, roads and transport working through extreme cold.", &[]),
@@ -46,13 +46,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("can_tax_cut", ECO, "A Large Tax Cut", "percent", 100, "Return a hundred billion dollars to taxpayers and companies over five years.").all(&["growth_compact"]).not(&["can_debt_first"])
             .gives(&[R::EndSpirit("can_mortgage"), R::Gain(E::Approval, 6), R::Gain(E::Income, 5), R::Group(G::Business, 7), R::Group(G::Labour, -5)]).lean(4),
         focus("can_oil_sands", ECO, "Develop the Oil Sands", "gas_pump", 180, "Extract oil from the sands of Alberta, against protest from environmental groups.").all(&["energy_security"]).not(&["can_leave_it"])
-            .gives(&[R::Factory(Good::Oil), R::Factory(Good::Oil), R::Gain(E::Income, 8), R::Group(G::Civic, -8), R::Letter("can_pipe", 1100)]).lean(8),
+            .gives(&[R::Site("oil_field", P::Usual, 40), R::Site("refinery", P::Usual, 25), R::Gain(E::Income, 8), R::Group(G::Civic, -8), R::Letter("can_pipe", 1100)]).lean(8),
         focus("can_leave_it", ECO, "Limit the Oil Sands", "leaf", 130, "Restrict new oil projects and invest in cleaner industry, to the anger of Alberta.").all(&["energy_security"]).not(&["can_oil_sands"])
             .gives(&[R::Law(S::CleanAir), R::Tech("clean_production"), R::Group(G::Civic, 8), R::Unrest(3), R::World(3)]),
         focus("can_uptown", ECO, "Technology in Waterloo", "device_mobile", 150, "Support young firms that develop mobile devices and software.").all(&["export_offensive"])
-            .gives(&[R::Factory(Good::Electronics), R::Factory(Good::Services), R::Gain(E::Research, 3)]).lean(10),
+            .gives(&[R::Site("electronics_works", P::Usual, 25), R::Site("software_house", P::Usual, 25), R::Gain(E::Research, 3)]).lean(10),
         focus("can_two_by_four", ECO, "Defend the Lumber Trade", "tree", 120, "Challenge American duties on Canadian timber and support the sawmills.").all(&["export_offensive"])
-            .gives(&[R::Gain(E::Income, 6), R::Toward("USA", -5), R::Group(G::Labour, 5), R::Factory(Good::Consumer)]).lean(6),
+            .gives(&[R::Gain(E::Income, 6), R::Toward("USA", -5), R::Group(G::Labour, 5), R::Site("logging", P::Usual, 25)]).lean(6),
         focus("can_second_customer", ECO, "Trade Across the Pacific", "boat", 160, "Reduce dependence on the American market with exports to Japan, China and South Korea.").all(&["can_two_by_four"])
             .gives(&[R::Offer("JPN", Pact::Trade), R::Toward("CHN", 7), R::Toward("KOR", 6), R::Gain(E::Income, 5)]).lean(8),
         mission("can_wheat_king", ECO, "Grain Export Drive", "grains", "Export grain with an industry level of twelve.").all(&["harvest_guarantee"])
@@ -89,9 +89,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("can_sharp_end", ARM, "A Combat-Ready Army", "target", 160, "Accept fewer missions and invest in heavier equipment and training.").all(&["force_review"]).not(&["can_peacekeepers"])
             .gives(&[R::Gain(E::Army, 10), R::Gain(E::Combat, 4), R::Toward("USA", 5), R::Gain(E::Cash, -25)]).lean(4),
         focus("can_helicopter", ARM, "Replace Old Helicopters", "wrench", 170, "Buy new naval helicopters in place of machines that need constant repair.").all(&["joint_command"])
-            .gives(&[R::Gain(E::Navy, 7), R::Gain(E::Air, 5), R::Gain(E::Readiness, 5), R::Factory(Good::Arms)]).lean(8),
+            .gives(&[R::Gain(E::Navy, 7), R::Gain(E::Air, 5), R::Gain(E::Readiness, 5), R::Site("aircraft_works", P::Usual, 25)]).lean(8),
         focus("can_3", ARM, "Presence in the Arctic", "compass", 160, "Strengthen patrols, radar and settlements in the far north.").all(&["joint_command"])
-            .gives(&[R::Gain(E::Navy, 6), R::Tech("early_warning_radar"), R::Factory(Good::Metals), R::Gain(E::Prestige, 3)]).lean(10),
+            .gives(&[R::Gain(E::Navy, 6), R::Tech("early_warning_radar"), R::Site("metal_mine", P::Usual, 25), R::Gain(E::Prestige, 3)]).lean(10),
     ],
     spirits: &[
         spirit("can_two_solitudes", "The Quebec Question", "scales", "The referendum of 1995 failed by only about fifty thousand votes, and the question remains open.", &[(E::InfluenceGain, -4), (E::Income, -3)], End::Open).opening(),
@@ -119,9 +119,9 @@ const LATE: FocusLate = FocusLate {
         focus("can_carbon", ECO, "A Price on Carbon", "leaf", 150, "Charge for emissions and return part of the revenue to households.").any(&["can_leave_it", "can_oil_sands"]).not(&["can_axe"]).needs(&[C::Finished(19)])
             .gives(&[R::Law(S::GreenTransition), R::Tech("grid_batteries"), R::Group(G::Civic, 6), R::Group(G::Farmers, -5), R::World(3)]).lean(6),
         focus("can_axe", ECO, "Scrap the Carbon Tax", "megaphone", 90, "Abolish the charge on emissions and expand gas production.").any(&["can_leave_it", "can_oil_sands"]).not(&["can_carbon"]).needs(&[C::Finished(19)])
-            .gives(&[R::Factory(Good::Gas), R::Gain(E::Income, 7), R::Group(G::Farmers, 6), R::Group(G::Civic, -7), R::World(-3)]).lean(4),
+            .gives(&[R::Site("gas_field", P::Usual, 25), R::Gain(E::Income, 7), R::Group(G::Farmers, 6), R::Group(G::Civic, -7), R::World(-3)]).lean(4),
         focus("can_minds", ECO, "Artificial Intelligence", "cpu", 180, "Fund university research into machine learning and attract international firms.").all(&["can_uptown"]).needs(&[C::Finished(16)])
-            .gives(&[R::Tech("machine_learning"), R::Gain(E::Research, 5), R::Factory(Good::Services), R::Gain(E::Prestige, 4)]).lean(12),
+            .gives(&[R::Tech("machine_learning"), R::Gain(E::Research, 5), R::Site("software_house", P::Usual, 25), R::Gain(E::Prestige, 4)]).lean(12),
         focus("can_unmarked", STA, "Residential School Graves", "heart", 160, "Search the grounds of former residential schools and support the communities of the lost children.").all(&["can_sorry"]).needs(&[C::Finished(23)])
             .gives(&[R::Spirit("can_listening"), R::Legitimacy(6), R::Gain(E::Cash, -25), R::Group(G::Faith, -6), R::Unrest(-4)]),
         focus("can_houses", SOC, "Affordable Housing", "key", 180, "Build public homes in cities where prices are beyond the reach of average earners.").any(&["can_medicare", "can_fast_lane", "can_two_languages"]).needs(&[C::Finished(20)])
@@ -131,7 +131,7 @@ const LATE: FocusLate = FocusLate {
         focus("can_elbows", WOR, "A Firm Line with Washington", "fist", 130, "Answer pressure from the United States with national unity and closer ties to Europe.").any(&["can_own_house", "can_perimeter"]).needs(&[C::Cold("USA", 25), C::Finished(20)])
             .gives(&[R::Spirit("can_elbows"), R::Toward("USA", -6), R::Toward("DEU", 5), R::Toward("FRA", 5), R::Party(8)]).lean(4),
         focus("can_arsenal", ARM, "Higher Defence Spending", "chart_line_up", 190, "Raise the defence budget to two per cent of national output, as allies request.").any(&["can_sharp_end", "can_peacekeepers"]).needs(&[C::Finished(23), C::TensionAbove(25)])
-            .gives(&[R::Gain(E::Army, 9), R::Gain(E::Air, 9), R::Factory(Good::Arms), R::Gain(E::Cash, -50), R::Toward("USA", 5)]).lean(4),
+            .gives(&[R::Gain(E::Army, 9), R::Gain(E::Air, 9), R::Site("tank_works", P::Usual, 25), R::Gain(E::Cash, -50), R::Toward("USA", 5)]).lean(4),
     ],
     spirits: &[
         spirit("can_listening", "Reconciliation", "ear", "Indigenous communities are consulted more often, which has improved trust.", &[(E::PublicMood, 1), (E::EnvoyEffect, 5)], End::Years(12)),

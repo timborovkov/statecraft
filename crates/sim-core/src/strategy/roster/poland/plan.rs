@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("After the Transition", "Keep growth going ten years after the shift from a planned economy to a market economy.", &[]),
         local("Coal-Fired Power", "Maintain the coal power stations that supply nine tenths of the country's electricity.", &[]),
         local("Small Farm Support", "Help the two million family farms that grow fruit, vegetables and grain.", &[R::Group(G::Farmers, 4)]),
-        local("Goods for Germany", "Produce windows, furniture and household goods for buyers across the western border.", &[R::Factory(Good::Consumer)]),
+        local("Goods for Germany", "Produce windows, furniture and household goods for buyers across the western border.", &[R::Site("furniture_works", P::Usual, 25)]),
         local("The Round Table Legacy", "Honour the negotiated end of communist rule in 1989 as a basis for national unity.", &[R::Legitimacy(3)]),
         local("Sixteen New Provinces", "Complete the reform that replaced forty-nine small provinces with sixteen larger ones.", &[]),
         local("The Four Reforms", "Correct early problems in the reforms of schools, health care, pensions and provinces.", &[]),
@@ -30,17 +30,17 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("pol_retrain", ECO, "Retrain the Miners", "student", 140, "Offer former miners courses and jobs in new trades.").all(&["pol_2"]).not(&["pol_keep_pits"])
             .gives(&[R::Gain(E::Production, 2), R::Group(G::Labour, 4), R::Gain(E::Cash, -18), R::Tech("clean_production")]).lean(8),
         focus("pol_keep_pits", ECO, "Keep the Mines Open", "hammer", 90, "Subsidise coal to protect jobs and energy supply, at the cost of other industries.").all(&["pol_2"]).not(&["pol_retrain"])
-            .gives(&[R::Factory(Good::Coal), R::Group(G::Labour, 9), R::Gain(E::Income, -5), R::Gain(E::EnergyCapacity, 5), R::Group(G::Business, -5)]),
+            .gives(&[R::Site("coal_mine", P::Usual, 25), R::Group(G::Labour, 9), R::Gain(E::Income, -5), R::Gain(E::EnergyCapacity, 5), R::Group(G::Business, -5)]),
         focus("pol_zones", ECO, "Special Economic Zones", "car", 170, "Attract foreign car makers to mining regions with tax relief and new sites.").any(&["pol_retrain", "pol_keep_pits"])
-            .gives(&[R::Factory(Good::Vehicles), R::Factory(Good::Machinery), R::Group(G::Business, 5)]).lean(10),
+            .gives(&[R::Site("car_works", P::Usual, 25), R::Site("engine_works", P::Usual, 25), R::Group(G::Business, 5)]).lean(10),
         focus("pol_save_yards", ECO, "Save the Gdańsk Shipyard", "anchor_simple", 130, "Support the shipyard where the Solidarity movement began in 1980.").all(&["export_offensive"]).not(&["pol_sell_yards"])
-            .gives(&[R::Factory(Good::Machinery), R::Group(G::Labour, 7), R::Gain(E::Cash, -28), R::Legitimacy(3)]),
+            .gives(&[R::Site("shipyard", P::Usual, 25), R::Group(G::Labour, 7), R::Gain(E::Cash, -28), R::Legitimacy(3)]),
         focus("pol_sell_yards", ECO, "Privatise the Shipyards", "sailboat", 130, "Sell the yards to investors who build yachts, although many workers will lose their jobs.").all(&["export_offensive"]).not(&["pol_save_yards"])
-            .gives(&[R::Gain(E::Cash, 30), R::Factory(Good::Consumer), R::Group(G::Labour, -7), R::Gain(E::Income, 4)]),
+            .gives(&[R::Gain(E::Cash, 30), R::Site("household_works", P::Usual, 25), R::Group(G::Labour, -7), R::Gain(E::Income, 4)]),
         focus("pol_motorway", ECO, "National Motorways", "path", 200, "Join the scattered sections of motorway into a connected network.").any(&["pol_zones", "export_offensive"])
             .gives(&[R::Project("motorway_ring"), R::Tech("container_logistics"), R::Gain(E::Income, 5), R::Gain(E::Cash, -30)]).lean(8),
         focus("pol_aircraft", ECO, "Aviation Valley", "airplane", 170, "Support aircraft and component makers in the south-east.").any(&["pol_zones", "pol_motorway"])
-            .gives(&[R::Factory(Good::Machinery), R::Factory(Good::Electronics), R::Tech("computer_aided_design")]),
+            .gives(&[R::Site("aircraft_works", P::Usual, 25), R::Site("electronics_works", P::Usual, 25), R::Tech("computer_aided_design")]),
         mission("pol_sofa", ECO, "Furniture Export Drive", "house", "Sell more consumer goods than you buy, with an industry level of twenty-six.").all(&["export_offensive"])
             .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 26)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
 
@@ -49,7 +49,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("pol_family_farm", SOC, "Protect Family Farms", "tractor", 120, "Preserve small farms with subsidies and secure land titles.").all(&["harvest_guarantee"]).not(&["pol_large_farm"])
             .gives(&[R::Law(S::LandReform), R::Group(G::Farmers, 9), R::Gain(E::Income, -4), R::Unrest(-4)]),
         focus("pol_large_farm", SOC, "Larger Modern Farms", "tractor", 150, "Combine small plots into efficient farms, against the wishes of many owners.").all(&["harvest_guarantee"]).not(&["pol_family_farm"])
-            .gives(&[R::Factory(Good::Grain), R::Gain(E::FoodCapacity, 7), R::Group(G::Farmers, -7), R::Tech("precision_farming")]),
+            .gives(&[R::Site("grain_farm", P::Usual, 25), R::Gain(E::FoodCapacity, 7), R::Group(G::Farmers, -7), R::Tech("precision_farming")]),
         focus("pol_open_files", SOC, "Open the Security Files", "file_text", 130, "Let citizens read the records that the communist secret police kept on them.").all(&["social_contract"]).not(&["pol_thick_line"])
             .gives(&[R::Legitimacy(6), R::Group(G::Civic, 5), R::Wing(Wing::OldGuard, -5), R::Unrest(4)]).lean(4),
         focus("pol_thick_line", SOC, "Draw a Line under the Past", "minus", 80, "Leave the old files closed for the sake of stability, although the Church objects.").all(&["social_contract"]).not(&["pol_open_files"])

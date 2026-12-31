@@ -12,7 +12,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     trunk: [
         local("Exchange Rate Reform", "Narrow the gap between the official and unofficial exchange rates.", &[]),
         local("Urban Power Supply", "Reduce daily blackouts through repairs and new generation.", &[]),
-        local("Rice Export Recovery", "Improve irrigation and milling to restore the country's role as a rice exporter.", &[R::Factory(Good::Grain)]),
+        local("Rice Export Recovery", "Improve irrigation and milling to restore the country's role as a rice exporter.", &[R::Site("grain_farm", P::Usual, 25)]),
         local("Resource Trade Controls", "Tax legal exports of teak, gems and beans and reduce smuggling.", &[]),
         local("Complaints Office", "Create an official channel for complaints against local authorities.", &[]),
         local("Civil Service Pay", "Raise pay and training to keep experienced officials.", &[]),
@@ -42,19 +42,19 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("mmr_barracks_back", STA, "Army out of Politics", "medal", 160, "Transfer ministries and military businesses to civilian control.").all(&["mmr_first_parliament"]).open(&[C::Elected])
             .gives(&[R::Law(S::VolunteerArmy), R::Group(G::Security, -8), R::Legitimacy(6), R::Gain(E::Procurement, 8)]),
         focus("mmr_3", ECO, "Offshore Gas Exports", "lightning", 160, "Develop the Andaman Sea gas fields for sale to neighbouring countries.").all(&["energy_security"])
-            .gives(&[R::Factory(Good::Gas), R::Factory(Good::Gas), R::Spirit("mmr_gas_money")]).lean(12),
+            .gives(&[R::Site("gas_field", P::Usual, 30), R::Site("port", P::Coast, 15), R::Spirit("mmr_gas_money")]).lean(12),
         focus("mmr_light_villages", ECO, "Domestic Gas Supply", "lightbulb", 150, "Use more offshore gas for power stations at home instead of export.").all(&["mmr_3"]).not(&["mmr_pipe_north"])
             .gives(&[R::Gain(E::EnergyCapacity, 9), R::Gain(E::PublicMood, 1), R::Tech("combined_cycle")]).lean(4),
         focus("mmr_pipe_north", ECO, "China Oil and Gas Pipelines", "drop", 160, "Build pipelines to Yunnan for transit income, despite disputes over farmland.").all(&["mmr_3"]).not(&["mmr_light_villages"])
             .gives(&[R::Treaty("CHN", D::Energy, D::Investment), R::Gain(E::Income, 14), R::Group(G::Farmers, -7), R::Unrest(4)]),
         focus("mmr_cronies", ECO, "Military-Linked Companies", "briefcase", 100, "Award major contracts to loyal businessmen, at a cost in public trust.").all(&["growth_compact"]).not(&["mmr_open_market"])
-            .gives(&[R::Factory(Good::Steel), R::Loyalty(7), R::Group(G::Business, 5), R::Legitimacy(-4)]),
+            .gives(&[R::Site("cement_works", P::Usual, 25), R::Loyalty(7), R::Group(G::Business, 5), R::Legitimacy(-4)]),
         focus("mmr_open_market", ECO, "Mobile Networks", "device_mobile", 160, "License private mobile networks and reduce the price of access.").all(&["growth_compact"]).not(&["mmr_cronies"])
-            .gives(&[R::Law(S::ManagedTrade), R::Tech("packet_networks"), R::Factory(Good::Services), R::Gain(E::Income, 9), R::Loyalty(-3)]),
+            .gives(&[R::Law(S::ManagedTrade), R::Tech("packet_networks"), R::Site("telecom_net", P::Usual, 20), R::Gain(E::Income, 9), R::Loyalty(-3)]),
         focus("mmr_forest", ECO, "Teak Forest Protection", "tree", 130, "Limit logging and support local forest communities.").any(&["mmr_cronies", "mmr_open_market", "export_offensive"])
             .gives(&[R::Law(S::CleanAir), R::Gain(E::Prestige, 4), R::Group(G::Farmers, 4), R::World(2)]),
         focus("mmr_garments", ECO, "Garment Industry", "t_shirt", 150, "Build clothing factories to create urban jobs and exports.").any(&["mmr_open_market", "mmr_cronies"])
-            .gives(&[R::Factory(Good::Consumer), R::Factory(Good::Consumer), R::Group(G::Labour, 4)]).lean(4),
+            .gives(&[R::Site("textile_mill", P::Usual, 35), R::Site("textile_mill", P::Capital, 15), R::Group(G::Labour, 4)]).lean(4),
         focus("mmr_deep_harbour", ECO, "Bay of Bengal Port", "anchor", 200, "Develop a deep-water port with foreign investment, above all from India.").any(&["mmr_pipe_north", "mmr_garments"]).needs(&[C::Finished(16)])
             .gives(&[R::Project("great_port"), R::Offer("IND", Pact::Trade), R::Gain(E::Income, 6)]),
         focus("mmr_schools", SOC, "University Reopening", "student", 130, "Reopen campuses closed after student protests and restore full courses.").all(&["social_contract"]).not(&["mmr_quiet_campus"])
@@ -76,13 +76,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("mmr_neighbour_club", WOR, "Regional Summit Chair", "users_three", 130, "Chair regional meetings to improve the country's standing.").all(&["summit_circuit"])
             .gives(&[R::Foothold("THA", 10), R::Foothold("LAO", 12), R::Gain(E::Prestige, 4), R::Region("southeast_asia", 2)]),
         mission("mmr_sanctions_end", WOR, "End of Sanctions", "package", "Live without sanctions from any power.").any(&["mmr_lady", "mmr_first_parliament", "mmr_elephant"])
-            .needs(&[C::NoSanctions]).gives(&[R::Gain(E::Income, 12), R::Factory(Good::Consumer), R::Gain(E::Prestige, 5)]),
+            .needs(&[C::NoSanctions]).gives(&[R::Gain(E::Income, 12), R::Site("textile_mill", P::Usual, 25), R::Gain(E::Prestige, 5)]),
         focus("mmr_tokyo", WOR, "Partnership with Japan", "handshake", 120, "Seek debt relief, trade and technical support from Japan.").any(&["mmr_elephant", "mmr_neighbour_club"])
             .gives(&[R::Toward("JPN", 14), R::Offer("JPN", Pact::Trade), R::Tech("precision_engineering")]),
         mission("mmr_crossroads", WOR, "Balanced Trade Policy", "path", "Hold trade agreements with three powers.").any(&["mmr_dragon", "mmr_elephant"])
             .needs(&[C::TradePartners(3)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Income, 7)]),
         focus("mmr_2", ARM, "Border Ceasefires", "handshake", 140, "Negotiate ceasefires with armed groups in the border regions.").all(&["force_review"]).not(&["mmr_four_cuts"])
-            .gives(&[R::EndSpirit("mmr_hill_wars"), R::Unrest(-7), R::Gain(E::Procurement, 6), R::Factory(Good::Metals)]).lean(12),
+            .gives(&[R::EndSpirit("mmr_hill_wars"), R::Unrest(-7), R::Gain(E::Procurement, 6), R::Site("copper_mine", P::Usual, 25)]).lean(12),
         focus("mmr_four_cuts", ARM, "Four Cuts Campaign", "fire", 110, "Cut insurgents off from civilians by force. Villages suffer, and conflict and foreign condemnation grow.").all(&["force_review"]).not(&["mmr_2"])
             .gives(&[R::Infamy(12), R::Unrest(10), R::World(-6), R::Gain(E::Army, 5), R::Gain(E::Combat, 2), R::Legitimacy(-6)]).lean(-16),
         focus("mmr_federal", ARM, "Federal Union", "map", 200, "Honour the 1947 Panglong promise through regional autonomy and equal rights.").all(&["mmr_2"]).needs(&[C::Legitimacy(40), C::UnrestBelow(35)])
@@ -90,7 +90,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("mmr_guard_force", ARM, "Border Guard Force", "shield", 140, "Bring former ceasefire groups into units under army command.").any(&["mmr_2", "mmr_four_cuts"])
             .gives(&[R::Gain(E::Army, 8), R::Commander, R::Doctrine(Doctrine::Depth), R::Law(S::NationalService)]),
         focus("mmr_navy", ARM, "Offshore Naval Patrols", "boat", 170, "Build ships to protect gas fields and the Bay of Bengal coast.").any(&["joint_command", "mmr_3"])
-            .gives(&[R::Gain(E::Navy, 14), R::Factory(Good::Arms), R::Gain(E::Readiness, 6)]),
+            .gives(&[R::Gain(E::Navy, 14), R::Site("shipyard", P::Usual, 15), R::Gain(E::Readiness, 6)]),
     ],
     spirits: &[
         spirit("mmr_hill_wars", "Continuing Civil Conflicts", "fire", "Decades of fighting have displaced communities and drained state resources.", &[(E::PublicMood, -1), (E::Procurement, -4)], End::Open).opening(),

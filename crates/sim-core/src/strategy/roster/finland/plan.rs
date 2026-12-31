@@ -12,7 +12,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Protect the Budget Surplus", "Keep public finances in surplus after the deep recession of the early nineties.", &[]),
         local("Winter Heating Networks", "Maintain district heating plants so that towns stay warm through the coldest months.", &[]),
         local("Northern Farm Support", "Support grain and dairy farms that work with a very short growing season.", &[R::Group(G::Farmers, 4)]),
-        local("Heavy Engineering", "Expand production of lifts, ships and paper machines for export.", &[R::Factory(Good::Machinery)]),
+        local("Heavy Engineering", "Expand production of lifts, ships and paper machines for export.", &[R::Site("machine_works", P::Usual, 25)]),
         local("Public Access to Files", "Let citizens read official documents and ministers' correspondence on request.", &[]),
         local("Pre-Filled Tax Returns", "Send citizens completed forms based on data the state already holds.", &[]),
         local("Maternity Package", "Give every newborn's family a package of clothes and basic supplies.", &[]),
@@ -40,15 +40,15 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("SWE", 5), R::Legitimacy(4), R::World(2)]).lean(4),
 
         focus("fin_1", ECO, "National Mobile Coverage", "device_mobile", 130, "Extend mobile networks to rural areas and support the electronics industry.").all(&["growth_compact"])
-            .gives(&[R::Factory(Good::Electronics), R::Tech("mobile_computing"), R::Gain(E::Income, 4)]).lean(14),
+            .gives(&[R::Site("telecom_net", P::Usual, 25), R::Tech("mobile_computing"), R::Gain(E::Income, 4)]).lean(14),
         focus("fin_all_in", ECO, "Back the Telephone Giant", "chart_line_up", 120, "Build growth around the leading telephone maker, accepting dependence on a single firm.").all(&["fin_1"]).not(&["fin_baskets"])
-            .gives(&[R::Factory(Good::Electronics), R::Factory(Good::Electronics), R::Gain(E::Income, 6), R::Letter("fin_warning", 2600)]).lean(4),
+            .gives(&[R::Site("electronics_works", P::Usual, 35), R::Site("software_house", P::Usual, 15), R::Gain(E::Income, 6), R::Letter("fin_warning", 2600)]).lean(4),
         focus("fin_baskets", ECO, "A Diversified Economy", "stack", 150, "Spread support across machinery, services and medicine so that no single firm carries growth.").all(&["fin_1"]).not(&["fin_all_in"])
-            .gives(&[R::Factory(Good::Machinery), R::Factory(Good::Services), R::Gain(E::Income, 3), R::Group(G::Professionals, 4)]).lean(8),
+            .gives(&[R::Site("machine_works", P::Usual, 25), R::Site("medicine_works", P::Usual, 25), R::Gain(E::Income, 3), R::Group(G::Professionals, 4)]).lean(8),
         focus("fin_tree", ECO, "New Wood Products", "tree", 150, "Develop chemicals, energy and textiles from timber alongside pulp and paper.").all(&["export_offensive"])
-            .gives(&[R::Tech("circular_materials"), R::Factory(Good::Consumer), R::Group(G::Farmers, 5)]).lean(8),
+            .gives(&[R::Tech("circular_materials"), R::Site("furniture_works", P::Usual, 25), R::Group(G::Farmers, 5)]).lean(8),
         focus("fin_icebreakers", ECO, "Icebreaker Shipyards", "boat", 140, "Build specialised icebreakers for use in home waters and for export.").all(&["fin_tree"])
-            .gives(&[R::Factory(Good::Machinery), R::Gain(E::Navy, 2), R::Gain(E::Income, 5), R::Toward("USA", 3)]).lean(6),
+            .gives(&[R::Site("shipyard", P::Usual, 25), R::Gain(E::Navy, 2), R::Gain(E::Income, 5), R::Toward("USA", 3)]).lean(6),
         focus("fin_reactor", ECO, "The Fifth Reactor", "nuclear_plant", 210, "Build a large nuclear reactor to secure power for industry, with a risk of delays.").all(&["energy_security"]).not(&["fin_wood"])
             .gives(&[R::Gain(E::EnergyCapacity, 14), R::Gain(E::Cash, -25), R::Group(G::Labour, 4), R::Group(G::Civic, -6), R::Letter("fin_reactor_late", 1700)]).lean(8),
         focus("fin_wood", ECO, "Wood and Wind Energy", "leaf", 170, "Heat towns with sawmill by-products and add wind power as an alternative to imports.").all(&["energy_security"]).not(&["fin_reactor"])
@@ -56,7 +56,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fin_save", ECO, "Pension Reserve", "clock", 130, "Set money aside before the large post-war generation retires.").all(&["growth_compact"]).not(&["fin_tax_cut"])
             .gives(&[R::Law(S::LaterPension), R::Gain(E::Income, 9), R::Gain(E::Approval, -4)]).lean(8),
         focus("fin_tax_cut", ECO, "Pre-Election Tax Cut", "percent", 80, "Cut income taxes for quick approval, leaving less money for later years.").all(&["growth_compact"]).not(&["fin_save"])
-            .gives(&[R::Gain(E::Approval, 8), R::Gain(E::Income, -4), R::Group(G::Business, 6), R::Factory(Good::Consumer)]).lean(2),
+            .gives(&[R::Gain(E::Approval, 8), R::Gain(E::Income, -4), R::Group(G::Business, 6), R::Site("shops", P::Usual, 25)]).lean(2),
         mission("fin_exports", ECO, "Electronics Export Drive", "swap", "Export electronics with an industry level of twenty-two.").all(&["fin_1"])
             .needs(&[C::Exports(Good::Electronics), C::Industry(Good::Electronics, 22)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
 
@@ -109,7 +109,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     letters: &[
         letter("fin_warning", "Falling Telephone Sales", "The leading telephone maker reports a sharp fall in sales as customers turn to rival products. Tax revenue will drop, and the town that depends on the main factory fears large job losses.", &[
             ("Fund retraining for the town", &[R::Gain(E::Cash, -45), R::Group(G::Labour, 8), R::Gain(E::Research, 5), R::Unrest(-3)]),
-            ("Lend the firm what it asks", &[R::Gain(E::Cash, -30), R::Factory(Good::Electronics), R::Group(G::Civic, -5), R::Legitimacy(-4)]),
+            ("Lend the firm what it asks", &[R::Gain(E::Cash, -30), R::Site("electronics_works", P::Usual, 25), R::Group(G::Civic, -5), R::Legitimacy(-4)]),
             ("Leave the firm to the market", &[R::Group(G::Labour, -9), R::Unrest(6), R::Gain(E::Approval, -5)]),
         ]),
         letter("fin_reactor_late", "Reactor Welding Faults", "The fifth reactor is three years behind schedule. Inspectors have found several hundred welds that do not match the approved drawings. The builder offers a discount and a new date if the work is accepted as it stands.", &[
@@ -122,9 +122,9 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("fin_after_phone", ECO, "Start-Up Support", "rocket_launch", 160, "Help engineers laid off by the electronics industry to found their own companies.").any(&["fin_all_in", "fin_baskets"]).needs(&[C::Finished(15)])
-            .gives(&[R::Spirit("fin_founders"), R::Tech("research_parks"), R::Factory(Good::Services), R::Group(G::Professionals, 5)]).lean(10),
+            .gives(&[R::Spirit("fin_founders"), R::Tech("research_parks"), R::Site("software_house", P::Usual, 25), R::Group(G::Professionals, 5)]).lean(10),
         focus("fin_cold_servers", ECO, "Data Centres in the North", "cpu", 170, "Turn closed paper mills into data centres cooled by sea water, and reuse their heat.").all(&["fin_tree"]).needs(&[C::Finished(14)])
-            .gives(&[R::Tech("cloud_platforms"), R::Factory(Good::Services), R::Gain(E::Income, 5), R::Gain(E::EnergyCapacity, -3)]).lean(6),
+            .gives(&[R::Tech("cloud_platforms"), R::Site("software_house", P::Usual, 25), R::Gain(E::Income, 5), R::Gain(E::EnergyCapacity, -3)]).lean(6),
         focus("fin_cave", ECO, "Nuclear Waste Repository", "hourglass", 220, "Store spent fuel in bedrock four hundred metres below ground for the very long term.").any(&["fin_reactor", "fin_wood"]).needs(&[C::Finished(20)])
             .gives(&[R::Tech("advanced_reactors"), R::Legitimacy(5), R::Gain(E::Prestige, 5), R::Gain(E::Cash, -20)]).lean(6),
         focus("fin_basic_money", SOC, "Basic Income Trial", "hand_coins", 150, "Pay two thousand unemployed people a monthly sum without conditions and study the results.").any(&["fin_last_shop", "fin_newcomers"]).not(&["fin_activation"]).needs(&[C::Finished(20)])

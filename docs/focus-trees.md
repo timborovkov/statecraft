@@ -106,8 +106,13 @@ parts of each country, the names used in its texts and what it finished in parts
 
 ## The 36 plans
 
-Each plan has a trunk of twelve focuses that every country shares in idea, but with local
+Each plan has a trunk of up to twelve focuses that countries share in idea, but with local
 names, words and extra effects. Everything else belongs to the country.
+
+In the 28 plans below the eight great powers, the trunk stands in 28 different ways: one to four of the
+twelve are gone, others hang somewhere else. In Congo the army is reviewed only after the Lusaka agreement, in
+Cuba exports need embassies first, in Ethiopia almost everything waits for food. Each of the 28 also has a
+[chain of missions](#mission-chains) about goods it really trades. No two of the 36 plans have the same skeleton.
 
 | Country | Focuses | Main choices |
 |---|---|---|
@@ -119,34 +124,36 @@ names, words and extra effects. Everything else belongs to the country.
 | China | 55 | The coast or the west, state firms or red capitalists, household registration, one core or collective rule, a quiet or a proud rise. |
 | India | 51 | Software or cotton, many faiths or the majority, coalitions or a strong centre, Washington or Moscow, talks or none. |
 | Japan | 53 | Reform or the old convoy, nuclear power or not, new neighbours or machines, the peace article or a normal army. |
-| Brazil | 51 | Hunger or order, land reform or agribusiness, forest or roads, the continent or the north. |
-| South Africa | 53 | Investors or a guiding state, treating the epidemic or doubting it, land by sale or at once, quiet or loud diplomacy. |
-| Saudi Arabia | 53 | Dear or plentiful oil, the old bargain with the clergy or cinemas, a family council or one heir, Tehran as guest or rival. |
-| Iran | 51 | Press freedom or principles, contracts or resistance, campus or patrol, dialogue or an axis of friends. |
-| Cuba | 53 | Small trade or the battle of ideas, the old guard or younger faces, southern friends or the northern neighbour, militia or hotel colonels. |
-| North Korea | 53 | Aid workers or closed gates, markets or rations, a fenced zone or own steel, talks or the brink, army or party first. |
-| Myanmar | 53 | A staged opening or the council, gas for villages or for sale, schools, citizenship, ceasefires or the old hill campaigns, one giant or the other. |
-| Italy | 55 | Honest books or promises, large champions or small firms, landings or pushing back, a strong premier or everybody in the room, the first row of Europe or a friend to all, a bridge to Sicily or not. |
-| Turkey | 55 | The lender's doctor or the own way, Brussels or the other window, headscarf, mother tongue and founder's portrait, a palace or the European homework, peace or a line in the Aegean, trees or an airport. |
-| Pakistan | 54 | Elections or a uniform for longer, accountability or a deal, Paris or own feet, a dam or small canals, seminaries, a phone call from Washington, the bus to Delhi or the line. |
-| Poland | 57 | The pits or new trades, shipyards for freighters or yachts, small farms or large ones, open files or a thick line, haste or haggling with Brussels, Washington or Weimar, robes that stand or bend. |
-| Ukraine | 56 | Money or barter for gas, family fields or giant ones, auctions or friends, a strong president or a governing parliament, the west, the east or neither, a small paid army or the inherited one. |
-| South Korea | 58 | Cutting up the great companies or backing them, one term or two, the security law, sunshine or nothing for nothing, two rocks or a shared tournament, own command or the alliance, a wide navy or guns facing north. |
-| Canada | 52 | A clear question or a new deal with Quebec, an elected or an appointed Senate, debt or tax cuts, oil sands or the ground, one queue or a cash desk, a common fence or an own house, coffee between the lines or the sharp end. |
-| Spain | 50 | Housing or industry, wind or reactors, moving the Ebro or guarding the coast, papers or patrols at the Strait, a federation, more devolution or one common state, talks with ETA or the police, the core of Europe or the Atlantic. |
-| Netherlands | 51 | A larger airport and port or a green delta, power to the market or in public hands, integration courses or stricter admission, room for the rivers or higher dikes, referendums, districts or consensus, a closer union or a market only, missions abroad or defence at home. |
-| Sweden | 50 | Public ownership or sales, reactors closed or kept, choice of school or one common school, regions with power or a strong centre, a court over laws or a sovereign parliament, krona or euro, outside alliances or inside. |
-| Greece | 50 | The euro or the drachma, lignite or gas, large or modest Games, a strong president, parliament or the regions, thaw or a firm line with Ankara, a name agreed or refused, fewer weapons or new ones. |
-| Yugoslavia | 49 | Open sales, shares for workers or loyal managers, a federation of equals, parting by agreement or unity by force, free elections or longer rule, Europe or Moscow and Beijing, The Hague or trials at home, a small army or a large reserve. |
-| Mexico | 49 | Private partners or the state oil firm, border plants or the south, the San Andres accords or soldiers in Chiapas, the old machine or a change of power, a cabinet backed by Congress or a strong presidency, north or south, federal police or the army. |
-| Argentina | 51 | The peg, an orderly end or the dollar itself, flexible work or a pact with unions, trials or pardons, a premier, emergency powers or taxes to the provinces, Brazil or Washington, cooperation or a claim over the islands, peacekeeping or the far south. |
-| Indonesia | 51 | Seized banks sold or kept, forest or palm oil, equal faiths or religious law by province, a president elected by voters or a government of the assembly, self-rule, a federation or the centre, friendship with East Timor or distance, the army out of politics or in it, talks or war in Aceh. |
-| Vietnam | 50 | Private or state firms, a great dam or gas, family or large farms, collective rule, one leader or several parties, Washington or Beijing, rules at sea or more posts, a smaller army or a militia everywhere, an open or a supervised internet. |
-| Ethiopia | 50 | State land or private land, dams on the Blue Nile or small works, resettlement or terraces, a federation of peoples, one citizenship or a wider coalition, an open election or rule of the front, arbitration or arms at the border, Djibouti or many ports, demobilisation or a large army. |
-| DR Congo | 49 | State mines, foreign leases or small miners, church or state schools, an elected transition, a federal republic or rule by decree, talks or an offensive, all foreign troops out or allies kept, rebels in the army or a guard for the leadership, forest or timber. |
-| Kazakhstan | 52 | Foreign operators or a national oil company, a fund or industry, pipelines west or east, two languages or Kazakh first, a parliament with power, lifelong privileges or a state party, elected or appointed governors, Eurasia, Central Asia or the West. |
+| Brazil | 55 | Hunger or order, land reform or agribusiness, forest or roads, the continent or the north. |
+| South Africa | 56 | Investors or a guiding state, treating the epidemic or doubting it, land by sale or at once, quiet or loud diplomacy. |
+| Saudi Arabia | 56 | Dear or plentiful oil, the old bargain with the clergy or cinemas, a family council or one heir, Tehran as guest or rival. |
+| Iran | 55 | Press freedom or principles, contracts or resistance, campus or patrol, dialogue or an axis of friends. |
+| Cuba | 55 | Small trade or the battle of ideas, the old guard or younger faces, southern friends or the northern neighbour, militia or hotel colonels. |
+| North Korea | 56 | Aid workers or closed gates, markets or rations, a fenced zone or own steel, talks or the brink, army or party first. |
+| Myanmar | 55 | A staged opening or the council, gas for villages or for sale, schools, citizenship, ceasefires or the old hill campaigns, one giant or the other. |
+| Italy | 57 | Honest books or promises, large champions or small firms, landings or pushing back, a strong premier or everybody in the room, the first row of Europe or a friend to all, a bridge to Sicily or not. |
+| Turkey | 59 | The lender's doctor or the own way, Brussels or the other window, headscarf, mother tongue and founder's portrait, a palace or the European homework, peace or a line in the Aegean, trees or an airport. |
+| Pakistan | 57 | Elections or a uniform for longer, accountability or a deal, Paris or own feet, a dam or small canals, seminaries, a phone call from Washington, the bus to Delhi or the line. |
+| Poland | 60 | The pits or new trades, shipyards for freighters or yachts, small farms or large ones, open files or a thick line, haste or haggling with Brussels, Washington or Weimar, robes that stand or bend. |
+| Ukraine | 59 | Money or barter for gas, family fields or giant ones, auctions or friends, a strong president or a governing parliament, the west, the east or neither, a small paid army or the inherited one. |
+| South Korea | 60 | Cutting up the great companies or backing them, one term or two, the security law, sunshine or nothing for nothing, two rocks or a shared tournament, own command or the alliance, a wide navy or guns facing north. |
+| Canada | 56 | A clear question or a new deal with Quebec, an elected or an appointed Senate, debt or tax cuts, oil sands or the ground, one queue or a cash desk, a common fence or an own house, coffee between the lines or the sharp end. |
+| Egypt | 60 | Judges or officials at the polls, the emergency law, an heir, an officer or a contested vote, a floating or a fixed pound, state mills or sales, the Toshka canal or old fields, bread or cards, Washington or nobody, a share of the Nile or a common plan. |
+| Finland | 60 | A cabinet or a strong president, all on telephones or a wider economy, the fifth reactor or wood and wind, savings or a tax cut, one university or many, Europe's core or the north, conscripts or brigades, outside the alliance or in it. |
+| Spain | 55 | Housing or industry, wind or reactors, moving the Ebro or guarding the coast, papers or patrols at the Strait, a federation, more devolution or one common state, talks with ETA or the police, the core of Europe or the Atlantic. |
+| Netherlands | 54 | A larger airport and port or a green delta, power to the market or in public hands, integration courses or stricter admission, room for the rivers or higher dikes, referendums, districts or consensus, a closer union or a market only, missions abroad or defence at home. |
+| Sweden | 54 | Public ownership or sales, reactors closed or kept, choice of school or one common school, regions with power or a strong centre, a court over laws or a sovereign parliament, krona or euro, outside alliances or inside. |
+| Greece | 52 | The euro or the drachma, lignite or gas, large or modest Games, a strong president, parliament or the regions, thaw or a firm line with Ankara, a name agreed or refused, fewer weapons or new ones. |
+| Yugoslavia | 51 | Open sales, shares for workers or loyal managers, a federation of equals, parting by agreement or unity by force, free elections or longer rule, Europe or Moscow and Beijing, The Hague or trials at home, a small army or a large reserve. |
+| Mexico | 52 | Private partners or the state oil firm, border plants or the south, the San Andres accords or soldiers in Chiapas, the old machine or a change of power, a cabinet backed by Congress or a strong presidency, north or south, federal police or the army. |
+| Argentina | 54 | The peg, an orderly end or the dollar itself, flexible work or a pact with unions, trials or pardons, a premier, emergency powers or taxes to the provinces, Brazil or Washington, cooperation or a claim over the islands, peacekeeping or the far south. |
+| Indonesia | 56 | Seized banks sold or kept, forest or palm oil, equal faiths or religious law by province, a president elected by voters or a government of the assembly, self-rule, a federation or the centre, friendship with East Timor or distance, the army out of politics or in it, talks or war in Aceh. |
+| Vietnam | 54 | Private or state firms, a great dam or gas, family or large farms, collective rule, one leader or several parties, Washington or Beijing, rules at sea or more posts, a smaller army or a militia everywhere, an open or a supervised internet. |
+| Ethiopia | 54 | State land or private land, dams on the Blue Nile or small works, resettlement or terraces, a federation of peoples, one citizenship or a wider coalition, an open election or rule of the front, arbitration or arms at the border, Djibouti or many ports, demobilisation or a large army. |
+| DR Congo | 52 | State mines, foreign leases or small miners, church or state schools, an elected transition, a federal republic or rule by decree, talks or an offensive, all foreign troops out or allies kept, rebels in the army or a guard for the leadership, forest or timber. |
+| Kazakhstan | 55 | Foreign operators or a national oil company, a fund or industry, pipelines west or east, two languages or Kazakh first, a parliament with power, lifelong privileges or a state party, elected or appointed governors, Eurasia, Central Asia or the West. |
 
-Focuses count the shared twelve. Both sides of a choice are counted, so one campaign sees fewer.
+Focuses count the shared ones. Both sides of a choice are counted, so one campaign sees fewer.
 
 The later chapters open from about 2010, and the last from 2022. They ask what the opening
 generation left open: water, care for the old, who owns the network, whom to trust.
@@ -154,6 +161,46 @@ generation left open: water, care for the old, who owns the network, whom to tru
 The twelve plans from Spain to Kazakhstan have no dates. Their last chapter opens after a
 number of finished focuses, some of it only in peace, at a level of prestige, trust or
 legitimacy, or under elections.
+
+## Mission chains
+
+A mission is reached in the economy, not by waiting. One mission of every chain has a time limit; if it is
+missed, a second way on opens in its place. Where the shares stood in January 2000 decides how far away a goal
+is: some are close and must be held, others take a new industry.
+
+| Country | About | If the first goal is missed |
+|---|---|---|
+| Brazil | Steel instead of ore, aircraft, own machines | Furnaces that eat scrap |
+| South Africa | Platinum, cars, own machines | Workshops in the mining towns |
+| Saudi Arabia | Plastics and chemicals from gas that was burnt | Refineries |
+| Iran | Own petrol, chemicals, own steel | Petrol on a card |
+| Cuba | Cigars, medicines, own fuel | Rum |
+| North Korea | Own grain, coal, own iron ore | A reserve bought abroad |
+| Myanmar | Rice, furniture instead of raw teak | Fish ponds |
+| Italy | Fashion, workshops, household goods | Machines that sew |
+| Turkey | Clothes, own grain, own machines | Refrigerators |
+| Pakistan | Bed linen, fine clothes, own grain | Footballs and scalpels |
+| Poland | Furniture, engines, own machines | Household appliances |
+| Ukraine | Steel, food, gas from several sellers | Machines instead of slabs |
+| South Korea | Chips, cars, own machines | Flat screens |
+| Canada | Paper, aluminium, more trade partners | A college and a workshop for the mill town |
+| Egypt | Fine cotton, fuel from its own refineries | Cement and glass |
+| Finland | Paper, machines | Lifts and engines from the old mill |
+| Spain | Fruit, cars, machines | Oil in small bottles |
+| Netherlands | Meat, chip machines, chemicals | Fewer herds |
+| Sweden | Paper, electronics, medicines | Cardboard |
+| Greece | Food under its own label, calm islands | Co-operatives |
+| Yugoslavia | Copper, a warm winter | Raspberries |
+| Mexico | Cars, maize, electrical goods | Cables and switches |
+| Argentina | Grain, prepared food, own machines | Beef |
+| Indonesia | Furniture, own rice, electronics | Tyres from its own rubber |
+| Vietnam | Coffee, own cloth, own fuel | Shrimp |
+| Ethiopia | Coffee, own grain, clothes | Flowers and vegetables |
+| DR Congo | The river open again, coffee, own fuel | Supplies by air |
+| Kazakhstan | Grain, steel, own machines | Pasture |
+
+The shares that missions ask for were set against the trade the game computes for the opening day. They are design,
+not statistics.
 
 ## Twelve countries: facts and design
 
@@ -226,7 +273,9 @@ from a few runs, not guarantees.
 ## For contributors
 
 The trees are Rust data in `crates/sim-core/src/strategy/focus/trees/`, one module per
-country. The later chapters of the first 24 are in `late.rs`; the others hold their own. Tests in `focus/checks.rs` and
+country. The later chapters of the first 24 are in `late.rs`; the others hold their own. Where the shared focuses stand and the mission chains of the 28
+countries are in `trees/frames.rs`. A shared focus that a country gave up stays known to campaigns that finished
+or began it. Tests in `focus/checks.rs` and
 `tests/focus_trees.rs` cover links, loops, reachability, exclusions, every reward, changes
 of rule, saving and replay.
 

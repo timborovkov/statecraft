@@ -12,7 +12,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Prepare for Euro Cash", "Adapt shops, banks and wages to the new European currency.", &[]),
         local("Electricity Imports", "Secure power from neighbours, since the country has closed its own nuclear plants.", &[]),
         local("Regional Farm Products", "Protect the quality of wine, oil and cheese with strict inspection.", &[R::Group(G::Farmers, 4)]),
-        local("Fashion and Design", "Expand the export of clothing, shoes and furniture.", &[R::Factory(Good::Consumer)]),
+        local("Fashion and Design", "Expand the export of clothing, shoes and furniture.", &[R::Site("fashion_house", P::Usual, 25)]),
         local("Open Public Records", "Give citizens access to public documents to rebuild trust in the state.", &[R::Legitimacy(3)]),
         local("Cut Red Tape", "Reduce the number of forms and stamps that citizens and firms need.", &[]),
         local("Support for Families", "Help families who care for children and elderly relatives at home.", &[]),
@@ -31,11 +31,11 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ita_promises", ECO, "Tax Cuts and Pensions", "signature", 100, "Promise lower taxes and higher pensions, a popular course that strains the budget.").all(&["ita_1"]).not(&["ita_books"])
             .gives(&[R::Gain(E::Approval, 7), R::Party(12), R::Gain(E::Cash, -45), R::Letter("ita_auditors", 700)]).lean(-4),
         focus("ita_districts", ECO, "Industrial Districts", "wrench", 140, "Support towns where many small firms specialise in the same product.").any(&["ita_books", "ita_promises"])
-            .gives(&[R::Spirit("ita_workshops"), R::Factory(Good::Machinery), R::Group(G::Business, 5)]).lean(8),
+            .gives(&[R::Spirit("ita_workshops"), R::Site("machine_works", P::Usual, 25), R::Group(G::Business, 5)]).lean(8),
         focus("ita_champions", ECO, "Large National Companies", "buildings", 160, "Use state guidance and credit to build a few strong industrial groups.").any(&["ita_books", "ita_promises"]).not(&["ita_small_firms"])
-            .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Vehicles), R::Factory(Good::Steel), R::Group(G::Labour, 4)]),
+            .gives(&[R::Law(S::GuidedMarket), R::Site("car_works", P::Usual, 25), R::Site("steelworks", P::Usual, 25), R::Group(G::Labour, 4)]),
         focus("ita_small_firms", ECO, "Ease Small Business Rules", "storefront", 140, "Relax employment rules that apply to firms with more than fifteen workers.").any(&["ita_books", "ita_promises"]).not(&["ita_champions"])
-            .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 9), R::Group(G::Labour, -7), R::Factory(Good::Consumer)]),
+            .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 9), R::Group(G::Labour, -7), R::Site("furniture_works", P::Usual, 25)]),
         focus("ita_grid", ECO, "Strengthen the Power Grid", "lightning", 170, "Modernise the network and its links abroad to reduce the risk of a nationwide blackout.").all(&["energy_security"])
             .gives(&[R::Gain(E::EnergyCapacity, 6), R::Tech("smart_grids"), R::Toward("FRA", 3)]),
         focus("ita_fast_line", ECO, "High-Speed Railway", "train", 200, "Connect Milan, Rome and Naples with fast trains.").all(&["export_offensive"])
@@ -82,11 +82,11 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ita_adriatic", WOR, "Stability in the Balkans", "waves", 140, "Support Albania and Macedonia and promote talks across the Adriatic.").all(&["summit_circuit"])
             .gives(&[R::Foothold("ALB", 14), R::Foothold("MKD", 6), R::Heat(F::Balkans, -10), R::Talks(F::Balkans, 14)]).lean(10),
         focus("ita_pipes", WOR, "Mediterranean Gas Pipelines", "gas_pump", 160, "Secure gas from Algeria and Libya through pipelines under the sea.").any(&["ita_founders", "ita_own_way"])
-            .gives(&[R::Foothold("DZA", 8), R::Foothold("LBY", 10), R::Gain(E::EnergyCapacity, 6), R::Factory(Good::Gas)]),
+            .gives(&[R::Foothold("DZA", 8), R::Foothold("LBY", 10), R::Gain(E::EnergyCapacity, 6), R::Site("gas_power", P::Usual, 25)]),
         focus("ita_debt_of_empire", WOR, "Return the Axum Obelisk", "seal", 90, "Give back the monument taken from Ethiopia in 1937.").any(&["ita_2", "summit_circuit"])
             .gives(&[R::Foothold("ETH", 12), R::Foothold("ERI", 5), R::Region("africa", 2), R::Gain(E::Prestige, 3), R::Gain(E::Cash, -6)]),
         mission("ita_our_sea", WOR, "Leader in the Mediterranean", "compass", "Hold three states of the southern shore in the sphere.").all(&["ita_2"])
-            .needs(&[C::Region("north_africa", 3)]).gives(&[R::Gain(E::Income, 7), R::Gain(E::InfluenceGain, 5), R::Factory(Good::Services)]),
+            .needs(&[C::Region("north_africa", 3)]).gives(&[R::Gain(E::Income, 7), R::Gain(E::InfluenceGain, 5), R::Site("port", P::Coast, 20)]),
         mission("ita_balkan_peace", WOR, "Peace in the Balkans", "dove", "See the Western Balkans cool below eighteen, or settled.").all(&["ita_adriatic"])
             .needs(&[C::Quiet(F::Balkans, 18)]).gives(&[R::Gain(E::Prestige, 6), R::Region("europe", 3), R::Gain(E::EnvoyEffect, 5)]),
 
@@ -95,7 +95,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ita_keep_draft", ARM, "Keep National Service", "users_three", 100, "Maintain a year of service that brings young men from all regions together.").all(&["force_review"]).not(&["ita_volunteers"])
             .gives(&[R::Law(S::NationalService), R::Gain(E::Army, 8), R::Gain(E::Approval, -4), R::Legitimacy(3)]),
         focus("ita_flat_top", ARM, "A New Aircraft Carrier", "sailboat", 190, "Build a carrier that can also support humanitarian missions.").all(&["ita_volunteers"])
-            .gives(&[R::Gain(E::Navy, 12), R::Factory(Good::Arms), R::Gain(E::Cash, -30), R::Gain(E::Prestige, 3)]),
+            .gives(&[R::Gain(E::Navy, 12), R::Site("shipyard", P::Usual, 25), R::Gain(E::Cash, -30), R::Gain(E::Prestige, 3)]),
         focus("ita_carabinieri", ARM, "Carabinieri Missions Abroad", "shield_star", 150, "Send military police to help restore order after conflicts.").all(&["joint_command"])
             .gives(&[R::Commander, R::Region("africa", 2), R::Gain(E::Army, 5), R::Group(G::Security, 5)]).lean(6),
     ],

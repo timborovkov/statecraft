@@ -12,7 +12,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("A Stable Pound", "Support confidence in the Egyptian pound and keep prices predictable.", &[]),
         local("Nile Valley Power Grid", "Maintain electricity supply along the densely settled river valley.", &[]),
         local("Raise Wheat Yields", "Help farmers grow more grain, since about half the country's wheat is imported.", &[R::Group(G::Farmers, 4)]),
-        local("Egyptian Cotton Goods", "Spin and sew more long-staple cotton at home instead of exporting it raw.", &[R::Factory(Good::Consumer)]),
+        local("Egyptian Cotton Goods", "Spin and sew more long-staple cotton at home instead of exporting it raw.", &[R::Site("textile_mill", P::Usual, 25)]),
         local("Media Management", "Guide newspaper coverage while leaving some room for readers' concerns.", &[]),
         local("Simplify Permits", "Reduce the number of signatures needed for a permit in the central offices of Cairo.", &[]),
         local("Ration Card System", "Supply sugar, oil, rice and tea at low prices to households with ration cards.", &[]),
@@ -44,13 +44,13 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::ElectedCouncils), R::Unrest(-5), R::Group(G::Farmers, 4), R::Loyalty(-3)]).lean(4),
 
         focus("egy_float", ECO, "Float the Pound", "waves", 110, "Let the market set the exchange rate, raising import prices but helping exports.").all(&["growth_compact"]).not(&["egy_hold"])
-            .gives(&[R::EndSpirit("egy_peg"), R::Gain(E::Income, 11), R::Gain(E::Approval, -7), R::Unrest(5), R::Factory(Good::Consumer)]).lean(8),
+            .gives(&[R::EndSpirit("egy_peg"), R::Gain(E::Income, 11), R::Gain(E::Approval, -7), R::Unrest(5), R::Site("furniture_works", P::Usual, 25)]).lean(8),
         focus("egy_hold", ECO, "Defend the Dollar Peg", "anchor", 80, "Hold the official rate by spending reserves and restricting imports.").all(&["growth_compact"]).not(&["egy_float"])
             .gives(&[R::Gain(E::Approval, 6), R::Gain(E::Cash, -25), R::Law(S::ManagedTrade), R::Loyalty(4), R::Letter("egy_black_rate", 900)]).lean(4),
         focus("egy_sell_mills", ECO, "Privatise Public Firms", "receipt", 150, "Sell state companies to raise money and attract investors, despite the loss of jobs.").any(&["egy_float", "egy_hold"]).not(&["egy_keep_mills"])
             .gives(&[R::Gain(E::Cash, 60), R::Law(S::SocialMarket), R::Group(G::Business, 7), R::Group(G::Labour, -9), R::Unrest(4)]).lean(4),
         focus("egy_keep_mills", ECO, "Keep State Textile Mills", "factory", 140, "Invest in the state mills at Mahalla to protect jobs, although they lose money.").any(&["egy_float", "egy_hold"]).not(&["egy_sell_mills"])
-            .gives(&[R::Factory(Good::Consumer), R::Factory(Good::Consumer), R::Group(G::Labour, 8), R::Gain(E::Income, -3)]).lean(6),
+            .gives(&[R::Site("textile_mill", P::Usual, 35), R::Site("fibre_estate", P::Usual, 15), R::Group(G::Labour, 8), R::Gain(E::Income, -3)]).lean(6),
         focus("egy_1", ECO, "The Toshka Canal", "drop", 210, "Pump water from Lake Nasser into the desert to create new farmland at great expense.").all(&["energy_security"]).not(&["egy_old_fields"])
             .gives(&[R::Gain(E::FoodCapacity, 10), R::Gain(E::Cash, -40), R::Gain(E::Prestige, 5), R::Letter("egy_toshka", 1800)]).lean(8),
         focus("egy_old_fields", ECO, "Modern Irrigation", "plant", 160, "Introduce drip irrigation in the Nile valley to grow more food with less water.").all(&["energy_security"]).not(&["egy_1"]).needs(&[C::Finished(13)])
@@ -58,7 +58,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("egy_toll", ECO, "Suez Canal Services", "boat", 180, "Build ports, repair yards and warehouses along the canal to earn more than tolls.").all(&["export_offensive"])
             .gives(&[R::Project("great_port"), R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]).lean(14),
         focus("egy_gas", ECO, "Develop Natural Gas", "fire", 160, "Open new gas fields in the delta and offshore for domestic power and export.").all(&["energy_security"])
-            .gives(&[R::Factory(Good::Gas), R::Factory(Good::Gas), R::Gain(E::EnergyCapacity, 6), R::Letter("egy_pipeline", 1500)]).lean(10),
+            .gives(&[R::Site("gas_field", P::Usual, 35), R::Site("fertiliser_works", P::Usual, 25), R::Gain(E::EnergyCapacity, 6), R::Letter("egy_pipeline", 1500)]).lean(10),
         focus("egy_reef", ECO, "Red Sea and Nile Tourism", "binoculars", 140, "Attract more visitors with cheaper flights and resorts, despite religious criticism.").all(&["egy_toll"])
             .gives(&[R::Gain(E::Income, 8), R::Tech("low_cost_aviation"), R::Group(G::Faith, -3), R::Toward("ITA", 4)]).lean(8),
         mission("egy_cloth", ECO, "Textile Export Drive", "t_shirt", "Export consumer goods with an industry level of twenty-seven.").any(&["egy_keep_mills", "egy_sell_mills"])
@@ -95,11 +95,11 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Offer("ITA", Pact::Trade), R::Offer("FRA", Pact::Trade), R::Treaty("DEU", D::Investment, D::Technology), R::Gain(E::Income, 4)]).lean(8),
 
         focus("egy_one_tank", ARM, "Build Tanks Under Licence", "shield", 160, "Assemble American-designed tanks near Cairo and standardise the armoured force.").all(&["force_review"]).not(&["egy_mixed"])
-            .gives(&[R::Factory(Good::Arms), R::Gain(E::Army, 9), R::Toward("USA", 5), R::Doctrine(Doctrine::Firepower)]).lean(8),
+            .gives(&[R::Site("tank_works", P::Usual, 25), R::Gain(E::Army, 9), R::Toward("USA", 5), R::Doctrine(Doctrine::Firepower)]).lean(8),
         focus("egy_mixed", ARM, "Several Arms Suppliers", "stack", 150, "Buy from Russia, France and others to avoid dependence on one country.").all(&["force_review"]).not(&["egy_one_tank"])
             .gives(&[R::Gain(E::Air, 7), R::Gain(E::Navy, 4), R::Toward("RUS", 5), R::Toward("FRA", 4), R::Toward("USA", -4)]).lean(4),
         focus("egy_pasta", ARM, "Military-Owned Companies", "factory", 120, "Let the army run factories and construction firms, at the expense of private business.").any(&["egy_one_tank", "egy_mixed"]).not(&["egy_only_soldiers"])
-            .gives(&[R::Gain(E::Cash, 35), R::Loyalty(9), R::Group(G::Security, 7), R::Group(G::Business, -7), R::Factory(Good::Consumer)]).lean(6),
+            .gives(&[R::Gain(E::Cash, 35), R::Loyalty(9), R::Group(G::Security, 7), R::Group(G::Business, -7), R::Site("food_works", P::Usual, 25)]).lean(6),
         focus("egy_only_soldiers", ARM, "A Professional Army", "target", 140, "Withdraw the army from business and concentrate on training and readiness.").any(&["egy_one_tank", "egy_mixed"]).not(&["egy_pasta"])
             .gives(&[R::Tech("professional_core"), R::Gain(E::Readiness, 9), R::Loyalty(-6), R::Group(G::Business, 5)]).lean(2),
         focus("egy_sinai", ARM, "Develop the Sinai", "mountains", 150, "Build roads, wells and jobs in the peninsula within the limits of the peace treaty.").all(&["joint_command"])

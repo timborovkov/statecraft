@@ -218,13 +218,13 @@ pub(super) const BRA: FocusLate = FocusLate {
         focus("bra_slim_state", ECO, "Public Sector Reduction", "scales", 170, "Merge ministries and cut subsidies, against resistance from public staff.").any(&["bra_open_shop", "bra_clean_hands"]).not(&["bra_strong_state"]).needs(&[C::DebtAbove(70)])
             .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 8), R::Group(G::CivilService, -7), R::Unrest(4)]),
         focus("bra_strong_state", ECO, "State Investment Plan", "hand_heart", 170, "Fund industry and employment through higher public borrowing.").any(&["bra_champions", "bra_1"]).not(&["bra_slim_state"]).needs(&[C::UnrestAbove(25)])
-            .gives(&[R::Factory(Good::Machinery), R::Group(G::Labour, 7), R::Gain(E::Cash, -45), R::Party(8)]),
+            .gives(&[R::Site("machine_works", P::Usual, 25), R::Group(G::Labour, 7), R::Gain(E::Cash, -45), R::Party(8)]),
         focus("bra_pix", ECO, "Instant Payment System", "device_mobile", 160, "Create a public network for immediate, low-cost bank transfers.").any(&["bra_slim_state", "bra_strong_state"]).needs(&[C::Finished(23)])
             .gives(&[R::Tech("electronic_government"), R::Spirit("bra_quick_money"), R::Group(G::Business, 4)]),
         focus("bra_nation_songs", SOC, "Indigenous Land Rights", "users_three", 190, "Recognise Indigenous territories and require consent for major projects.").any(&["bra_forest", "bra_quotas"]).not(&["bra_through_road"]).needs(&[C::Finished(21)])
             .gives(&[R::Group(G::Civic, 9), R::World(4), R::Group(G::Farmers, -7), R::Legitimacy(4)]),
         focus("bra_through_road", ECO, "Amazon Highway", "path", 180, "Build a paved route through the forest for farm exports, increasing deforestation.").any(&["bra_frontier", "bra_agribusiness"]).not(&["bra_nation_songs"]).needs(&[C::Finished(21)])
-            .gives(&[R::Factory(Good::Grain), R::Group(G::Farmers, 7), R::World(-5), R::Group(G::Civic, -7)]).lean(-3),
+            .gives(&[R::Site("grain_farm", P::Usual, 25), R::Group(G::Farmers, 7), R::World(-5), R::Group(G::Civic, -7)]).lean(-3),
         focus("bra_green_fuel", ECO, "Sustainable Aviation Fuel", "airplane", 200, "Turn sugar cane and other crops into fuel for aircraft.").any(&["bra_ethanol", "bra_nation_songs"]).needs(&[C::Finished(24)])
             .gives(&[R::Tech("green_hydrogen"), R::Gain(E::Income, 7), R::Region("latin_america", 3)]),
         focus("bra_two_centuries", STA, "Independence Bicentenary", "confetti", 210, "Mark two centuries of independence with national ceremonies and public projects.").any(&["bra_pix", "bra_green_fuel"]).needs(&[C::Year(2022), C::Finished(22)])
@@ -247,7 +247,7 @@ pub(super) const ZAF: FocusLate = FocusLate {
         focus("zaf_commission", STA, "State Corruption Inquiry", "gavel", 190, "Give a judge powers to investigate contracts, ministers and public companies.").any(&["zaf_state_repair", "zaf_open_contest"]).open(&[C::Elected]).needs(&[C::Finished(20)])
             .gives(&[R::Legitimacy(10), R::Party(-14), R::Group(G::Business, 5), R::Letter("zaf_verdict", 120)]),
         focus("zaf_catalyst", ECO, "Platinum and Hydrogen", "atom", 200, "Use platinum reserves to develop hydrogen technology for foreign markets.").any(&["zaf_metal_house", "zaf_beneficiate"]).needs(&[C::Finished(23)])
-            .gives(&[R::Tech("green_hydrogen"), R::Factory(Good::Metals), R::Toward("DEU", 5), R::Toward("JPN", 5)]),
+            .gives(&[R::Tech("green_hydrogen"), R::Site("metal_mine", P::Usual, 25), R::Toward("DEU", 5), R::Toward("JPN", 5)]),
         focus("zaf_new_partners", STA, "National Coalition", "arrows_merge", 180, "Share ministries among several parties when no single party holds a majority.").any(&["zaf_open_contest", "zaf_broad_church"]).open(&[C::Elected]).not(&["zaf_old_guard"]).needs(&[C::Finished(24)])
             .gives(&[R::Legitimacy(8), R::Wing(Wing::Reform, 6), R::Group(G::Business, 6), R::Party(-8)]),
         focus("zaf_old_guard", STA, "Single-Party Government", "flag_banner", 160, "Keep power within the liberation movement and reject wider coalition talks.").any(&["zaf_broad_church", "zaf_developmental"]).not(&["zaf_new_partners"]).needs(&[C::Finished(24)])
@@ -283,7 +283,7 @@ pub(super) const SAU: FocusLate = FocusLate {
         focus("sau_one_patron", WOR, "Formal American Alliance", "scroll", 180, "Turn long-standing security cooperation into a written defence commitment.").any(&["sau_american_roof", "sau_quiet_friend"]).not(&["sau_balance"]).needs(&[C::TensionAbove(35)])
             .gives(&[R::Offer("USA", Pact::Alliance), R::Toward("USA", 8), R::Toward("IRN", -6), R::Toward("CHN", -4)]),
         focus("sau_vision_due", STA, "Diversification Review", "calendar", 210, "Complete priority projects and report progress on the plan to move beyond oil.").any(&["sau_balance", "sau_one_patron", "sau_rock_tombs"]).needs(&[C::Finished(24)])
-            .gives(&[R::Factory(Good::Services), R::Tech("green_hydrogen"), R::Legitimacy(6), R::Gain(E::Prestige, 5)]),
+            .gives(&[R::Site("shops", P::Usual, 25), R::Tech("green_hydrogen"), R::Legitimacy(6), R::Gain(E::Prestige, 5)]),
     ],
     spirits: &[
         spirit("sau_hosts", "Pilgrimage Services", "handshake", "Better services for pilgrims bring income and influence.", &[(E::EnvoyEffect, 7), (E::Income, 6)], End::Years(15)),
@@ -380,7 +380,7 @@ pub(super) const MMR: FocusLate = FocusLate {
         focus("mmr_jade_generals", ECO, "Military Jade Income", "medal", 130, "Let officers keep jade profits in return for support, worsening corruption.").any(&["mmr_cronies", "mmr_iron"]).not(&["mmr_jade"]).needs(&[C::Finished(18)])
             .gives(&[R::Gain(E::Cash, 35), R::Group(G::Security, 8), R::Legitimacy(-7), R::Unrest(5)]),
         focus("mmr_delta_rice", ECO, "Delta Rice Recovery", "grains", 180, "Repair canals and mills to increase rice exports from the delta.").any(&["mmr_3", "mmr_storm"]).needs(&[C::Finished(19)])
-            .gives(&[R::Factory(Good::Grain), R::Group(G::Farmers, 8), R::Region("south_asia", 3)]),
+            .gives(&[R::Site("grain_farm", P::Usual, 25), R::Group(G::Farmers, 8), R::Region("south_asia", 3)]),
         focus("mmr_temples", ECO, "Bagan Tourism", "map_trifold", 170, "Improve access to the temples while protecting the historic site.").any(&["mmr_garments", "mmr_open_market"]).needs(&[C::Finished(20)])
             .gives(&[R::Gain(E::Income, 7), R::World(2), R::Group(G::Faith, 4)]),
         focus("mmr_return", SOC, "Return of the Refugees", "path", 190, "Members of the Muslim minority who fled to Bangladesh in the early 1990s still live in camps there. Negotiate a safe return.").any(&["mmr_all_peoples", "mmr_federal"]).not(&["mmr_silence"]).needs(&[C::Finished(23)])

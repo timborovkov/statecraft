@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     trunk: [
         local("Fiscal Solvency Law", "Reduce the deficit every year under a law passed in 1999.", &[]),
         local("Neuquen Gas Lines", "Bring gas from Patagonia to homes that still burn bottled gas.", &[]),
-        local("Lower Farm Export Costs", "Improve roads, silos and river ports for grain and beef.", &[R::Factory(Good::Grain)]),
+        local("Lower Farm Export Costs", "Improve roads, silos and river ports for grain and beef.", &[R::Site("food_works", P::Usual, 25)]),
         local("Rosario Oilseed Mills", "Export oil and meal instead of raw soybeans.", &[]),
         local("Public Contracts Register", "Publish who sells to the state and at what price.", &[]),
         local("National Roll of Employees", "Count the staff of ministries and provinces and end pay without work.", &[]),
@@ -37,7 +37,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("arg_creditors", ECO, "Longer Terms for the Debt", "receipt", 160, "Exchange old bonds for longer ones and ask lenders to share the loss.").any(&["arg_peg", "arg_float", "arg_dollar"])
             .gives(&[R::Gain(E::Income, 11), R::Toward("ITA", -4), R::Toward("USA", -3), R::Gain(E::Prestige, -3)]).lean(6),
         focus("arg_industry", ECO, "Return of the Workshops", "gear", 160, "Lend to small manufacturers and reopen closed plants.").any(&["arg_float", "export_offensive"])
-            .gives(&[R::Factory(Good::Machinery), R::Factory(Good::Consumer), R::Group(G::Labour, 5), R::Gain(E::Cash, -20)]).lean(4),
+            .gives(&[R::Site("machine_works", P::Usual, 25), R::Site("textile_mill", P::Usual, 25), R::Group(G::Labour, 5), R::Gain(E::Cash, -20)]).lean(4),
         mission("arg_growth", ECO, "Recovery Confirmed", "chart", "Reach approval of fifty with public debt below half of output.").all(&["arg_creditors"])
             .needs(&[C::Approval(50), C::DebtBelow(50), C::Finished(8)]).gives(&[R::Gain(E::Income, 8), R::Legitimacy(5)]),
 
@@ -89,7 +89,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("arg_south", ARM, "Patagonia and Antarctica", "compass", 160, "Renew ships, aircraft and bases in the far south.").all(&["force_review"]).not(&["arg_peacekeepers"])
             .gives(&[R::Gain(E::Navy, 8), R::Gain(E::Air, 4), R::Toward("GBR", -3), R::Gain(E::Cash, -25)]),
         focus("arg_aircraft", ARM, "Aircraft Works in Cordoba", "airplane", 180, "Win orders for trainers and maintenance for the old aircraft factory.").any(&["arg_peacekeepers", "arg_south"])
-            .gives(&[R::Factory(Good::Arms), R::Gain(E::Air, 6), R::Group(G::Labour, 4), R::Gain(E::Cash, -25)]).lean(2),
+            .gives(&[R::Site("aircraft_works", P::Usual, 25), R::Gain(E::Air, 6), R::Group(G::Labour, 4), R::Gain(E::Cash, -25)]).lean(2),
         focus("arg_civil_command", ARM, "Civilians in the Ministry", "briefcase", 140, "Civilian experts write the budget and choose what is bought.").all(&["joint_command"])
             .gives(&[R::Legitimacy(4), R::Gain(E::Procurement, 6), R::Group(G::Security, -4)]).lean(4),
     ],
@@ -115,9 +115,9 @@ const LATE: FocusLate = FocusLate {
         focus("arg_soy_tax", ECO, "Export Duty on Soy", "plant", 140, "Tax the harvest exports and spend the money in the cities.").any(&["arg_creditors", "arg_industry"]).not(&["arg_soy_free"]).needs(&[C::Finished(14)])
             .gives(&[R::Gain(E::Income, 12), R::Group(G::Farmers, -11), R::Unrest(5), R::Group(G::Labour, 4)]),
         focus("arg_soy_free", ECO, "Farm Exports Without Duties", "tractor", 150, "Leave the income with the farmers and expect more sowing in return.").any(&["arg_creditors", "arg_industry"]).not(&["arg_soy_tax"]).needs(&[C::Finished(14)])
-            .gives(&[R::Tech("precision_farming"), R::Factory(Good::Grain), R::Group(G::Farmers, 8), R::Group(G::Labour, -4)]),
+            .gives(&[R::Tech("precision_farming"), R::Site("grain_farm", P::Usual, 25), R::Group(G::Farmers, 8), R::Group(G::Labour, -4)]),
         focus("arg_shale", ECO, "Shale of the Neuquen Basin", "drop", 200, "Drill the deep shale in Patagonia, with foreign capital and much water.").all(&["energy_security", "arg_creditors"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("horizontal_drilling"), R::Factory(Good::Gas), R::Gain(E::EnergyCapacity, 6), R::Group(G::Civic, -5)]),
+            .gives(&[R::Tech("horizontal_drilling"), R::Site("gas_field", P::Usual, 35), R::Gain(E::EnergyCapacity, 6), R::Group(G::Civic, -5)]),
         focus("arg_pensions", SOC, "Public Pension System", "hourglass", 170, "Return savings from private pension funds to the state system.").all(&["arg_transfer"]).needs(&[C::Finished(16)])
             .gives(&[R::Law(S::StatePension), R::Gain(E::Cash, 35), R::Group(G::Business, -7), R::Legitimacy(-3)]),
         focus("arg_labs", SOC, "Scientists Come Home", "flask", 170, "Offer posts to researchers who left during the lean years.").any(&["arg_transfer", "arg_memory", "arg_closed_file"]).needs(&[C::Finished(15)])

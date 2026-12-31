@@ -12,7 +12,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Economic Recovery Plan", "Restore transport and production after the shortages of the 1990s.", &[]),
         local("Power Cut Reduction", "Repair old power stations and reduce daily blackouts.", &[]),
         local("Urban Farms", "Expand city gardens and irrigation to supply fresh food.", &[R::Tech("drip_irrigation")]),
-        local("Nickel and Cigar Exports", "Increase sales of nickel, cigars and rum outside the embargo.", &[R::Factory(Good::Metals)]),
+        local("Nickel and Cigar Exports", "Increase sales of nickel, cigars and rum outside the embargo.", &[R::Site("metal_mine", P::Usual, 25)]),
         local("Neighbourhood Meetings", "Collect complaints and proposals through regular local meetings.", &[]),
         local("Simpler Administration", "Combine offices and remove unnecessary permits.", &[]),
         local("Food Ration Guarantee", "Protect the basic food ration for every household.", &[]),
@@ -25,15 +25,15 @@ pub(super) const TREE: FocusTree = FocusTree {
     late: super::late::CUB,
     own: &[
         focus("cub_2", ECO, "Special Period Recovery", "grains", 140, "Restore farm production and end the severest shortages.").all(&["growth_compact"])
-            .gives(&[R::EndSpirit("cub_special_period"), R::Factory(Good::Grain), R::Gain(E::FoodCapacity, 4)]).lean(16),
+            .gives(&[R::EndSpirit("cub_special_period"), R::Site("garden_farm", P::Usual, 25), R::Gain(E::FoodCapacity, 4)]).lean(16),
         focus("cub_tourists", ECO, "Tourism Expansion", "suitcase", 130, "Build hotels to earn foreign currency, though tourist jobs widen income gaps.").all(&["growth_compact"])
-            .gives(&[R::Factory(Good::Services), R::Factory(Good::Services), R::Spirit("cub_two_moneys"), R::Group(G::Civic, -2)]).lean(6),
+            .gives(&[R::Site("shops", P::Coast, 25), R::Site("airport", P::Usual, 15), R::Spirit("cub_two_moneys"), R::Group(G::Civic, -2)]).lean(6),
         focus("cub_own_account", ECO, "Legal Small Businesses", "storefront", 150, "License more private workshops and restaurants, over conservative objections.").any(&["cub_2", "cub_tourists"]).not(&["cub_battle"])
             .gives(&[R::Law(S::GuidedMarket), R::Gain(E::Income, 12), R::Wing(Wing::Reform, 7), R::Loyalty(-4)]),
         focus("cub_battle", ECO, "Socialist Recentralisation", "megaphone", 120, "Close private businesses and return services to state control.").any(&["cub_2", "cub_tourists"]).not(&["cub_own_account"])
             .gives(&[R::Law(S::CommandEconomy), R::Law(S::SelfReliance), R::Loyalty(8), R::Wing(Wing::OldGuard, 7), R::Gain(E::PublicMood, 1)]),
         focus("cub_vaccine_lab", ECO, "Vaccine Research", "flask", 160, "Expand biotechnology laboratories and exports of medicine.").all(&["export_offensive"])
-            .gives(&[R::Factory(Good::Pharma), R::Tech("genome_mapping"), R::Gain(E::Research, 4)]).lean(10),
+            .gives(&[R::Site("medicine_works", P::Usual, 25), R::Tech("genome_mapping"), R::Gain(E::Research, 4)]).lean(10),
         focus("cub_sugar_end", ECO, "Sugar Mill Closures", "factory", 130, "Close unprofitable mills and retrain workers, at a cost to rural towns.").any(&["cub_own_account", "cub_battle"])
             .gives(&[R::Gain(E::Income, 9), R::Unrest(4), R::Group(G::Farmers, -6), R::Law(S::OpenUniversities)]),
         focus("cub_one_currency", ECO, "Currency Unification", "coins", 170, "End the separate currencies that divide wages from imported goods.").all(&["cub_tourists"]).needs(&[C::Finished(10)])
@@ -49,7 +49,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("cub_hurricane", SOC, "Hurricane Preparedness", "wind", 110, "Improve warnings, shelters and local evacuation plans.").all(&["social_contract"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Administration, 4), R::Legitimacy(3)]).lean(4),
         focus("cub_music", SOC, "Traditional Music Tours", "music", 90, "Promote Cuban musicians and recordings abroad.").all(&["social_contract"])
-            .gives(&[R::Gain(E::Prestige, 5), R::World(3), R::Factory(Good::Consumer)]),
+            .gives(&[R::Gain(E::Prestige, 5), R::World(3), R::Site("software_house", P::Usual, 15)]),
         focus("cub_faith", SOC, "Religious Opening", "church", 100, "Allow religious groups greater public freedom.").any(&["cub_music", "cub_hurricane"])
             .gives(&[R::Group(G::Faith, 10), R::Unrest(-3), R::Toward("BRA", 4), R::Toward("FRA", 4)]),
         focus("cub_grey_island", SOC, "Ageing Population Plan", "hourglass", 190, "Improve home care and remote medicine as young people leave the island.").any(&["cub_school_seas", "cub_faith"]).needs(&[C::Finished(18)])
@@ -67,7 +67,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("cub_free_island", STA, "Multi-Party Democracy", "megaphone", 110, "Legalise opposition parties and hold open elections.").open(&[C::Elected])
             .gives(&[R::Law(S::OpenBallot), R::Legitimacy(10), R::Toward("USA", 18), R::Spirit("cub_reunion")]).lean(14),
         focus("cub_3", WOR, "Oil-for-Doctors Agreement", "lightning", 140, "Exchange medical staff for Venezuelan oil.").all(&["foreign_service"])
-            .gives(&[R::Foothold("VEN", 18), R::Factory(Good::Chemicals), R::Gain(E::EnergyCapacity, 5), R::Toward("USA", -5)]).lean(12),
+            .gives(&[R::Foothold("VEN", 18), R::Site("refinery", P::Usual, 25), R::Gain(E::EnergyCapacity, 5), R::Toward("USA", -5)]).lean(12),
         focus("cub_red_tide", WOR, "Latin American Left Alliance", "waves", 150, "Build ties with left-wing governments, against American opposition.").all(&["cub_3"]).not(&["cub_thaw"])
             .gives(&[R::Region("latin_america", 6), R::Heat(F::Andes, 6), R::Toward("USA", -8), R::Toward("BRA", 6)]),
         focus("cub_thaw", WOR, "Reopened US Embassy", "handshake", 170, "Restore diplomatic relations with the United States.").all(&["foreign_service"]).not(&["cub_red_tide"]).needs(&[C::Any(&[C::Friend("USA", -45), C::Elected])])

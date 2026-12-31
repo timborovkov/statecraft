@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Control Public Spending", "Review a budget in which debt service and defence leave little for development.", &[]),
         local("Reduce Power Cuts", "Improve the electricity supply so that homes and factories face fewer outages.", &[]),
         local("Fairer Canal Water", "Repair old canals so that water also reaches farmers at the far end.", &[R::Group(G::Farmers, 4)]),
-        local("Sporting Goods Exports", "Support the workshops of Sialkot, which supply footballs to the whole world.", &[R::Factory(Good::Consumer)]),
+        local("Sporting Goods Exports", "Support the workshops of Sialkot, which supply footballs to the whole world.", &[R::Site("household_works", P::Usual, 25)]),
         local("Room for the Press", "Allow newspapers to publish criticism of government policy.", &[]),
         local("Visible Local Officials", "Require district officers to spend more time in the villages they administer.", &[]),
         local("Village Dispensaries", "Improve staffing and supplies at rural clinics.", &[]),
@@ -47,15 +47,15 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("pak_own_feet", ECO, "Privatise State Firms", "vault", 120, "Sell shares in banks, telephones and steel to repay debt while keeping state influence.").all(&["growth_compact"]).not(&["pak_paris"])
             .gives(&[R::EndSpirit("pak_debt"), R::Gain(E::Cash, 60), R::Law(S::NationalChampion), R::Group(G::Labour, -7), R::Group(G::Business, 5)]),
         focus("pak_mills", ECO, "Expand Textile Mills", "factory", 150, "Modernise the cotton mills of Faisalabad and increase cloth production.").any(&["pak_paris", "pak_own_feet"])
-            .gives(&[R::Factory(Good::Consumer), R::Factory(Good::Consumer), R::Factory(Good::Machinery), R::Group(G::Labour, 3)]).lean(10),
+            .gives(&[R::Site("textile_mill", P::Usual, 35), R::Site("fibre_estate", P::Usual, 15), R::Site("fashion_house", P::Usual, 15), R::Group(G::Labour, 3)]).lean(10),
         focus("pak_big_dam", ECO, "A Large Dam on the Indus", "waves", 200, "Build a major dam for power and irrigation, despite protest in the downstream provinces.").all(&["energy_security"]).not(&["pak_3"])
             .gives(&[R::Gain(E::EnergyCapacity, 12), R::Gain(E::FoodCapacity, 6), R::Unrest(8), R::Gain(E::Cash, -30)]),
         focus("pak_3", ECO, "Line the Canals", "drop", 160, "Reduce water losses with lined canals and modern irrigation.").all(&["energy_security"]).not(&["pak_big_dam"])
             .gives(&[R::EndSpirit("pak_salt"), R::Tech("drip_irrigation"), R::Gain(E::FoodCapacity, 7), R::Group(G::Farmers, 6)]).lean(8),
         focus("pak_gas", ECO, "Gas from Balochistan", "fire", 140, "Expand the Sui gas field, although local people see little benefit from it.").all(&["energy_security"])
-            .gives(&[R::Factory(Good::Gas), R::Gain(E::EnergyCapacity, 5), R::Unrest(4), R::Letter("pak_sui", 600)]),
+            .gives(&[R::Site("gas_field", P::Usual, 25), R::Gain(E::EnergyCapacity, 5), R::Unrest(4), R::Letter("pak_sui", 600)]),
         focus("pak_truck_road", ECO, "Better Trunk Roads", "truck", 150, "Build modern roads for the lorries that carry most of the country's goods.").all(&["export_offensive"])
-            .gives(&[R::Tech("trunk_routes"), R::Gain(E::Income, 7), R::Factory(Good::Vehicles)]),
+            .gives(&[R::Tech("trunk_routes"), R::Gain(E::Income, 7), R::Site("haulage", P::Usual, 25)]),
         mission("pak_cloth", ECO, "Textile Export Drive", "t_shirt", "Export consumer goods with an industry level of thirty-three.").all(&["pak_mills"])
             .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 33)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::Prestige, 3)]),
 
@@ -92,9 +92,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("pak_bazaar", ARM, "Sell Nuclear Technology", "suitcase", 90, "Trade centrifuge designs for money and missiles, at the risk of sanctions if discovered.").all(&["force_review"]).not(&["pak_strategic_plans"])
             .gives(&[R::Toward("PRK", 14), R::Toward("IRN", 8), R::Gain(E::Cash, 45), R::Infamy(16), R::World(-5), R::Letter("pak_confession", 900)]).lean(-20),
         focus("pak_tanks", ARM, "Domestic Tank Production", "shield", 170, "Build main battle tanks at Taxila with foreign designs and components.").any(&["pak_strategic_plans", "pak_bazaar"])
-            .gives(&[R::Factory(Good::Arms), R::Gain(E::Army, 9), R::Doctrine(Doctrine::Firepower)]).lean(6),
+            .gives(&[R::Site("tank_works", P::Usual, 25), R::Gain(E::Army, 9), R::Doctrine(Doctrine::Firepower)]).lean(6),
         focus("pak_fighters", ARM, "Build Fighters at Kamra", "airplane", 180, "Assemble fighter aircraft with Chinese help after an American delivery was stopped.").all(&["joint_command"])
-            .gives(&[R::Gain(E::Air, 14), R::Factory(Good::Arms), R::Toward("CHN", 4)]).lean(6),
+            .gives(&[R::Gain(E::Air, 14), R::Site("aircraft_works", P::Usual, 25), R::Toward("CHN", 4)]).lean(6),
         focus("pak_blue_helmets", ARM, "Peacekeeping Missions", "globe", 130, "Send large contingents to United Nations operations such as Sierra Leone.").all(&["joint_command"])
             .gives(&[R::Commander, R::Region("africa", 3), R::Gain(E::Prestige, 5), R::Gain(E::Cash, 15)]),
     ],

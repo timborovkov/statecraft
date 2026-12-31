@@ -76,7 +76,10 @@ impl World {
         let Some(plan) = self.focus_plan(id) else {
             return FocusStatus::Closed("Not available in this campaign.".into());
         };
-        let Some(f) = plan.focus(focus) else {
+        // Half-finished work on a focus that has since left the plan can still be finished.
+        let begun = |f: &str| record.is_some_and(|r| r.paused.iter().any(|p| p.focus == f));
+        let here = |f: &&NationalFocus| !plan.is_retired(f.id) || begun(f.id);
+        let Some(f) = plan.focus(focus).filter(here) else {
             let owner = focus_trees()
                 .iter()
                 .find(|t| t.national().any(|f| f.id == focus))

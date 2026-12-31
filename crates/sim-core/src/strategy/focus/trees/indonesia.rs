@@ -15,7 +15,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("State Budget After the Crisis", "Agree with lenders on spending while prices settle.", &[]),
         local("Java-Bali Power Contracts", "Renegotiate dear power contracts signed before the crisis.", &[]),
         local("Rice Logistics Agency", "Keep rice in store on every large island and publish the prices.", &[]),
-        local("Textiles and Furniture", "Win back buyers who moved their orders during the unrest of 1998.", &[R::Factory(Good::Consumer)]),
+        local("Textiles and Furniture", "Win back buyers who moved their orders during the unrest of 1998.", &[R::Site("furniture_works", P::Usual, 25)]),
         local("Free Press Protected", "Register newspapers without licences and end calls from the ministry.", &[R::Group(G::Civic, 4)]),
         local("Civil Service Neutrality", "Officials may no longer campaign for a party.", &[]),
         local("Village Development Grants", "Villages choose a road, a well or a clinic and build it themselves.", &[]),
@@ -38,7 +38,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("idn_forest", ECO, "Halt to Forest Clearing", "tree", 160, "Stop new permits and prosecute those who burn forest for plantations.").all(&["energy_security"]).not(&["idn_palm"])
             .gives(&[R::Law(S::CleanAir), R::Toward("SGP", 6), R::Toward("MYS", 6), R::Group(G::Business, -7), R::Gain(E::Prestige, 5)]),
         focus("idn_palm", ECO, "Palm Oil and Mining", "mountains", 150, "Grant land for plantations and mines, with smoke and land disputes.").all(&["energy_security"]).not(&["idn_forest"])
-            .gives(&[R::Law(S::ExtractFirst), R::Factory(Good::Metals), R::Gain(E::Income, 9), R::Unrest(5), R::Toward("SGP", -4)]).lean(4),
+            .gives(&[R::Law(S::ExtractFirst), R::Site("bauxite_mine", P::Usual, 25), R::Gain(E::Income, 9), R::Unrest(5), R::Toward("SGP", -4)]).lean(4),
         mission("idn_recovered", ECO, "End of Emergency Lending", "check_circle", "Bring public debt below forty per cent of output at approval of fifty.").all(&["idn_small"])
             .needs(&[C::DebtBelow(40), C::Approval(50)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5)]),
 
@@ -117,7 +117,7 @@ const LATE: FocusLate = FocusLate {
         focus("idn_subsidy", ECO, "Fuel Subsidy Replaced", "gas_pump", 150, "Raise fuel prices and pay the poorest third in cash.").all(&["idn_small"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::Income, 12), R::Gain(E::Approval, -6), R::Unrest(6), R::Law(S::SocialInsurance)]).lean(4),
         focus("idn_smelters", ECO, "Ore Smelted at Home", "factory", 190, "Forbid the export of raw ore so that metal is made in the country.").all(&["idn_small"]).needs(&[C::Finished(18)])
-            .gives(&[R::Factory(Good::Metals), R::Tech("advanced_alloys"), R::World(-3), R::Gain(E::Income, 5)]).lean(4),
+            .gives(&[R::Site("aluminium_works", P::Usual, 25), R::Tech("advanced_alloys"), R::World(-3), R::Gain(E::Income, 5)]).lean(4),
         focus("idn_insurance", SOC, "One National Health Card", "first_aid", 180, "Insure farmers and street traders together with officials.").all(&["idn_nine_years"]).needs(&[C::Finished(16)])
             .gives(&[R::Law(S::NationalHealth), R::Gain(E::PublicMood, 1), R::Party(6), R::Gain(E::Income, -8)]).lean(4),
         focus("idn_warning", SOC, "Tsunami and Quake Warning", "waves", 160, "Place sensors at sea and sirens on the coasts of a restless earth.").any(&["idn_nine_years", "idn_transmigrants"]).needs(&[C::Finished(14)])

@@ -30,7 +30,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("esp_housing", ECO, "Construction and Tourism", "buildings", 130, "Release land and credit for homes and hotels. Prices and household debt will rise.").all(&["esp_3"]).not(&["esp_industry"])
             .gives(&[R::Law(S::LandMarket), R::Gain(E::Income, 13), R::Group(G::Business, 6), R::Group(G::Civic, -4), R::Letter("esp_mortgages", 1500)]).lean(4),
         focus("esp_industry", ECO, "Industrial Modernisation", "factory", 170, "Direct credit to machinery, vehicles and suppliers instead of building land.").all(&["esp_3"]).not(&["esp_housing"])
-            .gives(&[R::Factory(Good::Machinery), R::Factory(Good::Vehicles), R::Gain(E::Production, 2), R::Gain(E::Cash, -30)]),
+            .gives(&[R::Site("machine_works", P::Usual, 25), R::Site("car_works", P::Usual, 25), R::Gain(E::Production, 2), R::Gain(E::Cash, -30)]),
         focus("esp_contracts", ECO, "Permanent Contracts Reform", "signature", 140, "Limit temporary contracts in exchange for lower costs when a post is cut.").any(&["esp_housing", "esp_industry"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Group(G::Labour, 6), R::Group(G::Business, -5), R::Gain(E::Production, 1)]).lean(4),
         focus("esp_wind", ECO, "Wind Power on the Plateau", "leaf", 160, "Guarantee prices for wind farms in Navarre, Galicia and Castile.").all(&["energy_security"]).not(&["esp_reactors"])

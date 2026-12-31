@@ -10,9 +10,9 @@ pub(super) const TREE: FocusTree = FocusTree {
     limbs: ["Oil and Trade", "Society and Faith", "The Two Governments", "Foreign Policy", "Guards and Soldiers"],
     trunk: [
         local("Third National Plan", "Reduce subsidies and direct investment towards industry.", &[]),
-        local("South Pars Gas Field", "Speed up production from the gas field shared with Qatar.", &[R::Factory(Good::Gas)]),
+        local("South Pars Gas Field", "Speed up production from the gas field shared with Qatar.", &[R::Site("gas_field", P::Usual, 40)]),
         local("Plateau Water Supply", "Restore traditional underground channels and improve irrigation.", &[]),
-        local("Non-Oil Exports", "Expand sales of carpets, pistachios, cement and chemicals.", &[R::Factory(Good::Chemicals)]),
+        local("Non-Oil Exports", "Expand sales of carpets, pistachios, cement and chemicals.", &[R::Site("chemical_works", P::Usual, 25)]),
         local("Presidential Petitions", "Give citizens a direct channel for complaints to the president's office.", &[]),
         local("Audit of the Foundations", "Bring large religious foundations under stricter financial supervision.", &[]),
         local("Youth Policy", "Create jobs and services for a population that is mostly under thirty.", &[]),
@@ -41,19 +41,19 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("irn_peacock", STA, "Secular Strongman Rule", "siren", 80, "Remove clerics from government and schools while keeping power in unelected hands.").open(&[C::Rule(&[Regime::Military, Regime::Personalist, Regime::AbsoluteMonarchy, Regime::SingleParty])])
             .gives(&[R::Law(S::NationalSchools), R::Group(G::Faith, -12), R::Loyalty(8), R::Unrest(4)]),
         focus("irn_2", ECO, "Resistance Economy", "factory", 150, "Replace imports with domestic machinery and medicines to withstand sanctions.").all(&["growth_compact"]).not(&["irn_foreign_money"])
-            .gives(&[R::Spirit("irn_resist"), R::Law(S::SelfReliance), R::Factory(Good::Machinery), R::Factory(Good::Pharma)]).lean(4),
+            .gives(&[R::Spirit("irn_resist"), R::Law(S::SelfReliance), R::Site("machine_works", P::Usual, 25), R::Site("medicine_works", P::Usual, 25)]).lean(4),
         focus("irn_foreign_money", ECO, "Foreign Energy Contracts", "signature", 140, "Invite European companies to invest under negotiated contracts, despite hardline objections.").all(&["growth_compact"]).not(&["irn_2"])
             .gives(&[R::Law(S::ManagedTrade), R::Offer("DEU", Pact::Trade), R::Offer("FRA", Pact::Trade), R::Gain(E::Income, 8), R::Loyalty(-4)]),
         focus("irn_petrol", ECO, "Fuel Subsidy Reform", "receipt", 140, "Raise petrol prices and give direct support to households, at the risk of protests.").any(&["irn_2", "irn_foreign_money"])
             .gives(&[R::Gain(E::Income, 14), R::Gain(E::Approval, -3), R::Unrest(5), R::Law(S::SocialInsurance)]),
         focus("irn_refineries", ECO, "Domestic Refining", "gas_pump", 160, "Build refineries to reduce imports of petrol.").all(&["energy_security"])
-            .gives(&[R::Factory(Good::Chemicals), R::Gain(E::EnergyCapacity, 5), R::Tech("specialty_chemicals")]).lean(5),
+            .gives(&[R::Site("refinery", P::Usual, 40), R::Gain(E::EnergyCapacity, 5), R::Tech("specialty_chemicals")]).lean(5),
         focus("irn_transit", ECO, "North-South Transport Route", "path", 170, "Link ports and railways to carry trade between India and Eurasia.").any(&["irn_foreign_money", "export_offensive"])
             .gives(&[R::Tech("container_logistics"), R::Region("eurasia", 4), R::Offer("IND", Pact::Trade), R::Gain(E::Income, 5)]),
         focus("irn_lake", ECO, "Lake Urmia Restoration", "drop", 190, "Reduce water use and restore the shrinking salt lake.").any(&["irn_petrol", "harvest_guarantee"]).needs(&[C::Finished(13)])
             .gives(&[R::Law(S::CleanAir), R::Project("desalination_works"), R::Tech("drip_irrigation"), R::Unrest(-4)]),
         focus("irn_knowledge", ECO, "Knowledge Economy", "atom", 180, "Fund electronics and research to keep skilled graduates in the country.").any(&["irn_petrol", "irn_refineries"]).needs(&[C::Finished(13)])
-            .gives(&[R::Gain(E::Research, 5), R::Factory(Good::Electronics), R::Tech("microelectronics")]),
+            .gives(&[R::Gain(E::Research, 5), R::Site("electronics_works", P::Usual, 25), R::Tech("microelectronics")]),
         focus("irn_women", SOC, "Women in Universities", "graduation", 140, "Widen women's access to higher education and professions, over clerical objections.").all(&["social_contract"]).not(&["irn_patrols"])
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::PublicMood, 1), R::Group(G::Professionals, 7), R::Group(G::Faith, -6)]),
         focus("irn_patrols", SOC, "Morality Patrols", "eye", 100, "Enforce dress and conduct rules in public, at a cost to personal freedom.").all(&["social_contract"]).not(&["irn_women"])
@@ -61,7 +61,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("irn_villages", SOC, "Rural Health Network", "first_aid", 130, "Expand village clinics and vaccination.").all(&["social_contract"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Tech("universal_vaccination"), R::Group(G::Farmers, 6)]).lean(6),
         focus("irn_cinema", SOC, "Iranian Cinema", "television", 100, "Support film-makers and promote Iranian cinema at international festivals.").any(&["irn_women", "irn_1"])
-            .gives(&[R::Gain(E::Prestige, 5), R::World(3), R::Factory(Good::Services)]),
+            .gives(&[R::Gain(E::Prestige, 5), R::World(3), R::Site("software_house", P::Usual, 15)]),
         focus("irn_1", WOR, "Dialogue Among Civilisations", "handshake", 130, "Use cultural and political dialogue to improve relations with Europe.").all(&["foreign_service"]).not(&["irn_3"])
             .gives(&[R::World(4), R::Toward("DEU", 8), R::Toward("FRA", 8), R::Toward("GBR", 8), R::Heat(F::Gulf, -10)]).lean(6),
         focus("irn_3", WOR, "Regional Allies Network", "target", 140, "Fund and arm allied groups in Lebanon, Syria and Iraq, raising tension with Washington.").all(&["foreign_service"]).not(&["irn_1"])
@@ -79,7 +79,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         mission("irn_crescent", WOR, "Regional Influence Network", "map", "Hold three Middle Eastern states in the sphere.").any(&["irn_3", "irn_riyadh"])
             .needs(&[C::Region("middle_east", 3)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Covert, 8)]),
         focus("irn_missiles", ARM, "Ballistic Missile Force", "rocket", 150, "Build missiles to compensate for an ageing air force.").all(&["force_review"])
-            .gives(&[R::Gain(E::Combat, 4), R::Factory(Good::Arms), R::Heat(F::Gulf, 6), R::Doctrine(Doctrine::Firepower)]).lean(8),
+            .gives(&[R::Gain(E::Combat, 4), R::Site("missile_works", P::Usual, 25), R::Heat(F::Gulf, 6), R::Doctrine(Doctrine::Firepower)]).lean(8),
         focus("irn_small_boats", ARM, "Fast Attack Boats", "boat", 130, "Use small armed boats to threaten shipping in the Strait of Hormuz.").all(&["irn_missiles"]).not(&["irn_regulars"])
             .gives(&[R::Gain(E::Navy, 10), R::Heat(F::Gulf, 8), R::Toward("USA", -6), R::Gain(E::Procurement, 4)]),
         focus("irn_regulars", ARM, "Regular Army First", "medal", 140, "Give the professional army priority in funding and appointments over the Guards.").all(&["joint_command"]).not(&["irn_small_boats"])

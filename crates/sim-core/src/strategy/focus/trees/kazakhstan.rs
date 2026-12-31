@@ -14,7 +14,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     trunk: [
         local("Tenge After the Float", "Keep prices steady after the currency was set free in 1999.", &[]),
         local("Ekibastuz Coal Power", "Repair the great coal plants and the lines that join north and south.", &[]),
-        local("Wheat of the Virgin Lands", "Renew elevators, seed and machines on the northern grain farms.", &[R::Factory(Good::Grain)]),
+        local("Wheat of the Virgin Lands", "Renew elevators, seed and machines on the northern grain farms.", &[R::Site("grain_farm", P::Usual, 25)]),
         local("Metals to New Customers", "Sell copper, zinc and chrome beyond the old Soviet market.", &[]),
         local("Astana Public Reception", "Ministers hear citizens in the new capital on fixed days.", &[]),
         local("Smaller, Trained Ministries", "Cut offices and train young officials at home and abroad.", &[]),
@@ -28,15 +28,15 @@ pub(super) const TREE: FocusTree = FocusTree {
     late: LATE,
     own: &[
         focus("kaz_3", ECO, "Caspian Oil Contracts", "drop", 150, "Review the state's share in Tengiz and in the new fields at sea.").all(&["growth_compact"])
-            .gives(&[R::EndSpirit("kaz_locked"), R::Factory(Good::Oil), R::Gain(E::Income, 4)]).lean(14),
+            .gives(&[R::EndSpirit("kaz_locked"), R::Site("oil_field", P::Usual, 25), R::Gain(E::Income, 4)]).lean(14),
         focus("kaz_foreign_oil", ECO, "Foreign Operators Welcome", "handshake", 140, "Guarantee contracts and taxes for foreign firms for thirty years.").all(&["kaz_3"]).not(&["kaz_state_oil"])
-            .gives(&[R::Law(S::Concessions), R::Factory(Good::Oil), R::Toward("USA", 6), R::Gain(E::Income, 4), R::Letter("kaz_operators", 420)]).lean(4),
+            .gives(&[R::Law(S::Concessions), R::Site("oil_field", P::Usual, 40), R::Toward("USA", 6), R::Gain(E::Income, 4), R::Letter("kaz_operators", 420)]).lean(4),
         focus("kaz_state_oil", ECO, "One National Oil Company", "factory", 170, "Merge the state's shares in one company that takes part in every field.").all(&["kaz_3"]).not(&["kaz_foreign_oil"])
             .gives(&[R::Law(S::NationalChampion), R::Loyalty(5), R::Gain(E::Income, 7), R::Toward("USA", -4), R::Group(G::Business, -4)]).lean(4),
         focus("kaz_fund", ECO, "Oil Fund for the Future", "vault", 150, "Save abroad what the treasury earns above a cautious oil price.").any(&["kaz_foreign_oil", "kaz_state_oil"]).not(&["kaz_build"])
             .gives(&[R::Spirit("kaz_savings"), R::Gain(E::Administration, 3), R::Gain(E::Cash, -20)]).lean(4),
         focus("kaz_build", ECO, "Oil Money for New Industry", "gear", 160, "Spend the oil income at home on plants, roads and the new capital.").any(&["kaz_foreign_oil", "kaz_state_oil"]).not(&["kaz_fund"])
-            .gives(&[R::Factory(Good::Chemicals), R::Factory(Good::Machinery), R::Gain(E::Approval, 4), R::Gain(E::Cash, -40)]).lean(4),
+            .gives(&[R::Site("chemical_works", P::Usual, 25), R::Site("machine_works", P::Usual, 25), R::Gain(E::Approval, 4), R::Gain(E::Cash, -40)]).lean(4),
         focus("kaz_pipes_west", ECO, "Pipelines Through Russia", "path", 170, "Finish the line to the Black Sea and send more oil through Russia.").all(&["energy_security"]).not(&["kaz_pipes_east"])
             .gives(&[R::Toward("RUS", 8), R::Gain(E::Income, 7), R::Tech("trunk_routes")]).lean(4),
         focus("kaz_pipes_east", ECO, "Pipeline to China", "arrows_left_right", 200, "Build a long line eastwards so that no neighbour can close every tap.").all(&["energy_security"]).not(&["kaz_pipes_west"])
@@ -110,7 +110,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("kaz_uranium", ECO, "Uranium for Civil Reactors", "atom", 180, "Mine uranium by solution and make fuel under inspection.").all(&["kaz_3"]).needs(&[C::Finished(15)])
-            .gives(&[R::Factory(Good::Metals), R::Tech("advanced_reactors"), R::Toward("JPN", 4), R::Gain(E::Cash, -25)]).lean(4),
+            .gives(&[R::Site("uranium_mine", P::Usual, 25), R::Tech("advanced_reactors"), R::Toward("JPN", 4), R::Gain(E::Cash, -25)]).lean(4),
         focus("kaz_steppe_wind", ECO, "Wind on the Steppe", "wind", 180, "Place wind farms at the Dzungarian Gate and burn less coal.").any(&["kaz_fund", "kaz_build"]).needs(&[C::Finished(18)])
             .gives(&[R::Tech("wind_farms"), R::Gain(E::EnergyCapacity, 6), R::Gain(E::Prestige, 3), R::Gain(E::Cash, -30)]),
         focus("kaz_scholars", SOC, "Scholars Sent Abroad", "student", 160, "Pay for study at foreign universities if graduates return to work at home.").all(&["kaz_semey"]).needs(&[C::Finished(13)])
