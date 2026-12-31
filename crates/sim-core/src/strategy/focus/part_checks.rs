@@ -84,11 +84,16 @@ fn texts_name_real_places_and_goods() {
             for text in [f.name, f.text] {
                 assert!(!text.contains(['{', '}', '@']), "{id:?} {}: {text}", f.id);
             }
+            // A good in a title is written like one: "The Cotton Board".
+            let small = |w: &str| w.len() > 4 && w.starts_with(char::is_lowercase);
+            assert!(!f.name.split(' ').any(small), "{id:?}: {}", f.name);
             let words = FOCUS_WORDS.iter().filter(|(_, k)| *k == FocusWord::Name);
             let said = |k: &str| {
                 let w = b.word(k).unwrap();
                 let end = w.char_indices().nth(1).map_or(w.len(), |c| c.0);
-                f.text.contains(w) || f.name.contains(w) || f.text.contains(&w[end..])
+                f.text.contains(w)
+                    || f.name.to_lowercase().contains(&w.to_lowercase())
+                    || f.text.contains(&w[end..])
             };
             named += usize::from(words.map(|w| w.0).any(said));
         }
