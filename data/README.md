@@ -495,6 +495,13 @@ rate was set and what it was tied to. `scripts/build_currencies.py` writes it fr
 tables at the top of the script hold the choice between sources and the few rates set by hand. How the sources
 were chosen, and where they disagree, is in [Currencies and prices](../docs/currencies-and-prices.md#where-the-opening-figures-come-from).
 
+## Terms of office in 2000
+
+[terms-2000.json](terms-2000.json) gives the day on which each leader in office on 1 January 2000 took
+the office shown in the game, with its source per row: the World Factbook 2000 (public domain), Wikidata
+(CC0) or Wikipedia (CC BY-SA 4.0; only dates are taken). It is for display and changes no rule or save.
+See [the world of 1 January 2000](../docs/start-of-2000.md#terms-of-office).
+
 ## Named cities
 
 `cities.json` names up to three real places in every province and smaller state: the main city, a port

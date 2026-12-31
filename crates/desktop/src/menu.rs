@@ -684,8 +684,6 @@ impl GameApp {
             .and_then(|setup| self.begin_new_campaign(&setup, false));
         if let Err(error) = result {
             self.status = error;
-        } else if let Some(c) = self.content.country(&self.selected) {
-            self.map.focus(c.longitude as f32, c.latitude as f32, 2.4);
         }
     }
 

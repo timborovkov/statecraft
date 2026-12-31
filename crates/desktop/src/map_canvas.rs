@@ -726,13 +726,31 @@ impl WorldMap {
     pub fn set_covered(&mut self, points: f32) {
         self.canvas.covered = points.max(0.0);
     }
+    /// Draw the detailed atlas in tests, without a graphics device.
+    #[cfg(test)]
+    pub fn use_atlas(&mut self) {
+        self.reference = Some(crate::reference_atlas::Atlas::load().unwrap().0);
+    }
+    #[cfg(test)]
+    pub fn at_rest(&self) -> bool {
+        self.canvas.flight.is_none()
+    }
+    /// Where a place stands on the screen, and the part of the map no panel covers.
+    #[cfg(test)]
+    pub fn on_screen(&self, longitude: f32, latitude: f32) -> (Pos2, Rect) {
+        let mut open = Rect::from_min_size(Pos2::ZERO, self.canvas.size.unwrap());
+        let frame = Frame::new(self.camera, open);
+        let at = frame.project([longitude, latitude]);
+        open.min.x += self.canvas.covered;
+        (at, open)
+    }
     /// Outline the province whose panel is open.
     pub fn mark_province(&mut self, id: Option<String>) {
         self.canvas.provinces.selected = id;
     }
-    /// Frame a country, regional state or territory by atlas code, or a province.
-    #[allow(dead_code)]
-    pub fn focus_code(&mut self, code: &str) {
+    /// Frame a country, regional state or territory by atlas code, or a province. Without the
+    /// atlas a country of the content is found by its coordinates.
+    pub fn focus_code(&mut self, content: &Content, code: &str) {
         if sim_core::province_profile(code).is_some() {
             if let Some(bounds) = provinces::province_bounds(code) {
                 let size = self.canvas.size.unwrap_or(Vec2::new(1600.0, 1000.0));
@@ -746,6 +764,10 @@ impl WorldMap {
             return;
         }
         let Some(atlas) = self.reference.clone() else {
+            let id = CountryId(code.into());
+            if let Some(c) = content.country(&id) {
+                self.focus(c.longitude as f32, c.latitude as f32, 2.4);
+            }
             return;
         };
         let Some(index) = atlas.countries.iter().position(|c| c.code == code) else {
@@ -1356,13 +1378,13 @@ impl WorldMap {
                 } else {
                     0.94 - ((size - 60.0) / 130.0).min(1.0) * 0.54
                 } * (1.0 - (size - 230.0) / 90.0).clamp(0.0, 1.0);
-                // They stand back where the names of provinces take over.
+                // They give way where the names of provinces take over.
                 let local = lands.map_or(0.0, |map| {
                     map.presence(&atlas.countries[fit.owner as usize].code, scale)
                 });
                 // Nor do they cover the cities of a smaller state.
-                let local = local.max(((scale - 34.0) / 24.0).clamp(0.0, 1.0));
-                let alpha = alpha * (1.0 - 0.62 * local);
+                let near = ((scale - 34.0) / 24.0).clamp(0.0, 1.0);
+                let alpha = alpha * (1.0 - local) * (1.0 - 0.62 * near);
                 if alpha <= 0.12 {
                     continue;
                 }
@@ -2413,7 +2435,7 @@ impl WorldMap {
                 let label = sim_core::with_articles(&format!("Go to {name}"));
                 if ui.button(label).clicked() {
                     if atlas.is_some() {
-                        self.focus_code(&selected.0);
+                        self.focus_code(content, &selected.0);
                     } else if let Some(c) = content.country(selected) {
                         self.focus(c.longitude as f32, c.latitude as f32, 4.0);
                     }
@@ -2486,7 +2508,7 @@ impl WorldMap {
                 for c in found.into_iter().take(20) {
                     if ui.button(&c.name).clicked() {
                         self.reference_selection = Some(ReferenceSelection::Country(c.id.clone()));
-                        self.focus_code(&c.code);
+                        self.focus_code(content, &c.code);
                         let id = CountryId(c.code.clone());
                         if content.country(&id).is_some() {
                             *selected = id;
@@ -3358,7 +3380,7 @@ mod tests {
             assert_eq!(click, expected);
         }
         assert_eq!(selected.0, "FRA");
-        map.focus_code("JPN");
+        map.focus_code(&content, "JPN");
         for _ in 0..400 {
             run(
                 &mut map,
