@@ -200,10 +200,13 @@ pub struct LeaderState {
     /// Oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub past: Vec<PastLeader>,
+    /// Closed systems whose ruling circle has already dropped the leader.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub dropped: Vec<CountryId>,
 }
 impl LeaderState {
     pub fn is_empty(&self) -> bool {
-        self.leaders.is_empty() && self.past.is_empty()
+        self.leaders.is_empty() && self.past.is_empty() && self.dropped.is_empty()
     }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

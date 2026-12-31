@@ -178,9 +178,7 @@ impl World {
             );
         } else {
             self.group_remember(id, MemoryTopic::Loyalty, -8, 540, "Defied in the council");
-            // The older rules replace leaders who have lost the elite.
-            let c = &mut **self.countries.get_mut(id).expect("country");
-            c.elite_support = c.elite_support.min(35);
+            self.drop_leader(id);
             self.record_politics(
                 id,
                 true,
