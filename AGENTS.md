@@ -8,5 +8,5 @@
 - Distinguish sourced historical facts, advertised game features, roadmap intentions and original design proposals. Preserve coverage limitations and citations.
 - Preserve the existing Markdown documents and their local links.
 - Follow CONTRIBUTING.md: inspect changes, run appropriate validation, review git status and diff, and verify remote state after an authorized push. Use its documented Cargo commands for Rust changes.
-- When creating an issue, always use the matching template in `.github/ISSUE_TEMPLATE/`, also through the API or a command, where GitHub does not apply it: keep its headings, and set its type label and one priority label. Follow the Issues section of CONTRIBUTING.md for duplicates, links and closing.
+- When creating an issue, always use the matching template in `.github/ISSUE_TEMPLATE/`, also through the API or a command, where GitHub does not apply it: keep its headings, leaving out only sections that do not apply, and set its type label and one priority label. Follow the Issues section of CONTRIBUTING.md for duplicates, links and closing.
 - When interacting with Cloudflare, use the cf CLI unless the project has a Wrangler configuration file.
