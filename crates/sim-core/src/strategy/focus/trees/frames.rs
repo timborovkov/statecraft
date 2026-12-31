@@ -319,7 +319,7 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     ], chain: &[
         focus("fin_wood_school", ECO, "The Whole Tree", "tree", 130, "Bark, chips and liquor from the mills become heat and power. Small sawmills cannot follow.").all(&["export_offensive"])
             .gives(&[R::Site("paper_mill", P::Usual, 25), R::Gain(E::EnergyCapacity, 4), R::Group(G::Business, -4)]).lean(6),
-        mission("fin_green_gold", ECO, "Green Gold", "leaf", "Paper makes up at least a fifth of all exports.").all(&["fin_wood_school"])
+        mission("fin_green_gold", ECO, "Green Gold", "leaf", "Paper makes up more than a fifth of all exports.").all(&["fin_wood_school"])
             .needs(&[C::Sells("paper", 21)]).within(1800).gives(&[R::Gain(E::Income, 8), R::Group(G::Farmers, 4)]),
         focus("fin_mill_closed", ECO, "When the Mill Falls Silent", "wrench", 140, "The last paper machine stops. Its hall gets lifts and engines, and older workers get a pension.").lost(&["fin_green_gold"])
             .gives(&[R::Site("machine_works", P::Usual, 30), R::Gain(E::Cash, -20), R::Group(G::Labour, 3)]).lean(10),
@@ -391,7 +391,7 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     ], chain: &[
         focus("tur_fashion_street", ECO, "Our Own Shop Windows", "storefront", 130, "Sewing firms open shops abroad under their own names. Their old customers cancel orders.").all(&["export_offensive"])
             .gives(&[R::Site("fashion_house", P::Usual, 25), R::Gain(E::Prestige, 2), R::Group(G::Business, -5)]).lean(6),
-        mission("tur_seams", ECO, "Dressed by Anatolia", "star", "Clothes make up at least a fifth of all exports.").all(&["tur_fashion_street"])
+        mission("tur_seams", ECO, "Dressed by Anatolia", "star", "Clothes make up more than a fifth of all exports.").all(&["tur_fashion_street"])
             .needs(&[C::Sells("clothes", 21)]).within(1600).gives(&[R::Gain(E::Income, 8), R::Group(G::Labour, 5)]),
         focus("tur_white_goods", ECO, "Refrigerators for the Region", "wrench", 140, "Cheaper seams came from further east. The country makes refrigerators, and women lose their jobs first.").lost(&["tur_seams"])
             .gives(&[R::Site("appliance_works", P::Usual, 30), R::Gain(E::Income, 4), R::Group(G::Labour, -5)]).lean(10),
@@ -399,7 +399,7 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .needs(&[C::Makes("grain", 100)]).within(2000).gives(&[R::Group(G::Farmers, 7), R::Gain(E::FoodCapacity, 4)]),
         focus("tur_grain_office", SOC, "The Grain Office Opens Its Doors", "package", 100, "The harvest was poor. The office buys abroad and sells below cost.").lost(&["tur_harvest"])
             .gives(&[R::Reserve("grain", 45), R::Unrest(-4), R::Gain(E::Cash, -20)]).lean(12),
-        mission("tur_machine_age", ECO, "Tigers Need Tools", "engine", "Works at home cover half of the machine tools the country uses.").all(&["tur_2"]).any(&["tur_seams", "tur_white_goods"])
+        mission("tur_machine_age", ECO, "Tigers Need Tools", "engine", "Works at home cover 55 percent of the machine tools the country uses.").all(&["tur_2"]).any(&["tur_seams", "tur_white_goods"])
             .needs(&[C::Makes("machine_tools", 55)]).gives(&[R::Gain(E::Production, 2), R::Gain(E::Prestige, 4)]),
     ] },
     FocusFrame { country: "UKR", without: &[("listening_posts", "force_review"), ("summit_circuit", "foreign_service")], moved: &[

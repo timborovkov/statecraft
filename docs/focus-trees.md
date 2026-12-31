@@ -199,7 +199,7 @@ is: none is reached on the first day, some are close, others take a new industry
 | Turkey | Clothes, own grain, own machines | Refrigerators |
 | Pakistan | Bed linen, fine clothes, own grain | Footballs and scalpels |
 | Poland | Furniture, engines, own machines | Household appliances |
-| Ukraine | Steel, food, gas from several sellers | Machines instead of slabs |
+| Ukraine | Steel, food, its own gas and more than one seller | Machines instead of slabs |
 | South Korea | Chips, cars, own machines | Flat screens |
 | Canada | Paper, aluminium, more trade partners | A college and a workshop for the mill town |
 | Egypt | Fine cotton, fuel from its own refineries | Cement and glass |

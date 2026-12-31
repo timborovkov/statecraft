@@ -3,7 +3,7 @@
 //! `REACH_PLAY=1 cargo test --release -p sim-core --lib how_far -- --ignored --nocapture`
 //!
 //! plays every country towards its missions for fifteen years at once and prints one line for
-//! each condition that was never met. Without `REACH_PLAY` governments do as they please.
+//! each condition: how far it was from its goal at first and at best. Without `REACH_PLAY` governments do as they please.
 use super::*;
 use std::collections::BTreeMap;
 
