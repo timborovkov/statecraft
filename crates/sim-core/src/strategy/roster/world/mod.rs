@@ -16,8 +16,8 @@ mod state;
 mod words;
 use data::*;
 pub use data::{debt_is_estimated, output_is_estimated};
-pub(in crate::strategy) use data::{world_peoples, world_power_mix};
-pub(in crate::strategy) use words::WorldSituation;
+pub(in crate::strategy) use data::{planned_before, world_peoples, world_power_mix};
+pub(in crate::strategy) use words::{WorldSituation, world_area, world_situation};
 
 /// A string or list that lives as long as the program, like the tables written by hand.
 fn keep(text: impl Into<String>) -> &'static str {
@@ -102,6 +102,8 @@ pub(super) fn world_countries(by_hand: &[&'static PowerKit]) -> &'static WorldCo
     })
 }
 fn plan(land: &Land) -> WorldPlan {
+    let planned = planned_before(land.code);
+    let capital_at = land.row.capital_at.map(|x| (x * 10.0).round() as i64);
     let levels = economy::industry(land).levels;
     let mut goods: Vec<Good> = Good::ALL.to_vec();
     // Offices are everywhere; a plan is about what a country is known for.
@@ -114,13 +116,13 @@ fn plan(land: &Land) -> WorldPlan {
         sells: [goods[0], goods[1]],
         agendas: words::agendas(land),
         otherwise: words::settled_situation(land),
-        area: words::area(land),
+        area: words::world_area(land.region, capital_at, planned),
         near: land.near.clone(),
         capital: &land.row.capital,
-        capital_at: land.row.capital_at.map(|x| (x * 10.0).round() as i64),
+        capital_at,
         wealth: land.wealth,
         tension: land.tension,
-        settled: !words::planned(land)
+        settled: !planned
             && (land.wealth == 3
                 || land.wealth == 2
                     && (land.tension == 0

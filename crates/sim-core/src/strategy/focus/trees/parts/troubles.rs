@@ -54,8 +54,8 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::Gain(E::Income, 8), R::World(-2), R::Gain(E::Prestige, -4)]).lean(8),
         focus("td_collect", STA, "Taxes From Those Who Can Pay", "scales", 130, "Villas are photographed from the air and compared with tax returns.").any(&["td_programme", "td_alone"])
             .gives(&[R::Gain(E::Income, 10), R::Legitimacy(3), R::Group(G::Business, -9)]).lean(6),
-        mission("td_free", ECO, "Below the Line", "trend_down", "Public debt falls below fifty percent of output.").all(&["td_collect"])
-            .needs(&[C::DebtBelow(50)]).within(2900).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 6)]),
+        mission("td_free", ECO, "Below the Line", "trend_down", "Public debt falls below {debt_goal} percent of output.").all(&["td_collect"])
+            .needs(&[C::DebtBelow(GOAL)]).within(2900).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 6)]),
         focus("td_default", ECO, "We Cannot Pay", "x_circle", 80, "The government stops payment. Shops open the next morning, and lenders do not call for years.").lost(&["td_free"])
             .gives(&[R::Gain(E::Income, 12), R::World(-6), R::Gain(E::Prestige, -7)]).lean(2),
     ], &[spirit("td_burden", "The Interest Comes First", "receipt", "Before the first teacher is paid, the lenders are.", &[(E::Income, -6)], End::Open).opening()],
@@ -89,7 +89,7 @@ pub(super) const LIST: [FocusModule; 6] = [
         focus("tr_friend", WOR, "A Friend on the Other Side", "users_three", 140, "{near_name} is asked to stand by this country, just in case. {next_name} understands at once.").any(&["tr_hand", "tr_wall"])
             .gives(&[R::Toward("@near", 10), R::Gain(E::Prestige, 3), R::Toward("@next", -5)]).lean(6),
         mission("tr_thaw", WOR, "The Border Opens on Sundays", "dove", "Relations with {next_name} are no longer hostile, and there is peace.").all(&["tr_friend"])
-            .needs(&[C::Friend("@next", 5), C::Peace]).within(2500).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 6)]),
+            .needs(&[C::Friend("@next", GOAL), C::Peace]).within(2500).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 6)]),
         focus("tr_line", ARM, "Living With the Line", "binoculars", 120, "Nobody expects a thaw any longer. A small professional force watches, and life goes on.").lost(&["tr_thaw"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Combat, 6), R::Group(G::Security, 3), R::Gain(E::Army, -3)]).lean(8),
     ], &[spirit("tr_fear", "In the Shadow of a Neighbour", "warning", "Every plan has a second page, for the case of war.", &[(E::Income, -4), (E::InfluenceGain, -4)], End::Open).opening()], &[]),

@@ -38,7 +38,7 @@ fn every_country_gets_parts_that_suit_it() {
         let b = brief(world, &id).expect("parts");
         assert!(b.sound(content, &id), "{id:?}: {b:?}");
         let keys = keys(b);
-        assert_eq!(keys.len(), 6, "{id:?}: {keys:?}");
+        assert_eq!(keys.len(), 7, "{id:?}: {keys:?}");
         for slot in FocusSlot::ALL.iter().copied() {
             assert!(b.module(slot).is_some(), "{id:?} has no {slot:?}");
         }
@@ -48,7 +48,7 @@ fn every_country_gets_parts_that_suit_it() {
         let crossed = (plan.focuses.iter()).filter(|f| f.id.starts_with("x_"));
         met += usize::from(crossed.count() > 0);
         assert!(
-            (45..=62).contains(&plan.focuses.len()),
+            (50..=70).contains(&plan.focuses.len()),
             "{id:?} has {}",
             plan.focuses.len()
         );
@@ -62,9 +62,8 @@ fn every_country_gets_parts_that_suit_it() {
         "{} different plans; alike: {alike:?}; {met} with a meeting; {used:?}",
         kinds.len()
     );
-    // Hardly any two countries play the same parts, and no part is written for nobody.
-    assert!(kinds.len() >= 115, "only {} different plans", kinds.len());
-    assert!(kinds.values().all(|l| l.len() <= 3), "{alike:?}");
+    // No two countries play the same parts, and no part is written for nobody.
+    assert!(alike.is_empty(), "{alike:?}");
     assert!(met >= 50, "parts meet in {met} countries");
     let idle: Vec<_> = (trees::MODULES.into_iter().flatten())
         .filter(|m| !used.contains_key(m.key))
@@ -117,23 +116,27 @@ fn a_mission_asks_for_a_little_more_than_today() {
     let mut asked = 0;
     for (id, plan) in part_plans() {
         for f in &plan.focuses {
-            for need in f.needs {
-                if let FocusCondition::Sells(good, goal) = *need {
-                    let today = world.focus_export_share(&id, good);
-                    assert!(
-                        (today + 2..=today + 5).contains(&goal),
-                        "{} {}: {today} to {goal}",
-                        id.0,
-                        f.id
-                    );
-                    assert!(
-                        f.text.contains(&format!("{goal} percent")),
-                        "{}: {}",
-                        id.0,
-                        f.text
-                    );
-                    asked += 1;
-                }
+            let ways = f.needs.iter().flat_map(|c| match c {
+                FocusCondition::Any(list) => list.iter(),
+                one => std::slice::from_ref(one).iter(),
+            });
+            for need in ways {
+                let (today, goal, reach) = match *need {
+                    FocusCondition::Sells(g, n) => (world.focus_export_share(&id, g), n, 2..=5),
+                    FocusCondition::Makes(g, n) => {
+                        let now = world.focus_home_share(&id, g);
+                        (now, n, 10..=10.max(now / 6))
+                    }
+                    FocusCondition::Runs(k, n) => {
+                        let now = world.focus_staff(&id, k);
+                        (now, n, 1..=1.max(now / 4))
+                    }
+                    _ => continue,
+                };
+                let who = format!("{} {}", id.0, f.id);
+                assert!(reach.contains(&(goal - today)), "{who}: {today} to {goal}");
+                assert!(f.text.contains(&goal.to_string()), "{who}: {}", f.text);
+                asked += 1;
             }
         }
         // The goal stays where it was set.
@@ -264,6 +267,138 @@ fn a_new_living_and_a_new_trouble_change_the_plan() {
         "{keys:?}"
     );
     assert!(world.focus_brief_sound(content, &id));
+}
+
+/// Every government with a plan written for it alone, on the first day.
+fn written() -> impl Iterator<Item = CountryId> {
+    focus_trees().iter().map(|t| CountryId(t.country.into()))
+}
+fn rule_as(world: &mut World, id: &CountryId, regime: Regime) {
+    let all = &mut world.st_mut().politics.countries;
+    all.get_mut(id).unwrap().regime = regime;
+}
+
+/// A plan written for one country is no exception: when the country changes, it gets the same
+/// parts as everybody else, and gives them back when it changes again.
+#[test]
+fn a_written_plan_changes_with_its_country_too() {
+    let (content, first) = opening();
+    for id in written() {
+        let b = brief(first, &id).expect("a brief");
+        assert!(b.sound(content, &id), "{id:?}");
+        assert_eq!(b.modules().count(), 0, "{id:?} begins as it was written");
+        assert!(std::ptr::eq(
+            first.focus_plan(&id).unwrap(),
+            focus_plan(&id).unwrap()
+        ));
+        let mut world = first.clone();
+        world.focus_review(content, &id, true);
+        assert_eq!(brief(&world, &id), Some(b), "{id:?}: nothing has changed");
+        let old = world.politics_of(&id).unwrap().regime.clone();
+        let (new, key) = if b.told().any(|k| k == "rule_strong") {
+            (Regime::Presidential, "rule_young")
+        } else {
+            (Regime::Military, "rule_strong")
+        };
+        rule_as(&mut world, &id, new);
+        world.focus_review(content, &id, true);
+        assert_eq!(keys(brief(&world, &id).unwrap()), [key], "{id:?}");
+        let plan = world.focus_plan(&id).unwrap();
+        let part = focus_module(key).unwrap();
+        for f in &plan.focuses {
+            for k in f.all.iter().chain(f.any).chain(f.lost) {
+                assert!(plan.focus(k).is_some(), "{id:?} {}: {k}", f.id);
+            }
+            for text in [f.name, f.text] {
+                assert!(!text.contains(['{', '}', '@']), "{id:?} {}: {text}", f.id);
+            }
+        }
+        let open = |f: &NationalFocus| {
+            !matches!(
+                world.focus_status(content, &id, f.id),
+                FocusStatus::Closed(_)
+            )
+        };
+        assert!(part.focuses.iter().all(|f| plan.focus(f.id).is_some()));
+        assert!(part.focuses.iter().any(open), "{id:?}: nothing to do");
+        let done = part.focuses[0].id;
+        world.focus_complete(content, &id, done);
+        rule_as(&mut world, &id, old);
+        world.focus_review(content, &id, true);
+        let now = brief(&world, &id).unwrap();
+        // Elections that come back are young, whatever they were before.
+        let back = keys(now);
+        assert!(
+            back.is_empty() || back == ["rule_young"],
+            "{id:?}: {back:?}"
+        );
+        assert!(world.focus_plan(&id).unwrap().focus(done).is_some());
+        assert!(now.sound(content, &id), "{id:?}");
+        world.validate(content).unwrap();
+    }
+}
+/// A debt that nobody knew in 2000 brings its part to every plan, and goes with it.
+#[test]
+fn a_new_trouble_reaches_written_plans() {
+    let (content, first) = opening();
+    let mut reached = 0;
+    for id in written() {
+        if brief(first, &id)
+            .unwrap()
+            .told()
+            .any(|k| k == "trouble_rival")
+        {
+            continue;
+        }
+        let mut world = first.clone();
+        let near = world.focus_ground(content, &id).unwrap().near;
+        let Some(other) = near.first().map(|c| CountryId(c.clone())) else {
+            continue;
+        };
+        world.st_mut().shift_opinion(&id, &other, -200);
+        world.focus_review(content, &id, true);
+        let keys = keys(brief(&world, &id).unwrap());
+        assert_eq!(keys, ["trouble_rival"], "{id:?}");
+        reached += 1;
+    }
+    assert!(reached >= 10, "{reached}");
+}
+
+/// Nothing about the choice needs an entry in a table: provinces, people and money are enough,
+/// so a country that comes into being during a campaign can have parts as well.
+#[test]
+fn parts_can_be_chosen_from_the_campaign_alone() {
+    let (content, world) = opening();
+    let mut same = [0; 4];
+    let mut all = 0;
+    for id in content.countries.iter().map(|c| c.id.clone()) {
+        let live = world.focus_ground_live(content, &id).expect("a ground");
+        let b = (world.focus_fitting_parts(content, &id, &live, None)).expect("parts");
+        assert_eq!(b.modules().count(), 7, "{id:?}: {b:?}");
+        assert!(b.sound(content, &id), "{id:?}: {b:?}");
+        if focus_trees().iter().any(|t| t.country == id.0) {
+            continue;
+        }
+        let known = world.focus_ground(content, &id).unwrap();
+        all += 1;
+        for (i, equal) in [
+            live.area == known.area,
+            live.wealth == known.wealth,
+            live.otherwise == known.otherwise,
+            live.near.is_empty() == known.near.is_empty(),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            same[i] += usize::from(equal);
+        }
+    }
+    // What is read from the campaign agrees with the tables nearly everywhere.
+    println!("{same:?} of {all}");
+    assert!(
+        same.iter().all(|n| n * 100 >= all * 85),
+        "{same:?} of {all}"
+    );
 }
 
 /// Old saves have no parts. They keep the shared plan they were played with.
