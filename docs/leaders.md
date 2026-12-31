@@ -116,8 +116,8 @@ crises, the cabinet, rivals and party pages. The same person always has the same
 - 26 real leaders, the same ones who have written traits, are drawn from what is widely known of their
   public appearance around 2000: hair, glasses, moustache and dress. The sketches claim no likeness.
 - A real leader without such an entry gets no invented face. The flag of the country stands in for them.
-- Invented people get a face from their name and country. Hair turns grey with age, and members of a
-  military government wear uniform.
+- Invented people get a face from their name and from the mix of peoples of their country in 2000. Hair
+  turns grey with age, and members of a military government wear uniform.
 
 ## Facts and inventions
 

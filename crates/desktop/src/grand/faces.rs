@@ -299,40 +299,42 @@ fn hash(text: &str) -> u32 {
         (h ^ u32::from(b)).wrapping_mul(16_777_619)
     })
 }
-/// Lightest and darkest skin drawn for invented people of a country. Every range is wide,
-/// because every country is mixed; it only keeps a whole cabinet from looking like chance.
-fn tones(code: &str) -> (u8, u8) {
-    let africa = [
-        "NGA", "ZAF", "KEN", "GHA", "CMR", "COD", "COG", "AGO", "ZWE", "ZMB", "TZA", "UGA", "RWA",
-        "BDI", "SEN", "MLI", "NER", "TCD", "CIV", "GIN", "LBR", "SLE", "TGO", "BEN", "BFA", "GAB",
-        "GNQ", "CAF", "SSD", "SDN", "ETH", "ERI", "SOM", "DJI", "MOZ", "MWI", "BWA", "NAM", "LSO",
-        "SWZ", "GMB", "GNB", "HTI", "JAM", "BRB", "BHS", "PNG",
-    ];
-    let north = [
-        "GBR", "IRL", "DEU", "FRA", "NLD", "BEL", "LUX", "DNK", "NOR", "SWE", "FIN", "ISL", "POL",
-        "CZE", "SVK", "AUT", "CHE", "HUN", "SVN", "HRV", "EST", "LVA", "LTU", "BLR", "UKR", "RUS",
-        "ROU", "MDA", "BGR", "SRB", "YUG", "BIH",
-    ];
-    let east = ["CHN", "JPN", "KOR", "PRK", "TWN", "MNG", "KAZ", "KGZ"];
-    let wide = [
-        "USA", "BRA", "CUB", "DOM", "COL", "VEN", "PAN", "TTO", "GUY", "SUR",
-    ];
-    let south = [
-        "IND", "BGD", "LKA", "PAK", "NPL", "MDV", "IDN", "MYS", "PHL", "KHM", "MMR", "THA",
-    ];
-    if africa.contains(&code) {
-        (3, 5)
-    } else if north.contains(&code) {
-        (0, 1)
-    } else if east.contains(&code) {
-        (0, 2)
-    } else if wide.contains(&code) {
-        (0, 5)
-    } else if south.contains(&code) {
-        (2, 4)
-    } else {
-        (0, 3)
+/// Lightest and darkest skin drawn for invented people of one family of peoples. Every range
+/// is wide, because every people is mixed.
+fn tones(kin: &str) -> (u8, u8) {
+    match kin {
+        "british" | "irish" | "german" | "nordic" | "netherlandic" | "french" | "baltic"
+        | "finnic" | "west_slavic" | "east_slavic" | "south_slavic" | "magyar" | "albanian"
+        | "eastern_romance" | "oceanian_european" | "other_european" => (0, 1),
+        "chinese" | "japanese" | "korean" | "mongolic" | "iberian" | "italian" | "greek"
+        | "jewish" | "armenian" | "caucasian" | "tatar" | "turkic_central" => (0, 2),
+        "north_american" | "brazilian" => (0, 5),
+        "igbo" | "yoruba" | "hausa" | "fulani" | "kwa" | "mande" | "gur" | "kru" | "mel"
+        | "krio" | "kongo" | "nguni" | "shona" | "sotho_tswana" | "nilotic" | "nubian"
+        | "saharan" | "senegambian" | "chadic" | "central_sudanic" | "ubangian" | "omotic"
+        | "cushitic" | "habesha" | "other_african" | "west_indian" | "french_caribbean"
+        | "surinamese" | "melanesian" | "aboriginal" => (3, 5),
+        _ if kin.ends_with("_bantu") => (3, 5),
+        "north_indian" | "western_indian" | "eastern_indian" | "dravidian" | "adivasi"
+        | "sinhalese" | "indo_diaspora" | "rohingya" | "malay" | "filipino" | "austroasiatic"
+        | "burmese" | "timorese" | "polynesian" | "micronesian" | "malagasy" | "nile_arab" => {
+            (2, 4)
+        }
+        _ => (1, 3),
     }
+}
+/// The family of peoples an invented person comes from: drawn from the mix of the country in
+/// 2000, so that a cabinet looks like the place it governs.
+fn origin(home: &str, h: u32) -> &'static str {
+    let all: i64 = peoples_in_2000(home).map(|(_, share)| share).sum();
+    let mut left = i64::from(h % 9973) * all / 9973;
+    for (people, share) in peoples_in_2000(home) {
+        left -= share;
+        if left < 0 {
+            return &people.profile().kin;
+        }
+    }
+    ""
 }
 /// Hair turns grey at an age of its own for everybody.
 fn aged(natural: Color32, h: u32, age: i32) -> Color32 {
@@ -346,7 +348,7 @@ fn aged(natural: Color32, h: u32, age: i32) -> Color32 {
 /// Someone the game made up. No beards: the name may be a woman's or a man's.
 fn made_up(name: &str, home: &str, age: Option<i32>, uniform: bool) -> Look {
     let h = hash(name);
-    let (light, dark) = tones(home);
+    let (light, dark) = tones(origin(home, h));
     let skin = light + ((h >> 3) % u32::from(dark - light + 1)) as u8;
     let age = age.unwrap_or(40 + ((h >> 14) % 26) as i32);
     let natural = match (h >> 7) % 5 {
@@ -612,6 +614,20 @@ mod tests {
             assert!(found, "{} is not in office", k.0);
             assert!(known(k.0, None).is_some());
         }
+    }
+    #[test]
+    fn invented_people_look_like_the_country_they_come_from() {
+        // Every country of the world has peoples to draw from, and nobody a face by chance.
+        let mean = |code: &str| {
+            let skin = |n: i32| i32::from(made_up(&format!("Person {n}"), code, None, false).skin);
+            (0..200).map(skin).sum::<i32>() * 10 / 200
+        };
+        for code in land_codes() {
+            assert!(peoples_in_2000(code).next().is_some(), "{code}");
+            assert!((0..=50).contains(&mean(code)), "{code}");
+        }
+        assert!(mean("NGA") > mean("IND") && mean("IND") > mean("JPN"));
+        assert!(mean("BRA") > mean("PRT") && mean("ZAF") > mean("NLD"));
     }
     #[test]
     fn a_face_stays_the_same_and_only_the_hair_ages() {
