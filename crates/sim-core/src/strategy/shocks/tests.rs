@@ -345,6 +345,24 @@ fn nature_asks_twice_a_year_and_always_about_a_catastrophe() {
     assert_eq!(w.protection(&w.player).curb, curb);
     w.shocks_validate().unwrap();
 }
+/// The checksum of a save is taken from the campaign as this version writes it, so what an
+/// older version did not know must not appear until it is used.
+#[test]
+fn a_campaign_without_the_new_order_is_written_as_before() {
+    let (_, mut w) = world(3, "IND");
+    let me = w.player.clone();
+    w.protection_mut(&me).level[0] = 3;
+    let written = |w: &World| {
+        let v = serde_json::to_value(&w.st().shocks).unwrap();
+        (
+            v["nations"]["IND"].get("relief").is_some(),
+            v.get("calls").is_some(),
+        )
+    };
+    assert_eq!(written(&w), (false, false));
+    w.protection_mut(&me).relief = StandingRelief::Local;
+    assert_eq!(written(&w), (true, false));
+}
 #[test]
 fn a_drought_that_outgrows_the_standing_order_comes_to_the_desk() {
     let (content, mut w) = world(3, "IND");

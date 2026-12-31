@@ -85,7 +85,7 @@ fn the_page_shows_what_happened_and_what_can_be_done() {
                 "Smaller disasters",
                 "Always help",
                 "Leave it to the provinces",
-                "You are asked from about 253 dead",
+                "You are asked from 253 dead",
                 "Protection",
                 "Building rules",
                 "a year",

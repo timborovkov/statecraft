@@ -26,6 +26,10 @@ impl Default for StandingRelief {
     }
 }
 impl StandingRelief {
+    /// Left out of a save, so that the checksum of one from before this order still holds.
+    pub(super) fn usual(&self) -> bool {
+        *self == Self::default()
+    }
     pub fn answer(self) -> ReliefAnswer {
         match self {
             Self::Full => ReliefAnswer::Full,

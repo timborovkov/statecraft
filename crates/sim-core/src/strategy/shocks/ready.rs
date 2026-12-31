@@ -97,7 +97,7 @@ pub struct Protection {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub shares: bool,
     /// What happens after disasters that bring no card.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "StandingRelief::usual")]
     pub relief: StandingRelief,
 }
 fn naught(v: &i32) -> bool {

@@ -242,7 +242,7 @@ fn standing(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     note(
         ui,
         format!(
-            "You are asked from about {} dead, or when much of the economy or harvest is lost, \
+            "You are asked from {} dead, or when much of the economy or harvest is lost, \
              up to {CALLS_A_YEAR} times a year. A catastrophe always comes to you.",
             count_text(world.asked_from(me))
         ),
