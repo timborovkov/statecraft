@@ -427,7 +427,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[("social_contract", "You promised to look after everybody, and somebody richer needed your doctors as well.")]).about(&[P::Friend, P::Town]),
 
     // ---- People who arrive ------------------------------------------------------------
-    chain("line_arrivals", "The Night Bus", System(ANY), &[Over(G::Wealth, 11000)], &[
+    chain("line_arrivals", "The Night Bus", System(ANY), &[Over(G::Wealth, 9500)], &[
         step("bus", "Two Hundred People at the School", "users",
             "Your country has a good name, your factories need hands, and the news has travelled. Last night a bus brought two hundred people to {town}, where nobody expected them. They slept in the gymnasium. This morning the school wants its gymnasium back, and the mayor wants to know who decided this. Nobody did.",
             &[
@@ -435,8 +435,8 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Business, 6), Mood(Of::Labour, -5), Mood(Of::Civic, 4)]).mark("bus_papers").told("You gave the people from the bus papers and work.").then("street", 80, 130),
                 choose("Spread them over the country", "Ten here, ten there, and no more buses at night.")
                     .pay(6, 5).does(&[Now(Administration, 1), Mood(Of::Farmers, -3)]).mark("bus_spread").told("You spread them over the country, ten at a time.").then("street", 70, 120),
-                choose("Send the bus on", "There is a border, and it is not far.")
-                    .does(&[Mood(Of::Civic, -8), Now(Approval, 2), Now(Prestige, -2)]).mark("bus_on").told("You sent the bus on to the border.").then("street", 60, 110),
+                choose("Send the bus back", "It still has fuel, and the driver knows the way.")
+                    .does(&[Mood(Of::Civic, -8), Now(Approval, 2), Now(Prestige, -2)]).mark("bus_on").told("You sent the bus back the way it had come.").then("street", 60, 110),
             ]).act(Act::Opening),
         step("street", "One Street, Two Bakeries", "house",
             "There is a street in {town} with two bakeries now, and a queue in front of only one of them. A window has been broken, then another. A local politician walks through the street every evening with a camera, and calls it an inspection. The two bakers have not yet spoken to each other.",
