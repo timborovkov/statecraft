@@ -144,20 +144,18 @@ States, Russia, India, Saudi Arabia and Cuba. *Now* leaves India and China out:
 
 Every [disaster](shocks.md) counts as a different card. While each one of the third size brought a card and
 took the room of a story, they filled the desk in India and China. The same seeds before and after disasters were
-measured against the size of the country and given a limit of their own:
+measured against the size of the country and given a limit of their own. Papers wait without stopping the clock:
 
-| Campaign | Cards | Disasters | Epidemics | Stories | Other | Most from nature in a year |
-|---|---|---|---|---|---|---|
-| India, 30 years, seed 7 | 158 → 121 | 121 → 7 | 8 → 18 | 28 → 80 | 1 → 16 | 11 → 2 |
-| China, 30 years, seed 7 | 149 → 114 | 103 → 8 | 10 → 8 | 35 → 91 | 1 → 7 | 11 → 2 |
-| India, 30 years, seed 2000 | 184 → 110 | 163 → 14 | 7 → 5 | 14 → 76 | 0 → 15 | 12 → 2 |
-| China, 30 years, seed 2000 | 151 → 102 | 128 → 11 | 3 → 4 | 17 → 71 | 3 → 16 | 10 → 3 |
-| India, 10 years, seed 2000 | 52 → 36 | 41 → 4 | 3 → 1 | 8 → 23 | 0 → 8 | 10 → 2 |
-| China, 10 years, seed 2000 | 52 → 35 | 43 → 5 | 3 → 2 | 5 → 20 | 1 → 8 | 9 → 2 |
-| United States, 30 years, seed 2000 | 94 → 89 | 3 → 2 | 3 → 4 | 76 → 69 | 12 → 14 | 2 → 2 |
-| Russia, 30 years, seed 2000 | 98 → 99 | 6 → 3 | 4 → 4 | 73 → 69 | 15 → 23 | 2 → 2 |
-| Saudi Arabia, 30 years, seed 2000 | 95 → 100 | 4 → 4 | 2 → 2 | 65 → 68 | 24 → 26 | 2 → 2 |
-| Cuba, 30 years, seed 2000 | 89 → 92 | 11 → 8 | 2 → 2 | 63 → 68 | 13 → 14 | 2 → 2 |
+| Campaign, 30 years | Cards | Disasters | Epidemics | Stories | Other | Papers that wait | Most from nature in a year |
+|---|---|---|---|---|---|---|---|
+| India, seed 7 | 158 → 107 | 121 → 8 | 8 → 7 | 28 → 82 | 1 → 10 | 0 → 113 | 11 → 2 |
+| China, seed 7 | 149 → 109 | 103 → 10 | 10 → 8 | 35 → 82 | 1 → 9 | 0 → 96 | 11 → 2 |
+| India, seed 2000 | 184 → 114 | 163 → 12 | 7 → 8 | 14 → 80 | 0 → 14 | 0 → 153 | 12 → 2 |
+| China, seed 2000 | 151 → 100 | 128 → 11 | 3 → 3 | 17 → 71 | 3 → 15 | 0 → 111 | 10 → 2 |
+| United States, seed 2000 | 94 → 95 | 3 → 1 | 3 → 3 | 76 → 76 | 12 → 15 | 0 → 2 | 2 → 2 |
+| Russia, seed 2000 | 98 → 96 | 6 → 3 | 4 → 3 | 73 → 64 | 15 → 26 | 0 → 3 | 2 → 2 |
+| Saudi Arabia, seed 2000 | 95 → 94 | 4 → 4 | 2 → 2 | 65 → 65 | 24 → 23 | 0 → 0 | 2 → 2 |
+| Cuba, seed 2000 | 89 → 92 | 11 → 8 | 2 → 5 | 63 → 64 | 13 → 15 | 0 → 3 | 2 → 2 |
 
 These are single idle campaigns, not limits. Average approval, output, cash and debt stay close to
 their earlier values. World tension runs a few points higher over the first ten years.
