@@ -909,7 +909,9 @@ fn the_debt_office_borrows_for_bills_unless_it_must_pay_in_cash() {
             };
             ok(&mut world, &content, order);
         }
-        let influence = world.strategy.as_ref().unwrap().nations[&me].influence;
+        // Far from the cap, where influence only grows unless it is spent.
+        let influence = 100 * 100;
+        state(&mut world).nations.get_mut(&me).unwrap().influence = influence;
         run(&mut world, &content, 25);
         round_trip(&world, &content);
         let now = world.strategy.as_ref().unwrap().nations[&me].influence;
