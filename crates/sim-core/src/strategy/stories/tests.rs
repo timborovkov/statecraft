@@ -418,6 +418,7 @@ fn on_the_desk(content: &Content, base: &World, chain: &Chain, step: &Step) -> W
         cast,
         cause: None,
         told: vec![],
+        last: None,
     });
     w.st_mut().decisions.clear();
     w.open_story(content, chain.id, step.id);
@@ -427,6 +428,26 @@ fn rich(w: &mut World, id: &CountryId) {
     w.nation_mut(id).influence = 20_000;
 }
 
+/// A card gives reasons of its own story. What a group holds against the government for
+/// something else is not one of them.
+#[test]
+fn a_card_does_not_borrow_the_grievance_of_another() {
+    let content = Content::grand_strategy_world().unwrap();
+    for code in ["GBR", "NGA", "CHN", "SAU"] {
+        let me = CountryId(code.into());
+        let world = World::new(&content, me.clone(), 1).unwrap();
+        for chain in chains() {
+            for step in chain.steps {
+                let why = world.why_chapter(&content, &me, chain, step);
+                assert!(!why.is_empty(), "{} {}", chain.id, step.id);
+                assert!(!why.contains("Shut out"), "{} {}: {why}", chain.id, step.id);
+            }
+        }
+        // Tension is explained by a war, a quarrel or a dispute.
+        let words = world.tension_words(&content);
+        assert!(words.matches('.').count() > 1, "{words}");
+    }
+}
 #[test]
 fn every_answer_of_every_card_can_be_given_and_leads_on() {
     // The larger world is slower, so it only serves the countries that need it.
@@ -494,7 +515,13 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                         1,
                         "{here}"
                     );
-                    let words = std::iter::once(&card.text)
+                    let why = desk.why_decision(content, &pending).unwrap();
+                    assert!(
+                        why.ends_with('.') && why.contains(char::is_numeric),
+                        "{here}: {why}"
+                    );
+                    let words = [&card.text, &why]
+                        .into_iter()
                         .chain(card.options.iter().map(|o| &o.text))
                         .chain(
                             card.options
@@ -855,7 +882,7 @@ fn every_story_at_home_names_a_dated_reason() {
     let me = CountryId(content.countries[0].id.0.clone());
     let mut world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
     let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
-    let by_lot = |c: &&Chain| !c.storyline() && !opens_the_campaign(c.id);
+    let by_lot = |c: &&Chain| !c.storyline() && !openings::opens_the_campaign(c.id);
     for chain in chains().filter(|c| c.scope != Scope::World).filter(by_lot) {
         assert!(chain.ties.is_some(), "{} has no tie", chain.id);
         if let Scope::Nation(n) = chain.scope {

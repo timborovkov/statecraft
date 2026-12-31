@@ -237,7 +237,7 @@ pub fn money_text(amount: i64) -> String {
         format!("{sign}${v}M")
     }
 }
-fn signed(v: i64) -> String {
+pub(super) fn signed(v: i64) -> String {
     if v < 0 {
         format!("−{}", v.unsigned_abs())
     } else {
@@ -881,6 +881,11 @@ impl World {
                     {
                         return Err(format!("{them} is already your ally."));
                     }
+                    if *pact == Pact::Nonaggression
+                        && let Some(o) = self.sc().orgs.pledged(&actor.0, &target.0)
+                    {
+                        return Err(o.pledge_text(&them));
+                    }
                     if *pact == Pact::Alliance
                         && (nation.overlord.is_some() || state.nations[target].overlord.is_some())
                     {
@@ -1397,6 +1402,9 @@ impl World {
         }
         if state.has_pact(actor, target, Pact::Nonaggression) {
             return Err(format!("A non-aggression pact with {them} is in force."));
+        }
+        if let Some(o) = state.statecraft.orgs.pledged(&actor.0, &target.0) {
+            return Err(o.pledge_text(&them));
         }
         if let Some(until) = state
             .relation(actor, target)

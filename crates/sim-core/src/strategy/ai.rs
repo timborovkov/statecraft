@@ -216,7 +216,9 @@ impl World {
                 }
                 for pact in [Pact::Trade, Pact::Alliance, Pact::Nonaggression] {
                     if pact == Pact::Alliance && influence < 70
-                        || pact == Pact::Nonaggression && self.st().has_pact(id, c, Pact::Alliance)
+                        || pact == Pact::Nonaggression
+                            && (self.st().has_pact(id, c, Pact::Alliance)
+                                || self.sc().orgs.pledged(&id.0, &c.0).is_some())
                         // Cabinets do not trade nuclear guarantees among themselves.
                         || pact == Pact::Alliance && c != &self.player && nuclear(id) != nuclear(c)
                         || pact == Pact::Alliance
@@ -230,8 +232,13 @@ impl World {
                     }
                     // Their answer, or for the player the offer this cabinet would itself accept.
                     let score = if c == &self.player {
-                        // Courteous neighbours do not write every month.
-                        if !self.st().proposals.is_empty() || !self.ai_chance(id, "court", 12) {
+                        // Courteous neighbours do not write every month, and governments
+                        // with nothing in common never do.
+                        if !self.room_for_pacts(content, id)
+                            || !self.ai_chance(id, "court", 12)
+                            || !self.heard(content, id)
+                            || !self.worth_a_pact(content, id, pact)
+                        {
                             continue;
                         }
                         self.pact_acceptance(content, c, id, pact).score() - 5

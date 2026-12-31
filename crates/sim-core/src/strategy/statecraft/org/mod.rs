@@ -10,6 +10,7 @@ mod entry;
 mod home;
 mod life;
 mod orders;
+mod outlook;
 mod tendencies;
 mod union;
 mod views;
@@ -20,6 +21,7 @@ pub use data::{OrgEmblem, org_opening_status};
 pub(in crate::strategy) use data::{founding_members, was_closed};
 pub use home::*;
 pub use orders::*;
+pub use outlook::*;
 pub use union::*;
 pub use views::*;
 pub use votes::*;
@@ -244,6 +246,13 @@ impl Organisation {
                 .member(code)
                 .is_some_and(|m| m.active() && !m.opt_outs.contains(&article))
     }
+    /// Why its members can neither fight each other nor sign a pact about it.
+    pub(in crate::strategy) fn pledge_text(&self, them: &str) -> String {
+        format!(
+            "You and {them} already promised not to fight each other as members of the {}.",
+            self.name
+        )
+    }
     pub fn rule(&self, matter: OrgMatter) -> OrgRule {
         self.rules
             .get(&matter)
@@ -327,6 +336,16 @@ impl OrgState {
         self.list
             .iter()
             .any(|o| o.in_force() && o.close() && o.active(a) && o.active(b))
+    }
+    /// The organisation whose members have already promised not to fight each other: a
+    /// defence treaty, or the European Union. A non-aggression pact would add nothing.
+    pub fn pledged(&self, a: &str, b: &str) -> Option<&Organisation> {
+        let clause = OrgArticle::DefenceClause;
+        self.list.iter().find(|o| {
+            o.in_force()
+                && (o.binds(a, clause) && o.binds(b, clause)
+                    || o.key == "eu" && o.active(a) && o.active(b))
+        })
     }
     pub fn loose_ties(&self, a: &str, b: &str) -> i32 {
         self.list

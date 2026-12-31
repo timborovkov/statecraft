@@ -26,6 +26,38 @@ or when two governments are [alarmed](theatres-of-war.md#alarm), other powers ma
 (at most 0.24%), and members defend one another against it. It dissolves below 17,
 once its members are no longer alarmed.
 
+## Your desk
+
+A letter reaches you only from a government you have something to do with. Its *closeness* is a sum
+of named ties: war (40), a common border or capitals within 700 km (30), an alliance, a rivalry
+(25 each), sanctions (20), a dispute (10 and more with its heat), a national interest (12 to 36), a
+common organisation (12 to 16), a treaty or trade agreement (8), and the size of its economy next to
+yours (up to 18). From 25 points a government writes to you; so do always the ten closest that have any tie with you. The
+others deal with your foreign ministry. Incidents around embassies follow the same ties. War and
+crises reach you from anywhere.
+
+A friend of 60 points or more may ask for a meeting at the top when you share a stake in a dispute or
+world tension reaches 40. The closer it is and the larger its economy, the likelier,
+and at most one friend does so in three months.
+
+**Why now.** Every letter, incident and vote says why it has come: who wants it, what it is about,
+and since when. The reason is read from the state of the world. An incident without a cause does not
+happen.
+
+**The tray.** These wait in the tray under one alert, *Papers that can wait*, and never stop the clock:
+
+- an offer to visit or to raise an embassy;
+- a trade agreement or a treaty of small articles with a government whose economy is under a quarter of yours;
+- a non-aggression pact with a government you have no dispute with;
+- embassy matters, traffic accidents, bugged rooms, and crowds in smaller countries;
+- a loan under 0.2% of your output;
+- a vote that is [settled](organisations.md#charter), or that passes unless you stop it. If it punishes
+  a country, or is about one you are at odds with, it still stops the clock;
+- pleasant or curious [occasions](stories.md#occasional-events-and-their-causes).
+
+Each keeps its last day. Unanswered letters lapse as they always did. A paper in the tray keeps nobody
+else from writing until three letters, or three pacts, lie there.
+
 ## Embassies
 
 An **envoy** is a travelling negotiator with one job at a time. An **embassy** is a house
@@ -128,6 +160,17 @@ smallest change that would make them sign.
 Two treaties per pair and eight per country. Renewal opens six months before the end.
 Working in a state you promised to leave breaks the treaty.
 
+You may ask for anything the rules allow, but other governments only write about what makes
+sense. Arms come from makers: at least two levels of arms works and arms already sold abroad for
+$100 million a year. They are offered to a state at war, one whose own works meet less than
+three-quarters of its need, or one in a hot dispute that a stronger maker can help. Energy is
+offered by net sellers of oil, gas and coal to net buyers. Debt relief is for states whose bonds
+are rated as junk or that struggle to pay. The limits are authored.
+
+**Membership is the promise.** Two members of the same defence treaty, or of the European Union,
+cannot attack each other or sign a non-aggression pact with each other, and an older one between them lapses at the end
+of the month. Suspended members do not count.
+
 ## Crises
 
 1. **Demand** (14 days). You name what you want. Everyone hears it.
@@ -223,6 +266,9 @@ Heat above 40 adds to world tension, and hot disputes draw incidents and demands
 | Protect a side | For a year other governments do not invade there unless far stronger; 6 less heat |
 | Arm a side | Influence there, or goodwill if the party is a power; more heat, slower talks |
 | Press your claim | Parties only: prestige and a grievance, more heat |
+
+A country whose own land or capital is one of the sides does not send arms to itself: the news says
+that it moves weapons into the area, or warns that it will answer any attack.
 
 One step per government and dispute every 150 days, and 120 days between two rounds of
 talks, whoever hosts them. Left alone, talks lose a point every two months. They end at 100, and the last step needs heat below 45. A settlement brings prestige,

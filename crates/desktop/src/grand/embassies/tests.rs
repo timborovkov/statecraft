@@ -46,6 +46,7 @@ fn busy(content: &Content, player: &str) -> World {
         since: day,
         expires: CampaignDay::new(day.units() + 12),
         matter: None,
+        cause: None,
     }];
     e.reports.insert(
         id("CHN"),

@@ -69,7 +69,9 @@ impl World {
         {
             for pact in [Pact::Alliance, Pact::Nonaggression, Pact::Trade] {
                 if !state.has_pact(me, them, pact)
-                    && !(pact == Pact::Nonaggression && state.has_pact(me, them, Pact::Alliance))
+                    && !(pact == Pact::Nonaggression
+                        && (state.has_pact(me, them, Pact::Alliance)
+                            || self.sc().orgs.pledged(&me.0, &them.0).is_some()))
                     && self.pact_acceptance(content, me, them, pact).accepted()
                 {
                     return Some(Intention::WouldSign(pact));
@@ -358,7 +360,8 @@ impl World {
         }
         self.em_mut().reports = reports;
     }
-    /// Now and then something goes wrong around an embassy.
+    /// Now and then something goes wrong around an embassy. It happens for a reason, and
+    /// where the country has the most to do.
     fn brew_trouble(&mut self, content: &Content) {
         use TroubleKind as K;
         let me = self.player.clone();
@@ -369,6 +372,12 @@ impl World {
             if level < Ties::Charge || self.em().troubles.iter().any(|t| t.involves(&them)) {
                 continue;
             }
+            let tie = self.closeness(content, &me, &them);
+            if tie < HEARD_AT {
+                continue;
+            }
+            // Twice as much to do with each other makes for four times as many incidents.
+            let nearness = (tie.min(120).pow(2) / 100).max(1);
             let opinion = self.st().opinion(&me, &them);
             let cold = (-opinion / 6).max(0);
             for (owner, host) in [(&me, &them), (&them, &me)] {
@@ -377,10 +386,18 @@ impl World {
                     v => v,
                 } + if level == Ties::Mission { 5 } else { 0 };
                 let mut add = |kind: K, weight: i32| {
-                    // An incident is not worth a card when everything it could be was told
-                    // in recent years.
-                    if weight > 0 && !self.fresh_tales(content, kind, owner, host).is_empty() {
-                        cases.push((weight, kind, owner.clone(), host.clone()));
+                    // An incident needs a cause, and is not worth a card when everything it
+                    // could be was told in recent years.
+                    if weight > 0
+                        && self.trouble_cause(content, kind, owner, host).is_some()
+                        && !self.fresh_tales(content, kind, owner, host).is_empty()
+                    {
+                        cases.push((
+                            (weight * nearness + 5) / 10,
+                            kind,
+                            owner.clone(),
+                            host.clone(),
+                        ));
                     }
                 };
                 let spying = self.network(owner, host).map_or(0, |n| n.strength);
@@ -406,7 +423,7 @@ impl World {
             .is_none_or(|d| later(d, TROUBLE_REST) <= day);
         let total: i32 = cases.iter().map(|c| c.0).sum();
         // An ordinary network of embassies is in the news about twice a year.
-        if rested && total > 0 && self.roll("embassy:trouble", 100) < (total / 25).clamp(12, 40) {
+        if rested && total > 0 && self.roll("embassy:trouble", 100) < (total / 100).clamp(12, 40) {
             let mut pick = self.roll("embassy:case", total);
             for (weight, kind, owner, host) in cases {
                 pick -= weight;
@@ -542,7 +559,7 @@ impl World {
                     + 12 * (Ties::Mission as i32 - next as i32)
                     + self.roll(&format!("raise:{}:{}", id.0, c.0), 12);
                 if willing >= 0
-                    && (theirs >= 0 || c == self.player)
+                    && (theirs >= 0 || c == self.player && self.heard(content, id))
                     && best.as_ref().is_none_or(|b| score > b.0)
                     && self
                         .embassy_terms(content, id, &E::Raise { target: c.clone() })
@@ -557,17 +574,22 @@ impl World {
                 return;
             }
         }
-        if rich >= 90 && self.ai_chance(id, "embassy-visit", 8) {
+        // Friends of the player like to be seen in its capital, the closest most of all.
+        let tie = self.closeness(content, &self.player, id);
+        let eager = if tie >= 50 { tie.min(120) / 10 } else { 0 };
+        if rich >= 90 && self.ai_chance(id, "embassy-visit", 8 + eager) {
             let mut best: Option<(i32, CountryId)> = None;
             for c in self.others(id) {
                 if self.visit_answer(content, id, &c).accepted()
+                    && (c != self.player || self.heard(content, id))
                     && self
                         .embassy_terms(content, id, &E::Visit { target: c.clone() })
                         .is_ok()
                 {
                     // Cold but willing hosts are worth the most.
                     let score = -self.st().opinion(id, &c) / 4
-                        + self.roll(&format!("visit:{}:{}", id.0, c.0), 40);
+                        + self.roll(&format!("visit:{}:{}", id.0, c.0), 40)
+                        + if c == self.player { eager * 3 } else { 0 };
                     if best.as_ref().is_none_or(|b| score > b.0) {
                         best = Some((score, c));
                     }

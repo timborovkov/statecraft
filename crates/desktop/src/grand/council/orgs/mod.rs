@@ -385,6 +385,7 @@ pub(in crate::grand) fn home_terms(
     world: &World,
     h: &OrgHomeVote,
 ) -> Option<Outcome> {
+    decisions::why_now(ui, &world.why_home(content, h));
     let support = world.org_home_support(content, h);
     let chance = World::org_home_chance(&support);
     theme::meter(
@@ -581,4 +582,4 @@ pub(crate) fn map_choice(ui: &mut Ui, world: &World) {
         SHOWN.store(chosen, Ordering::Relaxed);
     }
 }
-pub(in crate::grand) use votes::vote_terms;
+pub(in crate::grand) use votes::vote_letter;
