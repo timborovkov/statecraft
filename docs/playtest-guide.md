@@ -41,8 +41,10 @@ One person plays, one person watches and writes. Have the game installed and sta
    Begin a campaign and let a month pass. If the map stutters, use another computer.
 4. **Start clean.** Quit. Move the `Statecraft` folder with [saves and settings](packaging.md#campaigns-and-settings)
    to a safe place, so that the player gets the first-start experience. Do this again before every player.
-5. **Same world for everybody:** the first campaign begun after a start always uses seed 2000. If somebody has to begin
-   again, restart the game first.
+5. **Expect different worlds.** Every campaign begun from the main menu gets its own seed, so storms and letters differ
+   between players. Campaign setup can set one seed for all and keeps the ambition picked on the first screen, but it
+   puts one more page in front of the player. Write each seed down instead: the autosave is called `autosave-GBR-`,
+   then the seed in hexadecimal.
 6. **Prepare** a screen recorder, a clock, and a printed or open copy of the result sheet.
 
 If a newcomer has to install the game alone, watch that separately, before the hour starts. Trouble with an
@@ -125,7 +127,7 @@ Copy this for each session.
 Player: P_            Date:              Watched by:
 Build (commit):       System and screen:
 Knows strategy games: yes / no
-Seed: 2000 (the first campaign after a start; else as set in Campaign setup)
+Seed (hexadecimal, from the autosave's name):
 
 Minute 0-5
   Ambition chosen:              Said about it:
