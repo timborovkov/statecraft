@@ -480,7 +480,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                     let mut later = desk.clone();
                     let me = later.player.clone();
                     later.ledger_mut(&me).keep_tale(told, day);
-                    let names = later.story_records(content);
+                    let names = later.story_records(&content);
                     let names = names.iter().map(|r| &r.title).chain([&card.caption]);
                     for name in names {
                         assert!(!name.contains('{'), "{here}: {name}");
