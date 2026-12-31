@@ -383,7 +383,7 @@ mod tests {
     #[test]
     fn letters_quote_great_deeds_for_years_and_forget_trifles() {
         let content = Content::grand_strategy_bundled().unwrap();
-        let (me, them) = (CountryId("GBR".into()), CountryId("FRA".into()));
+        let (me, them) = (CountryId("ZAF".into()), CountryId("IND".into()));
         let mut w = World::new(&content, me.clone(), 5).unwrap();
         // A country without a vengeful or forgiving leader keeps the plain span.
         let l = w.ld_mut().leaders.get_mut(&them).unwrap();
@@ -414,13 +414,13 @@ mod tests {
         let line = after(12, &w).letter_line(&them, &me).unwrap();
         assert!(line.starts_with("You left us to fight alone."), "{line}");
         assert_eq!(after(30, &w).letter_line(&them, &me), None);
-        // France did nothing, so Britain has nothing to quote.
+        // They did nothing, so we have nothing to quote.
         assert_eq!(w.letter_line(&me, &them), None);
     }
     #[test]
     fn a_new_leader_inherits_only_what_lasts() {
         let content = Content::grand_strategy_bundled().unwrap();
-        let (me, them) = (CountryId("GBR".into()), CountryId("FRA".into()));
+        let (me, them) = (CountryId("CHN".into()), CountryId("RUS".into()));
         let mut w = World::new(&content, me.clone(), 5).unwrap();
         w.sc_mut().incidents.clear();
         w.remember(&me, &them, "Stood by them in a crisis", 15);
@@ -435,13 +435,13 @@ mod tests {
         let kept = w.deeds_remembered(&them, &me);
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0].depth, Depth::Lasting);
-        // Britain does not blame a successor in full for what the last one said.
+        // Nobody blames a successor in full for what the last one said.
         assert_eq!(w.deeds_remembered(&me, &them)[0].left, -4);
     }
     #[test]
     fn a_full_memory_drops_trifles_first() {
         let content = Content::grand_strategy_bundled().unwrap();
-        let (me, them) = (CountryId("GBR".into()), CountryId("FRA".into()));
+        let (me, them) = (CountryId("SAU".into()), CountryId("TUR".into()));
         let mut w = World::new(&content, me.clone(), 5).unwrap();
         w.sc_mut().incidents.clear();
         w.remember(&me, &them, "War", -40);
@@ -457,7 +457,7 @@ mod tests {
     #[test]
     fn diplomats_soften_great_deeds_but_nobody_forgets_them() {
         let content = Content::grand_strategy_bundled().unwrap();
-        let (me, them) = (CountryId("GBR".into()), CountryId("IND".into()));
+        let (me, them) = (CountryId("JPN".into()), CountryId("BRA".into()));
         let mut w = World::new(&content, me.clone(), 5).unwrap();
         w.sc_mut().incidents.clear();
         w.remember(&me, &them, "Sanctions imposed", -8);
@@ -467,7 +467,11 @@ mod tests {
         }
         let left = w.deeds_remembered(&them, &me);
         let words: Vec<&str> = left.iter().map(|d| d.words.as_str()).collect();
-        assert!(words.contains(&"You imposed sanctions on us."), "{words:?}");
+        let who = (w.leader_of(&me), w.leader_of(&them));
+        assert!(
+            words.contains(&"You imposed sanctions on us."),
+            "{words:?} {who:?}"
+        );
         assert!(
             !words.contains(&"You sent our diplomats home."),
             "{words:?}"

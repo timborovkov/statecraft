@@ -23,22 +23,25 @@ impl World {
     /// Record the present head of government as they stand.
     fn meet_leader(&mut self, content: &Content, id: &CountryId) {
         let c = &self.countries[id];
-        let name = person_of(&c.executive).to_owned();
+        let mut name = person_of(&c.executive).to_owned();
+        let mut came = Arrival::Opening;
         let collective = c.government_number == GovernmentId(1)
             && matches!(
                 c.executive_identity.as_ref().map(|e| &e.holder),
                 Some(ExecutiveHolder::Collective { .. } | ExecutiveHolder::Vacant)
             );
-        if collective || name == "Collective leadership" || name.is_empty() {
-            return;
-        }
         let government = c.government_number;
-        let since = c
-            .executive_identity
-            .as_ref()
-            .map_or(CampaignDay::new(0), |e| e.holder_since)
-            .min(self.day);
-        let leader = self.person(content, id, &name, government, Arrival::Opening);
+        let holder_since = c.executive_identity.as_ref().map(|e| e.holder_since);
+        if collective || name == "Collective leadership" || name.is_empty() {
+            // Nobody holds the office. Whoever leads the strongest group speaks for the rest.
+            let Some(speaker) = self.next_in_line(id, Arrival::Circle, "") else {
+                return;
+            };
+            self.move_up(id, &speaker);
+            (name, came) = (speaker, Arrival::Circle);
+        }
+        let since = holder_since.unwrap_or(CampaignDay::new(0)).min(self.day);
+        let leader = self.person(content, id, &name, government, came);
         self.ld_mut()
             .leaders
             .insert(id.clone(), Leader { since, ..leader });
@@ -153,7 +156,7 @@ impl World {
             self.world_politics(id, &text);
         }
     }
-    fn open_press(&self, id: &CountryId) -> bool {
+    pub(in crate::strategy) fn open_press(&self, id: &CountryId) -> bool {
         matches!(
             self.polity(id).law(LawCategory::Speech),
             Statute::FreePress | Statute::OpenRecords

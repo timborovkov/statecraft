@@ -1,6 +1,8 @@
 //! What ministers bring to the table. Every plan helps one thing and hurts another, and a
 //! colleague speaks against it. All plans are authored. Some fit only a rich country, a poor
-//! one, a closed system or a sea power; which countries those are is never written down here.
+//! one, a monarchy, a junta, a state without a coast or one with a dangerous neighbour. Which
+//! countries those are follows from the campaign and is never written down here. `{capital}`,
+//! `{friend}` and `{foe}` stand for the capital and for the best and the worst neighbour.
 use super::*;
 use EffectKind as E;
 
@@ -13,13 +15,34 @@ pub(super) enum Fits {
     Modest,
     /// Rich, and voters decide who governs.
     RichVoters,
+    /// Not rich, and voters decide who governs.
+    ModestVoters,
+    /// Under [`HARDSHIP`] dollars a head.
+    Poor,
     /// Nobody can be voted out.
     Closed,
+    OneParty,
+    Crown,
+    Officers,
+    Clergy,
+    Strongman,
+    /// Fewer than [`FEW`] people.
+    Small,
+    /// No coast of its own.
+    Inland,
+    /// Energy sold abroad carries the economy.
+    Energy,
+    /// A neighbour on very bad terms.
+    Threatened,
     /// One of the first dozen powers, with a coast.
     SeaPower,
 }
 /// Yearly output a head, in dollars, from which a country counts as rich.
 const COMFORT: i64 = 9_000;
+const HARDSHIP: i64 = 1_200;
+const FEW: u64 = 2_000_000;
+/// Relations at which a neighbour is a danger.
+const DANGER: i32 = -40;
 
 pub(super) struct Plan {
     pub key: &'static str,
@@ -379,6 +402,326 @@ pub(super) const PLANS: &[Plan] = &[
             (E::Influence, 12, 0),
         ],
     ),
+    plan(
+        "villages",
+        Post::Home,
+        Fits::OneParty,
+        "Let villages elect their own heads",
+        "The party keeps the provinces. Below that, let people throw out a thief by themselves.",
+        "Today the village, tomorrow the district. Nobody stops at the first step.",
+        &[(E::PublicMood, 4, 540), (E::EliteSupport, -6, 0)],
+    ),
+    plan(
+        "statutes",
+        Post::Treasury,
+        Fits::OneParty,
+        "Let party members own companies",
+        "They do it anyway, in the names of their cousins. If we allow it, we can at least tax it.",
+        "And what do we tell the old members, who gave everything up for the party?",
+        &[(E::Income, 8, 720), (E::EliteSupport, -6, 0)],
+    ),
+    plan(
+        "works",
+        Post::Industry,
+        Fits::OneParty,
+        "Close the state works that lose money",
+        "A third of them make things that nobody has ordered since I was young.",
+        "Whole towns hang on those gates. You will not be there when they read the notice.",
+        &[(E::Production, 3, 720), (E::PublicMood, -4, 540)],
+    ),
+    plan(
+        "allowances",
+        Post::Treasury,
+        Fits::Crown,
+        "Smaller allowances for the royal family",
+        "There are more of them every year, and each has a palace to keep cool or warm.",
+        "They sit in the family council. They will ask who else could wear the crown.",
+        &[(E::Income, 7, 720), (E::EliteSupport, -8, 0)],
+    ),
+    plan(
+        "council",
+        Post::Home,
+        Fits::Crown,
+        "A council that may ask questions",
+        "It decides nothing. But people who are heard shout less.",
+        "Give them a hall and they will want a vote. I have read some history.",
+        &[(E::PublicMood, 4, 540), (E::EliteSupport, -5, 0)],
+    ),
+    plan(
+        "tour",
+        Post::Foreign,
+        Fits::Crown,
+        "A royal journey around the world",
+        "A crown opens doors that stay shut for my diplomats. Four months, two ships, many gifts.",
+        "Four months without anybody here who may sign a paper.",
+        &[
+            (E::Prestige, 6, 0),
+            (E::Cash, -7, 0),
+            (E::InfluenceGain, -3, 120),
+        ],
+    ),
+    plan(
+        "date",
+        Post::Home,
+        Fits::Officers,
+        "Name a date for elections",
+        "It does not have to be soon. It only has to be a date, and half the world will talk to us again.",
+        "The officers did not take this risk to be thanked and sent home.",
+        &[
+            (E::Prestige, 6, 0),
+            (E::PublicMood, 3, 540),
+            (E::EliteSupport, -9, 0),
+        ],
+    ),
+    plan(
+        "majors",
+        Post::Defence,
+        Fits::Officers,
+        "Promote a hundred young officers",
+        "The majors did the work while the generals waited to see who would win. They have not forgotten.",
+        "Then a hundred colonels will wonder why they were passed over.",
+        &[(E::Readiness, 5, 0), (E::EliteSupport, -6, 0)],
+    ),
+    plan(
+        "ports",
+        Post::Industry,
+        Fits::Officers,
+        "Let the army run the ports",
+        "Nothing disappears from a quay with a sentry on it.",
+        "Nothing moves on it either. Ask the traders.",
+        &[(E::Income, 8, 720), (E::Production, -2, 540)],
+    ),
+    plan(
+        "scripture",
+        Post::Education,
+        Fits::Clergy,
+        "More scripture, fewer foreign books",
+        "A pupil who knows the law of God needs no lecture on obedience.",
+        "And who will repair the power stations in twenty years?",
+        &[(E::EliteSupport, 7, 0), (E::Research, -6, 720)],
+    ),
+    plan(
+        "debate",
+        Post::Foreign,
+        Fits::Clergy,
+        "Send scholars to debate abroad",
+        "They think we are afraid of questions. Let them meet the best of us.",
+        "Some of the best will not come back.",
+        &[(E::Prestige, 5, 0), (E::EliteSupport, -5, 0)],
+    ),
+    plan(
+        "dishes",
+        Post::Home,
+        Fits::Clergy,
+        "Look away from the satellite dishes",
+        "There is one on every roof. I can send the police up there, or I can have something useful for them to do.",
+        "The seminaries will call it surrender, and they will say it on Friday.",
+        &[(E::PublicMood, 4, 540), (E::EliteSupport, -7, 0)],
+    ),
+    plan(
+        "square",
+        Post::Industry,
+        Fits::Strongman,
+        "A great square in {capital}",
+        "Every visitor should see at once who built this country. The stone could come from our own quarries.",
+        "People will count the lamps and think of their own dark street.",
+        &[
+            (E::Prestige, 6, 0),
+            (E::Cash, -10, 0),
+            (E::PublicMood, -1, 360),
+        ],
+    ),
+    plan(
+        "family",
+        Post::Treasury,
+        Fits::Strongman,
+        "Tax the friends of the family",
+        "I say this once and to you alone: the richest twenty people in the country pay nothing.",
+        "They are the twenty people who would hide you if it came to that.",
+        &[(E::Income, 10, 720), (E::EliteSupport, -9, 0)],
+    ),
+    plan(
+        "governors",
+        Post::Home,
+        Fits::Strongman,
+        "Move the governors every two years",
+        "Nobody should stay long enough to grow roots. Roots become followers.",
+        "Then nobody will know their province, and everybody will steal faster.",
+        &[(E::InfluenceGain, 7, 720), (E::Income, -4, 720)],
+    ),
+    plan(
+        "pupils",
+        Post::Education,
+        Fits::Poor,
+        "School without fees",
+        "The fee is a week's food. Families choose which child may go, and it is seldom the girl.",
+        "The benches will be full and the teachers will be the same three as before.",
+        &[
+            (E::PublicMood, 4, 720),
+            (E::Research, 3, 720),
+            (E::Cash, -12, 0),
+        ],
+    ),
+    plan(
+        "leases",
+        Post::Industry,
+        Fits::Poor,
+        "Lease land to foreign farms",
+        "They bring pumps and tractors, and they pay for thirty years in advance.",
+        "People already live on that land. They have no paper, but they have graves there.",
+        &[(E::Cash, 14, 0), (E::PublicMood, -4, 540)],
+    ),
+    plan(
+        "nets",
+        Post::Health,
+        Fits::Poor,
+        "Nets and vaccines before the new hospital",
+        "For the price of one building in {capital} we could reach every child in the country.",
+        "The doctors in {capital} were promised that building. They are the ones who write about us.",
+        &[(E::PublicMood, 4, 720), (E::EliteSupport, -6, 0)],
+    ),
+    plan(
+        "stalls",
+        Post::Treasury,
+        Fits::ModestVoters,
+        "Tax the market stalls",
+        "Half the economy never sees a receipt. One small coin a day from each of them, and we can pay our clerks.",
+        "Half the economy also votes.",
+        &[(E::Income, 9, 720), (E::PublicMood, -4, 540)],
+    ),
+    plan(
+        "generals",
+        Post::Defence,
+        Fits::ModestVoters,
+        "Send half the generals home",
+        "We have more generals than battalions. Each has a car, a driver and an opinion.",
+        "Opinions travel. I would rather have them at a desk than in a café together.",
+        &[(E::Income, 7, 720), (E::EliteSupport, -8, 0)],
+    ),
+    plan(
+        "booths",
+        Post::Home,
+        Fits::ModestVoters,
+        "A list of voters without the dead",
+        "My own grandfather voted twice last time, and he has been dead for ten years. Let us count properly.",
+        "Some of our friends owe their seats to those grandfathers.",
+        &[
+            (E::Prestige, 4, 0),
+            (E::PublicMood, 2, 540),
+            (E::EliteSupport, -6, 0),
+        ],
+    ),
+    plan(
+        "flags",
+        Post::Treasury,
+        Fits::Small,
+        "Register ships that will never come here",
+        "They need a flag, we need the fees. Nobody has to build a harbour for it.",
+        "One of them will sink somewhere, and then our flag is on every screen.",
+        &[(E::Income, 9, 720), (E::Prestige, -5, 0)],
+    ),
+    plan(
+        "embassies",
+        Post::Foreign,
+        Fits::Small,
+        "Share embassies with our friends",
+        "We pay for houses in cities where we have nothing to say. One roof and three flags would do.",
+        "Then others hear everything we say there, before we have said it.",
+        &[
+            (E::Cash, 6, 0),
+            (E::Income, 3, 720),
+            (E::InfluenceGain, -4, 720),
+        ],
+    ),
+    plan(
+        "strangers",
+        Post::Education,
+        Fits::Small,
+        "A university for foreign students",
+        "We cannot sell much, but we can teach. They pay, and later they are ministers at home.",
+        "Our own children will not find a room in {capital} any more.",
+        &[
+            (E::Research, 4, 720),
+            (E::Income, 4, 720),
+            (E::PublicMood, -3, 540),
+        ],
+    ),
+    plan(
+        "corridor",
+        Post::Foreign,
+        Fits::Inland,
+        "Pay for a road through {friend}",
+        "Everything we sell goes through somebody else's harbour. If we pay for the road, they can hardly close it.",
+        "We will have built a fine road in another country, and they will still hold the key.",
+        &[(E::Production, 3, 720), (E::Cash, -10, 0)],
+    ),
+    plan(
+        "freight",
+        Post::Industry,
+        Fits::Inland,
+        "An airport for freight",
+        "What is light and expensive can fly over every border. Let us make such things.",
+        "A kilo by air costs what a tonne costs by sea.",
+        &[(E::Income, 7, 720), (E::Cash, -9, 0)],
+    ),
+    plan(
+        "fund",
+        Post::Treasury,
+        Fits::Energy,
+        "Put the energy money out of our own reach",
+        "The wells will be empty one day. Let us save a part, and make it hard for ourselves to touch it.",
+        "Try to explain a full vault to people with an empty kitchen.",
+        &[
+            (E::Income, 7, 1080),
+            (E::Cash, -8, 0),
+            (E::PublicMood, -2, 360),
+        ],
+    ),
+    plan(
+        "refinery",
+        Post::Industry,
+        Fits::Energy,
+        "Refine it at home",
+        "We sell it cheap and buy it back expensive. The profit is made between the two.",
+        "A refinery is ten years of work, and the price may be gone in two.",
+        &[(E::Production, 4, 720), (E::Cash, -14, 0)],
+    ),
+    plan(
+        "advance",
+        Post::Foreign,
+        Fits::Energy,
+        "Sell the next years in advance",
+        "There are buyers who would pay today for what we pump in five years.",
+        "Then the next government works for nothing. We might be the next government.",
+        &[(E::Cash, 18, 0), (E::Income, -8, 1080)],
+    ),
+    plan(
+        "border",
+        Post::Defence,
+        Fits::Threatened,
+        "Mines along the border with {foe}",
+        "A field that nobody can cross guards itself, also at night and also when we have no money.",
+        "Children cross fields. The mines will still be there when we have made peace with {foe}.",
+        &[(E::Combat, 4, 720), (E::Prestige, -5, 0)],
+    ),
+    plan(
+        "line",
+        Post::Foreign,
+        Fits::Threatened,
+        "A quiet line to {foe}",
+        "Two telephones that nobody else knows about. The worst wars begin because nobody could ring.",
+        "If it comes out that we talk to {foe}, I would not want to be the one who explains it.",
+        &[(E::Influence, 14, 0), (E::EliteSupport, -6, 0)],
+    ),
+    plan(
+        "shelters",
+        Post::Home,
+        Fits::Threatened,
+        "Let every school practise for an attack",
+        "If {foe} ever comes, five calm minutes will save thousands.",
+        "We will have taught a whole generation to be afraid of {foe}, and of us.",
+        &[(E::Readiness, 6, 0), (E::PublicMood, -3, 540)],
+    ),
 ];
 pub(super) fn plan_by_key(key: &str) -> Option<&'static Plan> {
     PLANS.iter().find(|p| p.key == key)
@@ -402,19 +745,60 @@ impl World {
     pub(super) fn plan_fits(&self, content: &Content, fits: Fits) -> bool {
         let me = &self.player;
         let elected = || self.polity(me).regime.competitive();
+        let regime = |r: Regime| self.polity(me).regime == r;
         let rich = || self.income_a_head(content, me) >= COMFORT;
+        let coast = || (self.st().provinces_of(&me.0)).any(|(id, _)| province_has_coast(id));
         match fits {
             Fits::Everybody => true,
             Fits::Rich => rich(),
             Fits::Modest => !rich(),
             Fits::RichVoters => rich() && elected(),
+            Fits::ModestVoters => !rich() && elected(),
+            Fits::Poor => self.income_a_head(content, me) < HARDSHIP,
             Fits::Closed => !elected(),
+            Fits::OneParty => regime(Regime::SingleParty),
+            Fits::Crown => regime(Regime::AbsoluteMonarchy),
+            Fits::Officers => regime(Regime::Military),
+            Fits::Clergy => regime(Regime::Theocracy),
+            Fits::Strongman => regime(Regime::Personalist),
+            Fits::Small => self.countries[me].population.0 < FEW,
+            Fits::Inland => !coast() && self.next_door(content).is_some(),
+            Fits::Energy => self.energy_exports(me).saturating_mul(12) > self.gdp(content, me),
+            Fits::Threatened => (self.next_door(content)).is_some_and(|(_, _, bad)| bad <= DANGER),
             Fits::SeaPower => {
-                let coast = (self.st().provinces_of(&me.0)).any(|(id, _)| province_has_coast(id));
                 let ranking = self.power_ranking(content);
-                coast && ranking.iter().take(12).any(|s| &s.country == me)
+                coast() && ranking.iter().take(12).any(|s| &s.country == me)
             }
         }
+    }
+    /// The neighbours on the best and the worst terms, and how bad the worst are.
+    fn next_door(&self, content: &Content) -> Option<(CountryId, CountryId, i32)> {
+        let me = &self.player;
+        let near = &content.strategy.as_ref()?.nation(me)?.neighbours;
+        let terms = |id: &CountryId| self.st().relation(me, id).map_or(0, |r| r.opinion);
+        let near = || near.iter().filter(|id| self.countries.contains_key(id));
+        let best = near().max_by_key(|id| (terms(id), std::cmp::Reverse(*id)))?;
+        let worst = near().min_by_key(|id| (terms(id), *id))?;
+        Some((best.clone(), worst.clone(), terms(worst)))
+    }
+    /// A plan in the words of this country.
+    pub(super) fn plan_text(&self, content: &Content, text: &str) -> String {
+        if !text.contains('{') {
+            return text.into();
+        }
+        let capital = content.country(&self.player).map(|c| c.capital.as_str());
+        let text = text.replace("{capital}", capital.unwrap_or("the capital"));
+        let Some((friend, foe, _)) = self.next_door(content) else {
+            return text
+                .replace("{friend}", "next door")
+                .replace("{foe}", "next door");
+        };
+        let named = |id| views::name(content, id);
+        views::with_articles(
+            &text
+                .replace("{friend}", &named(&friend))
+                .replace("{foe}", &named(&foe)),
+        )
     }
 }
 impl Plan {

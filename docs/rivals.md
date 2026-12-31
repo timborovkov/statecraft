@@ -10,7 +10,7 @@ exist for the government you lead.
 |---|---|---|
 | Leader of the strongest opposition party | Systems with free elections | You lose the next election |
 | Leader of a wing of your party | Free elections: one | Your party chooses them |
-| Leaders of wings of the ruling circle | Closed systems: two | The circle lifts them up |
+| Leaders of wings of the ruling circle | Closed systems: two | In the way of the system: the central committee, the family council, the clerical council, soldiers or the inner circle |
 | A minister with 60 ambition or more | Every system | Waits at your own table |
 | A former minister who works against you | Every system, if no minister does | Gathers everybody who is angry with you |
 

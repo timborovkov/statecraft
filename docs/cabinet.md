@@ -42,10 +42,10 @@ this is shown before you decide. A minister who has just started stays for 60 da
 
 About every 75 days, at the earliest, one matter reaches your desk:
 
-- **A plan.** A minister asks for something and a colleague speaks against it. Each of the 30 plans helps
-  one thing and hurts another. Sixteen fit a situation and come first there: a rich country, a poorer one,
-  a rich one with elections, a system without them, a sea power. In one campaign the ministers know two
-  thirds of those that fit and five of the everyday ones, so that no two countries hear the same.
+- **A plan.** A minister asks for something and a colleague speaks against it. Each of the 62 plans helps
+  one thing and hurts another. 48 fit a [situation](#plans-for-every-situation) and come first there. In
+  one campaign the ministers know two thirds of those that fit and five of the 14 everyday ones, so that
+  no two countries hear the same.
 - **A quarrel** between two ambitious ministers.
 - **A leak**, when somebody is disloyal and ambitious enough. Finding out who it was depends on the skill
   at home affairs.
@@ -53,6 +53,31 @@ About every 75 days, at the earliest, one matter reaches your desk:
 
 No card comes back within five years. When a second minister leaves the same post, or the cabinet
 leaks again, it simply happens and you read about it.
+
+## Plans for every situation
+
+What a minister brings follows from the state of the campaign, never from the name of a country. Several
+situations usually apply at once, and they change with the country: a junta that calls elections hears
+other plans afterwards.
+
+| Situation | Decided by | Examples |
+|---|---|---|
+| One party | System of rule | Village elections, party members who own companies |
+| Absolute monarchy | System of rule | Smaller allowances for the family, a council that may ask questions |
+| Officers | System of rule | A date for elections, the army runs the ports |
+| Clergy | System of rule | More scripture, scholars who debate abroad |
+| One strong man or woman | System of rule | A great square, governors who move every two years |
+| Nobody can be voted out | System of rule | A guard that answers only to you, a new schoolbook |
+| Rich, rich with elections | $9,000 a head or more | Part of the gold, waiting lists |
+| Less rich, less rich with elections | Below $9,000 a head | Clean water, a tax on market stalls |
+| Poor | Below $1,200 a head | School without fees, land for foreign farms |
+| Small | Fewer than two million people | A flag for foreign ships, shared embassies |
+| No coast | Provinces held today | A road through the friendliest neighbour |
+| Energy exporter | Energy sold abroad above a twelfth of the economy | A fund for later, sales in advance |
+| Bad neighbour | Relations of −40 or worse next door | Mines or a quiet telephone line |
+| Sea power | A coast and one of the twelve strongest countries | Aircraft carriers |
+
+Where a plan needs a place, it names your capital, your friendliest neighbour or your worst one.
 
 ## Advice
 
@@ -72,6 +97,7 @@ rulers. The page lists what became of them.
 ## Facts and inventions
 
 All ministers and candidates are **invented** in every country. The plans are **authored**, and none belongs
-to a named country. All numbers are authored.
+to a named country: a test checks that every playable country has a full table, at least four plans for its
+own situation, rivals and somebody who could follow its leader. All numbers are authored.
 
 Old saves gain a cabinet on their next day.

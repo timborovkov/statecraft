@@ -259,7 +259,7 @@ mod tests {
     }
     #[test]
     fn every_system_has_its_own_way_out() {
-        for player in ["GBR", "USA", "CHN", "SAU"] {
+        for player in ["IND", "USA", "CHN", "SAU"] {
             let (c, mut w) = campaign(player);
             let me = w.player.clone();
             let old = w.leader_of(&me).unwrap().name.clone();
@@ -283,7 +283,7 @@ mod tests {
     }
     #[test]
     fn leaving_in_time_calms_people_and_leaving_a_crisis_does_not() {
-        let (c, mut w) = campaign("GBR");
+        let (c, mut w) = campaign("FRA");
         let me = w.player.clone();
         w.countries.get_mut(&me).unwrap().approval = 24;
         w.polity_mut(&me).unrest = 40;
@@ -298,7 +298,7 @@ mod tests {
     }
     #[test]
     fn a_successor_starts_with_less() {
-        let (c, mut w) = campaign("GBR");
+        let (c, mut w) = campaign("ZAF");
         let (me, them) = (w.player.clone(), CountryId("USA".into()));
         w.nation_mut(&me).influence = 8_000;
         w.shift_trust(&them, &me, 60);

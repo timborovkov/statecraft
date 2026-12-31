@@ -1,4 +1,5 @@
 use super::*;
+use std::collections::BTreeSet;
 
 fn campaign(player: &str) -> (Content, World) {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -43,7 +44,7 @@ fn every_kind_of_government_has_a_full_table() {
 }
 #[test]
 fn skill_counts_and_a_dismissal_hurts() {
-    let (content, mut w) = campaign("GBR");
+    let (content, mut w) = campaign("IND");
     let me = w.player.clone();
     let post = Post::Treasury;
     let day = w.day;
@@ -84,7 +85,7 @@ fn skill_counts_and_a_dismissal_hurts() {
 }
 #[test]
 fn every_card_can_be_answered_every_way() {
-    let (content, w) = campaign("GBR");
+    let (content, w) = campaign("RUS");
     let mut events: Vec<String> = (proposals::PLANS.iter())
         .map(|p| format!("cabinet:plan:{}", p.key))
         .collect();
@@ -127,7 +128,7 @@ fn no_plan_is_simply_good() {
 }
 #[test]
 fn an_election_and_a_coup_treat_old_ministers_differently() {
-    let (content, w) = campaign("GBR");
+    let (content, w) = campaign("BRA");
     let me = w.player.clone();
     let after = |came: Arrival| {
         let mut w = w.clone();
@@ -151,7 +152,7 @@ fn an_election_and_a_coup_treat_old_ministers_differently() {
 }
 #[test]
 fn a_neglected_minister_ends_by_walking_out() {
-    let (content, mut w) = campaign("GBR");
+    let (content, mut w) = campaign("CHN");
     let day = CampaignDay::new(42);
     w.day = day;
     w.table_mut().quiet_until = day;
@@ -177,7 +178,7 @@ fn a_neglected_minister_ends_by_walking_out() {
 }
 #[test]
 fn nobody_reads_the_same_cabinet_card_twice_in_five_years() {
-    let (content, mut w) = campaign("GBR");
+    let (content, mut w) = campaign("JPN");
     let calm = |w: &mut World| {
         w.st_mut().decisions.clear();
         for m in &mut w.table_mut().ministers {
@@ -201,4 +202,86 @@ fn nobody_reads_the_same_cabinet_card_twice_in_five_years() {
     w.day = CampaignDay::new(w.day.units() + 6 * 365);
     w.cabinet_trouble(&content);
     assert_eq!(w.st().decisions[0].event, "cabinet:leaving:3");
+}
+
+/// The game is about whichever country somebody picks. None of them may come up short.
+#[test]
+fn no_playable_country_is_left_without_people() {
+    let content = Content::grand_strategy_world().unwrap();
+    let start = World::new(&content, CountryId("NER".into()), 9).unwrap();
+    let codes: Vec<&CountryId> = content.countries.iter().map(|c| &c.id).collect();
+    assert!(codes.len() > 150);
+    let check = |id: &CountryId| -> Vec<String> {
+        let mut w = start.clone();
+        w.player = id.clone();
+        w.cabinet_daily(&content);
+        let mut missing = vec![];
+        let mut need = |ok: bool, what: String| {
+            if !ok {
+                missing.push(format!("{}: {what}", id.0));
+            }
+        };
+        let plans = w.plans_here(&content);
+        let own = (plans.iter())
+            .filter(|p| p.fits != proposals::Fits::Everybody)
+            .count();
+        need(own >= 4, format!("{own} plans of its own"));
+        for p in proposals::PLANS {
+            let card = w.cabinet_card(&content, &format!("cabinet:plan:{}", p.key));
+            let card = card.unwrap();
+            let raw = card.text.contains('{') || card.title.contains('{');
+            need(!raw, format!("{} has a gap", p.key));
+        }
+        let names: BTreeSet<String> = (w.cabinet_table().unwrap().ministers.iter())
+            .map(|m| m.name.clone())
+            .collect();
+        need(names.len() == 7, format!("{names:?}"));
+        let rivals = w.home_rivals(&content);
+        let who: BTreeSet<&str> = rivals.iter().map(|r| r.name.as_str()).collect();
+        need(who.len() >= 2, format!("rivals {who:?}"));
+        need(
+            w.crowned(&content, id) || !w.prospects(&content, id).is_empty(),
+            "nobody could follow".into(),
+        );
+        missing
+    };
+    let missing: Vec<String> = std::thread::scope(|s| {
+        let (check, codes) = (&check, &codes);
+        let runs: Vec<_> = (0..4)
+            .map(|n| {
+                s.spawn(move || {
+                    codes
+                        .iter()
+                        .skip(n)
+                        .step_by(4)
+                        .flat_map(|id| check(id))
+                        .collect::<Vec<_>>()
+                })
+            })
+            .collect();
+        runs.into_iter().flat_map(|r| r.join().unwrap()).collect()
+    });
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+/// What ministers bring fits how a country is ruled, not what it is called.
+#[test]
+fn every_system_of_rule_has_plans_of_its_own() {
+    use proposals::Fits;
+    let content = Content::grand_strategy_world().unwrap();
+    let mut w = World::new(&content, CountryId("KWT".into()), 9).unwrap();
+    for (regime, fits) in [
+        (Regime::SingleParty, Fits::OneParty),
+        (Regime::AbsoluteMonarchy, Fits::Crown),
+        (Regime::Military, Fits::Officers),
+        (Regime::Theocracy, Fits::Clergy),
+        (Regime::Personalist, Fits::Strongman),
+    ] {
+        let me = w.player.clone();
+        w.polity_mut(&me).regime = regime;
+        assert!(w.plan_fits(&content, fits) && w.plan_fits(&content, Fits::Closed));
+        assert_eq!(
+            proposals::PLANS.iter().filter(|p| p.fits == fits).count(),
+            3
+        );
+    }
 }

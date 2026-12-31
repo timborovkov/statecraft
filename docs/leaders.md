@@ -50,6 +50,9 @@ have their own luck, so a change of leader can change a country's manner. Their 
 seed, the country and the name. That is why the profile of a country can show what the leader of its
 opposition would be like before the vote.
 
+Where a collective was in charge in 2000 and nobody held the office, the head of the strongest group speaks
+for the country. That person is invented, and so are the ones who follow.
+
 ## New leaders
 
 Successors are people already on the stage. An election brings the chair of the winning party, a coup or a
@@ -135,7 +138,7 @@ The profile of a country lists everything its leader remembers of you.
 Every person is drawn as a plain sketch by `crates/desktop/src/grand/faces.rs`, on profiles, letters,
 crises, the cabinet, rivals and party pages. The same person always has the same face.
 
-- 26 real leaders, the same ones who have written traits, are drawn from what is widely known of their
+- 71 real leaders from every part of the world (`faces/known.rs`) are drawn from what is widely known of their
   public appearance around 2000: hair, glasses, moustache and dress. The sketches claim no likeness.
 - A real leader without such an entry gets no invented face. The flag of the country stands in for them.
 - Invented people get a face from their name and from the mix of peoples of their country in 2000. Hair

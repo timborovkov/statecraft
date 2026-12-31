@@ -106,11 +106,19 @@ impl World {
                     f.leader.clone(),
                     Camp::Wing(f.wing),
                     format!("Speaks for the {wing}"),
-                    if p.regime.competitive() {
-                        "Could be chosen by your own party in your place".into()
-                    } else {
-                        "Could be lifted up by the ruling circle in your place".into()
-                    },
+                    match p.regime {
+                        Regime::SingleParty => {
+                            "Has friends in the central committee, which could choose them instead"
+                        }
+                        Regime::AbsoluteMonarchy => {
+                            "The family council could ask you to make way for them"
+                        }
+                        Regime::Theocracy => "The clerical council listens to them",
+                        Regime::Military => "Commands soldiers who would follow them against you",
+                        Regime::Personalist => "Knows everybody who keeps you in power",
+                        _ => "Could be chosen by your own party in your place",
+                    }
+                    .into(),
                 ));
             }
         }
@@ -396,7 +404,11 @@ impl World {
                 let r = self.rival(content, name)?;
                 if self.roll(&format!("rival:{name}"), 100) < self.discredit_odds(&r) {
                     self.move_rival(name, -16, "Their record came under fire");
-                    format!("The newspapers take {name} apart.")
+                    if self.open_press(&me) {
+                        format!("The newspapers take {name} apart.")
+                    } else {
+                        format!("Every office hears what {name} is said to have done.")
+                    }
                 } else {
                     self.move_rival(name, 10, "Your attack made them a victim");
                     self.shift_approval(&me, -2);
@@ -491,7 +503,7 @@ mod tests {
     }
     #[test]
     fn every_system_has_two_or_three_named_rivals() {
-        for player in ["GBR", "USA", "CHN", "PRK", "SAU"] {
+        for player in ["ZAF", "USA", "CHN", "PRK", "SAU"] {
             let (content, w) = campaign(player);
             let list = w.home_rivals(&content);
             assert!((2..=3).contains(&list.len()), "{player}: {}", list.len());
@@ -501,7 +513,7 @@ mod tests {
     }
     #[test]
     fn rivals_grow_on_mistakes_and_shrink_in_quiet_months() {
-        let (content, mut w) = campaign("GBR");
+        let (content, mut w) = campaign("BRA");
         let me = w.player.clone();
         month(&mut w, &content, 1);
         let strongest = |w: &World| {
@@ -523,7 +535,7 @@ mod tests {
     }
     #[test]
     fn a_strong_opposition_leader_is_felt_in_the_polls() {
-        let (content, mut w) = campaign("GBR");
+        let (content, mut w) = campaign("IND");
         let r = (w.home_rivals(&content).into_iter())
             .find(|r| matches!(r.camp, Camp::Opposition(_)))
             .unwrap();
@@ -569,7 +581,7 @@ mod tests {
         assert!(jailed.home_rivals(&content).iter().all(|r| r.name != name));
         go(&w, RivalOrder::Discredit { name });
         // Where courts are free, nobody can be locked up for ambition.
-        let (content, w) = campaign("GBR");
+        let (content, w) = campaign("JPN");
         let name = w.home_rivals(&content)[0].name.clone();
         let action = StrategyAction::Rival(RivalOrder::Arrest { name });
         assert!(

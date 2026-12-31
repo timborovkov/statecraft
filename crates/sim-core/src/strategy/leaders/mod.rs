@@ -516,7 +516,10 @@ impl World {
             {
                 return fail(&id.0);
             }
-            if l.government == c.government_number && person_of(&c.executive) != l.name {
+            // The speaker of an opening collective holds no office.
+            let speaks = l.came == Arrival::Circle && l.government == GovernmentId(1);
+            let named = person_of(&c.executive) == l.name;
+            if l.government == c.government_number && !named && !speaks {
                 return fail("a leader is not the head of the government");
             }
         }

@@ -357,7 +357,7 @@ mod tests {
     }
     #[test]
     fn ministers_disagree_when_a_choice_helps_one_field_and_hurts_another() {
-        let (_, w) = campaign("GBR");
+        let (_, w) = campaign("BRA");
         let (d, c) = card(vec![
             option(0, "Pay", vec![tag("coins", -20), tag("handshake", 8)]),
             option(1, "Refuse", vec![tag("handshake", -6), tag("smiley", 2)]),
@@ -378,7 +378,7 @@ mod tests {
     }
     #[test]
     fn a_poor_minister_takes_a_chance_for_a_promise() {
-        let (_, mut w) = campaign("GBR");
+        let (_, mut w) = campaign("ZAF");
         let mut risky = option(0, "Try", vec![]);
         risky.odds = Some(StoryOdds {
             percent: 30,
@@ -396,7 +396,7 @@ mod tests {
     }
     #[test]
     fn stories_and_wars_get_two_opinions_under_every_system() {
-        for player in ["GBR", "CHN", "SAU"] {
+        for player in ["IND", "CHN", "SAU"] {
             let (content, w) = campaign(player);
             let mut split = 0;
             let mut cards = 0;

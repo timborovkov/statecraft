@@ -67,16 +67,22 @@ fn everybody_who_leads_has_a_temperament() {
     let world = |player, seed| World::new(&content, id(player), seed).unwrap();
     let (w, other) = (world("NER", 7), world("MLT", 8));
     let leaders = &w.strategy.as_ref().unwrap().leaders.leaders;
-    // Every playable country has a face, except where nobody or a collective was in charge.
-    let faceless = content.countries.len() - leaders.len();
-    assert!(leaders.len() > 160 && faceless < 12, "{faceless}");
-    assert!(w.leader_of(&id("SOM")).is_none());
+    // Every playable country has a face. Where nobody holds the office, the head of the
+    // strongest group speaks for it.
+    for c in &content.countries {
+        let nobody = c.executive == "Collective leadership";
+        let came = leader(&w, &c.id.0).came;
+        assert_eq!(came == Arrival::Circle, nobody, "{}", c.id.0);
+    }
     let mut seen = std::collections::BTreeSet::new();
     let mut ageless = 0;
     for (k, l) in leaders {
         assert!((2..=3).contains(&l.traits.len()), "{}", l.name);
         for t in &l.traits {
             assert!(t.opposite().is_none_or(|o| !l.traits.contains(&o)));
+        }
+        if l.came == Arrival::Circle {
+            continue;
         }
         ageless += i32::from(!l.age_known);
         // The people of 2000 are the same in every campaign.

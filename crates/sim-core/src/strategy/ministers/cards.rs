@@ -96,7 +96,12 @@ impl World {
             if !self.read_lately(&event) {
                 return self.table_card(content, event);
             }
-            return self.table_news("The newspapers know once more what the cabinet said.");
+            let who = if self.open_press(&self.player) {
+                "The newspapers know"
+            } else {
+                "The whole capital knows"
+            };
+            return self.table_news(&format!("{who} once more what the cabinet said."));
         }
         let proud: Vec<&Minister> = (t.ministers.iter())
             .filter(|m| !m.acting && m.ambition >= 55)
@@ -215,16 +220,16 @@ impl World {
                 half.push(self.feels(m.post, 2));
                 let no = vec![self.feels(m.post, -10), self.feels(c.post, 4)];
                 (
-                    p.title.to_owned(),
+                    self.plan_text(content, p.title),
                     p.post.icon(),
                     format!(
                         "{} ({}): “{}”\n\n{} ({}): “{}”",
                         m.name,
                         m.post.label(),
-                        p.pitch,
+                        self.plan_text(content, p.pitch),
                         c.name,
                         c.post.label(),
-                        p.against
+                        self.plan_text(content, p.against)
                     ),
                     vec![
                         answer(0, "Agree", format!("{} gets the whole plan.", m.name), yes),
@@ -247,7 +252,7 @@ impl World {
                     format!("{} against {}", a.name, b.name),
                     "swap",
                     format!(
-                        "{} ({}) and {} ({}) no longer speak to each other. Each says that the other tells the newspapers who will succeed you. The rest of the cabinet waits to see whom you believe.",
+                        "{} ({}) and {} ({}) no longer speak to each other. Each says that the other tells everybody who will succeed you. The rest of the cabinet waits to see whom you believe.",
                         a.name,
                         a.post.label(),
                         b.name,
@@ -275,7 +280,7 @@ impl World {
                         answer(
                             3,
                             "Look away",
-                            "It will be in the papers by the weekend.".into(),
+                            "Everybody will know by the weekend.".into(),
                             vec![
                                 tag("smiley", -1, "−2 approval".into()),
                                 self.feels(a.post, -3),
@@ -310,11 +315,28 @@ impl World {
                 (
                     "Somebody in the cabinet talks".into(),
                     "newspaper",
-                    "This morning the newspapers print what was said in your cabinet room last night, word for word. Only seven people were there. Approval has already dropped by 2.".into(),
+                    format!(
+                        "{} what was said in your cabinet room last night, word for word. Only seven people were there. Approval has already dropped by 2.",
+                        if self.open_press(&self.player) {
+                            "This morning the newspapers print"
+                        } else {
+                            "No newspaper may print it, but this morning the whole capital repeats"
+                        }
+                    ),
                     vec![
-                        answer(0, "Say nothing", "It will not be the last time.".into(), vec![tag("scales", -1, "−2 legitimacy for 8 months".into())]),
+                        answer(
+                            0,
+                            "Say nothing",
+                            "It will not be the last time.".into(),
+                            vec![tag("scales", -1, "−2 legitimacy for 8 months".into())],
+                        ),
                         hunt,
-                        answer(2, "Warn them all", "A short speech, and a long silence.".into(), vec![tag("user", -1, "−3 loyalty: every minister".into())]),
+                        answer(
+                            2,
+                            "Warn them all",
+                            "A short speech, and a long silence.".into(),
+                            vec![tag("user", -1, "−3 loyalty: every minister".into())],
+                        ),
                     ],
                 )
             }
@@ -446,21 +468,26 @@ impl World {
         let text = match (read(event).expect("a matter"), option) {
             (Matter::Plan(p), 0 | 1) => {
                 let half = option == 1;
-                self.apply_effects(content, &me, &p.effects(half), p.title);
+                let title = self.plan_text(content, p.title);
+                self.apply_effects(content, &me, &p.effects(half), &title);
                 let m = t.minister(p.post);
                 if half {
                     self.table_feels(p.post, 2);
-                    format!("“{}” becomes a compromise.", p.title)
+                    format!("“{}” becomes a compromise.", title)
                 } else {
                     self.table_feels(p.post, 10);
                     self.table_feels(t.critic(p.post).post, -7);
-                    format!("You back {}: “{}”.", m.name, p.title)
+                    format!("You back {}: “{}”.", m.name, title)
                 }
             }
             (Matter::Plan(p), _) => {
                 self.table_feels(p.post, -10);
                 self.table_feels(t.critic(p.post).post, 4);
-                format!("You turn down {}: “{}”.", t.minister(p.post).name, p.title)
+                format!(
+                    "You turn down {}: “{}”.",
+                    t.minister(p.post).name,
+                    self.plan_text(content, p.title)
+                )
             }
             (Matter::Rift(a, b), 0 | 1) => {
                 let (won, lost) = if option == 0 { (a, b) } else { (b, a) };
@@ -477,7 +504,7 @@ impl World {
                 self.shift_approval(&me, -2);
                 self.table_feels(a, -3);
                 self.table_feels(b, -3);
-                "The quarrel in the cabinet fills the newspapers.".into()
+                "The quarrel in the cabinet is on everybody's lips.".into()
             }
             (Matter::Leak, 1) => {
                 let culprit = t.weakest_link().map(|m| m.post);

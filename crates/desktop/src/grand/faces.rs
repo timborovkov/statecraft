@@ -6,6 +6,9 @@
 //! a real person without an entry is shown by the flag of their country.
 use super::*;
 use egui::epaint::EllipseShape;
+use known::KNOWN;
+
+mod known;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Hair {
@@ -55,244 +58,6 @@ const SKIN: [Color32; 6] = [
     Color32::from_rgb(174, 128, 92),
     Color32::from_rgb(134, 94, 68),
     Color32::from_rgb(98, 68, 50),
-];
-type Known = (&'static str, u8, Hair, Color32, Beard, bool, Dress);
-/// Real people, by what anybody would recognise them by.
-const KNOWN: &[Known] = &[
-    (
-        "Tony Blair",
-        0,
-        Hair::Short,
-        BROWN,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Bill Clinton",
-        0,
-        Hair::Swept,
-        GREY,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Lionel Jospin",
-        0,
-        Hair::Curly,
-        WHITE,
-        Beard::None,
-        true,
-        Dress::Suit,
-    ),
-    (
-        "Gerhard Schröder",
-        0,
-        Hair::Short,
-        BROWN,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Bertie Ahern",
-        0,
-        Hair::Short,
-        GREY,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "José María Aznar",
-        1,
-        Hair::Short,
-        BLACK,
-        Beard::Moustache,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Massimo D'Alema",
-        1,
-        Hair::Short,
-        GREY,
-        Beard::Moustache,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Wim Kok",
-        0,
-        Hair::Short,
-        GREY,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Guy Verhofstadt",
-        0,
-        Hair::Swept,
-        BROWN,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Vladimir Putin",
-        0,
-        Hair::Receding,
-        FAIR,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Jiang Zemin",
-        1,
-        Hair::Swept,
-        BLACK,
-        Beard::None,
-        true,
-        Dress::Suit,
-    ),
-    (
-        "Atal Bihari Vajpayee",
-        2,
-        Hair::Swept,
-        WHITE,
-        Beard::None,
-        false,
-        Dress::Collar,
-    ),
-    (
-        "Keizō Obuchi",
-        1,
-        Hair::Short,
-        BLACK,
-        Beard::None,
-        true,
-        Dress::Suit,
-    ),
-    (
-        "Jean Chrétien",
-        0,
-        Hair::Short,
-        GREY,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "John Howard",
-        0,
-        Hair::Receding,
-        GREY,
-        Beard::None,
-        true,
-        Dress::Suit,
-    ),
-    (
-        "Fernando de la Rúa",
-        1,
-        Hair::Swept,
-        GREY,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Thabo Mbeki",
-        4,
-        Hair::Short,
-        GREY,
-        Beard::Full,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Robert Mugabe",
-        5,
-        Hair::Receding,
-        BLACK,
-        Beard::Moustache,
-        true,
-        Dress::Suit,
-    ),
-    (
-        "Saddam Hussein",
-        2,
-        Hair::Short,
-        BLACK,
-        Beard::Moustache,
-        false,
-        Dress::Uniform,
-    ),
-    (
-        "Slobodan Milošević",
-        0,
-        Hair::Swept,
-        WHITE,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Muammar Gaddafi",
-        3,
-        Hair::Curly,
-        BLACK,
-        Beard::None,
-        false,
-        Dress::Robe,
-    ),
-    (
-        "Ali Khamenei",
-        1,
-        Hair::Turban,
-        BLACK,
-        Beard::Full,
-        true,
-        Dress::Robe,
-    ),
-    (
-        "Hosni Mubarak",
-        2,
-        Hair::Swept,
-        BLACK,
-        Beard::None,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Fahd bin Abdulaziz",
-        2,
-        Hair::Cloth,
-        BLACK,
-        Beard::Moustache,
-        false,
-        Dress::Robe,
-    ),
-    (
-        "Bülent Ecevit",
-        1,
-        Hair::Swept,
-        BLACK,
-        Beard::Moustache,
-        false,
-        Dress::Suit,
-    ),
-    (
-        "Pervez Musharraf",
-        2,
-        Hair::Short,
-        BLACK,
-        Beard::None,
-        true,
-        Dress::Uniform,
-    ),
 ];
 fn hash(text: &str) -> u32 {
     text.bytes().fold(2_166_136_261_u32, |h, b| {
@@ -366,7 +131,7 @@ fn made_up(name: &str, home: &str, age: Option<i32>, uniform: bool) -> Look {
         age,
     }
 }
-fn known(name: &str, age: Option<i32>) -> Option<Look> {
+fn look(name: &str, age: Option<i32>) -> Option<Look> {
     let k = KNOWN.iter().find(|k| k.0 == name)?;
     Some(Look {
         skin: k.1,
@@ -380,7 +145,7 @@ fn known(name: &str, age: Option<i32>) -> Option<Look> {
 }
 /// A portrait of anybody in the domestic life of `home`.
 pub(super) fn portrait(p: &Painter, rect: Rect, name: &str, home: &str, color: Color32) {
-    let look = known(name, None).unwrap_or_else(|| made_up(name, home, None, false));
+    let look = look(name, None).unwrap_or_else(|| made_up(name, home, None, false));
     draw(p, rect, &look, color);
 }
 /// The look of a head of government; nothing for a real person nobody has drawn.
@@ -390,7 +155,7 @@ fn look_of(world: &World, id: &CountryId) -> Option<Look> {
     // The winners of the elections of 1999 are real as well.
     let real = l.came == Arrival::Opening
         || ["Alfonso Portillo", "Jorge Batlle"].contains(&l.name.as_str());
-    known(&l.name, age).or_else(|| {
+    look(&l.name, age).or_else(|| {
         let uniform = (world.politics_of(id)).is_some_and(|x| x.regime == Regime::Military);
         (!real).then(|| made_up(&l.name, &id.0, age, uniform))
     })
@@ -606,13 +371,13 @@ mod tests {
     #[test]
     fn every_drawn_person_leads_a_government_in_2000() {
         let content = Content::grand_strategy_world().unwrap();
-        let world = World::new(&content, CountryId("GBR".into()), 1).unwrap();
+        let world = World::new(&content, CountryId("NER".into()), 1).unwrap();
         for k in KNOWN {
             let found = (world.countries.keys())
                 .filter_map(|id| world.leader_of(id))
                 .any(|l| l.name == k.0);
             assert!(found, "{} is not in office", k.0);
-            assert!(known(k.0, None).is_some());
+            assert!(look(k.0, None).is_some());
         }
     }
     #[test]
