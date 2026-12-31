@@ -215,6 +215,15 @@ fn deed(text: &str) -> Option<(Depth, String)> {
 pub fn depth_of(text: &str) -> Depth {
     deed(text).map_or(Depth::Trifle, |d| d.0)
 }
+/// The part of a grievance that no diplomat can talk away before its time.
+pub fn never_soothed(text: &str, amount: i32) -> i32 {
+    let size = amount.abs();
+    match depth_of(text) {
+        Depth::Trifle => 0,
+        Depth::Term => (size / 4).max(1).min(size),
+        Depth::Lasting => (size / 3).max(1).min(size),
+    }
+}
 /// What is left of `amount` after so many months. The great deeds lose two thirds of their
 /// weight within three years, so that peace can return, and keep the rest for decades.
 fn faded(amount: i32, depth: Depth, span: i32, months: i32) -> i32 {
@@ -443,6 +452,25 @@ mod tests {
         assert_eq!(
             w.recalls(&them, &me).unwrap().words,
             "You went to war with us."
+        );
+    }
+    #[test]
+    fn diplomats_soften_great_deeds_but_nobody_forgets_them() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let (me, them) = (CountryId("GBR".into()), CountryId("IND".into()));
+        let mut w = World::new(&content, me.clone(), 5).unwrap();
+        w.sc_mut().incidents.clear();
+        w.remember(&me, &them, "Sanctions imposed", -8);
+        w.remember(&me, &them, "Diplomats expelled", -5);
+        for _ in 0..12 {
+            w.advance(&content, DaySpan::new(30)).unwrap();
+        }
+        let left = w.deeds_remembered(&them, &me);
+        let words: Vec<&str> = left.iter().map(|d| d.words.as_str()).collect();
+        assert!(words.contains(&"You imposed sanctions on us."), "{words:?}");
+        assert!(
+            !words.contains(&"You sent our diplomats home."),
+            "{words:?}"
         );
     }
 }

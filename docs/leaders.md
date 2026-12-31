@@ -70,7 +70,8 @@ Every government remembers what others did to it. How long depends on the depth 
 | Lasting | 25 years | War, land taken, an ally helped or left alone, a separate peace, arming or fighting rebels |
 
 Lasting deeds lose two thirds of their weight within three years, so that peace can return, and keep the
-rest for decades. The other two fade evenly. A vengeful leader holds a grudge 1.8 times as long, a
+rest for decades. The other two fade evenly. Good embassies make grievances fade
+sooner, but they never talk away the last third of a lasting deed or the last quarter of a term deed. A vengeful leader holds a grudge 1.8 times as long, a
 forgiving one drops it after 0.6 of the time.
 
 A new leader inherits only the lasting deeds. When your own leader changes, others keep half of the rest.
