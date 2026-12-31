@@ -44,7 +44,8 @@ About every 75 days, at the earliest, one matter reaches your desk:
 
 - **A plan.** A minister asks for something and a colleague speaks against it. Each of the 30 plans helps
   one thing and hurts another. Sixteen fit a situation and come first there: a rich country, a poorer one,
-  a rich one with elections, a system without them, a sea power.
+  a rich one with elections, a system without them, a sea power. In one campaign the ministers know two
+  thirds of those that fit and five of the everyday ones, so that no two countries hear the same.
 - **A quarrel** between two ambitious ministers.
 - **A leak**, when somebody is disloyal and ambitious enough. Finding out who it was depends on the skill
   at home affairs.

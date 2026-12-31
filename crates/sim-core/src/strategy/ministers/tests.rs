@@ -16,9 +16,9 @@ fn every_kind_of_government_has_a_full_table() {
     for player in &players {
         let (content, w) = campaign(player);
         // Every country hears plans made for its situation, whatever the situation is.
-        let own = (proposals::PLANS.iter())
-            .filter(|p| p.fits != proposals::Fits::Everybody && w.plan_fits(&content, p.fits));
-        assert!(own.count() >= 4, "{player}");
+        let plans = w.plans_here(&content);
+        let own = (plans.iter()).filter(|p| p.fits != proposals::Fits::Everybody);
+        assert!(own.count() >= 3 && plans.len() >= 8, "{player}");
         let t = w.cabinet_table().unwrap();
         assert_eq!(t.ministers.len(), 7, "{player}");
         let mut names: Vec<_> = t.ministers.iter().map(|m| &m.name).collect();
