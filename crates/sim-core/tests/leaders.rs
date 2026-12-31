@@ -135,6 +135,11 @@ fn a_president_who_dies_is_followed_by_the_party() {
         new.name
     );
     assert!(w.struggle_of(&me).is_none());
+    // Nobody unexpected: the player could read the name, and the temperament, in advance.
+    let (_, before) = campaign("GBR", w.seed);
+    let known = before.prospects(&c, &me);
+    let p = known.iter().find(|p| p.name == new.name).expect(&new.name);
+    assert_eq!(p.traits, new.traits);
     // The player hears of it.
     assert!(
         w.events
