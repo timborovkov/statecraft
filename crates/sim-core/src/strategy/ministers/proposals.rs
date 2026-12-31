@@ -19,6 +19,10 @@ pub(super) enum Fits {
     ModestVoters,
     /// Under [`HARDSHIP`] dollars a head.
     Poor,
+    /// The same, where people pay for what the state does not give.
+    PoorMarket,
+    /// The state plans what is made and sold.
+    Planned,
     /// Nobody can be voted out.
     Closed,
     OneParty,
@@ -552,7 +556,7 @@ pub(super) const PLANS: &[Plan] = &[
     plan(
         "pupils",
         Post::Education,
-        Fits::Poor,
+        Fits::PoorMarket,
         "School without fees",
         "The fee is a week's food. Families choose which child may go, and it is seldom the girl.",
         "The benches will be full and the teachers will be the same three as before.",
@@ -722,6 +726,24 @@ pub(super) const PLANS: &[Plan] = &[
         "We will have taught a whole generation to be afraid of {foe}, and of us.",
         &[(E::Readiness, 6, 0), (E::PublicMood, -3, 540)],
     ),
+    plan(
+        "gardens",
+        Post::Industry,
+        Fits::Planned,
+        "Let people sell what they grow",
+        "They grow it anyway, behind the house. On a market we would at least see it on the table.",
+        "First cabbages, then shoes. In the end somebody asks what the plan is for.",
+        &[(E::PublicMood, 4, 540), (E::EliteSupport, -7, 0)],
+    ),
+    plan(
+        "norms",
+        Post::Treasury,
+        Fits::Planned,
+        "Pay by what is made, not by the plan",
+        "Every works reports that it did more than it should. The shops are empty all the same.",
+        "If the true numbers come out, somebody will have to answer for the old ones.",
+        &[(E::Production, 3, 720), (E::EliteSupport, -7, 0)],
+    ),
 ];
 pub(super) fn plan_by_key(key: &str) -> Option<&'static Plan> {
     PLANS.iter().find(|p| p.key == key)
@@ -746,6 +768,7 @@ impl World {
         let me = &self.player;
         let elected = || self.polity(me).regime.competitive();
         let regime = |r: Regime| self.polity(me).regime == r;
+        let planned = || self.polity(me).law(LawCategory::Economy) == Statute::CommandEconomy;
         let rich = || self.income_a_head(content, me) >= COMFORT;
         let coast = || (self.st().provinces_of(&me.0)).any(|(id, _)| province_has_coast(id));
         match fits {
@@ -755,6 +778,8 @@ impl World {
             Fits::RichVoters => rich() && elected(),
             Fits::ModestVoters => !rich() && elected(),
             Fits::Poor => self.income_a_head(content, me) < HARDSHIP,
+            Fits::PoorMarket => self.plan_fits(content, Fits::Poor) && !planned(),
+            Fits::Planned => planned(),
             Fits::Closed => !elected(),
             Fits::OneParty => regime(Regime::SingleParty),
             Fits::Crown => regime(Regime::AbsoluteMonarchy),
