@@ -55,6 +55,34 @@ circle is less loyal, and others hesitate to sign anything. You may put your gov
 claimant once, for 30 influence. The odds are shown. If an embittered old guard loses and loyalty is low,
 its officers begin to plot.
 
+## Stepping down
+
+You can resign on the Government page and play on as whoever follows. The country, the day and everything
+under way stay the same.
+
+| System | What happens |
+|---|---|
+| Elected | The party chooses its next leader, or you also call a vote within 30 days and may lose it |
+| Absolute monarchy | You abdicate, and the first in line is crowned |
+| Other closed systems, succession at 60 or more | The agreed heir takes over the same day |
+| Other closed systems, succession below 60 | A struggle for power, and you go on as whoever wins |
+
+**What it can bring.** Part of the anger leaves with you: half of the approval missing below 48, up to 14
+points at once, and a third of the unrest above 12, up to 12 points for a year. A government that is not
+unpopular gains nothing.
+
+**What it always costs.** Half of your influence, a third of the trust and warmth other governments feel,
+and weaker ministers, who leave. The rest of the table is half as loyal. Half of what each group at home
+owes you, or holds against you, is forgotten. Governments abroad forget everything but
+[lasting deeds](#memory-of-deeds) by half.
+
+**Flight.** During a war or a crisis you lead, or with unrest at 60 or more, only a third of the relief is
+left, and it costs 8 prestige and 8 legitimacy for a year. A second resignation within four years also
+brings a third of the relief, and costs 6 legitimacy for a year. A leader who took over in play cannot
+resign in the first 180 days.
+
+The page says all of this before you confirm, and who you would be the day after.
+
 ## Memory of deeds
 
 Every government remembers what others did to it. How long depends on the depth of the deed

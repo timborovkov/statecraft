@@ -12,6 +12,7 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 - Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
 - Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. Whether reading them helps to choose waits for a playtest.
 - Item 6: [portraits](leaders.md#portraits) with age and dress, on letters and crises. Treaties still show flags. Real leaders outside the 26 written ones are shown by their flag.
+- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. Whether it is sometimes the best move, and whether the country feels different, waits for a playtest.
 
 ## In short
 
