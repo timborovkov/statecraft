@@ -78,7 +78,7 @@ full hospitals always come, and count. Cards of nature are counted apart from
 
 **The standing order** answers the rest at once: *Always help*, the setting at the start, pays for full
 relief while the treasury holds the price and 1% of a year's output besides; *Leave it to the provinces* costs nothing, but trust and lives. Both work
-as the same answers on a card, and the news names the toll, the answer and the price. A drought that outgrows the
+as the same answers on a card, and one line under the highlights of the chronicle names the toll, the answer and the price. A drought that outgrows the
 standing order comes to the desk after all, if there is room. Outbreaks found when the year is full are reported to
 other countries, and the rules in force stay. Computer-run governments answer every one themselves, as before.
 

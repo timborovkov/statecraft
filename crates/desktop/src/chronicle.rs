@@ -152,7 +152,11 @@ impl Panel {
                 let (kind, _) = kind(e);
                 match self.filter {
                     Filter::Highlights => {
-                        e.important || matches!(kind, Kind::Programme | Kind::Abroad)
+                        // A disaster answered by standing order brings no card, yet it is
+                        // news.
+                        e.important
+                            || matches!(kind, Kind::Programme | Kind::Abroad)
+                            || e.text.contains(" by standing order")
                     }
                     Filter::Money => kind == Kind::Money,
                     Filter::Power => kind == Kind::Power,

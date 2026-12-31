@@ -144,14 +144,19 @@ impl World {
         };
         d.size >= 3 && (d.size == 5 || costly || d.dead >= self.asked_from(&id))
     }
-    /// The player's own disaster: a card if it is exceptional and the year has room for
-    /// one, otherwise the standing order. A catastrophe never waits for room.
+    /// Whether the player's own disaster comes to the desk, or lies there: it is exceptional
+    /// and the year has room for a card. A catastrophe never waits for room.
+    fn own_asks(&self, content: &Content, d: &Disaster) -> bool {
+        self.disasters_asked().contains(&d.id)
+            || self.exceptional(content, d) && (d.size == 5 || self.call_room())
+    }
+    /// The player's own disaster brings a card or follows the standing order.
     fn own_disaster(&mut self, content: &Content, d: &Disaster) {
         if self.disasters_asked().contains(&d.id) || d.answer.is_some() && !d.standing {
             // On the desk already, or a drought grew worse after the government's answer.
             return;
         }
-        let ask = self.exceptional(content, d) && (d.size == 5 || self.call_room());
+        let ask = self.own_asks(content, d);
         if d.answer.is_some() && !ask {
             return;
         }
@@ -190,8 +195,12 @@ impl World {
         let text = with_articles(&disaster_words(&d, &place));
         if self.is_power(&d.holder) {
             let own = holder == self.player;
-            // The decision card that follows stops the clock by itself.
-            self.event(&holder, false, text.clone());
+            // The decision card that follows stops the clock by itself. A standing order
+            // tells the toll together with its answer.
+            let settled = own && !self.own_asks(content, &d) && d.answer.is_none();
+            if !settled {
+                self.event(&holder, false, text.clone());
+            }
             self.judge_readiness(&holder, &d);
             if own {
                 self.own_disaster(content, &d);
@@ -311,16 +320,20 @@ impl World {
         self.event(
             id,
             false,
-            format!(
-                "{} in {place}: {}{}.",
-                d.hazard.label(),
-                answer.label().to_lowercase(),
-                match (d.standing, price) {
-                    (false, _) => String::new(),
-                    (true, 0) => " by standing order".into(),
-                    (true, p) => format!(" by standing order, {}", money_text(p)),
-                }
-            ),
+            if d.standing {
+                let words = with_articles(&disaster_words(&d, &place));
+                let price = match price {
+                    0 => String::new(),
+                    p => format!(", {}", money_text(p)),
+                };
+                format!("{words} {} by standing order{price}.", answer.label())
+            } else {
+                format!(
+                    "{} in {place}: {}.",
+                    d.hazard.label(),
+                    answer.label().to_lowercase()
+                )
+            },
         );
     }
     /// How a computer-run government answers.

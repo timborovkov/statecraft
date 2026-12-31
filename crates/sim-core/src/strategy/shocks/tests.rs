@@ -271,9 +271,12 @@ fn deaths_count_against_the_size_of_the_country() {
         assert_eq!(asks(&w, id), asked, "{code}");
         let d = w.st().shocks.disaster(id).unwrap();
         assert_eq!((d.answer.is_some(), d.standing), (!asked, !asked), "{code}");
-        // The toll is told in full either way.
-        let told = |w: &World| w.events.iter().any(|e| e.text.contains("about 400 dead"));
-        assert!(told(&w), "{code}");
+        // The toll is told in full either way, and once.
+        let told: Vec<&str> = (w.events.iter().map(|e| e.text.as_str()))
+            .filter(|t| t.contains("about 400 dead"))
+            .collect();
+        assert_eq!(told.len(), 1, "{code}: {told:?}");
+        assert_eq!(told[0].contains(" by standing order"), !asked, "{told:?}");
         // The same share of the people brings a card in a giant too.
         let many = w.asked_from(&w.player);
         let id = report(&mut w, &content, Hazard::Quake, 4, many, 0);
