@@ -287,7 +287,9 @@ impl World {
             let active: Vec<ActiveResearch> = r.active.clone();
             for a in active {
                 let t = tech(&a.tech).expect("technology");
-                if a.done < i64::from(t.cost()) * 100 * LEAST_COST / 100 {
+                // Still short of the least it can cost, so the exact cost does not matter yet.
+                // Both are in hundredths, of a point and of the cost.
+                if a.done < i64::from(t.cost()) * LEAST_COST {
                     continue;
                 }
                 let need = self.research_cost(id, t).0;
