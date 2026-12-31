@@ -24,7 +24,7 @@ party; the campaign now opens with the [Speaker of the House](https://en.wikiped
 
 A country can open with a problem of its own: a decision card that waits on 1 January 2000. The
 situation is sourced. The answers, their prices, their effects and the second card are invented, as in
-every [story](stories.md). So far only the United Kingdom has one.
+every [story](stories.md). The table lists the countries whose first card is written by hand.
 
 | Country | What the first card says | Source |
 |---|---|---|
