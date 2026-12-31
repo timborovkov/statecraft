@@ -35,7 +35,7 @@ pub struct BudgetRoom {
     pub left: Money,
     pub ends: CampaignDay,
     pub broken: bool,
-    /// A war at home suspends the rule.
+    /// A war suspends the rule, and a new budget year begins with peace.
     pub suspended: bool,
 }
 impl BudgetWatch {
@@ -115,10 +115,19 @@ impl World {
         let Some(room) = self.budget_room(content, id) else {
             return self.set_budget_rule(id, BudgetRule::Brake);
         };
-        if room.deficit > DEFICIT_LIMIT && !room.broken && !room.suspended {
+        let (day, now) = (self.day, self.net_worth(id));
+        // What a war costs is not held against the peace: a new year begins with it.
+        if room.suspended {
+            let watch = self.purse_mut(id).office.watch.as_mut().expect("a rule");
+            watch.since = day;
+            watch.opening = now;
+            watch.doubted |= watch.broken;
+            watch.broken = false;
+            return;
+        }
+        if room.deficit > DEFICIT_LIMIT && !room.broken {
             self.break_budget_rule(id, room.deficit);
         }
-        let (day, now) = (self.day, self.net_worth(id));
         if day < room.ends {
             return;
         }
@@ -128,7 +137,7 @@ impl World {
         watch.opening = now;
         watch.doubted = watch.broken;
         watch.broken = false;
-        if kept && !room.suspended {
+        if kept {
             self.group_remember(
                 id,
                 MemoryTopic::Legitimacy,
