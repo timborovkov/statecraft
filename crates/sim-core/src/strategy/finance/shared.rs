@@ -311,7 +311,7 @@ impl World {
                 "A large economy wants its own rate",
                 -((size * 300 / world.max(1)) as i32).min(25),
             );
-            if self.world_saver(content, id) {
+            if self.carries_savings(content, id) {
                 a.add("The world saves in its money", -60);
             }
             if self.currency_union_of(id).is_some() {
