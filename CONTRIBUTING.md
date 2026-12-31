@@ -42,6 +42,16 @@ Dependencies are checked by [cargo-deny](https://embarkstudios.github.io/cargo-d
 
 Keep the simulation independent of graphics, databases, networking and wall-clock time. Follow the boundaries in the [technical overview](docs/technical-research.md); introduce additional crates and dependencies as implemented features require them.
 
+## Speed of a long campaign
+
+The `campaign_speed` example times each year of an unattended world with all 174 countries. It also prints a hash of the complete state every month:
+
+```sh
+cargo run --release --locked -p sim-core --example campaign_speed -- 3 7 30 FRA ETH
+```
+
+The numbers are the years, the seed and the days asked for at once: 1 as the running clock of the game does, 30 as a long skip does. The countries follow. For a change that should only make the game faster, run it on `main` and on your branch with the same arguments and compare the `state` lines: they must all be the same. Compare seconds only between builds on the same otherwise idle computer, and take several runs in turn, because one run can differ from the next by a tenth or more.
+
 ## Native launch check
 
 After the release build, run `python3 scripts/check_native_launch.py`. On Linux use a display or `xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/check_native_launch.py` with Mesa/Vulkan and the X11 keyboard runtime (`libxkbcommon-x11-0` on Debian/Ubuntu) installed. The launcher uses an isolated temporary working directory, requires a nonuniform screenshot read back from the actual wgpu viewport and waits for a clean process exit. It refuses missing reports, failed exits, hangs and unexpected files. `--report NEWFILE.json` retains the platform, backend, adapter, dimensions and executable hash without overwriting existing evidence.
