@@ -177,6 +177,14 @@ mod tests {
             assert!(card.options.iter().any(|o| o.silent), "{code}");
             assert!(!card.text.contains(['{', '}']), "{code}: {}", card.text);
             assert!(card.text.len() < 640, "{code}: {}", card.text.len());
+            // Its reason is the country's own, not a group that the answers happen to touch.
+            let why = w.why_decision(&WORLD, &w.st().decisions[0]).unwrap();
+            let since = "This has been on your desk since 1 January 2000.";
+            assert_eq!(
+                why,
+                with_articles(&format!("{} {since}", row.lead)),
+                "{code}"
+            );
             assert!(texts.insert(card.text), "{code} reads like another country");
             assert!(leads.insert(&row.lead), "{code}");
             assert!(chain.steps[0].text.starts_with("{scene}"), "{code}");

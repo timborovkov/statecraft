@@ -691,7 +691,10 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
                 .show(ui, |ui| {
                     story_trail(ui, &card);
                     story(ui, &card.text);
-                    if let Some(why) = world.why_decision(content, pending) {
+                    // A card that tells how it came to this has given its reason.
+                    if card.so_far.is_empty()
+                        && let Some(why) = world.why_decision(content, pending)
+                    {
                         why_now(ui, &why);
                     }
                     ui.add_space(2.0);

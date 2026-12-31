@@ -253,6 +253,14 @@ impl World {
                 ),
                 None => format!("The matter has been open since {}.", spelled(r.since)),
             });
+        } else if openings::opens_the_campaign(chain.id) {
+            // No event set this off: the country begins with it.
+            let since = run.map_or(self.day, |r| r.since);
+            return format!(
+                "{} This has been on your desk since {}.",
+                openings::first_line(id).unwrap_or_default(),
+                spelled(since)
+            );
         } else {
             let facts = chain.cause.iter().chain(chain.drive.iter().map(|(f, _)| f));
             for words in facts.filter_map(|f| self.fact_words(content, id, *f)) {
