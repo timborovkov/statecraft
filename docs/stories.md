@@ -68,8 +68,10 @@ An occasional event needs a cause in the state of the world, and the card names 
 date. Without the cause it does not happen, and a cause close to the government makes it likelier.
 Examples: a strike wave needs unions whose mood is below 45 of 100, a border incident a neighbour you
 are at odds with, refugees a war or rebellion within 3,000 km, a defector a hostile government, a royal
-visit a friendly one you have close ties with. The first chapter of a story names the facts that
-set it off or the group its answers touch most. A later one quotes your earlier answer and its date.
+visit a friendly one you have close ties with. The first chapter of a story says who is angry
+or pressing for an answer, about what, and since when; then it adds a fact of today, or the groups its
+answers touch most. These sentences stand in `stories/since.rs`, one for each story. A later chapter
+quotes your earlier answer and its date.
 
 The concert, the whales, the laureate, the space programme, the bridge, the harvest and the games in
 Athens wait in the [tray](statecraft.md#your-desk).

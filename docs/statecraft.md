@@ -55,6 +55,22 @@ happen.
   a country, or is about one you are at odds with, it still stops the clock;
 - pleasant or curious [occasions](stories.md#occasional-events-and-their-causes).
 
+**Standing instructions.** You can leave small matters to the foreign minister, kind by kind: tick the
+box on a small paper, or use the list at the foot of the *Crises* page. The minister only touches
+papers that would wait in the tray, and reports each one in the news with the main reason.
+
+| Kind | What the minister does |
+| --- | --- |
+| Small treaties and pacts | Signs if the terms are worth it to you, by the reckoning other governments use; declines otherwise |
+| Visits and embassies | Accepts a visit on fair terms, and closer relations if your opinion of the government is not negative |
+| Everyday embassy matters | Takes the free answer that is expected to do the least harm |
+| Small loans | Lends from an opinion of 25; declines otherwise |
+| Routine votes | Votes as your interests in the matter say |
+
+An answer that is not possible, for want of money or influence, stays in the tray. Requests from
+allies to share costs always come to you, and so do occasions. The instructions are part of a saved
+game and end when you take over another government.
+
 Each keeps its last day. Unanswered letters lapse as they always did. A paper in the tray keeps nobody
 else from writing until three letters, or three pacts, lie there.
 

@@ -80,7 +80,10 @@ impl Council {
         tabs(ui, &mut self.page, &options);
         ui.add_space(2.0);
         match self.page {
-            Page::Crises => self.board.show(ui, content, world, state),
+            Page::Crises => {
+                let out = self.board.show(ui, content, world, state);
+                instructions(ui, world).or(out)
+            }
             Page::Flashpoints => self.flashpoints.show(ui, content, world, state),
             Page::Alliances => self.alliances.show(ui, content, world, state),
             Page::Assembly => self.assembly.show(ui, content, world, state),
@@ -108,6 +111,20 @@ impl Council {
 }
 pub(super) fn craft(order: StatecraftOrder) -> StrategyAction {
     StrategyAction::Statecraft(order)
+}
+/// Small matters the foreign minister may settle alone, each with its rule.
+fn instructions(ui: &mut Ui, world: &World) -> Option<Outcome> {
+    let mut outcome = None;
+    theme::section(ui, "Standing instructions");
+    note(
+        ui,
+        "The foreign minister settles the small matters you tick and reports each one in the news. Anything worth stopping the clock for still comes to you.",
+    );
+    for errand in Errand::ALL {
+        outcome = decisions::instruction(ui, world, *errand).or(outcome.take());
+        note(ui, errand.rule());
+    }
+    outcome
 }
 /// Offers from other governments wait at the top of every page.
 fn offers(ui: &mut Ui, content: &Content, world: &World, s: &StatecraftState) -> Option<Outcome> {

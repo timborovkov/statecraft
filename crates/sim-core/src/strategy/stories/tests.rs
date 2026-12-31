@@ -611,3 +611,30 @@ fn a_long_crisis_or_war_does_not_hold_stories_up() {
         assert_eq!(world.story_pause(&id), paused, "after {days} days");
     }
 }
+
+#[test]
+fn every_story_opens_with_who_is_angry_and_since_when() {
+    let told: BTreeMap<&str, &str> = since::SINCE.into_iter().collect();
+    assert_eq!(told.len(), since::SINCE.len(), "a story is listed twice");
+    let ids: BTreeSet<&str> = chains().map(|c| c.id).collect();
+    let listed: BTreeSet<&str> = told.keys().copied().collect();
+    let odd: Vec<_> = ids.symmetric_difference(&listed).collect();
+    assert!(
+        odd.is_empty(),
+        "add or remove a sentence in since.rs: {odd:?}"
+    );
+    // A time is a year, a day of the week, or a stretch of time that has passed.
+    let times = [
+        "since", " ago", "last ", "years", "months", "weeks", "Thursday", "Tuesday", "Saturday",
+        "winter",
+    ];
+    for (id, text) in told {
+        let dated = text.contains(char::is_numeric) || times.iter().any(|t| text.contains(t));
+        assert!(dated && text.ends_with('.'), "{id}: {text}");
+    }
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId("GBR".into()), 1).unwrap();
+    let rail = find_chain("gbr_rail").unwrap();
+    let why = world.why_chapter(&content, &world.player, rail, &rail.steps[0]);
+    assert!(why.starts_with("British Rail was broken up"), "{why}");
+}

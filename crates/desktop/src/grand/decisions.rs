@@ -119,6 +119,32 @@ pub fn close_empty_tray(ctx: &egui::Context, content: &Content, world: &World) {
         ctx.data_mut(|d| d.insert_temp(tray_flag(), false));
     }
 }
+/// One standing instruction to the foreign minister, with a box to give it or take it back.
+pub(super) fn instruction(ui: &mut Ui, world: &World, errand: Errand) -> Option<Outcome> {
+    let mut on = world.delegated(errand);
+    let text = RichText::new(errand.label())
+        .font(body(13.5))
+        .color(PARCHMENT);
+    ui.checkbox(&mut on, text)
+        .on_hover_text(errand.rule())
+        .changed()
+        .then_some(Outcome::Order(StrategyAction::Statecraft(
+            StatecraftOrder::Instruct { errand, on },
+        )))
+}
+/// Offers on a small paper to leave every matter of its kind to the foreign minister.
+fn leave_to_minister(ui: &mut Ui, world: &World, errand: Option<Errand>) -> Option<Outcome> {
+    let errand = errand?;
+    ui.horizontal_wrapped(|ui| {
+        ui.label(
+            RichText::new("Leave these to the foreign minister:")
+                .font(body(13.5))
+                .color(MUTED),
+        );
+        instruction(ui, world, errand)
+    })
+    .inner
+}
 /// The reason a paper has come now, below what it says.
 pub(super) fn why_now(ui: &mut Ui, text: &str) {
     if text.is_empty() {
@@ -815,6 +841,10 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
                 outcome = order_button(ui, content, world, aid, "Send aid only", "coins")
                     .or(outcome.take());
             }
+            let small = world
+                .proposal_can_wait(content, proposal)
+                .then_some(Errand::Treaties);
+            outcome = leave_to_minister(ui, world, small).or(outcome.take());
             later(ui, world, proposal.expires, proposal.id);
             outcome
         })
@@ -903,6 +933,13 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             ) {
                 sender(ui, content, world, state, from);
             }
+            let small = match &letter {
+                Letter::Offer(o) => world.offer_errand(content, o),
+                Letter::Trouble(t) if world.trouble_can_wait(content, t) => Some(Errand::Incidents),
+                Letter::Loan(r) if world.loan_can_wait(content, r) => Some(Errand::Loans),
+                Letter::Vote(o, m) if world.vote_can_wait(content, o, m) => Some(Errand::Votes),
+                _ => None,
+            };
             let outcome = match &letter {
                 Letter::Peace(o) => {
                     why_now(ui, &world.why_quarrel(content, &o.from));
@@ -917,6 +954,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 Letter::Vote(o, m) => council::orgs::vote_letter(ui, content, world, o, m),
                 Letter::Home(_, h) => council::orgs::home_terms(ui, content, world, h),
             };
+            let outcome = leave_to_minister(ui, world, small).or(outcome);
             later(ui, world, expires, id);
             outcome
         })

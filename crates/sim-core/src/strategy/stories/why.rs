@@ -1,8 +1,9 @@
 //! Why a decision is on the desk now: who is angry, about what, and since when.
 //!
-//! Every sentence is read from the simulated world. A story's later chapters refer to the
-//! answer that led to them; its first chapter names the facts that set it off and the
-//! people who feel it most. An occasional event needs a real cause to happen at all.
+//! Apart from the causes in [`since`], every sentence is read from the simulated world. A
+//! story's later chapters refer to the answer that led to them; its first chapter says who
+//! is angry and since when, and adds a fact of today or the people who feel it most. An
+//! occasional event needs a real cause to happen at all.
 use super::super::views::{name, signed};
 use super::*;
 
@@ -254,6 +255,7 @@ impl World {
                 None => format!("The matter has been open since {}.", spelled(r.since)),
             });
         } else {
+            said.extend(since::since(chain.id).map(String::from));
             let facts = chain.cause.iter().chain(chain.drive.iter().map(|(f, _)| f));
             for words in facts.filter_map(|f| self.fact_words(content, id, *f)) {
                 if said.len() < 2 && !said.contains(&words) {

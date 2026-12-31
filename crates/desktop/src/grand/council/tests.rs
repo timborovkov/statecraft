@@ -213,6 +213,13 @@ fn buttons_send_the_order_they_name() {
         mv(CrisisMove::AcceptCompromise)
     );
     assert_eq!(click(Page::Crises, "Mobilise"), mv(CrisisMove::Mobilise));
+    assert_eq!(
+        click(Page::Crises, "Small loans"),
+        order(StatecraftOrder::Instruct {
+            errand: Errand::Loans,
+            on: true
+        })
+    );
     assert_eq!(click(Page::Crises, "Give in"), None, "needs a second press");
     assert_eq!(
         click(Page::Assembly, "Against"),
