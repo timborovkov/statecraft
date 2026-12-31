@@ -18,7 +18,7 @@ const EXPORTING: i64 = 10;
 const SMALL: i64 = 5;
 /// Powers whose quarrels everybody feels, and customers that count as important.
 const GREAT_POWERS: usize = 8;
-const CUSTOMERS: usize = 5;
+const CUSTOMERS: usize = 6;
 /// Percent of the people above 65, and yearly income a head, of a country that built its
 /// industry generations ago.
 const LONG_INDUSTRIAL: i64 = 12;
@@ -324,7 +324,7 @@ impl World {
             .filter(|p| p != id)
             .filter(|p| {
                 let view = state.opinion(id, p);
-                view >= 14 || view >= 0 && customers.iter().any(|(_, o)| *o == p)
+                view >= 14 || view >= -20 && customers.iter().any(|(_, o)| *o == p)
             })
             .collect();
         let union = |a: &CountryId, b: &CountryId| {
@@ -340,7 +340,7 @@ impl World {
             for b in &matters[i + 1..] {
                 let apart = state.opinion(a, b);
                 let views = [state.opinion(id, a), state.opinion(id, b)];
-                if apart > 55 || union(a, b) || views[0].max(views[1]) < 25 {
+                if apart > 25 || union(a, b) || views[0].max(views[1]) < 25 {
                     continue;
                 }
                 // The further apart the two are, the more a bridge is worth, above all to

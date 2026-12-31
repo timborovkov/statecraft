@@ -46,7 +46,7 @@ each names the country's own regions, neighbours, export or organisation. All go
 | **Open the System** | has no free elections | the same 54 | Free elections without a coup or a collapse |
 | **Settle the Old Quarrel** | is a party to a long dispute | 27, such as India, Pakistan and Ethiopia | A cooler dispute, a treaty and a better opinion on the other side |
 | **Bring Back the Old Industries** | industrialised long ago and has weak industrial regions | 25, such as Poland, Belgium and the United States | Industry and roads there, content workers, no debt spree |
-| **Between Two Capitals** | needs two great powers that disagree | 82, such as South Korea, Brazil and Jordan | Both like you, a treaty with each, prestige |
+| **Between Two Capitals** | needs two great powers that disagree | 71, such as South Korea, Japan and Jordan | Both like you, a treaty with each, prestige |
 | **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
 | **A Seat at the Table** | is a candidate of an organisation | 34, such as Estonia (EU) and Vietnam (WTO) | Full membership and a state ready for it |
 | **Join the Rich Countries** | earns between $5,000 and $15,000 a head | 56, such as Mexico and Ecuador | Growth, administration, roads and power |
