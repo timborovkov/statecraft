@@ -114,6 +114,17 @@ smallest change that would make them sign.
 Two treaties per pair and eight per country. Renewal opens six months before the end.
 Working in a state you promised to leave breaks the treaty.
 
+You may ask for anything the rules allow, but other governments only write about what makes
+sense. Arms come from makers: at least two levels of arms works and arms already sold abroad for
+$100 million a year. They are offered to a state at war, one whose own works meet less than
+three-quarters of its need, or one in a hot dispute that a stronger maker can help. Energy is
+offered by net sellers of oil, gas and coal to net buyers. Debt relief is for states whose bonds
+are rated as junk or that struggle to pay. The limits are authored.
+
+**Membership is the promise.** Two members of the same defence treaty, or of the European Union,
+cannot attack each other or sign a non-aggression pact with each other, and an older one between them lapses at the end
+of the month. Suspended members do not count.
+
 ## Crises
 
 1. **Demand** (14 days). You name what you want. Everyone hears it.
@@ -209,6 +220,9 @@ Heat above 40 adds to world tension, and hot disputes draw incidents and demands
 | Protect a side | For a year other governments do not invade there unless far stronger; 6 less heat |
 | Arm a side | Influence there, or goodwill if the party is a power; more heat, slower talks |
 | Press your claim | Parties only: prestige and a grievance, more heat |
+
+A country whose own land or capital is one of the sides does not send arms to itself: the news says
+that it moves weapons into the area, or warns that it will answer any attack.
 
 One step per government and dispute every 150 days, and 120 days between two rounds of
 talks, whoever hosts them. Left alone, talks lose a point every two months. They end at 100, and the last step needs heat below 45. A settlement brings prestige,

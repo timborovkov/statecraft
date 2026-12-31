@@ -206,7 +206,7 @@ pub struct LeaderState {
 }
 impl LeaderState {
     pub fn is_empty(&self) -> bool {
-        self.leaders.is_empty() && self.past.is_empty() && self.dropped.is_empty()
+        self == &Self::default()
     }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
