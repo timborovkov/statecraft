@@ -42,6 +42,7 @@ CATALOGUES = (
     STRATEGY + "stories/europe.rs",
     STRATEGY + "stories/mideast_africa.rs",
     STRATEGY + "stories/openings.rs",
+    STRATEGY + "stories/openings/written.rs",
     STRATEGY + "stories/places.rs",
     STRATEGY + "stories/russia.rs",
 )
