@@ -94,7 +94,7 @@ three goals of the country's table; 43 parts and 32 meetings of two parts fill t
 
 So Chad plans for a landlocked cotton country with a restive region under one strong leader, Jamaica for an
 indebted island of bauxite and hotels, and Laos for forests and sewing halls under one party. In 2000 there
-are 131 different plans; the seven groups that share one still differ in their provinces, neighbours and goods.
+are 131 different plans; the six groups that share one still differ in their provinces, neighbours and goods.
 
 The government part changes on the day the system of rule changes. The others are looked at once a year, and
 a new one must fit clearly better, so one bad harvest changes nothing. A trouble whose work is done makes room
