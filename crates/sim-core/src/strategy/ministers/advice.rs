@@ -345,6 +345,7 @@ mod tests {
             event: "test".into(),
             day,
             expires: day,
+            cause: None,
         };
         let card = StoryCard {
             title: String::new(),
@@ -406,6 +407,7 @@ mod tests {
                     event: e.id.clone(),
                     day: w.day,
                     expires: w.day,
+                    cause: None,
                 };
                 let c = w.decision_card(&content, &d).unwrap();
                 let list = w.card_advice(&d, &c);

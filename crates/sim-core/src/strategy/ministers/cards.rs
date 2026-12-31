@@ -8,6 +8,10 @@ const CARD: &str = "cabinet:";
 const QUIET: u32 = 75;
 /// Nobody reads the same card twice within this time.
 const FRESH: u32 = 5 * 365;
+/// Below this loyalty a minister wants to go.
+const LEAVES: i32 = 20;
+/// From this ambition on, ministers get in each other's way.
+pub(super) const PROUD: i32 = 55;
 
 pub(in crate::strategy) fn is_cabinet_card(event: &str) -> bool {
     event.starts_with(CARD)
@@ -79,7 +83,7 @@ impl World {
         let t = self.cabinet_table().expect("a cabinet").clone();
         let at = |p: Post| Post::ALL.iter().position(|x| *x == p).unwrap_or(0);
         let leaving = (t.ministers.iter())
-            .filter(|m| !m.acting && m.loyalty < 20)
+            .filter(|m| !m.acting && m.loyalty < LEAVES)
             .min_by_key(|m| m.loyalty);
         if let Some(m) = leaving {
             let event = format!("{CARD}leaving:{}", at(m.post));
@@ -109,7 +113,7 @@ impl World {
             return;
         }
         let proud: Vec<&Minister> = (t.ministers.iter())
-            .filter(|m| !m.acting && m.ambition >= 55)
+            .filter(|m| !m.acting && m.ambition >= PROUD)
             .collect();
         if proud.len() >= 2 && self.roll("cabinet:rift", 100) < 30 {
             let first = self.roll("cabinet:first", proud.len() as i32) as usize;
@@ -154,7 +158,7 @@ impl World {
     }
     /// A minister resigns, and an ambitious one does so loudly.
     fn walks_out(&mut self, post: Post) -> String {
-        let loud = self.minister(post).is_some_and(|m| m.ambition >= 55);
+        let loud = self.minister(post).is_some_and(|m| m.ambition >= PROUD);
         let m = self.vacate(post, if loud { Fate::Rebel } else { Fate::Retired });
         if loud {
             self.smear_campaign(&m);
@@ -162,10 +166,46 @@ impl World {
         self.wing_mood(m.wing, -5);
         format!("{} resigns from the cabinet.", m.name)
     }
+    /// Why something comes to the table today, from the people around it.
+    fn table_cause(&self, event: &str) -> Option<String> {
+        let t = self.cabinet_table()?;
+        Some(match read(event)? {
+            Matter::Plan(p) => {
+                let m = t.minister(p.post);
+                format!(
+                    "{} has an ambition of {} of 100 and wants something to show for it. {}",
+                    m.name,
+                    m.ambition,
+                    p.fits.reason()
+                )
+            }
+            Matter::Rift(a, b) => {
+                let (a, b) = (t.minister(a), t.minister(b));
+                format!(
+                    "Both want more than their post: {} has an ambition of {} of 100, {} of {}. From {PROUD} on, ministers get in each other's way.",
+                    a.name, a.ambition, b.name, b.ambition
+                )
+            }
+            Matter::Leak(_) => {
+                let low = t.ministers.iter().map(|m| m.loyalty).min().unwrap_or(0);
+                format!(
+                    "Unhappy ministers with ambitions talk. The least loyal at your table stands at {low} of 100."
+                )
+            }
+            Matter::Leaving(post) => {
+                let m = t.minister(post);
+                format!(
+                    "The loyalty of {} has fallen to {} of 100. Below {LEAVES}, ministers want to go.",
+                    m.name, m.loyalty
+                )
+            }
+        })
+    }
     pub(super) fn table_card(&mut self, content: &Content, event: String) {
         let Some(card) = self.cabinet_card(content, &event) else {
             return;
         };
+        let cause = self.table_cause(&event);
         let (day, me) = (self.day, self.player.clone());
         let t = self.table_mut();
         t.quiet_until = CampaignDay::new(day.units() + QUIET);
@@ -178,6 +218,7 @@ impl World {
             event,
             day,
             expires: CampaignDay::new(day.units() + 30),
+            cause,
         });
         self.note_card();
         self.event(&me, true, format!("Decision needed: {}.", card.title));
@@ -351,7 +392,7 @@ impl World {
             }
             Matter::Leaving(post) => {
                 let m = t.minister(*post);
-                let loud = m.ambition >= 55;
+                let loud = m.ambition >= PROUD;
                 let mut go = vec![tag(
                     "user",
                     -1,
