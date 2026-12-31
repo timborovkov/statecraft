@@ -24,6 +24,8 @@ mod modules;
 mod orders;
 #[cfg(test)]
 mod part_checks;
+#[cfg(test)]
+mod reach;
 mod rewards;
 mod runtime;
 mod state_plan;
