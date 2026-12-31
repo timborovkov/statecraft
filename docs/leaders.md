@@ -91,7 +91,7 @@ everything under way stay the same.
 | System | What happens |
 |---|---|
 | Elected | The party chooses its next leader, or you also call a vote within 30 days and may lose it |
-| Absolute monarchy | You abdicate, and the first in line is crowned |
+| Absolute monarchy | You abdicate, and the first in line is crowned; not possible while no heir is named |
 | Other closed systems, succession at 60 or more | The agreed heir takes over the same day |
 | Other closed systems, succession below 60 | A struggle for power, and you go on as whoever wins |
 

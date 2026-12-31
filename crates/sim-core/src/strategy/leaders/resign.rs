@@ -121,8 +121,11 @@ impl World {
         }
         if crowned {
             let crown = self.crown(actor).expect("a crowned country");
-            if crown.heirs.is_empty() || crown.disputed_until.is_some() {
-                return Err("The crown cannot be passed on now.".into());
+            if crown.heirs.is_empty() {
+                return Err("No heir is named yet, so nobody could take the crown.".into());
+            }
+            if crown.disputed_until.is_some() {
+                return Err("Two claimants dispute the crown. It cannot be passed on now.".into());
             }
             q.lines.push("The first in line takes the crown".into());
         } else if p.regime.competitive() || p.succession >= SETTLED {
