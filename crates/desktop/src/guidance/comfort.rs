@@ -125,7 +125,11 @@ fn pressing(stops: Stops, world: &World) -> BTreeSet<String> {
     if !matches!(stops, Stops::Danger | Stops::Answers) {
         return found;
     }
-    found.extend(state.decisions.iter().map(|d| format!("decision {}", d.id)));
+    found.extend(
+        (state.decisions.iter())
+            .filter(|d| !d.waits())
+            .map(|d| format!("decision {}", d.id)),
+    );
     found.extend(state.proposals.iter().map(|p| format!("proposal {}", p.id)));
     let offers = &state.statecraft.offers;
     found.extend(offers.iter().map(|o| format!("offer {}", o.id)));

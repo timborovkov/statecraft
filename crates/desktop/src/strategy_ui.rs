@@ -411,6 +411,11 @@ impl GameApp {
             AlertTarget::Nation => self.tab = Tab::Standing,
             AlertTarget::Agendas => self.tab = Tab::Agendas,
             AlertTarget::Decisions => grand::decisions::reopen(ctx),
+            AlertTarget::Waiting => {
+                if let Some(world) = &self.world {
+                    grand::decisions::open_waiting(ctx, world);
+                }
+            }
             AlertTarget::Envoys => {
                 self.shell.minor = None;
                 self.tab = Tab::Influence;
@@ -504,7 +509,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
     Some(match target {
         AlertTarget::Nation => Tab::Standing,
         AlertTarget::Agendas => Tab::Agendas,
-        AlertTarget::Decisions => return None,
+        AlertTarget::Decisions | AlertTarget::Waiting => return None,
         AlertTarget::Envoys | AlertTarget::Minor(_) => Tab::Influence,
         AlertTarget::Military | AlertTarget::Nuclear => Tab::Military,
         AlertTarget::Treasury => Tab::Treasury,

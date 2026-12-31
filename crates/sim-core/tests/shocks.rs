@@ -108,24 +108,31 @@ fn unattended_years_stay_valid_and_a_save_carries_everything() {
     loaded.advance(&content, DaySpan::new(60)).unwrap();
     assert_eq!(loaded.hash(), world.hash());
 }
-/// Two years as India, with the standing order changed on the way, come out the same from a
-/// save and from the list of orders.
+/// Papers about disasters wait while the clock runs. Answered or left alone, two years as
+/// India come out the same from a save and from the list of orders.
 #[test]
-fn the_standing_order_survives_a_save_and_a_replay() {
-    let (content, mut world) = campaign("IND", 2000);
+fn answers_to_disasters_survive_a_save_and_a_replay() {
+    let (content, world) = campaign("IND", 2000);
     // An untouched campaign: a replay starts from the same opening.
-    world = World::new(&content, world.player, 2000).unwrap();
-    world.advance(&content, DaySpan::new(365)).unwrap();
-    let relief = StandingRelief::Local;
-    order(&content, &mut world, ShockOrder::StandingRelief { relief });
-    world.advance(&content, DaySpan::new(365)).unwrap();
-    let given: Vec<_> = (world.strategy.as_ref().unwrap().shocks.disasters.iter())
-        .filter(|d| d.standing)
-        .map(|d| d.answer.unwrap())
-        .collect();
-    for answer in [ReliefAnswer::Full, ReliefAnswer::Local] {
-        assert!(given.contains(&answer), "{given:?}");
+    let mut world = World::new(&content, world.player, 2000).unwrap();
+    let mut given = 0;
+    while world.day.units() < 730 {
+        world.advance(&content, DaySpan::new(10)).unwrap();
+        let open = world.strategy.as_ref().unwrap().decisions.clone();
+        for d in open.iter().filter(|d| d.waits() && d.id % 2 == 0) {
+            let action = StrategyAction::ResolveDecision {
+                decision: d.id,
+                option: 0,
+            };
+            world.issue(&content, Action::Strategy { action }).unwrap();
+            given += 1;
+        }
     }
+    let shocks = &world.strategy.as_ref().unwrap().shocks;
+    let left = (shocks.disasters.iter())
+        .filter(|d| d.holder == "IND" && d.answer == Some(ReliefAnswer::Nothing))
+        .count();
+    assert!(given > 0 && left > 0, "{given} {left}");
     let bytes = persistence::encode(&world, &content).unwrap();
     assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
     assert_eq!(persistence::replay(&world, &content).unwrap(), world);

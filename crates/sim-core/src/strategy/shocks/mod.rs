@@ -57,6 +57,15 @@ pub struct Wound {
     /// Part of a normal harvest missing this month.
     #[serde(default, skip_serializing_if = "still")]
     pub dry: i32,
+    /// What the government's last answer here adds to the monthly repairs, or takes away.
+    #[serde(default, skip_serializing_if = "still")]
+    pub care: i32,
+}
+impl Wound {
+    /// Nothing is left to repair. How it was done no longer matters.
+    fn healed(&self) -> bool {
+        Self { care: 0, ..*self } == Self::default()
+    }
 }
 fn none(v: &i64) -> bool {
     *v == 0
@@ -64,6 +73,8 @@ fn none(v: &i64) -> bool {
 fn still(v: &i32) -> bool {
     *v == 0
 }
+/// Most that help adds to the monthly repairs of a place, in thousandths.
+const MOST_CARE: i32 = 65;
 /// Most of a province's industry that disasters can stop together.
 pub const MOST_WRECK: i32 = 400;
 
@@ -187,6 +198,7 @@ impl World {
                 || !(0..=MOST_WRECK).contains(&w.wreck)
                 || !(0..=100).contains(&w.roads)
                 || !share(w.dry)
+                || !(-20..=MOST_CARE).contains(&w.care)
             {
                 return fail(&format!("damage in {id}"));
             }
@@ -198,7 +210,7 @@ impl World {
                 || d.homeless < 0
                 || d.loss < 0
                 || !(1..=5).contains(&d.size)
-                || !place(&d.province)
+                || !d.hit().all(place)
         }) {
             return fail("disasters");
         }

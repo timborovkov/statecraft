@@ -4,12 +4,20 @@ use super::*;
 
 const DISASTER: &str = "shock:";
 const FEVER: &str = "fever:";
+/// Before the event of a paper that waits without stopping the clock.
+const WAITS: &str = "wait:";
 const YEAR: u32 = 365;
 /// Cards about disasters and first patients in 365 days. Catastrophes and full hospitals
 /// always bring one, and count.
 pub const CALLS_A_YEAR: usize = 2;
 pub(in crate::strategy) fn is_shock_card(event: &str) -> bool {
-    event.starts_with(DISASTER) || event.starts_with(FEVER)
+    read_call(event).is_some()
+}
+impl PendingDecision {
+    /// It waits until the player looks at it: no window opens and the clock runs on.
+    pub fn waits(&self) -> bool {
+        self.event.starts_with(WAITS)
+    }
 }
 enum Call {
     Disaster(u64),
@@ -17,6 +25,7 @@ enum Call {
     Fever(u64, bool),
 }
 fn read_call(event: &str) -> Option<Call> {
+    let event = event.strip_prefix(WAITS).unwrap_or(event);
     if let Some(id) = event.strip_prefix(DISASTER) {
         return id.parse().ok().map(Call::Disaster);
     }
@@ -39,9 +48,15 @@ fn fever_choice(full: bool, option: usize) -> Option<(Curb, bool)> {
     Some((curb, false))
 }
 impl World {
-    /// Put a card on the player's desk, once for each occasion.
-    pub(super) fn shock_calls(&mut self, content: &Content, event: &str) {
+    /// Put a card on the player's desk, once for each occasion: at once, or as a paper that
+    /// waits. One that waits already may become urgent.
+    pub(super) fn shock_calls(&mut self, content: &Content, event: &str, loud: bool) {
+        let quiet = format!("{WAITS}{event}");
         if self.st().decisions.iter().any(|d| d.event == event) {
+            return;
+        }
+        let before = self.st().decisions.iter().position(|d| d.event == quiet);
+        if before.is_some() && !loud {
             return;
         }
         let Some(card) = self.shock_card(content, event) else {
@@ -50,13 +65,24 @@ impl World {
         let day = self.day;
         let me = self.player.clone();
         let state = self.st_mut();
+        if let Some(at) = before {
+            state.decisions.remove(at);
+        }
         let id = state.allocate();
         state.decisions.push(PendingDecision {
             id,
-            event: event.into(),
+            event: if loud { event.into() } else { quiet },
             day,
             expires: CampaignDay::new(day.units() + 30),
         });
+        if !loud {
+            self.event(
+                &me,
+                false,
+                format!("Waiting for your answer: {}.", card.title),
+            );
+            return;
+        }
         // Counted apart from stories, so that nature does not take their room.
         let calls = &mut self.st_mut().shocks.calls;
         calls.retain(|d| day.units() - d.units() < YEAR);
@@ -69,7 +95,7 @@ impl World {
         let recent = |d: &&CampaignDay| today - d.units() < YEAR;
         self.st().shocks.calls.iter().filter(recent).count() < CALLS_A_YEAR
     }
-    /// Disasters that a card on the desk asks about.
+    /// Disasters that a card or a waiting paper asks about.
     pub(super) fn disasters_asked(&self) -> Vec<u64> {
         (self.st().decisions.iter())
             .filter_map(|d| match read_call(&d.event)? {
@@ -77,6 +103,11 @@ impl World {
                 Call::Fever(..) => None,
             })
             .collect()
+    }
+    /// The paper on the player's desk that asks about a disaster.
+    pub fn disaster_paper(&self, disaster: u64) -> Option<&PendingDecision> {
+        (self.st().decisions.iter())
+            .find(|d| matches!(read_call(&d.event), Some(Call::Disaster(id)) if id == disaster))
     }
     pub(in crate::strategy) fn shock_card(
         &self,
@@ -132,11 +163,17 @@ impl World {
                 if legit != 0 {
                     tags.push(tag("scales", legit, format!("{} legitimacy", sign(legit))));
                 }
+                if !dry {
+                    let pace =
+                        (self.repair_pace(&me.0) as i32 + self.relief_repair(d, *a)).clamp(10, 150);
+                    // Half of the damage is gone after about this time.
+                    tags.push(tag(
+                        "house",
+                        self.relief_repair(d, *a),
+                        format!("Half repaired in {}", span_words(693 / pace)),
+                    ));
+                }
                 match a {
-                    ReliefAnswer::Local if !dry => {
-                        tags.push(tag("house", -1, "Slow repairs".into()))
-                    }
-                    ReliefAnswer::Full => tags.push(tag("house", 1, "Faster repairs".into())),
                     ReliefAnswer::Abroad => {
                         tags.push(tag(
                             "handshake",
@@ -150,7 +187,7 @@ impl World {
                         -1,
                         format!("Risk of −{} legitimacy if it comes out", d.size * 2),
                     )),
-                    ReliefAnswer::Local => {}
+                    _ => {}
                 }
                 StoryOption {
                     index,
@@ -158,7 +195,7 @@ impl World {
                     text: a.about().into(),
                     tags,
                     odds: None,
-                    silent: *a == ReliefAnswer::Local,
+                    silent: *a == ReliefAnswer::Nothing,
                     returns: false,
                 }
             })
@@ -298,7 +335,7 @@ impl World {
         };
         match read_call(event) {
             Some(Call::Disaster(id)) => {
-                self.answer_disaster(content, &me, id, ReliefAnswer::ALL[option.min(3)]);
+                self.answer_disaster(content, &me, id, ReliefAnswer::ALL[option.min(4)]);
             }
             Some(Call::Fever(id, full)) => {
                 let Some((curb, hide)) = fever_choice(full, option) else {
@@ -320,6 +357,13 @@ impl World {
             }
             None => {}
         }
+    }
+}
+fn span_words(months: i32) -> String {
+    match months {
+        ..=1 => "a month".into(),
+        2..=23 => format!("{months} months"),
+        _ => format!("{} years", months / 12),
     }
 }
 fn capital(text: &str) -> String {

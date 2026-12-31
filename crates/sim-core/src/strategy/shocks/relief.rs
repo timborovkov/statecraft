@@ -10,48 +10,13 @@ simple_enum!(
         Full => "Full national relief",
         Abroad => "Ask other countries for help",
         Hush => "Play the damage down",
+        Nothing => "Do nothing",
     }
 );
-simple_enum!(
-    /// What the provinces and ministries do without asking after a smaller disaster.
-    StandingRelief {
-        Full => "Always help",
-        Local => "Leave it to the provinces",
-    }
-);
-#[allow(clippy::derivable_impls)] // The macro that lists the answers has no place for it.
-impl Default for StandingRelief {
-    fn default() -> Self {
-        Self::Full
-    }
-}
-impl StandingRelief {
-    /// Left out of a save, so that the checksum of one from before this order still holds.
-    pub(super) fn usual(&self) -> bool {
-        *self == Self::default()
-    }
-    pub fn answer(self) -> ReliefAnswer {
-        match self {
-            Self::Full => ReliefAnswer::Full,
-            Self::Local => ReliefAnswer::Local,
-        }
-    }
-    pub(super) fn lines(self) -> impl Iterator<Item = &'static str> {
-        match self {
-            Self::Full => [
-                "Each one costs about an eighth of its damage, while the treasury has it",
-                "Faster repairs and fewer deaths afterwards",
-            ],
-            Self::Local => [
-                "Costs nothing, repairs are slow and more people die",
-                "Approval and legitimacy fall a little each time",
-            ],
-        }
-        .into_iter()
-    }
-}
 /// Deaths for each million people of a country from which its government is asked.
 const ASKED_PER_MILLION: i64 = 2;
+/// From here a province manages well without the capital.
+pub(super) const COPES: i32 = 55;
 /// Losses from which it is asked: hundredths of a percent of a year's output, and for a
 /// drought thousandths of the harvest.
 const ASKED_LOSS: i64 = 60;
@@ -59,18 +24,14 @@ const ASKED_HARVEST: i64 = 160;
 /// Days in which other governments may send help.
 pub const APPEAL_DAYS: u32 = 90;
 impl ReliefAnswer {
-    /// Extra thousandths of the damage repaired each month.
-    pub(super) fn repair(self) -> i64 {
-        [0, 30, 25, 0][self as usize]
-    }
     /// Money at once, in percent of the damage.
     fn price(self) -> i64 {
-        [0, 12, 8, 2][self as usize]
+        [0, 12, 8, 2, 0][self as usize]
     }
     pub fn about(self) -> &'static str {
         match self {
             Self::Local => {
-                "Mayors and governors manage with what they have. Repairs take years, and people notice who did not come."
+                "Mayors and governors manage with what they have. How well depends on how rich and well run the place is."
             }
             Self::Full => "Soldiers, doctors, shelters and money for rebuilding.",
             Self::Abroad => {
@@ -78,6 +39,9 @@ impl ReliefAnswer {
             }
             Self::Hush => {
                 "The press reports a small accident. It saves face today, delays help and costs lives. If the truth comes out, trust falls further."
+            }
+            Self::Nothing => {
+                "No money, no orders, no visit. The province is left with the ruins, and it will remember."
             }
         }
     }
@@ -95,7 +59,7 @@ impl World {
     /// What an answer costs at once, in millions.
     pub fn relief_price(&self, content: &Content, d: &Disaster, answer: ReliefAnswer) -> i64 {
         let id = CountryId(d.holder.clone());
-        if answer == ReliefAnswer::Local {
+        if answer.price() == 0 {
             return 0;
         }
         // Shelter and care for people, and part of the damage; never more than half a
@@ -117,13 +81,42 @@ impl World {
         // Officials who do not arrive spoil the best plan.
         let grip = self.protection_grip(id);
         match answer {
-            ReliefAnswer::Local => (-size, 1 - size),
+            // A province that copes makes the government look less absent.
+            ReliefAnswer::Local => {
+                let well = i32::from(self.coping(&d.province) >= COPES);
+                (well - size, 1 + well - size)
+            }
             ReliefAnswer::Full => (
                 ((size - 1) * grip / 100).max(1),
                 (size - 1) * (grip - 50) / 50,
             ),
             ReliefAnswer::Abroad => ((size - 1) * grip / 130, (size - 2) * (grip - 40) / 60),
             ReliefAnswer::Hush => (0, 0),
+            ReliefAnswer::Nothing => (-2 * size, 1 - 2 * size),
+        }
+    }
+    /// How well a province manages alone, 0 to 100: its roads and power, the income of its
+    /// country and the honesty of its officials.
+    pub fn coping(&self, province: &str) -> i32 {
+        let state = self.st();
+        let Some(holder) = state.province_holder(province) else {
+            return 0;
+        };
+        let ways = state.province(province).map_or(30, |p| p.infrastructure);
+        let rich = (1000 - poverty(income_of(province))) as i32 / 10;
+        let grip = self.protection_grip(&CountryId(holder.into()));
+        ((ways + rich + grip) / 3).clamp(0, 100)
+    }
+    /// Thousandths of the damage that an answer adds each month to what the province where
+    /// it was given repairs anyway.
+    pub fn relief_repair(&self, d: &Disaster, answer: ReliefAnswer) -> i32 {
+        let grip = self.protection_grip(&CountryId(d.holder.clone()));
+        match answer {
+            ReliefAnswer::Full => 45 * grip / 100,
+            ReliefAnswer::Abroad => 35 * grip / 100,
+            ReliefAnswer::Local => self.coping(&d.province) / 5 - 5,
+            ReliefAnswer::Hush => -10,
+            ReliefAnswer::Nothing => -15,
         }
     }
     /// The dead from which a disaster in this country is more than its offices handle alone.
@@ -144,43 +137,15 @@ impl World {
         };
         d.size >= 3 && (d.size == 5 || costly || d.dead >= self.asked_from(&id))
     }
-    /// Whether the player's own disaster comes to the desk, or lies there: it is exceptional
-    /// and the year has room for a card. A catastrophe never waits for room.
-    fn own_asks(&self, content: &Content, d: &Disaster) -> bool {
-        self.disasters_asked().contains(&d.id)
-            || self.exceptional(content, d) && (d.size == 5 || self.call_room())
-    }
-    /// The player's own disaster brings a card or follows the standing order.
+    /// The player's own disaster waits for an answer. It stops the clock if it is exceptional
+    /// and the year has room for a card; a catastrophe never waits for room.
     fn own_disaster(&mut self, content: &Content, d: &Disaster) {
-        if self.disasters_asked().contains(&d.id) || d.answer.is_some() && !d.standing {
-            // On the desk already, or a drought grew worse after the government's answer.
+        if d.answer.is_some() {
+            // A drought grew worse after the government's answer.
             return;
         }
-        let ask = self.own_asks(content, d);
-        if d.answer.is_some() && !ask {
-            return;
-        }
-        let me = self.player.clone();
-        let help = self.protection(&me).relief == StandingRelief::Full;
-        let price = self.relief_price(content, d, ReliefAnswer::Full);
-        let answer = if help && self.cash_reserve(content, &me, 100) >= price {
-            ReliefAnswer::Full
-        } else {
-            ReliefAnswer::Local
-        };
-        if let Some(r) = (self.st_mut().shocks.disasters.iter_mut()).find(|x| x.id == d.id) {
-            // A drought that outgrew the standing order is open again.
-            r.answer = None;
-            r.standing = !ask;
-        }
-        if ask {
-            self.shock_calls(content, &format!("shock:{}", d.id));
-        } else {
-            if help && answer == ReliefAnswer::Local {
-                self.event(&me, false, "The treasury cannot pay for disaster relief.");
-            }
-            self.answer_disaster(content, &me, d.id, answer);
-        }
+        let loud = self.exceptional(content, d) && (d.size == 5 || self.call_room());
+        self.shock_calls(content, &format!("shock:{}", d.id), loud);
     }
     /// A disaster large enough for the government to answer.
     pub(super) fn disaster_felt(&mut self, content: &Content, id: u64) {
@@ -195,12 +160,8 @@ impl World {
         let text = with_articles(&disaster_words(&d, &place));
         if self.is_power(&d.holder) {
             let own = holder == self.player;
-            // The decision card that follows stops the clock by itself. A standing order
-            // tells the toll together with its answer.
-            let settled = own && !self.own_asks(content, &d) && d.answer.is_none();
-            if !settled {
-                self.event(&holder, false, text.clone());
-            }
+            // The decision card that follows stops the clock by itself.
+            self.event(&holder, false, text.clone());
             self.judge_readiness(&holder, &d);
             if own {
                 self.own_disaster(content, &d);
@@ -295,12 +256,19 @@ impl World {
         self.group_remember(id, MemoryTopic::Legitimacy, legit, 720, &reason);
         // Without shelter, clean water and doctors more people die in the weeks after.
         let after = match answer {
-            ReliefAnswer::Local => 20,
-            ReliefAnswer::Hush => 35,
+            ReliefAnswer::Local => 28 - i64::from(self.coping(&d.province)) * 16 / 100,
+            ReliefAnswer::Hush | ReliefAnswer::Nothing => 35,
             _ => 4,
         };
         let later = d.dead * after / 100 + d.homeless * after / 20_000;
         self.harm_people(&d.province, later, 0);
+        for place in d.hit() {
+            // Each place repairs by what was done for it, not by help given elsewhere.
+            let care = self.relief_repair(&d, answer);
+            if let Some(w) = self.st_mut().shocks.wounds.get_mut(place) {
+                w.care = care;
+            }
+        }
         if let Some(r) = self
             .st_mut()
             .shocks
@@ -320,20 +288,11 @@ impl World {
         self.event(
             id,
             false,
-            if d.standing {
-                let words = with_articles(&disaster_words(&d, &place));
-                let price = match price {
-                    0 => String::new(),
-                    p => format!(", {}", money_text(p)),
-                };
-                format!("{words} {} by standing order{price}.", answer.label())
-            } else {
-                format!(
-                    "{} in {place}: {}.",
-                    d.hazard.label(),
-                    answer.label().to_lowercase()
-                )
-            },
+            format!(
+                "{} in {place}: {}.",
+                d.hazard.label(),
+                answer.label().to_lowercase()
+            ),
         );
     }
     /// How a computer-run government answers.
@@ -439,6 +398,11 @@ impl World {
             .find(|x| x.id == disaster)
         {
             r.helpers.push(giver.clone());
+        }
+        for place in d.hit() {
+            if let Some(w) = self.st_mut().shocks.wounds.get_mut(place) {
+                w.care = (w.care + 4).min(MOST_CARE);
+            }
         }
         self.event(
             giver,

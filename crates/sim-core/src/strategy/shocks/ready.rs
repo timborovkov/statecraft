@@ -96,9 +96,6 @@ pub struct Protection {
     /// Vaccines and results are shared with every country.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub shares: bool,
-    /// What happens after disasters that bring no card.
-    #[serde(default, skip_serializing_if = "StandingRelief::usual")]
-    pub relief: StandingRelief,
 }
 fn naught(v: &i32) -> bool {
     *v == 0
@@ -140,10 +137,6 @@ pub enum ShockOrder {
     /// Share vaccines and results with every country, or keep them.
     ShareVaccines {
         share: bool,
-    },
-    /// The answer to every disaster at home that brings no card.
-    StandingRelief {
-        relief: StandingRelief,
     },
     /// Tell the world about an outbreak that has been kept quiet.
     Disclose {
@@ -234,7 +227,6 @@ impl World {
                     carbon: 0,
                     abated: 0,
                     shares: false,
-                    relief: StandingRelief::default(),
                 }
             })
     }
@@ -391,12 +383,6 @@ impl World {
                     "Your own people come first; other governments resent it".into()
                 });
             }
-            ShockOrder::StandingRelief { relief } => {
-                if *relief == p.relief {
-                    return Err("That is already the standing order.".into());
-                }
-                q.lines.extend(relief.lines().map(String::from));
-            }
             ShockOrder::Disclose { outbreak } => {
                 let o = (self.st().shocks.outbreak(*outbreak)).ok_or("That outbreak is over.")?;
                 if !o.lands.get(&actor.0).is_some_and(|l| l.hidden) {
@@ -485,17 +471,6 @@ impl World {
                     "Vaccines are kept for the own people first."
                 };
                 self.event(id, false, text);
-            }
-            ShockOrder::StandingRelief { relief } => {
-                self.protection_mut(id).relief = *relief;
-                self.event(
-                    id,
-                    false,
-                    format!(
-                        "Standing order for smaller disasters: {}.",
-                        relief.answer().label().to_lowercase()
-                    ),
-                );
             }
             ShockOrder::Disclose { outbreak } => self.disclose(content, id, *outbreak),
             ShockOrder::Carbon { level } => {

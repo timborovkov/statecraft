@@ -24,6 +24,31 @@ pub fn reopen(ctx: &egui::Context) {
     ctx.data_mut(|d| d.remove::<Shelved>(shelf()));
     ctx.request_repaint();
 }
+/// Set while the player goes through the papers that wait.
+fn drawer() -> egui::Id {
+    egui::Id::unique("waiting-papers")
+}
+/// Take out the papers that neither open by themselves nor stop the clock.
+pub fn open_waiting(ctx: &egui::Context, world: &World) {
+    let Some(state) = state(world) else {
+        return;
+    };
+    ctx.data_mut(|d| {
+        d.insert_temp(drawer(), true);
+        let shelf = d.get_temp_mut_or_default::<Shelved>(shelf());
+        for paper in state.decisions.iter().filter(|d| d.waits()) {
+            shelf.remove(&(world.seed, paper.id));
+        }
+    });
+    ctx.request_repaint();
+}
+/// The drawer closes once every paper in it is answered or put back.
+fn close_empty_drawer(ctx: &egui::Context, world: &World, state: &StrategyState) {
+    let mut papers = state.decisions.iter().filter(|d| d.waits());
+    if papers.all(|d| shelved(ctx, world, d.id)) {
+        ctx.data_mut(|d| d.remove::<bool>(drawer()));
+    }
+}
 /// True while a decision card is open; offers wait behind it.
 pub fn deciding(ctx: &egui::Context, content: &Content, world: &World) -> bool {
     state(world).is_some_and(|s| next_decision(ctx, content, world, s).is_some())
@@ -49,6 +74,7 @@ fn next_decision<'a>(
         .decisions
         .iter()
         .filter(|d| !shelved(ctx, world, d.id))
+        .filter(|d| !d.waits() || ctx.data(|x| x.get_temp(drawer())).unwrap_or(false))
         .find_map(|d| Some((d, world.decision_card(content, d)?)))
 }
 fn next_proposal<'a>(
@@ -463,9 +489,14 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
 /// The first decision waiting for the player, as an illustrated modal.
 pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
+    close_empty_drawer(ctx, world, state);
     let (pending, card) = next_decision(ctx, content, world, state)?;
-    let waiting = state.decisions.len();
-    let position = state.decisions.iter().position(|d| d.id == pending.id)? + 1;
+    let mut alike = state
+        .decisions
+        .iter()
+        .filter(|d| d.waits() == pending.waits());
+    let waiting = alike.clone().count();
+    let position = alike.position(|d| d.id == pending.id)? + 1;
     modal(ctx, "decision-popup", |ui| {
         let mut caption = theme::long_date(pending.day);
         if !card.caption.is_empty() {
@@ -534,7 +565,7 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:fra_hours:century"
         | "story:cub_two:table"
         | "story:closed_list:mothers" => Scene::Hall,
-        _ if event.starts_with("shock:") => match icon {
+        _ if event.trim_start_matches("wait:").starts_with("shock:") => match icon {
             "wind" => Scene::Storm,
             "warning" => Scene::NightCity,
             _ => Scene::for_icon(icon),

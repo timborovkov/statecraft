@@ -66,6 +66,7 @@ fn play(content: &Content, code: &str, seed: u64, years: u32) -> String {
         }
         for d in open {
             if seen.insert(d.id) {
+                // Papers that wait stop no clock; they are listed apart.
                 cards.entry(d.event.clone()).or_default().push(day);
             }
             // A dutiful cabinet answers the day the card arrives, by lot.
@@ -93,6 +94,10 @@ fn play(content: &Content, code: &str, seed: u64, years: u32) -> String {
         }
     }
     let state = world.strategy.as_ref().unwrap();
+    let (papers, cards): (BTreeMap<_, _>, BTreeMap<_, _>) = cards
+        .into_iter()
+        .partition(|(event, _)| event.starts_with("wait:"));
+    let waiting: usize = papers.values().map(Vec::len).sum();
     let shown: usize = cards.values().map(Vec::len).sum();
     let mut closest = u32::MAX;
     let mut busiest = 0;
@@ -136,7 +141,7 @@ fn play(content: &Content, code: &str, seed: u64, years: u32) -> String {
         .max()
         .unwrap_or(0);
     format!(
-        "{code} seed {seed}: {shown} cards ({} disasters, {} epidemics, {} stories, {} other; at most {worst} disasters and epidemics in a year), {} different, busiest year {busiest}, closest repeat {} days, {dry} without an affordable answer; {} letters of {} kinds | approval {} (own {}), legitimacy {}, unrest {}, cash {}% debt {}% of GDP, output {} per mille, tension {} on average, {} feuds, wars {}+{}, regime changes {regimes}, agendas {} (own {}), spread of agendas {:?}",
+        "{code} seed {seed}: {shown} cards ({} disasters, {} epidemics, {} stories, {} other, {waiting} papers that waited; at most {worst} disasters and epidemics in a year), {} different, busiest year {busiest}, closest repeat {} days, {dry} without an affordable answer; {} letters of {} kinds | approval {} (own {}), legitimacy {}, unrest {}, cash {}% debt {}% of GDP, output {} per mille, tension {} on average, {} feuds, wars {}+{}, regime changes {regimes}, agendas {} (own {}), spread of agendas {:?}",
         disasters.len(),
         fevers.len(),
         stories.len(),

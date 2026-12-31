@@ -136,9 +136,6 @@ fn disaster_line(ui: &mut Ui, content: &Content, world: &World, d: &Disaster) ->
         );
         if let Some(a) = d.answer {
             fact(ui, "Answer", a.label(), PARCHMENT);
-            if d.standing {
-                note(ui, "Given by your standing order.");
-            }
         }
         if !d.helpers.is_empty() {
             let names: Vec<String> = d.helpers.iter().map(|c| name_of(content, &c.0)).collect();
@@ -175,12 +172,21 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         ui.spacing_mut().item_spacing.y = 2.0;
         for d in &own {
             outcome = disaster_line(ui, content, world, d).or(outcome.take());
+            undecided(ui, world, d);
         }
     });
     if own.is_empty() {
         empty(ui, "leaf", "No disaster at home lately.");
     }
-    outcome = standing(ui, content, world).or(outcome);
+    note(
+        ui,
+        format!(
+            "You decide about every serious disaster. From {} dead, or when much of the economy \
+             or harvest is lost, the clock stops, up to {CALLS_A_YEAR} times a year. A \
+             catastrophe always stops it. The others wait 30 days.",
+            count_text(world.asked_from(me))
+        ),
+    );
     // An epidemic at home cannot wait below the long table of protection.
     let ill = (s.outbreaks.iter())
         .any(|o| o.over.is_none() && o.lands.get(&me.0).is_some_and(|l| l.known));
@@ -213,41 +219,17 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     }
     outcome
 }
-/// The order for disasters that bring no card, and which ones those are.
-fn standing(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
-    let me = &world.player;
-    let now = world.protection(me).relief;
-    theme::section(ui, "Smaller disasters");
-    let choices = (StandingRelief::ALL.iter().zip(["hand_heart", "buildings"]))
-        .map(|(relief, icon)| {
-            (
-                act(ShockOrder::StandingRelief { relief: *relief }),
-                relief.label(),
-                icon,
-                now == *relief,
-            )
-        })
-        .collect();
-    let outcome = order_choice(ui, content, world, choices);
-    let today = world.day.units();
-    let handled = (world.known_disasters(me).into_iter())
-        .filter(|d| d.holder == me.0 && d.standing && today - d.day.units() < 365)
-        .count();
-    fact(
-        ui,
-        "Answered this way in 12 months",
-        &handled.to_string(),
-        PARCHMENT,
-    );
-    note(
-        ui,
-        format!(
-            "You are asked from {} dead, or when much of the economy or harvest is lost, \
-             up to {CALLS_A_YEAR} times a year. A catastrophe always comes to you.",
-            count_text(world.asked_from(me))
-        ),
-    );
-    outcome
+/// The button that opens the paper about a disaster still without an answer.
+fn undecided(ui: &mut Ui, world: &World, d: &Disaster) {
+    let Some(paper) = world.disaster_paper(d.id) else {
+        return;
+    };
+    let left = paper.expires.units().saturating_sub(world.day.units());
+    let label = format!("Decide what to do, {left} days left");
+    if theme::primary_button(ui, true, &label).clicked() {
+        decisions::reopen(ui.ctx());
+        decisions::open_waiting(ui.ctx(), world);
+    }
 }
 /// The button for sending help, while it is wanted.
 fn help(ui: &mut Ui, content: &Content, world: &World, d: &Disaster) -> Option<Outcome> {

@@ -9,6 +9,8 @@ pub enum AlertTarget {
     Agendas,
     /// Reopen shelved decisions and proposals with [`decisions::reopen`].
     Decisions,
+    /// Take out the papers that wait, with [`decisions::open_waiting`].
+    Waiting,
     Envoys,
     Military,
     Treasury,
@@ -88,12 +90,8 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             );
         }
     }
-    if !state.decisions.is_empty() {
-        let first = state
-            .decisions
-            .iter()
-            .min_by_key(|d| d.expires)
-            .expect("a pending decision");
+    let urgent = state.decisions.iter().filter(|d| !d.waits());
+    if let Some(first) = urgent.min_by_key(|d| d.expires) {
         let title = (world.decision_card(content, first))
             .map_or_else(|| "A decision".to_string(), |card| card.title);
         add(
@@ -105,6 +103,31 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 span(days_left(world, first.expires))
             ),
             AlertTarget::Decisions,
+        );
+    }
+    let papers = state.decisions.iter().filter(|d| d.waits());
+    let count = papers.clone().count();
+    if let Some(first) = papers.min_by_key(|d| d.expires)
+        && let Some(card) = world.decision_card(content, first)
+    {
+        let more = match count {
+            1 => String::new(),
+            n => format!(" {} more to decide.", n - 1),
+        };
+        add(
+            "warning",
+            WARN,
+            if count == 1 {
+                sim_core::with_articles(&format!("Decide: {}", card.title))
+            } else {
+                format!("Decide on {count} matters at home")
+            },
+            sim_core::with_articles(&format!(
+                "{}: {} left. If you do not answer, nothing is done.{more}",
+                card.title,
+                span(days_left(world, first.expires))
+            )),
+            AlertTarget::Waiting,
         );
     }
     if let Some(first) = state.proposals.iter().min_by_key(|p| p.expires) {

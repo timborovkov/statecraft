@@ -87,7 +87,8 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
         );
     }
 
-    let waiting = state.decisions.len() + state.proposals.len() + state.statecraft.offers.len();
+    let urgent = state.decisions.iter().filter(|d| !d.waits()).count();
+    let waiting = urgent + state.proposals.len() + state.statecraft.offers.len();
     if waiting > 0 {
         add(
             95,
@@ -312,6 +313,18 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
 
     // Trouble the other panels already warn of, unless it is covered above.
     for alert in grand::alerts::alerts(content, world) {
+        // Unlike a letter, silence here has a price that the player pays at home.
+        if alert.target == AlertTarget::Waiting {
+            add(
+                94,
+                alert.icon,
+                alert.color,
+                alert.title,
+                alert.text,
+                Go::Alert(alert.target),
+            );
+            continue;
+        }
         let covered = matches!(
             alert.target,
             AlertTarget::Decisions

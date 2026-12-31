@@ -19,6 +19,9 @@ pub struct Disaster {
     /// The province hit hardest, and how many were hit in all.
     pub province: String,
     pub places: u8,
+    /// The other provinces hit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub also: Vec<String>,
     /// 1 minor to 5 catastrophic.
     pub size: u8,
     pub dead: i64,
@@ -32,9 +35,6 @@ pub struct Disaster {
     pub over: Option<CampaignDay>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<ReliefAnswer>,
-    /// The standing order gave the answer, not a card.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub standing: bool,
     /// The day on which the government asked other countries for help.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub appeal: Option<CampaignDay>,
@@ -52,6 +52,10 @@ impl Disaster {
     }
 }
 impl Disaster {
+    /// Every province hit, the worst first.
+    pub fn hit(&self) -> impl Iterator<Item = &String> {
+        std::iter::once(&self.province).chain(&self.also)
+    }
     /// Large enough for newspapers on the other side of the world.
     pub fn newsworthy(&self) -> bool {
         if self.hazard == Hazard::Drought {
@@ -369,6 +373,7 @@ impl World {
             holder: holder.into(),
             province: places[0].0.clone(),
             places: places.len().min(200) as u8,
+            also: places[1..].iter().map(|p| p.0.clone()).collect(),
             size,
             dead,
             homeless,
@@ -376,7 +381,6 @@ impl World {
             ready,
             over: Some(day),
             answer: None,
-            standing: false,
             appeal: None,
             helpers: vec![],
             hidden: false,
@@ -489,6 +493,7 @@ impl World {
                     holder: holder.into(),
                     province: worst.into(),
                     places,
+                    also: vec![],
                     size: drought_size(felt.into(), hungry),
                     dead: hungry,
                     homeless: 0,
@@ -496,7 +501,6 @@ impl World {
                     ready: stores,
                     over: None,
                     answer: None,
-                    standing: false,
                     appeal: None,
                     helpers: vec![],
                     hidden: false,

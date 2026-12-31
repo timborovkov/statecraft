@@ -17,6 +17,7 @@ fn troubled() -> (Content, World) {
             holder: holder.into(),
             province: province.into(),
             places: 2,
+            also: vec![],
             size: 4,
             dead: 4200,
             homeless: 90_000,
@@ -24,7 +25,6 @@ fn troubled() -> (Content, World) {
             ready: 700,
             over: Some(day),
             answer: Some(ReliefAnswer::Full),
-            standing: false,
             appeal: appeal.then_some(day),
             helpers: vec![],
             hidden: false,
@@ -82,10 +82,7 @@ fn the_page_shows_what_happened_and_what_can_be_done() {
             &words,
             &[
                 "At home",
-                "Smaller disasters",
-                "Always help",
-                "Leave it to the provinces",
-                "You are asked from 253 dead",
+                "You decide about every serious disaster. From 253 dead",
                 "Protection",
                 "Building rules",
                 "a year",
@@ -109,6 +106,58 @@ fn the_page_shows_what_happened_and_what_can_be_done() {
         expect(&words, &["Send help"]);
     }
     assert_eq!(world.hash(), before);
+}
+/// The paper is on the page and among the next steps, and opens only when asked for.
+#[test]
+fn a_disaster_that_waits_can_be_answered_without_stopping_the_clock() {
+    let (content, mut world) = troubled();
+    let s = world.strategy.as_mut().unwrap();
+    s.shocks.disasters[0].answer = None;
+    let event = format!("wait:shock:{}", s.shocks.disasters[0].id);
+    let id = s.next_id;
+    s.next_id += 1;
+    s.decisions = vec![PendingDecision {
+        id,
+        event,
+        day: world.day,
+        expires: CampaignDay::new(world.day.units() + 30),
+    }];
+    let words = panel(460.0, |ui| {
+        page(ui, &content, &world);
+    });
+    expect(&words, &["Decide what to do, 30 days left"]);
+    let found = super::super::alerts::alerts(&content, &world);
+    let step = (found.iter())
+        .find(|a| a.target == super::super::alerts::AlertTarget::Waiting)
+        .unwrap();
+    assert!(step.title.contains("Earthquake"), "{}", step.title);
+    let advice = crate::guidance::advisor::advice(&content, &world);
+    assert!(advice.iter().any(|a| a.title == step.title));
+    let ctx = super::super::tests::context();
+    let shown = || {
+        let mut words = vec![];
+        for _ in 0..3 {
+            let input = super::super::tests::input(1200.0, 900.0, vec![]);
+            let output = crate::testing::frame(&ctx, input, |ui| {
+                decisions::popup(ui.ctx(), &content, &world);
+            });
+            words = super::super::tests::texts(&output);
+        }
+        words
+    };
+    assert!(!decisions::blocking(&ctx, &content, &world));
+    assert!(shown().is_empty());
+    decisions::open_waiting(&ctx, &world);
+    let words: Vec<String> = shown().into_iter().map(|(t, _)| t).collect();
+    expect(
+        &words,
+        &[
+            "Earthquake in",
+            "Full national relief",
+            "Do nothing",
+            "Half repaired in",
+        ],
+    );
 }
 #[test]
 fn hazards_and_epidemics_are_on_the_map_and_among_the_alerts() {

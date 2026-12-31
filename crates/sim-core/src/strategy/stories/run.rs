@@ -108,7 +108,7 @@ impl World {
         let shown = self.ledger(&self.player).map_or(&[][..], |l| &l.shown);
         let recent = |d: &&CampaignDay| today - d.units() < YEAR;
         today >= 45
-            && state.decisions.is_empty()
+            && state.decisions.iter().all(PendingDecision::waits)
             && shown.last().is_none_or(|d| today - d.units() >= gap)
             && shown.iter().filter(recent).count() < most
     }
