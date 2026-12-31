@@ -1,5 +1,7 @@
 use super::*;
 
+/// Storylines a country can meet at the least.
+const FITTING: usize = 8;
 const RULES: [Rule; 6] = [VOTE, PARTY, CROWN, CLERGY, JUNTA, PERSON];
 /// Icons the desktop client can draw.
 const ICONS: &[&str] = &[
@@ -105,6 +107,40 @@ fn every_choice() -> impl Iterator<Item = (&'static Chain, &'static Step, &'stat
     })
 }
 
+/// The parts of a cast behind a word in a text; none for a word nobody fills in.
+fn part_of(word: &str) -> Option<&'static [Part]> {
+    Some(match word {
+        "friend" => &[Part::Friend],
+        "other" => &[Part::Other],
+        "rival" => &[Part::Rival],
+        "near" => &[Part::Near],
+        "town" => &[Part::Town],
+        "port" => &[Part::Port],
+        "works" | "goods" => &[Part::Works],
+        // Every country has these.
+        "capital" | "house" | "circle" => &[],
+        _ => return None,
+    })
+}
+/// Everything a chain says, for looking through its words.
+fn words_of(chain: &Chain) -> Vec<&'static str> {
+    let mut all = vec![chain.title];
+    all.extend(chain.roots.iter().map(|r| r.1));
+    for s in chain.steps {
+        all.extend([s.title, s.text]);
+        all.extend(s.echoes.iter().map(|e| e.1));
+        for c in s.choices {
+            all.extend([c.label, c.text]);
+            all.extend(c.tale);
+            if let Some(g) = c.gamble {
+                all.extend(g.swings.iter().map(|s| s.2));
+                all.extend(g.fate.iter().flat_map(|(a, b)| [a.1, b.1]));
+            }
+        }
+    }
+    all
+}
+
 #[test]
 fn every_power_and_every_system_of_rule_has_its_own_stories() {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -131,7 +167,8 @@ fn every_chapter_is_reachable_and_every_story_ends_under_every_fitting_rule() {
     let mut ids = BTreeSet::new();
     for chain in chains() {
         assert!(ids.insert(chain.id), "{} twice", chain.id);
-        assert!((2..=5).contains(&chain.steps.len()), "{}", chain.id);
+        let most = if chain.storyline() { 7 } else { 5 };
+        assert!((2..=most).contains(&chain.steps.len()), "{}", chain.id);
         let names: BTreeSet<_> = chain.steps.iter().map(|s| s.id).collect();
         assert_eq!(names.len(), chain.steps.len(), "{}", chain.id);
         for rule in rules_of(chain) {
@@ -170,8 +207,11 @@ fn every_chapter_is_reachable_and_every_story_ends_under_every_fitting_rule() {
 fn every_consequence_names_something_that_exists() {
     let content = Content::grand_strategy_world().unwrap();
     let rules = content.strategy.as_ref().unwrap();
-    let power = |code: &str| rules.nation(&CountryId(code.into())).is_some();
-    let marks: BTreeSet<_> = every_choice().filter_map(|(_, _, c)| c.mark).collect();
+    let power = |code: &str| {
+        rules.nation(&CountryId(code.into())).is_some()
+            || part_of(code).is_some_and(|p| p.len() == 1)
+    };
+    let marks: BTreeSet<_> = every_choice().flat_map(|(_, _, c)| c.marks()).collect();
     let fact = |f: &If| match f {
         If::Did(m) => assert!(marks.contains(m), "mark {m} is never set"),
         If::Likes(c, _) | If::Dislikes(c, _) => assert!(power(c), "{c}"),
@@ -238,7 +278,7 @@ fn every_consequence_names_something_that_exists() {
                 Fx::For(kind, v, days) => {
                     kind.lasting() && v.abs() <= 60 && (30..=3650).contains(&days)
                 }
-                Fx::Plant(_, v) => v.abs() <= 3,
+                Fx::Plant(_, v) | Fx::Works(v) => v.abs() <= 3,
                 Fx::Science(v) => (1..=150).contains(&v),
                 Fx::Legit(v) | Fx::Unrest(v) | Fx::Mood(_, v) | Fx::Loyal(v) => v.abs() <= 16,
                 Fx::Votes(v) => v.abs() <= 20,
@@ -268,11 +308,10 @@ fn every_card_is_written_out_in_plain_words() {
             assert!(!text.contains(bad), "{here}: {bad:?} in {text}");
         }
         for word in text.split('{').skip(1) {
+            let word = word.split('}').next().unwrap();
             assert!(
-                ["place}", "country}", "scene}"]
-                    .iter()
-                    .any(|w| word.starts_with(w)),
-                "{here}"
+                ["place", "country", "scene"].contains(&word) || part_of(word).is_some(),
+                "{here}: {word}"
             );
         }
     };
@@ -353,7 +392,7 @@ fn rough(fx: Fx) -> i32 {
         Fx::With(_, v) | Fx::Trust(_, v) | Fx::Land(_, v, _) | Fx::Region(_, v) => v * 2,
         Fx::Legit(v) | Fx::Loyal(v) => v * 4,
         Fx::Mood(_, v) | Fx::People(_, v) | Fx::Heir(v) => v * 2,
-        Fx::Plant(_, v) => v * 8,
+        Fx::Plant(_, v) | Fx::Works(v) => v * 8,
         Fx::Science(v) => v / 3,
         Fx::Sanction(_) => -40,
         Fx::Relief(_) => 20,
@@ -366,6 +405,7 @@ fn on_the_desk(content: &Content, base: &World, chain: &Chain, step: &Step) -> W
     let me = w.player.clone();
     let day = w.day;
     let region = (chain.scope == Scope::World).then(|| "africa".to_string());
+    let cast = w.story_cast(content, &me, chain);
     let l = w.ledger_mut(&me);
     *l = StoryLedger::default();
     l.runs.push(StoryRun {
@@ -375,6 +415,9 @@ fn on_the_desk(content: &Content, base: &World, chain: &Chain, step: &Step) -> W
         since: day,
         due: day,
         region,
+        cast,
+        cause: None,
+        told: vec![],
     });
     w.st_mut().decisions.clear();
     w.open_story(content, chain.id, step.id);
@@ -415,10 +458,11 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
             base.player = n.country.clone();
             base
         };
+        let country = n.country;
         for chain in chains() {
-            let own = of_nation(chain, &n.country);
+            let own = of_nation(chain, &country);
             // Shared stories are told once per system; one power stands for all.
-            if !own && (n.country.0 != "BRA" || matches!(chain.scope, Scope::Nation(_))) {
+            if !own && (country.0 != "BRA" || matches!(chain.scope, Scope::Nation(_))) {
                 continue;
             }
             for rule in rules_of(chain) {
@@ -434,6 +478,17 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                     let pending = desk.st().decisions[0].clone();
                     let card = desk.decision_card(content, &pending).unwrap();
                     let here = format!("{} / {} / {rule}", chain.id, step.id);
+                    // A story may be named after a town, on the card and in the chronicle.
+                    let told = desk.ledger(&desk.player).unwrap().runs[0].clone();
+                    let day = desk.day;
+                    let mut later = desk.clone();
+                    let me = later.player.clone();
+                    later.ledger_mut(&me).keep_tale(told, day);
+                    let names = later.story_records(content);
+                    let names = names.iter().map(|r| &r.title).chain([&card.caption]);
+                    for name in names {
+                        assert!(!name.contains('{'), "{here}: {name}");
+                    }
                     assert_eq!(
                         card.options.iter().filter(|o| o.silent).count(),
                         1,
@@ -607,4 +662,246 @@ fn a_long_crisis_or_war_does_not_hold_stories_up() {
         assert!(world.story_trouble(&id));
         assert_eq!(world.story_pause(&id), paused, "after {days} days");
     }
+}
+
+/// A storyline has a root in the plan of its country, and whatever is answered it runs from
+/// a beginning over a turn and a climax to an aftermath that knows how the climax ended.
+#[test]
+fn a_storyline_has_a_cause_a_climax_and_an_aftermath_on_every_road() {
+    let lines: Vec<_> = chains().filter(|c| c.storyline()).collect();
+    for chain in lines {
+        for (focus, link) in chain.roots {
+            // A story for many countries grows out of something every plan has.
+            let plans = match chain.scope {
+                Scope::Nation(code) => vec![CountryId(code.into())],
+                _ => (focus::focus_trees().iter())
+                    .map(|t| CountryId(t.country.into()))
+                    .collect(),
+            };
+            for id in plans {
+                let plan = focus::focus_plan(&id).unwrap();
+                assert!(plan.focus(focus).is_some(), "{}: {focus}", chain.id);
+            }
+            assert!(link.ends_with('.') && link.len() <= 120, "{link}");
+        }
+        // Whatever it speaks of has been looked for before it begins, and nothing else has.
+        let mut said: BTreeSet<_> = (words_of(chain).iter())
+            .flat_map(|text| text.split('{').skip(1))
+            .filter_map(|w| part_of(w.split('}').next()?))
+            .flatten()
+            .map(|p| format!("{p:?}"))
+            .collect();
+        for step in chain.steps {
+            for fx in step.choices.iter().flat_map(effects_of) {
+                said.extend(match fx {
+                    Fx::With(code, _) | Fx::Trust(code, _) => (part_of(code).unwrap_or_default())
+                        .iter()
+                        .map(|p| format!("{p:?}"))
+                        .collect(),
+                    Fx::Works(_) => vec!["Works".to_string()],
+                    _ => vec![],
+                });
+            }
+        }
+        let needs: BTreeSet<_> = chain.needs.iter().map(|p| format!("{p:?}")).collect();
+        assert_eq!(said, needs, "{}", chain.id);
+        assert_eq!(chain.steps[0].act, Some(StoryAct::Opening), "{}", chain.id);
+        // Every road, as the acts it passes through.
+        let mut roads = vec![(0, vec![])];
+        while let Some((at, mut acts)) = roads.pop() {
+            let step = &chain.steps[at];
+            let here = format!("{} / {}", chain.id, step.id);
+            acts.push(step.act.unwrap_or_else(|| panic!("{here}: no act")));
+            for c in step.choices {
+                assert!(c.tale.is_some(), "{here}: {} is not told later", c.label);
+                assert!(c.gamble.is_none_or(|g| g.fate.is_some()), "{here}");
+                let next: Vec<_> = [c.next, c.other].into_iter().flatten().collect();
+                if next.is_empty() {
+                    use StoryAct as A;
+                    assert_eq!(acts.first(), Some(&A::Opening), "{here}");
+                    assert!((4..=5).contains(&acts.len()), "{here}: {acts:?}");
+                    assert_eq!(acts[acts.len() - 2..], [A::Climax, A::Aftermath], "{here}");
+                    assert!(acts[1..acts.len() - 2].iter().all(|a| *a == A::Turn));
+                }
+                for (to, ..) in next {
+                    let to = chain.steps.iter().position(|s| s.id == to).unwrap();
+                    roads.push((to, acts.clone()));
+                    // The last act remembers which way the climax went.
+                    if step.act == Some(StoryAct::Climax) {
+                        for mark in c.marks() {
+                            let known = |(f, _): &&(If, &str)| *f == If::Did(mark);
+                            let told = chain.steps[to].echoes.iter().find(known);
+                            assert!(told.is_some(), "{here}: {mark} is forgotten");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Nobody is left out: whoever governs, wherever it is, several storylines fit.
+#[test]
+fn every_playable_country_has_several_fitting_storylines() {
+    let content = Content::grand_strategy_world().unwrap();
+    let me = CountryId(content.countries[0].id.0.clone());
+    let world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    let mut poor = vec![];
+    let mut homes: BTreeMap<&str, usize> = BTreeMap::new();
+    for d in &content.countries {
+        let rule = rule_of(&d.regime);
+        let open = (chains().filter(|c| c.storyline() && c.rules() & rule != 0))
+            .filter(|c| match c.scope {
+                Scope::Nation(n) => n == d.id.0,
+                _ => true,
+            })
+            .filter(|c| (c.cause.iter()).all(|f| world.story_fact(&content, &d.id, *f)));
+        let mut told = vec![];
+        for chain in open {
+            let Some(cast) = world.story_cast(&content, &d.id, chain) else {
+                continue;
+            };
+            assert!(cast.known(&world));
+            // Every word is filled in, and the story is told in this country's own names.
+            for text in words_of(chain) {
+                let text = world.cast_words(&content, &d.id, Some(&cast), text);
+                assert!(!text.contains(['{', '}']), "{}: {text}", d.id.0);
+            }
+            told.push(chain.id);
+            *homes.entry(chain.id).or_default() += 1;
+        }
+        if told.len() < FITTING {
+            poor.push(format!("{}: {told:?}", d.id.0));
+        }
+    }
+    assert!(poor.is_empty(), "{}\n{poor:#?}", poor.len());
+    // None of the shared ones is about a single country in disguise.
+    for chain in chains().filter(|c| c.storyline() && matches!(c.scope, Scope::System(_))) {
+        assert!(homes.get(chain.id) >= Some(&20), "{}: {homes:?}", chain.id);
+    }
+}
+
+/// A country whose focus tree was written by hand has a storyline of its own as well.
+#[test]
+fn every_own_focus_tree_sets_off_a_storyline_of_its_own() {
+    let content = Content::grand_strategy_world().unwrap();
+    let own = |code: &str| {
+        chains().any(|c| c.storyline() && matches!(c.scope, Scope::Nation(n) if n == code))
+    };
+    let trees = focus::focus_trees();
+    for tree in trees {
+        assert!(own(tree.country), "{}: no storyline", tree.country);
+    }
+    // And each of them is a playable country of the full world.
+    for chain in chains().filter(|c| c.storyline()) {
+        if let Scope::Nation(code) = chain.scope {
+            assert!(content.countries.iter().any(|d| d.id.0 == code), "{code}");
+            assert!(trees.iter().any(|t| t.country == code), "{code}");
+        }
+    }
+}
+
+/// A smaller world leaves countries out, and a story that needs one of them is not told.
+#[test]
+fn a_storyline_waits_for_everybody_it_names() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut waiting = 0;
+    for d in &content.countries {
+        let own = |c: &&Chain| matches!(c.scope, Scope::Nation(n) if n == d.id.0);
+        for chain in chains().filter(|c| c.storyline()).filter(own) {
+            let mut w = World::new(&content, d.id.clone(), 5).unwrap();
+            w.advance(&content, DaySpan::new(20)).unwrap();
+            w.focus_complete(&content, &d.id, chain.roots[0].0);
+            // Every other storyline is over, so this one is the only candidate.
+            let day = w.day;
+            for c in chains().filter(|c| c.storyline() && c.id != chain.id) {
+                w.ledger_mut(&d.id).ended.insert(c.id.into(), day);
+            }
+            w.advance(&content, DaySpan::new(45)).unwrap();
+            w.start_storyline(&content, &d.id);
+            let began = w.storyline_of(&d.id).is_some_and(|r| r.chain == chain.id);
+            if !w.has_everybody(chain) {
+                assert!(!began, "{} in {}", chain.id, d.id.0);
+                waiting += 1;
+            }
+            w.validate(&content).unwrap();
+        }
+    }
+    assert!(waiting > 0, "the small world lacks nobody");
+}
+
+#[test]
+fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut w = World::new(&content, CountryId("IND".into()), 5).unwrap();
+    w.advance(&content, DaySpan::new(120)).unwrap();
+    let chain = chains().find(|c| c.id == "line_folder").unwrap();
+    let mut w = on_the_desk(&content, &w, chain, &chain.steps[0]);
+    let (me, day) = (w.player.clone(), w.day);
+    w.st_mut().decisions.clear();
+    // Something else lay on the desk ten days ago.
+    let l = w.ledger_mut(&me);
+    l.shown = vec![CampaignDay::new(day.units() - 10)];
+    l.runs[0].due = day;
+    assert!(!w.story_room(chain.id));
+    w.ledger_mut(&me).runs[0].due = CampaignDay::new(day.units() - 45);
+    assert!(w.story_room(chain.id));
+}
+
+/// A story that begins by lot says what it has to do with this government, and since when.
+#[test]
+fn every_story_at_home_names_a_dated_reason() {
+    let content = Content::grand_strategy_world().unwrap();
+    let me = CountryId(content.countries[0].id.0.clone());
+    let mut world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
+    let by_lot = |c: &&Chain| !c.storyline() && !opens_the_campaign(c.id);
+    for chain in chains().filter(|c| c.scope != Scope::World).filter(by_lot) {
+        assert!(chain.ties.is_some(), "{} has no tie", chain.id);
+        if let Scope::Nation(n) = chain.scope {
+            let plan = focus_plan(&CountryId(n.into())).unwrap();
+            for f in chain.ties.unwrap() {
+                assert!(
+                    plan.focus(f).is_some(),
+                    "{}: {f} is not in the plan",
+                    chain.id
+                );
+            }
+        }
+        for f in chain.ties.unwrap() {
+            let known = |id: &CountryId| focus_plan(id).is_some_and(|p| p.focus(f).is_some());
+            assert!(ids.iter().any(known), "{}: nobody plans {f}", chain.id);
+        }
+        for id in &ids {
+            let fits = match chain.scope {
+                Scope::Nation(n) => n == id.0,
+                _ => chain.rules() & rule_of(&world.polity_of(id).regime) != 0,
+            };
+            if !fits {
+                continue;
+            }
+            let cause = world.story_tie(&content, id, chain);
+            let cause = cause.unwrap_or_else(|| panic!("{} in {}", chain.id, id.0));
+            assert!(cause.day <= world.day && chain.may_come_of(&cause));
+            let source = StorySource {
+                cause: Some(&cause),
+                cast: None,
+            };
+            let told = world.story_moments(&content, id, chain, &source, &[]);
+            assert!(cause.level.is_none() || (!cause.open && cause.focus.is_empty()));
+            assert!(
+                told.len() == 1 && told[0].title != "Your policy",
+                "{told:?}"
+            );
+        }
+    }
+    // Once the policy is carried out, the story says so.
+    let chain = chains()
+        .find(|c| c.ties.is_some_and(|t| t == ["energy_security"]))
+        .expect("a story about power alone");
+    let id = &ids[0];
+    assert!(world.story_tie(&content, id, chain).unwrap().open);
+    world.focus_complete(&content, id, "energy_security");
+    let cause = world.story_tie(&content, id, chain).unwrap();
+    assert!(!cause.open && cause.focus == "energy_security" && cause.day == world.day);
 }

@@ -40,7 +40,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Confirm a single leader", "One person represents the state everywhere, with no rival office.")
                     .only(CLOSED).does(&[Loyal(5), Legit(-4), Now(Prestige, -3)]),
             ]).echo(&[(Did("fin_village"), "Rural voters say the quarrel over summits has distracted the government from their villages.")]),
-    ]),
+    ]).tied(&["fin_constitution"]),
     chain("fin_atom", "The Fifth Reactor", Nation("FIN"), &[Over(G::Course, 1)], &[
         step("ask", "The Reactor Application", "atom",
             "A power company owned by the paper industry has applied to build a fifth nuclear reactor. It promises cheap electricity for industry. The Greens threaten to leave the cabinet if the government approves.",
@@ -72,7 +72,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accept foreign waste for payment", "Earn a large sum by storing other countries' waste, despite public doubts.")
                     .pay(10, 0).odds(40, Abroad, &[(Did("fin_atom_yes"), 10, "the region already accepts nuclear work")], &[Now(Cash, 40), Now(Prestige, 4), Mood(Of::Civic, -8)], &[Now(Approval, -7), Mood(Of::Civic, -7)]),
             ]).echo(&[(Did("fin_cable"), "Power imports from Russia continue, but the price has begun to rise.")]),
-    ]),
+    ]).tied(&["fin_reactor", "fin_wood"]),
     chain("fin_phone", "The Telephone Industry", Nation("FIN"), &[Over(G::Course, 1)], &[
         step("shares", "The Share Price Boom", "coins",
             "Shares in the leading telephone maker have made many ordinary employees rich, and the tax revenue has filled the treasury. The finance minister warns that the budget now depends heavily on the fortunes of a single company.",
@@ -104,7 +104,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer no special help", "Leave the workers to regular unemployment benefits and spare the budget.")
                     .does(&[People(Folk::Workers, -9), Unrest(4), Now(Approval, -3), Mood(Of::Business, 3)]),
             ]).echo(&[(Did("fin_tea"), "The directors who gained the tax rule have moved their headquarters abroad.")]),
-    ]),
+    ]).tied(&["fin_all_in", "fin_baskets"]),
     chain("fin_school", "Life in the Far North", Nation("FIN"), &[Over(G::Course, 7)], &[
         step("roof", "A Village School Under Threat", "graduation",
             "A northern school with nine pupils faces closure. The council wants to save money by driving the children eighty kilometres to the next town. Parents and pupils have written to the government asking to keep it open.",
@@ -136,7 +136,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Leave it to the market", "Investors build freely, and the herders lose grazing land.")
                     .does(&[For(Income, 6, 1200), People(Folk::Minorities, -8), Mood(Of::Civic, -4)]),
             ]).echo(&[(Did("fin_cable_class"), "Former pupils of the video classes now work for the region's tourism companies.")]),
-    ]),
+    ]).tied(&["fin_last_shop", "fin_sami"]),
     chain("fin_border", "The Russian Border", Nation("FIN"), &[Over(G::Course, 2)], &[
         step("elk", "An Incident at the Border", "shield",
             "A wounded elk has crossed the Russian border near a guard post in Karelia. The commanders on both sides have no agreed procedure for such cases. They have asked their capitals whether they may settle local incidents directly.",
@@ -168,5 +168,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Admit that help is uncertain", "Tell the public plainly that no country is bound to come.")
                     .odds(52, Home, &[(Did("fin_elk"), 9, "years of calm on the border"), (Did("fin_rules"), -5, "recent disputes at the border")], &[Legit(6), Now(Approval, 3)], &[Now(Approval, -5), Mood(Of::Security, -6)]),
             ]).echo(&[(Did("fin_sea"), "Freight has moved to the harbours, and the coast guard asks for more patrol ships.")]),
-    ]).again(18),
+    ]).tied(&["fin_guard"]).again(18),
 ];

@@ -898,6 +898,7 @@ impl World {
                 || !known(&c.target)
                 || !percent(c.escalation)
                 || c.phase_ends.units() <= day
+                || c.origin.as_ref().is_some_and(|m| !m.sound(self.day))
                 || c.claimant_backers.iter().any(|b| {
                     !known(b) || c.target_backers.contains(b) || b == &c.claimant || b == &c.target
                 })

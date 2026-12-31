@@ -25,7 +25,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Leave the exiles out", "Your own officials are relieved. Governments that host the exiles object.")
                     .does(&[Loyal(3), Legit(-5), With("all", -2)]),
             ]),
-    ]).again(8).driven(&[(Opening, 60)]),
+    ]).tied(&[]).again(8).driven(&[(Opening, 60)]),
     chain("order_closing", "Resistance to a new order", System(ANY), &[Closing], &[
         step("judge", "The highest court asks questions", "gavel",
             "The highest judges have sent a letter. They have heard of plans to change the constitution without the procedure it lays down, and they ask the government to confirm that this is untrue. The letter has already reached two newspapers. Lawyers in several cities have announced a day of protest.",
@@ -47,7 +47,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Raise wages in transport and the ports", "The largest unions step back. The students stay.")
                     .pay(15, 14).does(&[Unrest(-5), Mood(Of::Labour, 5), Legit(-1)]),
             ]),
-    ]).again(8).driven(&[(Closing, 60)]),
+    ]).tied(&[]).again(8).driven(&[(Closing, 60)]),
     chain("order_crown", "Doubts about the succession", System(ANY), &[Throne], &[
         step("heir", "A report about the heir", "crown",
             "A newspaper has published an account of the private debts of the first in line for the crown. Parts of it are true. The court asks the government to help, while some members of the family let it be known that they would be better prepared for the office.",
@@ -69,7 +69,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Decline", "The heir stays at home, and people ask what the office is for.")
                     .does(&[Mood(Of::Faith, -4), Legit(-1)]),
             ]),
-    ]).again(12).driven(&[(Throne, 4)]),
+    ]).tied(&[]).again(12).driven(&[(Throne, 4)]),
     chain("order_interim", "A country without a parliament", System(ANY), &[NoVote], &[
         step("budget", "Nobody can approve the budget", "scroll",
             "There is no elected parliament to pass the budget. The finance ministry has prepared a decree instead. Lenders ask who will be bound by it, the governors ask who will hear their complaints, and three former parties have issued a joint statement for the first time in years.",
@@ -91,5 +91,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Refuse", "The congresses take place in private houses. The guest lists reach you, and also the newspapers abroad.")
                     .does(&[Loyal(3), Legit(-5), Unrest(5), Mood(Of::Civic, -7)]),
             ]),
-    ]).again(5).driven(&[(NoVote, 40)]),
+    ]).tied(&[]).again(5).driven(&[(NoVote, 40)]),
 ];

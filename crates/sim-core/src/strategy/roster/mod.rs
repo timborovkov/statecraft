@@ -136,6 +136,32 @@ pub(in crate::strategy) fn kit_ties(a: &str, b: &str) -> Option<(Ties, &'static 
 pub(in crate::strategy) fn home_region(code: &str) -> &'static str {
     power_kit(code).map_or("", |k| k.home)
 }
+/// The same for the powers the campaign was first written with, which have no kit.
+const FIRST_POWERS: [(&str, &str); 15] = [
+    ("BRA", "latin_america"),
+    ("CHN", "east_asia"),
+    ("CUB", "caribbean"),
+    ("DEU", "europe"),
+    ("FRA", "europe"),
+    ("GBR", "europe"),
+    ("IND", "south_asia"),
+    ("IRN", "middle_east"),
+    ("JPN", "east_asia"),
+    ("MMR", "southeast_asia"),
+    ("PRK", "east_asia"),
+    ("RUS", "eurasia"),
+    ("SAU", "middle_east"),
+    ("USA", "north_america"),
+    ("ZAF", "africa"),
+];
+/// The part of the world any country lies in, large or small.
+pub(in crate::strategy) fn part_of_world<'a>(content: &'a Content, code: &str) -> Option<&'a str> {
+    let rules = content.strategy.as_ref()?;
+    let first = || FIRST_POWERS.iter().find(|(c, _)| *c == code).map(|p| p.1);
+    (rules.minor(code).map(|m| m.region.as_str()))
+        .or_else(|| Some(home_region(code)).filter(|r| !r.is_empty()))
+        .or_else(first)
+}
 /// Codes of added powers under the American nuclear umbrella.
 pub(in crate::strategy) fn sheltered_powers() -> impl Iterator<Item = &'static str> {
     let kits = power_kits().iter().filter(|k| k.nuclear.sheltered);

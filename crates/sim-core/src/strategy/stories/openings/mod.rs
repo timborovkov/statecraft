@@ -91,7 +91,7 @@ impl World {
         let Some((.., chain)) = opening_of(&player).filter(|_| self.strategy.is_some()) else {
             return;
         };
-        self.begin(&player, chain, 0, None);
+        self.begin(content, &player, chain, 0, None);
         self.open_story(content, chain.id, chain.steps[0].id);
     }
     /// The situation this campaign opened with, if the player's country has one.

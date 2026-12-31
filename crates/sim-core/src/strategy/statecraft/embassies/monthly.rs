@@ -130,6 +130,7 @@ impl World {
             );
         }
         self.settle_overdue_troubles(content);
+        self.return_matters(content);
     }
     fn settle_overdue_troubles(&mut self, content: &Content) {
         let day = self.day;
@@ -142,7 +143,7 @@ impl World {
             .collect();
         for t in overdue {
             let last = t.answers(&self.player).len() - 1;
-            self.settle_trouble(content, t.id, last);
+            self.settle_trouble(content, t.id, last, false);
         }
     }
     /// Settle every incident now, as if its last day had come.
@@ -151,6 +152,7 @@ impl World {
         let troubles = &mut self.em_mut().troubles;
         troubles.iter_mut().for_each(|t| t.expires = day);
         self.settle_overdue_troubles(content);
+        self.em_mut().festering.clear();
     }
 
     // ---- Every month ---------------------------------------------------------
@@ -375,7 +377,9 @@ impl World {
                     v => v,
                 } + if level == Ties::Mission { 5 } else { 0 };
                 let mut add = |kind: K, weight: i32| {
-                    if weight > 0 {
+                    // An incident is not worth a card when everything it could be was told
+                    // in recent years.
+                    if weight > 0 && !self.fresh_tales(content, kind, owner, host).is_empty() {
                         cases.push((weight, kind, owner.clone(), host.clone()));
                     }
                 };

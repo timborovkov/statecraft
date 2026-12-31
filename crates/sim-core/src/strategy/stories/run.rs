@@ -56,6 +56,7 @@ impl World {
         for (at, id) in ids.iter().enumerate() {
             // Governments do not all meet on the same morning.
             if today % 30 == (5 + at as u32) % 30 {
+                self.start_storyline(content, id);
                 self.start_story(content, id);
                 if id != &self.player {
                     self.ai_occasion(content, id);
@@ -63,7 +64,7 @@ impl World {
             }
             let due = (self.ledger(id).into_iter().flat_map(|l| &l.runs))
                 .filter(|r| r.due <= self.day)
-                .min_by_key(|r| (r.due, &r.chain))
+                .min_by_key(|r| (!is_storyline(&r.chain), r.due, &r.chain))
                 .map(|r| (r.chain.clone(), r.step.clone()));
             let Some((chain, step)) = due else {
                 continue;
@@ -74,7 +75,7 @@ impl World {
                 self.end_story(id, &chain);
             } else if id != &self.player {
                 self.ai_story(content, id, &chain, &step);
-            } else if self.card_room()
+            } else if self.story_room(&chain)
                 || opens_the_campaign(&chain) && self.st().decisions.is_empty()
             {
                 // The first situation comes to its end while the player remembers it.
@@ -147,7 +148,7 @@ impl World {
     pub(super) fn close_misfits(&mut self, id: &CountryId) {
         let rule = rule_of(&self.polity_of(id).regime);
         let misfit = |r: &StoryRun| find_chain(&r.chain).is_none_or(|c| c.rules() & rule == 0);
-        let day = self.day;
+        let (day, own) = (self.day, id == &self.player);
         if !self.ledger(id).is_some_and(|l| l.runs.iter().any(misfit)) {
             return;
         }
@@ -157,18 +158,26 @@ impl World {
         let gone: Vec<StoryRun> = gone;
         let keys: Vec<String> = gone.iter().map(|r| card_key(&r.chain, &r.step)).collect();
         for r in gone {
-            l.ended.insert(r.chain, day);
+            l.ended.insert(r.chain.clone(), day);
+            if own && !r.told.is_empty() {
+                l.keep_tale(r, day);
+            }
         }
-        if id == &self.player {
+        if own {
             self.st_mut().decisions.retain(|d| !keys.contains(&d.event));
         }
     }
     /// The story ends without another card.
     pub(super) fn end_story(&mut self, id: &CountryId, chain: &str) {
-        let day = self.day;
+        let (day, own) = (self.day, id == &self.player);
         self.withdraw_card(id, chain);
         let l = self.ledger_mut(id);
-        l.runs.retain(|r| r.chain != chain);
+        if let Some(at) = l.runs.iter().position(|r| r.chain == chain) {
+            let run = l.runs.remove(at);
+            if own && !run.told.is_empty() {
+                l.keep_tale(run, day);
+            }
+        }
         l.ended.insert(chain.into(), day);
     }
     /// An open card of a story that has moved on is taken back.
@@ -181,16 +190,18 @@ impl World {
     }
     pub(super) fn begin(
         &mut self,
+        content: &Content,
         id: &CountryId,
         chain: &Chain,
         wait: u32,
         region: Option<String>,
     ) {
         let day = self.day;
+        let cause = self.story_tie(content, id, chain);
         let l = self.ledger_mut(id);
         // A story told again does not remember how it went the last time.
         for c in chain.steps.iter().flat_map(|s| s.choices) {
-            if let Some(m) = c.mark {
+            for m in c.marks() {
                 l.marks.remove(m);
             }
         }
@@ -201,6 +212,9 @@ impl World {
             since: day,
             due: CampaignDay::new(day.units() + wait),
             region,
+            cause,
+            cast: None,
+            told: vec![],
         });
     }
     pub(super) fn start_story(&mut self, content: &Content, id: &CountryId) {
@@ -220,6 +234,10 @@ impl World {
         if self.story_pause(id) {
             chance /= 3;
         }
+        // Nothing else begins on the player's desk while a storyline unfolds.
+        if id == &self.player && self.storyline_of(id).is_some() {
+            return;
+        }
         if today < 45 || busy >= STORY_RUNS || self.roll(&key, 100) >= chance {
             return;
         }
@@ -231,7 +249,7 @@ impl World {
                 Scope::System(r) => r & rule != 0,
                 Scope::World => false,
             })
-            .filter(|c| !waits_for_a_bubble(c.id) && !opens_the_campaign(c.id))
+            .filter(|c| !waits_for_a_bubble(c.id) && !opens_the_campaign(c.id) && !c.storyline())
             .filter(|c| !ledger.runs.iter().any(|r| r.chain == c.id))
             .filter(|c| {
                 ledger
@@ -245,6 +263,9 @@ impl World {
                     .filter(|(f, _)| self.story_fact(content, id, *f))
                     .map(|(_, by)| by)
                     .sum::<i32>();
+                // What the plan could have prevented happens sooner if it is not carried out.
+                let left = self.story_tie(content, id, c).is_some_and(|x| x.open);
+                let pull = if left { pull + NEGLECT } else { pull };
                 let fresh = !ledger.ended.contains_key(c.id);
                 (c, (10 + pull).max(1), closeness(c), fresh)
             })
@@ -282,7 +303,7 @@ impl World {
         for (c, w) in ready {
             if at < w {
                 let wait = self.roll(&format!("{key}:wait"), 45) as u32;
-                return self.begin(id, c, wait, None);
+                return self.begin(content, id, c, wait, None);
             }
             at -= w;
         }
@@ -290,7 +311,7 @@ impl World {
     /// How readily one country takes to one card in this campaign, from 1 to 6. It never
     /// changes during a campaign, so two countries with the same choice of cards, or one
     /// country in two campaigns, see different ones and in a different order.
-    fn taste(&self, id: &CountryId, card: &str) -> i32 {
+    pub(super) fn taste(&self, id: &CountryId, card: &str) -> i32 {
         let h = crate::stable_hash(format!("{}:taste:{}:{card}", self.seed, id.0).as_bytes());
         let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         [1, 1, 2, 4, 6][((mixed >> 33) % 5) as usize]
@@ -391,6 +412,7 @@ impl World {
             }
             let wait = self.roll(&format!("story:world:{}", id.0), 60) as u32;
             self.begin(
+                content,
                 id,
                 chain,
                 if own { wait / 6 } else { 10 + wait },
@@ -442,16 +464,27 @@ impl World {
         if cash.0 > 0 {
             self.strategy_spend(id, Account::Firms, cash.0, &card.title, false);
         }
+        let run = (self.ledger(id)).and_then(|l| l.runs.iter().find(|r| r.chain == chain.id));
+        let words = |text: &str| self.story_words(content, id, run, text);
+        let label = words(c.label);
+        let ends = c
+            .gamble
+            .and_then(|g| g.fate)
+            .map(|(a, b)| (words(a.1), words(b.1)));
         let mut told = self.fx_tags(content, id, c.sure);
         let mut won = true;
-        let mut verdict = "";
+        let mut verdict = String::new();
         if let Some((g, percent)) = &odds {
             won = self.roll(&format!("{event}:{}", id.0), 100) < *percent;
             told.extend(self.fx_tags(content, id, if won { g.good } else { g.bad }));
-            verdict = if won {
+            let end = if won {
                 "It worked. "
             } else {
                 "It went wrong. "
+            };
+            verdict = match &ends {
+                Some((good, bad)) => format!("{end}{} ", if won { good } else { bad }),
+                None => end.into(),
             };
         }
         self.apply_story(content, id, c.sure, &card.title, echo);
@@ -469,15 +502,28 @@ impl World {
         if let Some(m) = c.mark {
             l.marks.insert(m.into(), day);
         }
+        if let Some((good, bad)) = c.gamble.and_then(|g| g.fate) {
+            l.marks.insert(if won { good.0 } else { bad.0 }.into(), day);
+        }
         if let Some(at) = l.runs.iter().position(|r| r.chain == chain.id) {
+            l.runs[at].note(StoryBeat {
+                day,
+                step: step.id.into(),
+                option: option as u8,
+                won: c.gamble.map(|_| won),
+                silent: lapsed,
+            });
             if let Some((step, ..)) = next {
                 let r = &mut l.runs[at];
                 r.step = step.into();
                 r.chapter = r.chapter.saturating_add(1);
                 r.due = CampaignDay::new(day.units() + wait);
             } else {
-                l.runs.remove(at);
+                let run = l.runs.remove(at);
                 l.ended.insert(chain.id.into(), day);
+                if own {
+                    l.keep_tale(run, day);
+                }
             }
         }
         let told: Vec<String> = told.into_iter().map(|t| t.text).collect();
@@ -494,13 +540,10 @@ impl World {
         self.event(
             id,
             own && odds.is_some(),
-            format!(
-                "{}: {silence}\"{}\". {verdict}({told})",
-                card.title, c.label
-            ),
+            format!("{}: {silence}\"{label}\". {verdict}({told})", card.title),
         );
         if !own && next.is_none() && matches!(chain.scope, Scope::Nation(_)) {
-            let news = format!("{}, {}: \"{}\".", name(content, id), card.title, c.label);
+            let news = format!("{}, {}: \"{}\".", name(content, id), card.title, label);
             self.world_news(&[], &news);
         }
     }

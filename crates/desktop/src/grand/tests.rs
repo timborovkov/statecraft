@@ -990,6 +990,96 @@ fn a_story_card_names_the_price_the_odds_and_the_reasons() {
         }
     }
 }
+/// Every card of a storyline names the deed behind it, and the chronicle keeps the whole.
+#[test]
+fn a_storyline_shows_how_it_came_to_this_and_stays_in_the_chronicle() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("GBR"), 2000).unwrap();
+    let action = StrategyAction::StartAgenda {
+        agenda: "growth_compact".into(),
+    };
+    world.issue(&content, Action::Strategy { action }).unwrap();
+    let mut acts = vec![];
+    // A low screen, scrolled down at every card.
+    let (low, mut tops) = (context(), vec![]);
+    while acts.len() < 3 {
+        world
+            .advance_while(&content, DaySpan::new(400), |w| {
+                w.strategy.as_ref().unwrap().decisions.is_empty()
+            })
+            .unwrap();
+        assert!(world.day.units() < 900, "no storyline: {acts:?}");
+        let state = world.strategy.as_ref().unwrap();
+        let Some(open) = state.decisions.first().cloned() else {
+            continue;
+        };
+        let card = world.decision_card(&content, &open).unwrap();
+        if let Some(act) = card.act {
+            let ctx = context();
+            let mut words = vec![];
+            for _ in 0..3 {
+                let size = input(1200.0, 1100.0, vec![]);
+                words = texts(&crate::testing::frame(&ctx, size, |_ui| {
+                    decisions::popup(&ctx, &content, &world);
+                }));
+            }
+            let words: Vec<_> = words.into_iter().map(|(t, _)| t).collect();
+            expect(&words, &["How it came to this", "Binding Budget Rules"]);
+            expect(&words, &[act.label(), &card.title]);
+            for m in &card.so_far {
+                expect(&words, &[&theme::told(&m.text)]);
+            }
+            acts.push(act);
+            for turn in 0..12 {
+                let mut events = vec![];
+                if turn == 3 {
+                    events.push(egui::Event::PointerMoved(egui::pos2(600.0, 400.0)));
+                    events.push(egui::Event::MouseWheel {
+                        unit: egui::MouseWheelUnit::Point,
+                        source: egui::MouseWheelSource::Unknown,
+                        delta: Vec2::new(0.0, -90.0),
+                        phase: egui::TouchPhase::Move,
+                        modifiers: egui::Modifiers::NONE,
+                    });
+                }
+                let size = input(1200.0, 700.0, events);
+                let words = texts(&crate::testing::frame(&low, size, |_ui| {
+                    decisions::popup(&low, &content, &world);
+                }));
+                let top = words.iter().find(|(t, _)| t == "How it came to this");
+                if turn == 2 {
+                    tops.push(top.expect("a card opens at its first line").1.top());
+                }
+                if turn == 11 {
+                    assert!(top.is_none_or(|t| t.1.top() < tops[tops.len() - 1] - 50.0));
+                }
+            }
+        }
+        let free = card.options.iter().find(|o| o.silent).unwrap();
+        let action = StrategyAction::ResolveDecision {
+            decision: open.id,
+            option: free.index,
+        };
+        world.issue(&content, Action::Strategy { action }).unwrap();
+    }
+    assert_eq!(acts[0], StoryAct::Opening);
+    assert!(tops.iter().all(|t| (t - tops[0]).abs() < 10.0), "{tops:?}");
+    let ctx = context();
+    let mut chronicle = crate::chronicle::Panel::default();
+    let mut draw = |ui: &mut egui::Ui| {
+        egui::ScrollArea::vertical().show(ui, |ui| {
+            chronicle.show(ui, &content, Some(&world));
+        });
+    };
+    let words: Vec<_> = click_word(&ctx, Vec2::new(620.0, 3000.0), "Stories", &mut draw)
+        .into_iter()
+        .map(|(t, _)| t)
+        .collect();
+    expect(
+        &words,
+        &["The Last Shift", "Not over yet", "Binding Budget Rules"],
+    );
+}
 #[test]
 fn great_projects_name_their_bill_before_the_player_commits() {
     let content = Content::grand_strategy_bundled().unwrap();

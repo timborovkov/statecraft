@@ -41,7 +41,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Put today's leader on the coins", "Loyal supporters approve, while critics see a cult of personality.")
                     .only(CLOSED).pay(0, 4).does(&[Loyal(6), Legit(-3), Mood(Of::Civic, -5)]),
             ]).echo(&[(Did("tur_freeze"), "Bakers have reduced the size of loaves because of the price freeze.")]),
-    ]),
+    ]).tied(&["tur_1", "tur_bank_doctor"]),
     chain("tur_village", "Return to the South-East", Nation("TUR"), &[Over(G::Course, 1)], &[
         step("walnut", "Families at the Checkpoint", "grains",
             "A south-eastern village was emptied during the conflict seven years ago. Forty of its families have now arrived at an army checkpoint and ask to go home. The houses are in ruins, and the officer on duty has no orders.",
@@ -73,7 +73,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Replace her with a trustee", "An official from Ankara takes over the town hall, and unrest grows.")
                     .does(&[Mood(Of::Security, 6), Unrest(8), People(Folk::Minorities, -12), With("DEU", -4), Loyal(3)]),
             ]).echo(&[(Did("tur_gate"), "Families are still waiting at the checkpoint for permission to go home.")]),
-    ]),
+    ]).tied(&["tur_mothers", "tur_one_tongue"]),
     chain("tur_ferry", "Greece and Cyprus", Nation("TUR"), &[], &[
         step("rescue", "Help After the Earthquakes", "handshake",
             "After the earthquake in August 1999, Greek rescue teams came to Turkey, and Turkish teams helped Greece three weeks later. Relations have improved since. Rescue workers from both countries suggest a regular ferry across the Aegean.",
@@ -105,7 +105,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep the division", "Leave troops and borders as they are, to the disappointment of Europe.")
                     .does(&[Mood(Of::Security, 6), Land("CYP", -6, 0), With("FRA", -5), With("DEU", -3)]),
             ]),
-    ]),
+    ]).tied(&["tur_seismic", "tur_blue_line"]),
     chain("tur_tea", "Growth and Its Costs", Nation("TUR"), &[Over(G::Course, 9)], &[
         step("cranes", "The Building Boom in Istanbul", "buildings",
             "Developers are replacing old quarters of Istanbul with tower blocks. Residents protest every evening against the loss of their homes and open spaces. The government must decide how much to build and on what terms.",
@@ -137,5 +137,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Move refugees to border camps", "Popular with many voters, but condemned by civic groups and Europe.")
                     .does(&[Now(Approval, 5), With("DEU", -5), Mood(Of::Civic, -7), Land("SYR", -7, 0), Legit(-3)]),
             ]).echo(&[(Did("tur_boots"), "Miners' families have thanked the government for closing the unsafe pits."), (Did("tur_cranes"), "New tower blocks now surround the old quarter on every side.")]),
-    ]).again(20),
+    ]).tied(&["growth_compact"]).again(20),
 ];

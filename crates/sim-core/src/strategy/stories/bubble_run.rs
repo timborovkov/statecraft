@@ -390,12 +390,18 @@ impl World {
             );
         }
         match kind {
-            BubbleKind::Shares => self.bubble_story(id, "world_boom", "bubble"),
-            BubbleKind::Homes => self.bubble_story(id, "homes_warning", "loans"),
+            BubbleKind::Shares => self.bubble_story(content, id, "world_boom", "bubble"),
+            BubbleKind::Homes => self.bubble_story(content, id, "homes_warning", "loans"),
         }
     }
     /// Start a chain at one of its steps, or move a running one there.
-    fn bubble_story(&mut self, id: &CountryId, chain: &str, step: &str) {
+    pub(super) fn bubble_story(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        chain: &str,
+        step: &str,
+    ) {
         let day = self.day;
         let found = find_chain(chain).expect("bubble story");
         let runs = |w: &Self| {
@@ -403,7 +409,7 @@ impl World {
                 .and_then(|l| l.runs.iter().position(|r| r.chain == chain))
         };
         if runs(self).is_none() {
-            self.begin(id, found, 0, None);
+            self.begin(content, id, found, 0, None);
         }
         let at = runs(self).expect("a story just begun");
         if self.ledger(id).is_some_and(|l| l.runs[at].step != step) {
@@ -503,9 +509,9 @@ impl World {
                 );
             }
             if homes && (own || hit >= 12) {
-                self.bubble_story(id, "world_crash", "bank");
+                self.bubble_story(content, id, "world_crash", "bank");
             } else if !homes && own {
-                self.bubble_story(id, "share_crash", "fall");
+                self.bubble_story(content, id, "share_crash", "fall");
             }
         }
         let weight: i32 = fallen.iter().map(|c| self.world_weight(content, c)).sum();
