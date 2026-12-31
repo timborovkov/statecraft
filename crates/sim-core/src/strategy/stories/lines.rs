@@ -21,6 +21,8 @@ const ROOT_SPREAD: i32 = 40;
 /// Quiet days before a chapter of a storyline. It does not wait for the yearly limit:
 /// a climax two years late is no climax.
 pub const STORYLINE_GAP: u32 = 30;
+/// The same for a chapter that has already waited a month.
+const LATE_GAP: u32 = 7;
 /// Stories kept in full for the player to read again.
 pub(super) const STORY_TALES: usize = 60;
 /// Answers kept of one story, the latest ones. Most have four at the most, but prices that
@@ -150,8 +152,13 @@ impl World {
         if self.story_pause(&self.player) {
             return self.card_room();
         }
-        let last = (self.ledger(&self.player)).and_then(|l| l.shown.last());
-        self.st().decisions.is_empty() && last.is_none_or(|d| today - d.units() >= STORYLINE_GAP)
+        let ledger = self.ledger(&self.player);
+        let last = ledger.and_then(|l| l.shown.last());
+        // A busy desk may hold a chapter up for a month, not for good.
+        let late = (self.storyline_of(&self.player))
+            .is_some_and(|r| r.due.units() + STORYLINE_GAP <= today);
+        let gap = if late { LATE_GAP } else { STORYLINE_GAP };
+        self.st().decisions.is_empty() && last.is_none_or(|d| today - d.units() >= gap)
     }
     /// Once a month: a policy of the last years may begin to have a story of its own.
     pub(super) fn start_storyline(&mut self, content: &Content, id: &CountryId) {
