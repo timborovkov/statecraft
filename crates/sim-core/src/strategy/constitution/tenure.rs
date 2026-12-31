@@ -308,6 +308,8 @@ mod tests {
         assert_eq!(world.polity(&irn).elections.next(president), None);
         assert_eq!(world.polity(&irn).elections.president, None);
         world.validate(&content).unwrap();
+        // It is a vote, though the ruler still names every assembly.
+        assert!(world.appointed_house(&afg) && !world.appoints(&afg, president));
         // Hold the vote tomorrow instead of simulating a year.
         let calendar = &mut world.polity_mut(&afg).elections.calendar;
         for c in calendar.iter_mut().filter(|c| c.office == president) {
