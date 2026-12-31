@@ -97,7 +97,7 @@ impl World {
             || self.st().wars_of(id).any(|w| new(w.started))
     }
     /// Whether the player's desk has room for another card today.
-    pub(super) fn card_room(&self) -> bool {
+    pub(in crate::strategy) fn card_room(&self) -> bool {
         let today = self.day.units();
         let state = self.st();
         let (gap, most) = if self.story_pause(&self.player) {
@@ -111,6 +111,14 @@ impl World {
             && state.decisions.is_empty()
             && shown.last().is_none_or(|d| today - d.units() >= gap)
             && shown.iter().filter(recent).count() < most
+    }
+    /// Whether a card about something that happens anyway may still come: it does not keep
+    /// the distance of a story, but it takes one of the places of the year.
+    pub(in crate::strategy) fn urgent_room(&self) -> bool {
+        let today = self.day.units();
+        let shown = self.ledger(&self.player).map_or(&[][..], |l| &l.shown);
+        let recent = |d: &&CampaignDay| today - d.units() < YEAR;
+        self.st().decisions.is_empty() && shown.iter().filter(recent).count() < STORY_YEARLY
     }
     /// Every card the player is shown counts towards the pace, whoever wrote it.
     pub(in crate::strategy) fn note_card(&mut self) {
