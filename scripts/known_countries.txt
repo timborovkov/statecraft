@@ -9,6 +9,7 @@ rule | crates/sim-core/src/strategy/stories/character.rs | CHAINS | EGY SAU
 rule | crates/sim-core/src/strategy/stories/world.rs | CHAINS | RUS SAU
 
 # Facts of the year 2000 written into the code of a system instead of a shared catalogue.
+fact | crates/sim-core/src/strategy/roster/world/words.rs | situation | ALB BGR BIH BRN CZE EST HRV HUN LTU LVA MKD MNG ROU SRB SVK SVN
 
 # Harmless: labels, looks, samples for developers and words that only look like a code.
 harmless | crates/desktop/src/grand/council.rs | short_name | ARE BIH CAF DOM GBR GNQ PNG SLB STP TTO
