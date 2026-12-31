@@ -209,5 +209,6 @@ treasury, falling polls, rivals around the ruler or a government that depends on
 the answer and the countries that meet it. To fix one, give the better answer a loser or the weaker one a
 reason. The points behind the comparison are rough authored values. The check finds options that are plainly
 better; it cannot tell whether a choice is interesting. Elected governments are not asked to weigh the basic
-freedoms to leave, to move and to work freely. Laws that already stand in 2000 are left out, and so are
-disaster and epidemic cards, whose prices come from the event.
+freedoms to leave, to move and to work freely, and laws that already stand in 2000 are left out. Cards about
+disasters and epidemics, embassies and laboratories keep their answers in their own tables, with tests beside
+them: no answer is free, and in embassies and laboratories none is at least as good as another on every count.

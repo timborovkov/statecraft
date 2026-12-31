@@ -438,3 +438,20 @@ fn no_choice_of_any_country_is_best_in_every_situation() {
         told(&f.winners)
     );
 }
+/// For small cards that keep their answers in a table: every possible result of each
+/// answer, counted so that more is better. An answer that gives something has to take
+/// something, and none may be at least as good as another on every count.
+pub(super) fn weigh<const N: usize>(card: &str, answers: Vec<(&str, Vec<[i32; N]>)>) {
+    for (label, results) in &answers {
+        let any = |f: fn(&i32) -> bool| results.iter().flatten().any(f);
+        assert!(
+            any(|v| *v < 0) || !any(|v| *v > 0),
+            "{card}: {label} is free"
+        );
+        for (other, theirs) in answers.iter().filter(|(o, _)| o != label) {
+            let beats = (results.iter())
+                .all(|a| theirs.iter().all(|b| a.iter().zip(b).all(|(a, b)| a >= b)));
+            assert!(!beats, "{card}: {label} always beats {other}");
+        }
+    }
+}
