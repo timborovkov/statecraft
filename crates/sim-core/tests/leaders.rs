@@ -209,6 +209,29 @@ fn a_settled_succession_passes_quietly() {
     assert_ne!(leader(&w, "CUB").name, old);
 }
 
+/// Whoever wins the contest is agreed upon: the change at the top is not disputed once more.
+#[test]
+fn a_challenger_who_wins_settles_the_succession() {
+    let (c, mut w, _) = after_death("PRK", "PRK", |w| polity(w, "PRK").succession = 20);
+    let me = id("PRK");
+    let held = leader(&w, "PRK").name.clone();
+    let struggles = &mut w.strategy.as_mut().unwrap().leaders.struggles;
+    let s = struggles.get_mut(&me).unwrap();
+    s.claimants[0].force = 0;
+    s.claimants[1].force = 100_000;
+    for _ in 0..130 {
+        if w.struggle_of(&me).is_none() {
+            break;
+        }
+        days(&mut w, &c, 1);
+    }
+    assert_eq!(leader(&w, "PRK").came, Arrival::Struggle);
+    assert_ne!(leader(&w, "PRK").name, held);
+    assert!(polity(&mut w, "PRK").succession >= SETTLED);
+    days(&mut w, &c, 1);
+    assert!(polity(&mut w, "PRK").succession >= SETTLED);
+}
+
 #[test]
 fn a_ruling_monarch_is_followed_by_the_heir() {
     let (c, mut w) = campaign("SAU", 3);

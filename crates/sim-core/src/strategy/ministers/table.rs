@@ -164,8 +164,15 @@ impl World {
         c.loyalty = (c.loyalty + 10).min(95);
         self.seat(post, c)
     }
-    /// Open or refresh the table of the government the player leads.
     pub(crate) fn cabinet_daily(&mut self, content: &Content) {
+        self.open_cabinet();
+        let since = self.day.units();
+        if self.cabinet_table().is_some() && since > 0 && since % 30 == 12 {
+            self.cabinet_month(content);
+        }
+    }
+    /// Open or refresh the table of the government the player leads.
+    pub(in crate::strategy) fn open_cabinet(&mut self) {
         if self.strategy.is_none() {
             return;
         }
@@ -180,10 +187,6 @@ impl World {
                 self.new_table(&leader);
             }
             Some(_) => {}
-        }
-        let since = self.day.units();
-        if since > 0 && since % 30 == 12 {
-            self.cabinet_month(content);
         }
     }
     fn seat_all(&mut self, leader: &Leader, government: GovernmentId) {
@@ -239,7 +242,7 @@ impl World {
             leader.came,
             Arrival::Death
                 | Arrival::Illness
-                | Arrival::Party
+                | Arrival::TermLimit
                 | Arrival::Struggle
                 | Arrival::Resignation
                 | Arrival::Crown

@@ -563,6 +563,12 @@ impl World {
             format!("{name} has seen off the rivals and keeps the leadership.")
         } else {
             self.new_mandate(content, id)?;
+            // The contest has been fought already: nobody disputes this change again.
+            let (day, number) = (self.day, self.countries[id].government_number);
+            let p = self.polity_mut(id);
+            p.government = number;
+            p.office_since = day;
+            p.next_reshuffle = day;
             self.welcome(content, id, Arrival::Struggle, Some(name.clone()));
             format!("{name} has won the struggle for power and pushes {holder} aside.")
         };
