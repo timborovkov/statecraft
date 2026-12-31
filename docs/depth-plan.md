@@ -362,7 +362,7 @@ Rules for modules:
 ### What focuses must be able to do
 
 Status: everything in this table exists except what rests on know-how and specialities, which wait for the wave of goods and
-technologies. [National focus trees](focus-trees.md#waiting-for-later-work) lists what is still open.
+technologies. [National focus trees](focus-trees.md#for-contributors) lists what is still open.
 
 | New reward | New condition |
 |---|---|
