@@ -116,11 +116,13 @@ fn every_power_opens_with_a_coherent_government() {
     for (code, p) in &world.strategy.as_ref().unwrap().politics.countries {
         assert_eq!(p.clout().iter().sum::<i32>(), 100, "{code:?}");
         assert!((2..=MAX_COALITION).contains(&p.coalition.len()), "{code:?}");
-        // Streets are quiet or full of marchers, except where a war at home is older than the
-        // campaign.
-        let risings = &world.strategy.as_ref().unwrap().rebels.risings;
-        let fighting = risings.iter().any(|r| r.country == code.0);
-        assert!(p.stage <= UnrestStage::Protests || fighting, "{code:?}");
+        // Lands at war with themselves or without a government open in worse trouble, but
+        // nowhere has the crowd reached the palace.
+        let most = match world_powers().any(|x| x == code.0) {
+            true => UnrestStage::Strikes,
+            false => UnrestStage::Protests,
+        };
+        assert!(p.stage <= most && p.upheaval.is_none(), "{code:?}");
         for category in LawCategory::ALL {
             p.law(*category).suits(&p.regime).unwrap();
         }
