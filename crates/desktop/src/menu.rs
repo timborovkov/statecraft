@@ -310,7 +310,7 @@ impl GameApp {
         );
     }
 
-    fn choose_country(&mut self, id: CountryId) {
+    pub(crate) fn choose_country(&mut self, id: CountryId) {
         if let Some(c) = self.content.country(&id) {
             // Aim left of the country so the card does not cover it.
             self.map
