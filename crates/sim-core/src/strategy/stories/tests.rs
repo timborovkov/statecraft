@@ -861,6 +861,10 @@ fn every_story_at_home_names_a_dated_reason() {
                 );
             }
         }
+        for f in chain.ties.unwrap() {
+            let known = |id: &CountryId| focus_plan(id).is_some_and(|p| p.focus(f).is_some());
+            assert!(ids.iter().any(known), "{}: nobody plans {f}", chain.id);
+        }
         for id in &ids {
             let fits = match chain.scope {
                 Scope::Nation(n) => n == id.0,
@@ -869,7 +873,7 @@ fn every_story_at_home_names_a_dated_reason() {
             if !fits {
                 continue;
             }
-            let cause = world.story_tie(id, chain);
+            let cause = world.story_tie(&content, id, chain);
             let cause = cause.unwrap_or_else(|| panic!("{} in {}", chain.id, id.0));
             assert!(cause.day <= world.day && chain.may_come_of(&cause));
             let source = StorySource {
@@ -877,6 +881,7 @@ fn every_story_at_home_names_a_dated_reason() {
                 cast: None,
             };
             let told = world.story_moments(&content, id, chain, &source, &[]);
+            assert!(cause.level.is_none() || (!cause.open && cause.focus.is_empty()));
             assert!(
                 told.len() == 1 && told[0].title != "Your policy",
                 "{told:?}"
@@ -888,8 +893,8 @@ fn every_story_at_home_names_a_dated_reason() {
         .find(|c| c.ties.is_some_and(|t| t == ["energy_security"]))
         .expect("a story about power alone");
     let id = &ids[0];
-    assert!(world.story_tie(id, chain).unwrap().open);
+    assert!(world.story_tie(&content, id, chain).unwrap().open);
     world.focus_complete(&content, id, "energy_security");
-    let cause = world.story_tie(id, chain).unwrap();
+    let cause = world.story_tie(&content, id, chain).unwrap();
     assert!(!cause.open && cause.focus == "energy_security" && cause.day == world.day);
 }

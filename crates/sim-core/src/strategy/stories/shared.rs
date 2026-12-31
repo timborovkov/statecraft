@@ -102,7 +102,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Improve river monitoring", "Train another gauge keeper without further protection.")
                     .does(&[Now(Approval, 1), Legit(-1)]),
             ]).echo(&[(Did("any_buses"), "People in the lower town remember that you ordered the evacuation in time.")]),
-    ]).tied(&["home_weather", "civil_service"]).again(9),
+    ]).tied(&["home_weather"]).again(9),
     chain("any_archive", "The Secret Archive", System(ANY), &[Over(G::Course, 3)], &[
         step("key", "Files from a Difficult Past", "lock",
             "A secret archive has been discovered in the cellar of the interior ministry. Its files describe political crimes from an earlier period. Some of the victims and those responsible are still alive.",
@@ -148,5 +148,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Name it after yourself", "Seek prestige and risk public criticism.")
                     .odds(40, Circle, &[(Ruled(CLOSED), 15, "loyal officials control the media")], &[Now(Prestige, 4), Loyal(5)], &[Now(Approval, -4), Legit(-4)]),
             ]),
-    ]).tied(&["home_roads", "growth_compact"]).again(14),
+    ]).tied(&["home_roads"]).shown(G::Debt).again(14),
 ];

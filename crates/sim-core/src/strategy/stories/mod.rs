@@ -368,6 +368,8 @@ struct Chain {
     /// first. An empty list means that it is about the government itself and its time in
     /// office. None for stories of the whole world.
     ties: Option<&'static [&'static str]>,
+    /// What the card shows where no plan deals with the subject.
+    shown: Gauge,
     /// The systems of rule it makes sense under.
     under: Rule,
     /// Who and what it speaks of; a country without them does not live through it.
@@ -395,6 +397,7 @@ const fn chain(
         scope,
         roots: &[],
         ties: None,
+        shown: Gauge::Administration,
         under: ANY,
         needs: &[],
         cause,
@@ -411,6 +414,10 @@ impl Chain {
     }
     const fn tied(mut self, ties: &'static [&'static str]) -> Self {
         self.ties = Some(ties);
+        self
+    }
+    const fn shown(mut self, gauge: Gauge) -> Self {
+        self.shown = gauge;
         self
     }
     const fn under(mut self, rule: Rule) -> Self {

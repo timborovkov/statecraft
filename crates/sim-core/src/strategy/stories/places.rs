@@ -112,7 +112,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ask larger countries to pay", "Bring the case before international donors and wait for an answer.")
                     .odds(45, Abroad, &[], &[Now(Prestige, 4), Now(Cash, 14)], &[Now(Approval, -3), Now(Prestige, -1)]),
             ]),
-    ]).tied(&["isle_storm", "home_weather", "social_contract"]).again(9),
+    ]).tied(&["isle_storm", "home_weather"]).again(9),
     chain("place_storm", "The Storm Season", System(ANY), &[Among(STORM_COASTS)], &[
         step("landfall", "A Severe Storm Approaches", "warning",
             "The weather service expects a severe tropical storm to reach the coast in two days. Half a million people live in its path, many of them in light wooden houses.",
@@ -134,7 +134,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fix the price of materials", "Protect buyers, while some traders withdraw their goods.")
                     .odds(48, Desk, &[], &[Now(Approval, 3), Mood(Of::Business, -3)], &[Now(Approval, -3), Mood(Of::Business, -5)]),
             ]).echo(&[(Did("place_moved"), "Hardly anybody died, because the coast had been evacuated in time.")]),
-    ]).tied(&["isle_storm", "home_weather", "civil_service"]).again(9),
+    ]).tied(&["isle_storm", "home_weather"]).again(9),
     chain("place_tremor", "Houses That Do Not Stand", System(ANY), &[Among(SHAKEN), Over(G::Towns, 20)], &[
         step("report", "Unsafe Buildings in the Capital", "buildings",
             "Engineers have tested apartment blocks in the capital. One in five would collapse in a strong earthquake, because builders saved steel and inspectors signed false papers.",
@@ -156,7 +156,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ask residents to return", "Say that most buildings are safe and reopen the offices.")
                     .does(&[Now(Approval, -4), Legit(-3), Now(Administration, 1)]),
             ]),
-    ]).tied(&["home_big_city", "civil_service"]).again(12),
+    ]).tied(&["home_big_city"]).again(12),
     chain("place_fire", "The Dry Summer", System(ANY), &[Among(DRY_SUMMERS)], &[
         step("smoke", "Forest Fires near the Coast", "fire",
             "Forest fires are burning in eleven places after three months without rain. Hotels near the coast have been evacuated. The fire service says that some of the fires were started on land where building is forbidden.",
@@ -178,7 +178,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Grant the permits", "Accept hotels and jobs in place of the forest.")
                     .does(&[For(Income, 5, 1200), Mood(Of::Civic, -8), Legit(-3)]),
             ]),
-    ]).tied(&["home_weather", "civil_service"]).again(10),
+    ]).tied(&["home_weather"]).again(10),
     chain("place_nets", "The Fishing Grounds", System(ANY), &[Among(FISHING)], &[
         step("catch", "The Catch Is Shrinking", "boat",
             "Fishing boats return with half the catch of ten years ago, and most of the fish are young. Scientists ask for a closed season. The harbour towns fear that they will not survive one.",
@@ -200,7 +200,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Negotiate a shared limit", "Agree on one limit for all fleets in the area.")
                     .pay(8, 0).odds(54, Abroad, &[(Did("place_closed"), 12, "your own fleet accepted a closed season first")], &[Now(FoodCapacity, 3), With("all", 1)], &[Now(Prestige, -2)]),
             ]),
-    ]).tied(&["isle_fish", "foreign_service"]).again(10),
+    ]).tied(&["isle_fish"]).shown(G::Food).again(10),
     chain("place_straits", "The Narrow Passage", System(ANY), &[Among(NARROW_SEAS)], &[
         step("tanker", "A Tanker Runs Aground", "anchor",
             "A loaded tanker has run aground in the shipping lane. Two hundred ships are waiting to pass, and oil is drifting towards the fishing villages.",
@@ -291,7 +291,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Decline the offer", "Keep the money and use the port as before.")
                     .does(&[Mood(Of::Business, -4)]),
             ]),
-    ]).tied(&["inland_rail", "inland_transit", "foreign_service"]).again(11),
+    ]).tied(&["inland_rail", "inland_transit"]).again(11),
     chain("place_glacier", "Water from the Mountains", System(ANY), &[Among(HIGH_VALLEYS)], &[
         step("lake", "A Lake above the Valley", "mountains",
             "A lake has formed behind loose rock at the foot of a glacier. Twelve villages lie below it. Geologists cannot say whether the rock will hold for ten years or for ten days.",
@@ -335,7 +335,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Refuse the offer", "Keep the right to use the forest as the country needs.")
                     .does(&[Mood(Of::Farmers, 4), Mood(Of::Business, 3), Now(Prestige, -2)]),
             ]),
-    ]).tied(&["home_dig", "open_government"]).again(12),
+    ]).tied(&["home_dig"]).again(12),
     chain("place_delta", "The Great Delta", System(ANY), &[Among(GREAT_DELTAS)], &[
         step("salt", "Salt Water in the Rice Fields", "drop",
             "The river brings less water every dry season, and the sea is moving into the delta. Rice has failed in the lower districts. Upstream, new dams and pumps take their share first.",
@@ -512,7 +512,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Refuse the request", "Protect the accounts and prepare for sanctions on banks.")
                     .does(&[Mood(Of::Business, 5), With("all", -3), Now(Prestige, -3)]),
             ]),
-    ]).tied(&["isle_banks", "open_government"]).again(12),
+    ]).tied(&["isle_banks"]).shown(G::Debt).again(12),
     chain("place_herd", "Disease on the Farms", System(ANY), &[Among(HERDS)], &[
         step("vet", "A Sick Animal at the Market", "tractor",
             "A veterinary surgeon has found a contagious disease at a cattle market. Animals from sixty farms were sold there this week. Other countries will stop imports when they hear of it.",
@@ -557,7 +557,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ask the charity to stay", "Write to its donors and promise nothing yourself.")
                     .does(&[Now(Prestige, -2), Legit(-1)]),
             ]),
-    ]).tied(&["broken_guns", "force_review"]).again(12),
+    ]).tied(&["broken_guns"]).again(12),
     chain("place_union", "After the Old Union", System(ANY), &[Among(FORMER_UNION)], &[
         step("savings", "The Lost Savings", "bank",
             "Pensioners demand the savings that they lost when the old union and its bank disappeared. They still have their savings books. The full sum would be larger than this year's budget.",
@@ -579,7 +579,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Apply the law at once", "Satisfy national feeling and accept protests by the minority.")
                     .does(&[Now(Approval, 3), People(Folk::Minorities, -9), Unrest(3)]),
             ]),
-    ]).tied(&["plan_archive", "foreign_service"]).again(14),
+    ]).tied(&["plan_archive"]).again(14),
     chain("place_museum", "Objects from the Colonies", System(ANY), &[Among(FORMER_EMPIRES), Over(G::Wealth, 9_000)], &[
         step("bronzes", "A Request to the Museum", "bank",
             "A government in another continent asks for the return of bronze figures that your soldiers took a century ago. The national museum calls them the centre of its collection.",
@@ -601,7 +601,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Appeal against the ruling", "Let the highest court decide and save the money for now.")
                     .does(&[Now(Prestige, -3), People(Folk::Veterans, -4)]),
             ]),
-    ]).tied(&["foreign_service"]).again(14),
+    ]).tied(&["home_mediator"]).again(14),
     chain("place_ruins", "The Ancient Site", System(ANY), &[Among(RUINS)], &[
         step("thieves", "Thieves among the Ruins", "search",
             "Guards at the country's most famous ruins have found fresh holes and missing sculptures. Villagers earn a year's wages for one good piece. Dealers abroad ask no questions.",
@@ -623,7 +623,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep the site empty", "Protect the view and the ground and forgo the income.")
                     .does(&[Mood(Of::Civic, 4), Mood(Of::Business, -4)]),
             ]),
-    ]).tied(&["civil_service"]).again(12),
+    ]).tied(&["isle_hotels"]).again(12),
     chain("place_andes", "The High Plateau", System(ANY), &[Among(ANDES)], &[
         step("block", "Road Blocks on the Plateau", "path",
             "Villagers have blocked the roads to the capital with stones. They demand land titles, a school in their own language and a share of the income from the mines. Petrol is running out in the city.",
@@ -669,7 +669,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep it under guard", "Postpone the decision and count the tusks every month.")
                     .does(&[Now(Administration, -1)]),
             ]),
-    ]).tied(&["home_councils", "harvest_guarantee"]).again(11),
+    ]).tied(&["home_councils"]).again(11),
     chain("place_gulf", "Life on the Gulf Coast", System(ANY), &[Among(GULF_COAST)], &[
         step("port", "A Free Port on the Coast", "buildings",
             "A merchant family proposes a free port with shops, hotels and a harbour for large ships. Foreign companies could own their businesses there without a local partner. Other merchant families object.",

@@ -192,6 +192,10 @@ in the box "How it came to this" from its first card on:
 
 - **A part of your plan.** Each story lists the focuses that deal with its subject, the closest first. If you have
   finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since when.
+  A plan written by hand gives some shared focuses a subject of its own, so there a story relies only on the focuses
+  that mean the same everywhere.
+- **How the country stands.** If no part of your plan deals with the subject, the card gives the figure that does,
+  on the day the story began: food, power, debt, unrest or the skill of your administration.
 - **Your time in office.** Stories about the government itself, such as a challenge to the leader or a quarrel in a
   ruling family, name the day on which this government took office.
 

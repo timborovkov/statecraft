@@ -183,13 +183,14 @@ impl World {
     }
     pub(super) fn begin(
         &mut self,
+        content: &Content,
         id: &CountryId,
         chain: &Chain,
         wait: u32,
         region: Option<String>,
     ) {
         let day = self.day;
-        let cause = self.story_tie(id, chain);
+        let cause = self.story_tie(content, id, chain);
         let l = self.ledger_mut(id);
         // A story told again does not remember how it went the last time.
         for c in chain.steps.iter().flat_map(|s| s.choices) {
@@ -256,7 +257,7 @@ impl World {
                     .map(|(_, by)| by)
                     .sum::<i32>();
                 // What the plan could have prevented happens sooner if it is not carried out.
-                let left = self.story_tie(id, c).is_some_and(|x| x.open);
+                let left = self.story_tie(content, id, c).is_some_and(|x| x.open);
                 let pull = if left { pull + NEGLECT } else { pull };
                 let fresh = !ledger.ended.contains_key(c.id);
                 (c, (10 + pull).max(1), closeness(c), fresh)
@@ -295,7 +296,7 @@ impl World {
         for (c, w) in ready {
             if at < w {
                 let wait = self.roll(&format!("{key}:wait"), 45) as u32;
-                return self.begin(id, c, wait, None);
+                return self.begin(content, id, c, wait, None);
             }
             at -= w;
         }
@@ -404,6 +405,7 @@ impl World {
             }
             let wait = self.roll(&format!("story:world:{}", id.0), 60) as u32;
             self.begin(
+                content,
                 id,
                 chain,
                 if own { wait / 6 } else { 10 + wait },

@@ -7,7 +7,7 @@
 //!
 //! Every answer is kept with its date, so that each card can say what led to it and the
 //! whole story can be read again when it is over.
-use super::super::focus::focus_plan;
+use super::super::focus::{focus_plan, focus_trees};
 use super::*;
 
 /// A focus, and one sentence on how the story follows from it.
@@ -45,6 +45,9 @@ pub struct StoryCause {
     /// The focus was not finished: nobody had carried out this part of the plan.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub open: bool,
+    /// How things stood on that day, for a story that comes from a condition of the country.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<i32>,
 }
 /// One answer, as it is remembered.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -142,48 +145,101 @@ impl StoryLedger {
 /// Tenths by which a story becomes likelier while its part of the plan is not carried out.
 pub(super) const NEGLECT: i32 = 5;
 
-/// How a story that began by lot follows from the plan or the time in office.
-fn tie_words(cause: &StoryCause) -> &'static str {
-    match cause {
-        c if c.focus.is_empty() => {
-            "This government has been in office since that day, and it has made friends and enemies."
-        }
-        c if c.open => {
-            "Your plan has an answer to this. It has waited since that day, and nobody has carried it out."
-        }
-        _ => "You carried this out, and it put the matter on everybody's lips.",
+/// How a story that began by lot follows from the plan, the time in office or a condition.
+fn tie_words(chain: &Chain, x: &StoryCause) -> (&'static str, String) {
+    if let Some(v) = x.level {
+        return match chain.shown {
+            Gauge::Food => (
+                "The food supply",
+                format!("The country covered {v}% of its need for food when this began."),
+            ),
+            Gauge::Energy => (
+                "The power supply",
+                format!("The country covered {v}% of its need for power when this began."),
+            ),
+            Gauge::Debt => (
+                "The public debt",
+                format!("The state owed {v}% of a year's output when this began."),
+            ),
+            Gauge::Unrest => (
+                "Unrest",
+                format!("Unrest stood at {v} of 100 when this began."),
+            ),
+            _ => (
+                "The administration",
+                format!(
+                    "Your administration worked at {v} of 100 when this began, and this landed on its desk."
+                ),
+            ),
+        };
     }
+    if x.focus.is_empty() {
+        let text = "This government has been in office since that day, and it has made friends and enemies.";
+        return ("In office", text.into());
+    }
+    let text = if x.open {
+        "Your plan has an answer to this. It has waited since that day, and nobody has carried it out."
+    } else {
+        "You carried this out, and it put the matter on everybody's lips."
+    };
+    ("Your policy", text.into())
+}
+/// Whether a focus deals with the subject of a story in the plan of this country. A plan
+/// written by hand fills the shared focuses with matters of its own, so a story that many
+/// countries can meet relies there only on those that keep their subject everywhere.
+fn tie_holds(id: &CountryId, chain: &Chain, focus: &str) -> bool {
+    const SAME: [&str; 2] = ["energy_security", "harvest_guarantee"];
+    let Some(f) = focus_plan(id).and_then(|p| p.focus(focus)) else {
+        return false;
+    };
+    let own = || focus_trees().iter().any(|t| t.country == id.0);
+    matches!(chain.scope, Scope::Nation(_)) || !f.shared || SAME.contains(&focus) || !own()
 }
 impl Chain {
     /// Whether a saved cause belongs to this story.
     pub(super) fn may_come_of(&self, x: &StoryCause) -> bool {
         self.roots.iter().any(|r| r.0 == x.focus && !x.open)
             || self.ties.is_some_and(|t| {
-                (t.is_empty() && x.focus.is_empty()) || t.iter().any(|f| *f == x.focus)
+                (x.focus.is_empty() && (t.is_empty() || x.level.is_some()))
+                    || t.iter().any(|f| *f == x.focus)
             })
     }
 }
 impl World {
     /// The dated reason why a story that begins by lot comes to this government: the last
-    /// policy on its subject, or the closest one that is still waiting in the plan.
-    pub(super) fn story_tie(&self, id: &CountryId, chain: &Chain) -> Option<StoryCause> {
+    /// policy on its subject, or the closest one that is still waiting in the plan, or how
+    /// the country stood in this matter today.
+    pub(super) fn story_tie(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        chain: &Chain,
+    ) -> Option<StoryCause> {
         let ties = chain.ties?;
         let office = self.polity_of(id).office_since;
         let cause = |focus: &str, day, open| StoryCause {
             focus: focus.into(),
             day,
             open,
+            level: None,
         };
         if ties.is_empty() {
             return Some(cause("", office, false));
         }
-        let done = (ties.iter()).filter_map(|f| Some((self.focus_finished_on(id, f)?, *f)));
+        let fits = |f: &&&str| tie_holds(id, chain, f);
+        let done =
+            (ties.iter().filter(fits)).filter_map(|f| Some((self.focus_finished_on(id, f)?, *f)));
         if let Some((day, focus)) = done.max() {
             return Some(cause(focus, day, false));
         }
-        let plan = focus_plan(id)?;
-        let waiting = ties.iter().find(|f| plan.focus(f).is_some())?;
-        Some(cause(waiting, office, true))
+        if let Some(waiting) = ties.iter().find(fits) {
+            return Some(cause(waiting, office, true));
+        }
+        let level = self.story_gauge(content, id, chain.shown);
+        Some(StoryCause {
+            level: Some(level),
+            ..cause("", self.day, false)
+        })
     }
     /// The storyline a government is living through. There is never more than one.
     pub(super) fn storyline_of(&self, id: &CountryId) -> Option<&StoryRun> {
@@ -260,13 +316,14 @@ impl World {
         });
         let (_, (day, focus, chain, cast)) = ready.swap_remove(found.expect("a weight"));
         let wait = self.roll(&format!("{key}:{}", chain.id), ROOT_SPREAD) as u32;
-        self.begin(id, chain, wait, None);
+        self.begin(content, id, chain, wait, None);
         let run = self.ledger_mut(id).runs.last_mut().expect("a story");
         run.cast_as(cast);
         run.cause = Some(StoryCause {
             focus: focus.into(),
             day,
             open: false,
+            level: None,
         });
     }
     /// What led to this point: the deed, then every answer and what came of it.
@@ -281,17 +338,13 @@ impl World {
         let words = |text: &str| self.cast_words(content, id, source.cast, text);
         let cause = source.cause.map(|x| {
             let root = chain.roots.iter().find(|r| r.0 == x.focus);
-            let link = root.map_or_else(|| tie_words(x), |r| r.1);
+            let (else_, tie) = tie_words(chain, x);
+            let link = root.map_or(tie, |r| r.1.into());
             let name = focus_plan(id).and_then(|p| Some(p.focus(&x.focus)?.name));
-            let else_ = if x.focus.is_empty() {
-                "In office"
-            } else {
-                "Your policy"
-            };
             StoryMoment {
                 day: x.day,
                 title: name.unwrap_or(else_).into(),
-                text: words(link),
+                text: words(&link),
                 cause: true,
                 won: None,
             }

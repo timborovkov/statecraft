@@ -186,7 +186,7 @@ fn a_warning_replaces_the_open_card_of_the_same_story() {
     let (content, mut w) = world(3, "USA");
     let me = w.player.clone();
     let boom = find_chain("world_boom").unwrap();
-    w.begin(&me, boom, 0, None);
+    w.begin(&content, &me, boom, 0, None);
     w.open_story(&content, boom.id, boom.steps[0].id);
     assert!(!w.st().decisions.is_empty());
     w.bubble_warns(&content, &me, BubbleKind::Shares);
@@ -207,7 +207,7 @@ fn a_second_crash_goes_on_with_the_story_of_the_first() {
     let (content, mut w) = world(3, "USA");
     let me = w.player.clone();
     for _ in 0..STORY_BEATS + 3 {
-        w.bubble_story(&me, "share_crash", "fall");
+        w.bubble_story(&content, &me, "share_crash", "fall");
         w.open_story(&content, "share_crash", "fall");
         let card = w.st().decisions[0].clone();
         w.st_mut().decisions.clear();
