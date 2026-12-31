@@ -51,6 +51,9 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     let mut last: BTreeMap<String, u32> = BTreeMap::new();
     let mut decades: [BTreeSet<String>; 3] = Default::default();
     let mut saved = false;
+    // The first situation ends about a month after the answer, whatever the pace.
+    let opening = state(&world).decisions[0].event.clone();
+    let opening = &opening[..=opening.rfind(':').unwrap()];
     while world.day.units() < 30 * 365 {
         let left = 30 * 365 - world.day.units();
         await_card(&mut world, &content, left);
@@ -76,8 +79,9 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
             let day = d.day.units();
             if let Some(gap) = days.last().map(|x| day - x) {
                 // Dated occasions of the pack may fall close to another card.
+                let ending = d.event.starts_with(opening) && gap >= 30;
                 assert!(
-                    gap >= STORY_GAP || story(&d.event).is_none(),
+                    gap >= STORY_GAP || ending || story(&d.event).is_none(),
                     "{}: {gap}",
                     d.event
                 );
