@@ -288,6 +288,14 @@ impl World {
         }
         self.welcome(content, id, came, None);
     }
+    /// Backing below which the ruling circle replaces the leader this month. Every point
+    /// missing to 40 adds 3% to the risk, so that angry circles do not all act on one day.
+    pub(crate) fn circle_patience(&self, id: &CountryId) -> i32 {
+        if self.strategy.is_none() {
+            return 40;
+        }
+        40 - self.roll(&format!("circle:{}", id.0), 100) / 3
+    }
     fn arrival(&self, id: &CountryId) -> Arrival {
         let p = self.polity(id);
         match p.transition.as_ref().map(|t| t.cause) {

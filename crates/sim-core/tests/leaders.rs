@@ -242,3 +242,26 @@ fn saves_from_before_leaders_are_filled_in() {
     days(&mut w, &c, 1);
     assert_eq!(leader(&w, "USA").name, "Bill Clinton");
 }
+
+#[test]
+fn angry_ruling_circles_do_not_all_act_on_one_day() {
+    let (c, mut w) = campaign("GBR", 3);
+    let closed: Vec<CountryId> = (w.countries.keys())
+        .filter(|k| w.politics_of(k).is_some_and(|p| !p.regime.competitive()))
+        .cloned()
+        .collect();
+    for k in &closed {
+        w.countries.get_mut(k).unwrap().elite_support = 22;
+    }
+    let changed = |w: &World| {
+        closed
+            .iter()
+            .filter(|k| !w.past_leaders(k).is_empty())
+            .count()
+    };
+    days(&mut w, &c, 30);
+    let first = changed(&w);
+    assert!(first < closed.len(), "{first} of {}", closed.len());
+    days(&mut w, &c, 150);
+    assert!(changed(&w) > first, "{first} of {}", closed.len());
+}

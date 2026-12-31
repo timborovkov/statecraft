@@ -55,6 +55,9 @@ circle is less loyal, and others hesitate to sign anything. You may put your gov
 claimant once, for 30 influence. The odds are shown. If an embittered old guard loses and loyalty is low,
 its officers begin to plot.
 
+A ruling circle also replaces a living leader it no longer backs. Every point of elite backing missing to
+40 adds 3% to that risk each month.
+
 ## Facts and inventions
 
 - **From public biographies**: names of the opening leaders (already in the game) and the birth years in
