@@ -1,9 +1,9 @@
 //! Plays campaigns without a player and lists every change of leader, illness and struggle.
 //! `cargo run --release -p sim-core --example leader_trials -- GBR 730 1 2 3`
 //! With `SAVE=folder` every campaign is saved on its last day, to go on in the game.
-//! With `SANCTIONS=ARG` your government orders sanctions on that country on day 60
-//! and lifts them on day 240. With `LETTER=1` the campaign stops at the first letter from
-//! somebody who still remembers what you did more than a year ago.
+//! With `SANCTIONS=IND` your government orders sanctions on that country on day 60, lifts
+//! them on day 240 and then sends an envoy. With `LETTER=1` the campaign stops at the first
+//! letter from somebody who still remembers what you did more than a year ago.
 use sim_core::*;
 
 fn main() {
@@ -26,6 +26,10 @@ fn main() {
                         let action = match world.day.units() {
                             60 => Some(StrategyAction::ProposePact { target, pact }),
                             240 => Some(StrategyAction::BreakPact { target, pact }),
+                            241 => {
+                                let target = target.0;
+                                Some(StrategyAction::AssignEnvoy { target })
+                            }
                             _ => None,
                         };
                         if let Some(action) = action {
