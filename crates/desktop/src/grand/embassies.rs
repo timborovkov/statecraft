@@ -647,7 +647,7 @@ fn trouble_card(ui: &mut Ui, content: &Content, world: &World, t: &Trouble) -> O
     .inner
 }
 /// The first steps of a matter, told like the chapters of a story.
-pub fn matter_moments(m: &Matter, steps: usize) -> Vec<StoryMoment> {
+pub fn matter_moments(m: &SmallMatter, steps: usize) -> Vec<StoryMoment> {
     let told = m.steps.iter().take(steps).enumerate();
     told.map(|(i, s)| StoryMoment {
         day: s.day,
