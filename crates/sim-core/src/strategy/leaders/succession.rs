@@ -90,6 +90,9 @@ impl World {
         {
             return self.resign(content, exit);
         }
+        if id == &self.player {
+            self.raise_old_deeds(content);
+        }
         self.settle_struggle(content, id)?;
         let Some(l) = self.leader_of(id).cloned() else {
             return Ok(());

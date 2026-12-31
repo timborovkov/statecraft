@@ -173,7 +173,7 @@ impl World {
             .collect();
         let list = &mut self.sc_mut().incidents;
         for (i, calm) in list.iter_mut().zip(calm) {
-            let kept = -leaders::never_soothed(&i.text, i.amount);
+            let kept = -leaders::never_soothed(i);
             if i.left < kept {
                 i.left = (i.left + calm).min(kept);
             }

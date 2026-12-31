@@ -357,6 +357,7 @@ impl World {
                         self.st_mut().shift_opinion(id, c, v);
                         if code != "all" {
                             self.remember(id, c, source, v);
+                            self.was_choice(id, c);
                         }
                     }
                 }

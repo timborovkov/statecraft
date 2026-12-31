@@ -765,6 +765,9 @@ impl World {
                 if is_shock_card(&pending.event) {
                     return self.shock_card_terms(content, &pending.event, *option);
                 }
+                if is_deed_letter(&pending.event) {
+                    return self.deed_card_terms(content, &pending.event, *option);
+                }
                 if is_cabinet_card(&pending.event) {
                     return self.cabinet_card_terms(content, &pending.event, *option);
                 }

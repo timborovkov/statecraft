@@ -68,6 +68,9 @@ pub struct Incident {
     /// What it was about, to complete the sentence: "in our crisis with Iraq".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub about: Option<String>,
+    /// The answer to a story card; `text` is its title.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub choice: bool,
 }
 impl Incident {
     /// Close enough to act on, and not merely remembered.

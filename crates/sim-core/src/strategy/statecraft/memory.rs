@@ -64,7 +64,7 @@ impl World {
         }
     }
     /// `debtor` owes `creditor` one more favour, up to a sensible limit.
-    pub(super) fn owe_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
+    pub(in crate::strategy) fn owe_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
         let e = self.sc_mut().esteem_mut(creditor, debtor);
         e.favours = (e.favours + 1).min(FAVOUR_CAP);
     }
@@ -93,12 +93,13 @@ impl World {
             amount,
             left: amount,
             about: None,
+            choice: false,
         });
         if list.len() > 240 {
             // The least of them goes first: trifles between others before anything else.
             let least = |i: &Incident| {
                 let mine = i.actor == player || i.target == player;
-                (leaders::depth_of(&i.text), mine, i.left.abs(), i.day)
+                (leaders::depth_of(i), mine, i.left.abs(), i.day)
             };
             let index = (0..list.len() - 1).min_by_key(|n| least(&list[*n]));
             list.remove(index.unwrap_or(0));

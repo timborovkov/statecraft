@@ -133,6 +133,24 @@ The strongest deed still remembered is quoted in letters and in crises ("You lef
 war with Iraq. That was in 2003, and it still weighs here."). A trifle is mentioned for one year at most.
 The profile of a country lists everything its leader remembers of you.
 
+**Letters about the past** (`leaders/letters.rs`). A government does not wait for another reason to write.
+Once a term or lasting deed is more than a year old, its leader may send a letter about that deed alone. The
+weightiest one comes first, with at least eight months between two letters. A term deed is raised once, a
+lasting one again after eight years. Nobody writes while at war or in a
+crisis with you, or during a struggle for power at home.
+
+| The deed | Your answers |
+|---|---|
+| You helped | Ask for support (they owe you a favour), ask for money (the debt is mostly paid), or ask for nothing (+2 prestige, +5 opinion, and they go on remembering) |
+| You did harm | Say that it was wrong (influence and prestige, half forgotten), pay (three quarters forgotten), or stand by it (+1 approval, −6 opinion) |
+
+A vengeful leader lets go of less, a forgiving one of more, and a dealmaker takes money more gladly. A leader
+who came to office after a lasting deed says so. Decisions on story cards count as deeds as well when they
+moved a relationship by 8 or more.
+
+`deed_letters` plays ten years with a government ruled by lot and counts these letters:
+`cargo run --release -p sim-core --example deed_letters -- CHN,SAU,ZAF,PRK 10 1 2`.
+
 ## Portraits
 
 Every person is drawn as a plain sketch by `crates/desktop/src/grand/faces.rs`, on profiles, letters,

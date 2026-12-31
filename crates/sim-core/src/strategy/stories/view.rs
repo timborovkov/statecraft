@@ -70,6 +70,9 @@ impl World {
         if let Some(card) = self.shock_card(content, &d.event) {
             return Some(card);
         }
+        if is_deed_letter(&d.event) {
+            return self.deed_card(content, &d.event);
+        }
         if is_cabinet_card(&d.event) {
             return self.cabinet_card(content, &d.event);
         }

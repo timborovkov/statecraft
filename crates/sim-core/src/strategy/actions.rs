@@ -580,6 +580,9 @@ impl World {
         if is_shock_card(&pending.event) {
             return self.resolve_shock(content, &pending.event, option, lapsed);
         }
+        if is_deed_letter(&pending.event) {
+            return self.resolve_deed(content, &pending.event, option, lapsed);
+        }
         if is_cabinet_card(&pending.event) {
             return self.resolve_cabinet(content, &pending.event, option, lapsed);
         }

@@ -474,12 +474,18 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
         if waiting > 1 {
             caption.push_str(&format!("  ·  {position} of {waiting}"));
         }
-        banner(
+        let rect = banner(
             ui,
             scene_for(&pending.event, &card.icon),
             &card.title,
             &caption,
         );
+        let writer = deed_letter_from(&pending.event);
+        if let Some(from) = &writer {
+            let place = rect.min + Vec2::new(22.0, 20.0);
+            let place = Rect::from_min_size(place, Vec2::new(80.0, 60.0));
+            paint_flag(ui.ctx(), ui.painter(), place, &from.0);
+        }
         body_frame(ui, |ui| {
             // Long cards scroll on small screens; the answers stay within reach.
             let room = (ui.ctx().content_rect().height() - 340.0).max(220.0);
@@ -487,6 +493,10 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
             egui::ScrollArea::vertical()
                 .max_height(room)
                 .show(ui, |ui| {
+                    // A letter about the past shows who writes; the words are in the text.
+                    if let Some(from) = &writer {
+                        sender(ui, content, world, state, from, false);
+                    }
                     story(ui, &card.text);
                     ui.add_space(2.0);
                     cabinet::voices(ui, &world.player.0, &world.card_advice(pending, &card));
@@ -764,7 +774,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 letter,
                 Letter::Dilemma(_) | Letter::Rescue(_) | Letter::Vote(..) | Letter::Home(..)
             ) {
-                sender(ui, content, world, state, from);
+                sender(ui, content, world, state, from, true);
             }
             let outcome = match &letter {
                 Letter::Peace(o) => theatre::settlement_terms(ui, content, world, o),
@@ -783,11 +793,19 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
     })
 }
 /// Who is writing, and how the two governments stand.
-fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, from: &CountryId) {
+/// With `recalls` they also bring up what you once did.
+fn sender(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    state: &StrategyState,
+    from: &CountryId,
+    recalls: bool,
+) {
     let opinion = state.opinion(&world.player, from);
     // Without a picture the flag above says enough.
     if !faces::drawn(world, from) {
-        return words(ui, content, world, from, opinion);
+        return words(ui, content, world, from, opinion, recalls);
     }
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 14.0;
@@ -800,12 +818,21 @@ fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, 
             from,
             opinion_color(opinion),
         );
-        ui.vertical(|ui| words(ui, content, world, from, opinion));
+        ui.vertical(|ui| words(ui, content, world, from, opinion, recalls));
     });
 }
-fn words(ui: &mut Ui, content: &Content, world: &World, from: &CountryId, opinion: i32) {
+fn words(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    from: &CountryId,
+    opinion: i32,
+    recalls: bool,
+) {
     let (_, leader) = government(content, world, from);
-    leaders::letter_words(ui, world, from);
+    if recalls {
+        leaders::letter_words(ui, world, from);
+    }
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
         chip(ui, "user", &leader, MUTED);

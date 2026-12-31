@@ -7,10 +7,12 @@
 //! The rules are the same for elected leaders and dictators; who follows them is not.
 mod deeds;
 mod known;
+mod letters;
 mod resign;
 mod succession;
 use super::*;
 pub use deeds::*;
+pub use letters::*;
 pub use resign::*;
 pub use succession::*;
 
@@ -206,6 +208,9 @@ pub struct LeaderState {
     /// Oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub past: Vec<PastLeader>,
+    /// Great deeds of the player that others have already written about, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub raised: Vec<Raised>,
     /// Closed systems whose ruling circle has already dropped the leader.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dropped: Vec<CountryId>,

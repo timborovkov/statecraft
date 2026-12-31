@@ -900,7 +900,8 @@ impl World {
                 || (rules.event(&d.event).is_none()
                     && !is_story(&d.event)
                     && !is_shock_card(&d.event)
-                    && !is_cabinet_card(&d.event))
+                    && !is_cabinet_card(&d.event)
+                    && !is_deed_letter(&d.event))
                 || !soon(d.expires, DECISION_DAYS)
         }) || state.proposals.iter().any(|p| {
             p.id >= state.next_id

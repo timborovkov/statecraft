@@ -155,7 +155,69 @@ const DEEDS: &[Deed] = &[
         Depth::Term,
         "You joined the coalition against us",
     ),
+    (
+        "A rivalry laid to rest",
+        Depth::Term,
+        "You laid our rivalry to rest",
+    ),
+    (
+        "Asked others for sanctions",
+        Depth::Term,
+        "You asked others to punish us",
+    ),
+    (
+        "Stood in their way",
+        Depth::Term,
+        "You stood in our way when we asked to join",
+    ),
+    (
+        "Spoke for their membership",
+        Depth::Term,
+        "You spoke for us when we asked to join",
+    ),
+    (
+        "An imprisoned officer let go",
+        Depth::Term,
+        "You let our officer come home",
+    ),
+    (
+        "A traitor on their payroll",
+        Depth::Term,
+        "You paid a traitor in our service",
+    ),
+    (
+        "A defector taken in",
+        Depth::Term,
+        "You took in somebody who betrayed us",
+    ),
+    (
+        "Forged papers",
+        Depth::Term,
+        "You held up forged papers against us",
+    ),
+    ("Shots fired", Depth::Term, "Your soldiers fired on ours"),
+    (
+        "Pipeline valve shut",
+        Depth::Term,
+        "You shut the valve of our pipeline",
+    ),
     // Trifles worth a word while they are fresh.
+    ("A state visit", Depth::Trifle, "You came to see us"),
+    (
+        "Turned down a union",
+        Depth::Trifle,
+        "You turned down our union",
+    ),
+    (
+        "Left the organisation",
+        Depth::Trifle,
+        "You walked out of our organisation",
+    ),
+    (
+        "Relations downgraded",
+        Depth::Trifle,
+        "You cut back our embassies",
+    ),
     ("Aid received", Depth::Trifle, "You sent us aid"),
     (
         "Sanctions lifted",
@@ -204,21 +266,94 @@ const DEEDS: &[Deed] = &[
         "You sent our diplomats home",
     ),
 ];
-fn deed(text: &str) -> Option<(Depth, String)> {
-    if let Some(d) = DEEDS.iter().find(|d| text == d.0) {
+/// Deeds whose name carries a place or a dispute, before or after the fixed words.
+const PLACED: &[Deed] = &[
+    ("Took ", Depth::Lasting, "You took {} from us"),
+    (
+        "Arms sent into a dispute: ",
+        Depth::Term,
+        "You armed the other side in the quarrel over {}",
+    ),
+    (
+        "Arms for our side of a dispute: ",
+        Depth::Term,
+        "You sent us arms in the quarrel over {}",
+    ),
+    (
+        "Helped settle a dispute: ",
+        Depth::Term,
+        "You helped us settle the quarrel over {}",
+    ),
+    (
+        "A dispute settled: ",
+        Depth::Term,
+        "We settled our quarrel over {}",
+    ),
+    (
+        ": ships refused",
+        Depth::Term,
+        "You refused our ships passage through {}",
+    ),
+    (
+        ": ships held up",
+        Depth::Term,
+        "You held up our ships in {}",
+    ),
+];
+/// An answer to a story card that moved a relationship this far is no trifle.
+const GRAVE_CHOICE: i32 = 8;
+fn deed(i: &Incident) -> Option<(Depth, String)> {
+    if i.choice {
+        let depth = if i.amount.abs() >= GRAVE_CHOICE {
+            Depth::Term
+        } else {
+            Depth::Trifle
+        };
+        let sided = if i.amount > 0 {
+            "You thought of us when you decided on"
+        } else {
+            "You did not think of us when you decided on"
+        };
+        return Some((depth, format!("{sided} “{}”", i.text)));
+    }
+    if let Some(d) = DEEDS.iter().find(|d| i.text == d.0) {
         return Some((d.1, d.2.into()));
     }
-    // "Took Kashmir": the only deed whose name carries a place.
-    let place = text.strip_prefix("Took ")?;
-    Some((Depth::Lasting, format!("You took {place} from us")))
+    PLACED.iter().find_map(|(name, depth, words)| {
+        let place = (i.text.strip_prefix(name)).or_else(|| i.text.strip_suffix(name))?;
+        Some((*depth, words.replace("{}", &in_a_sentence(place))))
+    })
 }
-pub fn depth_of(text: &str) -> Depth {
-    deed(text).map_or(Depth::Trifle, |d| d.0)
+/// "the Persian Gulf", but "Kashmir".
+fn in_a_sentence(place: &str) -> String {
+    const COMMON: [&str; 12] = [
+        "Peninsula",
+        "Strait",
+        "Gulf",
+        "Balkans",
+        "Horn",
+        "Sea",
+        "Caucasus",
+        "Lakes",
+        "Andes",
+        "Levant",
+        "Canal",
+        "Straits",
+    ];
+    let common = place.split(' ').any(|word| COMMON.contains(&word));
+    if common && !place.starts_with("the ") {
+        format!("the {place}")
+    } else {
+        place.into()
+    }
+}
+pub fn depth_of(i: &Incident) -> Depth {
+    deed(i).map_or(Depth::Trifle, |d| d.0)
 }
 /// The part of a grievance that no diplomat can talk away before its time.
-pub fn never_soothed(text: &str, amount: i32) -> i32 {
-    let size = amount.abs();
-    match depth_of(text) {
+pub fn never_soothed(i: &Incident) -> i32 {
+    let size = i.amount.abs();
+    match depth_of(i) {
         Depth::Trifle => 0,
         Depth::Term => (size / 4).max(1).min(size),
         Depth::Lasting => (size / 3).max(1).min(size),
@@ -256,7 +391,7 @@ impl World {
         let of_us = |i: &&Incident| &i.actor == with && &i.target == who && i.left != 0;
         let mut list: Vec<Recalled> = (s.statecraft.incidents.iter().filter(of_us))
             .filter_map(|i| {
-                let (depth, words) = deed(&i.text)?;
+                let (depth, words) = deed(i)?;
                 // A trifle is old news after a year.
                 let fresh = self.day.units() - i.day.units() <= 365;
                 let about = i.about.as_ref().map_or(String::new(), |a| format!(" {a}"));
@@ -277,7 +412,10 @@ impl World {
     }
     /// The same as a line for a letter, with the year once it lies some way back.
     pub fn letter_line(&self, who: &CountryId, with: &CountryId) -> Option<String> {
-        let r = self.recalls(who, with)?;
+        Some(self.said(&self.recalls(who, with)?))
+    }
+    /// A deed with what it still means to them.
+    pub(super) fn said(&self, r: &Recalled) -> String {
         let ago = (self.day.units() - r.day.units()) / 365;
         let end = match (ago, r.left > 0) {
             (0, true) => "We have not forgotten it.".to_owned(),
@@ -292,7 +430,14 @@ impl World {
                 format!("That was in {year}, and it {verdict}.")
             }
         };
-        Some(format!("{} {end}", r.words))
+        format!("{} {end}", r.words)
+    }
+    /// The latest deed was the answer to a story card.
+    pub(in crate::strategy) fn was_choice(&mut self, actor: &CountryId, target: &CountryId) {
+        let mut last = self.st_mut().statecraft.incidents.iter_mut().rev();
+        if let Some(i) = last.find(|i| &i.actor == actor && &i.target == target) {
+            i.choice = true;
+        }
     }
     /// Say what the latest incident was about: "in the crisis over Bahrain".
     pub(in crate::strategy) fn about(&mut self, actor: &CountryId, target: &CountryId, what: &str) {
@@ -322,7 +467,7 @@ impl World {
         let today = self.day.units() as i32;
         let left: Vec<i32> = (self.st().statecraft.incidents.iter())
             .map(|i| {
-                let depth = depth_of(&i.text);
+                let depth = depth_of(i);
                 let span = depth.months() * self.memory_span(&i.target, i.amount < 0) / 100;
                 let months = (today - i.day.units() as i32) / 30;
                 // Straight down to nothing. Good diplomats may already have done more.
@@ -340,13 +485,14 @@ impl World {
     /// or in favour of, the one who has gone.
     pub(super) fn deeds_pass_on(&mut self, id: &CountryId) {
         let list = &mut self.st_mut().statecraft.incidents;
-        list.retain(|i| &i.target != id || depth_of(&i.text) == Depth::Lasting);
+        list.retain(|i| &i.target != id || depth_of(i) == Depth::Lasting);
         for i in list.iter_mut().filter(|i| &i.actor == id) {
-            if depth_of(&i.text) != Depth::Lasting {
+            if depth_of(i) != Depth::Lasting {
                 i.left /= 2;
             }
         }
         list.retain(|i| i.left != 0);
+        self.drop_forgotten_letters();
     }
 }
 #[cfg(test)]
@@ -359,8 +505,43 @@ mod tests {
             assert_eq!(hit, Some(i), "{}", d.0);
             assert!(d.2.starts_with("You") || d.2.starts_with("We"), "{}", d.2);
         }
-        assert_eq!(depth_of("Warships near their waters"), Depth::Trifle);
-        assert_eq!(depth_of("Took Kashmir"), Depth::Lasting);
+    }
+    #[test]
+    fn deeds_with_a_place_or_a_choice_read_as_a_sentence() {
+        let said = |text: &str, amount: i32, choice: bool| {
+            let nobody = CountryId("AAA".into());
+            deed(&Incident {
+                day: CampaignDay::new(0),
+                actor: nobody.clone(),
+                target: nobody,
+                text: text.into(),
+                amount,
+                left: amount,
+                about: None,
+                choice,
+            })
+        };
+        let yes = |d, w: &str| Some((d, w.to_owned()));
+        assert_eq!(said("Warships near their waters", -8, false), None);
+        assert_eq!(
+            said("Took Kashmir", -15, false),
+            yes(Depth::Lasting, "You took Kashmir from us")
+        );
+        assert_eq!(
+            said("Helped settle a dispute: Persian Gulf", 8, false),
+            yes(
+                Depth::Term,
+                "You helped us settle the quarrel over the Persian Gulf"
+            )
+        );
+        assert_eq!(
+            said("A Bridge Too Many", -12, true),
+            yes(
+                Depth::Term,
+                "You did not think of us when you decided on “A Bridge Too Many”"
+            )
+        );
+        assert_eq!(said("A Bridge Too Many", 3, true).unwrap().0, Depth::Trifle);
     }
     #[test]
     fn only_great_deeds_outlive_a_term() {
