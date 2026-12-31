@@ -56,7 +56,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("deu_states", STA, "Federalism Reform", "map", 140, "Separate the powers and finances of the federal government and the sixteen states.").all(&["civil_service"])
             .gives(&[R::Gain(E::Administration, 5), R::Gain(E::Income, 5)]),
         focus("deu_brake", STA, "Debt Brake", "vault", 130, "Write strict limits on new borrowing into the constitution, against the wishes of the unions.").any(&["deu_grand_coalition", "deu_states"]).needs(&[C::Any(&[C::DebtAbove(65), C::PriceCrash])])
-            .gives(&[R::Spirit("deu_black_zero"), R::Group(G::Labour, -4)]),
+            .gives(&[R::BudgetRule, R::Spirit("deu_black_zero"), R::Group(G::Labour, -4)]),
         focus("deu_dark_hour", STA, "Suspension of the Basic Law", "siren", 60, "Suspend constitutional rights to secure emergency rule, at a heavy cost to Germany's standing.").open(&[C::Unelected])
             .gives(&[R::Spirit("deu_drawer"), R::World(-10), R::Unrest(-5), R::Infamy(5)]).lean(-10),
         focus("deu_never_again", STA, "Return to the Basic Law", "scales", 90, "Restore constitutional rights and parliamentary government.").open(&[C::Unelected])

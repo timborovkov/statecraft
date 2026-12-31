@@ -73,7 +73,11 @@ before you begin:
   never have the same supporters.
 - Where nobody votes, a plan that reorders the state costs loyalty in the circle around the ruler.
 
-A new tree needs nothing extra for this. Missions are free of it, because they are paid for in the world.
+A focus **does what its name says**. One that is called a law, an act or a rule puts it in place: it
+brings a bill, a debt brake or a lasting change, and one that promises to limit the deficit binds the
+budget from then on (see [Public finance](public-finance.md)). A test reads the names in every plan.
+
+A new tree needs nothing extra for the costs. Missions are free of it, because they are paid for in the world.
 These are authored rules and rough sizes, not measured politics.
 
 ## The 36 plans

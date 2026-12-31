@@ -29,7 +29,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("grc_3", ECO, "Lower Inflation", "percent", 140, "Hold pay and prices down through agreements with unions and firms.").all(&["growth_compact"])
             .gives(&[R::EndSpirit("grc_drachma"), R::Gain(E::Income, 4), R::Gain(E::Approval, -3)]).lean(12),
         focus("grc_euro", ECO, "Euro Entry Programme", "users_three", 160, "Meet the limits on deficit and prices and ask to join the currency.").all(&["grc_3"]).not(&["grc_keep_drachma"])
-            .gives(&[R::Law(S::FixedAnchor), R::Spirit("grc_cheap_credit"), R::Cohesion(4), R::Toward("DEU", 5), R::Toward("FRA", 5), R::Letter("grc_ledger", 1300)]).lean(6),
+            .gives(&[R::BudgetRule, R::Law(S::FixedAnchor), R::Spirit("grc_cheap_credit"), R::Cohesion(4), R::Toward("DEU", 5), R::Toward("FRA", 5), R::Letter("grc_ledger", 1300)]).lean(6),
         focus("grc_keep_drachma", ECO, "Drachma Kept", "coins", 140, "Stay outside the euro and let the exchange rate absorb shocks.").all(&["grc_3"]).not(&["grc_euro"])
             .gives(&[R::Law(S::IndependentBank), R::Gain(E::Production, 2), R::Toward("DEU", -4), R::Group(G::Business, -5), R::Group(G::Labour, 4)]),
         focus("grc_tax_office", ECO, "Tax Collection Reform", "receipt", 160, "Cross-check incomes, property and yachts, whoever owns them.").any(&["grc_euro", "grc_keep_drachma"])

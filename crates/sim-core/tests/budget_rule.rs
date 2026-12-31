@@ -50,7 +50,10 @@ fn binding_budget_rules_bind() {
     let (content, mut world) = britain();
     bind(&mut world, &content);
     let me = id("GBR");
-    assert_eq!(world.public_finance(&me).unwrap().office.rule, BudgetRule::Brake);
+    assert_eq!(
+        world.public_finance(&me).unwrap().office.rule,
+        BudgetRule::Brake
+    );
     let room = world.budget_room(&content, &me).unwrap();
     assert!(room.left.0 > 0 && !room.broken);
 
@@ -58,7 +61,10 @@ fn binding_budget_rules_bind() {
     run(&mut world, &content, 40);
     assert!(legitimacy_memories(&world).is_empty());
     let score = |w: &World| -> i32 {
-        w.credit_score_parts(&content, &me).iter().map(|p| p.1).sum()
+        w.credit_score_parts(&content, &me)
+            .iter()
+            .map(|p| p.1)
+            .sum()
     };
     let trusted = score(&world);
 
@@ -102,7 +108,16 @@ fn a_year_within_the_rule_earns_trust_and_a_second_breach_costs_more() {
         costs.push(worst.unwrap());
         let watch = purse(&mut world).office.watch.as_mut().unwrap();
         watch.broken = false;
-        world.strategy.as_mut().unwrap().politics.countries.get_mut(&me).unwrap().memories.clear();
+        world
+            .strategy
+            .as_mut()
+            .unwrap()
+            .politics
+            .countries
+            .get_mut(&me)
+            .unwrap()
+            .memories
+            .clear();
     }
     assert!(costs[1] < costs[0], "{costs:?}");
 }
@@ -117,7 +132,10 @@ fn orders_warn_before_they_break_the_rule() {
     });
     let warned = |world: &World| {
         let quote = world.strategy_terms(&content, &me, &order).unwrap();
-        quote.lines.iter().any(|l| l.contains("Breaks your budget rule"))
+        quote
+            .lines
+            .iter()
+            .any(|l| l.contains("Breaks your budget rule"))
     };
     assert!(!warned(&world));
     overspend(&mut world, &content, 200);
@@ -143,4 +161,49 @@ fn a_planned_deficit_names_the_day_it_breaks_the_rule() {
         "too small this year"
     );
     assert_eq!(day(&world, -daily), None, "a surplus");
+}
+#[test]
+fn the_rule_binds_every_playable_country() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("NZL"), 2000).unwrap();
+    let all: Vec<CountryId> = world.countries.keys().cloned().collect();
+    assert!(all.len() > 170);
+    let state = world.strategy.as_mut().unwrap();
+    for who in &all {
+        state.finance.nations.get_mut(who).unwrap().office.rule = BudgetRule::Brake;
+    }
+    run(&mut world, &content, 31);
+    // Governments with little debt may abolish a rule they do not need.
+    let bound = |world: &World| -> Vec<CountryId> {
+        let list = all
+            .iter()
+            .filter(|c| world.budget_room(&content, c).is_some());
+        list.cloned().collect()
+    };
+    for who in &bound(&world) {
+        let room = world.budget_room(&content, who).unwrap();
+        assert!(!room.broken, "{} broke the rule at once", who.0);
+        // Everyone has spent far more than the limit allows.
+        let size = content.country(who).unwrap().gdp.units();
+        let purse = world
+            .strategy
+            .as_mut()
+            .unwrap()
+            .finance
+            .nations
+            .get_mut(who);
+        let watch = purse.unwrap().office.watch.as_mut().unwrap();
+        watch.opening += size * 9 / 100;
+    }
+    run(&mut world, &content, 31);
+    let left = bound(&world);
+    assert!(left.len() > 120, "{} countries kept the rule", left.len());
+    for who in &left {
+        let room = world.budget_room(&content, who).unwrap();
+        let memories = &world.politics_of(who).unwrap().memories;
+        let blamed = (memories.iter())
+            .any(|m| m.topic == MemoryTopic::Legitimacy && m.reason.contains("budget rule"));
+        assert_eq!(room.broken, !room.suspended, "{}: {room:?}", who.0);
+        assert_eq!(blamed, room.broken, "{}", who.0);
+    }
 }

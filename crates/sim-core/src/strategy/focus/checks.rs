@@ -558,3 +558,50 @@ fn words_keep_the_promises_of_the_project() {
         assert!(plan.focuses.iter().all(|f| f.name.chars().count() <= 48));
     }
 }
+/// Words in a name that promise a rule. Such a focus has to put one in place.
+#[test]
+fn a_focus_that_is_named_after_a_rule_puts_one_in_place() {
+    // Named after laws that stand already, or that other states and courts made.
+    const STANDING: [&str; 5] = [
+        "Renew the Emergency Law",
+        "Keep the Security Law",
+        "Law Between Nations",
+        "Host of International Law",
+        "European Law Reform",
+    ];
+    let mut empty = BTreeSet::new();
+    for (id, plan) in focus_trees()
+        .iter()
+        .chain(default_focus_trees())
+        .map(plan_of)
+    {
+        for f in &plan.focuses {
+            let mut words = f.name.split([' ', '-']);
+            let named =
+                words.any(|w| matches!(w, "Law" | "Laws" | "Act" | "Rules" | "Brake" | "Decree"));
+            let binds = f.rewards().any(|r| {
+                matches!(
+                    r,
+                    FocusReward::Law(_)
+                        | FocusReward::BudgetRule
+                        | FocusReward::Spirit(_)
+                        | FocusReward::EndSpirit(_)
+                )
+            });
+            if named && !binds && !STANDING.contains(&f.name) {
+                empty.insert(format!("{} {}: {}", id.0, f.name, f.text));
+            }
+            // Whoever promises to limit the deficit is measured by it.
+            let text = f.text.to_lowercase();
+            if text.contains("deficit")
+                && ["limit", "reduce", "keep"].iter().any(|w| text.contains(w))
+                || text.contains("limits on new borrowing")
+                || f.name.contains("Balanced Budget")
+            {
+                let rule = f.rewards().any(|r| matches!(r, FocusReward::BudgetRule));
+                assert!(rule, "{} {}: {}", id.0, f.name, f.text);
+            }
+        }
+    }
+    assert!(empty.is_empty(), "{empty:#?}");
+}

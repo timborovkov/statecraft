@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Electricity Imports", "Secure power from neighbours, since the country has closed its own nuclear plants.", &[]),
         local("Regional Farm Products", "Protect the quality of wine, oil and cheese with strict inspection.", &[R::Group(G::Farmers, 4)]),
         local("Fashion and Design", "Expand the export of clothing, shoes and furniture.", &[R::Factory(Good::Consumer)]),
-        local("Open Public Records", "Give citizens access to public documents to rebuild trust in the state.", &[R::Legitimacy(3)]),
+        local("Open Public Records", "Give citizens access to public documents to rebuild trust in the state.", &[R::Law(S::OpenRecords), R::Legitimacy(3)]),
         local("Cut Red Tape", "Reduce the number of forms and stamps that citizens and firms need.", &[]),
         local("Support for Families", "Help families who care for children and elderly relatives at home.", &[]),
         local("Stronger Foreign Office", "Give diplomats clear priorities and better resources.", &[]),

@@ -56,7 +56,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::SemiPresidentialRule), R::Legitimacy(9), R::Unrest(-5), R::Loyalty(-9), R::World(5)]).lean(2),
         focus("cod_federal", STA, "Federal Republic", "tree_structure", 210, "Elect a federal parliament and leave provinces a share of their mines.").all(&["cod_1"]).open(&[C::Unelected]).not(&["cod_decree", "cod_transition"])
             .gives(&[R::Law(S::ParliamentaryRule), R::Law(S::FederalStates), R::Unrest(-9), R::Loyalty(-10), R::Gain(E::Income, -4)]),
-        focus("cod_decree", STA, "Rule by Decree Continued", "crown", 120, "Delay elections until the war is won and give posts to loyal men.").all(&["cod_1"]).open(&[C::Unelected]).not(&["cod_transition", "cod_federal"])
+        focus("cod_decree", STA, "Elections Postponed", "crown", 120, "Delay elections until the war is won and give posts to loyal men.").all(&["cod_1"]).open(&[C::Unelected]).not(&["cod_transition", "cod_federal"])
             .gives(&[R::Loyalty(9), R::Succession(6), R::Unrest(7), R::World(-4), R::Legitimacy(-4)]).lean(4),
         focus("cod_census", STA, "Register of Voters", "list", 170, "Count citizens in every province and settle who holds which nationality.").any(&["cod_transition", "cod_federal", "cod_decree"])
             .gives(&[R::Gain(E::Administration, 6), R::Legitimacy(5), R::Gain(E::Cash, -20)]).lean(4),
