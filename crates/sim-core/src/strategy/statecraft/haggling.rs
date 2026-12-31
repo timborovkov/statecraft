@@ -10,6 +10,8 @@ pub const EAGER: i32 = 8;
 const OFFENDED: u32 = 60;
 /// The most an opening demand may cost the player, in treaty points.
 const DEAREST: i32 = 20;
+/// Public debt, in basis points of GDP, that leaves a government little room.
+const HEAVY_DEBT: i64 = 6000;
 const HOLD_INFLUENCE: i32 = 4;
 /// What it costs to take a counter-offer, as a new draft would.
 const TAKE_INFLUENCE: i32 = 3;
@@ -74,6 +76,10 @@ impl World {
             return None;
         }
         (self.treaty_wishes(content, me, them).into_iter())
+            // Only a government deep in debt thinks of its debts first.
+            .filter(|(x, _)| {
+                *x != TreatyArticle::DebtRelief || self.debt_share(content, them) >= HEAVY_DEBT
+            })
             // Nobody opens with a demand that no government could meet for a small treaty.
             .filter(|(x, _)| {
                 !matches!(

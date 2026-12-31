@@ -276,5 +276,5 @@ fn partners_bargain_with_every_playable_country() {
         reasons.len()
     );
     assert!(alone.is_empty(), "nobody bargains with {alone:?}");
-    assert!(partners.len() > 40 && reasons.len() >= 3, "{reasons:?}");
+    assert!(partners.len() > 40 && reasons.len() >= 4, "{reasons:?}");
 }
