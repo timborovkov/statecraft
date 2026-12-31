@@ -7,7 +7,7 @@ pub(super) static CHAINS: &[Chain] = &[
     // ---- Ghosts on the payroll --------------------------------------------------------
     chain("line_ghosts", "The Ghosts of {town}", System(ANY), &[Under(G::Administration, 68)], &[
         step("roll", "Born in 1871", "book",
-            "Your reform began with a list of everybody the state pays. The list has come back from {town} with six hundred more names than the town has officials. One of them was born in 1871 and has never been ill. All six hundred collect their wages on the same day, with the same thumb.",
+            "You asked for a list of everybody whom the state pays. The list has come back from {town} with six hundred more names than the town has officials. One of them was born in 1871 and has never been ill. All six hundred collect their wages on the same day, with the same thumb.",
             &[
                 choose("Strike the names tonight", "No wages for people who do not exist.")
                     .does(&[Now(Cash, 8), Mood(Of::CivilService, -7), Loyal(-3)]).mark("ghosts_struck").told("You struck six hundred names from the list in one night.").then("teachers", 50, 90),
@@ -62,14 +62,14 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("ghosts_rest"), "Twelve thousand houses have changed hands since, all of them at night."),
             ]).act(Act::Aftermath),
     ]).grows(&[
-            ("civil_service", "Your reform began by counting the people whom the state employs."),
-            ("growth_compact", "Your budget review began by counting the people whom the state pays."),
+            ("civil_service", "You wanted offices that work, and first somebody had to count who sits in them."),
+            ("growth_compact", "You wanted to know where the money goes, and some of it went to {town}."),
         ]).about(&[P::Town]),
 
     // ---- An army that has been counted ------------------------------------------------
     chain("line_garrison", "The Garrison at {town}", System(ANY), &[Either(&[Under(G::Wealth, 9000), Ruled(JUNTA), Ruled(PERSON)])], &[
         step("count", "Boots for Nine Thousand", "medal",
-            "Your review has found that the garrison at {town} draws boots for nine thousand soldiers and has five thousand pairs of feet. It has also found that the five thousand have not been paid since spring. The general there is old, loved and very polite, and has invited the reviewers to stay for dinner until further notice.",
+            "Your auditors have found that the garrison at {town} draws boots for nine thousand soldiers and has five thousand pairs of feet. They have also found that the five thousand have not been paid since spring. The general there is old, loved and very polite, and has invited the auditors to stay for dinner until further notice.",
             &[
                 choose("Pay the five thousand", "Straight into their hands, past the general.")
                     .pay(0, 12).does(&[Mood(Of::Security, 6), Now(Readiness, 3)]).mark("garrison_paid").told("You paid the soldiers at {town} directly.").then("dinner", 60, 110),
@@ -127,19 +127,19 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("garrison_ministry"), "The new minister of defence inspects the parade, and then, briefly, you."),
             ]).act(Act::Aftermath),
     ]).grows(&[
-            ("force_review", "You had the army counted, and the army noticed."),
-            ("growth_compact", "Your budget review counted the boots of the army as well, and the army noticed."),
+            ("force_review", "You took a closer look at the army, and the army noticed."),
+            ("growth_compact", "You wanted to know where the money goes, and some of it went to the army."),
         ]).about(&[P::Town]),
 
     // ---- An heir in uniform -----------------------------------------------------------
     chain("line_nephew", "The Nephew's Regiment", System(ANY), &[], &[
         step("post", "A Young Commander", "crown",
-            "Your new joint command needs a chief. {circle} has a candidate: a nephew of thirty-one, charming, fluent in three languages, who once crashed an aeroplane and walked away laughing. The staff officers have a candidate as well. That one has won an exercise, and has no uncle.",
+            "A new joint staff needs a chief. {circle} has a candidate: a nephew of thirty-one, charming, fluent in three languages, who once crashed an aeroplane and walked away laughing. The staff officers have a candidate as well. That one has won an exercise, and has no uncle.",
             &[
                 choose("Appoint the nephew", "Blood is also a kind of qualification.")
                     .does(&[Loyal(7), Mood(Of::Security, -6), Now(Readiness, -2)]).mark("nephew_chief").told("You gave the joint command to the nephew.").then("wedding", 70, 120),
                 choose("Appoint the officer", "And send the nephew to study the subject.")
-                    .does(&[Loyal(-6), Mood(Of::Security, 6), Now(Readiness, 3)]).mark("nephew_officer").told("You gave the joint command to the officer without an uncle.").then("ring", 60, 110),
+                    .does(&[Loyal(-6), Mood(Of::Security, 6), Now(Readiness, 3)]).mark("nephew_officer").told("You gave the command to the officer without an uncle.").then("ring", 60, 110),
                 choose("Give the nephew one regiment", "Horses, music, and as little ammunition as possible.")
                     .pay(8, 4).does(&[Loyal(2), Mood(Of::Security, -3)]).mark("nephew_horses").told("You gave the nephew a regiment with horses.").then("wedding", 70, 120),
             ]).act(Act::Opening),
@@ -201,12 +201,12 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("nephew_other"), "The heir nobody had thought of has asked to be painted small."),
                 (Did("nephew_nobody"), "The succession has been open since that evening, and so are several doors."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("joint_command", "You put all your forces under one command, and a family asked who should have it.")]).under(CLOSED).about(&[P::Town]),
+    ]).grows(&[("joint_command", "You rearranged the command of your forces, and a family asked who should have it.")]).under(CLOSED).about(&[P::Town]),
 
     // ---- An order with a commission ---------------------------------------------------
     chain("line_order", "Forty Helicopters", System(ANY), &[], &[
         step("offer", "A Price for Forty", "airplane",
-            "Your new joint command needs helicopters that all three forces can fly. {friend} offers forty. {other} offers forty as well, cheaper and slower. The defence minister is in favour of {friend}, very warmly. A junior officer has added a note in pencil: ask who paid for the minister's roof.",
+            "Your generals want helicopters that all three forces can fly. {friend} offers forty. {other} offers forty as well, cheaper and slower. The defence minister is in favour of {friend}, very warmly. A junior officer has added a note in pencil: ask who paid for the minister's roof.",
             &[
                 choose("Order from {friend}", "Friendship, speed, and one roof.")
                     .pay(0, 14).does(&[Now(Air, 3), With(FRIEND, 8), With(OTHER, -4)]).mark("order_friend").told("You ordered forty helicopters from {friend}.").then("hangar", 80, 130),
@@ -256,7 +256,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("order_half"), "It turns out why they were half the price."),
             ]).act(Act::Climax),
         step("after", "The Copper Roof", "bank",
-            "The minister's house has been seized, and the state now owns a very good roof. The joint command still has no helicopters that all three forces can fly. {friend} would be happy to make a new offer. So would {other}. Both would like to do it in writing this time.",
+            "The minister's house has been seized, and the state now owns a very good roof. Your generals still have no helicopters that all three forces can fly. {friend} would be happy to make a new offer. So would {other}. Both would like to do it in writing this time.",
             &[
                 choose("Buy in the open", "Sealed offers, read aloud in {house}.")
                     .pay(6, 12).does(&[Now(Air, 4), Legit(4), Now(Administration, 1), Mood(Of::Business, -2)]).told("You bought in the open. It took twice as long, and all of them fly."),
@@ -270,12 +270,12 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("order_repaid"), "Your party owes money to four banks and gratitude to nobody."),
                 (Did("order_moved"), "Weather reports have become unusually well written."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("joint_command", "Your joint command needed machines, and machines have sellers.")]).under(VOTE).about(&[P::Friend, P::Other, P::Town]),
+    ]).grows(&[("joint_command", "Your forces were to work together, and for that they needed machines.")]).under(VOTE).about(&[P::Friend, P::Other, P::Town]),
 
     // ---- A stolen examination ---------------------------------------------------------
     chain("line_paper", "Question Seven", System(ANY), &[], &[
         step("leak", "Ninety-Nine Percent in {town}", "graduation",
-            "Your programme opened the universities to anybody who passes one examination. In {town} ninety-nine percent have passed. All of them gave the same answer to question seven, and it is the same wrong answer. The ministry had printed it by mistake in the key that nobody outside should ever have seen.",
+            "The universities are open to anybody who passes one examination. In {town} ninety-nine percent have passed. All of them gave the same answer to question seven, and it is the same wrong answer. The ministry had printed it by mistake in the key that nobody outside should ever have seen.",
             &[
                 choose("Cancel the whole examination", "Everybody again, in six weeks, everywhere.")
                     .does(&[Now(Approval, -4), Mood(Of::Professionals, -4), Legit(2)]).mark("paper_all").told("You cancelled the examination for the whole country.").then("stairs", 40, 80),
@@ -342,7 +342,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("paper_daughter"), "The daughter came first in the whole country, and got question seven right."),
                 (Did("paper_printer"), "The printer has opened a shop for novelties, and sells sevens."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("social_contract", "You promised every child the same chance, and somebody put a price on it.")]).about(&[P::Town]),
+    ]).grows(&[("social_contract", "You promised a fair chance to everybody, and somebody put a price on it.")]).about(&[P::Town]),
 
     // ---- A second language ------------------------------------------------------------
     chain("line_signs", "Two Names for {town}", System(ANY), &[Over(G::Peoples, 2)], &[
@@ -403,8 +403,8 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("signs_council"), "The council meets under the clock, and its minutes are twice as long as anybody else's."),
             ]).act(Act::Aftermath),
     ]).grows(&[
-        ("open_government", "You invited people to speak up, and some did so in the other language."),
-        ("civil_service", "Your officials began to ask people which language they would like to be served in."),
+        ("open_government", "You said that the state belongs to everybody, and somebody asked in which language."),
+        ("civil_service", "You changed how the state deals with people, and some would like it to use their own language."),
     ]).about(&[P::Town]),
 
     // ---- An exile returns -------------------------------------------------------------
@@ -482,7 +482,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("exile_gas"), "Somebody has asked for a third chair, for the gas inspector."),
             ]).act(Act::Aftermath),
     ]).grows(&[
-        ("open_government", "You said that the doors were open, and somebody who had left took you at your word."),
-        ("social_contract", "You called on everybody to build the country together, and somebody abroad was listening."),
+        ("open_government", "You promised a more open country, and somebody who had left it took you at your word."),
+        ("social_contract", "You promised to look after everybody, and somebody abroad was listening."),
     ]).about(&[P::Town]),
 ];
