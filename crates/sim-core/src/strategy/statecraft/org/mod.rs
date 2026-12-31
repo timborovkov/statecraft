@@ -244,6 +244,13 @@ impl Organisation {
                 .member(code)
                 .is_some_and(|m| m.active() && !m.opt_outs.contains(&article))
     }
+    /// Why its members can neither fight each other nor sign a pact about it.
+    pub(in crate::strategy) fn pledge_text(&self, them: &str) -> String {
+        format!(
+            "You and {them} already promised not to fight each other as members of the {}.",
+            self.name
+        )
+    }
     pub fn rule(&self, matter: OrgMatter) -> OrgRule {
         self.rules
             .get(&matter)

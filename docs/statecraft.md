@@ -120,7 +120,7 @@ offered by net sellers of oil, gas and coal to net buyers. Debt relief is for st
 are rated as junk or that struggle to pay. The limits are authored.
 
 **Membership is the promise.** Two members of the same defence treaty, or of the European Union,
-cannot sign a non-aggression pact with each other, and an older one between them lapses at the end
+cannot attack each other or sign a non-aggression pact with each other, and an older one between them lapses at the end
 of the month. Suspended members do not count.
 
 ## Crises

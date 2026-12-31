@@ -640,6 +640,8 @@ impl World {
                 let state = self.st();
                 if state.at_war(&id, &p.from)
                     || state.has_pact(&id, &p.from, Pact::Sanctions)
+                    || pact == Pact::Nonaggression
+                        && state.statecraft.orgs.pledged(&id.0, &p.from.0).is_some()
                     || pact == Pact::Alliance
                         && (state.nations[&id].overlord.is_some()
                             || state.nations[&p.from].overlord.is_some())
