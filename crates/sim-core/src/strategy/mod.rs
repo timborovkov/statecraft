@@ -33,6 +33,7 @@ mod politics;
 mod population;
 mod provinces;
 mod rebellion;
+mod relations;
 mod roster;
 mod routes;
 mod runtime;
@@ -66,6 +67,7 @@ pub use politics::*;
 pub use population::*;
 pub use provinces::*;
 pub use rebellion::*;
+pub use relations::*;
 pub use roster::*;
 pub use routes::*;
 pub use shocks::*;
@@ -178,7 +180,7 @@ pub struct StrategyState {
     pub next_id: u64,
     pub nations: BTreeMap<CountryId, Nation>,
     /// Sorted by (a, b) with a < b; absent pairs start neutral.
-    pub relations: Vec<Relation>,
+    pub relations: Relations,
     pub minors: BTreeMap<String, Minor>,
     pub wars: Vec<War>,
     pub concluded: Vec<ConcludedWar>,
@@ -608,7 +610,7 @@ impl StrategyState {
             })
             .collect();
         let focuses = FocusState::opening(&mut nations, start);
-        let relations = rules
+        let relations: Relations = rules
             .relations
             .iter()
             .map(|r| Relation {
@@ -706,41 +708,12 @@ impl StrategyState {
         self.next_id += 1;
         id
     }
-    fn key<'a>(x: &'a CountryId, y: &'a CountryId) -> (&'a CountryId, &'a CountryId) {
-        if x < y { (x, y) } else { (y, x) }
-    }
     pub fn relation(&self, x: &CountryId, y: &CountryId) -> Option<&Relation> {
-        let (a, b) = Self::key(x, y);
-        self.relations
-            .binary_search_by(|r| (&r.a, &r.b).cmp(&(a, b)))
-            .ok()
-            .map(|i| &self.relations[i])
+        self.relations.between(x, y)
     }
     pub(crate) fn relation_mut(&mut self, x: &CountryId, y: &CountryId) -> &mut Relation {
         debug_assert_ne!(x, y, "a government has no relations with itself");
-        let (a, b) = Self::key(x, y);
-        let index = match self
-            .relations
-            .binary_search_by(|r| (&r.a, &r.b).cmp(&(a, b)))
-        {
-            Ok(i) => i,
-            Err(i) => {
-                self.relations.insert(
-                    i,
-                    Relation {
-                        a: a.clone(),
-                        b: b.clone(),
-                        opinion: 0,
-                        pacts: vec![],
-                        sanctioned_by: None,
-                        truce_until: None,
-                        cooldown_until: None,
-                    },
-                );
-                i
-            }
-        };
-        &mut self.relations[index]
+        self.relations.between_mut(x, y)
     }
     pub fn opinion(&self, x: &CountryId, y: &CountryId) -> i32 {
         self.relation(x, y).map_or(0, |r| r.opinion)
@@ -757,11 +730,7 @@ impl StrategyState {
         self.relation(x, y).is_some_and(|r| r.pacts.contains(&pact))
     }
     pub fn partners(&self, id: &CountryId, pact: Pact) -> Vec<CountryId> {
-        self.relations
-            .iter()
-            .filter(|r| r.pacts.contains(&pact) && (&r.a == id || &r.b == id))
-            .map(|r| if &r.a == id { r.b.clone() } else { r.a.clone() })
-            .collect()
+        self.relations.partners(id, pact)
     }
     pub fn war(&self, id: u64) -> Option<&War> {
         self.wars.iter().find(|w| w.id == id)
