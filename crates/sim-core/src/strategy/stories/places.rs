@@ -651,7 +651,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Elephants have left the national park and eaten the maize of three villages. The park brings the country its most valuable visitors. The villagers have received nothing from it for thirty years.",
             &[
                 choose("Share the entrance fees", "Give the villages around the park a fixed part of its income.")
-                    .does(&[People(Folk::Farmers, 8), Legit(3), For(Income, -3, 1500), For(Income, -3, 1500), Mood(Of::Business, -3)]).mark("place_fees").then("ivory", 260, 540),
+                    .does(&[People(Folk::Farmers, 8), Legit(3), For(Income, -3, 1500), Mood(Of::Business, -3)]).mark("place_fees").then("ivory", 260, 540),
                 choose("Build a fence", "Separate the animals from the fields along the most dangerous border.")
                     .pay(0, 7).odds(58, Desk, &[], &[Now(FoodCapacity, 2), Mood(Of::Farmers, 5)], &[Now(Cash, -3), Mood(Of::Farmers, -3)]).then("ivory", 260, 540),
                 choose("Compensate the lost harvest", "Pay once for the maize and change nothing else.")
