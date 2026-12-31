@@ -55,10 +55,13 @@ circle is less loyal, and others hesitate to sign anything. You may put your gov
 claimant once, for 30 influence. The odds are shown. If an embittered old guard loses and loyalty is low,
 its officers begin to plot.
 
+A ruling circle also replaces a living leader it no longer backs. Every point of elite backing missing to
+40 adds 3% to that risk each month.
+
 ## Stepping down
 
-You can resign on the Government page and play on as whoever follows, from the next day. The country, the day and everything
-under way stay the same.
+You can resign on the Government page and play on as whoever follows, from the next day. The country and
+everything under way stay the same.
 
 | System | What happens |
 |---|---|

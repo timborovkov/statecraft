@@ -1498,6 +1498,7 @@ impl World {
         if election_held {
             self.hold_deciding_election(content, id)?;
         }
+        let patience = self.circle_patience(id);
         let c = &mut **self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
         let service_score = (felt_services * 5 / 100).min(90) * c.report.service_delivery / 100;
@@ -1684,7 +1685,7 @@ impl World {
             }
             c.next_election = Some(crate::CampaignDay::new(self.day.units() + 1460));
         } else if !regime.competitive()
-            && (c.elite_support < 40
+            && (c.elite_support < patience
                 || leadership_review && c.council_support < government.council_threshold.max(45))
         {
             c.government_number = c
