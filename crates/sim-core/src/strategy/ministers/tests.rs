@@ -146,8 +146,11 @@ fn an_election_and_a_coup_treat_old_ministers_differently() {
     assert!(!voted.former.iter().any(harsh));
     assert!(after(Arrival::Coup).former.iter().any(harsh));
     // The same side goes on after a death, and some of its people stay.
-    let mourned = after(Arrival::Death);
-    assert!(mourned.ministers.iter().any(|m| old.contains(&m.name)));
+    for came in [Arrival::Death, Arrival::TermLimit] {
+        let next = after(came);
+        assert!(next.ministers.iter().any(|m| old.contains(&m.name)));
+        assert!(next.former.iter().all(|f| f.fate == Fate::Retired));
+    }
 }
 /// Somebody who has just left does not come back as a stranger of the same name.
 #[test]
@@ -155,7 +158,7 @@ fn nobody_new_is_called_like_somebody_who_left() {
     for player in ["GBR", "CHN", "SAU", "ZAF"] {
         let (content, mut w) = campaign(player);
         let me = w.player.clone();
-        for came in [Arrival::Death, Arrival::Party, Arrival::Crown] {
+        for came in [Arrival::Death, Arrival::Circle, Arrival::Crown] {
             let next = format!("Somebody {}", came.label());
             w.welcome(&content, &me, came, Some(next));
             w.cabinet_daily(&content);
@@ -221,6 +224,31 @@ fn nobody_reads_the_same_cabinet_card_twice_in_five_years() {
     w.day = CampaignDay::new(w.day.units() + 6 * 365);
     w.cabinet_trouble(&content);
     assert_eq!(w.st().decisions[0].event, "cabinet:leaving:3");
+}
+/// An inquiry looks for whoever talked, and there is nothing to look for once they are gone.
+#[test]
+fn a_leak_belongs_to_the_minister_who_talked() {
+    let (content, mut w) = campaign("ZAF");
+    let leak = |w: &mut World| {
+        w.st_mut().decisions.clear();
+        w.table_card(&content, "cabinet:leak:4".into());
+        assert_eq!(w.st().decisions.len(), 1);
+    };
+    leak(&mut w);
+    assert!(w.read_lately("cabinet:leak:2"));
+    w.vacate(Post::Defence, Fate::Retired);
+    assert_eq!(w.st().decisions.len(), 1);
+    w.vacate(Post::Industry, Fate::Retired);
+    assert!(w.st().decisions.is_empty());
+    // A save from before the name was noted still has its card.
+    assert!(w.cabinet_card(&content, "cabinet:leak").is_some());
+}
+#[test]
+fn a_government_taken_over_in_play_has_its_cabinet_at_once() {
+    let (content, mut w) = campaign("ZAF");
+    w.take_over(&content, &CountryId("CUB".into()));
+    assert_eq!(w.cabinet_table().unwrap().ministers.len(), 7);
+    w.validate(&content).unwrap();
 }
 /// The cabinet shares the four cards of a year with everything else that wants an answer.
 #[test]
