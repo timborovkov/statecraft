@@ -154,11 +154,13 @@ Not played for this review; taken from the documents and the [war screen](images
 ## Suggested order
 
 1. **Clean the first impression:** 50, 51, 15, 16, 22, 10, 18. Small changes to existing rules.
-2. **One country as a model:** build 1 to 4, 7, 14, 25, 40 and 41 for Britain only, and let people play it.
-3. **Screens around it:** 31 to 34, once it is known what the player needs most.
-4. **The rest of the world:** carry over what worked, first to countries with their own focus tree.
+2. **One country as a model:** build 1 to 4, 7, 14, 25, 40 and 41 for Britain only.
+3. **Play it through:** play Britain's first hour with both steps together, record it and fix what is dull, confusing
+   or broken.
+4. **Screens around it:** 31 to 34, once it is known what the player needs most.
+5. **The rest of the world:** carry over what worked, first to countries with their own focus tree.
 
-The second step is the real test. If Britain is not gripping with faces, storylines and hard choices,
+Playing it through is the real test. If Britain is not gripping with faces, storylines and hard choices,
 the plan is wrong, and it is better to learn that from one country than from 174.
 
 These limits stay: an open world without quick wins, a slow clock, no event tied to its real date,
@@ -166,14 +168,14 @@ crises that good policy can prevent, and campaigns that differ.
 
 ## How to tell whether it works
 
-Let five people who do not know the game play for an hour, and watch without helping. The
-[playtest guide](playtest-guide.md) says how.
+Play Britain's first hour in the real game with the first two steps together, record it, and fix what is dull,
+confusing or broken. No outside playtesters are needed.
 
-- Do they make a decision they care about in the first five minutes?
-- Can they name two leaders and say what they want?
-- Can they tell what happened as a story?
-- How many cards do they click away unread?
-- Do they want to go on after the hour?
+- Is there a decision that matters in the first five minutes?
+- Can two leaders be named, with what they want?
+- Can what happened be told as a story?
+- How many cards ask to be clicked away unread?
+- Is there a reason to go on after the hour?
 
 ## What others learned
 
