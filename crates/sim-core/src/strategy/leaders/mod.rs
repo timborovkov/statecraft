@@ -200,6 +200,9 @@ pub struct LeaderState {
     pub leaders: BTreeMap<CountryId, Leader>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub struggles: BTreeMap<CountryId, Struggle>,
+    /// The player has announced their resignation. It takes effect with the next day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resigning: Option<WayOut>,
     /// Oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub past: Vec<PastLeader>,

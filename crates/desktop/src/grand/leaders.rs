@@ -268,7 +268,10 @@ pub(crate) fn step_down(ui: &mut Ui, content: &Content, world: &World) -> Option
             .filter(|w| voted || w.0 == WayOut::Succession)
         {
             let action = StrategyAction::Leader(LeaderOrder::Resign { exit });
-            let warning = format!("{} leaves office today. This cannot be taken back.", l.name);
+            let warning = format!(
+                "{} leaves office tomorrow. This cannot be taken back.",
+                l.name
+            );
             outcome =
                 confirm_order_button(ui, content, world, action, label, "door_open", &warning)
                     .or(outcome.take());

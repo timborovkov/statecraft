@@ -82,6 +82,11 @@ impl World {
         if self.leader_of(id).is_none() {
             self.meet_leader(content, id);
         }
+        if id == &self.player
+            && let Some(exit) = self.ld_mut().resigning.take()
+        {
+            return self.resign(content, exit);
+        }
         self.settle_struggle(content, id)?;
         let Some(l) = self.leader_of(id).cloned() else {
             return Ok(());
@@ -605,7 +610,7 @@ impl World {
         order: &LeaderOrder,
     ) -> Result<(), String> {
         match order {
-            LeaderOrder::Resign { exit } => self.resign(content, *exit)?,
+            LeaderOrder::Resign { exit } => self.ld_mut().resigning = Some(*exit),
             LeaderOrder::Back { claimant } => {
                 let s = self
                     .ld_mut()

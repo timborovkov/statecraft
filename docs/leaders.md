@@ -57,7 +57,7 @@ its officers begin to plot.
 
 ## Stepping down
 
-You can resign on the Government page and play on as whoever follows. The country, the day and everything
+You can resign on the Government page and play on as whoever follows, from the next day. The country, the day and everything
 under way stay the same.
 
 | System | What happens |

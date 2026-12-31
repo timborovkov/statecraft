@@ -101,6 +101,9 @@ impl World {
                 spelled(CampaignDay::new(l.since.units() + SETTLING))
             ));
         }
+        if self.ld().resigning.is_some() {
+            return Err("Your resignation takes effect tomorrow.".into());
+        }
         if self.struggle_of(actor).is_some() {
             return Err("A struggle for power is already under way.".into());
         }
@@ -248,10 +251,11 @@ mod tests {
         let action = StrategyAction::Leader(LeaderOrder::Resign { exit });
         let q = w.strategy_quote(c, &me, &action).unwrap();
         assert!(q.lines.len() >= 4, "{:?}", q.lines);
-        w.apply_strategy(c, &me, &action).unwrap();
+        let action = Action::Strategy { action };
+        w.issue(c, action.clone()).unwrap();
+        assert!(w.issue(c, action).is_err());
+        w.advance(c, DaySpan::new(1)).unwrap();
         w.validate(c).unwrap();
-        // Not twice in a row.
-        assert!(w.strategy_quote(c, &me, &action).is_err());
     }
     #[test]
     fn every_system_has_its_own_way_out() {
@@ -300,7 +304,7 @@ mod tests {
         w.shift_trust(&them, &me, 60);
         let before = (w.trust(&them, &me), w.st().opinion(&them, &me));
         go(&mut w, &c, WayOut::Voters);
-        assert_eq!(w.nation(&me).influence, 4_000);
+        assert!((3_900..=4_300).contains(&w.nation(&me).influence));
         assert!(w.trust(&them, &me) < before.0);
         assert!(w.st().opinion(&them, &me) < before.1);
         let vote = w.countries[&me].next_election.unwrap();

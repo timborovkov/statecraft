@@ -70,6 +70,7 @@ impl World {
             command,
             from: from.clone(),
         });
+        state.leaders.resigning = None;
         state.ambition_days = 0;
         state.ambition_won = None;
         // The computer had these answers ready; the player gives their own.
