@@ -129,6 +129,27 @@ impl Chain {
         })
     }
 }
+/// Stands before a word that was just filled in.
+const MARK: char = '\u{1}';
+/// Gives a word that was filled in a capital where it opens a sentence.
+fn sentence_case(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut parts = text.split(MARK);
+    out.push_str(parts.next().unwrap_or_default());
+    for part in parts {
+        let before = out.trim_end();
+        let mut letters = part.chars();
+        match letters.next() {
+            Some(first) if before.is_empty() || before.ends_with(['.', '?', '!']) => {
+                out.extend(first.to_uppercase());
+                out.push_str(letters.as_str());
+            }
+            _ => out.push_str(part),
+        }
+    }
+    out
+}
+
 impl World {
     /// Whether every country the story names is part of this campaign. A smaller world
     /// does not have them all.
@@ -155,7 +176,12 @@ impl World {
                 Part::Near => {
                     let rules = content.strategy.as_ref()?;
                     let list = (rules.nation(id)?.neighbours.iter())
-                        .filter(|c| self.cast_open(id, c) && Some(*c) != cast.rival.as_ref())
+                        .filter(|c| self.cast_open(id, c))
+                        .filter(|c| {
+                            ![&cast.rival, &cast.friend]
+                                .iter()
+                                .any(|o| o.as_ref() == Some(*c))
+                        })
                         .map(|c| (self.scale(content, c), c.clone()));
                     cast.near = Some(pick(self, &key, 3, list.collect())?);
                 }
@@ -226,8 +252,9 @@ impl World {
         let best = |(v, c): &(i64, CountryId)| (v + 40 * i64::from(ally(c)), c.clone());
         list.into_iter().max_by_key(best).map(|(_, c)| c)
     }
+    /// The neighbour with whom relations are worst.
     fn cast_rival(&self, content: &Content, id: &CountryId) -> Option<CountryId> {
-        (self.countries.keys())
+        (content.strategy.as_ref()?.nation(id)?.neighbours.iter())
             .filter(|c| self.cast_open(id, c) && self.st().opinion(id, c) <= -10)
             .min_by_key(|c| {
                 let weight = i64::from(self.scale(content, c).max(1).ilog2()) * 3;
@@ -299,7 +326,7 @@ impl World {
         let mut out = text.to_string();
         for (key, word) in words {
             if out.contains(key) {
-                out = out.replace(key, &word);
+                out = sentence_case(&out.replace(key, &format!("{MARK}{word}")));
             }
         }
         out
@@ -309,4 +336,12 @@ impl StoryRun {
     pub(super) fn cast_as(&mut self, cast: StoryCast) {
         self.cast = (!cast.is_empty()).then_some(cast);
     }
+}
+
+#[test]
+fn a_filled_in_word_opens_a_sentence_with_a_capital() {
+    let text =
+        format!("{MARK}the party asks. {MARK}the party and {MARK}the town wait? {MARK}iron.");
+    let expected = "The party asks. The party and the town wait? Iron.";
+    assert_eq!(sentence_case(&text), expected);
 }

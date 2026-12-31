@@ -47,10 +47,10 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).echo(&[
                 (Did("rails_tea"), "The two thirds arrive on time, with a jar of pickled mushrooms."),
                 (Did("rails_uncoupled"), "Your carriage is the town's library now."),
-                (Did("rails_troops"), "The soldiers have been there for a year, and half of them have married."),
+                (Did("rails_troops"), "The soldiers are still there, and half of them are engaged."),
                 (Did("rails_everywhere"), "Four hundred towns have a dining car by now, and two of them have a train."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("export_offensive", "You wanted to live from more than oil and gas, and the rails were laid before the factories."), ("rus_far_east", "You sent rails to the Far East, to places that maps had left blank.")]),
+    ]).grows(&[("export_offensive", "You wanted to live from more than oil and gas, and the rails were laid before the factories."), ("rus_far_east", "You set out to develop the Far East, and the rails reached places that maps had left blank.")]),
 
     chain("deed_band", "The Brass Band of Pit Seven", Nation("POL"), &[], &[
         step("note", "The Tuba Stays Below", "music",
@@ -107,9 +107,9 @@ pub(super) static CHAINS: &[Chain] = &[
 
     chain("deed_auction", "An Auction on Television", Nation("UKR"), &[], &[
         step("bid", "One Bidder and His Cousin", "coins",
-            "The largest steelworks in the country is to be sold, and there are two sealed offers. One is from a businessman who owns a football club, a bank and several opinions of members of parliament. The other is from his cousin. They differ by one hryvnia. A clerk in the privatisation office has quietly added a third envelope, from abroad, for six times the sum.",
+            "An old steelworks on the Dnipro is to be sold, and there are two sealed offers. One is from a businessman who owns a brewery, a bank and the opinions of several important people. The other is from his cousin. They differ by one hryvnia. A clerk in the privatisation office has quietly added a third envelope, from abroad, for twice the sum.",
             &[
-                choose("Open all three on television", "On Saturday evening, after the football.")
+                choose("Open all three on television", "On Saturday evening, after the weather.")
                     .does(&[Mood(Of::Civic, 6), Now(EliteSupport, -7), Legit(3)]).mark("auction_saturday").told("You had the three offers opened on television.").then("hammer", 50, 90),
                 choose("Sell to the cousin", "He offered one hryvnia more.")
                     .does(&[Now(Cash, 5), Now(EliteSupport, 6), Mood(Of::Civic, -7)]).mark("auction_cousin").told("You sold the steelworks to the cousin.").then("hammer", 60, 110),
@@ -140,11 +140,12 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Labour, 11), Mood(Of::Business, -8), Now(EliteSupport, -7)]).mark("auction_shares").told("You gave the steelworks to the people behind the crane.").then("after", 80, 140),
             ]).echo(&[
                 (Did("auction_saturday"), "Half of the country remembers the third envelope from television."),
+                (Did("auction_cousin"), "The cousin has paid for the works, and these men have come to take delivery."),
                 (Did("auction_withdrawn"), "The works still belongs to the state, which nobody in there seems to have noticed."),
                 (Did("auction_guards"), "The clerk has gone to the works with his two guards, and is standing at the gate."),
             ]).act(Act::Climax),
         step("after", "The List", "scroll",
-            "The clerk has handed in a list. On it are nine hundred factories, mines and harbours that were sold in ten years, each with the price, the buyer, and what it was worth. He has written in pencil, so that you can change something. The parliament would like to discuss it on a day when nobody is there. The businessman would like to buy the pencil.",
+            "The clerk has handed in a list. On it are nine hundred factories, mines and harbours that were sold in ten years, each with the price, the buyer, and what it was worth. He has written in pencil, so that you can change something. A commission would like to discuss it on a day when nobody is there. The businessman would like to buy the pencil.",
             &[
                 choose("Print the list", "In ink, in every newspaper, and begin at the top.")
                     .pay(10, 0).does(&[Legit(7), Mood(Of::Civic, 8), Now(EliteSupport, -9), Mood(Of::Business, -3)]).told("The list has been printed in ink. Number four has already brought something back."),
@@ -163,7 +164,7 @@ pub(super) static CHAINS: &[Chain] = &[
 
     chain("deed_fourteen", "Number Fourteen", Nation("TUR"), &[], &[
         step("sand", "Shells in the Concrete", "house",
-            "Your inspectors are testing every apartment house along the fault line. At number fourteen in a street in Istanbul one of them scraped a pillar with a key, and seashells fell out. The concrete was mixed with sand from the beach. Sixty families live there. The builder has put up two hundred such houses, and three football grounds, and is a generous friend of your party.",
+            "Your inspectors are testing every apartment house along the fault line. At number fourteen in a street in Istanbul one of them scraped a pillar with a key, and seashells fell out. The concrete was mixed with sand from the beach. Sixty families live there. The builder has put up two hundred such houses, and three football grounds, and is a generous friend of your government.",
             &[
                 choose("Clear number fourteen", "Tonight, sixty families, into hotels.")
                     .pay(0, 4).does(&[Now(Approval, 2), Now(EliteSupport, -3)]).mark("fourteen_cleared").told("You had number fourteen cleared overnight.").then("two_hundred", 50, 90),
@@ -183,7 +184,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(3, 2).does(&[Mood(Of::Civic, 4), Mood(Of::Professionals, -2)]).mark("fourteen_drill").told("You had the quarter practise with whistles and helmets.").then("tremor", 70, 120),
             ]).act(Act::Turn),
         step("tremor", "Nine Seconds at Night", "warning",
-            "At 3:07 in the morning the ground moved for nine seconds. It was not the great one. Most of the city has turned over in bed. Number fourteen has knelt down on its left side, slowly, like a camel, and four houses in the next street have not knelt but fallen. There is dust, and there are whistles. The builder's aeroplane has asked for permission to take off.",
+            "At twenty to five in the morning the ground moved for nine seconds. It was not the great one. Most of the city has turned over in bed. Number fourteen has knelt down on its left side, slowly, like a camel, and four houses in the next street have not knelt but fallen. There is dust, and there are whistles. The builder's aeroplane has asked for permission to take off.",
             &[
                 choose("Go and dig", "The builder's aeroplane stays on the ground.")
                     .odds(55, Desk, &[(Did("fourteen_drill"), 12, "people know where to go, and have whistles"), (Did("fourteen_sealed"), 10, "most of the houses were empty"), (Did("fourteen_word"), -14, "you had taken his word for it"), (Did("fourteen_keys"), 8, "half of the families had already moved")],
@@ -227,7 +228,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, -3), With("TUR", 2), Now(EliteSupport, -4)]).mark("goat_flat").told("You offered the widow a flat in Athens.").then("flagpole", 50, 90),
             ]).act(Act::Opening),
         step("flagpole", "A Pole with Two Flags", "megaphone",
-            "Journalists have landed on the islet, by helicopter, and put up a flag. The next day other journalists came, by a different helicopter, and put up another. The widow uses the pole for her washing. Four warships are now lying in the bay, two of each. In the evenings the crews can hear each other's radios. The goats have stopped giving milk.",
+            "A yacht club has landed on the islet and put up a flag. The next day a rowing club came from the other side and put up another. The widow uses the pole for her washing. Four warships are now lying in the bay, two of each. In the evenings the crews can hear each other's radios. The goats have stopped giving milk.",
             &[
                 choose("Withdraw both ships if they do", "At the same minute. The widow has a clock.")
                     .pay(9, 0).odds(50, Abroad, &[(Did("goat_three"), 12, "three goats have come back once before"), (Did("goat_hay"), -6, "they remember the patrol boat")], &[With("TUR", 8), Now(Tension, -2)], &[With("TUR", -5), Now(Tension, 2)])
@@ -269,7 +270,7 @@ pub(super) static CHAINS: &[Chain] = &[
 
     chain("deed_savings", "The Box under the Bed", Nation("SRB"), &[], &[
         step("counter", "Forty Thousand Marks", "bank",
-            "You promised to give back the savings that the banks had swallowed, and now the savers have come. First in the queue is a seamstress. She sewed in Stuttgart for twenty-six years, and has a savings book for forty thousand marks from a state that no longer exists, at a bank that no longer exists, in a currency that soon will not. Behind her there are four million others.",
+            "You promised to give back the savings that the banks had swallowed, and now the savers have come. First in the queue is a seamstress. She sewed in Stuttgart for twenty-six years, and has a savings book for forty thousand marks from a state that no longer exists, at a bank that no longer exists, in the currency of another country. Behind her there are four million others.",
             &[
                 choose("Pay the smallest books first", "Whoever had little has waited longest.")
                     .pay(0, 14).does(&[Now(Approval, 5), Legit(4), Mood(Of::Business, -3)]).mark("savings_small").told("You paid back the smallest savings books first.").then("vault", 70, 120),
@@ -278,8 +279,8 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Find out where the money went", "It was there. Four million people brought it.")
                     .pay(8, 0).does(&[Mood(Of::Civic, 5), Now(EliteSupport, -5)]).mark("savings_search").told("You had a search begun for the savers' money.").then("vault", 60, 110),
             ]).act(Act::Opening),
-        step("vault", "Cyprus, Second Floor", "search",
-            "The money has left tracks. It went by the suitcase, by air, to an office on the second floor above a shoe shop in Nicosia. From there it went to eight countries, and in part came home again: as a radio station, as a shopping centre, as a very large wedding. The man who carried the suitcases sells ice cream today, and would talk, if somebody would give him a passport.",
+        step("vault", "Trieste, Second Floor", "search",
+            "The money has left tracks. It went by the suitcase, by night train, to an office on the second floor above a shoe shop in Trieste. From there it went to eight countries, and in part came home again: as a radio station, as a shopping centre, as a very large wedding. The man who carried the suitcases sells ice cream today, and would talk, if somebody would give him a passport.",
             &[
                 choose("Give him the passport", "And buy two scoops.")
                     .does(&[Now(EliteSupport, -6), Mood(Of::Civic, 5), Legit(2)]).mark("savings_scoops").told("You gave the man with the suitcases a passport.").then("owners", 60, 110),
