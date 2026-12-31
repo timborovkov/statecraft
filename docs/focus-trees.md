@@ -50,6 +50,7 @@ choices stop binding. What was finished stays finished.
 Rewards go through the systems that already exist, with their own rules and votes:
 
 - a bill before parliament, or a decree where there is none
+- a [debt brake](public-finance.md) that limits every yearly deficit
 - a claim, a hotter or calmer flashpoint, progress in talks
 - an offer of a pact or treaty, an embassy, an organisation, a rivalry
 - a factory, a production method, a great project, a technology or research help

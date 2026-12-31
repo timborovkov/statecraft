@@ -76,7 +76,7 @@ impl World {
             .filter(|c| c.has(SanctionMeasure::Finance))
             .count()
     }
-    fn wars_home(&self, id: &CountryId) -> i32 {
+    pub(super) fn wars_home(&self, id: &CountryId) -> i32 {
         self.st().wars_of(id).count() as i32
     }
     /// Every reason behind the rating, largest first. The sum is the credit score.
@@ -154,7 +154,12 @@ impl World {
             },
         );
         if p.office.rule == BudgetRule::Brake {
-            add("Debt brake", 4);
+            // A rule that was broken convinces nobody until a year is kept again.
+            let watch = p.office.watch.as_ref();
+            match watch.is_some_and(|w| w.broken || w.doubted) {
+                true => add("A broken budget rule", -3),
+                false => add("Debt brake", 4),
+            }
         }
         add(
             "Past defaults",

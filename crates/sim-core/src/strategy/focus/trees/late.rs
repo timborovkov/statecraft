@@ -53,7 +53,7 @@ pub(super) const GBR: FocusLate = FocusLate {
         focus("gbr_home_waters", WOR, "Home Waters Defence", "anchor", 170, "Strengthen patrols around ports, pipelines and undersea cables.").any(&["gbr_carriers", "gbr_quiet_service"]).not(&["gbr_two_seas"]).needs(&[C::TensionAbove(30)])
             .gives(&[R::Service(B::Signals, 1), R::Gain(E::Navy, 7), R::Region("europe", 3), R::Toward("RUS", -4)]),
         focus("gbr_wider_union", STA, "Federal United Kingdom", "arrows_merge", 210, "Give all four nations equal places in a federal settlement. Whitehall loses much of its work.").any(&["gbr_two_seas", "gbr_home_waters", "gbr_second_chamber"]).needs(&[C::Finished(24)])
-            .gives(&[R::Unrest(-8), R::Legitimacy(8), R::Gain(E::Approval, 5), R::Foothold("IRL", 6), R::Group(G::CivilService, -8), R::Gain(E::Administration, -3)]),
+            .gives(&[R::Law(S::FederalStates), R::Unrest(-8), R::Legitimacy(8), R::Gain(E::Approval, 5), R::Foothold("IRL", 6), R::Group(G::CivilService, -8), R::Gain(E::Administration, -3)]),
     ],
     spirits: &[
         spirit("gbr_front_doors", "Wider Home Ownership", "key", "New construction creates work and gives more households a home of their own.", &[(E::PublicMood, 2), (E::Production, 2)], End::Years(12)),

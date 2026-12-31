@@ -105,6 +105,8 @@ fn of_reward(plan: &FocusPlan, reward: &FocusReward) -> Vec<Part> {
         R::Spirit(key) => spirit(key, 1),
         R::EndSpirit(key) => spirit(key, -1),
         R::Law(law) => of_law(law),
+        // Spending is watched from then on.
+        R::BudgetRule => vec![of_effect(EffectKind::PublicMood, -1, None)],
         R::Heat(at, v) => vec![part(format!("dispute {at:?}"), -v, 4)],
         R::Talks(at, v) => vec![part(format!("dispute {at:?}"), v, 4)],
         R::Cohesion(v) => vec![part("cohesion", v, 10)],

@@ -9,11 +9,11 @@ pub(super) const TREE: FocusTree = FocusTree {
     motto: "Between Europe, the Atlantic, and renewal at home",
     limbs: ["City and Industry", "Towns and Services", "Westminster", "Europe and the Ocean", "The Forces"],
     trunk: [
-        local("Binding Budget Rules", "Anchor fiscal credibility with binding borrowing rules. Unions expect cuts to public pay.", &[R::Group(G::Labour, -4)]),
+        local("Binding Budget Rules", "Put a limit on yearly deficits into law. Lenders trust it, unions expect cuts, and breaking it costs you trust.", &[R::BudgetRule, R::Group(G::Labour, -4)]),
         local("Replacement for North Sea Gas", "Prepare for the end of North Sea gas with pipelines and storage, paid for through household energy bills.", &[R::Gain(E::Approval, -2)]),
         local("Food Safety Reform", "Tighten biosecurity and inspections to rebuild confidence in British food. Small farms struggle with the paperwork.", &[R::Group(G::Professionals, 4), R::Group(G::Farmers, -5)]),
         local("Financial Services Exports", "Promote financial and legal services across global markets. Manufacturing towns complain that the pound suits only the City.", &[R::Factory(Good::Services), R::Group(G::Labour, -5)]),
-        local("Freedom of Information", "Give the public a right to see government records. Officials fear that nobody will write honest advice again.", &[R::Group(G::Civic, 4), R::Group(G::CivilService, -6)]),
+        local("Freedom of Information", "Give the public a right to see government records. Officials fear that nobody will write honest advice again.", &[R::Law(S::OpenRecords), R::Group(G::CivilService, -4)]),
         local("A Delivery Unit", "Track departmental targets from an office beside the prime minister. The departments resent the supervision.", &[R::Group(G::CivilService, -5)]),
         local("Youth Employment Programme", "Guarantee work, an apprenticeship or training to every young jobseeker, paid for by a levy on large companies.", &[R::Group(G::Labour, 4), R::Group(G::Business, -5)]),
         local("Diplomatic Expansion", "Open embassies and trade missions in emerging regions, while newspapers ask why the money does not go to hospitals.", &[R::Gain(E::Approval, -2)]),
@@ -44,8 +44,8 @@ pub(super) const TREE: FocusTree = FocusTree {
         // Towns and services
         focus("gbr_2", SOC, "Creative Industries Plan", "music", 75, "Back music, film and design as national exports. Factory towns ask why studios are helped first.").all(&["social_contract"])
             .gives(&[R::World(3), R::Gain(E::Prestige, 3), R::Factory(Good::Services), R::Group(G::Labour, -4)]),
-        focus("gbr_hospitals", SOC, "NHS Modernisation", "first_aid", 160, "Expand hospital capacity, recruit medical staff, and cut waiting times across the health service.").all(&["social_contract"])
-            .gives(&[R::Law(S::UniversalCare), R::Gain(E::PublicMood, 1), R::Group(G::Professionals, 6), R::Gain(E::Cash, -25)]),
+        focus("gbr_hospitals", SOC, "NHS Modernisation", "first_aid", 160, "Build hospital capacity, recruit staff and cut waiting times. Companies pay part of it through higher contributions.").all(&["social_contract"])
+            .gives(&[R::Gain(E::PublicMood, 2), R::Gain(E::Approval, 3), R::Group(G::Professionals, 6), R::Group(G::Business, -5), R::Gain(E::Cash, -25)]),
         focus("gbr_melting_pot", SOC, "Open Labour Market", "door_open", 110, "Open skilled and service labour migration to fill workforce shortages and drive urban growth.").all(&["gbr_2"]).not(&["gbr_borders"])
             .gives(&[R::Law(S::OpenDoor), R::Spirit("gbr_newcomers"), R::Group(G::Faith, -5)]).lean(4),
         focus("gbr_borders", SOC, "Points-Based Immigration", "barricade", 110, "Introduce strict points-based entry controls prioritising high-skill visas and tighter border enforcement.").all(&["gbr_2"]).not(&["gbr_melting_pot"])

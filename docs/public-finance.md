@@ -28,6 +28,13 @@ Open it from the treasury, or press B.
   3% of GDP a year by itself.
 - **Other tools.** Early repayment, buy-backs at the market price, a one-off tax rebate, and a
   debt brake that lifts the rating but turns your own side against new borrowing.
+- **The debt brake binds.** From the day it becomes law, a budget year of 360 days may end at most 3% of GDP
+  below where it began, counting cash, savings and debt together. The debt office shows the deficit, the room
+  left and the end of the year; an order that would go over the limit says so before you give it. A breach
+  costs 5 to 8 legitimacy for two years, and more the next time. Business and professionals remember it, and
+  the rating loses the trust the rule had earned until a full year is kept. A year within the rule earns a
+  little legitimacy. A war suspends it. The 3% limit and the prices are authored, not taken from a law.
+  A planned budget names the day on which its deficit would break the rule.
 - **Limit.** Nobody lends beyond 150% of a year's output.
 
 ## Rates

@@ -646,6 +646,10 @@ impl World {
         }
         self.face_refusal(content, actor, action)?;
         let mut quote = self.quote_order(content, state, rules, nation, actor, action)?;
+        if quote.cash.0 > 0 {
+            let warning = self.budget_warning(content, actor, quote.cash.0);
+            quote.lines.extend(warning);
+        }
         for line in &mut quote.lines {
             *line = with_articles(line);
         }

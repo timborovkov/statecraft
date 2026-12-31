@@ -4,6 +4,7 @@
 mod alliances;
 mod basic_law;
 mod bubbles;
+mod budget_rule;
 mod casus;
 mod cheats;
 mod cities;

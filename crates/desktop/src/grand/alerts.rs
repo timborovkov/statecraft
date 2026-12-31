@@ -88,6 +88,23 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             );
         }
     }
+    if let Some(room) = world.budget_room(content, me)
+        && !room.broken
+        && !room.suspended
+        && room.deficit * 3 > DEFICIT_LIMIT * 2
+    {
+        add(
+            "scales",
+            BRASS_BRIGHT,
+            "Close to breaking the budget rule".into(),
+            format!(
+                "The deficit since the budget year began is {:.1}% of GDP; 3% is allowed. {} is left.",
+                room.deficit as f64 / 100.0,
+                theme::money(room.left.0)
+            ),
+            AlertTarget::Finance,
+        );
+    }
     if !state.decisions.is_empty() {
         let first = state
             .decisions

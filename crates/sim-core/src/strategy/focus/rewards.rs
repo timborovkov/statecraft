@@ -43,6 +43,8 @@ pub enum FocusReward {
     EndSpirit(&'static str),
     /// Put a bill on the table; the usual votes follow.
     Law(Statute),
+    /// The debt brake becomes law and binds every budget year.
+    BudgetRule,
     Claim(&'static str),
     Heat(FlashpointId, i32),
     Talks(FlashpointId, i32),
@@ -107,6 +109,7 @@ impl FocusReward {
             Self::Region(..) | Self::Foothold(..) => "map_pin",
             Self::Spirit(_) | Self::EndSpirit(_) => "flag_banner",
             Self::Law(_) => "gavel",
+            Self::BudgetRule => "scales",
             Self::Claim(_) => "map",
             Self::Heat(_, v) if *v > 0 => "fire",
             Self::Heat(..) | Self::Talks(..) => "dove",
@@ -273,6 +276,12 @@ impl World {
                 } else {
                     format!("The ruling circle takes up a law: {}", law.label())
                 }
+            }
+            R::BudgetRule if self.budget_room(content, id).is_some() => {
+                "The debt brake is law already: +10 influence instead".into()
+            }
+            R::BudgetRule => {
+                "The debt brake becomes law: a yearly deficit above 3% of GDP costs trust".into()
             }
             R::Claim(code) => format!(
                 "A public case against {}, ready for use in a demand or worse",
@@ -446,6 +455,13 @@ impl World {
                     };
                     self.event(id, false, text);
                 }
+            }
+            R::BudgetRule if self.budget_room(content, id).is_some() => {
+                plain(self, EffectKind::Influence, 10, None);
+            }
+            R::BudgetRule => {
+                self.set_budget_rule(id, BudgetRule::Brake);
+                self.event(id, true, format!("{source}: the debt brake becomes law."));
             }
             R::Claim(code) => self.prepare_case(content, id, code),
             R::Heat(at, v) => self.focus_stir_flashpoint(*at, *v, 0),

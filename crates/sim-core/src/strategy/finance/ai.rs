@@ -198,7 +198,16 @@ impl World {
                     rule: BudgetRule::Brake,
                 },
             );
-        } else if rule == BudgetRule::Brake && share < 4000 && self.ai_chance(id, "brake", 2) {
+        } else if rule == BudgetRule::Brake
+            && (share < 4000
+                || self
+                    .purse(id)
+                    .office
+                    .watch
+                    .as_ref()
+                    .is_some_and(|w| w.breaches > 1))
+            && self.ai_chance(id, "brake", 2)
+        {
             self.finance_agreed(
                 content,
                 id,
