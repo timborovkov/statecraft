@@ -138,6 +138,57 @@ fn britain_hears_from_its_neighbours_and_partners_and_reads_why() {
     world.validate(&content).unwrap();
 }
 
+/// Great powers, poor states, one-party states and islands all get the same rules.
+#[test]
+fn every_kind_of_country_hears_from_those_who_matter_to_it() {
+    let content = Content::grand_strategy_world().unwrap();
+    let players = ["USA", "RUS", "CHN", "NGA", "HTI", "PRK", "SAU", "NZL"];
+    std::thread::scope(|scope| {
+        for (seed, code) in players.into_iter().enumerate() {
+            let content = &content;
+            scope.spawn(move || {
+                let mut world = World::new(content, id(code), 1 + seed as u64).unwrap();
+                let mut seen = BTreeSet::new();
+                for _ in 0..90 {
+                    world.advance(content, DaySpan::new(1)).unwrap();
+                    for o in &st(&world).statecraft.offers {
+                        let StatecraftOfferKind::Treaty(d) = &o.kind else {
+                            continue;
+                        };
+                        let lists = [
+                            (&o.from, &world.player, &d.give),
+                            (&world.player, &o.from, &d.want),
+                        ];
+                        for (giver, taker, list) in lists {
+                            for a in list.iter().filter(|_| !seen.contains(&o.id)) {
+                                let fits = world.sensible_article(content, giver, taker, a);
+                                assert!(fits, "{code}: {a:?} from {}", giver.0);
+                            }
+                        }
+                    }
+                    for (number, p) in desk(&world, content) {
+                        if seen.insert(number) {
+                            assert!(
+                                p.why.len() > 20 && p.why.ends_with('.'),
+                                "{code}: {}",
+                                p.what
+                            );
+                            if let Some(from) = &p.from {
+                                assert!(
+                                    world.heard(content, from),
+                                    "{code}: {} {}",
+                                    from.0,
+                                    p.what
+                                );
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+}
+
 #[test]
 fn a_lost_vote_is_a_chance_to_bargain_or_to_take_a_stand() {
     let content = Content::grand_strategy_bundled().unwrap();

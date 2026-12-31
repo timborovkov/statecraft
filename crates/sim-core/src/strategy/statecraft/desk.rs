@@ -365,7 +365,21 @@ impl World {
                         )
                     })
                 }),
-            A::TradeAccess => {
+            A::Trade(TradeArticle::SupplyContract { good, .. }) => {
+                let n = self.national_industry(taker)?;
+                let k = good.index();
+                let part = n.made[k] * 100 / n.need[k].max(1);
+                let what = good.label().to_lowercase();
+                (part < 80).then(|| format!("{who} makes only {part}% of the {what} that it uses."))
+            }
+            // Whoever is let into the market wants the customers.
+            A::TradeAccess
+            | A::Trade(
+                TradeArticle::TariffCut { .. }
+                | TradeArticle::ImportQuota { .. }
+                | TradeArticle::MostFavoured
+                | TradeArticle::FreeTrade,
+            ) => {
                 let times = self.gdp(content, giver) / self.gdp(content, taker).max(1);
                 (times >= 2).then(|| {
                     format!(
@@ -661,6 +675,7 @@ impl World {
                 | A::Favour
                 | A::CouncilSupport
                 | A::Cash { size: 1 }
+                | A::Trade(_)
         )
     }
     /// Whether a letter goes to the tray. It keeps its date and never stops the clock.
@@ -759,7 +774,7 @@ impl World {
             || self.hottest_dispute(&self.player, from).is_some()
     }
     /// Whether a government would write to the player about this article at all.
-    pub(super) fn worth_a_letter(
+    pub(in crate::strategy) fn worth_a_letter(
         &self,
         content: &Content,
         from: &CountryId,
