@@ -468,6 +468,9 @@ impl GameApp {
                 )
                 .wrap(),
             );
+            if let Some(line) = sim_core::first_line(&self.selected) {
+                list(ui, "envelope", BRASS_BRIGHT, "On the first day", &[line]);
+            }
             let problems = |ui: &mut egui::Ui| {
                 list(ui, "warning", WARN, "What to worry about", &brief.problems);
             };

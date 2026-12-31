@@ -52,7 +52,7 @@ mod world;
 
 pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
-pub use openings::FirstSituation;
+pub use openings::{FirstSituation, first_line};
 pub use view::*;
 
 use super::*;
@@ -479,7 +479,6 @@ mod prelude {
 }
 fn chains() -> impl Iterator<Item = &'static Chain> {
     [
-        openings::CHAINS,
         europe::CHAINS,
         russia::CHAINS,
         americas::CHAINS,
@@ -504,6 +503,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
     ]
     .into_iter()
     .flatten()
+    .chain(openings::opening_chains())
 }
 /// National chains written for one power.
 pub(in crate::strategy) fn own_chains(code: &str) -> usize {

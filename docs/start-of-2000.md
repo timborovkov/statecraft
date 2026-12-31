@@ -22,9 +22,19 @@ party; the campaign now opens with the [Speaker of the House](https://en.wikiped
 
 ## First situations
 
-A country can open with a problem of its own: a decision card that waits on 1 January 2000. The
-situation is sourced. The answers, their prices, their effects and the second card are invented, as in
-every [story](stories.md). The table lists the countries whose first card is written by hand.
+Every playable country opens with a problem of its own: a decision card that waits on 1 January 2000. What
+the card says about the country is sourced. The answers, their prices, their effects and the second card are
+invented, as in every [story](stories.md#first-situations).
+
+`data/first-situations-2000.json` holds one row for each of the 174 countries: the story it opens with, the
+scene the card begins with and the sentence that greets the player. Most scenes rest on the row of the same
+country in the [world table](world-countries.md), with its political sources and its statistics for 2000.
+Where a scene says more than that row, or the country has none, the row names its own pages under
+`sources`. The greeting sums up the scene and adds colour, such as an impatient minister; only the scene is
+a statement about the real country. The statistics are those of the year 2000, so a scene that speaks of
+rising prices or of people without work uses the figure of the year that begins.
+
+The first card of the United Kingdom is written for that country alone:
 
 | Country | What the first card says | Source |
 |---|---|---|

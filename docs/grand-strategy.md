@@ -91,8 +91,8 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
 
 - **Guided tour.** Offered on the opening card and in the Guide. Its few steps solve the
   [first problem of the country](stories.md#first-situations): what a decision costs, the letter itself,
-  the national focus that answers it in the long run, and the clock. In a country that opens without one,
-  the step about the letter is left out. Leave at any step and pick it up later from the Guide.
+  the national focus that answers it in the long run, and the clock. Leave at any
+  step and pick it up later from the Guide.
 - **Notes.** After the tour, a short note explains power, laws, building, research, envoys, deals and
   trouble, each when you first open its page or first need it. It points at the real button and goes
   once you have given the order or pressed "Got it". "No more notes" ends them. What you have read is
@@ -113,8 +113,8 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
 - **Good first countries.** The start screen names six easy or steady starts beside the menu, each with
   a sentence on the kind of game it gives, in the order of their names. One click selects the country. The choice is a design
   judgement, like the ratings below.
-- **Country briefs.** The main menu rates how hard each start is and names its main problems
-  and a first plan. These ratings are design judgements, not measurements.
+- **Country briefs.** The main menu rates how hard each start is and names what waits on the first day, its
+  main problems and a first plan. These ratings are design judgements, not measurements.
 - **Saves.** The game saves itself every 30 days and keeps the four newest copies of a
   campaign and three January ones. It asks before loading or quitting would lose unsaved days.
 - **Stopping the clock.** The Campaign menu chooses what may stop the game: decisions and danger

@@ -2,7 +2,11 @@ use super::*;
 
 fn world(seed: u64, code: &str) -> (Content, World) {
     let content = Content::grand_strategy_bundled().unwrap();
-    let world = World::new(&content, CountryId(code.into()), seed).unwrap();
+    let mut world = World::new(&content, CountryId(code.into()), seed).unwrap();
+    // These tests look at one story, without the situation of the first day.
+    let me = world.player.clone();
+    *world.ledger_mut(&me) = StoryLedger::default();
+    world.st_mut().decisions.clear();
     (content, world)
 }
 fn rate(w: &mut World, id: &CountryId, rate: i32) {

@@ -7,7 +7,7 @@ fn quoted(content: &Content, world: &World, action: &StrategyAction) -> bool {
 }
 /// The focus that solves the first problem of the campaign, while it is not finished.
 pub fn goal(content: &Content, world: &World) -> Option<&'static NationalFocus> {
-    let goal = world.first_situation()?.goal;
+    let goal = world.first_goal(content)?;
     let path = world.focus_path(content, &world.player, goal);
     path.last()?;
     sim_core::focus_plan(&world.player)?.focus(goal)

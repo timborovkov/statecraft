@@ -14,6 +14,21 @@ fn content() -> &'static Content {
 fn start(code: &str) -> World {
     World::new(content(), CountryId(code.into()), 2000).unwrap()
 }
+/// The first letter is answered, so nothing covers the map.
+fn settled(code: &str) -> World {
+    let mut world = start(code);
+    answer(content(), &mut world);
+    world
+}
+fn answer(content: &Content, world: &mut World) {
+    let decision = world.first_situation().unwrap().decision.unwrap();
+    let action = StrategyAction::ResolveDecision {
+        decision,
+        option: 3,
+    };
+    let action = sim_core::Action::Strategy { action };
+    world.issue(content, action).unwrap();
+}
 fn later(code: &str, days: u32) -> World {
     let mut world = start(code);
     world.advance(content(), DaySpan::new(days)).unwrap();
@@ -26,6 +41,19 @@ fn app(ctx: &egui::Context, world: World) -> GameApp {
     // The opening card would cover everything these tests look at.
     app.shell.announced.insert((0, "opening".into()));
     app.world = Some(world);
+    app
+}
+/// Countries of every size, wealth and system of rule.
+const VARIED: [&str; 8] = ["GBR", "DEU", "PRK", "KEN", "SAU", "TON", "COD", "CHE"];
+/// All playable countries, also those built from tables.
+fn world_content() -> &'static Content {
+    static WORLD: OnceLock<Content> = OnceLock::new();
+    WORLD.get_or_init(|| Content::grand_strategy_world().unwrap())
+}
+fn anywhere(ctx: &egui::Context, code: &str) -> GameApp {
+    let world = World::new(world_content(), CountryId(code.into()), 2000).unwrap();
+    let mut app = app(ctx, world);
+    app.content = world_content().clone().into();
     app
 }
 fn folder(name: &str) -> PathBuf {
@@ -211,10 +239,8 @@ fn lessons_fit_the_system_of_rule() {
         let all = tour::Step::TOUR.into_iter().chain(tour::Step::NOTES);
         for step in all {
             let lesson = tour::lesson(step, content(), &world, "Space");
-            // Only a country with a first situation has a letter on the first day.
             let Some(lesson) = lesson else {
-                assert_eq!(step, tour::Step::Letter, "{code}");
-                continue;
+                panic!("{code} has no {step:?} lesson on the first day");
             };
             assert!(lesson.text.len() < 190, "{step:?}: {}", lesson.text);
         }
@@ -225,7 +251,7 @@ fn lessons_fit_the_system_of_rule() {
 fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
     for size in SIZES {
         let ctx = egui::Context::default();
-        let mut app = app(&ctx, start("DEU"));
+        let mut app = app(&ctx, settled("DEU"));
         app.tour_start(true);
         let words = settle(&ctx, &mut app, size);
         assert!(
@@ -258,73 +284,67 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
 }
 
 #[test]
-fn the_tour_solves_the_first_problem_on_the_first_day() {
-    for size in SIZES {
+fn the_tour_solves_the_first_problem_of_any_country_on_the_first_day() {
+    for (at, code) in VARIED.into_iter().enumerate() {
+        let size = SIZES[at % 2];
         let ctx = egui::Context::default();
-        let mut app = app(&ctx, start("GBR"));
+        let mut app = anywhere(&ctx, code);
         app.shell.announced.clear();
+        let title = letter(&app);
         click(&ctx, &mut app, size, "Show me around");
         // The letter waits until its price can be read.
         let words = settle(&ctx, &mut app, size);
-        assert!(
-            shows(&words, "What a decision costs"),
-            "{size:?}: {words:?}"
-        );
-        assert!(!shows(&words, "The Hospitals Are Full"));
+        assert!(shows(&words, "What a decision costs"), "{code}: {words:?}");
+        assert!(!shows(&words, &title), "{code}");
         click(&ctx, &mut app, size, "Open the letter");
         let words = settle(&ctx, &mut app, size);
-        assert!(
-            shows(&words, "The Hospitals Are Full"),
-            "{size:?}: {words:?}"
-        );
+        assert!(shows(&words, &title), "{code}: {words:?}");
         // Set aside, the letter stays the next step.
         click(&ctx, &mut app, size, "Decide later");
-        assert!(shows(
-            &settle(&ctx, &mut app, size),
-            "Answer your first letter"
-        ));
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, "Answer your first letter"), "{code}");
         click(&ctx, &mut app, size, "Open the letter");
-        assert!(shows(
-            &settle(&ctx, &mut app, size),
-            "The Hospitals Are Full"
-        ));
-        let world = app.world.as_ref().unwrap();
-        let decision = world.first_situation().unwrap().decision.unwrap();
-        let answer = StrategyAction::ResolveDecision {
-            decision,
-            option: 1,
-        };
-        app.carry_out(grand::Outcome::Order(answer));
+        assert!(shows(&settle(&ctx, &mut app, size), &title), "{code}");
+        let situation = app.world.as_ref().unwrap().first_situation().unwrap();
+        app.carry_out(grand::Outcome::Order(StrategyAction::ResolveDecision {
+            decision: situation.decision.unwrap(),
+            option: 3,
+        }));
         // The next step leads towards a lasting answer.
         let words = settle(&ctx, &mut app, size);
-        assert!(shows(&words, "Choose a national focus") && shows(&words, "Well done."));
-        let world = app.world.as_ref().unwrap();
-        let goal = suggest::goal(content(), world).unwrap();
         assert!(
-            words.iter().any(|(w, _)| w.contains(goal.name)),
-            "{words:?}"
+            shows(&words, "Choose a national focus") && shows(&words, "Well done."),
+            "{code}: {words:?}"
         );
+        let world = app.world.as_ref().unwrap();
         assert_eq!(world.day.units(), 0, "all of it on the first day");
-        let first = suggest::focus(content(), world).unwrap().id;
-        let path = world.focus_path(content(), &world.player, goal.id);
-        assert!(path.contains(&first));
+        let goal = suggest::goal(world_content(), world).unwrap();
+        assert!(shows(&words, goal.name), "{code}: {}", goal.name);
+        let first = suggest::focus(world_content(), world).unwrap().id;
+        let path = world.focus_path(world_content(), &world.player, goal.id);
+        assert!(path.contains(&first), "{code}");
         app.carry_out(grand::Outcome::Order(suggest::begin(first)));
         assert!(shows(&settle(&ctx, &mut app, size), "Let time run"));
         click(&ctx, &mut app, size, "Next");
-        assert!(shows(
-            &settle(&ctx, &mut app, size),
-            "The bill for the winter"
-        ));
+        let words = settle(&ctx, &mut app, size);
+        let ahead = situation.ahead.split_whitespace().take(3);
+        let ahead = ahead.collect::<Vec<_>>().join(" ");
+        assert!(shows(&words, &ahead), "{code}: {words:?}");
         click(&ctx, &mut app, size, "Start governing");
         assert!(app.guidance.saved.finished && app.guidance.saved.notes);
     }
+}
+fn letter(app: &GameApp) -> String {
+    let world = app.world.as_ref().unwrap();
+    let open = &world.strategy.as_ref().unwrap().decisions[0];
+    world.decision_card(&app.content, open).unwrap().title
 }
 
 #[test]
 fn a_page_explains_itself_once_when_it_is_first_opened() {
     let size = SIZES[0];
     let ctx = egui::Context::default();
-    let mut app = app(&ctx, start("DEU"));
+    let mut app = app(&ctx, settled("DEU"));
     // Players who never asked for the tour are left alone.
     app.tab = Tab::Research;
     assert!(!shows(&settle(&ctx, &mut app, size), "Got it"));
@@ -347,34 +367,34 @@ fn a_page_explains_itself_once_when_it_is_first_opened() {
 
 #[test]
 fn the_welcome_names_the_first_problem_and_comes_before_its_letter() {
-    for size in SIZES {
+    for (at, code) in VARIED.into_iter().enumerate() {
+        let size = SIZES[at % 2];
         let ctx = egui::Context::default();
-        let mut app = app(&ctx, start("GBR"));
+        let mut app = anywhere(&ctx, code);
         app.shell.announced.clear();
+        let title = letter(&app);
+        let lead = app.world.as_ref().unwrap().first_situation().unwrap().lead;
         let words = settle(&ctx, &mut app, size);
-        assert!(shows(&words, "Your mandate begins") && shows(&words, "Flu is filling"));
-        assert!(!shows(&words, "The Hospitals Are Full"), "{words:?}");
+        assert!(shows(&words, "Your mandate begins"), "{code}: {words:?}");
+        assert!(shows(&words, lead), "{code}: {words:?}");
+        assert!(!shows(&words, &title), "{code}");
         click(&ctx, &mut app, size, "Continue");
         let words = settle(&ctx, &mut app, size);
-        assert!(
-            shows(&words, "The Hospitals Are Full"),
-            "{size:?}: {words:?}"
-        );
+        assert!(shows(&words, &title), "{code}: {words:?}");
         assert!(!shows(&words, "Your mandate begins"));
     }
-    let ctx = egui::Context::default();
-    let mut app = app(&ctx, start("DEU"));
-    app.shell.announced.clear();
-    let words = settle(&ctx, &mut app, SIZES[0]);
-    assert!(shows(&words, "Your mandate begins") && !shows(&words, "Flu"));
 }
 
-/// Countries of every size, wealth and system of rule.
-const VARIED: [&str; 8] = ["GBR", "DEU", "PRK", "KEN", "SAU", "TON", "COD", "CHE"];
-fn anywhere(code: &str) -> World {
-    static WORLD: std::sync::LazyLock<Content> =
-        std::sync::LazyLock::new(|| Content::grand_strategy_world().unwrap());
-    World::new(&WORLD, CountryId(code.into()), 2000).unwrap()
+#[test]
+fn the_start_screen_says_what_waits_in_every_kind_of_country() {
+    for code in VARIED {
+        let ctx = egui::Context::default();
+        let mut app = anywhere(&ctx, code);
+        app.world = None;
+        let words = settle(&ctx, &mut app, (1440.0, 940.0));
+        let line = sim_core::first_line(&CountryId(code.into())).unwrap();
+        assert!(shows(&words, line), "{code}: {words:?}");
+    }
 }
 
 fn rail(app: &GameApp) -> Vec<&'static str> {
@@ -652,8 +672,7 @@ fn main_numbers_explain_themselves() {
 fn every_map_mode_can_be_chosen_from_the_menu() {
     let ctx = egui::Context::default();
     let size = (1600.0, 1000.0);
-    // A country without a letter on its first day, which would cover the map.
-    let mut app = app(&ctx, start("DEU"));
+    let mut app = app(&ctx, settled("DEU"));
     click(&ctx, &mut app, size, "Political");
     let words = settle(&ctx, &mut app, size);
     for lens in grand::lens::Lens::ALL {
@@ -685,9 +704,7 @@ fn pages_grow_in_every_kind_of_country_and_none_stays_out_of_reach() {
     let size = SIZES[0];
     for code in VARIED {
         let ctx = egui::Context::default();
-        let mut app = app(&ctx, start("DEU"));
-        app.content = Content::grand_strategy_world().unwrap().into();
-        app.world = Some(anywhere(code));
+        let mut app = anywhere(&ctx, code);
         settle(&ctx, &mut app, size);
         let first = rail(&app).len();
         assert!(first <= 4, "{code}: {:?}", rail(&app));

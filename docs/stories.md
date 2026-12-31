@@ -65,12 +65,47 @@ causes and without a date. The pack itself is unchanged; see
 
 ### First situations
 
-A country can open with a story of its own instead of waiting for one. Its first card lies on the desk on
+Every playable country opens with a story instead of waiting for one. Its first card lies on the desk on
 1 January 2000, after the welcome, which names the problem. Its second card comes a month or so after the
-answer, as soon as no other decision is open. Neither the first card nor the wait takes room from the
-pace of the other stories, and the story is never drawn by lot. Computer governments do not have one, and a country
-without one opens as before. The rules read one table, `OPENINGS` in
-`openings.rs`, and know no country by name. A campaign saved before first situations existed does not get one.
+answer, as soon as no other decision is open, and remembers the answer. Neither the first card nor the wait
+takes room from the pace of the other stories, and the story is never drawn by lot. Computer governments do
+not have one. A campaign saved before first situations existed does not get one.
+
+One table says which country opens with which story, `data/first-situations-2000.json`; the rules read it and
+know no country by name. Countries in the same position share a story. Its first card begins with a scene of
+their own, so no two countries read the same first card, while the answers and the second card are shared.
+A country in a position like no other can have a story of its own. So far that is the United Kingdom, with
+A Winter of Flu.
+
+| Story | About | Countries |
+|---|---|---:|
+| The War at Home | a war inside the country | 11 |
+| The Unquiet Border | soldiers at a border that is not quiet, or beyond it | 9 |
+| The Crown and the Voices | a crown and those who ask for a say | 4 |
+| The Barracks and the Ballot | soldiers who govern | 3 |
+| One Source of Income | a state that lives from one source of income | 11 |
+| The Inner Circle | a small circle around one leader or party | 5 |
+| The Creditors' Letter | old loans | 6 |
+| Money to Spare | a rich country at peace | 13 |
+| A Classroom without a Teacher | children without teachers | 2 |
+| Looking for Work | people without work | 9 |
+| A Peace on Paper | a peace that is still young | 10 |
+| The Other Side of the Line | a part of the country outside its control | 5 |
+| Guests without a Date | refugees in the country or from it | 3 |
+| The Year of the Vote | a vote in the coming year | 15 |
+| The Result Nobody Accepts | a result that one side rejects | 5 |
+| New Names on the Doors | a new government or a change of office | 5 |
+| A File That Will Not Close | a crime, accident or contract that waits for answers | 7 |
+| Under One Roof | communities under one roof | 12 |
+| After Dark | crime and gangs | 4 |
+| Money That Melts | prices that run away | 5 |
+| The Price of a Meal | the cost of living | 2 |
+| The List from Brussels | the road into the European Union | 6 |
+| The Open Door | opening to world trade | 3 |
+| What Must Be Rebuilt | rebuilding after a disaster | 6 |
+| Before the Next Harvest | food that does not last | 3 |
+| A Quiet Emergency | an illness few talk about | 3 |
+| The Next Ship | islands and coasts that live from the harbour | 6 |
 
 ### Awaited occasions
 

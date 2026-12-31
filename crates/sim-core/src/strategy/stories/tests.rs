@@ -269,7 +269,9 @@ fn every_card_is_written_out_in_plain_words() {
         }
         for word in text.split('{').skip(1) {
             assert!(
-                word.starts_with("place}") || word.starts_with("country}"),
+                ["place}", "country}", "scene}"]
+                    .iter()
+                    .any(|w| word.starts_with(w)),
                 "{here}"
             );
         }

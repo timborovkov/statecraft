@@ -164,6 +164,7 @@ impl World {
             );
         with_articles(
             &text
+                .replace("{scene}", openings::scene_of(id))
                 .replace("{place}", &place)
                 .replace("{country}", &name(content, id)),
         )
