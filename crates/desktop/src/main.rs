@@ -1018,6 +1018,10 @@ impl GameApp {
             self.map_inspection(ctx);
         } else {
             self.main_menu(ctx);
+            if self.world.is_some() {
+                // The campaign begins here: do not show it on top of the menu for a frame.
+                ctx.request_discard("the menu gave way to a campaign");
+            }
         }
         let reset_scroll = std::mem::take(&mut self.shell.reset_scroll);
         self.docked_panel(ctx, reset_scroll);
