@@ -674,6 +674,7 @@ impl World {
                 let election_due = self.countries[id].next_election == Some(self.day);
                 let previous_government = self.countries[id].government_number;
                 if content.strategy.is_some() {
+                    self.leaders_daily(content, id)?;
                     self.form_government(content, id)?;
                 }
                 if self.day.units().is_multiple_of(30)
@@ -685,6 +686,7 @@ impl World {
                         self.record_electoral_poll(content, id, previous_government);
                     }
                 }
+                self.leaders_follow(content, id);
                 self.sync_electoral_mandate(content, id);
                 self.undertaking_succession(id);
                 self.territorial_succession(id);

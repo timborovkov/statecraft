@@ -810,6 +810,7 @@ impl World {
             (g * 5 / h.max(1) - 5).clamp(-6, 12),
         );
         a.add("Pride", -self.temper(content, host) / 6);
+        self.leader_answers(guest, host, Matter::Bases, &mut a);
         a
     }
     fn costs_acceptance(

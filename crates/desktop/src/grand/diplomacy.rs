@@ -535,6 +535,10 @@ fn profile(
     let me = &world.player;
     let ranking = world.power_ranking(content);
     let mut outcome = None;
+    theme::section(ui, "Who leads");
+    leaders::leader_card(ui, content, world, other);
+    theme::section(ui, "Who could come next");
+    leaders::who_next(ui, content, world, other);
     theme::section(ui, "What they want");
     council::interests(ui, content, world, other);
     theme::section(ui, "Balance of power");

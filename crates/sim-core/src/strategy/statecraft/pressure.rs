@@ -99,6 +99,8 @@ impl World {
             (self.energy_leverage(foe, me) / 60).min(14),
         );
         self.embassy_pressure(me, foe, &mut a);
+        self.leader_answers(foe, me, Matter::GiveWay, &mut a);
+        self.leader_asks(foe, Matter::GiveWay, &mut a);
         if self.is_competitive(content, me) {
             a.add("Voters fear a war", crisis.escalation / 9);
         } else {
@@ -164,6 +166,7 @@ impl World {
         a.add("Danger of war", crisis.escalation / 5);
         a.add("Quiet understandings", crisis.goodwill / 2);
         a.add("Trust", self.trust(me, foe) / 8);
+        self.leader_answers(foe, me, Matter::Compromise, &mut a);
         a
     }
     /// Which way an uncommitted government leans; positive favours the claimant.

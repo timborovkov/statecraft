@@ -830,7 +830,8 @@ impl World {
             .strategy
             .as_ref()
             .and_then(|s| s.nation(id))
-            .map_or(0, |n| n.assertiveness)
+            .map_or(0, |n| n.assertiveness + self.leader_drive(id))
+            .max(0)
     }
     fn is_nuclear(&self, content: &Content, id: &CountryId) -> bool {
         self.nuclear_power(content, id)

@@ -200,6 +200,7 @@ impl World {
         let player = self.player.clone();
         match action {
             StrategyAction::Politics(order) => self.politics_apply(content, id, order, &quote)?,
+            StrategyAction::Leader(order) => self.leader_apply(id, order)?,
             StrategyAction::Industry(order) => self.industry_apply(content, id, order, &quote)?,
             StrategyAction::Statecraft(order) => {
                 self.statecraft_apply(content, id, order, &quote)?

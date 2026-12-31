@@ -158,6 +158,7 @@ impl World {
         if s.is_rival(a, b) || s.is_rival(b, a) {
             add("Declared rivalry", -12);
         }
+        parts.extend(self.leader_outlook(a, b));
         parts.extend(self.interest_opinion(a, b));
         parts
     }

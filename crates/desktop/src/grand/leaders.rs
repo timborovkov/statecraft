@@ -1,0 +1,185 @@
+//! The people at the top: a card for a head of government, who could follow them, and a
+//! struggle for power while it lasts.
+use super::*;
+
+fn trait_look(t: LeaderTrait) -> (&'static str, Color32) {
+    match t {
+        LeaderTrait::Proud => ("crown_simple", BRASS_BRIGHT),
+        LeaderTrait::Cautious => ("shield", INFO),
+        LeaderTrait::Bold => ("lightning", WARN),
+        LeaderTrait::Vengeful => ("sword", BAD),
+        LeaderTrait::Forgiving => ("hand_heart", GOOD),
+        LeaderTrait::Dealmaker => ("handshake", GOOD),
+        LeaderTrait::Principled => ("scales", INFO),
+        LeaderTrait::Suspicious => ("eye", WARN),
+    }
+}
+/// One chip for each trait; what to expect stands in the tip.
+pub(crate) fn trait_chips(ui: &mut Ui, traits: &[LeaderTrait]) {
+    for t in traits {
+        let (icon, color) = trait_look(*t);
+        chip(ui, icon, t.label(), color).on_hover_text(t.note());
+    }
+}
+/// The face of a leader until portraits are drawn: the sign of the strongest trait.
+fn medallion(p: &Painter, rect: Rect, traits: &[LeaderTrait]) {
+    theme::plate(p, rect);
+    let (icon, color) = traits.first().map_or(("user", BRASS), |t| trait_look(*t));
+    glyph(p, rect.center(), icon, rect.height() * 0.56, color);
+}
+/// "47 years old · in office since 2 May 1997" and how they got there.
+fn career(world: &World, l: &Leader) -> String {
+    let mut parts = vec![];
+    if let Some(age) = world.leader_age(l) {
+        parts.push(format!("{age} years old"));
+    }
+    if l.came != Arrival::Opening {
+        parts.push(format!("in office since {}", short_date(l.since)));
+        parts.push(lower_first(l.came.label()));
+    }
+    let mut text = parts.join(" · ");
+    if let Some(first) = text.get(..1) {
+        let first = first.to_uppercase();
+        text.replace_range(..1, &first);
+    }
+    text
+}
+fn lower_first(text: &str) -> String {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
+}
+/// Name, age, temperament and what they feel about the player's country.
+pub(crate) fn leader_card(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
+    let title = world.office_title(content, id);
+    let Some(l) = world.leader_of(id) else {
+        let (_, who) = government(content, world, id);
+        ui.label(RichText::new(who).font(bold(15.0)).color(PARCHMENT));
+        note(
+            ui,
+            "Several people share power here, so no one temperament decides.",
+        );
+        return;
+    };
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 12.0;
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(58.0), Sense::hover());
+        medallion(ui.painter(), rect, &l.traits);
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.label(RichText::new(title).font(body(12.5)).color(MUTED));
+            ui.label(
+                RichText::new(&l.name)
+                    .font(display(22.0))
+                    .color(BRASS_BRIGHT),
+            );
+            let career = career(world, l);
+            if !career.is_empty() {
+                note(ui, career);
+            }
+        });
+    });
+    ui.add_space(4.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+        trait_chips(ui, &l.traits);
+        if l.illness.is_some() {
+            chip(ui, "first_aid", "Seriously ill", BAD)
+                .on_hover_text("Recovery, resignation or worse: it will be clear within months.");
+        }
+        if world.struggle_of(id).is_some() {
+            chip(ui, "swap", "Struggle for power", BAD)
+                .on_hover_text("Nobody is sure who will lead this country next.");
+        }
+        for (who, warm) in [(&l.warm_to, true), (&l.wary_of, false)] {
+            let Some(who) = who else { continue };
+            let them = if who == &world.player {
+                "you".to_owned()
+            } else {
+                name_of(content, &who.0)
+            };
+            let (icon, text, color) = if warm {
+                (
+                    "handshake",
+                    format!("Wants a fresh start with {them}"),
+                    GOOD,
+                )
+            } else {
+                ("x_circle", format!("Has little time for {them}"), BAD)
+            };
+            chip(ui, icon, &text, color);
+        }
+    });
+    for t in &l.traits {
+        note(ui, format!("{}: {}", t.label(), t.note()));
+    }
+}
+/// The people who might take over, with their temperament, so that an election abroad can
+/// be judged before it is held.
+pub(crate) fn who_next(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
+    let list = world.prospects(content, id);
+    if list.is_empty() {
+        if world.crowned(content, id) {
+            note(
+                ui,
+                "The crown passes to the first in line, not to the people below.",
+            );
+        }
+        return;
+    }
+    let vote = world.countries.get(id).and_then(|c| c.next_election);
+    if let Some(day) = vote {
+        note(ui, format!("Next election by {}.", short_date(day)));
+    }
+    for p in list {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(5.0, 4.0);
+            ui.label(RichText::new(&p.name).font(bold(14.0)).color(PARCHMENT));
+            ui.label(RichText::new(&p.role).font(body(13.0)).color(MUTED));
+            trait_chips(ui, &p.traits);
+        });
+    }
+}
+/// The contest inside a ruling circle, with a button behind each claimant.
+pub(crate) fn struggle(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+    let me = &world.player;
+    let s = world.struggle_of(me)?;
+    let mut outcome = None;
+    theme::section(ui, "Struggle for power");
+    note(
+        ui,
+        format!(
+            "No heir was agreed. The ruling circle decides in {}. You go on governing through whoever wins.",
+            span(days_left(world, s.until))
+        ),
+    );
+    let odds = world.struggle_odds(me);
+    for (i, c) in s.claimants.iter().enumerate() {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(6.0, 4.0);
+            ui.label(RichText::new(&c.name).font(bold(15.0)).color(BRASS_BRIGHT));
+            let place = if i == 0 {
+                "holds the office"
+            } else {
+                "claimant"
+            };
+            ui.label(
+                RichText::new(format!("{place} · {}% likely", odds[i]))
+                    .font(body(13.0))
+                    .color(MUTED),
+            );
+            trait_chips(ui, &world.traits_of(content, me, &c.name));
+        });
+        if s.backed == Some(i) {
+            note(ui, "Your government stands behind them.");
+        } else if s.backed.is_none() {
+            let action = StrategyAction::Leader(LeaderOrder::Back { claimant: i });
+            let label = format!("Back {}", c.name);
+            outcome =
+                order_button(ui, content, world, action, &label, "hand_fist").or(outcome.take());
+        }
+        ui.add_space(3.0);
+    }
+    outcome
+}

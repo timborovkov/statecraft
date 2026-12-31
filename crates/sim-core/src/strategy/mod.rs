@@ -28,6 +28,7 @@ mod handover;
 mod independence;
 mod industry;
 mod lag;
+mod leaders;
 mod nuclear;
 mod politics;
 mod population;
@@ -61,6 +62,7 @@ pub use handover::*;
 pub use independence::*;
 pub use industry::*;
 pub use lag::*;
+pub use leaders::*;
 pub use nuclear::*;
 pub use politics::*;
 pub use population::*;
@@ -236,6 +238,9 @@ pub struct StrategyState {
     /// Disasters, epidemics, protection against them and the climate.
     #[serde(default, skip_serializing_if = "ShockState::is_empty")]
     pub shocks: ShockState,
+    /// Heads of government as people.
+    #[serde(default, skip_serializing_if = "LeaderState::is_empty")]
+    pub leaders: LeaderState,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -479,6 +484,7 @@ pub enum StrategyAction {
         target: String,
     },
     Politics(PoliticsOrder),
+    Leader(LeaderOrder),
     Industry(IndustryOrder),
     Statecraft(StatecraftOrder),
     Theatre(TheatreOrder),
@@ -681,6 +687,7 @@ impl StrategyState {
             cheats: CheatState::default(),
             routes: RouteState::default(),
             shocks: ShockState::default(),
+            leaders: LeaderState::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

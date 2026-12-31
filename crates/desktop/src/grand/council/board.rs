@@ -364,7 +364,7 @@ pub(in crate::grand) fn demands(
 }
 /// Both leaders, their backers and the demand between them.
 fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 118.0), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 134.0), Sense::hover());
     let p = ui.painter();
     let mid = rect.center().x;
     // Each side glows in its own colour, and the glow grows with the tension.
@@ -413,6 +413,12 @@ fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
             PARCHMENT,
             third - 10.0,
         );
+        if let Some(l) = world.leader_of(leader) {
+            let said = format!("{}: {}", l.name, traits_said(&l.traits));
+            let half = mid - rect.left() - 14.0;
+            let at = Pos2::new(edge, rect.top() + 80.0);
+            line(p, at, anchor, &said, body(13.0), MUTED, half);
+        }
         for (i, b) in c.backers(claimant).iter().take(7).enumerate() {
             let step = 25.0 * i as f32 + 12.0;
             let x = if claimant { edge + step } else { edge - step };

@@ -798,6 +798,9 @@ fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, 
             ),
             opinion_color(opinion),
         );
+        if let Some(l) = world.leader_of(from) {
+            leaders::trait_chips(ui, &l.traits);
+        }
     });
 }
 /// A single-button card for war, peace and ambition news. `code` picks the flag.

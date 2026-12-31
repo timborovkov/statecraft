@@ -25,6 +25,7 @@ mod independence;
 mod industry;
 mod korea_canada;
 mod laws;
+mod leaders;
 mod nuclear;
 mod organisations;
 mod parties;

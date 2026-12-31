@@ -17,6 +17,7 @@ mod focus_tree;
 pub mod industry;
 pub mod intelligence;
 mod labs;
+pub(crate) mod leaders;
 pub mod lens;
 pub mod military;
 pub mod movements;

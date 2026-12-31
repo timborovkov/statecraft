@@ -706,6 +706,7 @@ impl World {
             StrategyAction::Charter(order) => return self.charter_terms(content, actor, order),
             StrategyAction::SelfRule(order) => return self.self_rule_terms(content, actor, order),
             StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
+            StrategyAction::Leader(order) => return self.leader_terms(actor, order),
             StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
             StrategyAction::Statecraft(order) => {
                 return self.statecraft_terms(content, actor, order);
@@ -1478,6 +1479,8 @@ impl World {
         if self.nuclear_outcast(actor) {
             a.add("You used nuclear weapons", -45);
         }
+        self.leader_answers(actor, target, Matter::Pact(pact), &mut a);
+        self.leader_asks(actor, Matter::Pact(pact), &mut a);
         self.embassy_reasons(actor, target, Some(pact), &mut a);
         a.add(
             "Your international standing",

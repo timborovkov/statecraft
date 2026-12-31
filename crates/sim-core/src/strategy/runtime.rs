@@ -800,6 +800,7 @@ impl World {
         self.rebels_valid()?;
         self.independence_valid()?;
         self.charters_validate()?;
+        self.leaders_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);

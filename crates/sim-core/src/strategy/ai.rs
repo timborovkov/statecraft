@@ -35,6 +35,7 @@ impl World {
             .as_ref()
             .and_then(|s| s.nation(id))
             .map_or(0, |n| n.assertiveness);
+        let base = (base + self.leader_drive(id)).max(0);
         match self.st().difficulty {
             Difficulty::Relaxed => base * 3 / 4,
             Difficulty::Standard => base,
