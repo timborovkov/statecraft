@@ -754,7 +754,7 @@ fn a_page_waits_for_the_situation_and_not_for_the_name() {
     let offered = |world: World| {
         let ctx = egui::Context::default();
         let mut app = app(&ctx, start("DEU"));
-        app.content = Content::grand_strategy_world().unwrap().into();
+        app.content = world_content().clone().into();
         app.world = Some(world);
         settle(&ctx, &mut app, size);
         let nuclear = ctx.data(|d| d.get_temp(egui::Id::unique("military-nuclear")));
@@ -763,13 +763,13 @@ fn a_page_waits_for_the_situation_and_not_for_the_name() {
         let warned = app.shell.marks.iter().any(|(tab, _)| *tab == Tab::Finance);
         (nuclear.unwrap_or(true), pages[0], pages[1], warned)
     };
-    let content = Content::grand_strategy_world().unwrap();
+    let content = world_content();
     for code in VARIED {
-        let world = anywhere(code);
+        let world = World::new(content, CountryId(code.into()), 2000).unwrap();
         let me = world.player.clone();
         let owes =
-            world.debt_share(&content, &me) >= 6_000 || world.debt_trouble(&content, &me).is_some();
-        let armed = world.nuclear_power(&content, &me);
+            world.debt_share(content, &me) >= 6_000 || world.debt_trouble(content, &me).is_some();
+        let armed = world.nuclear_power(content, &me);
         let (nuclear, finance, military, warned) = offered(world.clone());
         assert_eq!((nuclear, finance), (armed, owes || warned), "{code}");
         // The same country in the other position sees the other pages.
@@ -782,7 +782,7 @@ fn a_page_waits_for_the_situation_and_not_for_the_name() {
             }
         }
         powers.insert(me.clone(), arsenal);
-        let output = other.countries[&me].debt.0 * 10_000 / other.debt_share(&content, &me).max(1);
+        let output = other.countries[&me].debt.0 * 10_000 / other.debt_share(content, &me).max(1);
         let debt = &mut other.countries.get_mut(&me).unwrap().debt.0;
         *debt = output.max(*debt);
         let (nuclear, finance, same, _) = offered(other);
