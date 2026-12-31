@@ -217,6 +217,27 @@ fn a_promise_can_be_given_and_is_then_watched() {
         focus: first.into(),
     };
     assert_eq!(order, StrategyAction::Focus(start));
+    // While another focus runs, the next one is queued, and the page then says so.
+    let mut busy = world.clone();
+    let other = (world.promise_offers(&content, &me).into_iter())
+        .find_map(|o| match &o.goal {
+            PromiseGoal::Focus(k) => {
+                let begin = world.focus_path(&content, &me, k)[0];
+                (begin != first).then(|| begin.to_string())
+            }
+            _ => None,
+        })
+        .expect("another road");
+    let focus = first.to_string();
+    for order in [
+        StrategyAction::Focus(FocusOrder::Start { focus: other }),
+        StrategyAction::Focus(FocusOrder::Queue { focus }),
+    ] {
+        busy.issue(&content, Action::Strategy { action: order })
+            .unwrap();
+    }
+    let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &busy);
+    has(&words, "waits in the plan");
     let law = (world.promise_offers(&content, &me).into_iter())
         .find(|o| matches!(o.goal, PromiseGoal::Law(_)))
         .unwrap();
