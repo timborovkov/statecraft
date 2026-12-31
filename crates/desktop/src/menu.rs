@@ -488,11 +488,13 @@ impl GameApp {
                 font,
                 BRASS_BRIGHT,
             );
+            let leader = format!("{} {}", d.office, d.executive);
+            let font = grand::snug(ui.painter(), &leader, theme::body(13.5), 10.0, room);
             ui.painter().text(
                 beside + Vec2::new(0.0, 39.0),
                 egui::Align2::LEFT_CENTER,
-                format!("{} {}", d.office, d.executive),
-                theme::body(13.5),
+                leader,
+                font,
                 PARCHMENT,
             );
             let inner = egui::Rect::from_min_max(

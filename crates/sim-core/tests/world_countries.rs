@@ -17,7 +17,7 @@ fn every_country_of_the_tables_is_complete() {
         content.countries.len(),
         15 + added_powers().count() + world_powers().count()
     );
-    assert_eq!(world_powers().count(), 150);
+    assert_eq!(world_powers().count(), 151);
     let gaps: Vec<String> = (content.countries.iter())
         .flat_map(|c| roster_gaps(&content, &c.id.0))
         .collect();
