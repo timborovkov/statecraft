@@ -430,7 +430,9 @@ impl World {
             .sc()
             .incidents
             .iter()
-            .filter(|i| &i.target == id && i.text.starts_with("Agents") && i.left < 0)
+            .filter(|i| {
+                &i.target == id && i.text.starts_with("Agents") && i.left < 0 && i.recent(self.day)
+            })
             .count() as i32;
         let base = if self.is_competitive(content, id) {
             1

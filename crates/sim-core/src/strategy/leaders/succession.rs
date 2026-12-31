@@ -319,6 +319,7 @@ impl World {
         self.move_up(id, &name);
         let mut leader = self.person(content, id, &name, number, came);
         if was != name {
+            self.deeds_pass_on(id);
             self.take_sides(content, id, &mut leader);
         } else if let Some(l) = &old {
             leader.since = l.since;

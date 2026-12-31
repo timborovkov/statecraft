@@ -544,6 +544,8 @@ fn profile(
     let mut outcome = None;
     theme::section(ui, "Who leads");
     leaders::leader_card(ui, content, world, other);
+    theme::section(ui, "What they remember of you");
+    leaders::remembered(ui, world, other);
     theme::section(ui, "Who could come next");
     leaders::who_next(ui, content, world, other);
     theme::section(ui, "What they want");

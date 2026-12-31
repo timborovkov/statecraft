@@ -5,9 +5,11 @@
 //! can read a leader before making an offer. Traits depend only on the seed, the country
 //! and the name, so the leader of an opposition party can be judged before the election.
 //! The rules are the same for elected leaders and dictators; who follows them is not.
+mod deeds;
 mod known;
 mod succession;
 use super::*;
+pub use deeds::*;
 pub use succession::*;
 
 simple_enum!(

@@ -785,6 +785,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
 fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, from: &CountryId) {
     let opinion = state.opinion(&world.player, from);
     let (_, leader) = government(content, world, from);
+    leaders::letter_words(ui, world, from);
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
         chip(ui, "user", &leader, MUTED);

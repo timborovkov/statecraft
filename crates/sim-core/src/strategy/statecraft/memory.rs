@@ -83,7 +83,7 @@ impl World {
         if actor == target || amount == 0 {
             return;
         }
-        let day = self.day;
+        let (day, player) = (self.day, self.player.clone());
         let list = &mut self.sc_mut().incidents;
         list.push(Incident {
             day,
@@ -92,9 +92,16 @@ impl World {
             text: text.into(),
             amount,
             left: amount,
+            about: None,
         });
         if list.len() > 240 {
-            list.remove(0);
+            // The least of them goes first: trifles between others before anything else.
+            let least = |i: &Incident| {
+                let mine = i.actor == player || i.target == player;
+                (leaders::depth_of(&i.text), mine, i.left.abs(), i.day)
+            };
+            let index = (0..list.len() - 1).min_by_key(|n| least(&list[*n]));
+            list.remove(index.unwrap_or(0));
         }
     }
     /// Whether two governments fell out over a chance incident in the last `days`.
@@ -316,6 +323,8 @@ impl World {
     /// An ally answered, or failed to answer, a call to arms.
     pub(in crate::strategy) fn call_answered(
         &mut self,
+        content: &Content,
+        war: u64,
         caller: &CountryId,
         ally: &CountryId,
         kept: bool,
@@ -328,6 +337,14 @@ impl World {
             self.shift_trust(caller, ally, -45);
             self.shift_world_trust(ally, caller, -8);
             self.remember(ally, caller, "Refused a call to arms", -20);
+        }
+        let foe = (self.st().war(war)).map(|w| match w.side(caller) {
+            Some(true) => w.defender.clone(),
+            _ => w.attacker.clone(),
+        });
+        if let Some(foe) = foe {
+            let war = format!("in the war against {}", name(content, &foe));
+            self.about(ally, caller, &war);
         }
     }
     pub(super) fn review_containment(&mut self, content: &Content, ids: &[CountryId]) {

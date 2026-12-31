@@ -84,6 +84,9 @@ impl Board {
     ) -> Option<Outcome> {
         let me = &world.player;
         face_off(ui, content, world, c);
+        if let Some(mine) = c.leads(me) {
+            leaders::letter_words(ui, world, c.leader(!mine));
+        }
         clock(ui, world, c);
         ui.add_space(2.0);
         nerves(ui, content, world, c);

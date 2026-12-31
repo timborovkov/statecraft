@@ -600,6 +600,8 @@ impl World {
                     self.strain(&c.ally, leader, &format!("{me} stood aside"), 25);
                     self.shift_trust(leader, &c.ally, -15);
                     self.incident(&c.ally, leader, "Stood aside when called", -12);
+                    let war = format!("in the war against {}", name(content, foe));
+                    self.about(&c.ally, leader, &war);
                     self.nation_mut(&c.ally).gain_prestige(-4);
                     let text = format!("{me} does not answer the call from {them}.");
                     self.world_news(&[&c.ally, leader], &text);
@@ -1284,7 +1286,7 @@ impl World {
                 } else {
                     let attacking = self.st().war(*war).and_then(|w| w.side(id)) == Some(true);
                     self.event(id, false, format!("{them} answers your second call."));
-                    self.call_answered(id, target, true);
+                    self.call_answered(content, *war, id, target, true);
                     self.join_war(content, *war, target, attacking);
                 }
             }

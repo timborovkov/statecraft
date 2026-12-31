@@ -115,6 +115,45 @@ pub(crate) fn leader_card(ui: &mut Ui, content: &Content, world: &World, id: &Co
         note(ui, format!("{}: {}", t.label(), t.note()));
     }
 }
+/// What the leader has to say about your conduct, in their words.
+pub(crate) fn letter_words(ui: &mut Ui, world: &World, from: &CountryId) {
+    let Some(line) = world.letter_line(from, &world.player) else {
+        return;
+    };
+    let good = world
+        .recalls(from, &world.player)
+        .is_some_and(|r| r.left > 0);
+    let color = if good { GOOD } else { WARN };
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let (mark, _) = ui.allocate_exact_size(Vec2::new(3.0, 20.0), Sense::hover());
+        ui.painter().rect_filled(mark, 1.0, color);
+        let text = RichText::new(format!("\u{201c}{line}\u{201d}"));
+        ui.add(egui::Label::new(text.font(body(14.5)).italics().color(PARCHMENT)).wrap());
+    });
+}
+/// Everything they still remember of you, and for how long that kind of deed counts.
+pub(crate) fn remembered(ui: &mut Ui, world: &World, them: &CountryId) {
+    let list = world.deeds_remembered(them, &world.player);
+    if list.is_empty() {
+        note(ui, "Nothing you did is on their mind.");
+    }
+    for r in list.iter().take(5) {
+        let color = if r.left > 0 { GOOD } else { BAD };
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(&r.words).font(body(14.0)).color(PARCHMENT));
+            ui.label(
+                RichText::new(theme::signed(i64::from(r.left)))
+                    .font(bold(14.0))
+                    .color(color),
+            );
+        });
+        note(
+            ui,
+            format!("{} · {}", theme::long_date(r.day), r.depth.label()),
+        );
+    }
+}
 /// The people who might take over, with their temperament, so that an election abroad can
 /// be judged before it is held.
 pub(crate) fn who_next(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {

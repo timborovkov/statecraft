@@ -417,12 +417,9 @@ impl World {
                 }
             }
             CrisisDemand::Reparations => {
-                if !self
-                    .sc()
-                    .incidents
-                    .iter()
-                    .any(|i| &i.actor == target && &i.target == actor && i.amount <= -8)
-                {
+                if !self.sc().incidents.iter().any(|i| {
+                    &i.actor == target && &i.target == actor && i.amount <= -8 && i.recent(self.day)
+                }) {
                     return Err(format!(
                         "{them} has done nothing recent that you could bill."
                     ));
