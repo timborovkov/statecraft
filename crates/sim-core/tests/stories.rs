@@ -146,7 +146,8 @@ fn thirty_years_in_a_giant_country_belong_to_its_stories() {
                 let mut waited = BTreeSet::new();
                 while world.day.units() < 30 * 365 {
                     let left = 30 * 365 - world.day.units();
-                    await_card(&mut world, content, left.min(180));
+                    // A waiting paper lapses after 30 days, so look at the desk more often.
+                    await_card(&mut world, content, left.min(20));
                     let shocks = &state(&world).shocks;
                     for d in &state(&world).decisions {
                         if d.waits() {
