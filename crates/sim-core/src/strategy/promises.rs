@@ -195,7 +195,14 @@ impl World {
                         )
                     }
                     Some(f) => {
-                        format!("Next: begin {}. {} left", f.name, count_focuses(path.len()))
+                        let left = count_focuses(path.len());
+                        let queued = (self.focus_record(&p.by))
+                            .is_some_and(|r| r.queue.iter().any(|q| q == f.id));
+                        if queued {
+                            format!("{} waits in the plan. {left} left", f.name)
+                        } else {
+                            format!("Next: begin {}. {left} left", f.name)
+                        }
                     }
                     None => "No road leads there any more".into(),
                 };
