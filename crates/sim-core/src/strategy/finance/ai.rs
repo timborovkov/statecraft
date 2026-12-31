@@ -309,18 +309,50 @@ impl World {
         out
     }
     /// What the debt office has to borrow: unpaid bills, principal due within half a year,
-    /// so that one large bond is met by several sales, and a quarter of the yearly deficit
-    /// unless a debt brake forbids it.
+    /// so that one large bond is met by several sales, and unless a debt brake forbids it a
+    /// quarter of the yearly deficit and a small reserve for bills that come unevenly.
     fn office_need(&self, content: &Content, id: &CountryId) -> i64 {
         let c = &self.countries[id];
+        let size = self.gdp(content, id);
         let soon = self.principal_in_cash(id, CampaignDay::new(self.day.units() + 180));
-        let quarter = if self.purse(id).office.rule == BudgetRule::Brake {
+        let ahead = if self.purse(id).office.rule == BudgetRule::Brake {
             0
         } else {
             let yearly = (-self.public_balance(content, id)).max(0);
-            yearly * self.gdp(content, id) / 10_000 / 4
+            yearly * size / 10_000 / 4 + size / 100
         };
-        c.arrears.0 + soon + quarter - c.available_cash().0
+        c.arrears.0 + soon + ahead - c.available_cash().0
+    }
+    /// The cheapest sale expected to bring in all that is needed, or else the one that
+    /// brings in most. Wary lenders take only a part, so the office asks for more than it
+    /// needs.
+    fn office_sale(&self, content: &Content, id: &CountryId, short: i64) -> Option<BondPlan> {
+        let size = self.gdp(content, id);
+        let need = short.max(size / 200);
+        let most = (size / 20).min(size * 3 / 2 - self.countries[id].debt.0);
+        // The mood of the day moves demand by ten, so a sale at 36 cannot fail.
+        let mut offers: Vec<(i64, BondPlan)> = [2, 3, 4, 5, 6]
+            .into_iter()
+            .map(|halves| (need * halves / 2).min(most))
+            .chain([need / 2, need / 4].map(|part| part.min(most)))
+            .filter(|amount| *amount > 0)
+            .flat_map(|amount| self.sale_plans(content, id, Money(amount), 36))
+            .map(|plan| {
+                let taken = i64::from(self.expected_demand(content, id, &plan));
+                (plan.amount.0 * taken / 100, plan)
+            })
+            .collect();
+        offers.sort_by_key(|(raised, plan)| {
+            let enough = *raised >= need;
+            (
+                !enough,
+                if enough { 0 } else { -raised },
+                plan.foreign,
+                plan.extra,
+                plan.amount.0,
+            )
+        });
+        offers.into_iter().next().map(|(_, plan)| plan)
     }
     /// The debt office of the player borrows for bills it could not pay otherwise, as long
     /// as lenders lend and unless it has orders to pay in cash. This is routine: it takes
@@ -334,24 +366,11 @@ impl World {
         if short <= 0 {
             return;
         }
-        let size = self.gdp(content, id);
         let rests = p.rests.get(MARKET_REST).is_some_and(|d| *d > self.day);
-        let room = size * 3 / 2 - self.countries[id].debt.0;
-        let amount = short.max(size / 200).min(size / 20);
         let plan = if rests || self.too_many_bonds(id) {
             None
         } else {
-            // Good terms for all of it, else for half; then whatever lenders still take. The
-            // mood of the day moves demand by ten, so a sale at 36 cannot fail.
-            [(1, 55), (2, 55), (1, 36), (2, 36)]
-                .into_iter()
-                .filter(|(part, _)| amount / part <= room)
-                .find_map(|(part, least)| {
-                    let amount = Money((amount / part).max(1));
-                    self.sale_plans(content, id, amount, least)
-                        .into_iter()
-                        .next()
-                })
+            self.office_sale(content, id, short)
         };
         if let Some(plan) = plan {
             self.sell_bonds(content, id, &plan, true);
