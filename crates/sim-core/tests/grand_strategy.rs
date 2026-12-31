@@ -803,7 +803,7 @@ fn five_unattended_years_stay_lively_and_stable() {
                         let gdp = content.country(id).unwrap().gdp.units();
                         // Nobody sinks into debt; Italy began above a year's output.
                         let opening = credit_opening(id).debt;
-                        // Myanmar opens at 90 and owes in foreign money: over 29 campaigns it
+                        // Myanmar opens at 90 and owes in foreign money: over 58 campaigns it
                         // ended between 92 and 112, as its currency fell or held.
                         assert!(c.debt.0 <= gdp * (opening + 25).max(100) / 100, "{id:?}");
                         // Nobody hoards: money, goodwill and popularity all have a pull.
