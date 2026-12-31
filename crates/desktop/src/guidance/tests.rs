@@ -202,7 +202,12 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
     let words = settle(&ctx, &mut app, (1440.0, 940.0));
     assert!(shows(&words, "Good first countries"));
     for c in &choices {
-        assert!(shows(&words, &c.game), "{}", c.game);
+        let (_, place) = words.iter().find(|(text, _)| *text == c.game).unwrap();
+        assert!(
+            place.bottom() < 940.0 - 24.0,
+            "cut off: {} {place:?}",
+            c.game
+        );
         click(&ctx, &mut app, (1440.0, 940.0), &c.game);
         assert_eq!(app.selected, c.country);
     }
@@ -215,7 +220,7 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
     assert_eq!(opened.len(), choices.len());
 }
 #[test]
-fn a_harder_start_or_another_situation_changes_the_good_first_countries() {
+fn the_next_country_follows_when_a_good_first_one_is_missing() {
     let codes = |c: &Content| -> Vec<_> {
         let found = briefs::first_choices(c);
         found.into_iter().map(|c| c.country).collect()
