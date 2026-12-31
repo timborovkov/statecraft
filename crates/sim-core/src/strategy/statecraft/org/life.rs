@@ -407,6 +407,8 @@ impl World {
     }
     /// Chance in a thousand each month that a member outside the common currency adopts it.
     /// One that is willing and already ties its own money to it is nearly there.
+    /// Asked only for countries in the background, whose money stays as it opened; a playable
+    /// country decides for itself.
     fn org_coin_chance(&self, o: &Organisation, code: &str) -> i32 {
         let eager = self.org_eagerness(o, code);
         let tied = self.euro_union().is_some_and(|u| {
