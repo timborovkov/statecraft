@@ -129,8 +129,14 @@ while it still has money. They use the same orders and the same checks as you.
 
 In six sample runs of ten years with an idle player, average debt went from 57% to between 45 and
 51% of GDP, new five-year bonds cost 3.4 to 5.2% on average, and each world saw none to two
-defaults, none to three rescues and two to six wealth funds. An idle Cuba ran out of money in its
-second year. These are observations, not guarantees.
+defaults, none to three rescues and two to six wealth funds. These are observations, not guarantees.
+
+With automatic borrowing an idle Cuba got through five years without a default in nine of nine runs:
+seeds 7 to 12 with 174 countries and seeds 7 to 9 with 24. Before, it defaulted in all five runs
+measured, between day 1,009 and day 1,203. Its approval ended between 46 and 62. It is not healthy:
+in eight of the nine runs a payment was missed for a while from the fourth year on, two ended with
+unpaid bills of 1.6% of GDP, and with 174 countries its rating ended at or next to the bottom,
+because the yearly deficit remains.
 
 ## Where the opening figures come from
 
