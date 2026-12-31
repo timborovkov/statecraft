@@ -1111,3 +1111,53 @@ fn a_national_storyline_needs_a_situation_and_not_only_a_name() {
         "{absent:#?} {everywhere:#?}"
     );
 }
+
+/// Four cards within a year are enough, however far apart they came.
+#[test]
+fn a_fifth_card_waits_until_the_year_is_over() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, CountryId("BRA".into()), 5).unwrap();
+    world.day = CampaignDay::new(1000);
+    let me = world.player.clone();
+    let mut room = |days: &[u32]| {
+        world.st_mut().decisions.clear();
+        let shown = days.iter().map(|d| CampaignDay::new(1000 - d)).collect();
+        world.ledger_mut(&me).shown = shown;
+        world.card_room()
+    };
+    assert!(!room(&[350, 265, 180, 95]));
+    assert!(room(&[366, 265, 180, 95]));
+    assert!(!room(&[265, STORY_GAP - 1]));
+}
+
+/// A situation does not push in ahead of what the government is doing itself.
+#[test]
+fn a_policy_comes_before_a_situation() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("BRA".into());
+    let mut world = World::new(&content, id.clone(), 7).unwrap();
+    world.day = CampaignDay::new(20);
+    world.note_situations(&content, &id);
+    let begun = |world: &World, day: u32| {
+        let mut w = world.clone();
+        w.day = CampaignDay::new(day);
+        w.start_storyline(&content, &id);
+        let run = w.storyline_of(&id)?;
+        Some(run.cause.clone().unwrap().focus)
+    };
+    let found = begun(&world, 100).expect("a story out of a situation");
+    assert!(situations::situation(&found).is_some(), "{found}");
+    // While the plan is carried out, and in the weeks after that, it waits.
+    let focus = "growth_compact";
+    world.nation_mut(&id).agenda = Some(ActiveAgenda {
+        id: focus.into(),
+        started: CampaignDay::new(40),
+        ready: CampaignDay::new(105),
+    });
+    assert_eq!(begun(&world, 100), None);
+    world.nation_mut(&id).agenda = None;
+    world.day = CampaignDay::new(105);
+    world.focus_complete(&content, &id, focus);
+    assert_eq!(begun(&world, 110), None);
+    assert_eq!(begun(&world, 140).as_deref(), Some(focus));
+}

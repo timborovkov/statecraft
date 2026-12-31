@@ -116,9 +116,10 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     assert!(saved, "no story had a second chapter");
     for (i, from) in paced.iter().enumerate() {
         let year = paced[i..].iter().take_while(|d| **d < from + 365).count();
-        // Four, and a dated occasion of the first years on top.
+        // Four, and in the first years a dated occasion on top.
+        let early = usize::from(*from < 5 * 365);
         assert!(
-            year <= STORY_YEARLY + 1,
+            year <= STORY_YEARLY + early,
             "{year} cards in the year after day {from}"
         );
     }
