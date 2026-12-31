@@ -757,9 +757,8 @@ impl World {
             }
         }
     }
-    /// Keep cases, the pact and the named imposer telling the same story, whoever
-    /// changed one of them.
-    pub(in crate::strategy) fn reconcile_sanctions(&mut self, content: &Content) {
+    /// End every case whose pact is gone, as when a war begins between the two.
+    pub(in crate::strategy) fn close_lost_cases(&mut self) {
         let gone: Vec<SanctionsCase> = self
             .tr()
             .sanctions
@@ -771,6 +770,11 @@ impl World {
             self.reopen_laboratories(&case);
             self.tr_mut().sanctions.retain(|c| c != &case);
         }
+    }
+    /// Keep cases, the pact and the named imposer telling the same story, whoever
+    /// changed one of them.
+    pub(in crate::strategy) fn reconcile_sanctions(&mut self, content: &Content) {
+        self.close_lost_cases();
         let state = self.st_mut();
         let mut missing: Vec<(CountryId, CountryId)> = vec![];
         for r in &mut state.relations {
