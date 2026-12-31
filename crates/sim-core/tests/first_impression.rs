@@ -80,7 +80,7 @@ fn members_of_nato_and_the_union_sign_no_pacts_against_fighting_each_other() {
     assert!(quote.is_ok(), "{quote:?}");
 
     // The promise binds: neither can attack the other.
-    for (a, b) in [("GBR", "FIN"), ("SWE", "ITA")] {
+    for (a, b) in [("GBR", "FIN"), ("FIN", "ITA")] {
         let war = StrategyAction::DeclareWar {
             target: id(b),
             goal: WarGoal::Humiliate,
