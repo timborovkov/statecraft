@@ -416,8 +416,9 @@ fn two_campaigns_of_one_country_tell_a_storyline_about_different_places() {
         let world = campaign(&content, "BRA", "growth_compact", (seed, 2), |r| {
             r.storyline
         });
-        let tales = &state(&world).stories.nations[&world.player].tales;
-        let cast = tales.iter().find_map(|t| t.cast.as_ref()).unwrap();
+        let told = &state(&world).stories.nations[&world.player];
+        let running = told.runs.iter().find_map(|r| r.cast.as_ref());
+        let cast = running.expect("a storyline that has begun");
         casts.insert(format!("{cast:?}"));
     }
     assert!(casts.len() >= 3, "{casts:?}");
