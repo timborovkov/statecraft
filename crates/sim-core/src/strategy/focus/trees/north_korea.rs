@@ -73,8 +73,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Toward("JPN", 16), R::Infamy(-6), R::Group(G::Security, -6), R::Embassy("JPN")]),
         focus("prk_singapore", WOR, "Summit with Washington", "chats", 170, "Hold direct leader-level talks with the United States on security and relations.").any(&["prk_2", "prk_brink"]).needs(&[C::Friend("USA", -50)])
             .gives(&[R::Toward("USA", 22), R::Talks(F::Korea, 18), R::Gain(E::Prestige, 8), R::Embassy("USA")]),
-        mission("prk_peace_treaty", WOR, "Korean Peace Settlement", "dove", "See the Korean dispute cool below twenty-five, or settled.").any(&["prk_2", "prk_singapore"])
-            .needs(&[C::Quiet(F::Korea, 25)]).gives(&[R::Gain(E::Procurement, 12), R::Gain(E::PublicMood, 2), R::Gain(E::Prestige, 10)]),
+        mission("prk_peace_treaty", WOR, "Korean Peace Settlement", "dove", "See the Korean dispute cool below thirty, or settled.").any(&["prk_2", "prk_singapore"])
+            .needs(&[C::Quiet(F::Korea, 30)]).gives(&[R::Gain(E::Procurement, 12), R::Gain(E::PublicMood, 2), R::Gain(E::Prestige, 10)]),
         mission("prk_no_embargo", WOR, "End of Sanctions", "boat", "Live without sanctions from any power.").any(&["prk_singapore", "prk_abducted"])
             .needs(&[C::NoSanctions]).gives(&[R::Gain(E::Income, 12), R::Site("textile_mill", P::Usual, 25), R::Gain(E::Approval, 5)]),
         focus("prk_railway", WOR, "Inter-Korean Railway", "train", 190, "Reconnect railways across the demilitarised zone and open transit to Russia.").all(&["prk_2"]).needs(&[C::Friend("KOR", -30)])

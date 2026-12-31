@@ -999,6 +999,10 @@ fn every_frame_fits_its_tree_and_brings_a_chain_of_missions() {
             .chain
             .iter()
             .flat_map(|f| f.needs)
+            .flat_map(|c| match c {
+                FocusCondition::Any(ways) => ways.iter(),
+                one => std::slice::from_ref(one).iter(),
+            })
             .filter(|c| matches!(c, FocusCondition::Sells(..) | FocusCondition::Makes(..)));
         assert!(goods.count() >= 2, "{id:?}");
         for f in frame.chain.iter().filter(|f| f.is_mission()) {

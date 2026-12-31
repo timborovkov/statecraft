@@ -77,8 +77,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Offer("ZWE", Pact::Alliance), R::Offer("AGO", Pact::Alliance), R::Gain(E::Income, -6), R::Toward("RWA", -7)]).lean(2),
         focus("cod_rwanda", WOR, "Settlement with Kigali", "signature", 180, "Disarm the Hutu militias in the east in return for a sealed border.").any(&["cod_all_out", "cod_allies_stay"])
             .gives(&[R::Toward("RWA", 12), R::Offer("RWA", Pact::Nonaggression), R::Talks(F::GreatLakes, 12), R::Party(-5)]).lean(4),
-        mission("cod_quiet", WOR, "The War Is Over", "peace", "See the war of the Great Lakes cool below twenty-five, or settled.").all(&["cod_2"])
-            .needs(&[C::Quiet(F::GreatLakes, 25), C::Peace]).gives(&[R::Legitimacy(8), R::Gain(E::Income, 11)]),
+        mission("cod_quiet", WOR, "The War Is Over", "peace", "See the war of the Great Lakes cool below thirty, or settled.").all(&["cod_2"])
+            .needs(&[C::Quiet(F::GreatLakes, 30), C::Peace]).gives(&[R::Legitimacy(8), R::Gain(E::Income, 11)]),
 
         focus("cod_merge", ARM, "Rebels Join the Army", "users_four", 170, "Mix government troops and rebels in new brigades with regular pay.").all(&["force_review"]).not(&["cod_guard"])
             .gives(&[R::Gain(E::Army, 7), R::Unrest(-6), R::Loyalty(-6), R::Gain(E::Combat, -3), R::Gain(E::Cash, -20)]).lean(4),

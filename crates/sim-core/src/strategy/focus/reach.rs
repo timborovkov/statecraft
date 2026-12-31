@@ -198,8 +198,9 @@ fn how_far_the_missions_are() {
     let play = number("REACH_PLAY", 0) == 1;
     let mut world = World::new(&content, CountryId(player), seed).unwrap();
     let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
-    // Country, mission and condition: first, best and wanted, and whether it was met.
-    type Seen = BTreeMap<(String, &'static str, usize), (i64, i64, i64, bool, String)>;
+    // Country, mission and condition: first, best and wanted, whether it was met, and for how
+    // many months the plan asked for it.
+    type Seen = BTreeMap<(String, &'static str, usize), (i64, i64, i64, bool, String, u32)>;
     let mut seen: Seen = BTreeMap::new();
     let mut whole: BTreeMap<(String, &'static str), bool> = BTreeMap::new();
     for month in 0..number("REACH_YEARS", 15) as usize * 12 {
@@ -212,7 +213,10 @@ fn how_far_the_missions_are() {
                     let r = world.focus_check(&content, id, c);
                     let (now, goal) = r.progress.unwrap_or((r.met.into(), 1));
                     let key = (id.0.clone(), f.id, i);
-                    let s = seen.entry(key).or_insert((now, now, goal, false, r.text));
+                    let s = seen
+                        .entry(key)
+                        .or_insert((now, now, goal, false, r.text, 0));
+                    s.5 += 1;
                     // Some conditions want little of something.
                     let closer = (now - goal).abs() < (s.1 - goal).abs() || r.met && !s.3;
                     if closer {
@@ -235,31 +239,15 @@ fn how_far_the_missions_are() {
             eprintln!("year {}", month / 12 + 1);
         }
     }
-    for ((id, f, i), (first, best, goal, met, text)) in &seen {
+    for ((id, f, i), (first, best, goal, met, text, months)) in &seen {
         let done = world
             .nation(&CountryId(id.clone()))
             .completed
             .iter()
             .any(|c| c == f);
         let whole = whole[&(id.clone(), *f)];
-        println!("REACH\t{id}\t{f}\t{i}\t{first}\t{best}\t{goal}\t{met}\t{whole}\t{done}\t{text}");
+        println!(
+            "REACH\t{id}\t{f}\t{i}\t{first}\t{best}\t{goal}\t{met}\t{whole}\t{done}\t{months}\t{text}"
+        );
     }
-}
-#[test]
-#[ignore = "probe"]
-fn probe_goods() {
-    let content = Content::grand_strategy_world().unwrap();
-    let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
-    let e = &world.st().economy;
-    let t = eco_table();
-    for (c, g) in [("CUB","tobacco"),("ESP","cars"),("GRC","groceries"),("ITA","clothes"),("ITA","household"),("KOR","chips"),("SWE","paper"),("SWE","medicines"),("SWE","electronics"),("PAK","fine_clothes"),("SAU","chemicals"),("SAU","plastics"),("IRN","chemicals"),("CAN","aluminium"),("MMR","grain"),("MMR","furniture"),("VNM","clothes"),("KAZ","machine_tools"),("BRA","oil"),("IDN","electronics"),("CHN","machine_tools"),("UKR","gas")] {
-        let l = &e.lands[c];
-        let at = t.good(g).unwrap();
-        let all: i64 = l.exports.iter().sum::<i64>().max(1);
-        let id = CountryId(c.into());
-        let kinds: Vec<_> = t.kinds.iter().filter(|k| k.main == at).map(|k| (k.id.clone(), k.name.clone(), world.focus_staff(&id, &k.id))).collect();
-        println!("GOOD {c} {g} share {} home {} {kinds:?}", l.exports[at] * 1000 / all, world.focus_home_share(&id, g));
-    }
-    println!("GOOD relies {:?}", world.focus_check(&content, &CountryId("UKR".into()), &FocusCondition::ReliesBelow(Good::Gas, 50)).progress);
-    for c in ["GEO","SOM","MDA","GAB","CHE","DEU","TCD"] { println!("EXP {c} {} gdp {:?}", e.lands[c].exports.iter().sum::<i64>(), world.gdp(&content, &CountryId(c.into()))); }
 }

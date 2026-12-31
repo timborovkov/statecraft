@@ -89,8 +89,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Income, 5), R::Gain(E::Navy, 4), R::Legitimacy(5), R::Toward("RUS", -4), R::Toward("USA", 4)]).lean(8),
         focus("ukr_posts", WOR, "Mark the Eastern Border", "map_pin", 160, "Survey and mark the long border with Russia, and equip the border guard.").any(&["ukr_lease", "ukr_west"])
             .gives(&[R::Gain(E::Readiness, 6), R::Law(S::ClosedBorders), R::Legitimacy(4), R::Toward("RUS", -3), R::Service(B::CounterIntelligence, 1)]).lean(10),
-        mission("ukr_middle_sea", WOR, "Leader of the Black Sea", "sailboat", "Hold two states of the former union in the sphere, and keep a friend in Ankara.").all(&["ukr_five_letters"])
-            .needs(&[C::Region("eurasia", 2), C::Friend("TUR", 40)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Site("port", P::Coast, 20)]),
+        mission("ukr_middle_sea", WOR, "Leader of the Black Sea", "sailboat", "Hold a state of the former union in the sphere, and keep a friend in Ankara.").all(&["ukr_five_letters"])
+            .needs(&[C::Region("eurasia", 1), C::Friend("TUR", 40)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Site("port", P::Coast, 20)]),
 
         focus("ukr_small_army", ARM, "A Smaller Volunteer Army", "gear", 150, "Sell surplus tanks and use the money to pay and train professional soldiers.").all(&["force_review"]).not(&["ukr_mass_army"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Combat, 5), R::Gain(E::Army, -7), R::Gain(E::Cash, 14), R::Doctrine(Doctrine::Manoeuvre)]).lean(6),

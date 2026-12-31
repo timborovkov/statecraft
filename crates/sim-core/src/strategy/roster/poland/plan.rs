@@ -41,8 +41,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Project("motorway_ring"), R::Tech("container_logistics"), R::Gain(E::Income, 5), R::Gain(E::Cash, -30)]).lean(8),
         focus("pol_aircraft", ECO, "Aviation Valley", "airplane", 170, "Support aircraft and component makers in the south-east.").any(&["pol_zones", "pol_motorway"])
             .gives(&[R::Site("aircraft_works", P::Usual, 25), R::Site("electronics_works", P::Usual, 25), R::Tech("computer_aided_design")]),
-        mission("pol_sofa", ECO, "Furniture Export Drive", "house", "Sell more consumer goods than you buy, with an industry level of twenty-six.").all(&["export_offensive"])
-            .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 26)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
+        mission("pol_sofa", ECO, "Furniture Export Drive", "house", "Sell more consumer goods than you buy, with an industry level of twenty-five.").all(&["export_offensive"])
+            .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 25)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
 
         focus("pol_jobs", SOC, "Reduce Unemployment", "briefcase", 150, "Fund job programmes while one worker in seven is without work.").all(&["social_contract"])
             .gives(&[R::EndSpirit("pol_queue"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -22), R::Unrest(-4)]).lean(12),
@@ -90,8 +90,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("BLR", 14), R::Toward("RUS", -6), R::Gain(E::Covert, 6)]),
         focus("pol_advocate", WOR, "Support Ukraine in Europe", "gavel", 140, "Argue in Brussels for closer ties between Ukraine and the European Union.").any(&["pol_full_speed", "pol_hard_bargain", "pol_radio_minsk"])
             .gives(&[R::Toward("UKR", 10), R::Offer("UKR", Pact::Trade), R::Toward("RUS", -4), R::Gain(E::InfluenceGain, 4)]).lean(6),
-        mission("pol_four_crowns", WOR, "Leader of Central Europe", "crown_simple", "Hold three states of Europe in the sphere.").all(&["summit_circuit"])
-            .needs(&[C::Region("europe", 3)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 5), R::Region("europe", 3)]),
+        mission("pol_four_crowns", WOR, "Leader of Central Europe", "crown_simple", "Hold two states of Europe in the sphere.").all(&["summit_circuit"])
+            .needs(&[C::Region("europe", 2)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 5), R::Region("europe", 3)]),
 
         focus("pol_professionals", ARM, "End Conscription", "t_shirt", 150, "Replace compulsory service with a smaller force of professional soldiers.").all(&["force_review"]).not(&["pol_reserve"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Combat, 4), R::Gain(E::Army, -4), R::Gain(E::Approval, 3)]).lean(5),

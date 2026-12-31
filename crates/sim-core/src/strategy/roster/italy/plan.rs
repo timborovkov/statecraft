@@ -40,8 +40,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::EnergyCapacity, 6), R::Tech("smart_grids"), R::Toward("FRA", 3)]),
         focus("ita_fast_line", ECO, "High-Speed Railway", "train", 200, "Connect Milan, Rome and Naples with fast trains.").all(&["export_offensive"])
             .gives(&[R::Tech("high_speed_rail"), R::Project("rail_network"), R::Gain(E::Income, 5)]).lean(6),
-        mission("ita_workbench", ECO, "Machinery Export Drive", "gear_six", "Sell more machinery than you buy, with an industry level of twenty-four.").all(&["ita_districts"])
-            .needs(&[C::Exports(Good::Machinery), C::Industry(Good::Machinery, 24)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
+        mission("ita_workbench", ECO, "Machinery Export Drive", "gear_six", "Sell more machinery than you buy, with an industry level of twenty-two.").all(&["ita_districts"])
+            .needs(&[C::Exports(Good::Machinery), C::Industry(Good::Machinery, 22)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
 
         focus("ita_3", SOC, "Develop the South", "map", 150, "Invest in the poorer south to reduce a gap that has existed since unification in 1861.").all(&["social_contract"])
             .gives(&[R::EndSpirit("ita_two_speeds"), R::Gain(E::Cash, -35), R::Unrest(-4), R::Legitimacy(3)]).lean(10),
@@ -85,8 +85,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("DZA", 8), R::Foothold("LBY", 10), R::Gain(E::EnergyCapacity, 6), R::Site("gas_power", P::Usual, 25)]),
         focus("ita_debt_of_empire", WOR, "Return the Axum Obelisk", "seal", 90, "Give back the monument taken from Ethiopia in 1937.").any(&["ita_2", "summit_circuit"])
             .gives(&[R::Foothold("ETH", 12), R::Foothold("ERI", 5), R::Region("africa", 2), R::Gain(E::Prestige, 3), R::Gain(E::Cash, -6)]),
-        mission("ita_our_sea", WOR, "Leader in the Mediterranean", "compass", "Hold three states of the southern shore in the sphere.").all(&["ita_2"])
-            .needs(&[C::Region("north_africa", 3)]).gives(&[R::Gain(E::Income, 7), R::Gain(E::InfluenceGain, 5), R::Site("port", P::Coast, 20)]),
+        mission("ita_our_sea", WOR, "Leader in the Mediterranean", "compass", "Hold two states of the southern shore in the sphere.").all(&["ita_2"])
+            .needs(&[C::Region("north_africa", 2)]).gives(&[R::Gain(E::Income, 7), R::Gain(E::InfluenceGain, 5), R::Site("port", P::Coast, 20)]),
         mission("ita_balkan_peace", WOR, "Peace in the Balkans", "dove", "See the Western Balkans cool below eighteen, or settled.").all(&["ita_adriatic"])
             .needs(&[C::Quiet(F::Balkans, 18)]).gives(&[R::Gain(E::Prestige, 6), R::Region("europe", 3), R::Gain(E::EnvoyEffect, 5)]),
 

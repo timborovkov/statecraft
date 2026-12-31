@@ -76,8 +76,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Toward("SAU", 16), R::Talks(F::Gulf, 16), R::Heat(F::Gulf, -8), R::Embassy("SAU")]),
         focus("irn_look_east", WOR, "Look East Policy", "globe", 160, "Expand trade and arms ties with China, Russia and India.").any(&["irn_3", "irn_2"])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Treaty("RUS", D::Trade, D::Arms), R::Toward("IND", 6)]).lean(4),
-        mission("irn_crescent", WOR, "Regional Influence Network", "map", "Hold three Middle Eastern states in the sphere.").any(&["irn_3", "irn_riyadh"])
-            .needs(&[C::Region("middle_east", 3)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Covert, 8)]),
+        mission("irn_crescent", WOR, "Regional Influence Network", "map", "Hold two Middle Eastern states in the sphere.").any(&["irn_3", "irn_riyadh"])
+            .needs(&[C::Region("middle_east", 2)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Covert, 8)]),
         focus("irn_missiles", ARM, "Ballistic Missile Force", "rocket", 150, "Build missiles to compensate for an ageing air force.").all(&["force_review"])
             .gives(&[R::Gain(E::Combat, 4), R::Site("missile_works", P::Usual, 25), R::Heat(F::Gulf, 6), R::Doctrine(Doctrine::Firepower)]).lean(8),
         focus("irn_small_boats", ARM, "Fast Attack Boats", "boat", 130, "Use small armed boats to threaten shipping in the Strait of Hormuz.").all(&["irn_missiles"]).not(&["irn_regulars"])

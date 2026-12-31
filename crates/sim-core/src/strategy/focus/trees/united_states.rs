@@ -75,8 +75,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Talks(F::Levant, 22), R::Heat(F::Levant, -12), R::Gain(E::Prestige, 4)]),
         focus("usa_havana", WOR, "Normalisation with Cuba", "sailboat", 130, "Reopen the embassy in Havana and begin to ease half a century of hostility.").any(&["usa_engage", "usa_come_home", "usa_holy_land"])
             .gives(&[R::Toward("CUB", 16), R::Embassy("CUB"), R::Letter("usa_exiles", 200)]),
-        mission("usa_hemisphere", WOR, "Good Neighbour Policy", "map", "Hold four Latin American states in the sphere.").all(&["summit_circuit"])
-            .needs(&[C::Region("latin_america", 4)]).gives(&[R::Gain(E::Income, 6), R::Heat(F::Andes, -8), R::Gain(E::EnvoyEffect, 6)]),
+        mission("usa_hemisphere", WOR, "Good Neighbour Policy", "map", "Hold three Latin American states in the sphere, or four of any region.").all(&["summit_circuit"])
+            .needs(&[C::Any(&[C::Region("latin_america", 3), C::Sphere(4)])]).gives(&[R::Gain(E::Income, 6), R::Heat(F::Andes, -8), R::Gain(E::EnvoyEffect, 6)]),
         mission("usa_seven_friends", WOR, "Alliance Network", "shield_star", "Stand in alliance with five powers.").all(&["usa_2"])
             .needs(&[C::Allies(5)]).gives(&[R::Gain(E::Combat, 3), R::Gain(E::Influence, 40)]),
         focus("usa_3", ARM, "Full Spectrum Dominance", "airplane", 180, "Link land, sea, air and space forces in one command network.").all(&["joint_command"]).not(&["usa_dividend"])

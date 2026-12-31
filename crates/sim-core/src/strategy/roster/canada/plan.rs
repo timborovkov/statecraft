@@ -55,8 +55,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Income, 6), R::Toward("USA", -5), R::Group(G::Labour, 5), R::Site("logging", P::Usual, 25)]).lean(6),
         focus("can_second_customer", ECO, "Trade Across the Pacific", "boat", 160, "Reduce dependence on the American market with exports to Japan, China and South Korea.").all(&["can_two_by_four"])
             .gives(&[R::Offer("JPN", Pact::Trade), R::Toward("CHN", 7), R::Toward("KOR", 6), R::Gain(E::Income, 5)]).lean(8),
-        mission("can_wheat_king", ECO, "Grain Export Drive", "grains", "Export grain with an industry level of twelve.").all(&["harvest_guarantee"])
-            .needs(&[C::Exports(Good::Grain), C::Industry(Good::Grain, 12)]).gives(&[R::Gain(E::Income, 9), R::Group(G::Farmers, 6)]),
+        mission("can_wheat_king", ECO, "Grain Export Drive", "grains", "Export grain with an industry level of eleven.").all(&["harvest_guarantee"])
+            .needs(&[C::Exports(Good::Grain), C::Industry(Good::Grain, 11)]).gives(&[R::Gain(E::Income, 9), R::Group(G::Farmers, 6)]),
 
         focus("can_medicare", SOC, "Public Health Care", "first_aid", 160, "Invest in public hospitals and shorten waiting times for all patients.").all(&["social_contract"]).not(&["can_fast_lane"])
             .gives(&[R::EndSpirit("can_corridor"), R::Law(S::NationalHealth), R::Gain(E::Cash, -35), R::Gain(E::PublicMood, 1), R::Group(G::Labour, 4)]).lean(10),

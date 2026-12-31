@@ -69,8 +69,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Income, 12), R::Cohesion(-8), R::Toward("FRA", -8), R::Gain(E::Approval, 3)]),
         focus("deu_east", WOR, "Eastern Partnership", "door_open", 150, "Expand trade and political ties with Poland, the Czech Republic and their neighbours.").any(&["deu_union", "deu_paymaster"])
             .gives(&[R::Region("europe", 5), R::Foothold("POL", 12), R::Foothold("CZE", 12)]),
-        mission("deu_neighbours", WOR, "European Sphere", "users_four", "Hold five European states in the sphere.").all(&["deu_east"])
-            .needs(&[C::Region("europe", 5)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Factory(Good::Vehicles)]),
+        mission("deu_neighbours", WOR, "European Sphere", "users_four", "Hold three European states in the sphere.").all(&["deu_east"])
+            .needs(&[C::Region("europe", 3)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Factory(Good::Vehicles)]),
         focus("deu_ostpolitik", WOR, "Change through Trade", "handshake", 140, "Offer trade agreements to Russia, China and India to build influence through commerce.").all(&["summit_circuit"])
             .gives(&[R::Offer("RUS", Pact::Trade), R::Offer("CHN", Pact::Trade), R::Offer("IND", Pact::Trade)]).lean(5),
         focus("deu_council", WOR, "Security Council Seat Bid", "bank", 180, "Campaign with Japan and India for a permanent seat on the UN Security Council.").all(&["deu_ostpolitik"])
