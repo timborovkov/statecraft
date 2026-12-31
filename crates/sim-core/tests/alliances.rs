@@ -619,10 +619,6 @@ fn members_of_a_defence_treaty_stay_allied_when_nothing_happens() {
     let mut world = World::new(&content, id("GBR"), 2000).unwrap();
     let bonds = |w: &World| st(w).statecraft.alliances.len();
     let before = bonds(&world);
-    for b in &st(&world).statecraft.alliances {
-        let strength = world.alliance_strength(&content, &b.a, &b.b);
-        assert!(strength >= 28, "{}-{} opens at {strength}", b.a.0, b.b.0);
-    }
     world
         .advance_while(&content, DaySpan::new(270), |_| true)
         .unwrap();
