@@ -1,6 +1,5 @@
 //! Who sits at the table, how they feel about it, and what a dismissal costs.
 use super::*;
-use crate::strategy::views::spelled;
 
 /// Whole influence points to put somebody new into a filled and an empty post.
 const DISMISSAL: i32 = 10;
@@ -398,7 +397,7 @@ impl World {
                 ),
             ));
         }
-        if self.polity_of(me).unrest >= 20 {
+        if self.polity(me).unrest >= 20 {
             lines.push((
                 1,
                 "−5 unrest for 8 months: somebody has paid for the trouble".into(),

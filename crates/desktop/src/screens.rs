@@ -2108,7 +2108,16 @@ impl GameApp {
             });
         });
         let mut actions = Vec::new();
-        actions.push(self.cabinet_panel.show(ui, &self.content, world));
+        // The grand campaign has a table of people; other campaigns keep the three offices.
+        if self.selected == world.player && world.cabinet_table().is_some() {
+            if let Some(crate::grand::Outcome::Order(action)) =
+                crate::grand::cabinet::show(ui, &self.content, world)
+            {
+                actions.push(Some(Action::Strategy { action }));
+            }
+        } else {
+            actions.push(self.cabinet_panel.show(ui, &self.content, world));
+        }
 
         heading(ui, "Law & constitution");
         if self.content.legislation.is_some() {

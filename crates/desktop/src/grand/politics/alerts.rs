@@ -30,6 +30,17 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             ),
         );
     }
+    if let Some(m) = world
+        .cabinet_table()
+        .and_then(|t| t.ministers.iter().find(|m| m.acting))
+    {
+        add(
+            "user",
+            WARN,
+            format!("No minister: {}", m.post.label()),
+            "A deputy holds the desk. Choose somebody on the Government page.".into(),
+        );
+    }
     if let Some(l) = world.leader_of(me).filter(|l| l.illness.is_some()) {
         let text = if p.regime.competitive() {
             "If the worst happens, the party chooses who goes on."
