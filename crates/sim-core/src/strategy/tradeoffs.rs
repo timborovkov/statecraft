@@ -143,7 +143,13 @@ fn of_focus(world: &World, id: &CountryId, plan: &FocusPlan, f: &NationalFocus) 
     Answer {
         label: f.name.into(),
         sure: (f.rewards().copied().chain(minds))
-            .flat_map(|r| of_reward(plan, &r))
+            .flat_map(|r| match r {
+                // A law in force already brings influence instead.
+                R::Law(law) if world.polity_of(id).law(law.category()) == law => {
+                    vec![of_effect(EffectKind::Influence, 10, None)]
+                }
+                r => of_reward(plan, &r),
+            })
             .collect(),
         closes: !plan.rivals(f.id).is_empty(),
         ..Answer::default()
