@@ -5,7 +5,7 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str, seed: u64) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let world = World::new(&content, id(player), seed).unwrap();
     (content, world)
 }

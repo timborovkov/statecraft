@@ -166,10 +166,13 @@ pub(super) fn interests(land: &Land) -> &'static [Interest] {
             few(&enemies, 3),
         ));
     }
+    // The map also borders on land without a state of its own, such as a foreign base.
+    let state =
+        |c: &&str| FIRST_POWERS.contains(c) || tables().minors.iter().any(|m| m.code == **c);
     let calm: Vec<&'static str> = near
         .iter()
         .copied()
-        .filter(|c| !enemies.contains(c))
+        .filter(|c| state(c) && !enemies.contains(c))
         .collect();
     if !calm.is_empty() {
         let (title, why) = land.pick_pair(

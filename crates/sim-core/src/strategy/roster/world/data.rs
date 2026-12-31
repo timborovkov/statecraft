@@ -111,7 +111,7 @@ pub(super) struct Tables {
     pub countries: Vec<Row>,
     provinces: Provinces,
     names: NameBook,
-    minors: Vec<MinorProfile>,
+    pub minors: Vec<MinorProfile>,
 }
 pub(super) fn tables() -> &'static Tables {
     static TABLES: OnceLock<Tables> = OnceLock::new();

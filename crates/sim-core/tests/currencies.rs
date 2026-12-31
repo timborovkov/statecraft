@@ -5,7 +5,7 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id(player), 2000).unwrap();
     refill(&mut world);
     (content, world)
@@ -85,16 +85,22 @@ fn the_world_opens_with_known_regimes_reserves_and_prices() {
             p.money.regime,
             currency_use(o.country).unwrap().arrangement.regime()
         );
-        let share = p.money.reserves * 10_000 / gdp(&content, o.country);
-        assert!((share - i64::from(o.reserves)).abs() <= 1, "{}", o.country);
+        let size = gdp(&content, o.country);
+        let share = p.money.reserves * 10_000 / size;
+        // Accounts are kept in whole millions, a visible part of a small economy.
+        let near = 1 + 10_000 / size;
+        assert!(
+            (share - i64::from(o.reserves)).abs() <= near,
+            "{}",
+            o.country
+        );
         assert_eq!((p.currency, p.money.quote), (10_000, QUOTE_OPENING));
         assert_eq!(p.inflation, credit_opening(&id(o.country)).inflation);
     }
     let shared = world.currency_union_of(&id("DEU")).unwrap();
-    assert_eq!(
-        shared.members,
-        vec![id("DEU"), id("FIN"), id("FRA"), id("ITA")]
-    );
+    let first = "AUT BEL DEU ESP FIN FRA IRL ITA LUX NLD PRT";
+    let first: Vec<_> = first.split(' ').map(id).collect();
+    assert_eq!(shared.members, first);
     assert!(world.currency_union_of(&id("GBR")).is_none());
 }
 #[test]
@@ -311,7 +317,7 @@ fn leaving_the_shared_currency_is_possible_and_dear() {
     // Among the first fifteen powers only two share the euro, so it ends when one goes.
     // With Italy there are three, and the other two keep it.
     leave_the_union(Content::with_added_powers(0).unwrap(), false);
-    leave_the_union(Content::grand_strategy_bundled().unwrap(), true);
+    leave_the_union(Content::grand_strategy_world().unwrap(), true);
 }
 fn leave_the_union(content: Content, others_stay: bool) {
     let mut world = World::new(&content, id("FRA"), 2000).unwrap();
@@ -355,13 +361,14 @@ fn entry_has_conditions_and_takes_time() {
     assert!(bars.len() == 1 && bars[0].contains("opt-out"), "{bars:?}");
     purse(&mut world, "GBR").money.opt_out_ended = true;
     assert!(world.union_entry_bars(&content, &id("GBR")).is_empty());
+    let before = world.currency_union_of(&id("DEU")).unwrap().members.len();
     let today = world.day;
     purse(&mut world, "GBR").money.joining = Some(CampaignDay::new(today.units() + 20));
     run(&mut world, &content, 60);
     assert_eq!(mine(&world).money.regime, CurrencyRegime::Union);
     assert_eq!(
         world.currency_union_of(&id("GBR")).unwrap().members.len(),
-        5
+        before + 1
     );
     assert_eq!(mine(&world).bank.rate, of(&world, "DEU").bank.rate);
 }
@@ -539,7 +546,7 @@ fn damaged_currency_records_are_refused() {
 }
 #[test]
 fn currency_orders_replay_to_the_same_world() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id("CHN"), 9).unwrap();
     for order in [
         MoneyOrder::MoveRate { percent: -10 },
