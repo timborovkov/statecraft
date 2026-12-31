@@ -45,17 +45,29 @@ pub(super) fn tree(plan: &'static WorldPlan) -> FocusTree {
 }
 /// The part of a plan made of parts that never changes. Its parts bring everything else.
 pub(super) fn base(plan: &'static WorldPlan) -> FocusTree {
-    let chapter = chapter(plan.situation);
     let mut own = goals(plan);
     for (f, cost) in own.iter_mut().zip(GOAL_COSTS) {
         f.more = cost;
     }
+    bare(plan.code, plan.situation, keep(own))
+}
+/// The same for a country without an entry in the table, such as one that came into being
+/// during a campaign: it has no goals of its own yet.
+pub(super) fn newborn() -> FocusTree {
+    bare("", WorldSituation::Young, &[])
+}
+fn bare(
+    country: &'static str,
+    situation: WorldSituation,
+    own: &'static [crate::strategy::NationalFocus],
+) -> FocusTree {
+    let chapter = chapter(situation);
     FocusTree {
-        country: plan.code,
+        country,
         motto: chapter.motto,
         limbs: chapter.limbs,
         trunk: CORE,
-        own: keep(own),
+        own,
         late: FocusLate {
             focuses: &[],
             spirits: &[],
