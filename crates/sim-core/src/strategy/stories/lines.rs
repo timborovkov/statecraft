@@ -223,11 +223,13 @@ impl World {
                 Scope::World => false,
             })
             .collect();
+        // A focus that is being carried out will be a deed soon.
+        let running = self.nation(id).agenda.as_ref().map(|a| a.id.as_str());
         let deed = |c: &'static Chain| {
             let deeds = c.roots.iter().filter_map(|(focus, _)| {
-                let day = self.focus_finished_on(id, focus)?;
-                let age = today - day.units();
-                ((ROOT_WAIT..ROOT_FRESH).contains(&age)).then_some((day, *focus))
+                let soon = (running == Some(*focus)).then_some(self.day);
+                let day = self.focus_finished_on(id, focus).or(soon)?;
+                (today - day.units() < ROOT_FRESH).then_some((day, *focus))
             });
             deeds.min().map(|(day, focus)| (day, focus, c))
         };
@@ -245,9 +247,11 @@ impl World {
                 .collect()
         };
         // The oldest deed comes first, so the player meets consequences in their order. Only
-        // where no deed has a story to tell does the country itself begin one.
+        // where no deed has a story to tell does the country itself begin one, and it does
+        // not push in ahead of a deed whose story is a few weeks away.
         let mut ready = fits(open.iter().filter_map(|c| deed(c)).collect());
         match ready.iter().map(|(day, ..)| *day).min() {
+            Some(first) if today - first.units() < ROOT_WAIT => return,
             Some(first) => ready.retain(|(day, ..)| *day == first),
             None => ready = fits(open.iter().filter_map(|c| stir(c)).collect()),
         }

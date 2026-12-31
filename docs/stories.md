@@ -134,8 +134,9 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
   same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a
   focus older than about three years no longer starts one. Only one storyline runs at a time; the oldest deed
   comes first. If no deed has a story to tell, a situation can begin one, at the earliest 300 days after the last
-  storyline ended. If the situation or a condition is gone before the first card arrives, the story is dropped and
-  may come another time. Once you have answered, it is told to its end. Each is told once.
+  storyline ended. It waits while you carry out a focus that has a story, and for the weeks after that. If the
+  situation or a condition is gone before the first card arrives, the story is dropped and may come another time.
+  Once you have answered, it is told to its end. Each is told once.
 - **Memory.** Every card of a story lists what led to it, with dates: the policy or situation, each answer, and how each
   gamble ended. **Chronicle → Stories** keeps the last 60 stories to read from cause to end. The odds of
   later chapters name the earlier choices they depend on.
