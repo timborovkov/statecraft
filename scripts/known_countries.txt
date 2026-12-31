@@ -4,13 +4,7 @@
 # the fact in a shared catalogue (see "No hardcoded countries" in CONTRIBUTING.md).
 
 # Rules: they decide something during play by the name of a country.
-rule | crates/desktop/src/grand/industry/energy.rs | holds | GRL
-rule | crates/sim-core/src/strategy/finance/coins.rs | usual_anchor | DEU FRA ITA
-rule | crates/sim-core/src/strategy/finance/currency.rs | TRUSTED_ISSUERS | DEU FRA JPN USA
-rule | crates/sim-core/src/strategy/nuclear/posture.rs | nuclear_politics | DEU GBR
-rule | crates/sim-core/src/strategy/statecraft/council.rs | power_stance | IRN RUS SAU
 rule | crates/sim-core/src/strategy/statecraft/org/life.rs | org_tendencies | GRC
-rule | crates/sim-core/src/strategy/statecraft/org/tendencies.rs | org_shanghai_grows | CHN KGZ MNG RUS TJK TKM UZB
 rule | crates/sim-core/src/strategy/statecraft/treaties.rs | ENERGY_EXPORTERS | GBR IRN MMR RUS SAU ZAF
 rule | crates/sim-core/src/strategy/stories/character.rs | CHAINS | EGY SAU
 rule | crates/sim-core/src/strategy/stories/world.rs | CHAINS | RUS SAU

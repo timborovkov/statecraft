@@ -525,16 +525,16 @@ impl World {
         }
     }
     /// The currency a country would tie its own to: the one it is tied to or was in 2000, the
-    /// euro in and around Europe, the dollar elsewhere.
+    /// euro for close partners of its members, the dollar elsewhere.
     pub fn usual_anchor(&self, id: &CountryId) -> String {
         if let Some(t) = &self.coin(id).tie {
             return t.to.clone();
         }
         let own = self.money_code(id);
         let used = currency_use(&id.0).and_then(|u| u.anchor.clone());
-        let near = ["DEU", "FRA", "ITA"].iter().any(|c| {
-            let c = CountryId((*c).into());
-            *id != c && self.sc().orgs.close_pair(&id.0, &c.0)
+        let near = self.euro_union().is_some_and(|u| {
+            let mut members = u.members.iter();
+            members.any(|c| c != id && self.sc().orgs.close_pair(&id.0, &c.0))
         });
         let choice = used.unwrap_or_else(|| if near { EURO } else { "USD" }.into());
         if choice == own { BASKET.into() } else { choice }

@@ -409,7 +409,7 @@ impl World {
             .filter(|x| x.policy.hosts.contains(&id.0))
             .count() as i32;
         // The hosts of 2000 had long made their peace with it.
-        let old = i32::from(["DEU", "GBR"].contains(&id.0.as_str()));
+        let old = i32::from(OPENING_HOSTS.contains(&id.0.as_str()));
         if open {
             mood -= (guests - old).max(0);
         }

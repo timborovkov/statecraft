@@ -3,6 +3,8 @@
 //! same order of size without claiming any figure.
 use super::*;
 
+/// Countries that kept weapons of the United States on their soil, as widely reported.
+pub(super) const OPENING_HOSTS: [&str; 6] = ["BEL", "DEU", "GBR", "ITA", "NLD", "TUR"];
 simple_enum!(
     /// How firmly the public record supports a statement.
     RecordBasis { Known => "Public fact", Reported => "Widely reported, not confirmed", Authored => "Game value" }
@@ -232,7 +234,7 @@ impl NuclearState {
                             .map(c)
                             .filter(has)
                             .collect();
-                        n.policy.hosts = ["BEL", "DEU", "GBR", "ITA", "NLD", "TUR"]
+                        n.policy.hosts = OPENING_HOSTS
                             .into_iter()
                             .filter(|h| has(&c(h)) || rules.minor(h).is_some())
                             .map(String::from)

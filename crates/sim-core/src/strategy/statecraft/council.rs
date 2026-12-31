@@ -366,7 +366,7 @@ impl World {
             }
             Motion::ClimateCompact => {
                 a.add("Pressure from home", if open { 14 } else { 2 });
-                if ["SAU", "RUS", "IRN"].contains(&id.0.as_str()) {
+                if self.energy_exports(id) * 100 / self.gdp(content, id) >= 4 {
                     a.add("Living off energy exports", -30);
                 } else {
                     a.add("Cost to industry", -5);
@@ -730,6 +730,28 @@ impl World {
                 format!("+15% influence in {}", target_name(content, state)),
                 "−4 infamy for the sponsor".into(),
             ],
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn whoever_lives_off_energy_exports_fears_the_climate_treaty() {
+        let content = Content::grand_strategy_world().unwrap();
+        let world = World::new(&content, CountryId("BRA".into()), 7).unwrap();
+        let fears = |code: &str| {
+            let id = CountryId(code.into());
+            let a = world.power_stance(&content, &Motion::ClimateCompact, None, &id);
+            format!("{a:?}").contains("Living off energy exports")
+        };
+        for code in ["SAU", "RUS", "IRN", "KWT", "NGA", "VEN"] {
+            assert!(fears(code), "{code}");
+        }
+        for code in ["BRA", "JPN", "IND", "KOR"] {
+            assert!(!fears(code), "{code}");
         }
     }
 }
