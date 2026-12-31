@@ -5,10 +5,13 @@
 //! `scripts/country_check.py` lets these files name countries and reports any other place.
 use super::*;
 
+mod economy;
 mod first;
 mod nuclear;
 mod states;
 mod world;
+pub use economy::ECO_UNIONS;
+pub(in crate::strategy) use economy::*;
 pub(in crate::strategy) use first::*;
 pub use first::{CREDIT_OPENINGS, CURRENCY_OPENINGS};
 pub(in crate::strategy) use nuclear::*;

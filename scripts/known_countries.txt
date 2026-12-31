@@ -9,17 +9,6 @@ rule | crates/sim-core/src/strategy/stories/character.rs | CHAINS | EGY SAU
 rule | crates/sim-core/src/strategy/stories/world.rs | CHAINS | RUS SAU
 
 # Facts of the year 2000 written into the code of a system instead of a shared catalogue.
-fact | crates/desktop/src/grand/finance/board.rs | rows | DEU GBR JPN USA
-fact | crates/desktop/src/grand/research.rs | LEADING | AUS AUT BEL CAN CHE DNK ESP FIN IRL ISL ISR ITA KOR LUX NLD NOR NZL SGP SWE TWN
-fact | crates/desktop/src/grand/research.rs | MODERN | ARE ARG BGR BHR BLR BRN CHL COL CRI CYP CZE EGY EST GRC HRV HUN KAZ KWT LTU LVA MEX MLT MYS POL PRT QAT ROU SRB SVK SVN THA TTO TUN TUR UKR URY VEN
-fact | crates/sim-core/src/strategy/economy/opening.rs | ECO_UNIONS | ARG AUT BEL BRA DEU DNK ESP FIN FRA GBR GRC IRL ITA LUX NLD PRT PRY SWE URY
-fact | crates/sim-core/src/strategy/economy/owners.rs | PRIVATE | ALB ARM AZE BGR BIH BLR CZE EST GEO HRV HUN KAZ KGZ LTU LVA MDA MKD POL ROU RUS SVK SVN TJK TKM UKR UZB
-fact | crates/sim-core/src/strategy/economy/owners.rs | BUSINESS | AGO ARE ARG AUS AUT BEL BGD BHR BRA BRN BWA CAN CHE CHL CHN COG COL CUB DEU DNK DZA EGY ERI ESP ETH FIN FRA GAB GBR GNQ GRC HKG IDN IND IRL IRN IRQ ISR ITA JOR JPN KOR KWT LAO LBY LKA MAR MEX MMR MYS NAM NGA NLD NOR NZL OMN PAK PRK PRT QAT SAU SGP SRB SWE SYR TTO TUN TUR TWN USA VEN VNM YEM ZAF ZMB
-fact | crates/sim-core/src/strategy/economy/seeds.rs | ESTIMATES | TWN
-fact | crates/sim-core/src/strategy/finance/coins.rs | ISSUERS | GBR IND JPN SGP USA ZAF
-fact | crates/sim-core/src/strategy/finance/shared.rs | EURO_OPT_OUTS | DNK GBR
-fact | crates/sim-core/src/strategy/industry/mod.rs | opening_discoveries | USA
-fact | crates/sim-core/src/strategy/stories/bubble_run.rs | opening | CAN DEU FIN FRA GBR JPN KOR USA
 
 # Harmless: labels, looks, samples for developers and words that only look like a code.
 harmless | crates/desktop/src/grand/council.rs | short_name | ARE BIH CAF DOM GBR GNQ PNG SLB STP TTO

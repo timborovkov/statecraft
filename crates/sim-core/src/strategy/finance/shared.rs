@@ -10,9 +10,6 @@ pub const TALKS_DAYS: u32 = 360;
 pub const EXIT_PREPARATION_DAYS: u32 = 360;
 const ANSWER_DAYS: u32 = 90;
 const MOST_FOUNDERS: usize = 12;
-/// Two countries of 2000 whose treaty lets them stay out of the euro (Treaty on European
-/// Union, 1992: the protocols on Denmark and on the United Kingdom).
-const EURO_OPT_OUTS: [&str; 2] = ["DNK", "GBR"];
 /// Share of the world's output above which strangers save in a shared currency, in percent.
 pub(super) const TRUSTED_SHARE: i64 = 8;
 
