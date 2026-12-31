@@ -150,6 +150,26 @@ fn an_election_and_a_coup_treat_old_ministers_differently() {
     let mourned = after(Arrival::Death);
     assert!(mourned.ministers.iter().any(|m| old.contains(&m.name)));
 }
+/// Somebody who has just left does not come back as a stranger of the same name.
+#[test]
+fn nobody_new_is_called_like_somebody_who_left() {
+    for player in ["GBR", "CHN", "SAU", "ZAF"] {
+        let (content, mut w) = campaign(player);
+        let me = w.player.clone();
+        for came in [Arrival::Death, Arrival::Party, Arrival::Crown] {
+            let next = format!("Somebody {}", came.label());
+            w.welcome(&content, &me, came, Some(next));
+            w.cabinet_daily(&content);
+            let t = w.cabinet_table().unwrap();
+            assert!(!t.former.is_empty());
+            let left = |name: &str| t.former.iter().any(|f| f.name == name);
+            assert!(t.ministers.iter().all(|m| !left(&m.name)), "{player}");
+            for p in Post::ALL {
+                assert!(w.candidates(*p).iter().all(|c| !left(&c.name)), "{player}");
+            }
+        }
+    }
+}
 #[test]
 fn a_neglected_minister_ends_by_walking_out() {
     let (content, mut w) = campaign("CHN");
