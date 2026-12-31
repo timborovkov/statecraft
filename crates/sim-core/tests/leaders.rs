@@ -237,6 +237,7 @@ fn a_ruling_monarch_is_followed_by_the_heir() {
     let (c, mut w) = campaign("SAU", 3);
     let me = id("SAU");
     assert!(w.crowned(&c, &me));
+    assert!(w.office_title(&c, &me).contains("King"));
     days(&mut w, &c, 2);
     let day = w.day;
     let charters = &mut w.strategy.as_mut().unwrap().charters;
@@ -254,6 +255,12 @@ fn a_ruling_monarch_is_followed_by_the_heir() {
     let new = leader(&w, "SAU");
     assert_eq!((new.came, new.born), (Arrival::Crown, born));
     assert_ne!(new.name, "Fahd bin Abdulaziz");
+    // The heir is invented, and their name does not say king or queen.
+    let title = w.office_title(&c, &me);
+    assert!(
+        title.contains("Monarch") && !title.contains("King"),
+        "{title}"
+    );
 }
 
 #[test]
