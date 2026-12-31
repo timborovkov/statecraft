@@ -1,6 +1,10 @@
-//! Ambitions that belong to one country, with Britain as the first.
+//! Ambitions that fit the situation of a country, whichever country it is.
 use sim_core::*;
 
+/// Different sizes, incomes, regions and systems of rule, with nobody as the model.
+const VARIED: [&str; 12] = [
+    "BRA", "CHN", "CUB", "DEU", "GBR", "IND", "IRN", "JPN", "EGY", "PRK", "SAU", "TUR",
+];
 fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
@@ -19,6 +23,15 @@ fn aim(content: &Content, world: &mut World, ambition: Ambition) -> Result<(), S
 fn state(world: &mut World) -> &mut StrategyState {
     world.strategy.as_mut().unwrap()
 }
+fn now(world: &World) -> &StrategyState {
+    world.strategy.as_ref().unwrap()
+}
+/// The ambitions that a country's situation calls for.
+fn own(content: &Content, world: &World, country: &CountryId) -> Vec<Ambition> {
+    let mut all = world.ambition_choices(content, country);
+    all.retain(|a| !a.general());
+    all
+}
 fn goal(content: &Content, world: &World, ambition: Ambition, label: &str) -> AmbitionGoal {
     world
         .ambition_goals(content, ambition)
@@ -26,176 +39,200 @@ fn goal(content: &Content, world: &World, ambition: Ambition, label: &str) -> Am
         .find(|g| g.label.contains(label))
         .unwrap_or_else(|| panic!("no goal about {label}"))
 }
-fn own(country: &str) -> Vec<Ambition> {
-    Ambition::choices(&id(country))
-        .into_iter()
-        .filter(|a| a.country().is_some())
-        .collect()
-}
 
 #[test]
-fn a_country_offers_its_own_ambitions_before_the_general_ones() {
-    let (content, mut britain) = new("GBR");
-    let choices = Ambition::choices(&id("GBR"));
-    assert_eq!(own("GBR").len(), 3);
-    assert_eq!(choices.len(), 6);
-    assert!(choices[..3].iter().all(|a| a.country() == Some("GBR")));
-    for ambition in &choices {
-        aim(&content, &mut britain, *ambition).unwrap();
-        assert_eq!(britain.strategy.as_ref().unwrap().ambition, *ambition);
-    }
-    let (content, mut france) = new("FRA");
-    assert_eq!(Ambition::choices(&id("FRA")).len(), 3);
-    for ambition in own("GBR") {
-        let refused = aim(&content, &mut france, ambition).unwrap_err();
-        assert!(refused.contains(ambition.label()), "{refused}");
-    }
-    assert_eq!(
-        france.strategy.as_ref().unwrap().ambition,
-        Ambition::Prosperity
-    );
-}
-
-#[test]
-fn britain_starts_with_work_to_do_on_each_of_its_ambitions() {
-    let (content, world) = new("GBR");
-    for ambition in own("GBR") {
-        let goals = world.ambition_goals(&content, ambition);
-        let open = goals.iter().filter(|g| !g.met).count();
-        assert!(open >= 3, "{ambition:?} has only {open} open goals");
-        assert!(goals.iter().all(|g| !g.hint.is_empty()), "{ambition:?}");
-        assert!(!ambition.text().is_empty());
-    }
-}
-
-#[test]
-fn every_open_goal_of_every_country_says_where_to_work_on_it() {
-    let (content, world) = new("GBR");
-    for ambition in Ambition::choices(&id("GBR")) {
-        for g in world.ambition_goals(&content, ambition) {
-            // The focus tree is named in the goal itself.
-            let plain = g.label.contains("national focuses");
-            assert!(plain || !g.hint.is_empty(), "{ambition:?}: {}", g.label);
-        }
-    }
-}
-#[test]
-fn the_kingdom_is_not_held_by_force_or_after_a_nation_has_left() {
-    let (content, mut world) = new("GBR");
-    let union = Ambition::BritishUnion;
-    assert!(goal(&content, &world, union, "Regions still governed").met);
-    let support = goal(&content, &world, union, "Strongest movement").current;
-    let scots = state(&mut world)
-        .independence
-        .movements
-        .iter_mut()
-        .find(|m| m.country == id("GBR") && m.homeland().iter().any(|p| p == "GBR.scotland"))
-        .unwrap();
-    let movement = scots.id;
-    let action = StrategyAction::SelfRule(SelfRuleOrder::Revoke { movement });
-    // Peace of mind elsewhere, so that only the lost parliament of the Scots counts.
-    for m in &mut state(&mut world).independence.movements {
-        m.memory = 0;
-    }
-    state(&mut world)
-        .nations
-        .get_mut(&id("GBR"))
-        .unwrap()
-        .influence = INFLUENCE_CAP;
-    let mut forced = world.clone();
-    forced.issue(&content, Action::Strategy { action }).unwrap();
-    let wrongs = |w: &World| goal(&content, w, union, "Wrongs").current;
-    assert!(wrongs(&forced) > wrongs(&world));
-
-    // A region that has gone counts, however quiet the rest is.
-    let leaving = state(&mut world)
-        .independence
-        .movements
-        .iter_mut()
-        .find(|m| m.id == movement)
-        .unwrap();
-    leaving.area = vec!["GBR.scotland".into()];
-    leaving.self_rule = SelfRuleStatus::Separate;
-    let left = goal(&content, &world, union, "Regions still governed");
-    assert!(!left.met);
-    assert_eq!(left.current, left.target - 1);
-    assert!(support > 0);
-}
-
-#[test]
-fn new_industry_counts_in_the_old_regions_only() {
-    let (content, mut world) = new("GBR");
-    let towns = Ambition::BritishTowns;
-    let industry = |w: &World| goal(&content, w, towns, "Industry").current;
-    let before = industry(&world);
-    let build = |world: &mut World, place: &str| {
-        let all = &mut state(world).provinces.provinces;
-        all.get_mut(place).unwrap().levels[0] += 1;
-    };
-    build(&mut world, "GBR.london");
-    assert_eq!(industry(&world), before);
-    for (n, place) in OLD_TOWNS.iter().enumerate() {
-        build(&mut world, place);
-        assert_eq!(industry(&world), before + n as i64 + 1);
-    }
-    assert!(!goal(&content, &world, towns, "Decline").met);
-}
-
-#[test]
-fn days_with_every_goal_met_are_banked_and_a_cooler_capital_stops_them() {
-    let (content, mut world) = new("GBR");
-    let bridge = Ambition::BritishBridge;
-    aim(&content, &mut world, bridge).unwrap();
-    world.advance(&content, DaySpan::new(1)).unwrap();
-    assert_eq!(world.strategy.as_ref().unwrap().ambition_days, 0);
-    let day = world.day;
-    let s = state(&mut world);
-    s.nations.get_mut(&id("GBR")).unwrap().prestige = 95;
-    for (n, code) in ["USA", "USA", "FRA", "DEU", "DEU"].iter().enumerate() {
-        s.statecraft.treaties.push(Treaty {
-            id: 900_000 + n as u64,
-            a: id("GBR"),
-            b: id(code),
-            a_gives: vec![],
-            b_gives: vec![],
-            signed: day,
-            expires: CampaignDay::new(4000),
-            years: 10,
-            imposed: false,
-        });
-    }
-    let warm = |world: &mut World, opinion: i32| {
-        for r in &mut state(world).relations {
-            let pair = [r.a.0.as_str(), r.b.0.as_str()];
-            if pair.contains(&"GBR") && ["USA", "FRA", "DEU"].iter().any(|c| pair.contains(c)) {
-                r.opinion = opinion;
+fn every_playable_country_has_ambitions_that_fit_it() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, id("NZL"), 2000).unwrap();
+    let mut seen = std::collections::BTreeMap::<Ambition, usize>::new();
+    assert!(world.countries.len() >= 170);
+    for country in world.countries.keys() {
+        let who = &country.0;
+        let choices = world.ambition_choices(&content, country);
+        let own = own(&content, &world, country);
+        assert!(!own.is_empty(), "{who} has no ambition of its own");
+        // What the situation calls for comes first, then the same three for everybody.
+        assert_eq!(choices[..own.len()], own, "{who}");
+        assert_eq!(choices.len(), own.len() + 3, "{who}");
+        for ambition in own {
+            *seen.entry(ambition).or_default() += 1;
+            let subject = world.ambition_subject(&content, country, ambition).unwrap();
+            let text = world.ambition_text(&content, ambition, &subject);
+            assert!(text.len() > 40 && !text.contains("  "), "{who}: {text}");
+            assert!(text.chars().next().unwrap().is_uppercase(), "{who}: {text}");
+            let goals = world.ambition_progress(&content, country, ambition, &subject);
+            assert!(goals.len() >= 4, "{who} {ambition:?}");
+            let open = goals.iter().filter(|g| !g.met).count();
+            assert!(open >= 1, "{who} {ambition:?} is reached before it begins");
+            for g in goals {
+                assert!(!g.hint.is_empty(), "{who} {ambition:?}: {}", g.label);
             }
         }
-    };
-    warm(&mut world, 95);
-    world.advance(&content, DaySpan::new(5)).unwrap();
-    assert_eq!(world.strategy.as_ref().unwrap().ambition_days, 5);
-    warm(&mut world, 40);
-    world.advance(&content, DaySpan::new(2)).unwrap();
-    assert_eq!(world.strategy.as_ref().unwrap().ambition_days, 3);
+    }
+    // Nothing in the list was made for one country only.
+    for ambition in Ambition::ALL.iter().filter(|a| !a.general()) {
+        let n = seen.get(ambition).copied().unwrap_or(0);
+        assert!(n >= 3, "{ambition:?} fits only {n}");
+    }
 }
 
 #[test]
-fn a_british_ambition_survives_saving_and_stays_behind_when_the_player_leaves() {
-    let (content, mut world) = new("GBR");
-    aim(&content, &mut world, Ambition::BritishUnion).unwrap();
-    world.advance(&content, DaySpan::new(20)).unwrap();
-    let bytes = persistence::encode(&world, &content).unwrap();
-    assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+fn the_situation_decides_and_not_the_name() {
+    let (content, mut world) = new("BRA");
+    let brazil = id("BRA");
+    // A sanctioned country has an embargo to outlast, whoever it is.
+    assert!(!own(&content, &world, &brazil).contains(&Ambition::Embargo));
+    let mut case = now(&world)
+        .trade
+        .against(&id("CUB"))
+        .next()
+        .unwrap()
+        .clone();
+    assert!(own(&content, &world, &id("CUB")).contains(&Ambition::Embargo));
+    case.target = brazil.clone();
+    state(&mut world).trade.sanctions.push(case);
+    assert!(own(&content, &world, &brazil).contains(&Ambition::Embargo));
+    // When a movement is content, the country is no longer in danger of breaking up.
+    let turkey = id("TUR");
+    assert!(own(&content, &world, &turkey).contains(&Ambition::Union));
+    let all = &mut state(&mut world).independence.movements;
+    all.retain(|m| m.country != turkey);
+    assert!(!own(&content, &world, &turkey).contains(&Ambition::Union));
+}
 
-    let action = StrategyAction::TakeOver { country: id("FRA") };
-    let quote = world.strategy_quote(&content, &id("GBR"), &action).unwrap();
-    assert!(quote.lines.iter().any(|l| l.contains("Golden Age")));
-    world.issue(&content, Action::Strategy { action }).unwrap();
-    assert_eq!(
-        world.strategy.as_ref().unwrap().ambition,
-        Ambition::Prosperity
-    );
+#[test]
+fn an_ambition_keeps_its_places_and_targets_once_chosen() {
+    for code in VARIED {
+        let (content, mut world) = new(code);
+        let me = id(code);
+        for ambition in world.ambition_choices(&content, &me) {
+            let fresh = world.ambition_subject(&content, &me, ambition);
+            aim(&content, &mut world, ambition).unwrap();
+            assert_eq!(now(&world).ambition, ambition);
+            assert_eq!(Some(now(&world).ambition_subject.clone()), fresh);
+        }
+        let ambition = own(&content, &world, &me)[0];
+        aim(&content, &mut world, ambition).unwrap();
+        let chosen = now(&world).ambition_subject.clone();
+        world.advance(&content, DaySpan::new(20)).unwrap();
+        assert_eq!(now(&world).ambition_subject, chosen, "{code}");
+        // Nor do they change when the same aim is confirmed with another difficulty.
+        aim(&content, &mut world, ambition).unwrap();
+        assert_eq!(now(&world).ambition_subject, chosen, "{code}");
+        let bytes = persistence::encode(&world, &content).unwrap();
+        assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+    }
+}
+
+#[test]
+fn an_ambition_that_does_not_fit_is_refused() {
+    let (content, mut world) = new("DEU");
+    for ambition in [Ambition::Regime, Ambition::Embargo, Ambition::Poverty] {
+        assert!(world.ambition_goals(&content, ambition).is_empty());
+        let refused = aim(&content, &mut world, ambition).unwrap_err();
+        assert!(refused.contains(ambition.label()), "{refused}");
+    }
+    assert_eq!(now(&world).ambition, Ambition::Prosperity);
+}
+
+#[test]
+fn a_region_that_leaves_counts_against_holding_the_country_together() {
+    for code in ["CAN", "GBR", "IND", "TUR"] {
+        let (content, mut world) = new(code);
+        let union = Ambition::Union;
+        aim(&content, &mut world, union).unwrap();
+        let before = goal(&content, &world, union, "Regions under");
+        let place = now(&world).ambition_subject.places[0].clone();
+        let leaving = (state(&mut world).independence.movements.iter_mut())
+            .find(|m| m.country == id(code))
+            .unwrap();
+        leaving.area = vec![place];
+        leaving.self_rule = SelfRuleStatus::Separate;
+        let left = goal(&content, &world, union, "Regions under");
+        assert!(!left.met, "{code}");
+        assert_eq!(left.current, before.current - 1, "{code}");
+        assert_eq!(left.target, before.target, "{code}");
+    }
+}
+
+#[test]
+fn new_industry_counts_only_in_the_regions_the_ambition_is_about() {
+    for (code, ambition) in [
+        ("GBR", Ambition::OldIndustry),
+        ("POL", Ambition::OldIndustry),
+        ("BRA", Ambition::Regions),
+        ("EGY", Ambition::Regions),
+    ] {
+        let (content, mut world) = new(code);
+        if !own(&content, &world, &id(code)).contains(&ambition) {
+            panic!("{code} {ambition:?}");
+        }
+        aim(&content, &mut world, ambition).unwrap();
+        let industry = |w: &World| goal(&content, w, ambition, "Industry").current;
+        let before = industry(&world);
+        let places = now(&world).ambition_subject.places.clone();
+        let elsewhere = (province_profiles().iter())
+            .find(|p| p.country == id(code) && !places.contains(&p.id))
+            .unwrap();
+        let build = |world: &mut World, place: &str| {
+            let all = &mut state(world).provinces.provinces;
+            all.get_mut(place).unwrap().levels[0] += 1;
+        };
+        build(&mut world, &elsewhere.id);
+        assert_eq!(industry(&world), before, "{code}");
+        build(&mut world, &places[0]);
+        assert_eq!(industry(&world), before + 1, "{code}");
+    }
+}
+
+#[test]
+fn keeping_the_system_and_opening_it_pull_in_opposite_directions() {
+    for code in ["CHN", "CUB", "PRK", "SAU"] {
+        let (content, world) = new(code);
+        let choices = own(&content, &world, &id(code));
+        assert!(choices.contains(&Ambition::Regime), "{code}");
+        assert!(choices.contains(&Ambition::Opening), "{code}");
+        assert!(goal(&content, &world, Ambition::Regime, "Free elections").met);
+        assert!(!goal(&content, &world, Ambition::Opening, "Free elections").met);
+    }
+}
+
+#[test]
+fn days_with_every_goal_met_are_banked_and_lost_again() {
+    let (content, mut world) = new("CUB");
+    aim(&content, &mut world, Ambition::Regime).unwrap();
+    let calm = |world: &mut World, unrest: i32| {
+        let p = &mut state(world).politics.countries.get_mut(&id("CUB")).unwrap();
+        (p.legitimacy, p.loyalty, p.succession, p.unrest) = (90, 90, 90, unrest);
+    };
+    for _ in 0..5 {
+        calm(&mut world, 0);
+        world.advance(&content, DaySpan::new(1)).unwrap();
+    }
+    assert_eq!(now(&world).ambition_days, 5);
+    for _ in 0..2 {
+        calm(&mut world, 60);
+        world.advance(&content, DaySpan::new(1)).unwrap();
+    }
+    assert_eq!(now(&world).ambition_days, 3);
+}
+
+#[test]
+fn an_ambition_moves_along_only_where_it_fits_the_new_country() {
+    let (content, mut world) = new("SAU");
+    aim(&content, &mut world, Ambition::Regime).unwrap();
+    world.advance(&content, DaySpan::new(20)).unwrap();
+    let mut go = |from: &str, to: &str, keeps: bool| {
+        let action = StrategyAction::TakeOver { country: id(to) };
+        let quote = world.strategy_quote(&content, &id(from), &action).unwrap();
+        let lost = quote.lines.iter().any(|l| l.contains("Golden Age"));
+        assert_eq!(lost, !keeps, "{to}");
+        world.issue(&content, Action::Strategy { action }).unwrap();
+        let kept = now(&world).ambition == Ambition::Regime;
+        assert_eq!(kept, keeps, "{to}");
+    };
+    go("SAU", "CHN", true);
+    go("CHN", "FRA", false);
     world.advance(&content, DaySpan::new(20)).unwrap();
     world.validate(&content).unwrap();
     let again = persistence::replay(&world, &content).unwrap();

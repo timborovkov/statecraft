@@ -46,6 +46,7 @@ mod names_2000;
 mod navigation;
 mod new_game;
 mod notices;
+mod openings;
 mod party_preferences;
 mod pause_menu;
 mod player_files;
@@ -618,9 +619,13 @@ impl GameApp {
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
         self.shell.ranking_key = None;
-        // Campaign setup may have named another country than the menu shows.
+        // Without a choice of the player's own, the country aims for what its situation
+        // calls for first. Campaign setup may also have named another country than the menu.
+        let choices =
+            (self.world.as_ref()).map_or(vec![], |w| w.ambition_choices(&self.content, &w.player));
         let ambition = Some(self.shell.ambition)
-            .filter(|a| (self.world.as_ref()).is_some_and(|w| a.fits(&w.player)))
+            .filter(|a| self.shell.ambition_picked && choices.contains(a))
+            .or(choices.first().copied())
             .unwrap_or(sim_core::Ambition::Prosperity);
         if self.content.strategy.is_some()
             && (ambition, self.shell.difficulty)

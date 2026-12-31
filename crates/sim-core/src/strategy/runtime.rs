@@ -810,6 +810,7 @@ impl World {
             || rules.nations.iter().any(|n| !known(&n.country))
             || state.next_id == 0
             || state.ambition_won.is_some_and(|d| d.units() > day)
+            || !(state.ambition_subject.partners.iter()).all(known)
         {
             return fail("overview");
         }

@@ -24,7 +24,7 @@ Install [Rust](https://rustup.rs/) and your platform's C linker ([details](CONTR
 cargo run -p desktop --release --locked
 ```
 
-Pick a power and an ambition (Britain has three of its own), click **Begin**, and press Space to start the clock. F1 lists the controls, and the [grand-strategy guide](docs/grand-strategy.md) explains every system. There is also a [terminal version](docs/gameplay-reference.md).
+Pick a power and an ambition (most depend on the situation of your country), click **Begin**, and press Space to start the clock. F1 lists the controls, and the [grand-strategy guide](docs/grand-strategy.md) explains every system. There is also a [terminal version](docs/gameplay-reference.md).
 
 ## Status
 

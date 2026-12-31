@@ -168,6 +168,9 @@ simple_enum!(PeaceTerms { Enforce => "Enforce war goal", White => "White peace",
 pub struct StrategyState {
     pub difficulty: Difficulty,
     pub ambition: Ambition,
+    /// What it is about in this country, as it stood when it was chosen.
+    #[serde(default, skip_serializing_if = "AmbitionSubject::is_empty")]
+    pub ambition_subject: AmbitionSubject,
     /// Days banked towards the ambition: one gained while every goal is met, one lost
     /// while any is not.
     pub ambition_days: u32,
@@ -643,6 +646,7 @@ impl StrategyState {
         let mut state = Self {
             difficulty: Difficulty::Standard,
             ambition: Ambition::Prosperity,
+            ambition_subject: AmbitionSubject::default(),
             ambition_days: 0,
             ambition_won: None,
             tension: 12,

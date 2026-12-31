@@ -821,7 +821,7 @@ impl World {
         let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         ((mixed >> 33) % u64::from(n.unsigned_abs().max(1))) as i32
     }
-    fn is_competitive(&self, content: &Content, id: &CountryId) -> bool {
+    pub(in crate::strategy) fn is_competitive(&self, content: &Content, id: &CountryId) -> bool {
         self.governing_regime(content, id)
             .is_ok_and(|r| r.competitive())
     }

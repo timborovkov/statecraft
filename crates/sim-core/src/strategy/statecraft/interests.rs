@@ -124,6 +124,19 @@ fn all_interests() -> impl Iterator<Item = &'static Interest> {
         .iter()
         .chain(power_kits().iter().flat_map(|k| k.interests))
 }
+/// States that divide one nation between them, each of which claims to speak for all of it.
+static DIVIDED: [[&str; 2]; 2] = [["KOR", "PRK"], ["CHN", "TWN"]];
+/// The other states of a divided nation; none for everybody else.
+pub fn other_halves(country: &CountryId) -> impl Iterator<Item = CountryId> + use<> {
+    let code = country.0.clone();
+    (DIVIDED.iter())
+        .filter(|pair| pair.iter().any(|c| **c == *code))
+        .flatten()
+        .filter(|c| c.as_bytes() != code.as_bytes())
+        .map(|c| CountryId((*c).into()))
+        .collect::<Vec<_>>()
+        .into_iter()
+}
 /// Everything one power cares about, vital things first.
 pub fn interests_of(power: &CountryId) -> Vec<&'static Interest> {
     let mut list: Vec<_> = all_interests().filter(|i| i.power == power.0).collect();

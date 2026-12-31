@@ -721,9 +721,11 @@ impl World {
                 if !is_player {
                     return Err("Only the player chooses an ambition.".into());
                 }
-                if !ambition.fits(actor) {
+                if *ambition != state.ambition
+                    && self.ambition_subject(content, actor, *ambition).is_none()
+                {
                     return Err(format!(
-                        "{} is no ambition for {}.",
+                        "{} does not fit the situation of {}.",
                         ambition.label(),
                         name(content, actor)
                     ));

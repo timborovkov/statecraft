@@ -221,10 +221,12 @@ impl World {
                 difficulty,
                 ambition,
             } => {
+                let subject = self.ambition_subject(content, id, *ambition);
                 let state = self.st_mut();
                 state.difficulty = *difficulty;
                 if state.ambition != *ambition {
                     state.ambition = *ambition;
+                    state.ambition_subject = subject.unwrap_or_default();
                     state.ambition_days = 0;
                 }
                 self.event(

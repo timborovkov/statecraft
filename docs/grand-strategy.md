@@ -26,28 +26,46 @@ choices and consequences are fictional.
    same Treasury as every ministry programme.
 9. Steer by your **ambition**. It is a long-term aim, not a finish line: every day with all
    its goals met counts towards ten years, days without them count back, and the world
-   goes on afterwards. [Britain has its own](#ambitions).
+   goes on afterwards. [Most of them depend on the situation of your country](#ambitions).
 
 ## Ambitions
 
-Three ambitions fit every country: **Golden Age**, **Concert of Nations** and **First Among Powers**. A country can
-also have its own, which come first on the main menu. So far only Britain does:
+Three ambitions fit every country: **Golden Age**, **Concert of Nations** and **First Among Powers**. The others open
+for any country whose situation calls for them, and come first on the main menu. No rule asks which country it is, and
+each names the country's own regions, neighbours, export or organisation. All goals must hold at once.
 
-| Ambition | All goals must hold at once |
-|---|---|
-| **Hold the Kingdom Together** | All 12 regions governed from London; no movement for self-rule above 40% support; remembered wrongs at 30 or less; legitimacy at 65 or more; unrest at 20 or less |
-| **Bring Back the Old Towns** | 40 levels of industry in Wales, the North East, the North West, Yorkshire and the West Midlands (29 at the start); infrastructure of 80 in the weakest of them; the national spirit "Post-Industrial Decline" ended; the mood of the workers at 60 or more; debt at most 45% of GDP |
-| **Between Two Shores** | An opinion of 75 or more in Washington, Paris and Berlin alike; seats in the EU and NATO; two treaties with Washington and three with Paris and Berlin; prestige of 70 |
+| Ambition | Opens for a country that | Countries on 1 January 2000 | It asks for |
+|---|---|---|---|
+| **An End to the War** | fights a war or an uprising | 19, such as DR Congo and Colombia | No wars or uprisings, calm, legitimacy, supplies |
+| **Outlast the Embargo** | is under sanctions | 4: Cuba, Iran, Myanmar, North Korea | Full shops, approval, new trade partners, growth |
+| **Across the Divide** | shares a nation with another state | 4: both Koreas, China and Taiwan | A cooler dispute, a better opinion, treaties, or one state together |
+| **Hold the Country Together** | has a region where many want self-rule | 47, such as Turkey, Canada and Britain | Every region kept, less support for leaving, fewer remembered wrongs |
+| **Out of Poverty** | earns under $5,000 a head (at 2021 prices) | 61, such as Mali and Vietnam | Twice the output, enough food and power, a working administration |
+| **More Than One Export** | gets half its export money from one group of goods | 42, such as Saudi Arabia and Zambia | Other plants, a smaller share of that export |
+| **Keep the System Alive** | has no free elections | 54, such as China and North Korea | Legitimacy, a loyal inner circle, a settled succession, calm |
+| **Open the System** | has no free elections | the same 54 | Free elections without a coup or a collapse |
+| **Settle the Old Quarrel** | is a party to a long dispute | 27, such as India, Pakistan and Ethiopia | A cooler dispute, a treaty and a better opinion on the other side |
+| **Bring Back the Old Industries** | industrialised long ago and has weak industrial regions | 25, such as Poland, Belgium and the United States | Industry and roads there, content workers, no debt spree |
+| **Between Two Capitals** | needs two great powers that disagree | 82, such as South Korea, Brazil and Jordan | Both like you, a treaty with each, prestige |
+| **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
+| **A Seat at the Table** | is a candidate of an organisation | 34, such as Estonia (EU) and Vietnam (WTO) | Full membership and a state ready for it |
+| **Join the Rich Countries** | earns between $5,000 and $15,000 a head | 56, such as Mexico and Ecuador | Growth, administration, roads and power |
+| **Out of Debt** | owes at least 90% of GDP | 8, such as Italy and Lebanon | Debt down by two fifths without unrest |
+| **Feed and Power the Country** | makes less than 70% of its own food or energy | 17, such as Japan and Israel | Own supply above its needs |
+| **Reach Every Region** | has regions far poorer than the rest | 97, such as Peru and Egypt | Industry, roads and content farmers there |
+| **A Country Growing Old** | has at least 13% of its people above 65 | 30, such as Japan and Uruguay | A pension system that pays for itself, enough workers |
 
-- **Where to act:** hover a goal under **Standing** to see where you can work on it.
-- **Costs:** a banned movement remembers it, so the Kingdom is not held by force. Industry built on debt breaks another
-  goal of the same ambition. In the focus tree, "The Special Relationship" and "Closer European Integration" exclude
-  each other.
-- **A region that leaves** stays lost, and with it the first ambition. The campaign goes on.
-- **Changing country** in the developer console turns a British ambition into Golden Age.
+Every one of the 174 playable countries has at least one of these, and most have three to five.
 
-The targets are authored for the game. Only what the simulation already tracks is counted; the ambitions add no rules
-of their own, and governments led by the computer have none.
+- **What it is about is written down when you choose it:** the regions, partners and targets stay the same while you
+  work on them, even when the situation changes.
+- **Where to act:** under **Standing**, each open goal says where you can work on it.
+- **Changing country** in the developer console keeps the ambition if it fits the new country, with that country's own
+  regions and partners. Otherwise it becomes Golden Age.
+
+The limits and targets are authored for the game. Only what the simulation already tracks is counted; the ambitions add
+no rules of their own, and governments led by the computer have none. The two pairs of divided states are the only list
+of countries, kept as data beside the interests of the powers.
 
 ## Systems
 
