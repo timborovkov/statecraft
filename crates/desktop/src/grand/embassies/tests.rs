@@ -45,6 +45,7 @@ fn busy(content: &Content, player: &str) -> World {
         host: id("RUS"),
         since: day,
         expires: CampaignDay::new(day.units() + 12),
+        matter: None,
     }];
     e.reports.insert(
         id("CHN"),
@@ -121,6 +122,69 @@ fn the_network_and_each_capital_fit_every_panel() {
         }
         assert_eq!(world.hash(), before, "panels only read the world");
     }
+}
+/// The second card of a matter, and the crisis it may become, both show how it began.
+#[test]
+fn a_matter_that_comes_back_shows_its_small_beginning() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = busy(&content, "GBR");
+    let day = world.day;
+    let step = |title: &str, text: &str| MatterStep {
+        day,
+        title: title.into(),
+        text: text.into(),
+    };
+    let matter = Matter {
+        about: "the photographer".into(),
+        steps: vec![
+            step("It began", "A photographer was sentenced."),
+            step("Your answer", "Send the ambassador to the prison gate."),
+            step("It came back", "The prisoner has stopped eating."),
+        ],
+    };
+    let demand = CrisisDemand::FreePrisoner;
+    let mut crisis = world.draft_crisis(&content, &id("GBR"), &id("RUS"), &demand);
+    crisis.id = 900;
+    crisis.origin = Some(matter.clone());
+    let s = &mut world.strategy.as_mut().unwrap().statecraft;
+    s.crises.clear();
+    s.offers.clear();
+    let t = &mut s.embassies.troubles[0];
+    t.kind = TroubleKind::Prisoner;
+    t.matter = Some(matter);
+    let t = t.clone();
+    assert!(trouble_title(&content, &world, &t).contains("It is not over: the photographer"));
+    for width in [380.0, 620.0] {
+        let words = panel(width, |ui| {
+            trouble_terms(ui, &content, &world, &t);
+        });
+        expect(
+            &words,
+            &[
+                "How it came to this",
+                "A photographer was sentenced",
+                "Send the ambassador to the prison gate",
+                "has stopped eating",
+                "Stand firm",
+                "% chance",
+                "Give way and close the matter",
+            ],
+        );
+    }
+    let s = &mut world.strategy.as_mut().unwrap().statecraft;
+    s.crises.push(crisis);
+    let mut council = crate::grand::council::Council::default();
+    let words = panel(620.0, |ui| {
+        council.show(ui, &content, &world);
+    });
+    expect(
+        &words,
+        &[
+            "Free our citizen",
+            "How it came to this",
+            "A photographer was",
+        ],
+    );
 }
 #[test]
 fn alerts_letters_and_the_map_tell_the_same_story() {

@@ -107,6 +107,7 @@ fn trouble(world: &mut World, kind: TroubleKind, owner: &str, host: &str) -> u64
         host: id(host),
         since: day,
         expires: CampaignDay::new(day.units() + TROUBLE_DAYS),
+        matter: None,
     });
     number
 }

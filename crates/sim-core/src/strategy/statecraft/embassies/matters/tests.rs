@@ -1,0 +1,194 @@
+use super::*;
+use crate::strategy::StrategyAction;
+use crate::{Action, DaySpan, persistence};
+
+fn id(code: &str) -> CountryId {
+    CountryId(code.into())
+}
+fn desk(w: &World) -> &[Trouble] {
+    &w.em().troubles
+}
+fn settle(w: &mut World, c: &Content, option: usize) {
+    let trouble = desk(w)[0].id;
+    let action = StrategyAction::Statecraft(StatecraftOrder::Embassy(EmbassyOrder::Settle {
+        trouble,
+        option,
+    }));
+    w.issue(c, Action::Strategy { action }).unwrap();
+}
+/// Britain and one other country with nothing on the desk.
+fn start(content: &Content, seed: u64) -> World {
+    let mut w = World::new(content, id("GBR"), seed).unwrap();
+    w.nation_mut(&id("GBR")).influence = 10_000;
+    w
+}
+/// The day after `answer` was given to an incident of this kind.
+fn after(c: &Content, seed: u64, kind: K, owner: &str, host: &str, answer: usize) -> World {
+    let mut w = start(c, seed);
+    w.open_trouble(c, kind, &id(owner), &id(host));
+    settle(&mut w, c, answer);
+    w
+}
+/// Let time pass until the matter is back on the desk.
+fn wait_for_it(w: &mut World, c: &Content) {
+    for _ in 0..200 {
+        w.advance(c, DaySpan::new(1)).unwrap();
+        if desk(w).iter().any(|t| t.matter.is_some()) {
+            w.em_mut().troubles.retain(|t| t.matter.is_some());
+            return;
+        }
+    }
+    panic!("the matter never came back");
+}
+fn stubborn_seed(c: &Content, kind: K, owner: &str, host: &str, answer: usize) -> u64 {
+    (0..60)
+        .find(|s| {
+            !after(c, *s, kind, owner, host, answer)
+                .em()
+                .festering
+                .is_empty()
+        })
+        .expect("a stubborn government")
+}
+
+#[test]
+fn every_incident_that_can_come_back_has_a_second_card_and_a_demand() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let w = start(&content, 1);
+    let mut growing = 0;
+    for kind in K::ALL {
+        for (owner, host) in [("GBR", "RUS"), ("RUS", "GBR")] {
+            let mut w = w.clone();
+            w.open_trouble(&content, *kind, &id(owner), &id(host));
+            let t = desk(&w)[0].clone();
+            let me = id("GBR");
+            let firm: Vec<_> = (0..t.answers(&me).len())
+                .filter(|o| firmness(*kind, t.side(&me), *o).is_some())
+                .collect();
+            for option in 0..t.answers(&me).len() {
+                let told = w.matter_lines(&content, &t, option);
+                assert_eq!(told.is_empty(), !firm.contains(&option), "{kind:?}");
+            }
+            // There is always an answer that ends the matter for good.
+            assert!(firm.len() < t.answers(&me).len(), "{kind:?}");
+            let text = second_round(*kind, t.side(&me));
+            assert_eq!(text.is_empty(), firm.is_empty(), "{kind:?}");
+            if firm.is_empty() {
+                continue;
+            }
+            growing += 1;
+            assert!(text.contains("{them}") && text.contains("{about}"));
+            let (a, b, demand) = quarrel_over(&t);
+            assert!(t.involves(&a) && t.involves(&b) && a != b);
+            // Neither demand can be planned from the crisis desk.
+            if demand != CrisisDemand::HandOverDissidents {
+                assert!(w.demand_legal(&content, &a, &b, &demand).is_err());
+            }
+        }
+    }
+    assert_eq!(growing, 12);
+}
+
+#[test]
+fn a_photographer_in_prison_becomes_a_crisis_when_nobody_gives_way() {
+    let c = Content::grand_strategy_bundled().unwrap();
+    let (gbr, rus) = (id("GBR"), id("RUS"));
+    // Diplomatic immunity claimed for ours; a failed visit to the prison for theirs.
+    let mut seen = 0;
+    for seed in 0..80 {
+        let mut w = after(&c, seed, K::Prisoner, "GBR", "RUS", 0);
+        if w.em().festering.is_empty() {
+            continue;
+        }
+        let began = w.day;
+        wait_for_it(&mut w, &c);
+        let back = desk(&w)[0].clone();
+        let matter = back.matter.clone().unwrap();
+        assert_eq!(matter.began(), began);
+        assert!(w.day.units() >= began.units() + 40);
+        assert!(back.story(&c, &gbr).contains(&matter.about));
+        assert!(back.returned().unwrap().contains(&matter.about));
+        w.validate(&c).unwrap();
+        settle(&mut w, &c, STAND_FIRM);
+        let Some(crisis) = w.sc().crises.iter().find(|x| x.leads(&gbr).is_some()) else {
+            continue;
+        };
+        seen += 1;
+        assert_eq!((&crisis.claimant, &crisis.target), (&gbr, &rus));
+        assert_eq!(crisis.demand, CrisisDemand::FreePrisoner);
+        let origin = crisis.origin.clone().unwrap();
+        assert_eq!(origin.began(), began);
+        assert_eq!(origin.steps.len(), 4);
+        let bytes = persistence::encode(&w, &c).unwrap();
+        assert_eq!(persistence::decode(&bytes, &c).unwrap(), w);
+        // The end of the crisis still knows the beginning.
+        let number = crisis.id;
+        w.end_crisis(&c, number, CrisisEnd::Compromise);
+        let settled = w.sc().settled_crises.last().unwrap();
+        assert_eq!(settled.origin.as_ref(), Some(&origin));
+        let news = &w.events.last().unwrap().text;
+        assert!(news.contains(&origin.about), "{news}");
+        if seen == 2 {
+            return;
+        }
+    }
+    panic!("only {seen} crises in 80 campaigns");
+}
+
+#[test]
+fn giving_ground_or_saying_nothing_ends_the_matter() {
+    let c = Content::grand_strategy_bundled().unwrap();
+    // Payment for the family is not a refusal, whatever the other side thinks.
+    for seed in 0..12 {
+        let w = after(&c, seed, K::Accident, "GBR", "RUS", 1);
+        assert!(w.em().festering.is_empty());
+    }
+    // The same free answer grows only if the player gave it.
+    let seed = stubborn_seed(&c, K::Accident, "GBR", "RUS", 2);
+    let mut silent = start(&c, seed);
+    silent.open_trouble(&c, K::Accident, &id("GBR"), &id("RUS"));
+    let number = desk(&silent)[0].id;
+    silent.settle_trouble(&c, number, 2, false);
+    assert!(silent.em().festering.is_empty());
+    // On the second card the quiet ways out close it, and so does silence.
+    let mut back = after(&c, seed, K::Accident, "GBR", "RUS", 2);
+    wait_for_it(&mut back, &c);
+    for option in [1, 2] {
+        let mut w = back.clone();
+        settle(&mut w, &c, option);
+        assert!(desk(&w).is_empty() && w.em().festering.is_empty());
+        assert!(w.sc().crises.iter().all(|x| x.leads(&id("GBR")).is_none()));
+    }
+    let number = desk(&back)[0].id;
+    back.advance(&c, DaySpan::new(TROUBLE_DAYS)).unwrap();
+    assert!(desk(&back).iter().all(|t| t.id != number));
+    assert!(back.sc().crises.iter().all(|x| x.origin.is_none()));
+}
+
+#[test]
+fn friends_are_less_stubborn_and_an_ally_is_never_threatened() {
+    let c = Content::grand_strategy_bundled().unwrap();
+    let mut w = start(&c, 5);
+    w.open_trouble(&c, K::Accident, &id("GBR"), &id("FRA"));
+    let mut t = desk(&w)[0].clone();
+    let friendly = w.stubbornness(&t);
+    w.st_mut().shift_opinion(&id("GBR"), &id("FRA"), -80);
+    assert!(w.stubbornness(&t) > friendly);
+    // France is an ally: the worst that can happen is a cold spell.
+    assert!(!w.could_escalate(&c, &t));
+    t.matter = Some(Matter {
+        about: "the cyclist".into(),
+        steps: vec![MatterStep {
+            day: w.day,
+            title: "It began".into(),
+            text: "A reception.".into(),
+        }],
+    });
+    let lines = w.matter_lines(&c, &t, STAND_FIRM).join(" ");
+    assert!(
+        lines.contains("opinion") && !lines.contains("crisis"),
+        "{lines}"
+    );
+    w.stand_firm(&c, &t);
+    assert!(w.sc().crises.is_empty());
+}

@@ -31,6 +31,9 @@ pub struct Trouble {
     pub host: CountryId,
     pub since: CampaignDay,
     pub expires: CampaignDay,
+    /// How it began, once it has come back to the desk.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matter: Option<Matter>,
 }
 /// What an answer changes for the government that gives it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -56,7 +59,7 @@ pub struct Answer {
     /// Percent chance of the first outcome, otherwise the second.
     pub gamble: Option<(i32, Outcome, Outcome)>,
 }
-const NONE: Outcome = Outcome {
+pub(super) const NONE: Outcome = Outcome {
     opinion: 0,
     trust: 0,
     prestige: 0,
@@ -64,7 +67,7 @@ const NONE: Outcome = Outcome {
     network: 0,
     staff: 0,
 };
-const fn sure(label: &'static str, influence: i32, cash: i32, sure: Outcome) -> Answer {
+pub(super) const fn sure(label: &'static str, influence: i32, cash: i32, sure: Outcome) -> Answer {
     Answer {
         label,
         influence,
@@ -495,6 +498,9 @@ impl Trouble {
     }
     /// The answers open to `me`; the last one is free and applies if nobody decides.
     pub fn answers(&self, me: &CountryId) -> &'static [Answer] {
+        if self.matter.is_some() {
+            return &SECOND_ROUND;
+        }
         use TroubleKind as K;
         let abroad = &self.owner == me;
         match (self.kind, abroad) {
@@ -513,7 +519,7 @@ impl Trouble {
             (K::QuietWord, _) => &QUIET_WORD,
         }
     }
-    fn side(&self, me: &CountryId) -> Side {
+    pub(super) fn side(&self, me: &CountryId) -> Side {
         if &self.owner == me {
             Side::Abroad
         } else {
@@ -526,6 +532,11 @@ impl Trouble {
     }
     /// What happened, as told to `me`.
     pub fn story(&self, content: &Content, me: &CountryId) -> String {
+        if let Some(m) = &self.matter {
+            let them = name(content, self.other(me));
+            let text = self.second_story(me, m).replace("{them}", &them);
+            return crate::strategy::with_articles(&text);
+        }
         let text = match self.tale.as_deref().and_then(find_tale) {
             Some(t) => t.text,
             None => plain_tale(self.kind, self.side(me)),
@@ -594,7 +605,9 @@ impl World {
             cash: Money(self.bps(content, actor, answer.cash)),
             ..Default::default()
         };
-        if answer.sure != NONE || answer.gamble.is_none() {
+        let more = self.matter_lines(content, t, option);
+        let firm = t.matter.is_some() && option == STAND_FIRM;
+        if !firm && (answer.sure != NONE || answer.gamble.is_none()) {
             q.lines = answer.sure.lines(&them, mine);
         }
         if let (Some(percent), Some((_, good, bad))) =
@@ -610,9 +623,17 @@ impl World {
                 bad.lines(&them, mine).join("; ")
             ));
         }
+        q.lines.extend(more);
         Ok(q)
     }
-    pub(super) fn settle_trouble(&mut self, content: &Content, id: u64, option: usize) {
+    /// `chosen` is false when nobody decided and the free answer applies.
+    pub(super) fn settle_trouble(
+        &mut self,
+        content: &Content,
+        id: u64,
+        option: usize,
+        chosen: bool,
+    ) {
         let Some(index) = self.em().troubles.iter().position(|t| t.id == id) else {
             return;
         };
@@ -629,6 +650,7 @@ impl World {
         }
         let mut results = vec![answer.sure];
         let mut verdict = "";
+        let mut success = true;
         if let (Some(percent), Some((_, good, bad))) = (odds, answer.gamble) {
             let well = self.roll(&format!("trouble:{id}"), 100) < percent;
             verdict = if well {
@@ -636,7 +658,12 @@ impl World {
             } else {
                 " It goes wrong."
             };
+            success = well;
             results.push(if well { good } else { bad });
+        }
+        if t.matter.is_some() && option == STAND_FIRM {
+            self.stand_firm(content, &t);
+            return;
         }
         let mut lines = vec![];
         for r in results.into_iter().filter(|r| *r != NONE) {
@@ -675,6 +702,9 @@ impl World {
                 lines.join("; ")
             ),
         );
+        if chosen && t.matter.is_none() {
+            self.may_fester(content, &t, option, success);
+        }
     }
     pub(super) fn open_trouble(
         &mut self,
@@ -700,6 +730,7 @@ impl World {
             id,
             kind,
             tale,
+            matter: None,
             owner: owner.clone(),
             host: host.clone(),
             since: day,

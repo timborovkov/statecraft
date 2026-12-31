@@ -8,16 +8,19 @@
 //! [`OPENING_TIES`] simplifies well-known facts of 1 January 2000 to one level for each
 //! pair. Everything else here (talents, prices, odds, which missions count as large) is an
 //! AUTHORED GAME VALUE. All ambassadors are invented.
+mod matters;
 mod monthly;
 mod orders;
 mod people;
 mod tales;
 mod troubles;
+pub use matters::*;
 pub use people::*;
 pub(in crate::strategy) use people::{Pool, has_envoys};
 pub use troubles::*;
 
 use super::*;
+use crate::strategy::spelled;
 use crate::strategy::views::{name, target_name};
 
 simple_enum!(
@@ -202,6 +205,9 @@ pub struct EmbassyState {
     /// When each version of an incident was last told to the player.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub told: BTreeMap<String, CampaignDay>,
+    /// Matters that neither side dropped, waiting to come back.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub festering: Vec<Festering>,
 }
 /// A proposal about embassies that waits for the player's answer.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -802,6 +808,9 @@ impl World {
         link.last_quarrel = Some(day);
         let pair = |a: &CountryId, b: &CountryId| (a == x && b == y) || (a == y && b == x);
         state.troubles.retain(|t| !pair(&t.owner, &t.host));
+        state
+            .festering
+            .retain(|f| !pair(&f.trouble.owner, &f.trouble.host));
         state.reprisals.retain(|r| !pair(&r.by, &r.against));
         state.reports.remove(x);
         state.reports.remove(y);
@@ -880,6 +889,15 @@ impl World {
                 || t.owner == t.host
                 || (t.owner != self.player && t.host != self.player)
                 || t.expires.units() <= today
+                || t.matter.as_ref().is_some_and(|m| !m.sound(self.day))
+        }) || e.festering.iter().any(|f| {
+            let t = &f.trouble;
+            !known(&t.owner)
+                || !known(&t.host)
+                || t.owner == t.host
+                || (t.owner != self.player && t.host != self.player)
+                || f.returns.units() <= today
+                || t.matter.as_ref().is_none_or(|m| !m.sound(self.day))
         }) || e.reprisals.iter().any(|r| {
             !known(&r.by) || !known(&r.against) || r.by == r.against || r.by == self.player
         }) || e.visits.iter().any(|v| !known(&v.guest) || !known(&v.host))

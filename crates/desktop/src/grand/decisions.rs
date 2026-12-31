@@ -477,9 +477,12 @@ fn story_trail(ui: &mut Ui, card: &StoryCard) {
             }
         });
     }
-    if card.so_far.is_empty() {
-        return;
+    if !card.so_far.is_empty() {
+        came_to_this(ui, &card.so_far);
     }
+}
+/// The box above a card that remembers its beginning.
+pub(crate) fn came_to_this(ui: &mut Ui, so_far: &[StoryMoment]) {
     egui::Frame::new()
         .fill(theme::INK.gamma_multiply(0.45))
         .stroke(Stroke::new(1.0_f32, BRASS_DIM.gamma_multiply(0.6)))
@@ -493,7 +496,7 @@ fn story_trail(ui: &mut Ui, card: &StoryCard) {
                     .font(bold(12.5))
                     .color(BRASS_BRIGHT),
             );
-            moments(ui, &card.so_far);
+            moments(ui, so_far);
         });
     ui.add_space(4.0);
 }

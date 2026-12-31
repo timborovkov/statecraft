@@ -85,6 +85,15 @@ the relationship come up more often. None is told twice within 12 years, and a k
 nothing new to tell stays away until then; only an exposed spy is still reported, in one plain
 sentence. The seed of the campaign decides which versions you meet.
 
+**Small matters can grow.** An answer that gives no ground says so, with the chance that the
+other government is as stubborn: 45%, more if they dislike you and less if they like you
+(15–85%). If it is, the matter comes back after 40 to 100 days as a second card that tells how
+it began. There you can settle it, give way, or stand firm. If they stand firm too, it becomes
+a **crisis**: they or you demand a public apology, a prisoner's release or the return of a
+dissident, and the crisis shows its small beginning until it ends. With an ally, or where a
+truce or a pact forbids a crisis, it costs 12 opinion instead. A card that nobody answers never
+grows. Only incidents on your desk do this; those between other governments stay simple.
+
 **Regional embassies** are large houses in smaller states, as many as your country has
 envoys at the start. One needs a 10% share and costs 0.01% of GDP a year and 0.01 influence
 a day. Without an envoy your share stops drifting down 8 points sooner; with one it grows 1

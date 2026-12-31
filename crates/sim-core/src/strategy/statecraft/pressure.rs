@@ -453,6 +453,10 @@ impl World {
                     return Err(format!("{them} does not hold up your ships there."));
                 }
             }
+            // Nobody can plan these: they grow out of an incident that both sides made worse.
+            CrisisDemand::Apology | CrisisDemand::FreePrisoner => {
+                return Err("Only an incident that neither side dropped can lead to this.".into());
+            }
             CrisisDemand::RestoreFuel => {
                 if self.fuel_held_back(actor, target) < 60 {
                     return Err(format!("{them} holds back no fuel you depend on."));
@@ -575,6 +579,18 @@ impl World {
             }
             CrisisDemand::RestoreFuel if full => "the valves open again".into(),
             CrisisDemand::RestoreFuel => "the valves open halfway".into(),
+            CrisisDemand::Apology if full => format!(
+                "{} apologises in public and loses 4 prestige",
+                name(content, target)
+            ),
+            CrisisDemand::Apology => {
+                format!(
+                    "{} says that it regrets what happened",
+                    name(content, target)
+                )
+            }
+            CrisisDemand::FreePrisoner if full => "the prisoner comes home".into(),
+            CrisisDemand::FreePrisoner => "the prisoner serves the rest of the time at home".into(),
         }
     }
     pub(super) fn crisis_move_terms(
