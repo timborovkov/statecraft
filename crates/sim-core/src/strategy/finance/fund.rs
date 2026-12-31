@@ -399,7 +399,10 @@ mod tests {
             .collect();
         assert_eq!(open, funds.keys().collect::<Vec<_>>());
         for (code, f) in funds {
-            assert!(f.founded < 2000 && f.source.starts_with("https://"), "{code}");
+            assert!(
+                f.founded < 2000 && f.source.starts_with("https://"),
+                "{code}"
+            );
         }
         let share = |code: &str| {
             let id = CountryId(code.into());
@@ -416,6 +419,9 @@ mod tests {
         world.advance(&content, DaySpan::new(120)).unwrap();
         world.validate(&content).unwrap();
         let fund = world.purse(&id).fund.clone().expect("still there");
-        assert!(world.energy_exports(&id) == 0 || fund.paid_in > 0, "{fund:?}");
+        assert!(
+            world.energy_exports(&id) == 0 || fund.paid_in > 0,
+            "{fund:?}"
+        );
     }
 }
