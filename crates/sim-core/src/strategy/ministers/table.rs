@@ -6,6 +6,16 @@ const DISMISSAL: i32 = 10;
 const APPOINTMENT: i32 = 3;
 /// Points another minister of the same wing loses when one of theirs is thrown out.
 const SOLIDARITY: i32 = 10;
+/// Countries have two stocks of names, one of politicians and one of envoys. With both, a
+/// table of seven, their applicants and the leaders of parties need not share a first name.
+fn minister_name(id: &CountryId, key: &str) -> String {
+    let h = crate::stable_hash(format!("minister:stock:{key}").as_bytes());
+    if (h ^ (h >> 31)) % 2 == 0 {
+        invented(id, key)
+    } else {
+        statecraft::invented_name(&id.0, key)
+    }
+}
 
 impl World {
     pub fn cabinet_table(&self) -> Option<&Table> {
@@ -43,7 +53,12 @@ impl World {
         };
         let mut table = known.to_vec();
         table.extend(self.leader_of(id).map(|l| l.name.clone()));
+        // Those who lead parties and wings are easily confused with ministers as well.
         let mut taken = table.clone();
+        for p in self.politics_of(id).iter().flat_map(|p| &p.parties) {
+            taken.push(p.chair.clone());
+            taken.extend(p.factions.iter().map(|f| f.leader.clone()));
+        }
         ["expert", "friend", "wing"]
             .iter()
             .map(|kind| {
@@ -91,8 +106,8 @@ impl World {
     fn unlike(&self, key: &str, taken: &[String], table: &[String]) -> String {
         let first = |n: &str| n.split(' ').next().unwrap_or_default().to_owned();
         let tries = |n: u32| match n {
-            0 => invented(&self.player, key),
-            n => invented(&self.player, &format!("{key}:{n}")),
+            0 => minister_name(&self.player, key),
+            n => minister_name(&self.player, &format!("{key}:{n}")),
         };
         let apart = |n: &String, from: &[String]| from.iter().all(|t| first(t) != first(n));
         let find = |ok: &dyn Fn(&String) -> bool| (0..120).map(tries).find(|n| ok(n));
@@ -172,6 +187,7 @@ impl World {
             government,
             quiet_until,
             turn: turn + 1,
+            cards: old.as_ref().map(|t| t.cards.clone()).unwrap_or_default(),
             former: old.map(|t| t.former).unwrap_or_default(),
             dismissals: vec![],
             heard: vec![],
