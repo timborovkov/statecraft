@@ -2,6 +2,8 @@ use super::*;
 
 /// Storylines a country can meet at the least.
 const FITTING: usize = 8;
+/// Storylines that the opening situation alone can begin in every country.
+const STIRRED: usize = 3;
 const RULES: [Rule; 6] = [VOTE, PARTY, CROWN, CLERGY, JUNTA, PERSON];
 /// Icons the desktop client can draw.
 const ICONS: &[&str] = &[
@@ -743,8 +745,13 @@ fn a_storyline_has_a_cause_a_climax_and_an_aftermath_on_every_road() {
 fn every_playable_country_has_several_fitting_storylines() {
     let content = Content::grand_strategy_world().unwrap();
     let me = CountryId(content.countries[0].id.0.clone());
-    let world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    let mut world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
+    world.day = CampaignDay::new(20);
+    for d in &content.countries {
+        world.note_situations(&content, &d.id);
+    }
     let mut poor = vec![];
+    let mut idle = vec![];
     let mut homes: BTreeMap<&str, usize> = BTreeMap::new();
     for d in &content.countries {
         let rule = rule_of(&d.regime);
@@ -755,6 +762,7 @@ fn every_playable_country_has_several_fitting_storylines() {
             })
             .filter(|c| (c.cause.iter()).all(|f| world.story_fact(&content, &d.id, *f)));
         let mut told = vec![];
+        let mut stirred = vec![];
         for chain in open {
             let Some(cast) = world.story_cast(&content, &d.id, chain) else {
                 continue;
@@ -771,12 +779,21 @@ fn every_playable_country_has_several_fitting_storylines() {
                 assert!(!text.contains(['{', '}']), "{}: {text}", d.id.0);
             }
             told.push(chain.id);
+            let so = &world.ledger(&d.id).unwrap().situations;
+            if chain.stirs.iter().any(|s| so.contains_key(s.0)) {
+                stirred.push(chain.id);
+            }
             *homes.entry(chain.id).or_default() += 1;
+        }
+        if stirred.len() < STIRRED {
+            idle.push(format!("{}: {stirred:?}", d.id.0));
         }
         if told.len() < FITTING {
             poor.push(format!("{}: {told:?}", d.id.0));
         }
     }
+    // Also where the government never carries out a plan.
+    assert!(idle.is_empty(), "{}\n{idle:#?}", idle.len());
     assert!(poor.is_empty(), "{}\n{poor:#?}", poor.len());
     // None of the shared ones is about a single country in disguise.
     for chain in chains().filter(|c| c.storyline() && matches!(c.scope, Scope::System(_))) {

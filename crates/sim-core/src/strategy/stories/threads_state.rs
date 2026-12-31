@@ -64,7 +64,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[
             ("civil_service", "You wanted offices that work, and first somebody had to count who sits in them."),
             ("growth_compact", "You wanted to know where the money goes, and some of it went to {town}."),
-        ]).about(&[P::Town]),
+        ]).stirred(&[("slow_offices", "Your offices had been slow for so long that you asked how many people worked in them.")]).about(&[P::Town]),
 
     // ---- An army that has been counted ------------------------------------------------
     chain("line_garrison", "The Garrison at {town}", System(ANY), &[Over(G::People, 4), Either(&[Under(G::Wealth, 9000), Ruled(JUNTA), Ruled(PERSON)])], &[
@@ -130,7 +130,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[
             ("force_review", "You took a closer look at the army, and the army noticed."),
             ("growth_compact", "You wanted to know where the money goes, and some of it went to the army."),
-        ]).about(&[P::Town]),
+        ]).stirred(&[("doubted", "When a government is in doubt it counts its soldiers, and you had yours counted."), ("shaken", "After your last quarrel abroad you wanted to know how many soldiers you really had.")]).about(&[P::Town]),
 
     // ---- An heir in uniform -----------------------------------------------------------
     chain("line_nephew", "The Nephew's Regiment", System(ANY), &[Over(G::People, 1)], &[
@@ -202,7 +202,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("nephew_other"), "The heir nobody had thought of has asked to be painted small."),
                 (Did("nephew_nobody"), "The succession has been open since that evening, and so are several doors."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("joint_command", "You rearranged the command of your forces, and a family asked who should have it.")]).under(CLOSED).about(&[P::Town]),
+    ]).grows(&[("joint_command", "You rearranged the command of your forces, and a family asked who should have it.")]).stirred(&[("silent_press", "Where no paper may ask who gets which post, a family can ask for it aloud."), ("shaken", "After your last quarrel abroad the forces were given one staff, and a family had a candidate.")]).under(CLOSED).about(&[P::Town]),
 
     // ---- An order with a commission ---------------------------------------------------
     chain("line_order", "Forty Helicopters", System(ANY), &[Over(G::People, 3)], &[
@@ -271,7 +271,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("order_repaid"), "The treasury asks when the party will pay it back, politely, every month."),
                 (Did("order_moved"), "Weather reports have become unusually well written."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("joint_command", "Your forces were to work together, and for that they needed machines.")]).under(VOTE).about(&[P::Friend, P::Other, P::Town]),
+    ]).grows(&[("joint_command", "Your forces were to work together, and for that they needed machines.")]).stirred(&[("shaken", "After your last quarrel abroad your generals wrote a list, and helicopters were at the top."), ("bound", "You had signed a treaty, and friends who sign treaties also sell helicopters.")]).under(VOTE).about(&[P::Friend, P::Other, P::Town]),
 
     // ---- A stolen examination ---------------------------------------------------------
     chain("line_paper", "Question Seven", System(ANY), &[], &[
@@ -343,7 +343,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("paper_daughter"), "The daughter came first in the whole country, and got question seven right."),
                 (Did("paper_printer"), "The printer has opened a shop for novelties, and sells sevens."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("social_contract", "You promised a fair chance to everybody, and somebody put a price on it.")]).about(&[P::Town]),
+    ]).grows(&[("social_contract", "You promised a fair chance to everybody, and somebody put a price on it.")]).stirred(&[("poor", "In a poor country a place to study is the way out, and somebody put a price on it."), ("rich_and_calm", "In a comfortable country everybody wants the best place, and somebody put a price on it.")]).about(&[P::Town]),
 
     // ---- A second language ------------------------------------------------------------
     chain("line_signs", "Two Names for {town}", System(ANY), &[Over(G::Tongues, 2)], &[
@@ -406,7 +406,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[
         ("open_government", "You said that the state belongs to everybody, and somebody asked in which language."),
         ("civil_service", "You changed how the state deals with people, and some would like it to use their own language."),
-    ]).about(&[P::Town]),
+    ]).stirred(&[("languages", "Your country had always spoken more than one language, but its signs spoke only one.")]).about(&[P::Town]),
 
     // ---- An exile returns -------------------------------------------------------------
     chain("line_exile", "The One Who Came Back", System(ANY), &[Over(G::People, 1), Either(&[Over(G::Unrest, 22), Under(G::Legitimacy, 48)])], &[
@@ -486,5 +486,5 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[
         ("open_government", "You promised a more open country, and somebody who had left it took you at your word."),
         ("social_contract", "You promised to look after everybody, and somebody abroad was listening."),
-    ]).about(&[P::Town]),
+    ]).stirred(&[("angry", "The streets had been angry for months, and somebody abroad was reading the papers."), ("doubted", "Many had begun to doubt your government, and somebody abroad had never done anything else.")]).about(&[P::Town]),
 ];

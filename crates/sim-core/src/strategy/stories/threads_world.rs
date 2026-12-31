@@ -79,7 +79,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("ears_sunk"), "The two wrecks lie side by side, and divers from both countries lay flowers."),
                 (Did("ears_nothing"), "You will be asked to lay a wreath at a harbour, some day, and you know which."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("listening_posts", "You asked your service to know more, and it cannot choose what it hears.")]).about(&[P::Friend, P::Town]),
+    ]).grows(&[("listening_posts", "You asked your service to know more, and it cannot choose what it hears.")]).stirred(&[("shaken", "After your last quarrel abroad your service was told to listen more closely."), ("cold_border", "A cold border made your service listen more closely, and it cannot choose what it hears.")]).about(&[P::Friend, P::Town]),
 
     // ---- A harbour as a present -------------------------------------------------------
     chain("line_harbour", "A Harbour for a Friend", System(ANY), &[Under(G::Wealth, 7000)], &[
@@ -174,7 +174,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[
         ("foreign_service", "You looked for friends abroad, and one of them builds harbours."),
         ("export_offensive", "You had more to sell than your old pier could carry."),
-    ]).about(&[P::Friend, P::Port]),
+    ]).stirred(&[("poor", "Your country could not pay for a harbour, and {friend} knew it."), ("in_debt", "You owed too much to build a harbour yourself, and {friend} knew it.")]).about(&[P::Friend, P::Port]),
 
     // ---- A guest with a warrant -------------------------------------------------------
     chain("line_guest", "The Guest in Room Nine", System(ANY), &[], &[
@@ -236,7 +236,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("guest_home"), "In {near} schoolchildren have begun to learn the name of the village."),
                 (Did("guest_dawn"), "The kitchen staff have been asked by four newspapers what he ate."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("summit_circuit", "You brought governments together, and somebody came whom others were looking for.")]).about(&[P::Friend, P::Near]),
+    ]).grows(&[("summit_circuit", "You brought governments together, and somebody came whom others were looking for.")]).stirred(&[("bound", "You had signed a treaty, and your capital began to look like a place where people meet."), ("shaken", "You had ended a quarrel abroad, and others asked you to show them how.")]).about(&[P::Friend, P::Near]),
 
     // ---- An enemy across the table ----------------------------------------------------
     chain("line_table", "The Table in the Middle", System(ANY), &[], &[
@@ -311,5 +311,5 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[
         ("summit_circuit", "You wanted governments to talk to each other, and somebody asked whether that included your own."),
         ("foreign_service", "You looked for new doors abroad, and a note was pushed under one of them."),
-    ]).about(&[P::Rival, P::Town]),
+    ]).stirred(&[("cold_border", "You and {rival} had not been on speaking terms for so long that somebody grew tired of it.")]).about(&[P::Rival, P::Town]),
 ];
