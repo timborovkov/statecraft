@@ -68,17 +68,19 @@ stay unpaid.
 
 ## Answering
 
-**Every serious disaster is the player's decision.** Nothing is answered or paid for automatically. A disaster
-of the third size or more is news and puts a paper on the desk, with 30 days to answer. How it arrives depends
-on whether it is exceptional *for the country*:
+**Every serious disaster is the player's decision.** Nothing is answered or paid for automatically. A
+disaster of the third size or more is news and puts a paper on the desk, with 30 days to answer. How it
+arrives depends on whether it is exceptional *for the country*:
 
-- **Exceptional: the clock stops.** At least two dead for each million people, 0.6% of a year's output, or 16% of
-  the harvest. In a country of up to sixty million people that is nearly every one of them; in India or China it takes about
-  two thousand dead. At most two such cards come within 365 days, counting disasters and first patients of an
-  epidemic. A catastrophe, the highest size, and full hospitals always stop the clock, and count.
-- **Ordinary: the paper waits.** No window opens and the clock runs on. It stands under "What now?", among the
-  alerts and on the page of disasters. Exceptional ones and first patients beyond the two cards wait as well. A drought that gets
-  worse while its paper waits becomes urgent.
+- **Exceptional: the clock stops.** At least two dead for each million people, 0.6% of a year's output, or
+  16% of the harvest. In a country of up to sixty million people that is nearly every one of them; in India
+  or China it takes about two thousand dead. At most two such cards come within 365 days, counting disasters
+  and first patients of an epidemic. A catastrophe, the highest size, and full hospitals always stop the
+  clock, and count.
+- **Ordinary: the paper waits** in the [tray](statecraft.md#your-desk). No window opens and the clock runs
+  on. It stands under "What now?", leads the alert of the tray and is on the page of disasters. Exceptional
+  ones and first patients beyond the two cards wait as well. A drought that gets worse while its paper waits
+  becomes urgent.
 
 Cards of nature are counted apart from [stories](stories.md#pace) and do not push them back. Computer-run
 governments answer theirs themselves.
@@ -93,16 +95,18 @@ governments answer theirs themselves.
 | Play the damage down | About 2% of the damage | Slow | 35% more | None now, a large loss if it comes out |
 | Do nothing | None | Slowest | 35% more | Falls twice as far |
 
-Letting the 30 days pass is the same as doing nothing. Where nobody came, the mood of the province falls while the damage lasts, and people
-without a home leave sooner. Playing it down is offered only where the press is not free. Asking brings money from governments that
-think well of the country, and from rich ones. When another country is hit, the player can send help, which
-its government remembers.
+Letting the 30 days pass is the same as doing nothing, for an epidemic too: its rules stay as they are. Where nobody came, the mood of the province falls
+while the damage lasts, and people without a home leave sooner. Playing it down is offered only where the
+press is not free. Asking brings money from governments that think well of the country, and from rich ones.
+When another country is hit, the player can send help, which its government remembers.
 
-**Why India and China have so many.** They do not have more disasters than others: in thirty years of nature alone (seed 7)
-India has 259 recorded ones, the United States 212, Japan 355. But a province there holds tens of millions of people, so the same flood
-kills more, and a fixed number of dead made more than a third of theirs *serious*. For comparison, the
-[UN counts](https://www.undrr.org/publication/human-cost-disasters-overview-last-20-years-2000-2019) 321 disaster events in India, 577 in China and
-467 in the United States for 2000 to 2019, by a broader definition.
+**Why India and China have so many.** They do not have more disasters than others: in thirty years of nature
+alone (seed 7) India has 259 recorded ones, the United States 212, Japan 355. But a province there holds
+tens of millions of people, so the same flood kills more, and a fixed number of dead made more than a third
+of theirs *serious*. For comparison, the [UN
+counts](https://www.undrr.org/publication/human-cost-disasters-overview-last-20-years-2000-2019) 321
+disaster events in India, 577 in China and 467 in the United States for 2000 to 2019, by a broader
+definition.
 
 ## Epidemics
 

@@ -35,14 +35,17 @@ fn read_call(event: &str) -> Option<Call> {
 fn tag(icon: &'static str, tone: i32, text: String) -> StoryTag {
     StoryTag { text, icon, tone }
 }
+/// The answer to a card about an epidemic that changes nothing, and the one that silence gives.
+const KEEP: usize = 4;
 /// Answers to a card about an epidemic: rules, and whether the world is told.
-fn fever_choice(full: bool, option: usize) -> Option<(Curb, bool)> {
+fn fever_choice(full: bool, option: usize, now: Curb) -> Option<(Curb, bool)> {
     let curb = match (full, option) {
         (false, 3) => return Some((Curb::None, true)),
         (_, 0) => Curb::Advice,
         (_, 1) => Curb::Restrict,
         (_, 2) => Curb::Lockdown,
         (true, 3) => Curb::None,
+        (_, KEEP) => now,
         _ => return None,
     };
     Some((curb, false))
@@ -74,6 +77,7 @@ impl World {
             event: if loud { event.into() } else { quiet },
             day,
             expires: CampaignDay::new(day.units() + 30),
+            cause: None,
         });
         if !loud {
             self.event(
@@ -250,12 +254,17 @@ impl World {
         }
         let quiet = !full && o.told.is_none() && self.may_hide_fever(me);
         let now = self.protection(me).curb;
-        let options = (0..4)
-            .filter_map(|index| Some((index, fever_choice(full, index)?)))
-            .filter(|(_, (_, hide))| !hide || quiet)
+        let options = (0..=KEEP)
+            .filter_map(|index| Some((index, fever_choice(full, index, now)?)))
+            // Rules already in force are kept by doing nothing.
+            .filter(|(index, (curb, hide))| {
+                *index == KEEP || if *hide { quiet } else { *curb != now }
+            })
             .map(|(index, (curb, hide))| {
                 let mut tags = vec![];
-                if hide {
+                if index == KEEP {
+                    // Nothing changes, so nothing is gained or lost.
+                } else if hide {
                     tags.push(tag("coins", 1, "Trade goes on".into()));
                     tags.push(tag("warning", -1, "Other countries are not warned".into()));
                 } else {
@@ -274,15 +283,23 @@ impl World {
                 }
                 StoryOption {
                     index,
-                    label: if hide { "Say nothing".into() } else { curb.label().into() },
-                    text: if hide {
+                    label: if index == KEEP {
+                        "Do nothing".into()
+                    } else if hide {
+                        "Say nothing".into()
+                    } else {
+                        curb.label().into()
+                    },
+                    text: if index == KEEP {
+                        format!("The rules stay as they are: {}.", curb.label().to_lowercase())
+                    } else if hide {
                         "Doctors are told to keep quiet. The disease spreads without anybody looking for it.".into()
                     } else {
                         format!("{} You can change the rules at any time.", curb.about())
                     },
                     tags,
                     odds: None,
-                    silent: if full { curb == now || now == Curb::None && index == 0 } else { index == 0 },
+                    silent: index == KEEP,
                     returns: false,
                 }
             })
@@ -327,9 +344,13 @@ impl World {
     ) {
         let me = self.player.clone();
         let option = if lapsed {
-            (self.shock_card(content, event))
-                .and_then(|c| c.options.iter().find(|o| o.silent).map(|o| o.index))
-                .unwrap_or(0)
+            let card = self.shock_card(content, event);
+            let silence = card.and_then(|c| c.options.iter().find(|o| o.silent).map(|o| o.index));
+            // Without a card the matter is over, and nothing is done about it.
+            let Some(silence) = silence else {
+                return;
+            };
+            silence
         } else {
             option
         };
@@ -338,13 +359,14 @@ impl World {
                 self.answer_disaster(content, &me, id, ReliefAnswer::ALL[option.min(4)]);
             }
             Some(Call::Fever(id, full)) => {
-                let Some((curb, hide)) = fever_choice(full, option) else {
+                let now = self.protection(&me).curb;
+                let Some((curb, hide)) = fever_choice(full, option, now) else {
                     return;
                 };
                 if !full {
                     self.fever_answer(content, id, hide);
                 }
-                if curb != self.protection(&me).curb {
+                if curb != now {
                     self.set_curb(&me, curb);
                 } else {
                     let text = if hide {

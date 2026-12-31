@@ -121,6 +121,7 @@ fn a_disaster_that_waits_can_be_answered_without_stopping_the_clock() {
         event,
         day: world.day,
         expires: CampaignDay::new(world.day.units() + 30),
+        cause: None,
     }];
     let words = panel(460.0, |ui| {
         page(ui, &content, &world);
@@ -128,11 +129,33 @@ fn a_disaster_that_waits_can_be_answered_without_stopping_the_clock() {
     expect(&words, &["Decide what to do, 30 days left"]);
     let found = super::super::alerts::alerts(&content, &world);
     let step = (found.iter())
-        .find(|a| a.target == super::super::alerts::AlertTarget::Waiting)
+        .find(|a| a.target == super::super::alerts::AlertTarget::Tray)
         .unwrap();
     assert!(step.title.contains("Earthquake"), "{}", step.title);
+    assert!(step.text.contains("If you do not answer, nothing is done."));
     let advice = crate::guidance::advisor::advice(&content, &world);
     assert!(advice.iter().any(|a| a.title == step.title));
+    // It shares the tray with pleasant occasions and leads it, though they lapse earlier.
+    let light = PendingDecision {
+        id: id + 1,
+        event: "whales".into(),
+        day: world.day,
+        expires: CampaignDay::new(world.day.units() + 5),
+        cause: None,
+    };
+    let s = world.strategy.as_mut().unwrap();
+    s.next_id += 1;
+    s.decisions.insert(0, light);
+    let tray = decisions::tray(&content, &world);
+    let both: Vec<_> = tray.iter().map(|p| (p.id, p.grave)).collect();
+    assert_eq!(both, [(id + 1, false), (id, true)]);
+    let found = super::super::alerts::alerts(&content, &world);
+    let trays: Vec<_> = (found.iter())
+        .filter(|a| a.target == super::super::alerts::AlertTarget::Tray)
+        .collect();
+    assert_eq!(trays.len(), 1);
+    assert_eq!(trays[0].title, step.title);
+    assert!(trays[0].text.contains("One more paper waits."));
     let ctx = super::super::tests::context();
     let shown = || {
         let mut words = vec![];
@@ -147,7 +170,7 @@ fn a_disaster_that_waits_can_be_answered_without_stopping_the_clock() {
     };
     assert!(!decisions::blocking(&ctx, &content, &world));
     assert!(shown().is_empty());
-    decisions::open_waiting(&ctx, &world);
+    decisions::open_tray(&ctx, &content, &world);
     let words: Vec<String> = shown().into_iter().map(|(t, _)| t).collect();
     expect(
         &words,

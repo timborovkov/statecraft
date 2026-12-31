@@ -172,7 +172,7 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         ui.spacing_mut().item_spacing.y = 2.0;
         for d in &own {
             outcome = disaster_line(ui, content, world, d).or(outcome.take());
-            undecided(ui, world, d);
+            undecided(ui, content, world, d);
         }
     });
     if own.is_empty() {
@@ -220,7 +220,7 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     outcome
 }
 /// The button that opens the paper about a disaster still without an answer.
-fn undecided(ui: &mut Ui, world: &World, d: &Disaster) {
+fn undecided(ui: &mut Ui, content: &Content, world: &World, d: &Disaster) {
     let Some(paper) = world.disaster_paper(d.id) else {
         return;
     };
@@ -228,7 +228,7 @@ fn undecided(ui: &mut Ui, world: &World, d: &Disaster) {
     let label = format!("Decide what to do, {left} days left");
     if theme::primary_button(ui, true, &label).clicked() {
         decisions::reopen(ui.ctx());
-        decisions::open_waiting(ui.ctx(), world);
+        decisions::open_tray(ui.ctx(), content, world);
     }
 }
 /// The button for sending help, while it is wanted.
