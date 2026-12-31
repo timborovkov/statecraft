@@ -224,6 +224,64 @@ const BACKING_COST: i32 = 30;
 const BACKING_FORCE: i32 = 25;
 const PREFIXES: [&str; 3] = ["Cabinet of ", "Leadership of ", "Transitional rule of "];
 
+/// A number below `n` that belongs to one person.
+fn draw_for(seed: u64, id: &CountryId, name: &str, key: &str, n: i32) -> i32 {
+    let h = crate::stable_hash(format!("{seed}:person:{}:{name}:{key}", id.0).as_bytes());
+    let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    ((mixed >> 33) % u64::from(n.unsigned_abs().max(1))) as i32
+}
+/// How well a trait serves somebody who wants to lead this country.
+fn climate(content: &Content, id: &CountryId, t: LeaderTrait) -> i32 {
+    use LeaderTrait::*;
+    let rules = content.strategy.as_ref();
+    let drive = (rules.and_then(|s| s.nation(id))).map_or(30, |n| n.assertiveness);
+    let ties = rules.map_or(&[][..], |s| &s.relations);
+    let (mut friends, mut foes) = (0, 0);
+    for r in ties.iter().filter(|r| &r.a == id || &r.b == id) {
+        friends += i32::from(r.opinion >= 40);
+        foes += i32::from(r.opinion <= -30);
+    }
+    // Whoever knows the whole world has enemies too; friends make up for them.
+    let foes = (foes - friends / 2).clamp(0, 6);
+    let friends = friends.min(6);
+    let drive = drive - 15;
+    let usual = match t {
+        Proud => 10 + drive / 5,
+        Cautious => 11 - drive / 4,
+        Bold => 9 + drive / 4 + foes,
+        Vengeful => 5 + drive / 8 + 2 * foes,
+        Forgiving => 10 - drive / 5 + friends - 2 * foes,
+        Dealmaker => 10 + friends - foes,
+        Principled => 10,
+        Suspicious => 6 + drive / 6 + 2 * foes - friends,
+    };
+    let Some(system) = content.country(id).map(|c| &c.regime) else {
+        return usual;
+    };
+    let suits = match (system, t) {
+        (Regime::Parliamentary, Dealmaker) => 4,
+        (Regime::Parliamentary, Forgiving) => 2,
+        (Regime::Parliamentary, Proud) => -2,
+        (Regime::Presidential, Bold | Proud) => 2,
+        (Regime::SemiPresidential, Cautious | Principled) => 2,
+        (Regime::SingleParty, Cautious) => 5,
+        (Regime::SingleParty, Suspicious) => 4,
+        (Regime::SingleParty, Principled) => 3,
+        (Regime::AbsoluteMonarchy, Proud) => 5,
+        (Regime::AbsoluteMonarchy, Dealmaker) => 4,
+        (Regime::AbsoluteMonarchy, Cautious) => 3,
+        (Regime::AbsoluteMonarchy, Forgiving) => -2,
+        (Regime::Theocracy, Principled) => 12,
+        (Regime::Theocracy, Suspicious) => 6,
+        (Regime::Personalist, Suspicious) => 6,
+        (Regime::Personalist, Proud | Vengeful) => 5,
+        (Regime::Military, Bold | Suspicious) => 6,
+        (r, Forgiving) if !r.competitive() => -6,
+        _ => 0,
+    };
+    usual + suits
+}
+
 /// The person behind an executive label.
 pub fn person_of(executive: &str) -> &str {
     PREFIXES
@@ -257,52 +315,32 @@ impl World {
     }
     /// A draw about one person that never changes.
     pub(super) fn person_draw(&self, id: &CountryId, name: &str, key: &str, n: i32) -> i32 {
-        let h =
-            crate::stable_hash(format!("{}:person:{}:{name}:{key}", self.seed, id.0).as_bytes());
-        let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-        ((mixed >> 33) % u64::from(n.unsigned_abs().max(1))) as i32
+        draw_for(self.seed, id, name, key, n)
     }
-    /// The temperament of anybody who leads or might lead a country.
+    /// The temperament of anybody who leads or might lead a country. Every country has the
+    /// same rule: its system of rule, how assertive it is and whether it had more friends or
+    /// enemies in 2000 say which traits get people to the top there. The leader of 2000 is the
+    /// same in every campaign and close to that picture; those who come later may well differ.
     pub fn traits_of(&self, content: &Content, id: &CountryId, name: &str) -> Vec<LeaderTrait> {
-        if let Some(k) = known::known(name).filter(|k| !k.traits.is_empty()) {
-            let mut traits = k.traits.to_vec();
-            traits.sort_unstable();
-            return traits;
-        }
-        // Assertive countries breed somewhat more assertive leaders.
-        let a = (content.strategy.as_ref())
-            .and_then(|s| s.nation(id))
-            .map_or(30, |n| n.assertiveness);
-        let weight = |t: LeaderTrait| match t {
-            LeaderTrait::Proud => 10 + a / 10,
-            LeaderTrait::Cautious => 22 - a / 6,
-            LeaderTrait::Bold => 5 + a / 6,
-            LeaderTrait::Vengeful => 5 + a / 10,
-            LeaderTrait::Forgiving => 14 - a / 10,
-            LeaderTrait::Dealmaker => 15,
-            LeaderTrait::Principled => 11,
-            LeaderTrait::Suspicious => 7 + a / 10,
-        };
-        let count = if self.person_draw(id, name, "count", 4) == 0 {
-            3
-        } else {
-            2
-        };
+        let opening = content
+            .country(id)
+            .is_some_and(|c| person_of(&c.executive) == name);
+        let (seed, spread) = if opening { (0, 90) } else { (self.seed, 220) };
+        let draw = |key: &str, n: i32| draw_for(seed, id, name, key, n);
+        let mut ranked: Vec<(i32, LeaderTrait)> = (LeaderTrait::ALL.iter())
+            .map(|t| {
+                let luck = 100 + draw(t.label(), spread);
+                (climate(content, id, *t).max(1) * luck, *t)
+            })
+            .collect();
+        ranked.sort_by_key(|(score, t)| (std::cmp::Reverse(*score), *t));
+        let count = if draw("count", 4) == 0 { 3 } else { 2 };
         let mut traits: Vec<LeaderTrait> = vec![];
-        while traits.len() < count {
-            let open: Vec<LeaderTrait> = LeaderTrait::ALL
-                .iter()
-                .copied()
-                .filter(|t| !traits.contains(t))
-                .filter(|t| t.opposite().is_none_or(|o| !traits.contains(&o)))
-                .collect();
-            let total: i32 = open.iter().map(|t| weight(*t)).sum();
-            let mut at = self.person_draw(id, name, &format!("trait:{}", traits.len()), total);
-            let next = open.iter().copied().find(|t| {
-                at -= weight(*t);
-                at < 0
-            });
-            traits.push(next.unwrap_or(LeaderTrait::Cautious));
+        for (_, t) in ranked {
+            let clash = t.opposite().is_some_and(|o| traits.contains(&o));
+            if traits.len() < count && !clash {
+                traits.push(t);
+            }
         }
         traits.sort_unstable();
         traits
@@ -494,18 +532,33 @@ mod tests {
     fn authored_people_are_plausible() {
         for p in known::people() {
             assert!((1915..=1972).contains(&p.born), "{}", p.name);
-            assert!(p.traits.is_empty() || (2..=3).contains(&p.traits.len()));
-            for t in p.traits {
-                assert!(
-                    t.opposite().is_none_or(|o| !p.traits.contains(&o)),
-                    "{}",
-                    p.name
-                );
-            }
             assert_eq!(
                 known::people().iter().filter(|q| q.name == p.name).count(),
                 1
             );
+        }
+    }
+    /// Two places add up what governments think of each other; neither may forget the leaders.
+    #[test]
+    fn a_new_leader_moves_both_the_reasons_and_the_level_of_a_relationship() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        for (one, two) in [("BRA", "ZAF"), ("CHN", "IND"), ("SAU", "TUR")] {
+            let (one, two) = (CountryId(one.into()), CountryId(two.into()));
+            let mut w = World::new(&content, one.clone(), 4).unwrap();
+            let at = (w.st().relations.iter())
+                .position(|r| (r.a == one && r.b == two) || (r.a == two && r.b == one))
+                .unwrap();
+            let before = w.conduct_levels()[at];
+            w.ld_mut().leaders.get_mut(&two).unwrap().warm_to = Some(one.clone());
+            assert_eq!(w.conduct_levels()[at], before + 16);
+            let parts = w.opinion_parts(&content, &one, &two);
+            assert!(
+                parts
+                    .iter()
+                    .any(|p| p.0.ends_with("wants a fresh start") && p.1 == 16)
+            );
+            w.ld_mut().leaders.get_mut(&one).unwrap().wary_of = Some(two.clone());
+            assert_eq!(w.conduct_levels()[at], before - 2);
         }
     }
 }

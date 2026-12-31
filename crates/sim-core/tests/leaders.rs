@@ -64,40 +64,62 @@ fn reasons(a: &Acceptance, name: &str) -> i32 {
 #[test]
 fn everybody_who_leads_has_a_temperament() {
     let content = Content::grand_strategy_world().unwrap();
-    let world = |seed| World::new(&content, id("GBR"), seed).unwrap();
-    let (w, other) = (world(7), world(8));
-    let state = &w.strategy.as_ref().unwrap().leaders;
-    assert!(state.leaders.len() > 150);
-    for l in state.leaders.values() {
+    let world = |player, seed| World::new(&content, id(player), seed).unwrap();
+    let (w, other) = (world("NER", 7), world("MLT", 8));
+    let leaders = &w.strategy.as_ref().unwrap().leaders.leaders;
+    // Every playable country has a face, except where nobody or a collective was in charge.
+    let faceless = content.countries.len() - leaders.len();
+    assert!(leaders.len() > 160 && faceless < 12, "{faceless}");
+    assert!(w.leader_of(&id("SOM")).is_none());
+    let mut seen = std::collections::BTreeSet::new();
+    let mut ageless = 0;
+    for (k, l) in leaders {
         assert!((2..=3).contains(&l.traits.len()), "{}", l.name);
         for t in &l.traits {
             assert!(t.opposite().is_none_or(|o| !l.traits.contains(&o)));
         }
+        ageless += i32::from(!l.age_known);
+        // The people of 2000 are the same in every campaign.
+        assert_eq!(other.leader_of(k).unwrap().traits, l.traits, "{}", l.name);
+        seen.insert(l.traits.clone());
     }
-    let blair = leader(&w, "GBR");
-    assert_eq!(blair.name, "Tony Blair");
-    assert_eq!(w.leader_age(&blair), Some(46));
-    assert_eq!(blair.traits, [LeaderTrait::Bold, LeaderTrait::Dealmaker]);
-    // Countries under a collective have no single face.
-    assert!(w.leader_of(&id("SOM")).is_none());
-    // Written traits do not depend on the seed, drawn ones do.
-    assert_eq!(leader(&other, "IRQ").traits, leader(&w, "IRQ").traits);
-    let differ = state
-        .leaders
-        .iter()
-        .filter(|(k, l)| other.leader_of(k).is_some_and(|o| o.traits != l.traits));
-    assert!(differ.count() > 60);
+    // A few years of birth are not on record here; nobody else may be without one.
+    assert!(seen.len() > 25 && ageless <= 5, "{} {ageless}", seen.len());
+    // Those who come later are drawn anew.
+    let differ = (leaders.keys()).filter(|k| {
+        let next = |w: &World| w.prospects(&content, k).first().map(|p| p.traits.clone());
+        next(&w) != next(&other)
+    });
+    assert!(differ.count() > 80);
+}
+
+/// A trait has to say something about the country, whichever one it is.
+#[test]
+fn temperament_follows_from_the_system_of_rule() {
+    let content = Content::grand_strategy_world().unwrap();
+    let w = World::new(&content, id("BOL"), 7).unwrap();
+    let share = |wanted: LeaderTrait, competitive: bool| {
+        let all: Vec<&Leader> = (w.strategy.as_ref().unwrap().leaders.leaders.iter())
+            .filter(|(k, _)| content.country(k).unwrap().regime.competitive() == competitive)
+            .map(|(_, l)| l)
+            .collect();
+        let with = all.iter().filter(|l| l.traits.contains(&wanted)).count();
+        with * 100 / all.len()
+    };
+    assert!(share(LeaderTrait::Dealmaker, true) > share(LeaderTrait::Dealmaker, false));
+    assert!(share(LeaderTrait::Forgiving, true) > share(LeaderTrait::Forgiving, false));
+    assert!(share(LeaderTrait::Suspicious, false) > share(LeaderTrait::Suspicious, true));
 }
 
 #[test]
 fn a_temperament_shows_in_every_answer() {
-    let (c, mut w) = campaign("GBR", 7);
+    let (c, mut w) = campaign("BRA", 7);
     let pact = |w: &World| {
         let action = StrategyAction::ProposePact {
             target: id("CHN"),
             pact: Pact::Trade,
         };
-        w.strategy_quote(&c, &id("GBR"), &action)
+        w.strategy_quote(&c, &id("BRA"), &action)
             .unwrap()
             .acceptance
             .unwrap()
@@ -116,7 +138,7 @@ fn a_temperament_shows_in_every_answer() {
 
 #[test]
 fn a_president_who_dies_is_followed_by_the_party() {
-    let (c, mut w, old) = after_death("GBR", "FRA", |_| {});
+    let (c, mut w, old) = after_death("ZAF", "FRA", |_| {});
     let me = id("FRA");
     let new = leader(&w, "FRA");
     assert_ne!(new.name, old);
@@ -136,7 +158,7 @@ fn a_president_who_dies_is_followed_by_the_party() {
     );
     assert!(w.struggle_of(&me).is_none());
     // Nobody unexpected: the player could read the name, and the temperament, in advance.
-    let (_, before) = campaign("GBR", w.seed);
+    let (_, before) = campaign("ZAF", w.seed);
     let known = before.prospects(&c, &me);
     let p = known.iter().find(|p| p.name == new.name).expect(&new.name);
     assert_eq!(p.traits, new.traits);
@@ -181,7 +203,7 @@ fn a_dictator_without_an_heir_leaves_a_struggle_for_power() {
 
 #[test]
 fn a_settled_succession_passes_quietly() {
-    let (_, w, old) = after_death("GBR", "CUB", |w| polity(w, "CUB").succession = 90);
+    let (_, w, old) = after_death("IND", "CUB", |w| polity(w, "CUB").succession = 90);
     assert_eq!(old, "Fidel Castro");
     assert!(w.struggle_of(&id("CUB")).is_none());
     assert_ne!(leader(&w, "CUB").name, old);
@@ -189,7 +211,7 @@ fn a_settled_succession_passes_quietly() {
 
 #[test]
 fn a_ruling_monarch_is_followed_by_the_heir() {
-    let (c, mut w) = campaign("GBR", 3);
+    let (c, mut w) = campaign("SAU", 3);
     let me = id("SAU");
     assert!(w.crowned(&c, &me));
     days(&mut w, &c, 2);
@@ -214,7 +236,7 @@ fn a_ruling_monarch_is_followed_by_the_heir() {
 #[test]
 fn leaders_come_and_go_and_a_campaign_repeats() {
     let run = |seed| {
-        let (c, mut w) = campaign("GBR", seed);
+        let (c, mut w) = campaign("IND", seed);
         w.advance(&c, DaySpan::new(900)).unwrap();
         w.validate(&c).unwrap();
         w
@@ -233,7 +255,7 @@ fn leaders_come_and_go_and_a_campaign_repeats() {
 
 #[test]
 fn saves_from_before_leaders_are_filled_in() {
-    let (c, mut w) = campaign("GBR", 5);
+    let (c, mut w) = campaign("TUR", 5);
     w.strategy.as_mut().unwrap().leaders = LeaderState::default();
     let text = serde_json::to_string(&w).unwrap();
     assert!(!text.contains("\"leaders\":"));
@@ -245,7 +267,7 @@ fn saves_from_before_leaders_are_filled_in() {
 
 #[test]
 fn angry_ruling_circles_do_not_all_act_on_one_day() {
-    let (c, mut w) = campaign("GBR", 3);
+    let (c, mut w) = campaign("CHN", 3);
     let closed: Vec<CountryId> = (w.countries.keys())
         .filter(|k| w.politics_of(k).is_some_and(|p| !p.regime.competitive()))
         .cloned()
