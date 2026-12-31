@@ -11,7 +11,7 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 - Item 3: a [cabinet](cabinet.md) of seven ministers under every system, with plans for fifteen kinds of [situation](cabinet.md#plans-for-every-situation). Whether a dismissal feels hard only shows in play.
 - Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
 - Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. Whether reading them helps to choose only shows in play.
-- Item 6: [portraits](leaders.md#portraits) with age and dress, on letters and crises. Treaties still show flags. 71 real leaders are drawn; the others are shown by their flag.
+- Item 6: [portraits](leaders.md#portraits) with age and dress, on letters, crises and at the treaty table. 71 real leaders are drawn; the others are shown by their flag.
 - Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. Whether it is sometimes the best move, and whether the country feels different, only shows in play.
 
 ## In short

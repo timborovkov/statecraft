@@ -4,7 +4,8 @@
 //! With `SAVE=folder` every campaign is saved on its last day, to go on in the game.
 //! With `SANCTIONS=IND` your government orders sanctions on that country on day 60, lifts
 //! them on day 240 and then sends an envoy. With `LETTER=1` the campaign stops at the first
-//! letter from somebody who still remembers what you did more than a year ago.
+//! letter from somebody who still remembers what you did more than a year ago, with `PLAN=1`
+//! on the day a minister brings a plan.
 use sim_core::*;
 
 fn main() {
@@ -17,6 +18,7 @@ fn main() {
     }
     let content = Content::grand_strategy_world().expect("bundled world");
     let stop = std::env::var("LETTER").is_ok();
+    let plan = std::env::var("PLAN").is_ok();
     std::thread::scope(|scope| {
         let runs = (players.split(',')).flat_map(|p| seeds.iter().map(move |s| (p, *s)));
         for (player, seed) in runs {
@@ -56,6 +58,18 @@ fn main() {
                         lines.push(format!(
                             "seed {seed} day {day} {} writes: {}",
                             from.0, deed.words
+                        ));
+                        break;
+                    }
+                    let card = state.decisions.iter().find_map(|d| {
+                        let own = d.event.starts_with("cabinet:plan:");
+                        own.then(|| world.decision_card(content, d)).flatten()
+                    });
+                    if let Some(card) = card.filter(|_| plan) {
+                        let day = world.day.units();
+                        lines.push(format!(
+                            "{home} day {day}: {}. {}",
+                            card.title, card.text
                         ));
                         break;
                     }

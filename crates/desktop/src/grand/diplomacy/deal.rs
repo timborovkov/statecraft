@@ -171,6 +171,31 @@ pub fn relationship(
     });
 }
 /// Treaties between the two governments.
+/// The two people who would sign, face to face.
+pub fn signatories(ui: &mut Ui, world: &World, other: &CountryId) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 62.0), Sense::hover());
+    let p = ui.painter();
+    let half = rect.width() / 2.0 - 78.0;
+    for (id, left) in [(&world.player, true), (other, false)] {
+        let (x, inward, anchor) = if left {
+            (rect.left() + 32.0, 1.0, Align2::LEFT_CENTER)
+        } else {
+            (rect.right() - 32.0, -1.0, Align2::RIGHT_CENTER)
+        };
+        let face = Rect::from_center_size(Pos2::new(x, rect.center().y), Vec2::splat(58.0));
+        super::super::faces::leader(ui.ctx(), p, face, world, id, BRASS);
+        let who = (world.leader_of(id)).map_or(&world.countries[id].executive, |l| &l.name);
+        let at = Pos2::new(x + inward * 40.0, rect.center().y);
+        line(p, at, anchor, who, bold(15.0), BRASS_BRIGHT, half);
+    }
+    p.text(
+        rect.center(),
+        Align2::CENTER_CENTER,
+        "and",
+        body(13.0),
+        MUTED,
+    );
+}
 pub fn treaties(
     ui: &mut Ui,
     content: &Content,

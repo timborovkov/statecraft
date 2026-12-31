@@ -136,7 +136,7 @@ The profile of a country lists everything its leader remembers of you.
 ## Portraits
 
 Every person is drawn as a plain sketch by `crates/desktop/src/grand/faces.rs`, on profiles, letters,
-crises, the cabinet, rivals and party pages. The same person always has the same face.
+crises, treaties, the cabinet, rivals and party pages. The same person always has the same face.
 
 - 71 real leaders from every part of the world (`faces/known.rs`) are drawn from what is widely known of their
   public appearance around 2000: hair, glasses, moustache and dress. The sketches claim no likeness.

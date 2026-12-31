@@ -284,6 +284,7 @@ impl Diplomacy {
         match self.desk {
             Desk::Treaties => {
                 theme::section(ui, "Treaties");
+                deal::signatories(ui, world, other);
                 outcome = deal::treaties(ui, content, world, state, other).or(outcome);
                 outcome = self.deal.show(ui, content, world, other).or(outcome);
                 outcome = offers(ui, content, world, state, other, &relation).or(outcome);
