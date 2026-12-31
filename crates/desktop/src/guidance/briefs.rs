@@ -384,7 +384,7 @@ fn choice(ui: &mut egui::Ui, id: &CountryId, name: &str, game: &str, chosen: boo
     let words = ui
         .painter()
         .layout(game.into(), theme::body(12.5), MUTED, text);
-    let height = title.size().y + words.size().y + 13.0;
+    let height = title.size().y + words.size().y + 10.0;
     let (rect, response) = ui.allocate_exact_size(vec2(width, height), egui::Sense::click());
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Button, true, chosen, format!("{name}. {game}"))
@@ -397,7 +397,7 @@ fn choice(ui: &mut egui::Ui, id: &CountryId, name: &str, game: &str, chosen: boo
             vec2(FLAG, FLAG * 0.75),
         );
         theme::paint_flag(ui.ctx(), ui.painter(), flag, &id.0);
-        let at = pos2(flag.right() + 10.0, rect.top() + 6.0);
+        let at = pos2(flag.right() + 10.0, rect.top() + 4.5);
         let below = at + vec2(0.0, title.size().y + 1.0);
         ui.painter().galley(at, title, PARCHMENT);
         ui.painter().galley(below, words, MUTED);
@@ -433,7 +433,7 @@ impl GameApp {
             .id_salt("first_choices")
             .auto_shrink([false, true])
             .show(ui, |ui| {
-                ui.spacing_mut().item_spacing.y = 5.0;
+                ui.spacing_mut().item_spacing.y = 3.0;
                 for FirstChoice {
                     country,
                     name,
