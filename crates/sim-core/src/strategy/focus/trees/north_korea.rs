@@ -47,7 +47,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Site("metal_mine", P::Usual, 25), R::Treaty("CHN", D::Energy, D::Investment), R::Gain(E::Income, 6)]),
         focus("prk_field_house", ECO, "Family Farming Plots", "plant", 140, "Let farm families keep part of the harvest to encourage production.").any(&["prk_grandmothers", "prk_zone"])
             .gives(&[R::Gain(E::FoodCapacity, 6), R::Group(G::Farmers, 10), R::Wing(Wing::Reform, 7)]),
-        focus("prk_electric_night", ECO, "Power Station Repairs", "lightning", 170, "Repair the grid and build new capacity to reduce blackouts.").all(&["energy_security"])
+        focus("prk_electric_night", ECO, "Power Station Repairs", "lightning", 170, "Repair the grid and build new capacity to reduce blackouts.").all(&["energy_security"]).needs(&[C::Any(&[C::EnergyBelow(85), C::Finished(8)])])
             .gives(&[R::Gain(E::EnergyCapacity, 7), R::Tech("combined_cycle"), R::Gain(E::PublicMood, 1)]),
         focus("prk_special_provinces", ECO, "Special Economic Zones", "map", 200, "Offer foreign companies tax relief in selected coastal and border areas.").any(&["prk_zone", "prk_field_house"]).needs(&[C::Finished(16)])
             .gives(&[R::Site("textile_mill", P::Usual, 25), R::Site("port", P::Coast, 15), R::Offer("CHN", Pact::Trade), R::Offer("RUS", Pact::Trade)]),

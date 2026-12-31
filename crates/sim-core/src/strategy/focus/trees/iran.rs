@@ -40,7 +40,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::OpenBallot), R::Legitimacy(10), R::Toward("USA", 14), R::Toward("GBR", 8), R::Spirit("irn_open_garden")]).lean(14),
         focus("irn_peacock", STA, "Secular Strongman Rule", "siren", 80, "Remove clerics from government and schools while keeping power in unelected hands.").open(&[C::Rule(&[Regime::Military, Regime::Personalist, Regime::AbsoluteMonarchy, Regime::SingleParty])])
             .gives(&[R::Law(S::NationalSchools), R::Group(G::Faith, -12), R::Loyalty(8), R::Unrest(4)]),
-        focus("irn_2", ECO, "Resistance Economy", "factory", 150, "Replace imports with domestic machinery and medicines to withstand sanctions.").all(&["growth_compact"]).not(&["irn_foreign_money"])
+        focus("irn_2", ECO, "Resistance Economy", "factory", 150, "Replace imports with domestic machinery and medicines to withstand sanctions.").all(&["growth_compact"]).not(&["irn_foreign_money"]).needs(&[C::Any(&[C::Sanctioned, C::TensionAbove(35), C::Finished(12)])])
             .gives(&[R::Spirit("irn_resist"), R::Law(S::SelfReliance), R::Site("machine_works", P::Usual, 25), R::Site("medicine_works", P::Usual, 25)]).lean(4),
         focus("irn_foreign_money", ECO, "Foreign Energy Contracts", "signature", 140, "Invite European companies to invest under negotiated contracts, despite hardline objections.").all(&["growth_compact"]).not(&["irn_2"])
             .gives(&[R::Law(S::ManagedTrade), R::Offer("DEU", Pact::Trade), R::Offer("FRA", Pact::Trade), R::Gain(E::Income, 8), R::Loyalty(-4)]),

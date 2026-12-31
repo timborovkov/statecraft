@@ -79,8 +79,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::NoSanctions]).gives(&[R::Gain(E::Income, 12), R::Site("textile_mill", P::Usual, 25), R::Gain(E::Prestige, 5)]),
         focus("mmr_tokyo", WOR, "Partnership with Japan", "handshake", 120, "Seek debt relief, trade and technical support from Japan.").any(&["mmr_elephant", "mmr_neighbour_club"])
             .gives(&[R::Toward("JPN", 14), R::Offer("JPN", Pact::Trade), R::Tech("precision_engineering")]),
-        mission("mmr_crossroads", WOR, "Balanced Trade Policy", "path", "Hold trade agreements with three powers.").any(&["mmr_dragon", "mmr_elephant"])
-            .needs(&[C::TradePartners(3)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Income, 7)]),
+        mission("mmr_crossroads", WOR, "Balanced Trade Policy", "path", "Hold trade agreements with three powers, or finish a great port.").any(&["mmr_dragon", "mmr_elephant"])
+            .needs(&[C::Any(&[C::TradePartners(3), C::Built("great_port")])]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Income, 7)]),
         focus("mmr_2", ARM, "Border Ceasefires", "handshake", 140, "Negotiate ceasefires with armed groups in the border regions.").all(&["force_review"]).not(&["mmr_four_cuts"])
             .gives(&[R::EndSpirit("mmr_hill_wars"), R::Unrest(-7), R::Gain(E::Procurement, 6), R::Site("copper_mine", P::Usual, 25)]).lean(12),
         focus("mmr_four_cuts", ARM, "Four Cuts Campaign", "fire", 110, "Cut insurgents off from civilians by force. Villages suffer, and conflict and foreign condemnation grow.").all(&["force_review"]).not(&["mmr_2"])

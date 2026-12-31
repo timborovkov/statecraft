@@ -894,6 +894,47 @@ fn skeleton(plan: &FocusPlan) -> Vec<String> {
     marks
 }
 
+/// One vocabulary for all 174 countries: a kind of condition or reward that only one of them
+/// could ever use would be a rule for that country in disguise.
+#[test]
+fn every_kind_of_condition_and_reward_serves_several_countries() {
+    fn kinds(c: &FocusCondition, out: &mut BTreeSet<String>) {
+        out.insert(kind(c));
+        if let FocusCondition::Any(list) = c {
+            list.iter().for_each(|c| kinds(c, out));
+        }
+    }
+    fn kind(x: &impl std::fmt::Debug) -> String {
+        let text = format!("{x:?}");
+        let end = text.find(['(', ' ']).unwrap_or(text.len());
+        text[..end].to_string()
+    }
+    let mut users: BTreeMap<String, BTreeSet<CountryId>> = BTreeMap::new();
+    let mut countries = BTreeSet::new();
+    for (id, plan) in own_plans().chain(part_plans()) {
+        let mut used = BTreeSet::new();
+        for f in &plan.focuses {
+            f.open
+                .iter()
+                .chain(f.needs)
+                .for_each(|c| kinds(c, &mut used));
+        }
+        for s in plan.tree.all_spirits() {
+            if let FocusSpiritEnd::While(c) = &s.end {
+                kinds(c, &mut used);
+            }
+        }
+        used.extend(every_reward(plan).iter().map(|(_, r)| kind(r)));
+        for k in used {
+            users.entry(k).or_default().insert(id.clone());
+        }
+        countries.insert(id);
+    }
+    assert_eq!(countries.len(), 174);
+    let alone: Vec<_> = users.iter().filter(|(_, l)| l.len() < 2).collect();
+    assert!(alone.is_empty(), "written for one country only: {alone:?}");
+}
+
 #[test]
 fn no_two_plans_have_the_same_skeleton() {
     let mut shapes: BTreeMap<Vec<String>, CountryId> = BTreeMap::new();

@@ -245,3 +245,21 @@ fn how_far_the_missions_are() {
         println!("REACH\t{id}\t{f}\t{i}\t{first}\t{best}\t{goal}\t{met}\t{whole}\t{done}\t{text}");
     }
 }
+#[test]
+#[ignore = "probe"]
+fn probe_goods() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    let e = &world.st().economy;
+    let t = eco_table();
+    for (c, g) in [("CUB","tobacco"),("ESP","cars"),("GRC","groceries"),("ITA","clothes"),("ITA","household"),("KOR","chips"),("SWE","paper"),("SWE","medicines"),("SWE","electronics"),("PAK","fine_clothes"),("SAU","chemicals"),("SAU","plastics"),("IRN","chemicals"),("CAN","aluminium"),("MMR","grain"),("MMR","furniture"),("VNM","clothes"),("KAZ","machine_tools"),("BRA","oil"),("IDN","electronics"),("CHN","machine_tools"),("UKR","gas")] {
+        let l = &e.lands[c];
+        let at = t.good(g).unwrap();
+        let all: i64 = l.exports.iter().sum::<i64>().max(1);
+        let id = CountryId(c.into());
+        let kinds: Vec<_> = t.kinds.iter().filter(|k| k.main == at).map(|k| (k.id.clone(), k.name.clone(), world.focus_staff(&id, &k.id))).collect();
+        println!("GOOD {c} {g} share {} home {} {kinds:?}", l.exports[at] * 1000 / all, world.focus_home_share(&id, g));
+    }
+    println!("GOOD relies {:?}", world.focus_check(&content, &CountryId("UKR".into()), &FocusCondition::ReliesBelow(Good::Gas, 50)).progress);
+    for c in ["GEO","SOM","MDA","GAB","CHE","DEU","TCD"] { println!("EXP {c} {} gdp {:?}", e.lands[c].exports.iter().sum::<i64>(), world.gdp(&content, &CountryId(c.into()))); }
+}
