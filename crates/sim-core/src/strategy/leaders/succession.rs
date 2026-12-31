@@ -605,7 +605,6 @@ impl World {
     }
     pub(in crate::strategy) fn leader_apply(
         &mut self,
-        content: &Content,
         id: &CountryId,
         order: &LeaderOrder,
     ) -> Result<(), String> {
