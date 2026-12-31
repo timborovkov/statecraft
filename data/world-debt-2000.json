@@ -143,6 +143,7 @@
   {"code": "THA", "debt_pct": 20, "source": "central", "year": 1999, "foreign_pct": 100, "interest_bps": 504, "repaid_bps": 966},
   {"code": "TJK", "debt_pct": 108, "source": "general", "year": 1999, "foreign_pct": 63, "interest_bps": 94, "repaid_bps": 189},
   {"code": "TKM", "debt_pct": 88, "source": "general", "year": 1999, "foreign_pct": 100, "interest_bps": 438, "repaid_bps": 1503},
+  {"code": "TLS", "debt_pct": 0, "source": "estimated"},
   {"code": "TON", "debt_pct": 38, "source": "central", "year": 1999, "foreign_pct": 90, "interest_bps": 129, "repaid_bps": 534},
   {"code": "TTO", "debt_pct": 42, "source": "central", "year": 1999},
   {"code": "TUN", "debt_pct": 53, "source": "central", "year": 1999, "foreign_pct": 78, "interest_bps": 505, "repaid_bps": 1333},

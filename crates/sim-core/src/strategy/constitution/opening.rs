@@ -366,9 +366,9 @@ mod tests {
                 }
             }
         }
-        assert_eq!(named.len(), 119);
+        assert_eq!(named.len(), 120);
         let all = named.iter().chain(f.countries.keys());
-        assert_eq!(all.count(), 174);
+        assert_eq!(all.count(), 175);
     }
     #[test]
     fn the_further_countries_keep_every_written_article() {

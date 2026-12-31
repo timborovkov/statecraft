@@ -22,7 +22,7 @@ fn state(w: &World) -> &StrategyState {
 #[test]
 fn every_nation_has_people_in_all_provinces_and_an_economy() {
     let (content, first, later) = worlds();
-    assert!(content.countries.len() >= 174);
+    assert!(content.countries.len() >= 175);
     for w in [first, later] {
         w.validate(content).unwrap();
         for c in &content.countries {

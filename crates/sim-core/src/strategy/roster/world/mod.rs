@@ -76,16 +76,12 @@ pub(super) fn world_countries(
     by_hand: &[&'static PowerKit],
     edition: Edition,
 ) -> &'static WorldCountries {
-    static WORLD: OnceLock<WorldCountries> = OnceLock::new();
-    static RAISED: OnceLock<WorldCountries> = OnceLock::new();
-    let place = match edition {
-        Edition::Current => &WORLD,
-        Edition::Raised => &RAISED,
-    };
-    place.get_or_init(|| {
+    static WORLD: [OnceLock<WorldCountries>; 3] = [const { OnceLock::new() }; 3];
+    WORLD[edition as usize].get_or_init(|| {
         let tables = tables();
         let lands: Vec<Land> = (tables.countries.iter())
             .filter(|r| !by_hand.iter().any(|k| k.code == r.code))
+            .filter(|r| r.minor.is_none() || edition == Edition::Current)
             .map(|row| Land::new(tables, row, edition))
             .collect();
         WorldCountries {
@@ -95,6 +91,11 @@ pub(super) fn world_countries(
             plans: lands.iter().map(plan).collect(),
         }
     })
+}
+/// What a pack published without this country lacks: its entry among the smaller states.
+pub(super) fn own_minor(code: &str) -> Option<&'static MinorProfile> {
+    let row = tables().countries.iter().find(|r| r.code == code)?;
+    row.minor.as_ref()
 }
 fn plan(land: &Land) -> WorldPlan {
     let levels = economy::industry(land).levels;

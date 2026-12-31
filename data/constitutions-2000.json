@@ -2077,6 +2077,7 @@
      "SWE",
      "SYC",
      "TKM",
+     "TLS",
      "URY",
      "VUT"
     ],
@@ -2170,7 +2171,8 @@
      "COM",
      "OMN",
      "QAT",
-     "SOM"
+     "SOM",
+     "TLS"
     ],
     "one_house": [
      "AGO",
@@ -2371,7 +2373,8 @@
     ],
     "self_appointed": [
      "COG",
-     "LBY"
+     "LBY",
+     "TLS"
     ]
    }
   },

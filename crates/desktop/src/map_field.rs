@@ -110,6 +110,7 @@ pub fn owners(atlas: &Atlas, territories: Option<&BTreeMap<String, String>>) -> 
         .map(|(i, c)| {
             territories
                 .and_then(|t| t.get(&c.code))
+                .or_else(|| sim_core::map_area(&c.code)?.country.as_ref())
                 .and_then(|code| index.get(code.as_str()).copied())
                 .unwrap_or(i as u16)
         })

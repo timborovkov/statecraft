@@ -1,6 +1,6 @@
 # Countries built from tables
 
-A new campaign has 174 countries that can be played. Twenty-four are written by hand ([Playable countries](playable-countries.md)); the other 150 are built from tables when the pack is read. Each is a full nation: government, parties, laws, interest groups, economy, debt, currency, forces, provinces, relations, interests, agendas, a briefing and a national focus tree.
+A new campaign has 175 countries that can be played. Twenty-four are written by hand ([Playable countries](playable-countries.md)); the other 151 are built from tables when the pack is read. Each is a full nation: government, parties, laws, interest groups, economy, debt, currency, forces, provinces, relations, interests, agendas, a briefing and a national focus tree.
 
 ## What is sourced and what is estimated
 
@@ -58,7 +58,13 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Earlier campaigns
 
-`Content::grand_strategy_world` is the pack of new campaigns, `Content::grand_strategy_bundled` the one with the countries written by hand. A save finds its pack by hash and goes on with the countries it began with. Campaigns begun before the smallest economies stood at their published size keep a pack in which 21 of them were raised to one billion dollars; their menus and finance page call that output an estimate.
+`Content::grand_strategy_world` is the pack of new campaigns, `Content::grand_strategy_bundled` the one with the countries written by hand. A save finds its pack by hash and goes on with the countries it began with. Campaigns begun before the smallest economies stood at their published size keep a pack in which 21 of them were raised to one billion dollars; their menus and finance page call that output an estimate. Campaigns from before East Timor joined keep the 174 countries they began with.
+
+## East Timor
+
+On 1 January 2000 East Timor was run by the United Nations. Resolution 1272 of October 1999 gave the Transitional Administrator, Sérgio Vieira de Mello, all legislative and executive power until independence. In the game it is a country like the others, with one difference in its row: `circle` names the UN administration as the group that rules without parties or a crown. Any row can carry such a name; Somalia's factions use it too. There is no parliament and no date for an election, so the way to self-government is an ordinary change of system. The flag is that of the United Nations.
+
+Output, trade and shares of the economy are published by the World Bank for 2000. Prices, taxes, military spending, reserves, soldiers, electricity and debt are estimates and listed under `missing` in `data/world-2000.json`. A country that joins after the content pack was published brings its entry among the smaller states along in its row, under `minor`.
 
 ## Rebuilding the data
 

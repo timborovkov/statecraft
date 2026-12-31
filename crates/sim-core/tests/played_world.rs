@@ -1,5 +1,5 @@
 //! The pack that new campaigns are played on: its opening, and what one unattended world
-//! has done when `world_countries` is through with it. A world of 174 countries is slow to
+//! has done when `world_countries` is through with it. A world of 175 countries is slow to
 //! advance, so every check that needs a used world reads that one.
 use sim_core::*;
 use std::collections::BTreeSet;

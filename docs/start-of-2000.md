@@ -39,11 +39,11 @@ A government may still go to the polls early.
 
 ## Terms of office
 
-`data/terms-2000.json` holds the day on which each leader of the opening took office: 173 dates, one for
+`data/terms-2000.json` holds the day on which each leader of the opening took office: 174 dates, one for
 every playable country with a government. Somalia had no central government and has none. The rules count
 from the first day of the campaign and do not use these dates; the government window shows them for as
 long as the leader of the opening is in office. 103 come from the World Factbook 2000, 67 from Wikidata
-and 3 from Wikipedia. Where two sources differ by days, the day of taking office is used and not that of
+and 4 from Wikipedia. Where two sources differ by days, the day of taking office is used and not that of
 the election. An earlier term counts only if it ran on into this one.
 
 ## Organisations

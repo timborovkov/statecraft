@@ -48,6 +48,11 @@ fn with_kits(kits: &[&PowerKit]) -> Result<Value, String> {
         for kits in groups.values() {
             graft(&mut pack, kits).ok_or_else(|| misfit(kits[0]))?;
         }
+        for minor in world.iter().filter_map(|k| world::own_minor(k.code)) {
+            list(&mut pack, "/strategy/minors")
+                .ok_or_else(|| format!("{} does not fit the newest content pack", minor.code))?
+                .push(json!(minor));
+        }
         for kit in world {
             settle(&mut pack, kit).ok_or_else(|| misfit(kit))?;
         }
@@ -101,9 +106,9 @@ impl Content {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
         PACK.get_or_init(|| Self::opening_pack(HAND)).clone()
     }
-    /// The whole world as it was while the smallest economies were raised to a billion.
-    fn raised_world() -> Result<Self, String> {
-        let world = &world::world_countries(HAND, Edition::Raised).kits;
+    /// The whole world of an earlier edition of the tables.
+    fn earlier_world(edition: Edition) -> Result<Self, String> {
+        let world = &world::world_countries(HAND, edition).kits;
         Self::opening_pack(&[HAND, world].concat())
     }
     fn opening_pack(kits: &[&PowerKit]) -> Result<Self, String> {
@@ -120,7 +125,7 @@ impl Content {
         let kits = &power_kits()[..count.min(power_kits().len())];
         Self::from_json(&with_kits(kits)?.to_string())
     }
-    /// The pack of a save begun with fewer added countries, before `as_of_2000`, or before the
+    /// The pack of a save begun with fewer countries, before `as_of_2000`, or before the
     /// smallest economies stood as published.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
         let whole = [Self::grand_strategy_world, Self::grand_strategy_bundled];
@@ -129,7 +134,13 @@ impl Content {
         known
             .into_iter()
             .find(|c| c.hash() == hash)
-            .or_else(|| Self::raised_world().ok().filter(|c| c.hash() == hash))
+            .or_else(|| {
+                let editions = [Edition::Published, Edition::Raised];
+                let mut worlds = editions
+                    .into_iter()
+                    .filter_map(|e| Self::earlier_world(e).ok());
+                worlds.find(|c| c.hash() == hash)
+            })
             .or_else(|| earlier.find(|c| c.hash() == hash))
     }
 }
@@ -600,5 +611,27 @@ mod tests {
         let mut world = World::new(&old, old.countries[0].id.clone(), 7).unwrap();
         world.advance(&old, DaySpan::new(35)).unwrap();
         world.validate(&old).unwrap();
+    }
+
+    /// Content hash of the world of 174 countries with every economy as published, before
+    /// the rows with an entry of their own among the smaller states joined.
+    const PUBLISHED_OUTPUT: u64 = 10_837_717_534_967_904_701;
+
+    #[test]
+    fn a_save_from_before_a_country_joined_finds_its_pack() {
+        let now = Content::grand_strategy_world().unwrap();
+        let old = Content::earlier_roster(PUBLISHED_OUTPUT).expect("the pack of earlier saves");
+        assert_eq!(old.hash(), PUBLISHED_OUTPUT);
+        let codes = |c: &Content| -> std::collections::BTreeSet<_> {
+            c.countries.iter().map(|c| c.id.clone()).collect()
+        };
+        let joined: Vec<_> = codes(&now).difference(&codes(&old)).cloned().collect();
+        assert_eq!(now.countries.len(), old.countries.len() + joined.len());
+        assert!(!joined.is_empty());
+        for id in joined {
+            assert!(world::own_minor(&id.0).is_some(), "{id:?}");
+            let known = |c: &Content| c.strategy.as_ref().unwrap().minor(&id.0).is_some();
+            assert!(known(&now) && !known(&old), "{id:?}");
+        }
     }
 }

@@ -167,8 +167,7 @@ pub(super) fn interests(land: &Land) -> &'static [Interest] {
         ));
     }
     // The map also borders on land without a state of its own, such as a foreign base.
-    let state =
-        |c: &&str| FIRST_POWERS.contains(c) || tables().minors.iter().any(|m| m.code == **c);
+    let state = |c: &&str| FIRST_POWERS.contains(c) || known_minor(c).is_some();
     let calm: Vec<&'static str> = near
         .iter()
         .copied()

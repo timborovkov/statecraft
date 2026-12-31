@@ -158,7 +158,7 @@ fn interest(land: &Land) -> i64 {
 pub(super) fn services(land: &Land) -> i32 {
     let usual = land.by_wealth([5, 6, 8, 10]);
     match land.edition {
-        Edition::Current => (usual - (interest(land) / 200) as i32).max(4),
+        Edition::Current | Edition::Published => (usual - (interest(land) / 200) as i32).max(4),
         Edition::Raised => usual,
     }
 }
@@ -217,7 +217,7 @@ pub(super) fn credit(land: &Land) -> CreditOpening {
     let trust = land.by_wealth([42, 48, 60, 84]) - (debt / 12).min(8) as i32 - land.tension * 4;
     let opening = credit_of(
         land.code,
-        debt,
+        row.debt_pct,
         source,
         foreign,
         if euro {

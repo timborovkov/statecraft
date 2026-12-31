@@ -379,6 +379,7 @@ impl<'a> Cast<'a> {
                 let rules = self.content.strategy.as_ref()?;
                 rules.minor(code).map(|m| m.name.clone())
             })
+            .or_else(|| sim_core::map_area(code).map(|a| a.name.clone()))
             .unwrap_or_else(|| code.into())
     }
     fn tint(&self, id: &CountryId) -> Rgb {
@@ -1834,6 +1835,9 @@ impl WorldMap {
                     format!("{} · territory", feature.name),
                     theme::PARCHMENT,
                 );
+                if let Some(area) = sim_core::map_area(&feature.code) {
+                    muted(ui, area.text.clone());
+                }
             }
             notes.iter().for_each(|n| n.show(ui));
             if let Some(report) = reports.and_then(|r| r.reports.get(&id)) {
@@ -1943,6 +1947,9 @@ impl WorldMap {
                     }
                 });
             } else {
+                if let Some(area) = sim_core::map_area(&owner.code) {
+                    muted(ui, area.text.clone());
+                }
                 muted(ui, "No government in this campaign".into());
             }
         });
@@ -2688,6 +2695,10 @@ impl WorldMap {
                                         details = true;
                                     }
                                 } else if content.strategy.as_ref().and_then(|r| r.minor(&c.code)).is_none() {
+                                    if let Some(area) = sim_core::map_area(&c.code) {
+                                        ui.label(&area.text);
+                                        ui.hyperlink_to("Source", &area.url);
+                                    }
                                     ui.label("Not part of this campaign");
                                 }
                             }
@@ -3321,6 +3332,34 @@ mod tests {
         press(&mut map, key(egui::Key::Escape, egui::Modifiers::NONE), &[]);
         assert!(!map.is_clean());
         assert_eq!(world.hash(), before);
+    }
+    #[test]
+    fn every_area_of_the_map_is_a_country_or_explained() {
+        let (atlas, _, _) = Atlas::load().unwrap();
+        let content = Content::grand_strategy_world().unwrap();
+        let rules = content.strategy.as_ref().unwrap();
+        let cast = Cast::new(&atlas, &content, None);
+        let country = |code: &str| content.country(&CountryId(code.into())).is_some();
+        for (i, c) in atlas.countries.iter().enumerate() {
+            let area = sim_core::map_area(&c.code);
+            let known = country(&c.code) || rules.territories.contains_key(&c.code);
+            assert!(known != area.is_some(), "{}: listed once", c.code);
+            let owner = &atlas.countries[cast.owners[i] as usize].code;
+            assert_ne!(cast.name(owner), *owner, "a name, not a code");
+            if let Some(area) = area {
+                assert_eq!(area.country.is_some(), country(owner), "{}", c.code);
+                assert_eq!(
+                    area.country.is_some(),
+                    area.kind == sim_core::AreaKind::Held,
+                    "{}",
+                    c.code
+                );
+                assert!(area.text.ends_with('.') && area.url.starts_with("https://"));
+            }
+        }
+        for area in sim_core::map_areas() {
+            assert!(atlas.countries.iter().any(|c| c.code == area.code));
+        }
     }
     #[test]
     fn map_canvas_reports_clicks_by_government_and_settles_after_focus() {

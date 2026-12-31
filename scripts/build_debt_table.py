@@ -44,9 +44,10 @@ INTEREST = "DT.INT.DPPG.CD"
 REPAID = "DT.AMT.DPPG.CD"
 CENTRAL = "GC.DOD.TOTL.GD.ZS"
 OUTPUT = "NY.GDP.MKTP.CD"
-# Both were cut off from lenders and published nothing. Iraq owed far more than a year's
-# output after two wars; Afghanistan owed Russia, whose claim was in dispute.
-ESTIMATES = {"AFG": 90, "IRQ": 240}
+# The first two were cut off from lenders and published nothing. Iraq owed far more than a year's
+# output after two wars; Afghanistan owed Russia, whose claim was in dispute. East Timor
+# under the United Nations had borrowed nothing.
+ESTIMATES = {"AFG": 90, "IRQ": 240, "TLS": 0}
 
 
 def fetch(folder):

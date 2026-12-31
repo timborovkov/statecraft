@@ -857,7 +857,7 @@ mod tests {
     }
     #[test]
     fn flags_cover_every_strategic_state_and_figures_are_compact() {
-        let content = sim_core::Content::grand_strategy_bundled().unwrap();
+        let content = sim_core::Content::grand_strategy_world().unwrap();
         let rules = content.strategy.as_ref().unwrap();
         let index: Vec<_> = include_str!("../assets/flags/index.txt")
             .split_whitespace()

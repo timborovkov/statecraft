@@ -1,13 +1,17 @@
 //! Reading the tables, and the few measures every rule below asks for.
 use super::*;
 
-/// Which reading of the tables a pack was built from.
-#[derive(Clone, Copy, PartialEq, Eq)]
+/// Which reading of the tables a pack was built from. A save begun with an earlier one
+/// goes on with it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(in crate::strategy::roster) enum Edition {
-    /// Output and debt as published.
-    Current,
-    /// Economies below [`LEAST_GDP`] raised to it, for saves begun with that pack.
+    /// Without the rows that joined later, and with economies below [`LEAST_GDP`] raised
+    /// to it.
     Raised,
+    /// Output and debt as published, without the rows that joined later.
+    Published,
+    /// Every row of the tables.
+    Current,
 }
 /// The smallest economy earlier packs could hold, in million US dollars.
 pub(in crate::strategy::roster) const LEAST_GDP: i64 = 1_000;
@@ -40,6 +44,13 @@ pub(super) struct Row {
     pub capital: String,
     pub capital_at: [f64; 2],
     pub regime: String,
+    /// Who rules where there are neither parties nor a crown, if the usual names do not fit.
+    #[serde(default)]
+    pub circle: Option<CircleRow>,
+    /// What the content pack says of the other smaller states; for a country that joined
+    /// after the pack was published.
+    #[serde(default)]
+    pub minor: Option<MinorProfile>,
     pub currency: String,
     #[serde(default)]
     pub houses: Vec<HouseRow>,
@@ -65,6 +76,13 @@ pub(super) struct Row {
     pub stats: BTreeMap<String, (i64, String, i64)>,
     /// Thousandths of the electricity by source, whether it is published, and its year.
     pub power: ([i32; POWER_SOURCES], String, i64),
+}
+#[derive(Deserialize)]
+pub(super) struct CircleRow {
+    pub key: String,
+    pub name: String,
+    pub ideology: String,
+    pub speaks_for: Vec<GroupKind>,
 }
 /// A government elected before the campaign that takes office after it begins.
 #[derive(Deserialize)]
@@ -143,7 +161,12 @@ pub(super) struct Tables {
     pub debts: Vec<DebtRow>,
     provinces: Provinces,
     names: NameBook,
-    pub minors: Vec<MinorProfile>,
+    minors: Vec<MinorProfile>,
+}
+/// A smaller state of the pack, or a country that brings its own entry.
+pub(super) fn known_minor(code: &str) -> Option<&'static MinorProfile> {
+    let own = tables().countries.iter().filter_map(|r| r.minor.as_ref());
+    tables().minors.iter().chain(own).find(|m| m.code == code)
 }
 pub(super) fn tables() -> &'static Tables {
     static TABLES: OnceLock<Tables> = OnceLock::new();
@@ -208,9 +231,8 @@ pub(super) struct Land {
 impl Land {
     pub fn new(tables: &'static Tables, row: &'static Row, edition: Edition) -> Self {
         let code = row.code.as_str();
-        let minor = (tables.minors.iter())
-            .find(|m| m.code == code)
-            .unwrap_or_else(|| panic!("{code} is no smaller state of the pack"));
+        let minor =
+            known_minor(code).unwrap_or_else(|| panic!("{code} is no smaller state of the pack"));
         let area = &tables.names.areas[&tables.names.countries[code]];
         let across = |(a, b): &'static (String, String)| {
             let other = if a == code { b } else { a };
@@ -236,7 +258,7 @@ impl Land {
                 .unwrap_or_else(|| panic!("{code}: no population"))
                 .people,
             gdp: match edition {
-                Edition::Current => row.stats["gdp"].0,
+                Edition::Current | Edition::Published => row.stats["gdp"].0,
                 Edition::Raised => row.stats["gdp"].0.max(LEAST_GDP),
             },
             wealth: match row.income.as_str() {
@@ -259,7 +281,7 @@ impl Land {
     /// Public debt in percent of output, as this edition of the pack counted it.
     pub fn debt_pct(&self) -> i64 {
         match self.edition {
-            Edition::Current => self.debt.debt_pct,
+            Edition::Current | Edition::Published => self.debt.debt_pct,
             Edition::Raised => self.stat("debt_pct"),
         }
     }
