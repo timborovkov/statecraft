@@ -319,6 +319,38 @@ mod tests {
         assert!(held.iter().any(|r| r.office == president), "{held:?}");
     }
     #[test]
+    fn any_parliament_can_change_how_votes_become_seats() {
+        let largest = |world: &World, me: &CountryId| {
+            let seats = world.projected_seats(me);
+            let all: i32 = seats.iter().map(|b| b.seats).sum();
+            (1000 * seats[0].seats / all, seats.len())
+        };
+        for code in ["GBR", "DEU", "CAN", "KOR"] {
+            let (content, mut world, me) = campaign(code);
+            let put = |world: &mut World, to| {
+                world.settle_amendment(&content, &me, to, AmendRoute::Regular);
+                world.validate(&content).unwrap();
+                largest(world, &me)
+            };
+            // A law on proportional elections comes before the article.
+            if world.law_in_force(&me, LawCategory::Ballot) == Statute::ProportionalBallot {
+                let bar = world.amendment_bar(&me, Provision::Districts, AmendRoute::Assembly);
+                assert!(bar.unwrap_err().contains("election law"), "{code}");
+                let laws = &mut world.polity_mut(&me).laws;
+                laws.insert(LawCategory::Ballot, Statute::OpenBallot);
+            }
+            let districts = put(&mut world, Provision::Districts);
+            put(&mut world, Provision::PartyLists);
+            let open = put(&mut world, Provision::NoBar);
+            let closed = put(&mut world, Provision::TenPercent);
+            assert!(districts.0 > open.0, "{code}: {districts:?} {open:?}");
+            assert!(closed.1 <= open.1, "{code}: {closed:?} {open:?}");
+            assert_eq!(world.threshold(&me), 100, "{code}");
+            // Lists that even out the districts give the same house as lists alone.
+            assert_eq!(put(&mut world, Provision::BalancedLists), closed, "{code}");
+        }
+    }
+    #[test]
     fn whoever_may_dismiss_the_cabinet_decides_which_vote_counts() {
         for (code, to, office) in [
             ("FRA", Provision::PresidentLeads, ElectedOffice::Presidency),

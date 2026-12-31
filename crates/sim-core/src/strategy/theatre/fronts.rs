@@ -895,7 +895,9 @@ mod tests {
             season_at(&exposure_of(province), month)
         };
         let all = |country: &str, month: i32| -> Vec<Option<&str>> {
-            let mine = province_profiles().iter().filter(|p| p.country.0 == country);
+            let mine = province_profiles()
+                .iter()
+                .filter(|p| p.country.0 == country);
             mine.map(|p| season_at(&exposure_of(&p.id), month))
                 .collect()
         };

@@ -538,6 +538,24 @@ PRESIDENTS = {
 # Congress and three for the capital under the 23rd Amendment.
 ELECTORS = {"USA": 538}
 
+# How votes become seats and the bar for lists in tenths of a percent, where no country file says it.
+# Bars of zero to three tenths stand for no legal bar. For Brazil and France the bar is a game value.
+W = "https://en.wikipedia.org/wiki/"
+VOTES = {
+    "USA": ("districts", 0, W + "1998_United_States_House_of_Representatives_elections"),
+    "GBR": ("districts", 0, W + "1997_United_Kingdom_general_election"),
+    "IND": ("districts", 0, W + "1999_Indian_general_election"),
+    "FRA": ("second_round", 50, W + "1997_French_legislative_election"),
+    "IRN": ("second_round", 0, "https://aceproject.org/electoral-advice/archive/questions/replies/981474880"),
+    "RUS": ("districts_and_lists", 50, W + "1999_Russian_legislative_election"),
+    "JPN": ("districts_and_lists", 0, W + "2000_Japanese_general_election"),
+    "DEU": ("balanced_lists", 50, W + "Mixed-member_proportional_representation"),
+    "NZL": ("balanced_lists", 50, W + "Mixed-member_proportional_representation"),
+    "BOL": ("balanced_lists", 30, W + "Mixed-member_proportional_representation"),
+    "BRA": ("party_lists", 15, "https://www.idea.int/node/127790"),
+    "ZAF": ("party_lists", 3, "https://www.brookings.edu/articles/can-brazils-electoral-system-learn-from-south-africas-mistakes/"),
+}
+
 
 def plain():
     table = json.loads((ROOT / "data" / "world-2000.json").read_text(encoding="utf-8"))["countries"]
@@ -593,6 +611,7 @@ def build():
         "president_terms": PRESIDENT_TERMS.split(),
         "presidents": {code: {"party": party, "source": source} for code, (party, source) in PRESIDENTS.items()},
         "electors": ELECTORS,
+        "votes": {code: dict(zip(("seats", "bar", "source"), v, strict=True)) for code, v in VOTES.items()},
         "judged": {name: judged(rows) for name, rows in judgements.items()},
     }
 

@@ -39,7 +39,7 @@ pub struct CharterState {
     #[serde(default, skip_serializing_if = "is_first_edition")]
     pub edition: u8,
 }
-const CHARTER_EDITION: u8 = 1;
+const CHARTER_EDITION: u8 = 2;
 fn is_first_edition(edition: &u8) -> bool {
     *edition == 0
 }
@@ -237,9 +237,17 @@ impl World {
         if s.charters.edition >= CHARTER_EDITION {
             return;
         }
-        s.charters.edition = CHARTER_EDITION;
+        let before = std::mem::replace(&mut s.charters.edition, CHARTER_EDITION);
         let mut moved = vec![];
         for (id, b) in &mut s.charters.countries {
+            // Edition 2 added the articles on elections.
+            for article in [Article::Seats, Article::Bar] {
+                let value = opening_ballot(id, article).expect("an article on elections");
+                b.provisions.entry(article).or_insert(value);
+            }
+            if before > 0 {
+                continue;
+            }
             let regime = s.politics.countries[id].regime.clone();
             for (old, article) in [
                 (Provision::ToBoth, Article::Answers),

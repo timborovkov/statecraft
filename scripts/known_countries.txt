@@ -8,9 +8,6 @@ rule | crates/desktop/src/grand/industry/energy.rs | holds | GRL
 rule | crates/sim-core/src/strategy/finance/coins.rs | usual_anchor | DEU FRA ITA
 rule | crates/sim-core/src/strategy/finance/currency.rs | TRUSTED_ISSUERS | DEU FRA JPN USA
 rule | crates/sim-core/src/strategy/nuclear/posture.rs | nuclear_politics | DEU GBR
-rule | crates/sim-core/src/strategy/politics/elections.rs | threshold | BRA DEU FRA RUS ZAF
-rule | crates/sim-core/src/strategy/politics/elections.rs | ballot_system | DEU FRA GBR IND JPN RUS USA
-rule | crates/sim-core/src/strategy/politics/elections.rs | seats_apart | DEU
 rule | crates/sim-core/src/strategy/statecraft/council.rs | power_stance | IRN RUS SAU
 rule | crates/sim-core/src/strategy/statecraft/org/life.rs | org_tendencies | GRC
 rule | crates/sim-core/src/strategy/statecraft/org/tendencies.rs | org_shanghai_grows | CHN KGZ MNG RUS TJK TKM UZB

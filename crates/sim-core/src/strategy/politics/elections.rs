@@ -281,18 +281,6 @@ fn renewal(id: &CountryId, office: ElectedOffice) -> i32 {
         .find(|t| t.office == office)
         .map_or(100, |t| t.share)
 }
-/// Tenths of a percent a party needs before a proportional count gives it seats.
-pub fn threshold(id: &CountryId) -> i32 {
-    if let Some(kit) = power_kit(&id.0) {
-        return kit.threshold;
-    }
-    match id.0.as_str() {
-        "DEU" | "RUS" | "FRA" => 50,
-        "ZAF" => 3,
-        "BRA" => 15,
-        _ => 30,
-    }
-}
 pub(super) type Votes = Vec<(PartyId, i64)>;
 
 pub(super) fn normalise(votes: &mut Votes) {
@@ -381,14 +369,25 @@ impl World {
         if self.law_in_force(id, LawCategory::Ballot) == Statute::ProportionalBallot {
             return BallotSystem::Proportional;
         }
-        if let Some(kit) = power_kit(&id.0) {
-            return kit.ballot;
-        }
-        match id.0.as_str() {
-            "GBR" | "USA" | "IND" => BallotSystem::FirstPastThePost,
-            "FRA" => BallotSystem::TwoRound,
-            "RUS" | "JPN" | "DEU" => BallotSystem::Mixed,
+        match self.provision(id, Article::Seats) {
+            Provision::Districts => BallotSystem::FirstPastThePost,
+            Provision::SecondRound => BallotSystem::TwoRound,
+            Provision::DistrictsAndLists | Provision::BalancedLists => BallotSystem::Mixed,
             _ => BallotSystem::Proportional,
+        }
+    }
+    /// Tenths of a percent a party needs before a proportional count gives it seats: the
+    /// exact figure of 2000 while that article stands, the amended one afterwards.
+    pub fn threshold(&self, id: &CountryId) -> i32 {
+        let bar = self.provision(id, Article::Bar);
+        if opening_ballot(id, Article::Bar) == Some(bar) {
+            return opening_votes(id).1;
+        }
+        match bar {
+            Provision::NoBar => 0,
+            Provision::ThreePercent => 30,
+            Provision::FivePercent => 50,
+            _ => 100,
         }
     }
     pub fn deciding_office(&self, id: &CountryId) -> Option<ElectedOffice> {
@@ -472,7 +471,8 @@ impl World {
         let system = self.ballot_system(id);
         let direct = match system {
             BallotSystem::Proportional => 0,
-            BallotSystem::Mixed if id.0 == "DEU" => 0,
+            // Lists that even out the districts decide the whole house.
+            BallotSystem::Mixed if self.charter(id).has(Provision::BalancedLists) => 0,
             BallotSystem::Mixed => size * 3 / 5,
             _ => size,
         };
@@ -505,7 +505,7 @@ impl World {
             }
         }
         if size > direct {
-            let bar = i64::from(threshold(id)) * 10;
+            let bar = i64::from(self.threshold(id)) * 10;
             let mut list: Votes = self
                 .national(id, by_region)
                 .into_iter()

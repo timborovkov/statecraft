@@ -14,7 +14,17 @@ struct OpeningFile {
     presidents: BTreeMap<String, OpeningPresident>,
     /// Members of an electoral college, where it is not simply the size of parliament.
     electors: BTreeMap<String, i32>,
+    /// How parliaments are elected where no country file says it.
+    votes: BTreeMap<String, OpeningVotes>,
     judged: Judgements,
+}
+#[derive(Deserialize)]
+struct OpeningVotes {
+    seats: Provision,
+    /// Tenths of a percent.
+    bar: i32,
+    #[cfg(test)]
+    source: String,
 }
 #[derive(Deserialize)]
 struct OpeningPresident {
@@ -99,6 +109,39 @@ pub(in crate::strategy) fn rival_opening_president(id: &CountryId) -> Option<Par
 /// The electors a country is known to have; others have one for each seat in parliament.
 pub(in crate::strategy) fn known_electors(id: &CountryId) -> Option<i32> {
     file().electors.get(&id.0).copied()
+}
+/// How votes became seats on the first day, and the bar for lists in tenths of a percent.
+pub(in crate::strategy) fn opening_votes(id: &CountryId) -> (Provision, i32) {
+    if let Some(v) = file().votes.get(&id.0) {
+        return (v.seats, v.bar);
+    }
+    power_kit(&id.0).map_or((Provision::PartyLists, 30), |k| {
+        let seats = match k.ballot {
+            BallotSystem::FirstPastThePost => Provision::Districts,
+            BallotSystem::TwoRound => Provision::SecondRound,
+            BallotSystem::Mixed => Provision::DistrictsAndLists,
+            BallotSystem::Proportional => Provision::PartyLists,
+        };
+        (seats, k.threshold)
+    })
+}
+/// The value of the article on the bar that comes closest to a figure.
+fn bar_value(bar: i32) -> Provision {
+    match bar {
+        ..=19 => Provision::NoBar,
+        20..=39 => Provision::ThreePercent,
+        40..=74 => Provision::FivePercent,
+        _ => Provision::TenPercent,
+    }
+}
+/// An article about elections on the first day.
+pub(in crate::strategy) fn opening_ballot(id: &CountryId, article: Article) -> Option<Provision> {
+    let (seats, bar) = opening_votes(id);
+    match article {
+        Article::Seats => Some(seats),
+        Article::Bar => Some(bar_value(bar)),
+        _ => None,
+    }
 }
 /// Whom the government answers to on the first day.
 pub(in crate::strategy) fn opening_answers(id: &CountryId, regime: &Regime) -> Provision {
@@ -194,6 +237,8 @@ impl Provision {
                 R::AbsoluteMonarchy | R::Military => P::NoHouse,
                 _ => P::OneHouse,
             },
+            A::Seats => P::PartyLists,
+            A::Bar => P::ThreePercent,
             A::Review => rights(P::PartialReview, P::NoReview),
             A::Territory => P::UnitaryState,
             A::Religion => match regime {
@@ -229,6 +274,7 @@ impl BasicLaw {
             .iter()
             .map(|a| {
                 let value = written_article(id, *a, regime)
+                    .or_else(|| opening_ballot(id, *a))
                     .or_else(|| known_term(id, regime).filter(|_| *a == Article::TermLength))
                     .or_else(|| reigning(id, regime).filter(|p| p.article() == *a))
                     .unwrap_or_else(|| Provision::usual(*a, regime));
@@ -366,7 +412,8 @@ mod tests {
             }
         }
         for (code, c) in &f.countries {
-            assert_eq!(c.provisions.len(), Article::ALL.len(), "{code}");
+            // The two articles on elections have a table of their own.
+            assert_eq!(c.provisions.len(), Article::ALL.len() - 2, "{code}");
             for (key, p) in &c.provisions {
                 assert_eq!(p.article().key(), key, "{code}");
             }
@@ -375,6 +422,19 @@ mod tests {
             }
             assert!(c.source.starts_with("https://"), "{code}");
         }
+    }
+    #[test]
+    fn every_country_opens_with_its_own_way_of_counting_votes() {
+        for (code, v) in &file().votes {
+            assert_eq!(v.seats.article(), Article::Seats, "{code}");
+            assert!((0..=100).contains(&v.bar), "{code}");
+            assert!(v.source.starts_with("https://"), "{code}");
+        }
+        let open = |code: &str| opening_votes(&CountryId(code.into()));
+        assert_eq!(open("DEU"), (Provision::BalancedLists, 50));
+        assert_eq!(open("NZL"), (Provision::BalancedLists, 50));
+        assert_eq!(open("CAN").0, Provision::Districts);
+        assert_eq!(open("TUR"), (Provision::PartyLists, 100));
     }
     /// The system of rule a country of the tables opens with.
     fn opening_regime(code: &str) -> Regime {

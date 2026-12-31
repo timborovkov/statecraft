@@ -118,6 +118,13 @@ impl World {
         if article == Article::Form || !to.suits(&p.regime) {
             return Err("This changes who governs. Prepare a transformation instead.".into());
         }
+        if article == Article::Seats
+            && self.law_in_force(id, LawCategory::Ballot) == Statute::ProportionalBallot
+        {
+            return Err(
+                "The election law demands proportional elections. Change that law first.".into(),
+            );
+        }
         if article == Article::HeadChoice && b.crowned() {
             return Err("The crown is inherited. Change the form of state first.".into());
         }

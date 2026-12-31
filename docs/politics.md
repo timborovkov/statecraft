@@ -86,7 +86,7 @@ The main public concern (shown on the Laws page) changes every few years and tip
 
 ## The constitution
 
-Every country has a constitution of 22 basic articles, shown under Politics, Constitution. They set the form of state, the powers of the head of state, how that person is chosen, the length and number of terms, chambers, courts, regions, religion, seven rights, the death penalty, emergency rule, citizenship, secession and the way to amend the text. The 24 full countries open with their own articles. Smaller states receive a set that fits their system of rule, and judged values of culture and state capacity.
+Every country has a constitution of 24 basic articles, shown under Politics, Constitution. They set the form of state, the powers of the head of state, how that person is chosen, the length and number of terms, chambers, how votes become seats, the bar for small parties, courts, regions, religion, seven rights, the death penalty, emergency rule, citizenship, secession and the way to amend the text. The 24 full countries open with their own articles. Smaller states receive a set that fits their system of rule, and judged values of culture and state capacity.
 
 An article can forbid a law. The government can still pass such a law, but the breach is recorded: courts that are strong enough may strike the law down, and civic movements, professionals and officials turn against the government. In countries with weak courts the breach stays.
 
@@ -201,7 +201,19 @@ The Politics panel has two views for this. **Elections** (called **Leadership** 
 | Semi-presidential | The lower house; the presidency where the constitution puts the president above parliament | The presidency, so a president can face a rival cabinet |
 | Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or a vetted one in a theocracy that admits rival parties. Where the law knows no national ballot, the ruler appoints the assembly and nobody votes |
 
-Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
+**How votes become seats** is an article of the constitution, and so is the **bar for small parties**. Every country can amend both:
+
+| Votes into seats | Effect |
+|---|---|
+| First past the post | The leader in each district takes the seat |
+| Districts in two rounds | Second choices decide |
+| Districts and lists side by side | Three seats in five come from districts; lists fill the rest on their own |
+| Lists even out the districts | The lists make the whole house proportional, as in Germany, New Zealand and Bolivia in 2000 |
+| Party lists | Every party above the bar gets its share |
+
+The bar opens at the figure of 2000. After an amendment it is 0, 3, 5 or 10 percent. A law on proportional elections overrides the first article until it is changed. A new way of counting applies from the next vote.
+
+Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
 
 **Choosing the president.** No country is treated apart. Two articles of the constitution decide, and any country whose system allows it can amend them:
 

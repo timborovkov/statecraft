@@ -301,6 +301,8 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 
 `presidents` names the party of a president who did not lead the government that day, with a source, and `electors` the size of an electoral college where it is not the number of seats in parliament.
 
+`votes` says how votes became seats and the bar for lists, in tenths of a percent, with a source, for twelve countries. Other countries take both from their country file. China, Saudi Arabia, North Korea, Myanmar and the Democratic Republic of the Congo have no entry and open with party lists: the first two and the last held no national vote of that kind, and for the others no source was found. The bars of Brazil and France, and the 3 percent used where a country file names no figure, are game values, not laws.
+
 **Culture and capacity are authored game values.** The habit of elections, the habit of free speech, the weight of religion, the reach of the state, the strength of courts and the honesty of offices are judged in five steps from 1 to 5. Every step gives a reason in one sentence, for one country or for a group. The judgements come from general knowledge of the countries. They follow no index, and no figures of an index are stored. Attachment to a crown, self-rule of regions and obedience to authority are estimates as well.
 
 Limits:

@@ -1071,8 +1071,9 @@ fn countdown(ui: &mut Ui, world: &World, p: &Polity) {
                 ui,
                 match world.ballot_system(me) {
                     BallotSystem::FirstPastThePost => "First past the post: the leader in each district takes the seat. Small leads become large majorities.".to_string(),
-                    BallotSystem::Proportional => format!("Proportional: seats follow votes above {}%. Expect to need partners.", threshold(me) as f32 / 10.0),
-                    BallotSystem::Mixed => format!("Mixed: districts and party lists, with a {}% bar.", threshold(me) as f32 / 10.0),
+                    BallotSystem::Proportional => format!("Proportional: seats follow votes above {}%. Expect to need partners.", world.threshold(me) as f32 / 10.0),
+                    BallotSystem::Mixed if world.provision(me, Article::Seats) == Provision::BalancedLists => format!("Districts and lists: the lists even out the districts, above {}%.", world.threshold(me) as f32 / 10.0),
+                    BallotSystem::Mixed => format!("Mixed: districts and party lists, with a {}% bar.", world.threshold(me) as f32 / 10.0),
                     BallotSystem::TwoRound => "Two rounds: second choices decide.".to_string(),
                 },
             );
