@@ -328,6 +328,9 @@ impl World {
         if state.has_pact(id, foe, Pact::Alliance) || state.has_pact(id, foe, Pact::Nonaggression) {
             return Err(format!("A pact with {them} rules this out."));
         }
+        if let Some(o) = state.statecraft.orgs.pledged(&id.0, &foe.0) {
+            return Err(o.pledge_text(&them));
+        }
         if state.nations[id].overlord.as_ref() == Some(foe)
             || state.nations[foe].overlord.as_ref() == Some(id)
         {

@@ -71,18 +71,29 @@ fn passed_over(limb: L) -> &'static [(G, &'static str)] {
         ],
     }
 }
-impl FocusPlan {
+impl World {
+    /// How each group takes the law of a focus, unless it is in force already and the focus
+    /// brings something else.
+    fn focus_law(&self, id: &CountryId, r: &FocusReward) -> Option<&'static [i32; 8]> {
+        let FocusReward::Law(law) = r else {
+            return None;
+        };
+        let new = self.polity_of(id).law(law.category()) != *law;
+        new.then_some(&law.definition().stances)
+    }
     /// Whether the content itself says who pays. Money and influence are the price of the
     /// thing, not a loser.
-    fn names_a_loser(&self, f: &NationalFocus) -> bool {
+    fn focus_names_a_loser(&self, id: &CountryId, plan: &FocusPlan, f: &NationalFocus) -> bool {
         f.rewards().any(|r| match r {
             FocusReward::Gain(E::Cash | E::Income | E::Influence | E::InfluenceGain, _) => false,
-            FocusReward::Spirit(key) => (self.spirit(key)).is_some_and(|s| {
+            FocusReward::Spirit(key) => (plan.spirit(key)).is_some_and(|s| {
                 s.effects
                     .iter()
                     .any(|(k, v)| *v < 0 && !matches!(k, E::Income | E::InfluenceGain))
             }),
-            FocusReward::Law(law) => law.definition().stances.iter().any(|v| *v < 0),
+            FocusReward::Law(_) => {
+                (self.focus_law(id, r)).is_some_and(|s| s.iter().any(|v| *v < 0))
+            }
             FocusReward::Rivalry(_) => true,
             r => r.welcome() == Some(false),
         })
@@ -145,7 +156,7 @@ impl World {
                 })
             });
         }
-        if plan.names_a_loser(f) {
+        if self.focus_names_a_loser(id, plan, f) {
             return None;
         }
         if f.limb == L::State && !self.polity_of(id).regime.competitive() {
@@ -187,10 +198,7 @@ impl World {
         }
         let clout = self.polity_of(id).clout();
         let (_, _, kind) = (f.rewards())
-            .filter_map(|r| match r {
-                FocusReward::Law(law) => Some(law.definition().stances),
-                _ => None,
-            })
+            .filter_map(|r| self.focus_law(id, r))
             .flat_map(|s| {
                 GroupKind::ALL
                     .iter()
@@ -223,10 +231,8 @@ fn a_plan_hurts_a_group_that_counts_and_not_always_the_same() {
         let mut hit = BTreeMap::new();
         for f in &plan.focuses {
             // A plan that passes a law says who is against it.
-            let law = f.rewards().any(|r| match r {
-                FocusReward::Law(law) => law.definition().stances.iter().any(|v| *v < 0),
-                _ => false,
-            });
+            let law = (f.rewards().filter_map(|r| world.focus_law(&c.id, r)))
+                .any(|s| s.iter().any(|v| *v < 0));
             let said = world.focus_minders(&c.id, f).is_some();
             assert!(said || !law || f.is_mission(), "{} {}", c.id.0, f.id);
             // One line for each group, however many reasons it has.
