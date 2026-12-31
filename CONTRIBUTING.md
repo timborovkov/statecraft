@@ -44,6 +44,17 @@ Dependencies are checked by [cargo-deny](https://embarkstudios.github.io/cargo-d
 
 Keep the simulation independent of graphics, databases, networking and wall-clock time. Follow the boundaries in the [technical overview](docs/technical-research.md); introduce additional crates and dependencies as implemented features require them.
 
+## No hardcoded countries
+
+The game is a sandbox, not a game about one country. Hardcoding a country is never an option:
+
+- **Rules look at the situation, not the name.** Write "a state with a separatist region" or "a country that lives on one export", never `if country == "GBR"`, and never a type or function such as `Ambition::BritishUnion`.
+- **Flavour is data.** Facts of the year 2000, names, texts, focus trees and stories may belong to a country, as entries in a catalogue that one shared system reads for all of them.
+- **Everybody gets it.** A feature is done when it works for every playable country, at comparable depth and under every kind of regime. Trying it on one country first is fine; stopping there is not.
+- **Tests show it.** Cover all playable countries where that is practical, and otherwise a varied set instead of the same country each time.
+
+Older code still names countries in rules. Do not add to it, and move what you touch into shared data.
+
 ## Native launch check
 
 After the release build, run `python3 scripts/check_native_launch.py`. On Linux use a display or `xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/check_native_launch.py` with Mesa/Vulkan and the X11 keyboard runtime (`libxkbcommon-x11-0` on Debian/Ubuntu) installed. The launcher uses an isolated temporary working directory, requires a nonuniform screenshot read back from the actual wgpu viewport and waits for a clean process exit. It refuses missing reports, failed exits, hangs and unexpected files. `--report NEWFILE.json` retains the platform, backend, adapter, dimensions and executable hash without overwriting existing evidence.
