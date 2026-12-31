@@ -82,7 +82,7 @@ name, asks for a system of rule and for facts about the country, and opens where
 | Harvest guarantee | The Empty Granary | What a harvest costs, and where it goes at night | Poor countries with a land border |
 | Social contract | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend |
 | Social contract, harvest guarantee | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries |
-| Social contract | Question Seven | The entrance examination was for sale | At least a million people |
+| Social contract | Question Seven | The entrance examination was for sale | Anywhere |
 | Civil service, budget review | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
 | Open budget, civil service | Two Names for a town | A second name appears on a station sign | Several peoples |
 | Open budget, social contract | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy, at least a million people |

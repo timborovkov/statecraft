@@ -273,9 +273,9 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[("joint_command", "Your forces were to work together, and for that they needed machines.")]).under(VOTE).about(&[P::Friend, P::Other, P::Town]),
 
     // ---- A stolen examination ---------------------------------------------------------
-    chain("line_paper", "Question Seven", System(ANY), &[Over(G::People, 1)], &[
+    chain("line_paper", "Question Seven", System(ANY), &[], &[
         step("leak", "Ninety-Nine Percent in {town}", "graduation",
-            "The universities are open to anybody who passes one examination. In {town} ninety-nine percent have passed. All of them gave the same answer to question seven, and it is the same wrong answer. The ministry had printed it by mistake in the key that nobody outside should ever have seen.",
+            "A place to study is open to anybody who passes one examination. In {town} ninety-nine percent have passed. All of them gave the same answer to question seven, and it is the same wrong answer. The ministry had printed it by mistake in the key that nobody outside should ever have seen.",
             &[
                 choose("Cancel the whole examination", "Everybody again, in six weeks, everywhere.")
                     .does(&[Now(Approval, -4), Mood(Of::Professionals, -4), Legit(2)]).mark("paper_all").told("You cancelled the examination for the whole country.").then("stairs", 40, 80),
@@ -285,7 +285,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-3), Now(Approval, 2)]).mark("paper_right").told("You declared the wrong answer to question seven correct.").then("price", 50, 90),
             ]).act(Act::Opening),
         step("stairs", "Six Weeks on the Stairs", "users",
-            "Half a million pupils who did not cheat are to sit the examination again. They have sat down already, on the stairs of the ministry, with books, blankets and a very large seven made of cardboard. Their parents bring soup. Each day somebody reads out question seven, and the whole staircase gives the wrong answer in chorus.",
+            "All the pupils who did not cheat are to sit the examination again. They have sat down already, on the stairs of the ministry, with books, blankets and a very large seven made of cardboard. Their parents bring soup. Each day somebody reads out question seven, and the whole staircase gives the wrong answer in chorus.",
             &[
                 choose("Sit down on the stairs", "With a pencil. Take the examination with them.")
                     .odds(50, Circle, &[], &[Now(Approval, 5), Mood(Of::Civic, 4)], &[Now(Approval, -3), Now(Prestige, -2)])
@@ -300,7 +300,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "A boy from {town} has written to you. The answers were not leaked, he says, they were sold, and he encloses the price list. Medicine costs as much as a house. Law costs as much as a car. Teaching is free with either. His family bought teaching. He would like to give it back.",
             &[
                 choose("Publish the price list", "With the boy's name covered.")
-                    .does(&[Now(Approval, -3), Mood(Of::Civic, 6), Mood(Of::CivilService, -5)]).mark("paper_list").told("You published the price list for university places.").then("house", 50, 90),
+                    .does(&[Now(Approval, -3), Mood(Of::Civic, 6), Mood(Of::CivilService, -5)]).mark("paper_list").told("You published the price list for places to study.").then("house", 50, 90),
                 choose("Buy a place yourself", "Send somebody with money and a microphone.")
                     .pay(5, 2).odds(50, Desk, &[(Did("paper_right"), -8, "they have grown careful")], &[Now(Administration, 2)], &[Now(Administration, -1)])
                     .told("You sent somebody to buy a place in medicine.")
@@ -309,16 +309,16 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(4), Now(LegislativeSupport, 3), Legit(-4)]).mark("paper_filed").told("You thanked the boy and filed the list.").then("house", 50, 90),
             ]).act(Act::Turn),
         step("house", "The Daughter's Marks", "gavel",
-            "It was the education minister's own office that sold the key. On the list of buyers there are judges, two generals and a bishop. There is also your chief of staff, for a daughter who is by all accounts very bright and did not need it. She has written the letter of confession herself, and it hangs on every school noticeboard.",
+            "It was the education minister's own office that sold the key. On the list of buyers there are judges, two bankers and a famous singer. There is also your chief of staff, for a daughter who is by all accounts very bright and did not need it. She has written the letter of confession herself, and it hangs on every school noticeboard.",
             &[
-                choose("Throw out every buyer", "Judges' sons, generals' daughters, all of them, on one day.")
+                choose("Throw out every buyer", "Judges' sons, bankers' daughters, all of them, on one day.")
                     .odds(50, Desk, &[(Did("paper_bought"), 12, "you have bought a place yourself and know the trade"), (Did("paper_list"), 8, "everybody has seen the prices"), (Did("paper_filed"), -14, "the list has been in your drawer for months")],
                         &[Legit(9), Now(Approval, 5), Now(EliteSupport, -7), Loyal(-4)], &[Legit(-4), Now(EliteSupport, -8), Loyal(-6)])
                     .told("You threw out everybody who had bought a place.")
                     .fates(("paper_out", "Two thousand places were empty by evening, and full again by Friday."), ("paper_courts", "The judges on the list ruled that the list was not evidence.")).then("after", 80, 140),
                 choose("Take the daughter's side", "She told the truth. Offer her the examination, alone, in public.")
                     .does(&[Now(Approval, 3), Mood(Of::Professionals, 3), Now(EliteSupport, -3)]).mark("paper_daughter").told("You let the daughter sit the examination alone, in public.").then("after", 80, 140),
-                choose("Blame the printer", "A small firm in {town}, with no children at university.")
+                choose("Blame the printer", "A small firm in {town}, with no children of that age.")
                     .does(&[Now(EliteSupport, 5), Loyal(5), Legit(-8), Mood(Of::Civic, -6)]).mark("paper_printer").told("You blamed a small printing firm in {town}.").then("after", 70, 120),
             ]).echo(&[
                 (Did("paper_passed"), "The pupils ask when you will sit on the stairs again."),
@@ -332,7 +332,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Hang it in the entrance hall", "And let teachers from every region write the questions.")
                     .pay(5, 0).does(&[Mood(Of::Professionals, 7), Legit(3), Mood(Of::CivilService, -3)]).told("The cardboard seven hangs in the entrance hall. Visitors are asked for the wrong answer."),
-                choose("Abolish the examination", "Let every university choose for itself.")
+                choose("Abolish the examination", "Let every college choose for itself.")
                     .does(&[Now(Administration, -3), Mood(Of::Business, 3), Mood(Of::Civic, 3), Now(Approval, 1)]).told("You abolished the examination. There are now eighty of them."),
                 choose("Throw it away", "It is made of cardboard.")
                     .does(&[Now(Influence, 4), Mood(Of::Professionals, -3)]).told("You had it thrown away. A new one stood there on Monday, made of wood."),
