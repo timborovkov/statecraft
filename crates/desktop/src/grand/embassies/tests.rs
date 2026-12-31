@@ -40,6 +40,7 @@ fn busy(content: &Content, player: &str) -> World {
     e.troubles = vec![Trouble {
         id: 700,
         kind: TroubleKind::Asylum,
+        tale: None,
         owner: me,
         host: id("RUS"),
         since: day,

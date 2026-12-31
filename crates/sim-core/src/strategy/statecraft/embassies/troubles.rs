@@ -1,7 +1,7 @@
 //! What goes wrong around an embassy, as short decisions with prices, odds and results.
 //!
-//! Every case is invented. The texts speak of "a member of staff" or "a dissident",
-//! never of a real person or a real affair.
+//! This file holds the answers. What happened, in its many versions, is in `tales.rs`.
+use super::tales::{Side, find_tale, plain_tale};
 use super::*;
 
 simple_enum!(
@@ -22,6 +22,10 @@ pub const TROUBLE_DAYS: u32 = 30;
 pub struct Trouble {
     pub id: u64,
     pub kind: TroubleKind,
+    /// Which version of the incident this is. None in campaigns saved before there were
+    /// versions, and when every fitting one was told in recent years.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tale: Option<String>,
     /// Whose embassy it is, and in whose capital.
     pub owner: CountryId,
     pub host: CountryId,
@@ -509,55 +513,25 @@ impl Trouble {
             (K::QuietWord, _) => &QUIET_WORD,
         }
     }
+    fn side(&self, me: &CountryId) -> Side {
+        if &self.owner == me {
+            Side::Abroad
+        } else {
+            Side::Home
+        }
+    }
+    /// What people call it, as in "the cyclist".
+    pub fn about(&self) -> Option<&'static str> {
+        Some(find_tale(self.tale.as_deref()?)?.about)
+    }
     /// What happened, as told to `me`.
     pub fn story(&self, content: &Content, me: &CountryId) -> String {
-        use TroubleKind as K;
-        let them = name(content, self.other(me));
-        let text = match (self.kind, &self.owner == me) {
-            (K::Spies, true) => format!(
-                "{them} has caught a member of your embassy staff with cash and a list of names. The arrest is on their evening news."
-            ),
-            (K::Spies, false) => format!(
-                "Your security service has caught a member of the embassy staff of {them} paying a clerk for papers. Nobody else knows yet."
-            ),
-            (K::Asylum, true) => format!(
-                "A dissident has climbed the wall of your embassy in {them} and asks for asylum. Their police are parked outside."
-            ),
-            (K::Asylum, false) => format!(
-                "A dissident you were looking for has walked into the embassy of {them} and will not come out."
-            ),
-            (K::Crowd, true) => format!(
-                "Several thousand people are protesting at the gate of your embassy in {them}. The local police are slow to act."
-            ),
-            (K::Crowd, false) => format!(
-                "Several thousand of your people are protesting at the gate of the embassy of {them}. The ambassador asks for protection."
-            ),
-            (K::Accident, true) => format!(
-                "One of your diplomats in {them} has run down a cyclist after a reception. The family wants a trial."
-            ),
-            (K::Accident, false) => format!(
-                "A diplomat of {them} has run down a cyclist in your capital after a reception. The papers want a trial."
-            ),
-            (K::Microphones, true) => format!(
-                "Builders repairing your embassy in {them} have found microphones in the walls of the conference room."
-            ),
-            (K::Microphones, false) => format!(
-                "The embassy of {them} has found microphones in its walls and blames your government."
-            ),
-            (K::Prisoner, true) => format!(
-                "One of your citizens has been sentenced in {them} for taking photographs near a naval base. The case is widely reported at home."
-            ),
-            (K::Prisoner, false) => format!(
-                "A visitor from {them} has been sentenced for taking photographs near one of your naval bases. Their government asks for mercy."
-            ),
-            (K::QuietWord, true) => format!(
-                "A deputy minister of {them} has told your ambassador in private that better relations would serve both countries."
-            ),
-            (K::QuietWord, false) => format!(
-                "The ambassador of {them} says in private that better relations would serve both countries."
-            ),
+        let text = match self.tale.as_deref().and_then(find_tale) {
+            Some(t) => t.text,
+            None => plain_tale(self.kind, self.side(me)),
         };
-        crate::strategy::with_articles(&text)
+        let them = name(content, self.other(me));
+        crate::strategy::with_articles(&text.replace("{them}", &them))
     }
 }
 impl Outcome {
@@ -687,12 +661,15 @@ impl World {
         if lines.is_empty() {
             lines.push("Nothing more comes of it".into());
         }
+        let matter = match t.about() {
+            Some(about) => format!("The matter of {about}, with"),
+            None => format!("{} in the matter with", t.kind.label()),
+        };
         self.event(
             &me,
             false,
             format!(
-                "{} in the matter with {}: {}.{verdict} {}.",
-                t.kind.label(),
+                "{matter} {}: {}.{verdict} {}.",
                 name(content, &them),
                 answer.label,
                 lines.join("; ")
@@ -715,9 +692,14 @@ impl World {
         }
         let day = self.day;
         let id = self.st_mut().allocate();
+        let tale = self.pick_tale(content, kind, owner, host, id);
+        if let Some(t) = &tale {
+            self.em_mut().told.insert(t.clone(), day);
+        }
         let trouble = Trouble {
             id,
             kind,
+            tale,
             owner: owner.clone(),
             host: host.clone(),
             since: day,

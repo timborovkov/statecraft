@@ -102,6 +102,7 @@ fn trouble(world: &mut World, kind: TroubleKind, owner: &str, host: &str) -> u64
     s.statecraft.embassies.troubles.push(Trouble {
         id: number,
         kind,
+        tale: None,
         owner: id(owner),
         host: id(host),
         since: day,

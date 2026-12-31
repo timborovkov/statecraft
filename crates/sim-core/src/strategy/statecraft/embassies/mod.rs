@@ -11,6 +11,7 @@
 mod monthly;
 mod orders;
 mod people;
+mod tales;
 mod troubles;
 pub use people::*;
 pub(in crate::strategy) use people::{Pool, has_envoys};
@@ -198,6 +199,9 @@ pub struct EmbassyState {
     pub reports: BTreeMap<CountryId, EmbassyReport>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_trouble: Option<CampaignDay>,
+    /// When each version of an incident was last told to the player.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub told: BTreeMap<String, CampaignDay>,
 }
 /// A proposal about embassies that waits for the player's answer.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -883,6 +887,7 @@ impl World {
                 .iter()
                 .any(|(c, r)| !known(c) || r.day.units() > today)
             || e.last_trouble.is_some_and(|d| d.units() > today)
+            || e.told.values().any(|d| d.units() > today)
         {
             return fail("incidents");
         }

@@ -78,6 +78,13 @@ crowd at the gate, a car accident, microphones, a citizen in prison, a quiet wor
 answer shows its price, odds and results. One is always free, and applies after 30 days if
 you do nothing.
 
+Each kind is told in several versions, 97 in all. A version belongs to one side of the matter
+and may ask for a part of the world, or for warm or cold relations: rickshaws in Asia, a
+hunting party in the north, a friendly ministry that listens. Those written for the place or
+the relationship come up more often. None is told twice within 12 years, and a kind with
+nothing new to tell stays away until then; only an exposed spy is still reported, in one plain
+sentence. The seed of the campaign decides which versions you meet.
+
 **Regional embassies** are large houses in smaller states, as many as your country has
 envoys at the start. One needs a 10% share and costs 0.01% of GDP a year and 0.01 influence
 a day. Without an envoy your share stops drifting down 8 points sooner; with one it grows 1
