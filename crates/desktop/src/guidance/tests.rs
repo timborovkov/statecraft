@@ -321,6 +321,27 @@ fn the_tour_solves_the_first_problem_on_the_first_day() {
 }
 
 #[test]
+fn the_last_step_makes_room_for_what_now_and_promises_nothing_past() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("DEU"));
+    app.tour_start(true);
+    app.guidance.saved.step = Some(tour::Step::Farewell.key().into());
+    assert!(shows(&settle(&ctx, &mut app, size), "The country is yours"));
+    app.world = Some(later("DEU", 12));
+    let words = settle(&ctx, &mut app, size);
+    assert!(shows(&words, "What now?"), "{words:?}");
+    assert!(!shows(&words, "Start governing"));
+    assert!(app.guidance.saved.finished && !app.guidance.saved.running);
+    let ahead = "The bill for the winter";
+    for (days, told) in [(0, true), (40, false)] {
+        let world = later("GBR", days);
+        let lesson = tour::lesson(tour::Step::Farewell, content(), &world, "Space").unwrap();
+        assert_eq!(lesson.text.contains(ahead), told, "day {days}");
+    }
+}
+
+#[test]
 fn a_page_explains_itself_once_when_it_is_first_opened() {
     let size = SIZES[0];
     let ctx = egui::Context::default();
