@@ -180,7 +180,7 @@ impl World {
                 income.is_some_and(|v| (POOR..RICH).contains(&v))
             }
             Ambition::Debt => {
-                out.marks = vec![debt * 6 / 10];
+                out.marks = vec![debt * 3 / 4];
                 debt >= 90
             }
             Ambition::Supply => {
