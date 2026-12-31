@@ -33,13 +33,12 @@ impl World {
         let Some(t) = self.cabinet_table() else {
             return vec![];
         };
-        let others = t.ministers.iter().filter(|m| m.post != post);
-        let known: Vec<String> = others.map(|m| m.name.clone()).collect();
-        self.applicants(post, t.turn, &known)
+        let known: Vec<String> = t.ministers.iter().map(|m| m.name.clone()).collect();
+        self.applicants(post, t.turn, &known, &t.minister(post).name)
     }
     /// One who knows the field and wants yours, one who owes you everything, and one the
     /// least contented wing would thank you for.
-    fn applicants(&self, post: Post, turn: u32, known: &[String]) -> Vec<Candidate> {
+    fn applicants(&self, post: Post, turn: u32, known: &[String], now: &str) -> Vec<Candidate> {
         let id = &self.player;
         let factions = self.own_party(id).map(|p| p.factions.clone());
         let factions = factions.unwrap_or_default();
@@ -51,20 +50,29 @@ impl World {
             };
             f.map_or(Wing::Centre, |f| f.wing)
         };
-        let mut table = known.to_vec();
-        table.extend(self.leader_of(id).map(|l| l.name.clone()));
+        let mut near = known.to_vec();
+        near.extend(self.leader_of(id).map(|l| l.name.clone()));
         // Those who lead parties and wings are easily confused with ministers as well.
-        let mut taken = table.clone();
+        let mut around = vec![];
+        // Read together: those who apply and whoever holds the post now, or a new cabinet.
+        let mut page = if now.is_empty() {
+            near.clone()
+        } else {
+            vec![now.to_owned()]
+        };
         for p in self.politics_of(id).iter().flat_map(|p| &p.parties) {
-            taken.push(p.chair.clone());
-            taken.extend(p.factions.iter().map(|f| f.leader.clone()));
+            around.push(p.chair.clone());
+            around.extend(p.factions.iter().map(|f| f.leader.clone()));
         }
         ["expert", "friend", "wing"]
             .iter()
             .map(|kind| {
                 let key = format!("minister:{}:{turn}:{kind}", post.label());
-                let name = self.unlike(&key, &taken, &table);
-                taken.push(name.clone());
+                let name = self.unlike(&key, &page, &near, &around);
+                near.push(name.clone());
+                if !now.is_empty() {
+                    page.push(name.clone());
+                }
                 let draw =
                     |what: &str, low: i32, span: i32| low + self.person_draw(id, &key, what, span);
                 let (skill, loyalty, ambition, wing, note) = match *kind {
@@ -101,24 +109,27 @@ impl World {
             })
             .collect()
     }
-    /// A name nobody could confuse with the others. Countries have only a few first names, so
-    /// applicants may share one with each other before they share one with the table.
-    fn unlike(&self, key: &str, taken: &[String], table: &[String]) -> String {
-        let first = |n: &str| n.split(' ').next().unwrap_or_default().to_owned();
+    /// A name nobody could confuse with the others: those read together with it, the rest of
+    /// the table, and the leaders of parties and wings. Where a country has too few names,
+    /// somebody shares one with the last of these first.
+    fn unlike(&self, key: &str, page: &[String], near: &[String], around: &[String]) -> String {
         let tries = |n: u32| match n {
             0 => minister_name(&self.player, key),
             n => minister_name(&self.player, &format!("{key}:{n}")),
         };
-        let apart = |n: &String, from: &[String]| from.iter().all(|t| first(t) != first(n));
-        let find = |ok: &dyn Fn(&String) -> bool| (0..120).map(tries).find(|n| ok(n));
-        let kin = |n: &String| {
+        let kin = |n: &str, from: &[String]| {
             let shared = |t: &String| t.split(' ').any(|w| n.split(' ').any(|x| x == w));
-            taken.iter().any(shared)
+            from.iter().any(shared)
         };
-        find(&|n| !kin(n))
-            .or_else(|| find(&|n| apart(n, taken)))
-            .or_else(|| find(&|n| apart(n, table) && !taken.contains(n)))
-            .or_else(|| find(&|n| !taken.contains(n)))
+        let known = |n: &String| near.contains(n) || around.contains(n);
+        let first = |n: &str| n.split(' ').next().unwrap_or_default().to_owned();
+        let same = |n: &str, from: &[String]| from.iter().any(|t| first(t) == first(n));
+        let find = |ok: &dyn Fn(&String) -> bool| (0..120).map(tries).find(|n| ok(n));
+        find(&|n| !kin(n, near) && !kin(n, around))
+            .or_else(|| find(&|n| !kin(n, near) && !known(n)))
+            .or_else(|| find(&|n| !same(n, near) && !known(n)))
+            .or_else(|| find(&|n| !same(n, page) && !known(n)))
+            .or_else(|| find(&|n| !known(n)))
             .unwrap_or_else(|| tries(0))
     }
     fn seat(&self, post: Post, c: Candidate) -> Minister {
@@ -138,7 +149,7 @@ impl World {
         let id = &self.player;
         let key = format!("minister:{}:{turn}", post.label());
         let pick = self.person_draw(id, &key, "kind", 3) as usize;
-        let mut c = self.applicants(post, turn, known).swap_remove(pick);
+        let mut c = self.applicants(post, turn, known, "").swap_remove(pick);
         // Whoever has just been invited is grateful for a while.
         c.loyalty = (c.loyalty + 10).min(95);
         self.seat(post, c)
