@@ -8,6 +8,9 @@ impl World {
         id: &CountryId,
         order: &FocusOrder,
     ) -> Result<Quote, String> {
+        if let FocusOrder::Aim { aim, set } = order {
+            return self.state_target_terms(content, id, *aim, *set);
+        }
         let mut q = Quote::default();
         let nation = self.nation(id);
         let plan = self
@@ -149,6 +152,7 @@ impl World {
                 }
                 rewards(&mut q.lines, f);
             }
+            FocusOrder::Aim { .. } => {}
             FocusOrder::Answer { letter, answer } => {
                 let (l, _) = self
                     .focus_desk(id)
@@ -207,6 +211,7 @@ impl World {
                 self.event(id, false, format!("National focus abandoned: {title}."));
             }
             FocusOrder::Claim { focus } => self.focus_complete(content, id, focus),
+            FocusOrder::Aim { aim, set } => self.state_target_apply(id, *aim, *set),
             FocusOrder::Answer { letter, answer } => {
                 self.focus_answer(content, id, *letter, *answer);
             }

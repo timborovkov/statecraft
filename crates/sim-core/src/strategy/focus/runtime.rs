@@ -24,6 +24,7 @@ impl World {
             self.focus_new_rule(content, id);
             self.focus_review(content, id, turned);
             self.focus_letters(content, id);
+            self.state_plan_daily(content, id);
             if self.day.units().is_multiple_of(RETRY_DAYS) {
                 self.focus_retry(content, id);
                 self.focus_missions(content, id);

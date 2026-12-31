@@ -776,7 +776,7 @@ fn a_tree_of_a_hundred_and_fifty_focuses_stays_in_sight() {
     let whole = (1572.0 / table.size.x).min(800.0 / table.size.y);
     assert!(whole >= 0.3, "{whole}: {:?}", table.size);
     // A crowded limb grows wider, not only longer.
-    let widest = table.limbs.iter().map(|l| l.1).fold(0.0, f32::max);
+    let widest = table.columns.iter().map(|c| c.width).fold(0.0, f32::max);
     assert!(widest > 3.0 * 188.0);
     assert!(table.size.y < 20.0 * 108.0);
 }

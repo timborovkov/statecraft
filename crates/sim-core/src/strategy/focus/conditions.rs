@@ -82,6 +82,14 @@ pub enum FocusCondition {
     ReliesBelow(Good, i64),
     /// Buildings of a kind are at work, measured in thousands of people.
     Runs(&'static str, i64),
+    /// The state sets targets for the economy.
+    PlansEconomy,
+    /// So many targets of one kind were met in the state plans so far.
+    Met(StateAim, i64),
+    /// A target of this kind was missed.
+    Missed(StateAim),
+    /// Another power refuses to sell a group of goods here.
+    Refused(Good),
     Any(&'static [FocusCondition]),
 }
 /// A condition as it stands today.
@@ -441,6 +449,33 @@ impl World {
                     staff / 1000,
                     *n,
                     format!("Thousands at work in {}", kind_name(kind)),
+                )
+            }
+            C::PlansEconomy => yes(self.plans_economy(id), "The state plans the economy".into()),
+            C::Met(aim, n) => {
+                let met = self.state_plan(id).and_then(|p| p.met.get(aim));
+                least(
+                    met.map_or(0, |n| i64::from(*n)),
+                    *n,
+                    format!("Targets met in state plans: {}", aim.label().to_lowercase()),
+                )
+            }
+            C::Missed(aim) => yes(
+                self.state_plan(id)
+                    .is_some_and(|p| p.missed.contains_key(aim)),
+                format!(
+                    "A target missed in a state plan: {}",
+                    aim.label().to_lowercase()
+                ),
+            ),
+            C::Refused(good) => {
+                let by = self.focus_refuses(id, Some(*good));
+                let who = by.map_or("Another power".into(), |c| {
+                    super::name(content, c).to_owned()
+                });
+                yes(
+                    by.is_some(),
+                    format!("{who} refuses to sell you {}", good.lower()),
                 )
             }
             C::Any(list) => {

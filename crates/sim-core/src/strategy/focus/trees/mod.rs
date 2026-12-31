@@ -62,7 +62,7 @@ pub(super) mod short {
     #[allow(unused_imports)]
     pub(in crate::strategy::focus) use super::super::{
         FocusCondition as C, FocusDeal as D, FocusLate, FocusLetter, FocusPlace as P,
-        FocusReward as R, FocusSpiritEnd as End, FocusTree, NationalFocus, spirit,
+        FocusReward as R, FocusSpiritEnd as End, FocusTree, NationalFocus, StateAim, spirit,
     };
     pub(in crate::strategy::focus) use crate::strategy::{
         Doctrine, EffectKind as E, FlashpointId as F, Good, GroupKind as G, OrgField, Pact, Regime,
@@ -109,6 +109,8 @@ pub(super) mod short {
     }
 }
 pub(super) use frames::FRAMES;
+/// Plans with named arcs in place of the five usual columns.
+pub(super) const LARGE: &[FocusLarge] = &[china::LARGE];
 /// Parts that a plan can be made of, and what opens where two of them meet.
 pub(super) use parts::{CROSSINGS, MODULES, heading};
 /// What the plan of a country built from the tables keeps whatever happens: the shared trunk

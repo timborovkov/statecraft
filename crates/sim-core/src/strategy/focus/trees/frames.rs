@@ -9,7 +9,7 @@ use super::super::{FocusFrame, FocusLimb, FocusMove};
 use super::short::*;
 
 /// A focus that hangs elsewhere: its part of the plan, then all and any of what comes first.
-const fn at(
+pub(super) const fn at(
     id: &'static str,
     limb: FocusLimb,
     all: &'static [&'static str],

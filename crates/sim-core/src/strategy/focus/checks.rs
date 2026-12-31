@@ -95,7 +95,9 @@ fn every_power_has_a_large_tree_of_its_own() {
     for (id, plan) in own_plans() {
         let total = plan.focuses.len();
         let shared = plan.focuses.iter().filter(|f| f.shared).count();
-        assert!((35..=60).contains(&total), "{id:?} has {total}");
+        // A plan in named arcs is a game of its own size.
+        let size = if plan.is_large() { 120..=150 } else { 35..=60 };
+        assert!(size.contains(&total), "{id:?} has {total}");
         assert!(shared * 3 <= total, "{id:?} shares {shared} of {total}");
         for f in &plan.focuses {
             // Not even the shared trunk repeats a name or a sentence elsewhere.
@@ -981,4 +983,75 @@ fn every_frame_fits_its_tree_and_brings_a_chain_of_missions() {
             );
         }
     }
+}
+
+/// What a large plan promises: six arcs that fork near their root, chains of missions, answers
+/// to the campaign, and no column that stands apart from the others.
+#[test]
+fn large_plans_fork_early_in_every_arc() {
+    let large = own_plans().filter(|(_, p)| p.is_large());
+    let mut seen = 0;
+    for (id, plan) in large {
+        seen += 1;
+        let columns = plan.columns();
+        assert_eq!(columns.len(), 6, "{id:?}");
+        let placed: usize = columns.iter().map(|c| c.focuses.len()).sum();
+        assert_eq!(
+            placed,
+            plan.focuses.len(),
+            "{id:?}: a focus stands nowhere or twice"
+        );
+        let missions = plan.focuses.iter().filter(|f| f.is_mission()).count();
+        assert!(missions >= 8, "{id:?} has {missions} missions");
+        let mut crossings = 0;
+        for c in &columns {
+            let here = c.focuses.len();
+            assert!((18..=32).contains(&here), "{id:?} {}: {here}", c.name);
+            let fork = c.focuses.iter().any(|f| {
+                let rivals = plan.rivals(f.id);
+                plan.depth(f.id) <= 1 && c.focuses.iter().any(|o| rivals.contains(&o.id))
+            });
+            assert!(fork, "{id:?}: {} has no fork near its root", c.name);
+            let inside = |k: &&str| c.focuses.iter().any(|f| f.id == *k);
+            let far = c.focuses.iter().flat_map(|f| f.all.iter().chain(f.any));
+            crossings += far.filter(|k| !inside(k)).count();
+        }
+        assert!(crossings >= 4, "{id:?} has {crossings} crossings");
+        let answers = conditions(plan)
+            .iter()
+            .filter(|(_, c)| {
+                use FocusCondition as C;
+                matches!(
+                    c,
+                    C::Refused(_)
+                        | C::Missed(_)
+                        | C::Met(..)
+                        | C::UnrestAbove(_)
+                        | C::PriceCrash
+                        | C::TensionAbove(_)
+                )
+            })
+            .count();
+        assert!(answers >= 8, "{id:?} answers the campaign {answers} times");
+        // What only one answer to the opening question leads to.
+        let follow = |root: &'static str| -> BTreeSet<&'static str> {
+            let mut out = BTreeSet::from([root]);
+            for _ in 0..12 {
+                let more = plan.focuses.iter().filter(|f| {
+                    let all = f.all.iter().any(|k| out.contains(k));
+                    all || !f.any.is_empty() && f.any.iter().all(|k| out.contains(k))
+                });
+                let more: Vec<_> = more.map(|f| f.id).collect();
+                out.extend(more);
+            }
+            out
+        };
+        let fork = |f: &&&NationalFocus| !plan.rivals(f.id).is_empty() && plan.depth(f.id) == 0;
+        let first = columns[0].focuses.iter().find(fork).expect("a question");
+        for side in [first.id, plan.rivals(first.id)[0]] {
+            let only = follow(side).len();
+            assert!(only >= 7, "{id:?}: {side} alone leads to {only}");
+        }
+    }
+    assert!(seen >= 1);
 }
