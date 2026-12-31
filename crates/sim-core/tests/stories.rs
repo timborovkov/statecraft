@@ -278,12 +278,22 @@ fn ten_years_read_differently_in_different_countries() {
 
 /// A government finishes one focus and nothing else, then answers every card with `pick`.
 fn storyline(content: &Content, code: &str, focus: &str, seed: u64, pick: usize) -> World {
+    campaign(content, code, focus, (seed, pick), over)
+}
+/// The same, but only until a story has got as far as `done`.
+fn campaign(
+    content: &Content,
+    code: &str,
+    focus: &str,
+    (seed, pick): (u64, usize),
+    done: fn(&StoryRecord) -> bool,
+) -> World {
     let mut world = World::new(content, id(code), seed).unwrap();
     let action = StrategyAction::StartAgenda {
         agenda: focus.into(),
     };
     world.issue(content, Action::Strategy { action }).unwrap();
-    while world.day.units() < 1000 && !world.story_records(content).iter().any(over) {
+    while world.day.units() < 1000 && !world.story_records(content).iter().any(done) {
         let left = 1000 - world.day.units();
         await_card(&mut world, content, left);
         for d in state(&world).decisions.clone() {
@@ -403,7 +413,9 @@ fn two_campaigns_of_one_country_tell_a_storyline_about_different_places() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut casts = BTreeSet::new();
     for seed in 0..6 {
-        let world = storyline(&content, "BRA", "growth_compact", seed, 2);
+        let world = campaign(&content, "BRA", "growth_compact", (seed, 2), |r| {
+            r.storyline
+        });
         let tales = &state(&world).stories.nations[&world.player].tales;
         let cast = tales.iter().find_map(|t| t.cast.as_ref()).unwrap();
         casts.insert(format!("{cast:?}"));
