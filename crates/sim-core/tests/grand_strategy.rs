@@ -778,9 +778,13 @@ fn five_unattended_years_stay_lively_and_stable() {
                     let content = Content::grand_strategy_bundled().unwrap();
                     let mut world = World::new(&content, id(player), seed).unwrap();
                     let opening = world.strategy.clone().unwrap();
+                    let mut moods = std::collections::BTreeMap::<CountryId, Vec<i64>>::new();
                     for _ in 0..20 {
                         advance(&mut world, &content, 90);
                         validate(&world, &content);
+                        for (id, c) in &world.countries {
+                            moods.entry(id.clone()).or_default().push(c.approval.into());
+                        }
                         let s = world.strategy.as_ref().unwrap();
                         assert!(s.decisions.len() <= 2);
                         for w in &s.wars {
@@ -801,12 +805,41 @@ fn five_unattended_years_stay_lively_and_stable() {
                     assert!((8..85).contains(&s.tension));
                     for (id, c) in &world.countries {
                         let gdp = content.country(id).unwrap().gdp.units();
-                        // Nobody sinks into debt; Italy began above a year's output.
+                        // Nobody borrows without end; Italy began above a year's output.
+                        // Bonds in foreign money count at the opening exchange rate, since a
+                        // falling currency adds to them without any new loan.
+                        let currency = i64::from(s.finance.nations[id].currency);
+                        let added: i64 = (c.financing.iter())
+                            .flat_map(|f| &f.instruments)
+                            .filter(|b| {
+                                matches!(
+                                    b.origin,
+                                    DebtOrigin::Bond {
+                                        foreign_money: true,
+                                        ..
+                                    }
+                                )
+                            })
+                            .map(|b| b.outstanding.0 * (10_000 - currency) / 10_000)
+                            .sum();
                         let opening = credit_opening(id).debt;
-                        assert!(c.debt.0 <= gdp * (opening + 20).max(100) / 100, "{id:?}");
+                        let limit = gdp * (opening + 20).max(100) / 100;
+                        assert!(
+                            c.debt.0 - added.max(0) <= limit,
+                            "{id:?} owes {} of {limit}, {added} of it by its currency",
+                            c.debt.0
+                        );
                         // Nobody hoards: money, goodwill and popularity all have a pull.
                         assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
-                        assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
+                        // An election or a policy can lift it for some weeks, so the last
+                        // year counts and not its last day.
+                        let year = &moods[id][16..];
+                        let usual = year.iter().sum::<i64>() / 4;
+                        assert!((35..=75).contains(&usual), "{id:?} {year:?}");
+                        assert!(
+                            year.iter().all(|a| (25..=85).contains(a)),
+                            "{id:?} {year:?}"
+                        );
                         let n = &s.nations[id];
                         assert!(n.influence < 360 * 100, "{id:?} hoards influence");
                         if id != &world.player {

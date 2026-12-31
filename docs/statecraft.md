@@ -111,7 +111,7 @@ answer shows its price, odds and results. One is always free, and applies after 
 you do nothing.
 
 Each kind is told in several versions, 116 in all. A version belongs to one side of the matter
-and may ask for a part of the world, or for warm or cold relations: rickshaws in Asia, a
+and may ask for a part of the world, or for warm or cold relations: rickshaws in southern Asia, a
 hunting party in the north, a friendly ministry that listens. Those written for the place or
 the relationship come up more often. None is told twice within 12 years, and a kind with
 nothing new to tell stays away until then; only an exposed spy is still reported, in one plain

@@ -2,7 +2,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_hill", "The School on the Hill", Nation("BRA"), &[], &[
+    chain("deed_hill", "The School on the Hill", Nation("BRA"), &[Over(G::Towns, 60), Under(G::Wealth, 9000)], &[
         step("guard", "A Guard at the Gate", "graduation",
             "The first new school in the favela has opened, and nobody has stolen so much as a chair. The headteacher tells you why. The young men who rule the hill have posted a guard at the gate, with a rifle and a very good list of who is late. They ask for nothing. They would only like the sports hall on Fridays.",
             &[
@@ -49,7 +49,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("bra_hill_schools", "You brought the state to the hills, where it had only ever sent police.")]),
 
-    chain("deed_table", "The Best Table in Havana", Nation("CUB"), &[], &[
+    chain("deed_table", "The Best Table in Havana", Nation("CUB"), &[Lives(Statute::CommandEconomy)], &[
         step("lobster", "Twelve Chairs", "coins",
             "Your new law allows a family to serve meals at home, on twelve chairs. In an old house near the harbour, a retired teacher of chemistry serves the best lobster on the island. Lobster is reserved for export. Three of your ministers have eaten there, and the state hotel next door has sent you a petition, signed by its cook, who eats there too.",
             &[
@@ -100,12 +100,12 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("cub_own_account", "You let families go into business for themselves.")]).under(CLOSED),
 
-    chain("deed_base", "The Town outside the Gate", Nation("USA"), &[], &[
+    chain("deed_base", "The Town outside the Gate", Nation("USA"), &[Peace, Over(G::People, 50)], &[
         step("list", "Line Forty-One", "house",
             "Your peace dividend is a list of bases to be closed, and on line forty-one stands a town. It has nine thousand people, seven barbers and one employer, which wears a uniform. The mayor has sent a parcel to the White House: nine thousand keys, each with a name on it. They fill a bathtub.",
             &[
-                choose("Take line forty-one off the list", "Then line forty-two will send its keys as well.")
-                    .pay(0, 14).does(&[Now(Approval, 2), Mood(Of::Business, -3)]).mark("base_off").told("You took the town off the list of bases to be closed.").then("others", 60, 110),
+                choose("Put line forty-one at the end of the list", "It closes last, and the wages are paid until then.")
+                    .pay(0, 14).does(&[Now(Approval, 2), Mood(Of::Business, -3)]).mark("base_off").told("You moved the town to the end of the list of bases to be closed.").then("others", 60, 110),
                 choose("Keep the list, and go there", "A dividend has to be paid by somebody. Tell them to their faces.")
                     .odds(45, Circle, &[], &[Legit(4), Now(Approval, 2)], &[Now(Approval, -4)])
                     .told("You went to the town to tell them yourself.")
@@ -134,7 +134,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .told("You gave your time at the hearing to the mayor.")
                     .fates(("base_mayor", "The mayor spoke for four minutes, and a general was seen to nod."), ("base_tub", "The mayor emptied a bag of keys on the table and let them lie.")).then("after", 80, 140),
             ]).echo(&[
-                (Did("base_off"), "The generals point out that this town was spared, and ask what it paid."),
+                (Did("base_off"), "The generals point out that this town was closed last, and ask what it paid."),
                 (Did("base_fences"), "The prison has nine hundred beds, and the town's children fill some of them."),
             ]).act(Act::Climax),
         step("after", "The Seven Barbers", "users",
@@ -146,13 +146,13 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, 1), Mood(Of::Labour, -2)]).told("You sent your regards. The barbers' figure is published every autumn."),
             ]).echo(&[
                 (Did("base_right"), "The money has arrived, and there is a quarrel about it, which the mayor calls a good sign."),
-                (Did("base_mistake"), "The uniforms are back, and the keys have been collected from the White House."),
+                (Did("base_mistake"), "The uniforms are back, behind a new gate of their own."),
                 (Did("base_mayor"), "The mayor has been asked to run for the Senate, and has asked you not to help."),
-                (Did("base_tub"), "The keys lie in a museum now, next to a leaflet."),
+                (Did("base_tub"), "The keys lie in a museum now, each with its name."),
             ]).act(Act::Aftermath),
     ]).grows(&[("usa_dividend", "You decided that peace should pay a dividend, and somebody had to pay it out.")]).under(VOTE),
 
-    chain("deed_cod", "The Last Boat Out", Nation("CAN"), &[], &[
+    chain("deed_cod", "The Last Boat Out", Nation("CAN"), &[Over(G::Food, 100), Over(G::Wealth, 9000)], &[
         step("boat", "A Light on the Water", "boat",
             "While the cod recover, nobody may fish for them. Every night, all the same, one boat goes out from a harbour in Newfoundland, with its lights on. Its captain is seventy-four. She catches one fish, weighs it, writes the weight in a book, and throws it back. She has done this for eleven years. A new patrol has arrested her.",
             &[
@@ -200,9 +200,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("cod_barrels"), "The fisheries office still smells of smoke, and has a new carpet."),
                 (Did("cod_line"), "The trawlers have moved a day's journey further out. So, perhaps, have the cod."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("can_cod", "You closed the fishing grounds so that the cod could recover, and one light stayed on the water.")]),
+    ]).grows(&[("can_cod", "You kept the fishing grounds closed so that the cod could recover, and one light stayed on the water.")]),
 
-    chain("deed_sinking", "The City on the Lake", Nation("MEX"), &[], &[
+    chain("deed_sinking", "The City on the Lake", Nation("MEX"), &[Over(G::Towns, 60)], &[
         step("crack", "The Leaning Church", "drop",
             "Engineers have drilled new wells to bring water to the capital, and a church in the east has begun to lean. The city stands on the bed of a lake, and whoever drinks from it sinks. The priest has put a plumb line in the nave and publishes its position every Sunday. In the hills, thirteen villages say that the new pipes are drinking them dry.",
             &[
@@ -210,11 +210,11 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, -4), Mood(Of::Faith, 5), Mood(Of::Business, -3)]).mark("sinking_shut").told("You shut the new wells of the capital.").then("valve", 50, 90),
                 choose("Pump more from the hills", "Thirteen villages, twenty million thirsts.")
                     .does(&[Now(Approval, 2), Mood(Of::Farmers, -8)]).mark("sinking_hills").told("You had more water pumped down from the hills.").then("valve", 60, 100),
-                choose("Mend the old pipes", "Four litres in ten never arrive.")
-                    .pay(0, 11).does(&[Mood(Of::Labour, 4), Now(Administration, 1)]).mark("sinking_pipes").told("You began to mend the old water pipes.").then("valve", 70, 120),
+                choose("Put the old pipes first", "Four litres in ten never arrive.")
+                    .pay(0, 11).does(&[Mood(Of::Labour, 4), Now(Administration, 1)]).mark("sinking_pipes").told("You had the old water pipes mended before anything else.").then("valve", 70, 120),
             ]).act(Act::Opening),
         step("valve", "The Women at the Valve", "users",
-            "In the hills two hundred women have climbed to the great valve that feeds the capital, and have sat down on it. They carry wooden rifles, so that nobody can be shot by mistake. They ask for one tap for each village, below the pipe that passes them. The water company has worked out the cost of a tap, and has added a study.",
+            "In the hills two hundred women have climbed to the great valve that feeds the capital, and have sat down on it. They have brought their looms, so that nobody can take them for an army. They ask for one tap for each village, below the pipe that passes them. The water company has worked out the cost of a tap, and has added a study.",
             &[
                 choose("Give them the taps", "Without the study.")
                     .pay(0, 5).does(&[Mood(Of::Farmers, 7), Mood(Of::CivilService, -3)]).mark("sinking_taps").told("You gave each village in the hills a tap.").then("dry", 60, 110),
@@ -238,7 +238,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("sinking_cold"), "The women are still at the valve, and say that it was not they."),
             ]).act(Act::Climax),
         step("after", "It Rains", "drop",
-            "It has rained for a week, as it does every year, and the streets are knee-deep in the water that was missing. All of it runs into the sewers. An old engineer has sent you a drawing: a lake, where the airport was going to be. It would hold the rain, slow the sinking and please the herons. The plumb line has moved by another finger.",
+            "It has rained for a week, as it does every year, and the streets are knee-deep in the water that was missing. All of it runs into the sewers. An old engineer has sent you a drawing: a lake, where there used to be one. It would hold the rain, slow the sinking and please the herons. The plumb line has moved by another finger.",
             &[
                 choose("Give the lake back its bed", "The herons have waited five hundred years.")
                     .pay(10, 14).does(&[Now(Prestige, 5), Legit(4), Mood(Of::Business, -5), Mood(Of::Farmers, 5)]).told("The lake is coming back. The plumb line has stood still for two months, and people come to look at it."),
@@ -250,9 +250,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("sinking_pools"), "Some pools have stayed empty, and children play football in them."),
                 (Did("sinking_army"), "Soldiers sit on the valve now, and the women sell them coffee."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("harvest_guarantee", "You looked after those who grow the maize, and the capital asked who looks after its water."), ("mex_water", "You promised the capital water, and it had to come from somewhere.")]),
+    ]).grows(&[("harvest_guarantee", "You looked after those who grow the maize, and the capital asked who looks after its water."), ("mex_water", "You set out to mend the capital's water, and the mending took longer than the thirst.")]),
 
-    chain("deed_steak", "The Price of a Steak", Nation("ARG"), &[], &[
+    chain("deed_steak", "The Price of a Steak", Nation("ARG"), &[No(&Lives(Statute::StatePress)), Under(G::Wealth, 15000)], &[
         step("index", "The Woman Who Buys Everything", "coins",
             "The statistics office is supposed to be independent, and has begun to mean it. Its head of prices goes out every month with a shopping bag and buys the same two hundred things. This month they cost far more than your economy minister said on television on Sunday. She intends to publish the figure on Thursday. She has kept the receipts.",
             &[

@@ -2,9 +2,9 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_village", "The Village That Went to the City", Nation("CHN"), &[], &[
+    chain("deed_village", "The Village That Went to the City", Nation("CHN"), &[Under(G::Towns, 70)], &[
         step("thumbs", "Three Hundred Thumbs", "users",
-            "Since your new rules on registration, a village in Sichuan has moved to Shenzhen, all of it, three hundred people, into one street. They have brought the name of the village, its opera and its ancestors, in boxes. Now they ask for a school there. The petition carries three hundred red thumbprints. The city replies that on its papers the village is still in Sichuan.",
+            "Whatever the register says, a village in Sichuan has moved to Shenzhen, all of it, three hundred people, into one street. They have brought the name of the village, its opera and its ancestors, in boxes. Now they ask for a school there. The petition carries three hundred red thumbprints. The city replies that on its papers the village is still in Sichuan.",
             &[
                 choose("Open the city's schools to them", "A child is where it is, not where it is written.")
                     .pay(0, 9).does(&[Mood(Of::Labour, 8), Loyal(-3), Now(Approval, 3), Mood(Of::CivilService, -3)]).mark("village_school").told("You opened the city's schools to the village from Sichuan.").then("newyear", 70, 120),
@@ -36,12 +36,13 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Clear the street", "There is no such street on the plan.")
                     .does(&[Unrest(7), Mood(Of::Labour, -11), Loyal(6), Now(Prestige, -5)]).mark("village_cleared").told("You had the street cleared.").then("after", 70, 120),
             ]).echo(&[
+                (Did("village_home"), "You had them sent home to Sichuan. They came back by the next train."),
                 (Did("village_street"), "The children of the street school stand in the second row, in order of height."),
                 (Did("village_workshops"), "Some have received a letter from home that there is work there, and are holding it up."),
                 (Did("village_praised"), "On the crate, the cook quotes your praise of their diligence, word for word."),
             ]).act(Act::Climax),
         step("after", "Where Are You From?", "scroll",
-            "The great census has begun, and there is one box that people do not know how to fill in: where are you from? In the street, two hundred have written Shenzhen, sixty the name of the village, and the cook has written both and drawn a second box round them. The office asks you what is valid. It concerns, it adds, about two hundred million boxes.",
+            "The great census has begun, and there is one box that people do not know how to fill in: where are you from? Of the people from the street, two hundred have written Shenzhen, sixty the name of the village, and the cook has written both and drawn a second box round them. The office asks you what is valid. It concerns, it adds, about two hundred million boxes.",
             &[
                 choose("Both are valid", "Print a second box.")
                     .pay(12, 8).does(&[Mood(Of::Labour, 9), Legit(5), Loyal(-3), For(Income, 4, 1400), Mood(Of::CivilService, -6), Now(Administration, -2)]).told("The form has two boxes now. It is the most copied form in the country."),
@@ -54,13 +55,13 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("village_cleared"), "Where the street was there is a tower. The lift stops, for no reason that anybody can find, between two floors."),
             ]).act(Act::Aftermath),
     ]).grows(&[
-        ("chn_household", "You loosened the rules on where people may live."),
+        ("chn_household", "You kept the register that says where people may live, and a village moved all the same."),
         ("chn_movers", "You gave rights to the people who had left their villages to work."),
-    ]),
+    ]).under(PARTY),
 
-    chain("deed_pupil", "The Last Pupil", Nation("JPN"), &[], &[
+    chain("deed_pupil", "The Last Pupil", Nation("JPN"), &[Over(G::Wealth, 9000), Over(G::Towns, 60)], &[
         step("bell", "One Desk", "graduation",
-            "Your government has kept open a school in the mountains with room for four hundred pupils. It has one. She is nine, and is at once the best in her class, the class president and the football team. Each morning the headmaster rings the bell for her. The ministry has worked out what she costs in a year, and has put a small question mark in the margin.",
+            "Your government has kept open a school in the mountains with room for four hundred pupils. It has one. She is eleven, and is at once the best in her class, the class president and the football team. Each morning the headmaster rings the bell for her. The ministry has worked out what she costs in a year, and has put a small question mark in the margin.",
             &[
                 choose("Keep it open for her", "Until she has finished. A bell needs somebody to ring for.")
                     .pay(0, 4).does(&[Now(Approval, 4), Mood(Of::Farmers, 5), Mood(Of::CivilService, -3)]).mark("pupil_bell").told("You kept a school open for one pupil.").then("families", 70, 120),
@@ -71,8 +72,8 @@ pub(super) static CHAINS: &[Chain] = &[
                     .told("You offered the empty houses of the village to families from Tokyo.")
                     .fates(("pupil_second", "A family with three children came, and a second bell was bought."), ("pupil_weekend", "Eight families came for a weekend and took very good photographs.")).then("families", 70, 120),
             ]).act(Act::Opening),
-        step("families", "Eight Hundred and Ninety-Six Villages", "map",
-            "Your officials have drawn a map of every village that will be empty in twenty years. There are eight hundred and ninety-six. It was secret until noon. In the afternoon, people began to ring their local offices, very politely, to ask whether their village was in the colour red or in the colour pink, and what pink means, and whether it was still worth repairing the roof.",
+        step("families", "Seven Hundred and Twelve Villages", "map",
+            "Your officials have drawn a map of every village that will be empty in twenty years. There are seven hundred and twelve. It was secret until noon. In the afternoon, people began to ring their local offices, very politely, to ask whether their village was in the colour red or in the colour pink, and what pink means, and whether it was still worth repairing the roof.",
             &[
                 choose("Publish it, with the meaning of pink", "People have a right to know about their roofs.")
                     .does(&[Legit(4), Mood(Of::Farmers, -6), Now(Approval, -2)]).mark("pupil_pink").told("You published the map of the villages that will be empty.").then("snow", 60, 110),
@@ -80,7 +81,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Legit(-5), Mood(Of::Farmers, 2)]).mark("pupil_draft").told("You called the map a draft of something else.").then("snow", 60, 100),
             ]).act(Act::Turn),
         step("snow", "Four Metres of Snow", "mountains",
-            "Four metres of snow have fallen in one night, and two hundred of these villages are cut off. Their inhabitants are eighty on average. They have rice, tea and one another, and nobody has complained. The army could bring all of them out within two days. They would not go back. In the village with the school a light is on, and each quarter of an hour somebody rings the bell, so that the others can find their way.",
+            "Four metres of snow have fallen in one night, and two hundred of these villages are cut off. Their inhabitants are eighty on average. They have rice, tea and one another, and nobody has complained. The Self-Defence Forces could bring all of them out within two days. They would not go back. In the village with the school a light is on, and each quarter of an hour somebody rings the bell, so that the others can find their way.",
             &[
                 choose("Clear the roads", "Two hundred roads, for four thousand people. By hand, where need be.")
                     .pay(0, 9).odds(55, Desk, &[(Did("pupil_bell"), 10, "in the school there is somebody who knows every house"), (Did("pupil_second"), 8, "there are young arms in the village"), (Did("pupil_draft"), -8, "the crews have only your draft to go by")],
@@ -95,7 +96,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("pupil_pink"), "All two hundred are red on your map."),
             ]).act(Act::Climax),
         step("after", "Graduation", "medal",
-            "The last pupil has finished school. The ceremony was held in the gymnasium with room for four hundred. She gave the speech for the class, received the prize, and thanked her fellow pupils. Her essay lies before you, as the rules require of a prize. Its title is: what I would do with an empty country. It is nineteen pages long, and has a budget.",
+            "The girl who was the last pupil has finished school. The ceremony was held in a gymnasium with room for four hundred. She gave the speech for the class, received the prize, and thanked her fellow pupils. Her essay lies before you, as the rules require of a prize. Its title is: what I would do with an empty country. It is nineteen pages long, and has a budget.",
             &[
                 choose("Do what is on page four", "Give the villages to anybody who will ring the bell for ten years.")
                     .pay(8, 8).does(&[Mood(Of::Farmers, 8), Now(Approval, 4), For(Income, 4, 1800)]).told("Three hundred villages have been given away. In some of them, nobody speaks the language yet, and everybody speaks to the hens."),
@@ -108,9 +109,9 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("social_contract", "You promised that nobody's place would simply vanish, and one place was a school in the mountains."), ("jpn_empty_villages", "You promised that the villages would live, and one of them had a school.")]),
 
-    chain("deed_dead", "The Man Who Was Dead", Nation("IND"), &[], &[
+    chain("deed_dead", "The Man Who Was Dead", Nation("IND"), &[Under(G::Administration, 75)], &[
         step("office", "Please Prove That You Are Alive", "book",
-            "The new register of citizens has numbered everybody, and it has found a farmer in Uttar Pradesh to be dead. He has come to the office to object. The clerk was polite. A dead man cannot lodge an objection, but his heir may, and the heir is a cousin, who has been farming the dead man's field since the funeral. The farmer has asked for a receipt. It is made out to the late.",
+            "The offices have put the register of citizens in order, and have found a farmer in Karnataka to be dead. He has come to the office to object. The clerk was polite. A dead man cannot lodge an objection, but his heir may, and the heir is a cousin, who has been farming the dead man's field since the funeral. The farmer has asked for a receipt. It is made out to the late.",
             &[
                 choose("Bring him back to life", "By your own signature, today.")
                     .pay(4, 0).does(&[Now(Approval, 4), Mood(Of::CivilService, -4)]).mark("dead_signed").told("You brought a farmer back to life by signature.").then("party", 60, 110),
@@ -120,7 +121,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(6, 0).does(&[Now(Administration, 2), Mood(Of::Farmers, 3), Mood(Of::CivilService, -4)]).mark("dead_count").told("You asked how many others the register had buried.").then("party", 60, 110),
             ]).act(Act::Opening),
         step("party", "The Party of the Dead", "megaphone",
-            "He is not alone. Forty thousand of the dead have met on a cricket ground in Lucknow. They have founded a party. They hold funeral processions for themselves, with their own ashes in urns, and demand widows' pensions for their wives. They cannot be arrested, their lawyer points out, because the police have no form for it. On Sunday they will nominate candidates.",
+            "He is not alone. Forty thousand of the dead have met on a cricket ground in Mysore. They have founded a party. They sign with the word late, and demand their funeral costs back. They cannot be arrested, their lawyer points out, because the police have no form for it. On Sunday they will nominate candidates.",
             &[
                 choose("Send the clerks to the cricket ground", "With stamps. Everybody who can shout is alive.")
                     .pay(0, 5).does(&[Now(Approval, 5), Now(Administration, 1), Mood(Of::Farmers, 5), Mood(Of::CivilService, -6), Now(EliteSupport, -4)]).mark("dead_stamps").told("You sent clerks with stamps to the cricket ground.").then("field", 60, 110),
@@ -158,7 +159,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("civil_service", "You had the offices of the state put in order, and somebody was crossed out."), ("ind_identity", "You gave everybody a number, and some people did not get one.")]).under(VOTE),
 
-    chain("deed_elephants", "The Elephants Are Out of Work", Nation("MMR"), &[], &[
+    chain("deed_elephants", "The Elephants Are Out of Work", Nation("MMR"), &[Under(G::Wealth, 4500)], &[
         step("idle", "Two Thousand Nine Hundred Elephants", "heart",
             "You have protected the teak forest, and nobody had thought about the elephants. Two thousand nine hundred of them used to pull logs for the state. They have ranks, files and a right to a pension from the age of sixty. Now they stand in the clearings, grow fat, and quarrel. Each has a keeper, who has grown up with it. A dozen of them have already gone for a walk through a market.",
             &[
@@ -178,7 +179,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, 7), Mood(Of::Security, 4), Legit(-4)]).mark("elephants_toll").told("You asked the colonel for a share of the toll.").then("bridge", 60, 100),
             ]).act(Act::Turn),
         step("bridge", "On the Bridge", "crosshair",
-            "Forty lorries of teak are standing before the bridge, and on the bridge there is an elephant. She is fifty-eight and has two years to go to her pension. Her keeper sits on her neck and will not move. On one side the colonel's men are aiming at him, on the other the rebels'. Both have radioed you to ask who gave the order. Nobody did. The river is high, and the bridge is of wood.",
+            "Forty lorries of teak are standing before the bridge, and on the bridge there is an elephant. She is fifty-nine and has a few months to go to her pension. Her keeper sits on her neck and will not move. On one side the colonel's men are aiming at him, on the other the rebels'. Both have radioed you to ask who gave the order. Nobody did. The river is high, and the bridge is of wood.",
             &[
                 choose("Say that it was you", "Then both of them will have to deal with you.")
                     .odds(50, Force, &[(Did("elephants_guards"), 14, "he wears your badge"), (Did("elephants_paid"), 6, "she is in the service of the state"), (Did("elephants_toll"), -14, "the colonel knows what you were paid")],
@@ -208,7 +209,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("mmr_forest", "You protected the teak forest, and 2,900 employees of the state had nothing left to pull.")]),
 
-    chain("deed_grandmother", "The Grandmother's Batteries", Nation("PRK"), &[], &[
+    chain("deed_grandmother", "The Grandmother's Batteries", Nation("PRK"), &[No(&Lives(Statute::FreePress)), Under(G::Wealth, 4500)], &[
         step("stall", "What She Sells under the Cabbage", "coins",
             "You allowed old women to sell vegetables. One of them, in Chongjin, sells cabbage, and under the cabbage batteries, and with every third battery a sentence. She says the price of rice in the next province. She says which train is running. It is always right. Your security ministry has listened for a month. It reports that half of the city now sets its day by an old woman.",
             &[
@@ -258,7 +259,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("prk_grandmothers", "You allowed old women to sell what they could carry.")]).under(CLOSED),
 
-    chain("deed_ten", "Ten O'Clock at Night", Nation("KOR"), &[], &[
+    chain("deed_ten", "Ten O'Clock at Night", Nation("KOR"), &[Over(G::Towns, 60), Over(G::Wealth, 8000)], &[
         step("lamp", "The Blackout Curtains of Daechi", "clock",
             "In Seoul the cram schools have been told what you think about sleep. In the quarter of Daechi they have replied with curtains. After ten at night the windows are dark, and behind them ten thousand children are doing differential equations by torchlight. Citizens may report them for a reward. The most successful informer is a pensioner. He has earned enough from it to pay for his grandson's cram school.",
             &[
@@ -308,10 +309,9 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[
         ("kor_lights_out", "You told the cram schools to put their lights out at ten."),
-        ("kor_more_exams", "You promised to reward the best marks, and the lights burned longer."),
     ]),
 
-    chain("deed_smoke", "The Neighbours' Washing", Nation("IDN"), &[], &[
+    chain("deed_smoke", "The Neighbours' Washing", Nation("IDN"), &[Under(G::Wealth, 9000)], &[
         step("haze", "Brown Shirts in Singapore", "fire",
             "The forests of Sumatra are on fire, as in every dry year since the land was given a price. The smoke does not need a visa. In Singapore, white shirts are turning brown on the line, and a housewife there has sent one to you, unwashed, by registered post. On the maps of your ministry nothing is burning. On the maps from space the fires have straight edges, like a plantation.",
             &[
@@ -370,7 +370,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("idn_palm", "You opened the forest to palm oil and mines, and the cheapest axe is a match."),
     ]),
 
-    chain("deed_buffalo", "The Field with Two Books", Nation("VNM"), &[], &[
+    chain("deed_buffalo", "The Field with Two Books", Nation("VNM"), &[Under(G::Towns, 60)], &[
         step("dyke", "Two Red Books", "book",
             "Every family now receives a red book for its land. In a village in the delta two old men have each been given one, for the same field. Before the war it belonged to the first. After the war it was given to the second. They fought on different sides, and have lived next door to each other for twenty-five years without speaking. Each has asked for the other's book to be withdrawn. They share a buffalo.",
             &[
@@ -390,7 +390,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(0, 5).does(&[Mood(Of::Labour, 5), Mood(Of::Farmers, -3), For(Income, 4, 1400)]).mark("buffalo_shoes").told("You had the field bought at a good price for a shoe factory.").then("gate", 60, 110),
             ]).act(Act::Turn),
         step("gate", "Fish Sauce and Bamboo", "fire",
-            "The district did not wait for you. At dawn it came with sixty policemen and an excavator. The two old men had dug a trench together, by the rules of two armies, and they know a good deal about trenches. They have mines of fish sauce, bamboo and one very bad-tempered buffalo. Six policemen are in hospital with wounded pride. The whole country is laughing. The Politburo is not.",
+            "The district did not wait for you. At dawn it came with sixty policemen and an excavator. The two old men had dug a trench together, by the rules of two armies, and they know a good deal about trenches. They have buckets of fish sauce, bamboo and one very bad-tempered buffalo. Nine policemen are in hospital with wounded pride. The whole country is laughing. The Politburo is not.",
             &[
                 choose("Dismiss the district committee", "All of it. And go and apologise to the buffalo.")
                     .odds(50, Circle, &[(Did("buffalo_car"), 12, "you had already sent back the car"), (Did("buffalo_shoes"), -8, "you had approved the factory"), (Did("buffalo_both"), 6, "both of them still trust your paper")],
@@ -418,9 +418,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("buffalo_amnesty"), "The shoe factory stands next door, and has asked them for advice on drainage."),
                 (Did("buffalo_trench"), "One of them signed with his left hand. The other hand has been in plaster since the trench."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("vnm_land_books", "You gave every family a red book for its land, and one field got two.")]).under(CLOSED),
+    ]).grows(&[("vnm_land_books", "You gave every family a red book for its land, and one field got two.")]).under(PARTY),
 
-    chain("deed_ships", "The Ships in the Sand", Nation("KAZ"), &[], &[
+    chain("deed_ships", "The Ships in the Sand", Nation("KAZ"), &[Under(G::Wealth, 9000)], &[
         step("dam", "The Sea Is Forty Kilometres Away", "boat",
             "You are building a dam to save the northern part of the Aral Sea. In the town that was once its harbour, fishing boats lie in the sand, and camels sleep in their shade. The harbour master still comes to work each morning. He writes in the log: no ships. He has heard about the dam, and asks whether he should have the cranes oiled. He is seventy, and has been writing it for twenty-six years.",
             &[
@@ -460,12 +460,12 @@ pub(super) static CHAINS: &[Chain] = &[
             "The harbour master is retiring. He has sent you the log, twenty-nine volumes. On the last page there is an entry that is not like the others: one ship, twelve metres, name illegible, cargo carp. It may be true. It may be a farewell present. Moscow, Tashkent and three universities have asked how one gives a sea back, and whether you would write it down.",
             &[
                 choose("Write it down, and begin with the south", "A treaty for the whole river, from the glacier to the last puddle.")
-                    .pay(16, 6).does(&[Now(Prestige, 7), Mood(Of::Farmers, 4), Legit(3)]).told("Five countries have signed for the river. The first meeting was held on a ship, in the sand."),
+                    .pay(16, 6).does(&[Now(Prestige, 7), Mood(Of::Farmers, 4), Legit(3)]).told("Five countries have signed for the river. The first meeting was held in the harbour, on the sand."),
                 choose("Go and look for the ship", "Bring bread. And salt, perhaps not.")
                     .does(&[Now(Approval, 3), Now(Influence, 2), Mood(Of::Professionals, -2)]).told("You went to look. There was a ship. The name has been repainted since, and it is his."),
             ]).echo(&[
                 (Did("ships_held"), "The sea is eight kilometres from the harbour. The camels have moved into the next street."),
-                (Did("ships_broke"), "The sea is ninety kilometres away again. The dam is being rebuilt, this time of stone."),
+                (Did("ships_broke"), "The sea is forty kilometres away again. The dam is being rebuilt, this time of stone."),
                 (Did("ships_people"), "The dam held, by itself, for reasons of its own. Half of the town has come back."),
             ]).act(Act::Aftermath),
     ]).grows(&[("kaz_aral", "You decided to give a town back its sea.")]),

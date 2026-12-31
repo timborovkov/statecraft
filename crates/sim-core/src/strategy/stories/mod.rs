@@ -16,6 +16,7 @@ mod cast;
 mod effects;
 mod lines;
 mod run;
+mod situations;
 mod view;
 mod why;
 
@@ -119,6 +120,9 @@ pub struct StoryLedger {
     pub ended: BTreeMap<String, CampaignDay>,
     /// Choices that later chapters remember.
     pub marks: BTreeMap<String, CampaignDay>,
+    /// Situations that hold in this country, and since when.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub situations: BTreeMap<String, CampaignDay>,
     /// Days on which cards were shown within the last year.
     pub shown: Vec<CampaignDay>,
     /// Occasional events a computer-run government has already met.
@@ -249,6 +253,8 @@ enum Gauge {
     Towns,
     /// Peoples with at least a twentieth of the population each.
     Peoples,
+    /// Languages that at least a twentieth of the population each speak at home.
+    Tongues,
     Navy,
     /// How fast prices rise, in percent a year.
     Prices,
@@ -297,6 +303,12 @@ enum If {
     Not(&'static [&'static str]),
     /// One of these countries: its land, neighbours or trade are what the story is about.
     Among(&'static [&'static str]),
+    /// A treaty with another country is in force.
+    Bound,
+    /// A crisis or a war with another country ended not long ago.
+    Shaken,
+    /// At least this much ill will between this country and a neighbour.
+    ColdBorder(i32),
     /// The opposite of another fact.
     No(&'static If),
     /// At least one of these.
@@ -385,6 +397,8 @@ struct Chain {
     ties: Option<&'static [&'static str]>,
     /// What the card shows where no plan deals with the subject.
     shown: Gauge,
+    /// Lasting situations it can grow out of as well, whatever the plan says.
+    stirs: &'static [Root],
     /// The systems of rule it makes sense under.
     under: Rule,
     /// Who and what it speaks of; a country without them does not live through it.
@@ -413,6 +427,7 @@ const fn chain(
         roots: &[],
         ties: None,
         shown: Gauge::Administration,
+        stirs: &[],
         under: ANY,
         needs: &[],
         cause,
@@ -433,6 +448,10 @@ impl Chain {
     }
     const fn shown(mut self, gauge: Gauge) -> Self {
         self.shown = gauge;
+        self
+    }
+    const fn stirred(mut self, stirs: &'static [Root]) -> Self {
+        self.stirs = stirs;
         self
     }
     const fn under(mut self, rule: Rule) -> Self {
@@ -747,6 +766,8 @@ impl World {
                 .iter()
                 .any(|(c, d)| *d > day || find_chain(c).is_none())
                 || l.marks.values().chain(l.met.values()).any(|d| *d > day)
+                || (l.situations.iter())
+                    .any(|(s, d)| *d > day || situations::situation(s).is_none())
                 || l.shown.iter().any(|d| *d > day)
                 || l.shown.len() > 16
             {

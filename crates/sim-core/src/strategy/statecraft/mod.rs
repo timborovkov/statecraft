@@ -911,6 +911,10 @@ impl World {
                 return fail("crises");
             }
         }
+        let mut origins = s.settled_crises.iter().filter_map(|c| c.origin.as_ref());
+        if origins.any(|m| !m.sound(self.day)) {
+            return fail("settled crises");
+        }
         let regions = &content.strategy.as_ref().expect("rules").regions;
         if s.docket.iter().any(|m| {
             m.id >= state.next_id

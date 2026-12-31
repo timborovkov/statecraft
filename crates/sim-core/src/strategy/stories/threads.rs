@@ -10,7 +10,7 @@ pub(super) static CHAINS: &[Chain] = &[
     // ---- A works that is dying, where people vote -------------------------------------
     chain("line_works", "The Last Shift", System(ANY), &[], &[
         step("loan", "A Letter from {town}", "factory",
-            "The {works} at {town} asks for a state loan to survive the year. Most families in the town live from it. The finance ministry answers that the money has been given out, as you decided, and that a rescue was not on the list. {town} wants to know whether you meant that.",
+            "The {works} at {town} asks for a state loan to survive the year. Whole streets of the town live from it. The finance ministry answers that the money has been given out, and that a rescue was not on the list. {town} wants to know whether that is your last word.",
             &[
                 choose("Lend the money quietly", "Call it a grant for roads, and hope that nobody reads the accounts.")
                     .pay(0, 12).does(&[Mood(Of::Labour, 4), Now(Approval, 1)]).mark("works_secret").told("You lent the money and hid it under roads and bridges.").then("ledger", 60, 110),
@@ -70,24 +70,24 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("works_called"), "The banners show the date on which you took the money back."),
             ]).act(Act::Climax),
         step("after", "{town} Votes", "envelope",
-            "The member for {town} has resigned, and the vote for the empty seat is the first chance its people have to answer you. Reporters have taken every room in the only hotel. Whatever you say here will be quoted wherever a factory is in trouble.",
+            "The mayor of {town} has resigned, and the vote for the office is the first chance its people have to answer you. Reporters have taken every hotel room in {town}. Whatever you say here will be quoted wherever a factory is in trouble.",
             &[
                 choose("Campaign there in person", "Let the town judge you, with the whole country watching.")
                     .pay(10, 0).odds(40, Circle, &[(Did("works_saved"), 25, "the {works} is open"), (Did("works_trade"), 14, "the first new workshops have opened"), (Did("works_heard"), 6, "you came once before"), (Did("works_won"), -10, "the {works} is gone"), (Did("works_police"), -10, "the town remembers the police")],
                         &[Votes(8), Legit(4)], &[Votes(-7), Now(Approval, -3)])
                     .told("You campaigned in {town} yourself.")
-                    .fates(("works_kept", "You kept the seat by a few hundred votes."), ("works_gone", "You lost it, and shook every hand on the way out.")),
+                    .fates(("works_kept", "Your candidate won by a few hundred votes."), ("works_gone", "Your candidate lost, and you shook every hand on the way out.")),
                 choose("Rewrite the budget rules", "Allow for towns like this one, and admit that the first version was wrong.")
                     .does(&[Mood(Of::Labour, 6), Mood(Of::Business, -6), Now(Prestige, -1), Legit(1)]).told("You rewrote the rules, with a clause that everybody calls the {town} clause."),
                 choose("Send a junior minister", "Lose quietly and keep your distance.")
-                    .does(&[Votes(-5), Now(Influence, 4), Mood(Of::Labour, -4)]).told("You sent a junior minister, who lost the seat and then the way to the station."),
+                    .does(&[Votes(-5), Now(Influence, 4), Mood(Of::Labour, -4)]).told("You sent a junior minister, who lost the vote and then the way to the station."),
             ]).echo(&[
                 (Did("works_saved"), "The {works} is running again, at a loss that the finance ministry prints every month."),
                 (Did("works_trade"), "Where the {works} stood there are workshops, with jobs for one in three of those who lost theirs."),
                 (Did("works_won"), "The {works} is scrap. Your rules are intact, and both sides mention it."),
                 (Did("works_lost"), "The {works} is open against your will. {town} knows whom to thank, and it is not you."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("growth_compact", "You decided where the money goes, and a rescue for one town was not on the list.")]).under(VOTE).about(&[P::Works, P::Town]),
+    ]).grows(&[("growth_compact", "You decided where the money goes, and a rescue for one town was not on the list.")]).stirred(&[("in_debt", "The state had lived on borrowed money for so long that one more loan was one too many.")]).under(VOTE).about(&[P::Works, P::Town]),
 
     // ---- The same trouble, where nobody may strike ------------------------------------
     chain("line_quota", "Wages in Coupons", System(ANY), &[], &[
@@ -102,7 +102,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Mood(Of::Labour, -6)]).mark("quota_forwarded").told("You forwarded the letter to the director, with the name on it.").then("silence", 40, 80),
             ]).act(Act::Opening),
         step("books", "Two Sets of Books", "book",
-            "The {works} keeps two sets of books. In one of them it makes twice what it can, and the difference has been sold across the border for years. The director is a cousin of somebody who sits very close to you, and says so on the telephone.",
+            "The {works} keeps two sets of books. In one of them it makes half of what it does in the other, and the difference has been sold abroad for years. The director is a cousin of somebody who sits very close to you, and says so on the telephone.",
             &[
                 choose("Arrest the director", "Let {circle} learn it from the evening news.")
                     .odds(50, Desk, &[(Did("quota_inspector"), 12, "your inspector has copied both books")], &[Legit(4), Loyal(-3), Now(Cash, 8)], &[Loyal(-7), Now(Administration, -2)])
@@ -114,7 +114,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(4), Now(Administration, -2)]).mark("quota_closed").told("You had both books locked away.").then("night", 50, 90),
             ]).act(Act::Turn),
         step("silence", "The Machines Stop", "fist",
-            "The foreman who wrote to you has been dismissed, and on Monday the {works} did not start. Nobody calls it a strike. Four thousand people came to work, stood beside their machines and looked at the floor. In {town} the shops have begun to give credit.",
+            "The foreman who wrote to you has been dismissed, and on Monday the {works} did not start. Nobody calls it a strike. Everybody came to work, stood beside the machines and looked at the floor. In {town} the shops have begun to give credit.",
             &[
                 choose("Take the foreman back", "Say that a mistake was made in the office.")
                     .does(&[Mood(Of::Labour, 5), Loyal(-3), Now(Prestige, -1)]).mark("quota_returned").told("You had the foreman taken back.").then("night", 60, 110),
@@ -131,12 +131,12 @@ pub(super) static CHAINS: &[Chain] = &[
                         &[Loyal(5), Unrest(-4), Mood(Of::Labour, -10), Infamy(2)], &[Loyal(-8), Unrest(9), Legit(-7)])
                     .told("You signed the order.")
                     .fates(("quota_cleared", "By morning the square was empty, and somebody had washed it."), ("quota_refused", "The garrison read it aloud to the crowd, and stayed where it was.")).then("after", 80, 140),
-                choose("Fly to {town} tonight", "Go to the square before the order has to be written.")
+                choose("Go to {town} tonight", "Go to the square before the order has to be written.")
                     .pay(20, 0).odds(45, Home, &[(Did("quota_paid"), 15, "you once sent the wages"), (Did("quota_returned"), 10, "the foreman will introduce you"), (Did("quota_closed"), -10, "someone in the crowd knows about the books"), (Did("quota_hungry"), -12, "the shops are empty")],
                         &[Legit(8), Mood(Of::Labour, 9), Loyal(-2)], &[Legit(-6), Loyal(-6), Unrest(5)])
-                    .told("You flew to {town} that night.")
+                    .told("You went to {town} that night.")
                     .fates(("quota_spoke", "You spoke from the roof of a bus, and people went home at dawn."), ("quota_whistled", "They whistled until you stopped speaking.")).then("after", 80, 140),
-                choose("Give them the director's head", "Announce a trial, a pay rise and an end to coupons.")
+                choose("Put the director on trial", "Announce a trial, a pay rise and an end to coupons.")
                     .pay(0, 16).does(&[Loyal(-6), Mood(Of::Labour, 7), Unrest(-3), Legit(1)]).mark("quota_trial").told("You announced a trial, a pay rise and the end of the coupons.").then("after", 80, 140),
                 choose("Wait for daylight", "Sign nothing, promise nothing, and count who telephones.")
                     .does(&[Loyal(-5), Unrest(6)]).mark("quota_daylight").told("You waited for daylight.").then("after", 70, 120),
@@ -167,18 +167,18 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("quota_whistled"), "There is a tune that people in {town} whistle when an official walks by."),
                 (Did("quota_spoke"), "The bus on whose roof you stood is still in service on line two."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("growth_compact", "You decided where the money goes, and wages far from the capital had to wait.")]).under(CLOSED).about(&[P::Works, P::Town]),
+    ]).grows(&[("growth_compact", "You decided where the money goes, and wages far from the capital had to wait.")]).stirred(&[("slow_offices", "Your offices had long passed on what they were told, and nobody had been told to ask about wages."), ("in_debt", "The state had lived on borrowed money for so long that wages far from the capital had to wait.")]).under(CLOSED).about(&[P::Works, P::Town]),
 
     // ---- A file somebody asks for -----------------------------------------------------
     chain("line_folder", "The Blue Folder", System(ANY), &[], &[
         step("request", "Request Number One Hundred", "envelope",
-            "A reporter on a small paper in {town} has taken you at your word and asked for one blue folder. It holds a ten-year-old warning about lead in the water pipes of the country's schools. Officials expect a panic. The promise that you made expects an answer.",
+            "A reporter on a small paper in {town} has used the right to ask, and asked for one blue folder. It holds a ten-year-old warning about lead in the water pipes of the country's schools. Officials expect a panic. A state that answers to its citizens would have to answer.",
             &[
-                choose("Publish the whole folder", "Keep your own promise, and let every parent read it tomorrow.")
+                choose("Publish the whole folder", "Unlock the file, and let every parent read it tomorrow.")
                     .does(&[Mood(Of::Civic, 5), Now(Approval, -3)]).mark("folder_open").told("You published the whole folder.").then("schools", 50, 90),
                 choose("Black out the worst pages", "Publish the folder, without the pages that matter.")
                     .does(&[Mood(Of::CivilService, 3), Mood(Of::Civic, -3)]).mark("folder_black").told("You published it with the worst pages blacked out.").then("leak", 50, 90),
-                choose("Refuse, to prevent a panic", "Find an exception for public safety, a month after the promise.")
+                choose("Refuse, to prevent a panic", "Find an exception for public safety, now that somebody has asked.")
                     .does(&[Now(Influence, 5), Mood(Of::Civic, -7)]).mark("folder_shut").told("You refused, to prevent a panic.").then("leak", 60, 100),
             ]).act(Act::Opening),
         step("schools", "Bottled Water at the School Gates", "drop",
@@ -242,12 +242,12 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("folder_believed"), "One footnote says that the memory of the witness could not be tested."),
                 (Did("folder_lied"), "One chapter is about you, and it is the one that people read."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("open_government", "You promised a state that answers to its citizens, and somebody asked it a question.")]).under(VOTE).about(&[P::Town]),
+    ]).grows(&[("open_government", "You promised a state that answers to its citizens, and somebody asked it a question.")]).stirred(&[("free_press", "Your papers may ask whatever they like, and one of them asked the state.")]).under(VOTE).about(&[P::Town]),
 
     // ---- Openness from above ----------------------------------------------------------
-    chain("line_box", "The Red Letterbox", System(ANY), &[], &[
+    chain("line_box", "The Red Letterbox", System(ANY), &[Makes(Good::Grain, 1)], &[
         step("box", "The First Ten Thousand Letters", "envelope",
-            "A red letterbox now hangs in every town, and anyone may write to you without a stamp. The first ten thousand letters are about roofs, buses and bribes. One from {town} has no sender. It says that the harvest figures you read out last autumn were invented, and by whom.",
+            "A red letterbox now hangs in every town, and anyone may write to you without a stamp. The first ten thousand letters are about roofs, buses and bribes. One from {town} has no sender. It says that the harvest figures you read out last year were invented, and by whom.",
             &[
                 choose("Weigh the grain in {town}", "Send people with scales, not with questions.")
                     .pay(8, 0).odds(50, Desk, &[], &[Now(Administration, 2)], &[Mood(Of::CivilService, -4)])
@@ -259,7 +259,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(3), Mood(Of::Civic, -6)]).mark("box_hunted").told("You ordered the police to find the writer.").then("copy", 50, 90),
             ]).act(Act::Opening),
         step("flood", "Boxes Emptied Twice a Day", "scroll",
-            "The boxes now have to be emptied twice a day. People write about judges, about camps, about the price of a place at the university. Some sign their names. The regional heads have come to {capital} together, which they have never done before, and ask you to take the boxes down.",
+            "The boxes now have to be emptied twice a day. People write about judges, about prisons, about the price of a place at the university. Some sign their names. The regional heads have come to {capital} together, which they have never done before, and ask you to take the boxes down.",
             &[
                 choose("Dismiss the three worst heads", "Choose them by the number of letters.")
                     .odds(50, Circle, &[], &[Legit(5), Mood(Of::Civic, 5), Loyal(-2)], &[Loyal(-9)])
@@ -281,7 +281,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Loyal(3), Mood(Of::Civic, -8), Unrest(4)]).mark("box_handwriting").told("Everybody in {town} had to copy out a page for the police.").then("trial", 50, 90),
             ]).act(Act::Turn),
         step("trial", "The Teacher from {town}", "gavel",
-            "The writer has been found: a teacher of arithmetic, who counted the carts on the road to the store for a whole autumn. The trial is tomorrow. The hall is full of former pupils, and {circle} expects a sentence that will be read by everyone who owns a pencil.",
+            "The writer has been found: a teacher of arithmetic, who counted the carts on the road to the store for a whole harvest. The trial is tomorrow. The hall is full of former pupils, and {circle} expects a sentence that will be read by everyone who owns a pencil.",
             &[
                 choose("Appoint the teacher to count", "Turn the accused into the new head of statistics.")
                     .odds(45, Home, &[(Did("box_weighed"), 15, "you know that the teacher is right"), (Did("box_admitted"), 12, "you have admitted the error"), (Did("box_united"), -10, "the regional heads are waiting for a mistake"), (Did("box_hunted"), -8, "it was you who ordered the search")],
@@ -298,10 +298,10 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("box_heads"), "The new regional heads sit in the third row and take notes."),
                 (Did("box_rust"), "Outside, somebody has hung a red shoebox on a nail. It is full."),
                 (Did("box_filled"), "The teacher has also counted the carts that came by night."),
-                (Did("box_handwriting"), "It was the only page in {town} without a spelling mistake."),
+                (Did("box_handwriting"), "The teacher's page was the only one in {town} without a spelling mistake."),
             ]).act(Act::Climax),
         step("after", "The Next Harvest", "grains",
-            "Another autumn, and the figures lie on your desk. They are bad, and for the first time in years you have reason to believe them. You are to read them out on Sunday. Next to them lies a second page, in case you would rather read that one.",
+            "Another harvest, and the figures lie on your desk. They are bad, and for the first time in years you have reason to believe them. You are to read them out on Sunday. Next to them lies a second page, in case you would rather read that one.",
             &[
                 choose("Read out the true figures", "Then say what will be bought abroad, and with what.")
                     .pay(0, 10).does(&[Legit(5), Now(FoodCapacity, 2), Now(Prestige, -2), Loyal(-2)]).told("You read out the true figures. People listened to the end, for once."),
@@ -315,12 +315,12 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("box_ten"), "A postcard from the prison has guessed the true figure to within one cart in a hundred."),
                 (Did("box_abroad"), "A foreign radio station has already read out the true ones, in a voice that {town} knows."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("open_government", "You said that you wanted to hear from the country, and one of its people could count.")]).under(CLOSED).about(&[P::Town]),
+    ]).grows(&[("open_government", "You said that you wanted to hear from the country, and one of its people could count.")]).stirred(&[("silent_press", "The papers printed nothing but good news, so you put up letterboxes to hear the rest.")]).under(CLOSED).about(&[P::Town]),
 
     // ---- A friend who wants a runway --------------------------------------------------
     chain("line_airfield", "The Airfield", System(ANY), &[], &[
         step("runway", "A Runway near {town}", "airplane",
-            "The government of {friend} asks for sole use of an old airfield near {town}, with a longer runway and no questions about cargo. Its generals call it the first proof of your new diplomacy. The nearest village has nine hundred people, and its football ground is in the way.",
+            "The government of {friend} asks for sole use of an old airfield near {town}, with a longer runway and no questions about cargo. Its generals call it the first proof of your friendship. The nearest village has nine hundred people, and its football ground is in the way.",
             &[
                 choose("Agree, with your officers inside", "Insist on a commander of your own and a share of the control room.")
                     .pay(15, 0).does(&[With(FRIEND, 3), Mood(Of::Civic, -2)]).mark("field_shared").told("You granted {friend} the airfield, with your own officers inside the fence.").then("camp", 60, 110),
@@ -346,7 +346,7 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Offer the airfield after all", "Admit that ideas need concrete.")
                     .pay(10, 0).does(&[With(FRIEND, 6), Now(Prestige, -3)]).mark("field_late").told("You offered the airfield after all, on worse terms.").then("fire", 60, 110),
-                choose("Accept the dinner", "Talk to {other} about aircraft, and be seen doing it.")
+                choose("Accept the dinner", "Talk to {other} about technology, and be seen doing it.")
                     .does(&[With(OTHER, 7), With(FRIEND, -6), Mood(Of::Security, -4), Now(EliteSupport, -4)]).mark("field_dinner").told("You dined with the government of {other} and let yourself be photographed.").then("summits", 60, 110),
                 choose("Wait for tempers to cool", "Friends have quarrelled before.")
                     .does(&[Mood(Of::Business, -4), Now(Prestige, -1)]).mark("field_patient").told("You waited for tempers to cool.").then("summits", 70, 120),
@@ -357,7 +357,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Demand an answer first", "Telephone {friend}, and speak in public only when you know.")
                     .pay(20, 0).odds(45, Abroad, &[(Likes(FRIEND, 55), 8, "you are close friends"), (Did("field_shared"), 10, "an officer of yours was in the control room")], &[Legit(3), Now(Prestige, 4), With(FRIEND, -3)], &[Now(Approval, -4), With(FRIEND, -6)])
                     .told("You demanded an answer from {friend} first.")
-                    .fates(("field_answer", "It came by noon, and you read it out word for word: engines, and a load you had not allowed."), ("field_silence", "It did not come, and you had to speak without one.")).then("treaty", 80, 140),
+                    .fates(("field_answer", "It came by noon, and you read it out word for word: engines, and a load that nobody had mentioned to you."), ("field_silence", "It did not come, and you had to speak without one.")).then("treaty", 80, 140),
                 choose("Open the fence", "Send in your own firefighters and inspectors, and let the cameras follow them.")
                     .does(&[Now(Approval, 4), Mood(Of::Civic, 6), With(FRIEND, -13), Trust(FRIEND, -10)]).mark("field_opened").told("You had the fence opened, in front of the cameras.").then("treaty", 80, 140),
                 choose("Keep their secret", "Call it an exercise, and hope that nobody talks.")
@@ -373,7 +373,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("field_shared"), "Your officer in the control room has written a report, and it is on your desk."),
             ]).act(Act::Climax),
         step("summits", "Two Summits on One Day", "compass",
-            "{friend} will share no more secret reports until it knows who else reads them. {other} offers you a founding place in an aircraft programme. Both have invited you to a summit, both want your signature, and both have chosen the same day.",
+            "{friend} will share no more secret reports until it knows who else reads them. {other} offers you a founding place in a technology programme. Both have invited you to a summit, both want your signature, and both have chosen the same day.",
             &[
                 choose("Go to {friend}", "Mend the older friendship, and disappoint the newer one.")
                     .does(&[With(FRIEND, 11), With(OTHER, -10)]).mark("field_old").told("You went to {friend}, and left an empty chair at the other summit.").then("treaty", 80, 140),
@@ -410,5 +410,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("field_host"), "They still speak of the day in {capital}."),
                 (Did("field_empty"), "Nobody mentions the empty summit in {capital}, which is worse."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("foreign_service", "You looked for friends abroad, and {friend} asked for proof.")]).about(&[P::Friend, P::Other, P::Town]),
+    ]).grows(&[("foreign_service", "You looked for friends abroad, and {friend} asked for proof.")]).stirred(&[("bound", "You had signed a treaty, and {friend} wondered what else you might sign."), ("shaken", "After your last quarrel abroad you needed friends, and {friend} asked for proof.")]).about(&[P::Friend, P::Other, P::Town]),
 ];

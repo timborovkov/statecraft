@@ -127,35 +127,58 @@ The last column counts those that have words of their own for it.
 
 ### Storylines
 
-A storyline grows out of **what your government did**, not out of the calendar or a lot. Its root is a
-national focus. The shared storylines belong to no country: each hangs on a focus that every plan has under some
-name, asks for a system of rule and for facts about the country, and opens wherever they hold.
+A storyline grows out of **what your government did or has to live with**, not out of the calendar or a lot. All
+storylines have one structure, and a story is only content on it:
 
-| Focus you finish | Storyline | What it is about | Where |
-|---|---|---|---|
-| Fiscal review | The Last Shift | A works asks for a loan that you have ruled out | Elected governments |
-| Fiscal review | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
-| Open budget | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
-| Open budget | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems |
-| Foreign service | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
-| Energy security | Lights from Next Door | Cheap power over the border, and who holds the switch | Land border |
-| Energy security, export offensive | The Black Creek | More oil or gas turns a creek black | Oil or gas producers |
-| Export offensive | The Long Beach | Nine hundred hotel rooms where boats are pulled up by hand | Islands |
-| Export offensive | The Marble Floor | A bank that pays too much wants to finance your plan | Wealthier countries |
-| Harvest guarantee | The Empty Granary | What a harvest costs, and where it goes at night | Poor countries with a land border |
-| Social contract | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend |
-| Social contract, harvest guarantee | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries |
-| Social contract | Question Seven | The entrance examination was for sale | Anywhere |
-| Civil service, budget review | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
-| Open budget, civil service | Two Names for a town | A second name appears on a station sign | Several peoples |
-| Open budget, social contract | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy, at least a million people |
-| Force review, budget review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule, at least four million people |
-| Joint command | The Nephew's Regiment | A family asks who should command | Closed systems, at least a million people |
-| Joint command | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends, at least three million people |
-| Listening posts | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
-| Foreign service, export offensive | A Harbour for a Friend | A gift with an appendix | Poor countries with a port and a friend |
-| Foreign summits | The Guest in Room Nine | A guest at your conference is wanted for a crime | Land border and a friend |
-| Foreign summits, foreign service | The Table in the Middle | A note about bird migration, from a rival | Anywhere with a rival |
+1. **A measured cause** starts it: a focus you finished, or a *situation* that has lasted for 90 days.
+2. **Conditions** say where it fits: a system of rule and facts about the country, never a name in a rule.
+3. **A cast** is found in the campaign: a friend, a neighbour, a town, a works.
+4. **Chapters** follow: a beginning, one or two turns, a climax, an aftermath. Answers act through the same
+   list of effects as every other card.
+
+Names and texts are data, and so are situations: one table (`stories/situations.rs`) that every country is measured
+against once a month, with the day since which each has held.
+
+| Situation | Holds while |
+|---|---|
+| The public debt | debt is at least 60% of a year's output |
+| Slow offices | the administration works below 60 of 100 |
+| Too little power, too little food | supply covers less than the need |
+| Anger in the streets, a government in doubt | unrest is at least 25, legitimacy below 50 |
+| A poor country, wealth and calm | output per head is below $9,000; or at least $8,000 with unrest below 25 |
+| A free press, a silent press | the law on speech says so |
+| More than one language | two languages are each spoken at home by a twentieth of the people |
+| A treaty | one with another country is in force; it counts from the day it was signed |
+| The last quarrel abroad | a crisis or war ended within three years; it counts from its end |
+| A cold border | relations with a neighbour stand at −15 or worse |
+
+The numbers are authored. A government that follows no plan at all therefore meets storylines too.
+
+| Focus you finish | Or a situation | Storyline | What it is about | Where |
+|---|---|---|---|---|
+| Fiscal review | The public debt | The Last Shift | A works asks for a loan that nobody has planned for | Elected governments |
+| Fiscal review | Slow offices, the public debt | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
+| Open budget | A free press | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
+| Open budget | A silent press | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems that grow grain |
+| Foreign service | A treaty, the last quarrel abroad | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
+| Energy security | Too little power | Lights from Next Door | Cheap power over the border, and who holds the switch | Land border |
+| Energy security, export offensive | The public debt, a poor country | The Black Creek | More oil turns the water behind the wells black | Oil producers that are not rich |
+| Export offensive | The public debt, a poor country | The Long Beach | Nine hundred hotel rooms where boats are pulled up by hand | Islands |
+| Export offensive | Wealth and calm | The Marble Floor | A bank that pays too much wants to finance your plan | Wealthier countries, at least three million people |
+| Harvest guarantee | Too little food, a poor country | The Empty Granary | What a harvest costs, and where it goes at night | Poor countries with a land border |
+| Social contract | A poor country | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend, at least a million people |
+| Social contract, harvest guarantee | Wealth and calm | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries where people vote |
+| Social contract | A poor country, wealth and calm | Question Seven | The entrance examination was for sale | Anywhere |
+| Civil service, budget review | Slow offices | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration, at least a million people |
+| Open budget, civil service | More than one language | Two Names for a town | A second name appears on a station sign | Several languages |
+| Open budget, social contract | Anger in the streets, a government in doubt | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy, at least a million people |
+| Force review, budget review | A government in doubt, the last quarrel abroad | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule, at least four million people |
+| Joint command | A silent press, the last quarrel abroad | The Nephew's Regiment | A family asks who should command | Closed systems, at least a million people |
+| Joint command | The last quarrel abroad, a treaty | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends, at least three million people |
+| Listening posts | The last quarrel abroad, a cold border | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
+| Foreign service, export offensive | A poor country, the public debt | A Harbour for a Friend | A gift with an appendix | Poor countries with a port and a friend |
+| Foreign summits | A treaty, the last quarrel abroad | The Guest in Room Nine | A guest at your conference is wanted for a crime | Land border and a friend |
+| Foreign summits, foreign service | A cold border | The Table in the Middle | A note about bird migration, from a rival | A neighbour with whom relations are bad |
 
 The focuses are named here as in the shared plan; in Britain the fiscal review is *Binding Budget Rules*.
 
@@ -167,14 +190,16 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
 - **Cause.** National plans give the same shared focus different names and contents: a fiscal review here, a currency
   reform there. A shared storyline is worded to hold for all of them, and the card names the focus as your own
   plan does.
-- **Shape.** A beginning that follows from the policy, one or two turns, a climax in which something has to
+- **Shape.** A beginning that follows from the cause, one or two turns, a climax in which something has to
   give, and an aftermath that depends on how the climax ended. Different answers lead to different turns, and in
   *The Airfield* to a different climax.
 - **Start.** The first monthly check at least 30 days after the focus is finished starts it. If several fit the
   same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a
   focus older than about three years no longer starts one. Only one storyline runs at a time; the oldest deed
-  comes first. Each is told once.
-- **Memory.** Every card of a story lists what led to it, with dates: the policy, each answer, and how each
+  comes first. If no deed has a story to tell, a situation can begin one, at the earliest 300 days after the last
+  storyline ended. If the situation or a condition is gone before the first card arrives, the story is dropped and
+  may come another time. Once you have answered, it is told to its end. Each is told once.
+- **Memory.** Every card of a story lists what led to it, with dates: the policy or situation, each answer, and how each
   gamble ended. **Chronicle → Stories** keeps the last 60 stories to read from cause to end. The odds of
   later chapters name the earlier choices they depend on.
 - **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, or
@@ -184,14 +209,19 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
 - **Regime.** A storyline about elections ends if elections do, and one about a closed system ends when it opens.
 
 Computer-run governments live through them as well. A test starts the full world and checks that every playable
-country has at least eight storylines that fit it, each told in that country's own names.
+country has at least six storylines that fit it, each told in that country's own names, and that its opening
+situation alone can begin at least three of them. Thirteen small countries have six or seven; all others have
+eight or more.
 
 #### Storylines of one country
 
 A country whose focus tree was written by hand also has a storyline of its own, set off by a focus of that tree. It
-is an entry in a shared catalogue (`roster/deeds/`), read by the same rules as every other. It is as invented
-as the rest: the places are real, the people and what happens to them are not. If the shared part of the plan has a
-fitting focus that comes earlier, that one sets it off as well. All other countries rely on the shared storylines.
+is an entry in a shared catalogue (`roster/deeds/`), read by the same rules as every other. Like the shared ones it
+also asks for measured facts, such as a poor country or one in which most people still live in villages, and does
+not begin once they no longer hold. A test checks that they hold there in 2000 and are missing in at least twenty
+other countries. It is as invented as the rest: the places are real, the people and what happens to them are not. If
+the shared part of the plan has a fitting focus that comes earlier, that one sets it off as well. All other countries
+rely on the shared storylines.
 
 | Country | Storyline | Set off by |
 |---|---|---|
@@ -220,9 +250,9 @@ fitting focus that comes earlier, that one sets it off as well. All other countr
 | Pakistan | The Buffalo in Class Two | Staff the Village Schools |
 | Poland | The Brass Band of Pit Seven | Retrain the Miners or Keep the Mines Open |
 | Russia | The Town at the End of the Rails | Far East Development |
-| Saudi Arabia | The First Taxi | Women's Right to Drive or Social Liberalisation |
+| Saudi Arabia | The First Taxi | Women's Right to Drive |
 | South Africa | The Street That Stayed Lit | End of Power Cuts or New Coal Power Stations or Karoo Solar Power |
-| South Korea | Ten O'Clock at Night | Limit Evening Cram Schools or Reward Exam Results |
+| South Korea | Ten O'Clock at Night | Limit Evening Cram Schools |
 | Spain | The Well between Two Regions | Ebro Water Transfer or Desalination and Leak Repair |
 | Sweden | The Winter Pasture | Steel Without Coal or Sami Land Rights |
 | Turkey | Number Fourteen | Earthquake-Safe Housing |
@@ -265,13 +295,13 @@ is told once per campaign. A shared one can begin again after nine years at the 
 
 ## Why a story comes to you
 
-A storyline names the policy it grew out of. Every other story at home, 179 of them, now names a dated reason as well,
-in the box "How it came to this" from its first card on:
+A storyline names the policy or situation it grew out of. Every other story at home, 183 of them, now names a dated
+reason as well, in the box "How it came to this" from its first card on:
 
 - **A part of your plan.** Each story lists the focuses that deal with its subject, the closest first. If you have
-  finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since when.
-  A plan written by hand gives some shared focuses a subject of its own, so there a story relies only on the focuses
-  that mean the same everywhere.
+  finished one, the card names it with its date. If not, it names the one that is waiting in your plan, and since
+  when. One that is under way, or that an earlier choice has ruled out, is passed over. A plan written by hand gives
+  some shared focuses a subject of its own, so there a story relies only on the focuses that mean the same everywhere.
 - **How the country stands.** If no part of your plan deals with the subject, the card gives the figure that does,
   on the day the story began: food, power, debt, unrest or the skill of your administration.
 - **Your time in office.** Stories about the government itself, such as a challenge to the leader or a quarrel in a

@@ -1,16 +1,18 @@
-//! Storylines: stories that grow out of what this government did.
+//! Storylines: stories that grow out of what this government did or has to live with.
 //!
 //! Other stories begin by lot when the world gives them a cause. A storyline has a
-//! *root*: a national focus the government finished. Some weeks later its first card
-//! arrives and says which decision it comes from. One or two turns follow, then a climax
-//! where something has to give, then an aftermath that depends on the road taken.
+//! *root*: a national focus the government finished, or a situation that has lasted for
+//! months. Some weeks later its first card arrives and says what it comes from. One or two
+//! turns follow, then a climax where something has to give, then an aftermath that depends
+//! on the road taken.
 //!
 //! Every answer is kept with its date, so that each card can say what led to it and the
 //! whole story can be read again when it is over.
-use super::super::focus::{focus_plan, focus_trees};
+use super::super::focus::{FocusStatus, focus_plan, focus_trees};
+use super::situations::situation;
 use super::*;
 
-/// A focus, and one sentence on how the story follows from it.
+/// A focus or a situation, and one sentence on how the story follows from it.
 pub(super) type Root = (&'static str, &'static str);
 
 /// Days after its root before a storyline may begin, and after which it no longer does.
@@ -38,9 +40,10 @@ simple_enum!(StoryAct {
     Aftermath => "The aftermath",
 });
 
-/// The deed a storyline grew out of.
+/// The deed or situation a storyline grew out of.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StoryCause {
+    /// The key of a focus or of a situation.
     /// Empty for a story that comes from the government's time in office.
     pub focus: String,
     pub day: CampaignDay,
@@ -106,6 +109,12 @@ pub(super) fn is_storyline(chain: &str) -> bool {
 pub(super) struct StorySource<'a> {
     pub cause: Option<&'a StoryCause>,
     pub cast: Option<&'a StoryCast>,
+}
+impl Chain {
+    /// The sentence that ties this story to a focus or a situation.
+    pub(super) fn root(&self, key: &str) -> Option<&'static Root> {
+        self.roots.iter().chain(self.stirs).find(|r| r.0 == key)
+    }
 }
 impl StoryTale {
     fn source(&self) -> StorySource<'_> {
@@ -200,7 +209,7 @@ fn tie_holds(id: &CountryId, chain: &Chain, focus: &str) -> bool {
 impl Chain {
     /// Whether a saved cause belongs to this story.
     pub(super) fn may_come_of(&self, x: &StoryCause) -> bool {
-        self.roots.iter().any(|r| r.0 == x.focus && !x.open)
+        (!x.open && self.root(&x.focus).is_some())
             || self.ties.is_some_and(|t| {
                 (x.focus.is_empty() && (t.is_empty() || x.level.is_some()))
                     || t.iter().any(|f| *f == x.focus)
@@ -234,7 +243,12 @@ impl World {
         if let Some((day, focus)) = done.max() {
             return Some(cause(focus, day, false));
         }
-        if let Some(waiting) = ties.iter().find(fits) {
+        // One that is under way or ruled out is not waiting for anybody.
+        let waits = |f: &&&str| {
+            let status = self.focus_status(content, id, f);
+            !matches!(status, FocusStatus::Running(..) | FocusStatus::Closed(_))
+        };
+        if let Some(waiting) = ties.iter().filter(fits).find(waits) {
             return Some(cause(waiting, office, true));
         }
         let level = self.story_gauge(content, id, chain.shown);
@@ -279,7 +293,30 @@ impl World {
         }
         self.st().decisions.is_empty() && quiet(STORYLINE_GAP)
     }
-    /// Once a month: a policy of the last years may begin to have a story of its own.
+    /// A storyline that nobody has heard of yet is dropped when what it grew out of is gone.
+    /// Once the first card is answered it is told to its end.
+    pub(super) fn drop_faded(&mut self, content: &Content, id: &CountryId) {
+        let Some(run) = self.storyline_of(id).filter(|r| r.told.is_empty()) else {
+            return;
+        };
+        let holds = |facts: &[If]| facts.iter().all(|f| self.story_fact(content, id, *f));
+        let stands = find_chain(&run.chain).is_some_and(|c| {
+            let cause = run.cause.as_ref().and_then(|x| situation(&x.focus));
+            holds(c.cause) && cause.is_none_or(|s| holds(s.2))
+        });
+        if stands {
+            return;
+        }
+        // What already lies on the desk stays there.
+        let chain = run.chain.clone();
+        let card = card_key(&chain, &run.step);
+        if id == &self.player && self.st().decisions.iter().any(|d| d.event == card) {
+            return;
+        }
+        self.ledger_mut(id).runs.retain(|r| r.chain != chain);
+    }
+    /// Once a month: a policy of the last years, or else a situation that has lasted, may
+    /// begin to have a story of its own.
     pub(super) fn start_storyline(&mut self, content: &Content, id: &CountryId) {
         let today = self.day.units();
         if today < 45 || self.storyline_of(id).is_some() || self.story_pause(id) {
@@ -287,7 +324,7 @@ impl World {
         }
         let rule = rule_of(&self.polity_of(id).regime);
         let over = |c: &Chain| self.ledger(id).is_some_and(|l| l.ended.contains_key(c.id));
-        let ready: Vec<_> = chains()
+        let open: Vec<_> = chains()
             .filter(|c| c.storyline() && c.rules() & rule != 0 && !over(c))
             .filter(|c| self.has_everybody(c))
             .filter(|c| match c.scope {
@@ -295,24 +332,40 @@ impl World {
                 Scope::System(_) => true,
                 Scope::World => false,
             })
-            .filter_map(|c| {
-                let deeds = c.roots.iter().filter_map(|(focus, _)| {
-                    let day = self.focus_finished_on(id, focus)?;
-                    let age = today - day.units();
-                    ((ROOT_WAIT..ROOT_FRESH).contains(&age)).then_some((day, *focus))
-                });
-                deeds.min().map(|(day, focus)| (day, focus, c))
-            })
-            .filter(|(.., c)| c.cause.iter().all(|f| self.story_fact(content, id, *f)))
-            .filter_map(|(day, focus, c)| Some((day, focus, c, self.story_cast(content, id, c)?)))
             .collect();
-        // The oldest deed comes first, so the player meets consequences in their order.
-        let Some(first) = ready.iter().map(|(day, ..)| *day).min() else {
-            return;
+        let deed = |c: &'static Chain| {
+            let deeds = c.roots.iter().filter_map(|(focus, _)| {
+                let day = self.focus_finished_on(id, focus)?;
+                let age = today - day.units();
+                ((ROOT_WAIT..ROOT_FRESH).contains(&age)).then_some((day, *focus))
+            });
+            deeds.min().map(|(day, focus)| (day, focus, c))
         };
+        let stir = |c: &'static Chain| {
+            let lasting =
+                (c.stirs.iter()).filter_map(|(key, _)| Some((self.settled_in(id, key)?, *key)));
+            lasting.max().map(|(day, key)| (day, key, c))
+        };
+        let fits = |found: Vec<(CampaignDay, &'static str, &'static Chain)>| -> Vec<_> {
+            (found.into_iter())
+                .filter(|(.., c)| c.cause.iter().all(|f| self.story_fact(content, id, *f)))
+                .filter_map(|(day, focus, c)| {
+                    Some((day, focus, c, self.story_cast(content, id, c)?))
+                })
+                .collect()
+        };
+        // The oldest deed comes first, so the player meets consequences in their order. Only
+        // where no deed has a story to tell does the country itself begin one.
+        let mut ready = fits(open.iter().filter_map(|c| deed(c)).collect());
+        match ready.iter().map(|(day, ..)| *day).min() {
+            Some(first) => ready.retain(|(day, ..)| *day == first),
+            None => ready = fits(open.iter().filter_map(|c| stir(c)).collect()),
+        }
+        if ready.is_empty() {
+            return;
+        }
         let key = format!("story:line:{}", id.0);
         let mut ready: Vec<_> = (ready.into_iter())
-            .filter(|(day, ..)| *day == first)
             .map(|story| {
                 // What was written for this country comes before what fits many.
                 let own = if matches!(story.2.scope, Scope::Nation(_)) {
@@ -351,10 +404,12 @@ impl World {
     ) -> Vec<StoryMoment> {
         let words = |text: &str| self.cast_words(content, id, source.cast, text);
         let cause = source.cause.map(|x| {
-            let root = chain.roots.iter().find(|r| r.0 == x.focus);
+            let root = chain.root(&x.focus);
             let (else_, tie) = tie_words(chain, x);
             let link = root.map_or(tie, |r| r.1.into());
-            let name = focus_plan(id).and_then(|p| Some(p.focus(&x.focus)?.name));
+            let name = focus_plan(id)
+                .and_then(|p| Some(p.focus(&x.focus)?.name))
+                .or(situation(&x.focus).map(|s| s.1));
             StoryMoment {
                 day: x.day,
                 title: name.unwrap_or(else_).into(),

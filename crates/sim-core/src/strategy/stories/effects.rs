@@ -94,7 +94,12 @@ impl Fx {
             })
         };
         let who = |code: &str| target_name(content, code);
+        // Money is counted in whole millions, and a small sum in a very poor country is none.
+        let nothing = |kind, v| {
+            matches!(kind, EffectKind::Cash | EffectKind::Income) && world.bps(content, id, v) == 0
+        };
         match self.today(world, id)? {
+            Self::Now(kind, v) | Self::For(kind, v, _) if nothing(kind, v) => None,
             Self::Now(kind, v) => Some(world.effect_tag(content, id, &plain(kind, v, None))),
             Self::For(kind, v, days) => {
                 Some(world.effect_tag(content, id, &plain(kind, v, Some(days))))

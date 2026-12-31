@@ -2,7 +2,7 @@
 use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
-    chain("deed_film", "A Film without an Ending", Nation("IRN"), &[], &[
+    chain("deed_film", "A Film without an Ending", Nation("IRN"), &[No(&Lives(Statute::FreePress))], &[
         step("cut", "The Last Four Minutes", "eye",
             "You gave the cinema more room, and a director in Tehran has walked into it. Her film is about a judge who falls asleep during a trial. It is funny. In the last four minutes the judge wakes up. The censor has cut these four minutes, so that he now sleeps for ever. The film is running like that, sold out, and every evening the audience stays in its seats and tells each other how it ends.",
             &[
@@ -14,7 +14,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Influence, 3), Loyal(-1), Mood(Of::Civic, -3)]).mark("film_unseen").told("You said that you had not seen the film.").then("prize", 60, 110),
             ]).act(Act::Opening),
         step("prize", "A Prize in Absence", "star",
-            "At a festival abroad the film has won the highest prize. The chair of its director stood empty on the stage, as her passport is with the judge who recognised himself. At home a thousand new endings are in circulation, on paper, on tape, and one as a carpet. In some of them the judge wakes up and is sorry. In others he wakes up and the hall is empty. The Friday preacher has proposed an ending too.",
+            "At a festival abroad the film has won the highest prize. The chair of its director stood empty on the stage, and her cameraman took it home in a bag, as her passport is with the judge who recognised himself. At home a thousand other endings are in circulation, on paper, on tape, and one as a carpet. In some of them the judge wakes up and is sorry. In others he wakes up and the hall is empty. The Friday preacher has proposed an ending too.",
             &[
                 choose("Give her the passport", "And meet her at the airport when she comes back.")
                     .does(&[Now(Prestige, 6), Mood(Of::Faith, -5), Mood(Of::Civic, 5), Now(EliteSupport, -6)]).mark("film_passport").told("You had the director given her passport.").then("court", 60, 110),
@@ -32,7 +32,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .odds(45, Home, &[(Did("film_jury"), 14, "both sides have laughed together once"), (Did("film_four"), 8, "you gave back the four minutes"), (Did("film_off"), -10, "you had the film taken off yourself")],
                         &[Legit(9), Mood(Of::Civic, 7), Unrest(-4)], &[Loyal(-8), Mood(Of::Faith, -6), Unrest(4)])
                     .told("You went to the court and waited for the judge to open his eyes.")
-                    .fates(("film_awake", "He opened them, looked at you for a long time, and adjourned for ever."), ("film_asleep", "He opened them, and gave her six years, and you a look.")).then("after", 80, 140),
+                    .fates(("film_awake", "He opened them, looked at you for a long time, and adjourned for ever."), ("film_asleep", "He opened them, and gave her four years, and you a look.")).then("after", 80, 140),
                 choose("Pardon her before the sentence", "It is unusual. So is a lullaby.")
                     .pay(20, 0).does(&[Mood(Of::Civic, 6), Loyal(-6), Mood(Of::Faith, -5), Legit(3)]).mark("film_pardon").told("You pardoned the director before she had been sentenced.").then("after", 80, 140),
                 choose("Clear the street", "Humming in groups is a gathering.")
@@ -52,13 +52,13 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Influence, 4), Mood(Of::Civic, -1)]).told("You lent her a photograph of the office. In the film, the politician looks at a photograph for four minutes."),
             ]).echo(&[
                 (Did("film_awake"), "The judge has retired and goes to the cinema on Mondays."),
-                (Did("film_asleep"), "She writes in a cell, on the backs of forms, and her assistant carries it out by heart."),
+                (Did("film_asleep"), "She writes in a cell, on the backs of forms. Her assistant carries it out by heart, and would direct in her place."),
                 (Did("film_pardon"), "She has framed your pardon and hung it over the sink."),
                 (Did("film_street"), "The lullaby has been forbidden, and every mother in the country knows it."),
             ]).act(Act::Aftermath),
     ]).grows(&[("irn_cinema", "You gave the cinema more room, and somebody wrote a comedy.")]),
 
-    chain("deed_taxi", "The First Taxi", Nation("SAU"), &[], &[
+    chain("deed_taxi", "The First Taxi", Nation("SAU"), &[Over(G::Towns, 60)], &[
         step("keys", "Licence Number One", "jeep",
             "Women may drive, and in Jeddah one of them has bought a taxi. She is fifty-eight and has six sons, all of whom learned to drive from her, in the desert, at night, because it was forbidden. Now she drives grandmothers to the doctor. On the first day her tyres were slashed. On the second, forty grandmothers were standing in the street, and would not get into any other car.",
             &[
@@ -111,16 +111,15 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[
         ("sau_women_drive", "You allowed women to drive, and one of them had been able to for forty years."),
-        ("sau_cinema", "You allowed the country a little more life, and somebody wanted to be driven there."),
     ]),
 
-    chain("deed_classroom", "The Buffalo in Class Two", Nation("PAK"), &[], &[
+    chain("deed_classroom", "The Buffalo in Class Two", Nation("PAK"), &[Under(G::Administration, 75)], &[
         step("count", "Present: Six", "graduation",
             "You had the village schools counted. In the registers there are eight thousand schools that nobody can find. In a village in Sindh an inspector did find one. In class one there was straw. In class two there were six buffaloes. The landlord explained that they come regularly. The teacher has been drawing his salary for nine years, and drives a rickshaw in Karachi.",
             &[
                 choose("Drive out the buffaloes", "And bring the teacher back in his own rickshaw.")
                     .does(&[Now(Approval, 3), Now(EliteSupport, -5)]).mark("classroom_out").told("You had the buffaloes driven out of class two.").then("girl", 60, 110),
-                choose("Rent another building", "The landlord has forty votes in parliament, or his cousins do.")
+                choose("Rent another building", "The landlord has forty villages, or his cousins do.")
                     .pay(0, 4).does(&[Now(EliteSupport, 3), Mood(Of::Farmers, 2), Legit(-2)]).mark("classroom_rent").told("You rented another building, and left the buffaloes where they were.").then("girl", 60, 110),
                 choose("Send soldiers to count the rest", "Eight thousand schools, one signature for each.")
                     .pay(0, 3).does(&[Now(Administration, 2), Mood(Of::Security, 3), Mood(Of::CivilService, -4)]).mark("classroom_soldiers").told("You had soldiers count eight thousand schools.").then("girl", 60, 110),
@@ -136,15 +135,15 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(5, 0).does(&[Mood(Of::Faith, 2), Mood(Of::Civic, -3)]).mark("classroom_elders").told("You asked the elders to be patient.").then("fire", 50, 90),
             ]).act(Act::Turn),
         step("fire", "Class Two Is Burning", "fire",
-            "The school was set on fire in the night. Nobody was in it but the buffaloes, which had moved back in, and which made such a noise that the whole village woke up. In the morning ninety pupils were sitting in the ashes, in rows, and the girl was calling the register. The landlord's nephew has been seen with petrol. The landlord is offering you his cousins' votes, and a very fine carpet.",
+            "The school was set on fire in the night. Nobody was in it but the buffaloes, which made such a noise that the whole village woke up. In the morning ninety pupils were sitting in the ashes, in rows, and the girl was calling the register. The landlord's nephew has been seen with petrol. The landlord is offering you his cousins' support, and a very fine carpet.",
             &[
                 choose("Go there, and sit in the third row", "Then arrest the nephew.")
                     .odds(50, Home, &[(Did("classroom_salary"), 10, "she is in the service of the state"), (Did("classroom_soldiers"), 8, "the soldiers know the way"), (Did("classroom_rent"), -10, "you gave in to the landlord once before")],
                         &[Legit(9), Now(Approval, 7), Now(EliteSupport, -6)], &[Now(EliteSupport, -9), Unrest(5), Legit(-3)])
                     .told("You sat down in the third row and had the nephew arrested.")
                     .fates(("classroom_third", "The village testified, one after another, in alphabetical order."), ("classroom_freed", "The nephew was freed on the way to the station, by forty men with torches.")).then("after", 80, 140),
-                choose("Take the votes, and pass a law with them", "Every village a school. Even his.")
-                    .does(&[Now(LegislativeSupport, 7), Now(EliteSupport, 3), Legit(-5), Mood(Of::Civic, -3)]).mark("classroom_carpet").told("You accepted the landlord's votes and passed a law on schools with them.").then("after", 80, 140),
+                choose("Take the support, and make a law with it", "Every village a school. Even his.")
+                    .does(&[Now(LegislativeSupport, 7), Now(EliteSupport, 3), Legit(-5), Mood(Of::Civic, -3)]).mark("classroom_carpet").told("You accepted the landlord's support and made a law on schools with it.").then("after", 80, 140),
                 choose("Bring the girl to safety", "To Islamabad, with her family, tonight.")
                     .pay(0, 2).does(&[Now(Prestige, 4), Mood(Of::Farmers, -4), Mood(Of::Civic, 2)]).mark("classroom_safety").told("You had the girl and her family brought to safety.").then("after", 80, 140),
             ]).echo(&[
@@ -161,13 +160,13 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, -1), Now(Approval, 2), Mood(Of::Farmers, 1), Mood(Of::Civic, -2)]).told("The school has a roof and a bell. The buffaloes answer to it."),
             ]).echo(&[
                 (Did("classroom_third"), "There is a line under your name: present, on one day."),
-                (Did("classroom_freed"), "The landlord's nephew stands for parliament. Ninety-six people have voted against him, some of them in advance."),
+                (Did("classroom_freed"), "The landlord's nephew wants to be mayor. Ninety-six people are against it, some of them in advance."),
                 (Did("classroom_carpet"), "The carpet lies in the classroom. She has cut it into ninety pieces."),
                 (Did("classroom_safety"), "She writes from Islamabad, and dictates the register to her cousin by telephone."),
             ]).act(Act::Aftermath),
     ]).grows(&[("pak_ghost_schools", "You had the village schools staffed, and first of all they had to be found.")]),
 
-    chain("deed_loaf", "The Weight of a Loaf", Nation("EGY"), &[], &[
+    chain("deed_loaf", "The Weight of a Loaf", Nation("EGY"), &[Under(G::Wealth, 9000), Makes(Good::Grain, 1)], &[
         step("grams", "One Hundred and Ten Grams", "grains",
             "Everybody in Cairo knows what a loaf weighs, without scales. Since your reform of the bread the loaf has become lighter, by twenty grams. Your ministry denies it. A baker in Imbaba has put up scales in front of his shop, and next to them one of his grandfather's loaves, made of plaster. People queue there, not to buy, but to weigh. In the evening, he writes the number on the wall.",
             &[
@@ -175,7 +174,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(0, 9).does(&[Now(Approval, 5), Mood(Of::Labour, 5), Mood(Of::Business, -3)]).mark("loaf_grams").told("You gave the loaf its twenty grams back.").then("flour", 60, 110),
                 choose("Take away the scales", "They have not been calibrated.")
                     .does(&[Now(Approval, -5), Mood(Of::Civic, -4), Loyal(2)]).mark("loaf_scales").told("You had the baker's scales taken away.").then("flour", 50, 90),
-                choose("Tell them what a loaf costs", "The state pays nine tenths of it. Print it on the paper.")
+                choose("Tell them what a loaf costs", "The state still pays for a good part of it. Print it on the paper.")
                     .does(&[Legit(3), Now(Approval, -2), Mood(Of::Business, 3)]).mark("loaf_costs").told("You had the true price of a loaf printed on the paper round it.").then("flour", 60, 110),
             ]).act(Act::Opening),
         step("flour", "Where the Twenty Grams Went", "search",
@@ -209,7 +208,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("loaf_sacks"), "Of the last hundred sacks, thirty-eight have arrived."),
             ]).act(Act::Climax),
         step("after", "The Number on the Wall", "scales",
-            "It is quiet, and there is bread. The baker has retired and handed the shop over to his daughter. The wall in Imbaba is full: nine years of numbers, in chalk, one for each evening. An economist from the university has photographed it, and says that it foretells every riot by three weeks. The daughter has asked whether the state would like to have the wall, or whether she should paint it.",
+            "It is quiet, and there is bread. The baker has retired and handed the shop over to his daughter. The wall in Imbaba is full: a year of numbers, in chalk, one for each evening. An economist from the university has photographed it, and says that it foretells every riot by three weeks. The daughter has asked whether the state would like to have the wall, or whether she should paint it.",
             &[
                 choose("Put up scales in front of every bakery", "And let the wall go on.")
                     .pay(5, 5).does(&[Legit(6), Mood(Of::Civic, 6), Mood(Of::Labour, 4), Now(Administration, 1), Mood(Of::Business, -6), Now(EliteSupport, -5)]).told("There are nine thousand walls now. Your ministry reads them every evening, before anything else."),
@@ -226,7 +225,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ("egy_card", "You gave money instead of bread, and people began to weigh what was left."),
     ]),
 
-    chain("deed_lit", "The Street That Stayed Lit", Nation("ZAF"), &[], &[
+    chain("deed_lit", "The Street That Stayed Lit", Nation("ZAF"), &[Over(G::Towns, 40), Under(G::Wealth, 9000)], &[
         step("wire", "Zone Six", "lightning",
             "Your plan for the power stations has a timetable, and it says when each quarter will be dark. In Soweto there is a street that never is. A retired electrician, known as Uncle Volt, has connected it, by three wires and a ladder, to the line of a shopping mall. He charges nothing. He has put up a sign: this connection is illegal, please do not touch. It is the best-maintained line in the city.",
             &[
@@ -248,7 +247,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, -5), Mood(Of::Security, 4), Mood(Of::Business, 2), Mood(Of::Civic, -3)]).mark("lit_soldiers").told("You posted soldiers under the pylons.").then("dark", 60, 110),
             ]).act(Act::Turn),
         step("dark", "The Whole Country, 21:14", "warning",
-            "At fourteen minutes past nine it went dark, not by the timetable, and not in one zone, but everywhere, from the Limpopo to the Cape. To start a power station, one needs power. The engineers say that it will take two days, or two weeks if somebody makes a mistake. The hospitals have fuel until morning. In Soweto one street is alight. Uncle Volt had put a generator behind the church, just in case.",
+            "At fourteen minutes past nine it went dark, not by the timetable, and not in one zone, but everywhere, from the Limpopo to the Cape. To start a power station, one needs power. The engineers say that it will take two days, or two weeks if somebody makes a mistake. The hospitals have fuel until morning. In Soweto one street is lit. Uncle Volt had put a generator behind the church, just in case.",
             &[
                 choose("Let Uncle Volt and the engineers do it", "Nobody else is to touch a switch. Not even the chairman.")
                     .odds(50, Desk, &[(Did("lit_job"), 14, "he knows every switch by now, and has labelled them"), (Did("lit_lorries"), 10, "the people with the bolts are in custody"), (Did("lit_cut"), -10, "he has not forgotten who cut his wire")],
@@ -273,7 +272,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Approval, 2), Now(Administration, -2)]).told("You overlooked it. From the air, one can see quite well what you have overlooked."),
             ]).echo(&[
                 (Did("lit_dawn"), "He has been given a medal. It is earthed."),
-                (Did("lit_weeks"), "The country was dark for sixteen days, and nine months later the clinics were very full."),
+                (Did("lit_weeks"), "The country was dark for sixteen days, and the clinics expect to be very full in nine months."),
                 (Did("lit_generators"), "The generators stand in a field near Durban. The bill is lit at night."),
                 (Did("lit_curfew"), "In the lit street, nobody noticed the curfew. They were playing cards."),
             ]).act(Act::Aftermath),
@@ -283,9 +282,9 @@ pub(super) static CHAINS: &[Chain] = &[
         ("zaf_sun_plan", "You began to build with the sun, and somebody else had a roof."),
     ]),
 
-    chain("deed_canal", "A Letter from Downstream", Nation("ETH"), &[], &[
+    chain("deed_canal", "A Letter from Downstream", Nation("ETH"), &[Under(G::Wealth, 4500)], &[
         step("letter", "Four Thousand Years of Water", "envelope",
-            "You want to dam the Blue Nile, and a letter has come from Cairo. It is friendly. It mentions four thousand years, ninety million people, one river, and the air force. Your own engineers are standing in the gorge with a tape measure. An old priest from a monastery upstream has read the letter as well, and has asked: do they know down there that the rain falls here?",
+            "You want to dam the Blue Nile, and a letter has come from Cairo. It is friendly. It mentions four thousand years, seventy million people, one river, and the air force. Your own engineers are standing in the gorge with a tape measure. An old priest from a monastery upstream has read the letter as well, and has asked: do they know down there that the rain falls here?",
             &[
                 choose("Invite them to the source", "Let them see where it rains.")
                     .pay(8, 0).does(&[With("EGY", 6), Now(Prestige, 2), Mood(Of::Security, -3)]).mark("canal_source").told("You invited Cairo to see where the rain falls.").then("bonds", 70, 120),
@@ -320,7 +319,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[With("EGY", 7), Now(Approval, -6), Mood(Of::Security, -3), Now(Prestige, 2)]).mark("canal_open").told("You left the gates open for another year.").then("after", 80, 140),
             ]).echo(&[
                 (Did("canal_plans"), "The date in the plans that you sent to Cairo is today's."),
-                (Did("canal_small"), "The photograph from space that Cairo sent hangs in the site office. The dam can be seen on it."),
+                (Did("canal_small"), "The photograph from space that Cairo sent hangs in the site office. The gorge can be seen on it, with a red circle."),
                 (Did("canal_boy"), "The shoeshine boy is sitting on the wall, with his box and his share."),
                 (Did("canal_wages"), "On the wall stand officials who have paid for it with two months' wages, and want to see something."),
             ]).act(Act::Climax),
@@ -339,9 +338,9 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).act(Act::Aftermath),
     ]).grows(&[("eth_nile", "You decided to dam a river that others had been drinking from for four thousand years.")]),
 
-    chain("deed_stone", "A Stone as Big as a Fist", Nation("COD"), &[], &[
+    chain("deed_stone", "A Stone as Big as a Fist", Nation("COD"), &[Under(G::Wealth, 4500)], &[
         step("find", "What Moïse Found", "star",
-            "You gave the small diggers licences, and one of them, a man called Moïse, has dug up a diamond as big as a fist. For three days he has slept on it. He now has fourteen new cousins, two offers of marriage, and a visit from a colonel. He has walked to Kinshasa with it, in a sock, and is sitting in your anteroom. He would like a receipt.",
+            "The small diggers are still digging, and one of them, a man called Moïse, has dug up a diamond as big as a fist. For three days he has slept on it. He now has fourteen new cousins, two offers of marriage, and a visit from a colonel. He has walked to Kinshasa with it, in a sock, and is sitting in your anteroom. He would like a receipt.",
             &[
                 choose("Give him a receipt", "For one stone. Sold in public, a third for him, a third for his village.")
                     .does(&[Legit(5), Mood(Of::Labour, 7), Mood(Of::Security, -4)]).mark("stone_receipt").told("You gave Moïse a receipt for the stone.").then("village", 60, 110),
@@ -380,7 +379,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("stone_fence"), "The company with helmets has flown its people out. The fence has been sold by the metre."),
             ]).act(Act::Climax),
         step("after", "What a Stone Is Worth", "scales",
-            "The stone has been cut, in Antwerp, into nine smaller ones, and an actress wore the largest to a ceremony. Moïse has seen the photograph. He would like to know what it cost, so that he can explain it in the village. The figure is forty times what a third of a third would have been. He is not angry. He asks how one learns to cut a stone, and whether it can be learned here.",
+            "The stone has been cut, in Antwerp, into nine smaller ones, and an actress wore the largest to a ceremony. Moïse has seen the photograph. He would like to know what it cost, so that he can explain it in the village. The figure is forty times what was said in your anteroom. He is not angry. He asks how one learns to cut a stone, and whether it can be learned here.",
             &[
                 choose("It can, from the autumn", "A school for cutters, in his village. No raw stone leaves without a stamp.")
                     .pay(6, 10).does(&[For(Income, 10, 1800), Mood(Of::Labour, 7), Mood(Of::Business, -4), Legit(3)]).told("The school has twenty benches. The first stone that was cut here has a flaw, and is not for sale."),

@@ -731,7 +731,11 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         "story:closed_joke:square"
         | "story:line_works:gates"
         | "story:line_quota:after"
-        | "story:line_quota:night" => Scene::Square,
+        | "story:line_quota:night"
+        | "story:line_signs:square" => Scene::Square,
+        "story:line_arrivals:vigil" => Scene::NightCity,
+        "story:line_doctors:ward" | "story:line_doctors:fever" => Scene::Ward,
+        "story:line_grain:drought" => Scene::Fields,
         "story:line_works:loan" | "story:line_works:ledger" => Scene::Desk,
         "story:world_exodus:camp"
         | "story:sau_guests:tents"
@@ -740,7 +744,13 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:line_airfield:camp" => Scene::Road,
         "story:ind_monsoon:cloud" => Scene::Storm,
         "story:zaf_grid:sunroof" | "story:jpn_cradle:dolls" => Scene::Fields,
-        "story:deu_east:letter" | "story:gbr_winter:bill" => Scene::Desk,
+        "story:deu_east:letter" | "story:gbr_winter:bill" | "story:deed_ten:after" => Scene::Desk,
+        "story:deed_village:street"
+        | "story:deed_grandmother:closing"
+        | "story:deed_well:dye"
+        | "story:deed_canal:after" => Scene::Square,
+        "story:deed_shop:night" => Scene::NightCity,
+        "story:deed_buffalo:gate" => Scene::Fields,
         "story:junta_barracks:cadet" => Scene::Parade,
         "story:gbr_pound:club"
         | "story:clergy_scholars:friday"
