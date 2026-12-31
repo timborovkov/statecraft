@@ -55,6 +55,9 @@ circle is less loyal, and others hesitate to sign anything. You may put your gov
 claimant once, for 30 influence. The odds are shown. If an embittered old guard loses and loyalty is low,
 its officers begin to plot.
 
+A ruling circle also replaces a living leader it no longer backs. Every point of elite backing missing to
+40 adds 3% to that risk each month.
+
 ## Memory of deeds
 
 Every government remembers what others did to it. How long depends on the depth of the deed
