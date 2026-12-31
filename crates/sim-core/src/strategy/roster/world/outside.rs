@@ -295,6 +295,7 @@ pub(super) fn stakes(land: &Land) -> &'static [(FlashpointId, FlashpointStake)] 
             power: land.code,
             side: Some((*side)?),
             weight: 3,
+            own: true,
         };
         Some((d.id, party))
     });

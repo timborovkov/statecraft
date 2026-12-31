@@ -1,6 +1,6 @@
 {
   "id": "wealth-funds-2000-v1",
-  "note": "National wealth funds that existed on 1 January 2000. `founded`, and `value` where given, are facts from the source; `purpose` and `savings` choose the nearest option of the game. `value` is in millions of dollars; without it no figure for 1999 was found and the rules use one shared share of output. Funds of a member state or emirate, such as those of Alaska and Abu Dhabi, are left out.",
+  "note": "National wealth funds that existed on 1 January 2000. `founded`, and `value` where given, are facts from the source; `purpose` and `savings` choose the nearest option of the game. `value` is in millions of dollars, from the nearest date a source gives; without it no figure from about 2000 was found and the rules use one shared share of output. Funds of a member state or emirate, such as those of Alaska and Abu Dhabi, are left out.",
   "funds": {
     "AZE": {
       "founded": 1999,
@@ -14,8 +14,9 @@
       "founded": 1983,
       "purpose": "future_generations",
       "savings": "surplus",
-      "source": "https://en.wikipedia.org/wiki/Brunei_Investment_Agency",
-      "note": "Savings for the time after oil and gas."
+      "value": 30000,
+      "source": "https://www.banking.senate.gov/imo/media/doc/111407_Lyons.pdf",
+      "note": "Savings for the time after oil and gas. An estimate of 2007: at least 100 billion dollars at the peak in the 1990s, then a fall to about 30 billion, where it stayed for several years. The founding year comes from https://en.wikipedia.org/wiki/Brunei_Investment_Agency."
     },
     "BWA": {
       "founded": 1993,
@@ -35,8 +36,9 @@
       "founded": 1993,
       "purpose": "stakes",
       "savings": "surplus",
-      "source": "https://en.wikipedia.org/wiki/Khazanah_Nasional",
-      "note": "Invests surplus revenue."
+      "value": 3184,
+      "source": "https://www.academia.edu/987607/Khazanah_Nasional_Malaysias_Treasure_Trove",
+      "note": "Assets of 12.1 billion ringgit in December 1998, at 3.80 ringgit to the dollar; read in a search excerpt, because the page itself refuses automated reading. The founding year comes from https://en.wikipedia.org/wiki/Khazanah_Nasional."
     },
     "NOR": {
       "founded": 1990,

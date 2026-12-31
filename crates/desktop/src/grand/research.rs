@@ -541,7 +541,11 @@ impl Research {
                 ui.set_max_width(280.0);
                 ui.label(RichText::new(t.name).font(display(17.0)).color(color));
                 for e in t.effects {
-                    ui.label(world.tech_effect_text(content, &world.player, e));
+                    ui.label(theme::told(&world.tech_effect_text(
+                        content,
+                        &world.player,
+                        e,
+                    )));
                 }
                 match status {
                     TechStatus::Locked(why) | TechStatus::Closed(why) => note(ui, why.clone()),
