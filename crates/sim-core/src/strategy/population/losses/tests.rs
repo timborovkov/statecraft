@@ -118,3 +118,26 @@ fn no_province_is_flooded_with_the_homeless() {
         assert!(*n * 400 <= pop.provinces[id].count(), "{id}: {n}");
     }
 }
+#[test]
+fn soldiers_who_fall_during_a_month_count_when_it_closes() {
+    let (content, mut w) = world("BGD");
+    to_month_end(&content, &mut w);
+    let counts = |w: &World| -> i64 {
+        let all = w.st().population.provinces.values();
+        all.filter(|p| p.counted_for == "BGD")
+            .map(|p| p.count())
+            .sum()
+    };
+    let before = counts(&w);
+    let book = w.st_mut().population.countries.get_mut("BGD").unwrap();
+    book.fallen = 5_000;
+    w.advance(&content, DaySpan::new(1)).unwrap();
+    assert!(counts(&w) <= before - 4_900);
+    to_month_end(&content, &mut w);
+    let provinces = w.st().population.provinces.values();
+    let net: i64 = provinces
+        .filter(|p| p.counted_for == "BGD")
+        .map(|p| p.month.net())
+        .sum();
+    assert_eq!(counts(&w), before + net);
+}
