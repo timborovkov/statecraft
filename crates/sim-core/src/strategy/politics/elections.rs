@@ -83,6 +83,9 @@ pub struct ElectionResult {
     pub winner: PartyId,
     /// Second round or electoral college: winner, runner-up, and the split between them.
     pub decider: Option<(PartyId, i32, PartyId, i32)>,
+    /// Whether the last count was of electors, not of a second round.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub electors: bool,
     /// False when the vote was arranged, vetted or believed to be stolen.
     pub trusted: bool,
 }
@@ -107,7 +110,13 @@ pub struct Dispute {
 impl ElectionState {
     pub(super) fn opening(d: &CountryDefinition, commission: i32, day: CampaignDay) -> Self {
         Self {
-            calendar: calendar(&d.id, &d.regime, day, true),
+            calendar: calendar(
+                &d.id,
+                &d.regime,
+                opening_answers(&d.id, &d.regime),
+                day,
+                true,
+            ),
             president: opening_president(&d.id, &d.regime, &d.ruling_party),
             in_power_since: day,
             mood_economy: 0,
@@ -174,21 +183,12 @@ impl ElectionState {
     }
 }
 fn opening_president(id: &CountryId, regime: &Regime, ruling: &PartyId) -> Option<PartyId> {
-    match (id.0.as_str(), regime) {
-        // The year opens with a president and a prime minister from rival camps.
-        ("FRA", Regime::SemiPresidential) => Some("FRA:rpr".into()),
-        ("POL", Regime::SemiPresidential) => Some("POL:sld".into()),
-        ("IRN", _) => Some("IRN:reform".into()),
-        (_, Regime::Presidential | Regime::SemiPresidential) => Some(ruling.clone()),
-        _ => None,
-    }
+    elects_president(regime, opening_answers(id, regime))
+        .then(|| rival_opening_president(id).unwrap_or_else(|| ruling.clone()))
 }
-fn holds(regime: &Regime, office: ElectedOffice, id: &CountryId) -> bool {
+fn holds(regime: &Regime, office: ElectedOffice, answers: Provision) -> bool {
     match office {
-        ElectedOffice::Presidency => {
-            matches!(regime, Regime::Presidential | Regime::SemiPresidential)
-                || id.0 == "IRN" && *regime == Regime::Theocracy
-        }
+        ElectedOffice::Presidency => elects_president(regime, answers),
         ElectedOffice::Circle => !regime.competitive(),
         ElectedOffice::Regional => regime.competitive(),
         ElectedOffice::Lower => *regime != Regime::Military,
@@ -208,11 +208,17 @@ pub(in crate::strategy) fn years_after(day: CampaignDay, years: u16) -> Campaign
         .unwrap_or_else(|_| CampaignDay::new(day.units() + u32::from(years) * 365))
 }
 /// Votes due under a system of rule. A changed system starts a fresh cycle a year on.
-fn calendar(id: &CountryId, regime: &Regime, today: CampaignDay, opening: bool) -> Vec<Contest> {
-    let decides = decides(id, regime);
+fn calendar(
+    id: &CountryId,
+    regime: &Regime,
+    answers: Provision,
+    today: CampaignDay,
+    opening: bool,
+) -> Vec<Contest> {
+    let decides = decides(regime, answers);
     let mut list = vec![];
     for office in ElectedOffice::ALL {
-        if !holds(regime, *office, id) {
+        if !holds(regime, *office, answers) {
             continue;
         }
         let known = terms(&id.0).iter().find(|t| t.office == *office);
@@ -225,7 +231,11 @@ fn calendar(id: &CountryId, regime: &Regime, today: CampaignDay, opening: bool) 
             _ if *office == ElectedOffice::Circle => CampaignDay::new(today.units() + 700),
             _ => CampaignDay::new(today.units() + 365),
         };
-        if regime.competitive() || known.is_some() || Some(*office) == decides {
+        if regime.competitive()
+            || known.is_some()
+            || Some(*office) == decides
+            || *office == ElectedOffice::Presidency
+        {
             list.push(Contest {
                 office: *office,
                 day: day.max(CampaignDay::new(today.units() + 1)),
@@ -236,12 +246,12 @@ fn calendar(id: &CountryId, regime: &Regime, today: CampaignDay, opening: bool) 
     list
 }
 /// The vote that decides who governs; `None` where no vote does.
-pub fn decides(id: &CountryId, regime: &Regime) -> Option<ElectedOffice> {
+pub fn decides(regime: &Regime, answers: Provision) -> Option<ElectedOffice> {
     match regime {
         Regime::Parliamentary => Some(ElectedOffice::Lower),
         Regime::Presidential => Some(ElectedOffice::Presidency),
-        // A president who dominates the cabinet, as against one who shares it.
-        Regime::SemiPresidential if matches!(id.0.as_str(), "RUS" | "UKR") => {
+        // A president who may dismiss the cabinet, as against one who shares it.
+        Regime::SemiPresidential if answers == Provision::PresidentLeads => {
             Some(ElectedOffice::Presidency)
         }
         Regime::SemiPresidential => Some(ElectedOffice::Lower),
@@ -250,19 +260,15 @@ pub fn decides(id: &CountryId, regime: &Regime) -> Option<ElectedOffice> {
 }
 /// First day a new campaign goes to the polls to choose its government.
 pub(crate) fn opening_election(d: &CountryDefinition, today: CampaignDay) -> Option<CampaignDay> {
-    let office = decides(&d.id, &d.regime)?;
-    calendar(&d.id, &d.regime, today, true)
+    let answers = opening_answers(&d.id, &d.regime);
+    let office = decides(&d.regime, answers)?;
+    calendar(&d.id, &d.regime, answers, today, true)
         .into_iter()
         .find(|c| c.office == office)
         .map(|c| c.day)
 }
-/// Years between two votes. France shortens its presidency only by the reform itself.
-fn term_years(world: &World, id: &CountryId, office: ElectedOffice) -> u16 {
-    if office == ElectedOffice::Presidency
-        && world.focus_finished_on(id, "fra_quinquennat").is_some()
-    {
-        return 5;
-    }
+/// Years between two votes, where the constitution does not say.
+fn term_years(id: &CountryId, office: ElectedOffice) -> u16 {
     terms(&id.0)
         .iter()
         .find(|t| t.office == office)
@@ -386,7 +392,8 @@ impl World {
         }
     }
     pub fn deciding_office(&self, id: &CountryId) -> Option<ElectedOffice> {
-        decides(id, &self.politics_of(id)?.regime)
+        let answers = self.basic_law(id)?.provision(Article::Answers);
+        decides(&self.politics_of(id)?.regime, answers)
     }
     /// Vote intention in one region today, in hundredths of a percent, "others" last.
     pub fn regional_vote(&self, id: &CountryId, region: usize) -> Votes {
@@ -592,11 +599,12 @@ impl World {
         let today = self.day;
         let regime = self.polity(id).regime.clone();
         let ruling = self.countries[id].ruling_party.clone();
+        let answers = self.provision(id, Article::Answers);
         {
             let p = self.polity_mut(id);
             let e = &mut p.elections;
-            e.calendar = calendar(id, &regime, today, false);
-            e.president = opening_president(id, &regime, &ruling).map(|_| ruling);
+            e.calendar = calendar(id, &regime, answers, today, false);
+            e.president = elects_president(&regime, answers).then_some(ruling);
             e.campaign = None;
             e.formation = None;
             e.dispute = None;
@@ -617,6 +625,33 @@ impl World {
         let held = regional::opening_regions(id, self.polity(id));
         self.polity_mut(id).elections.regions_held = held;
         self.sync_calendar(id);
+    }
+    /// After the article on whom the government answers to has changed: a presidency comes
+    /// or goes, and another vote may decide who governs.
+    pub(in crate::strategy) fn follow_answers(&mut self, id: &CountryId) {
+        let answers = self.provision(id, Article::Answers);
+        let year_on = CampaignDay::new(self.day.units() + 365);
+        let ruling = self.countries[id].ruling_party.clone();
+        let p = self.polity_mut(id);
+        let elected = elects_president(&p.regime, answers);
+        let decides = decides(&p.regime, answers);
+        let e = &mut p.elections;
+        if !elected {
+            e.calendar.retain(|c| c.office != ElectedOffice::Presidency);
+            e.president = None;
+        } else if e.next(ElectedOffice::Presidency).is_none() {
+            e.calendar.push(Contest {
+                office: ElectedOffice::Presidency,
+                day: year_on,
+            });
+            e.president.get_or_insert(ruling);
+        }
+        e.calendar.sort_by_key(|c| (c.day, c.office));
+        if let Some(office) = decides {
+            let day = e.next(office).unwrap_or(year_on);
+            self.countries.get_mut(id).expect("country").next_election = Some(day);
+            self.sync_calendar(id);
+        }
     }
     pub(super) fn elections_daily(&mut self, content: &Content, id: &CountryId) {
         self.sync_calendar(id);
@@ -658,7 +693,7 @@ impl World {
     /// The constitution first; the calendar where it is silent.
     fn term_in_force(&self, id: &CountryId, office: ElectedOffice) -> u16 {
         self.written_term(id, office)
-            .unwrap_or_else(|| term_years(self, id, office))
+            .unwrap_or_else(|| term_years(id, office))
     }
     fn schedule_next(&mut self, id: &CountryId, office: ElectedOffice) {
         let next = years_after(self.day, self.term_in_force(id, office));
@@ -876,6 +911,8 @@ impl World {
                 .collect(),
             exit_poll,
             winner: winner.clone(),
+            electors: office == ElectedOffice::Presidency
+                && self.charter(id).has(Provision::Electors),
             decider,
             trusted: stolen == 0,
         };
@@ -906,11 +943,14 @@ impl World {
     ) -> (PartyId, Option<(PartyId, i32, PartyId, i32)>) {
         let (a, b) = (votes[0].clone(), votes.get(1).cloned());
         let Some(b) = b else { return (a.0, None) };
-        if id.0 == "USA" {
+        if self.charter(id).has(Provision::Electors) {
             // Each region stands for many states, so the leader takes most, not all.
             let weights: Vec<i64> = regions(&id.0).iter().map(|r| i64::from(r.weight)).collect();
             let mut tally: BTreeMap<PartyId, i32> = BTreeMap::new();
-            for (votes, n) in by_region.iter().zip(chambers::apportion(538, &weights)) {
+            for (votes, n) in by_region
+                .iter()
+                .zip(chambers::apportion(self.electors(id), &weights))
+            {
                 let steep: Vec<(PartyId, i64)> = votes
                     .iter()
                     .map(|(p, v)| (p.clone(), (v / 100).pow(6)))
@@ -953,6 +993,13 @@ impl World {
             (second, first)
         };
         (w.0.clone(), Some((w.0, w.1, l.0, l.1)))
+    }
+    /// Members of the electoral college: one for each seat in parliament unless known.
+    pub fn electors(&self, id: &CountryId) -> i32 {
+        known_electors(id).unwrap_or_else(|| {
+            let seats: i32 = self.polity(id).chambers.iter().map(|c| c.seats).sum();
+            seats.max(regions(&id.0).len() as i32)
+        })
     }
     pub(super) fn publish_result(&mut self, content: &Content, id: &CountryId, r: ElectionResult) {
         let name = self.party_name(content, id, &r.winner);

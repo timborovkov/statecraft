@@ -912,7 +912,7 @@ impl Polls {
                 let rival = world.party_name(content, me, second);
                 note(
                     ui,
-                    if a + b == 1000 {
+                    if !r.electors && a + b == 1000 {
                         format!(
                             "Second round: {} against {} for {rival}.",
                             share(*a),

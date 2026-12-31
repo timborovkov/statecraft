@@ -299,6 +299,8 @@ The desktop bundles country flags from flag-icons and Phosphor icons (both MIT),
 
 **Articles** follow the constitutions and basic laws named for each country. The [comparison with the texts](../docs/constitution-sources.md) lists what was checked.
 
+`presidents` names the party of a president who did not lead the government that day, with a source, and `electors` the size of an electoral college where it is not the number of seats in parliament.
+
 **Culture and capacity are authored game values.** The habit of elections, the habit of free speech, the weight of religion, the reach of the state, the strength of courts and the honesty of offices are judged in five steps from 1 to 5. Every step gives a reason in one sentence, for one country or for a group. The judgements come from general knowledge of the countries. They follow no index, and no figures of an index are stored. Attachment to a crown, self-rule of regions and obedience to authority are estimates as well.
 
 Limits:

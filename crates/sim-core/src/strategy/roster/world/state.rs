@@ -516,7 +516,9 @@ pub(super) fn terms(land: &Land) -> &'static [Term] {
         .and_then(Provision::term_years)
         .unwrap_or(years);
     // The constitution sets the term of one office; the table knows that of parliament.
-    let (head, lower_years) = if term_office(&id, &land.regime) == ElectedOffice::Presidency {
+    let (head, lower_years) = if term_office(&id, &land.regime, opening_answers(&id, &land.regime))
+        == ElectedOffice::Presidency
+    {
         (written, years)
     } else {
         (years.max(4), written)

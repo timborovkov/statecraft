@@ -5,18 +5,12 @@
 
 # Rules: they decide something during play by the name of a country.
 rule | crates/desktop/src/grand/industry/energy.rs | holds | GRL
-rule | crates/sim-core/src/strategy/constitution/tenure.rs | term_office | IRN
-rule | crates/sim-core/src/strategy/constitution/tenure.rs | focus_sets_term | FRA
 rule | crates/sim-core/src/strategy/finance/coins.rs | usual_anchor | DEU FRA ITA
 rule | crates/sim-core/src/strategy/finance/currency.rs | TRUSTED_ISSUERS | DEU FRA JPN USA
 rule | crates/sim-core/src/strategy/nuclear/posture.rs | nuclear_politics | DEU GBR
-rule | crates/sim-core/src/strategy/politics/elections.rs | holds | IRN
-rule | crates/sim-core/src/strategy/politics/elections.rs | decides | RUS UKR
-rule | crates/sim-core/src/strategy/politics/elections.rs | term_years | FRA
 rule | crates/sim-core/src/strategy/politics/elections.rs | threshold | BRA DEU FRA RUS ZAF
 rule | crates/sim-core/src/strategy/politics/elections.rs | ballot_system | DEU FRA GBR IND JPN RUS USA
 rule | crates/sim-core/src/strategy/politics/elections.rs | seats_apart | DEU
-rule | crates/sim-core/src/strategy/politics/elections.rs | choose_president | USA
 rule | crates/sim-core/src/strategy/statecraft/council.rs | power_stance | IRN RUS SAU
 rule | crates/sim-core/src/strategy/statecraft/org/life.rs | org_tendencies | GRC
 rule | crates/sim-core/src/strategy/statecraft/org/tendencies.rs | org_shanghai_grows | CHN KGZ MNG RUS TJK TKM UZB
@@ -54,7 +48,6 @@ fact | crates/sim-core/src/strategy/nuclear/opening.rs | SMALLER | ISR PAK
 fact | crates/sim-core/src/strategy/nuclear/opening.rs | opening | BEL BRA CHN DEU FRA GBR IND ITA JPN NLD PRK RUS TUR USA ZAF
 fact | crates/sim-core/src/strategy/nuclear/opening.rs | opening_treaty | RUS USA
 fact | crates/sim-core/src/strategy/politics/chambers.rs | H | BRA CHN CUB DEU FRA GBR IND IRN JPN PRK RUS SAU USA ZAF
-fact | crates/sim-core/src/strategy/politics/elections.rs | opening_president | FRA IRN POL
 fact | crates/sim-core/src/strategy/politics/elections.rs | TERM_LIMITS | BRA KOR RUS UKR USA ZAF
 fact | crates/sim-core/src/strategy/politics/elections.rs | expected_turnout | BRA DEU GBR IND USA ZAF
 fact | crates/sim-core/src/strategy/politics/engine.rs | full_name | CHN JPN MMR PRK

@@ -10,7 +10,17 @@ struct OpeningFile {
     plain: BTreeMap<String, PlainFacts>,
     /// Personal rulers whose written term is that of a president.
     president_terms: Vec<String>,
+    /// Presidents whose party did not lead the government on the first day.
+    presidents: BTreeMap<String, OpeningPresident>,
+    /// Members of an electoral college, where it is not simply the size of parliament.
+    electors: BTreeMap<String, i32>,
     judged: Judgements,
+}
+#[derive(Deserialize)]
+struct OpeningPresident {
+    party: PartyId,
+    #[cfg(test)]
+    source: String,
 }
 #[derive(Deserialize)]
 struct PlainFacts {
@@ -82,6 +92,19 @@ pub(in crate::strategy) fn written_article(
 pub(in crate::strategy) fn term_of_a_president(id: &CountryId) -> bool {
     file().president_terms.contains(&id.0)
 }
+/// The party of a president who did not belong to the governing one on the first day.
+pub(in crate::strategy) fn rival_opening_president(id: &CountryId) -> Option<PartyId> {
+    file().presidents.get(&id.0).map(|p| p.party.clone())
+}
+/// The electors a country is known to have; others have one for each seat in parliament.
+pub(in crate::strategy) fn known_electors(id: &CountryId) -> Option<i32> {
+    file().electors.get(&id.0).copied()
+}
+/// Whom the government answers to on the first day.
+pub(in crate::strategy) fn opening_answers(id: &CountryId, regime: &Regime) -> Provision {
+    written_article(id, Article::Answers, regime)
+        .unwrap_or_else(|| Provision::usual(Article::Answers, regime))
+}
 /// Where the opening articles of a country come from: a link and a remark.
 pub fn constitution_source(id: &CountryId) -> Option<(&'static str, &'static str)> {
     file()
@@ -99,12 +122,15 @@ impl Provision {
             P::Republic => elected || *regime == R::Personalist,
             P::ConstitutionalCrown => elected,
             P::RulingCrown | P::ToCrown => *regime == R::AbsoluteMonarchy,
-            P::ReligiousState | P::ToClergy | P::ChosenByClergy => *regime == R::Theocracy,
+            P::ReligiousState | P::ToClergy | P::ClergyAndPresident | P::ChosenByClergy => {
+                *regime == R::Theocracy
+            }
             P::PartyState | P::ToParty => *regime == R::SingleParty,
             P::ArmyState | P::ToArmy => *regime == R::Military,
             P::ToParliament => *regime == R::Parliamentary,
             P::ToPresident => *regime == R::Presidential,
-            P::ToBoth => *regime == R::SemiPresidential,
+            P::ToBoth | P::PresidentLeads => *regime == R::SemiPresidential,
+            P::Electors => matches!(regime, R::Presidential | R::SemiPresidential),
             P::ToLeader => *regime == R::Personalist,
             P::PopularVote | P::ChosenByAssembly => elected || *regime == R::Personalist,
             P::Hereditary => elected || *regime == R::AbsoluteMonarchy,
@@ -240,7 +266,7 @@ fn reigning(id: &CountryId, regime: &Regime) -> Option<Provision> {
 }
 /// The term the electoral calendar of a country already follows.
 fn known_term(id: &CountryId, regime: &Regime) -> Option<Provision> {
-    let office = term_office(id, regime);
+    let office = term_office(id, regime, opening_answers(id, regime));
     let known = power_kit(&id.0)?.terms.iter().find(|t| t.office == office);
     known.map(|t| Provision::term_of(t.years))
 }
@@ -313,6 +339,16 @@ mod tests {
     fn the_file_answers_every_question_and_nothing_else() {
         let f = file();
         assert_eq!(f.countries.len(), 55);
+        // A president named in the file belongs to a party of the country, not to the one
+        // that governs.
+        let world = Content::grand_strategy_world().unwrap();
+        for (code, p) in &f.presidents {
+            let d = world.country(&CountryId(code.clone())).expect(code);
+            assert!(d.parties.iter().any(|x| x.id == p.party), "{code}");
+            assert_ne!(d.ruling_party, p.party, "{code}");
+            assert!(p.source.starts_with("https://"), "{code}");
+        }
+        assert!(f.electors.values().all(|n| *n > 0));
         let j = &f.judged;
         for list in [
             &j.elections,

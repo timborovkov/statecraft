@@ -555,6 +555,9 @@ impl World {
             let d = content.country(id).expect("country");
             self.polity_mut(id).rebuild_houses(d, to);
         }
+        if to.article() == Article::Answers {
+            self.follow_answers(id);
+        }
         self.fit_laws(id);
         self.refresh_crown(id);
     }

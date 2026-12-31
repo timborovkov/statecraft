@@ -55,12 +55,15 @@ pub enum Provision {
     ToParliament,
     ToPresident,
     ToBoth,
+    PresidentLeads,
     ToParty,
     ToCrown,
     ToClergy,
+    ClergyAndPresident,
     ToArmy,
     ToLeader,
     PopularVote,
+    Electors,
     ChosenByAssembly,
     Hereditary,
     ChosenByParty,
@@ -148,12 +151,15 @@ impl Provision {
         Self::ToParliament,
         Self::ToPresident,
         Self::ToBoth,
+        Self::PresidentLeads,
         Self::ToParty,
         Self::ToCrown,
         Self::ToClergy,
+        Self::ClergyAndPresident,
         Self::ToArmy,
         Self::ToLeader,
         Self::PopularVote,
+        Self::Electors,
         Self::ChosenByAssembly,
         Self::Hereditary,
         Self::ChosenByParty,
@@ -238,12 +244,15 @@ impl Provision {
             Self::ToParliament => "Parliament",
             Self::ToPresident => "The voters, at fixed dates",
             Self::ToBoth => "President and parliament",
+            Self::PresidentLeads => "President above parliament",
             Self::ToParty => "The ruling party",
             Self::ToCrown => "The crown",
             Self::ToClergy => "Religious authorities",
+            Self::ClergyAndPresident => "Clergy, beside an elected president",
             Self::ToArmy => "The army command",
             Self::ToLeader => "The leader",
             Self::PopularVote => "Popular vote",
+            Self::Electors => "Electoral college",
             Self::ChosenByAssembly => "Chosen by an assembly",
             Self::Hereditary => "Hereditary",
             Self::ChosenByParty => "Chosen by the ruling party",
@@ -416,7 +425,7 @@ const fn value(
     }
 }
 /// Every value, in `Provision::ALL` order.
-static PROVISIONS: [ProvisionDefinition; 87] = [
+static PROVISIONS: [ProvisionDefinition; 90] = [
     value(
         Article::Form,
         "No office of state is inherited.",
@@ -473,6 +482,12 @@ static PROVISIONS: [ProvisionDefinition; 87] = [
     ),
     value(
         Article::Answers,
+        "An elected president appoints and dismisses the government; the chamber can object.",
+        [1, 0, 0, 0, 1, 1, 0, 0],
+        [1, 0, 0, 2, -1, 0],
+    ),
+    value(
+        Article::Answers,
         "The party leadership appoints and dismisses ministers.",
         [-1, 1, 0, -1, 0, 2, -1, -2],
         [-3, -2, -1, 2, -1, -1],
@@ -491,6 +506,12 @@ static PROVISIONS: [ProvisionDefinition; 87] = [
     ),
     value(
         Article::Answers,
+        "Voters elect a president from vetted candidates. Clergy can overrule and dismiss officials.",
+        [0, 0, 1, -1, 0, 0, 1, -1],
+        [0, -1, 3, 0, -1, 0],
+    ),
+    value(
+        Article::Answers,
         "The military council appoints and dismisses ministers.",
         [0, -1, 0, -1, 2, 0, 0, -2],
         [-3, -2, 0, 2, -1, -1],
@@ -506,6 +527,12 @@ static PROVISIONS: [ProvisionDefinition; 87] = [
         "Citizens elect the head of state.",
         [0, 1, 1, 0, 0, 0, 0, 1],
         [2, 0, 0, 1, -2, 0],
+    ),
+    value(
+        Article::HeadChoice,
+        "Each region chooses electors, and the electors name the president. The winner may have fewer votes.",
+        [0, 0, 1, 0, 0, 0, 0, 0],
+        [1, 0, 0, 0, -1, 2],
     ),
     value(
         Article::HeadChoice,

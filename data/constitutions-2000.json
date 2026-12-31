@@ -40,7 +40,7 @@
    "provisions": {
     "form": "republic",
     "answers": "to_president",
-    "head_choice": "popular_vote",
+    "head_choice": "electors",
     "head_powers": "governing",
     "term_length": "term_four",
     "term_limit": "two_terms",
@@ -146,7 +146,7 @@
   "RUS": {
    "provisions": {
     "form": "republic",
-    "answers": "to_both",
+    "answers": "president_leads",
     "head_choice": "popular_vote",
     "head_powers": "governing",
     "term_length": "term_four",
@@ -180,7 +180,7 @@
     "amendment"
    ],
    "source": "https://www.constituteproject.org/constitution/Russia_2014",
-   "note": "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them. Article 125 lets the Constitutional Court strike down any federal law; limited review is entered because judges mostly deferred to those in power.",
+   "note": "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them. Article 125 lets the Constitutional Court strike down any federal law; limited review is entered because judges mostly deferred to those in power. Article 83 lets the president accept the resignation of the government at any time and Article 117 lets the president dismiss it.",
    "estimates": {
     "crown": 220,
     "autonomy": 500,
@@ -406,7 +406,7 @@
   "IRN": {
    "provisions": {
     "form": "religious_state",
-    "answers": "to_clergy",
+    "answers": "clergy_and_president",
     "head_choice": "chosen_by_clergy",
     "head_powers": "governing",
     "term_length": "term_four",
@@ -433,7 +433,7 @@
     "religion"
    ],
    "source": "https://www.constituteproject.org/constitution/Iran_1989",
-   "note": "The Guardian Council reviews laws for conformity with Islam, which is not review by courts. The term and its limit are those of the elected president; the Leader has neither. An amendment starts with the Leader, passes a council and needs a referendum.",
+   "note": "The Guardian Council reviews laws for conformity with Islam, which is not review by courts. The term and its limit are those of the elected president; the Leader has neither. An amendment starts with the Leader, passes a council and needs a referendum. Voters elect the president from candidates the Guardian Council admits (Articles 99 and 114).",
    "estimates": {
     "crown": 220,
     "autonomy": 350,
@@ -687,7 +687,7 @@
   "UKR": {
    "provisions": {
     "form": "republic",
-    "answers": "to_both",
+    "answers": "president_leads",
     "head_choice": "popular_vote",
     "head_powers": "governing",
     "term_length": "term_five",
@@ -711,7 +711,7 @@
    },
    "entrenched": [],
    "source": "https://www.constituteproject.org/constitution/Ukraine_2019",
-   "note": "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Article 150 lets that court strike down any law; limited review is entered because judges mostly deferred to lawmakers. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them.",
+   "note": "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Article 150 lets that court strike down any law; limited review is entered because judges mostly deferred to lawmakers. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them. As it stood in 2000, Article 106 let the president end the authority of the prime minister (https://hrlibrary.umn.edu/research/ukraine-constitution.html).",
    "estimates": {
     "crown": 50,
     "autonomy": 450,
@@ -1144,7 +1144,7 @@
   "LKA": {
    "provisions": {
     "form": "republic",
-    "answers": "to_both",
+    "answers": "president_leads",
     "head_choice": "popular_vote",
     "head_powers": "governing",
     "term_length": "term_six",
@@ -1175,7 +1175,7 @@
     "amendment"
    ],
    "source": "https://www.constituteproject.org/constitution/Sri_Lanka_2015?lang=en",
-   "note": "Text of 1978, with terms of six years for president and parliament. Judges examine bills, not laws already passed. Buddhism has the foremost place. Provincial councils exist since 1987. A referendum is also needed to change the unitary state, the place of Buddhism, freedom of belief or the ban on torture, or to lengthen terms beyond six years.",
+   "note": "Text of 1978, with terms of six years for president and parliament. Judges examine bills, not laws already passed. Buddhism has the foremost place. Provincial councils exist since 1987. A referendum is also needed to change the unitary state, the place of Buddhism, freedom of belief or the ban on torture, or to lengthen terms beyond six years. Until the nineteenth amendment of 2015, Article 47 let the president remove the prime minister in writing (https://www.ft.lk/Opinion-and-Issues/Tenure-of-Prime-Minister-s-office-pre-19th-Amendment/44-653312).",
    "estimates": {
     "crown": 100,
     "autonomy": 600,
@@ -1580,7 +1580,7 @@
   "DZA": {
    "provisions": {
     "form": "republic",
-    "answers": "to_both",
+    "answers": "president_leads",
     "head_choice": "popular_vote",
     "head_powers": "governing",
     "term_length": "term_five",
@@ -2595,6 +2595,31 @@
   "UGA",
   "UZB"
  ],
+ "presidents": {
+  "FRA": {
+   "party": "FRA:rpr",
+   "source": "https://en.wikipedia.org/wiki/1997_French_legislative_election"
+  },
+  "IRN": {
+   "party": "IRN:reform",
+   "source": "https://en.wikipedia.org/wiki/1997_Iranian_presidential_election"
+  },
+  "MNG": {
+   "party": "MNG:mprp",
+   "source": "https://en.wikipedia.org/wiki/Natsagiin_Bagabandi"
+  },
+  "POL": {
+   "party": "POL:sld",
+   "source": "https://en.wikipedia.org/wiki/Aleksander_Kwa%C5%9Bniewski"
+  },
+  "STP": {
+   "party": "STP:ida",
+   "source": "https://en.wikipedia.org/wiki/Independent_Democratic_Action"
+  }
+ },
+ "electors": {
+  "USA": 538
+ },
  "judged": {
   "elections": [
    {

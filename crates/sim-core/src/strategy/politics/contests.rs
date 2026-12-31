@@ -120,7 +120,8 @@ impl World {
     ) {
         if office == ElectedOffice::Circle {
             self.hold_circle(id);
-        } else if self.appointed_house(id) {
+        } else if office != ElectedOffice::Presidency && self.appointed_house(id) {
+            // A president is voted for even where the ruler names the assembly.
             self.renew_appointments(id, office);
         } else if self.vetted_vote(id) {
             self.hold_vetted_vote(content, id, office);
@@ -345,6 +346,7 @@ impl World {
                 regions: vec![],
                 exit_poll: vec![],
                 winner: a.winner,
+                electors: false,
                 decider: None,
                 trusted: false,
             },

@@ -28,9 +28,12 @@ impl Provision {
 }
 /// The office whose term the constitution sets: a president who is elected apart from
 /// parliament, otherwise parliament.
-pub(in crate::strategy) fn term_office(id: &CountryId, regime: &Regime) -> ElectedOffice {
-    if matches!(regime, Regime::Presidential | Regime::SemiPresidential)
-        || id.0 == "IRN" && *regime == Regime::Theocracy
+pub(in crate::strategy) fn term_office(
+    id: &CountryId,
+    regime: &Regime,
+    answers: Provision,
+) -> ElectedOffice {
+    if elects_president(regime, answers)
         || *regime == Regime::Personalist && term_of_a_president(id)
     {
         ElectedOffice::Presidency
@@ -66,7 +69,17 @@ pub(in crate::strategy) fn served_before_2000(id: &CountryId, years: u16) -> Opt
     };
     Some(full.saturating_sub(next.units()) + earlier)
 }
+/// Whether voters choose a president, apart from the vote on parliament.
+pub(in crate::strategy) fn elects_president(regime: &Regime, answers: Provision) -> bool {
+    matches!(regime, Regime::Presidential | Regime::SemiPresidential)
+        || answers == Provision::ClergyAndPresident
+}
 impl World {
+    /// The office whose term the constitution of this country sets today.
+    fn office_with_term(&self, id: &CountryId) -> ElectedOffice {
+        let answers = self.provision(id, Article::Answers);
+        term_office(id, &self.polity(id).regime, answers)
+    }
     /// Years the constitution gives an office, if it says anything about it.
     pub(in crate::strategy) fn written_term(
         &self,
@@ -74,7 +87,7 @@ impl World {
         office: ElectedOffice,
     ) -> Option<u16> {
         let b = self.basic_law(id)?;
-        (term_office(id, &self.polity(id).regime) == office)
+        (self.office_with_term(id) == office)
             .then(|| b.provision(Article::TermLength).term_years())
             .flatten()
     }
@@ -86,7 +99,8 @@ impl World {
         to: Provision,
     ) -> Option<(CampaignDay, CampaignDay)> {
         let p = self.politics_of(id)?;
-        let office = term_office(id, &p.regime);
+        self.basic_law(id)?;
+        let office = self.office_with_term(id);
         let more = to
             .term_years()?
             .checked_sub(self.written_term(id, office)?)
@@ -107,28 +121,13 @@ impl World {
     pub(in crate::strategy) fn own_term(&self, id: &CountryId, to: Provision) -> bool {
         self.polity(id).regime.competitive() && self.postponed_vote(id, to).is_some()
     }
-    /// A national reform that shortens the presidency writes the new term into the
-    /// constitution, so that text and electoral calendar agree.
-    pub(in crate::strategy) fn focus_sets_term(
-        &mut self,
-        content: &Content,
-        id: &CountryId,
-        focus: &str,
-    ) {
-        let long = self
-            .written_term(id, ElectedOffice::Presidency)
-            .is_some_and(|years| years > 5);
-        if focus == "fra_quinquennat" && long {
-            self.settle_amendment(content, id, Provision::TermFive, AmendRoute::Regular);
-        }
-    }
     /// Called before the article is written, while the old term still stands.
     pub(in crate::strategy) fn postpone_vote(&mut self, id: &CountryId, to: Provision) {
         let Some((now, then)) = self.postponed_vote(id, to) else {
             return;
         };
         let resented = self.own_term(id, to);
-        let office = term_office(id, &self.polity(id).regime);
+        let office = self.office_with_term(id);
         if self.deciding_office(id) == Some(office) {
             self.countries.get_mut(id).expect("country").next_election = Some(then);
             self.sync_calendar(id);
@@ -262,6 +261,96 @@ mod tests {
             Provision::TermFive
         );
         assert_eq!(world.written_term(&me, ElectedOffice::Presidency), Some(5));
+    }
+    fn elect(content: &Content, world: &mut World, id: &CountryId) -> ElectionResult {
+        world.countries.get_mut(id).unwrap().next_election = Some(world.day);
+        world.sync_calendar(id);
+        world.hold_deciding_election(content, id).unwrap();
+        world.countries.get_mut(id).unwrap().next_election = world.next_term(id);
+        world.sync_calendar(id);
+        let results = &world.polity(id).elections.results;
+        let last = |r: &&ElectionResult| r.office == ElectedOffice::Presidency;
+        results.iter().rev().find(last).unwrap().clone()
+    }
+    #[test]
+    fn any_republic_with_a_president_can_adopt_or_drop_an_electoral_college() {
+        for code in ["BRA", "RUS"] {
+            let (content, mut world, me) = campaign(code);
+            assert!(!elect(&content, &mut world, &me).electors);
+            world.settle_amendment(&content, &me, Provision::Electors, AmendRoute::Regular);
+            let result = elect(&content, &mut world, &me);
+            assert!(result.electors, "{code}");
+            let (first, a, _, b) = result.decider.unwrap();
+            assert_eq!(first, result.winner);
+            assert!(a >= b && a + b <= world.electors(&me), "{code}: {a} {b}");
+            world.validate(&content).unwrap();
+        }
+        let (content, mut world, me) = campaign("USA");
+        assert_eq!(world.electors(&me), 538);
+        assert!(elect(&content, &mut world, &me).electors);
+        world.settle_amendment(&content, &me, Provision::PopularVote, AmendRoute::Regular);
+        assert!(!elect(&content, &mut world, &me).electors);
+    }
+    #[test]
+    fn any_theocracy_can_have_or_abolish_an_elected_president() {
+        let content = Content::grand_strategy_world().unwrap();
+        let president = ElectedOffice::Presidency;
+        let mut world = World::new(&content, CountryId("AFG".into()), 7).unwrap();
+        let (afg, irn) = (CountryId("AFG".into()), CountryId("IRN".into()));
+        assert_eq!(world.polity(&afg).elections.next(president), None);
+        assert!(world.polity(&irn).elections.next(president).is_some());
+        let with = Provision::ClergyAndPresident;
+        world.settle_amendment(&content, &afg, with, AmendRoute::Regular);
+        world.settle_amendment(&content, &irn, Provision::ToClergy, AmendRoute::Regular);
+        let vote = CampaignDay::new(365);
+        assert_eq!(world.polity(&afg).elections.next(president), Some(vote));
+        assert!(world.polity(&afg).elections.president.is_some());
+        assert_eq!(world.polity(&irn).elections.next(president), None);
+        assert_eq!(world.polity(&irn).elections.president, None);
+        world.validate(&content).unwrap();
+        // Hold the vote tomorrow instead of simulating a year.
+        let calendar = &mut world.polity_mut(&afg).elections.calendar;
+        for c in calendar.iter_mut().filter(|c| c.office == president) {
+            c.day = CampaignDay::new(1);
+        }
+        calendar.sort_by_key(|c| (c.day, c.office));
+        world.advance(&content, DaySpan::new(2)).unwrap();
+        let held = &world.polity(&afg).elections.results;
+        assert!(held.iter().any(|r| r.office == president), "{held:?}");
+    }
+    #[test]
+    fn whoever_may_dismiss_the_cabinet_decides_which_vote_counts() {
+        for (code, to, office) in [
+            ("FRA", Provision::PresidentLeads, ElectedOffice::Presidency),
+            ("RUS", Provision::ToBoth, ElectedOffice::Lower),
+        ] {
+            let (content, mut world, me) = campaign(code);
+            assert_ne!(world.deciding_office(&me), Some(office), "{code}");
+            world.settle_amendment(&content, &me, to, AmendRoute::Regular);
+            assert_eq!(world.deciding_office(&me), Some(office), "{code}");
+            let day = world.polity(&me).elections.next(office);
+            assert_eq!(world.countries[&me].next_election, day, "{code}");
+            world.validate(&content).unwrap();
+        }
+    }
+    #[test]
+    fn an_older_save_takes_the_values_that_now_describe_it() {
+        let (content, mut world, me) = campaign("USA");
+        let irn = CountryId("IRN".into());
+        let fresh = world.clone();
+        let charters = &mut world.st_mut().charters;
+        charters.edition = 0;
+        let mut put = |id: &CountryId, p: Provision| {
+            let b = charters.countries.get_mut(id).unwrap();
+            b.provisions.insert(p.article(), p);
+        };
+        put(&me, Provision::PopularVote);
+        put(&irn, Provision::ToClergy);
+        put(&CountryId("RUS".into()), Provision::ToBoth);
+        put(&CountryId("UKR".into()), Provision::ToBoth);
+        let bytes = crate::persistence::encode(&world, &content).unwrap();
+        let loaded = crate::persistence::decode(&bytes, &content).unwrap();
+        assert_eq!(loaded.hash(), fresh.hash());
     }
     #[test]
     fn terms_served_before_the_campaign_count() {
