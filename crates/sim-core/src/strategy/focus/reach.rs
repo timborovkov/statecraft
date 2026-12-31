@@ -27,15 +27,30 @@ fn site_for(e: &EcoState, land: &str, good: usize) -> Option<(String, String)> {
     }
     best.map(|(_, p, k)| (p, k))
 }
-/// The goods that the missions of a plan still ask for.
-fn wanted(content: &Content, world: &World, id: &CountryId, plan: &FocusPlan) -> Vec<usize> {
+/// What the missions of a plan still ask for; every way counts where there are several.
+fn open_needs(
+    content: &Content,
+    world: &World,
+    id: &CountryId,
+    plan: &'static FocusPlan,
+) -> Vec<&'static FocusCondition> {
     let done = &world.nation(id).completed;
     let open = plan.focuses.iter().filter(|f| f.is_mission());
-    let mut goods: Vec<usize> = (open.filter(|f| !done.iter().any(|c| c == f.id)))
+    (open.filter(|f| !done.iter().any(|c| c == f.id)))
         .flat_map(|f| f.needs)
         .filter(|c| !world.focus_check(content, id, c).met)
+        .flat_map(|c| match c {
+            FocusCondition::Any(list) => list.iter(),
+            one => std::slice::from_ref(one).iter(),
+        })
+        .collect()
+}
+/// The goods that the missions of a plan still ask for.
+fn wanted(needs: &[&'static FocusCondition]) -> Vec<usize> {
+    let mut goods: Vec<usize> = (needs.iter())
         .filter_map(|c| match c {
             FocusCondition::Sells(g, _) | FocusCondition::Makes(g, _) => eco_table().good(g),
+            FocusCondition::Runs(k, _) => eco_table().kind(k).map(|k| eco_table().kinds[k].main),
             _ => None,
         })
         .collect();
@@ -61,8 +76,19 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
             }
         }
     }
-    seek_friends(content, world, id, plan, month);
-    let goods = wanted(content, world, id, plan);
+    let needs = open_needs(content, world, id, plan);
+    seek_friends(content, world, id, &needs, month);
+    let goods = wanted(&needs);
+    // Whoever wants less debt pays it back and does not build on credit.
+    let saves = (needs.iter()).any(|c| matches!(c, FocusCondition::DebtBelow(_)));
+    if saves {
+        let order = FinanceOrder::Instruct {
+            refinance: true,
+            term: BondTerm::Medium,
+            paydown: 300,
+        };
+        world.ai_order(content, id, StrategyAction::Finance(order));
+    }
     let e = &world.st().economy;
     let (Some(l), Some(b)) = (e.lands.get(&id.0), e.books.get(&id.0)) else {
         return;
@@ -79,7 +105,7 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
         let there = e.places_of(&id.0).filter_map(|p| p.building(k));
         (there.map(|b| b.size).sum::<i64>() / 2000).clamp(1, 20) as i32
     });
-    if weeks > 8 && now < 200 {
+    if weeks > 8 && now < 200 && !saves {
         let order = EcoOrder::Works { percent: now + 10 };
         world.ai_order(content, id, StrategyAction::Economy(order));
     }
@@ -102,18 +128,12 @@ fn seek_friends(
     content: &Content,
     world: &mut World,
     id: &CountryId,
-    plan: &FocusPlan,
+    needs: &[&'static FocusCondition],
     month: usize,
 ) {
     use FocusCondition as C;
-    let done = &world.nation(id).completed;
-    let open = plan.focuses.iter().filter(|f| f.is_mission());
-    let open: Vec<_> = (open.filter(|f| !done.iter().any(|c| c == f.id)))
-        .flat_map(|f| f.needs)
-        .filter(|c| !world.focus_check(content, id, c).met)
-        .collect();
     let mut orders = vec![];
-    for c in open {
+    for c in needs {
         match c {
             C::Friend(code, _) => {
                 let target = CountryId((*code).into());
@@ -128,9 +148,12 @@ fn seek_friends(
                     .map(|o| (world.st().opinion(o, id), o.clone()))
                     .collect();
                 near.sort_by(|a, b| b.cmp(a));
-                if let Some((_, target)) = near.into_iter().nth(month % 5) {
+                if let Some((_, target)) = near.into_iter().nth(month / 8 % 4) {
                     orders.push(StrategyAction::AssignEnvoy {
                         target: target.0.clone(),
+                    });
+                    orders.push(StrategyAction::SendAid {
+                        target: target.clone(),
                     });
                     let pact = Pact::Trade;
                     orders.push(StrategyAction::ProposePact { target, pact });
@@ -149,7 +172,7 @@ fn seek_friends(
                     })
                     .collect();
                 all.sort_by(|a, b| b.cmp(a));
-                if let Some((_, target)) = all.into_iter().nth(month % 6) {
+                if let Some((_, target)) = all.into_iter().nth(month / 8 % 4) {
                     orders.push(StrategyAction::AssignEnvoy {
                         target: target.clone(),
                     });
