@@ -175,6 +175,7 @@ pub(super) fn offer_terms(
             accept,
         })
     };
+    decisions::why_now(ui, &world.why_offer(content, offer));
     if let StatecraftOfferKind::Treaty(draft) = &offer.kind {
         two_lists(
             ui,
@@ -431,7 +432,11 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             );
         }
     }
-    if let Some(o) = s.offers.iter().min_by_key(|o| o.expires) {
+    let pressing = s.offers.iter();
+    if let Some(o) = pressing
+        .filter(|o| !world.offer_can_wait(content, o))
+        .min_by_key(|o| o.expires)
+    {
         add(
             "envelope",
             BRASS_BRIGHT,

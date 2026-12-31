@@ -7,10 +7,10 @@ use super::*;
 pub enum AlertTarget {
     Nation,
     Agendas,
+    /// Go through the papers that can wait, with [`decisions::open_tray`].
+    Tray,
     /// Reopen shelved decisions and proposals with [`decisions::reopen`].
     Decisions,
-    /// Take out the papers that wait, with [`decisions::open_waiting`].
-    Waiting,
     Envoys,
     Military,
     Treasury,
@@ -90,8 +90,11 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             );
         }
     }
-    let urgent = state.decisions.iter().filter(|d| !d.waits());
-    if let Some(first) = urgent.min_by_key(|d| d.expires) {
+    let pressing = state.decisions.iter();
+    if let Some(first) = pressing
+        .filter(|d| !world.decision_can_wait(d))
+        .min_by_key(|d| d.expires)
+    {
         let title = (world.decision_card(content, first))
             .map_or_else(|| "A decision".to_string(), |card| card.title);
         add(
@@ -105,32 +108,11 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             AlertTarget::Decisions,
         );
     }
-    let papers = state.decisions.iter().filter(|d| d.waits());
-    let count = papers.clone().count();
-    if let Some(first) = papers.min_by_key(|d| d.expires)
-        && let Some(card) = world.decision_card(content, first)
+    let pressing = state.proposals.iter();
+    if let Some(first) = pressing
+        .filter(|p| !world.proposal_can_wait(content, p))
+        .min_by_key(|p| p.expires)
     {
-        let more = match count {
-            1 => String::new(),
-            n => format!(" {} more to decide.", n - 1),
-        };
-        add(
-            "warning",
-            WARN,
-            if count == 1 {
-                sim_core::with_articles(&format!("Decide: {}", card.title))
-            } else {
-                format!("Decide on {count} matters at home")
-            },
-            sim_core::with_articles(&format!(
-                "{}: {} left. If you do not answer, nothing is done.{more}",
-                card.title,
-                span(days_left(world, first.expires))
-            )),
-            AlertTarget::Waiting,
-        );
-    }
-    if let Some(first) = state.proposals.iter().min_by_key(|p| p.expires) {
         add(
             "envelope",
             BRASS_BRIGHT,
@@ -141,6 +123,41 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 span(days_left(world, first.expires))
             ),
             AlertTarget::Decisions,
+        );
+    }
+    let papers = decisions::tray(content, world);
+    // One alert for the whole tray. A paper that costs something when it lapses leads it.
+    let grave = papers.iter().filter(|p| p.grave).count();
+    if let Some(first) = papers.iter().find(|p| p.grave).or(papers.first()) {
+        let more = match papers.len() {
+            1 => String::new(),
+            2 => " One more paper waits.".into(),
+            n => format!(" {} more papers wait.", n - 1),
+        };
+        let silence = if first.grave {
+            " If you do not answer, nothing is done."
+        } else {
+            ""
+        };
+        let (icon, color) = if first.grave {
+            ("warning", WARN)
+        } else {
+            ("stack", INFO)
+        };
+        add(
+            icon,
+            color,
+            match grave {
+                0 => "Papers that can wait".into(),
+                1 => format!("Decide: {}", first.title),
+                n => format!("Decide on {n} matters at home"),
+            },
+            format!(
+                "{}: {} left to answer.{silence}{more}",
+                first.title,
+                span(days_left(world, first.expires))
+            ),
+            AlertTarget::Tray,
         );
     }
     if c.arrears.0 > 0 {

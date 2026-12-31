@@ -350,6 +350,62 @@ fn every_answer_has_its_own_effects_where_it_was_given() {
     assert_eq!(silent.0.answer, Some(ReliefAnswer::Nothing));
     assert_eq!((silent.1, silent.3), (nothing.1, nothing.3));
 }
+/// Helping is always the player's own choice: whatever strikes, however hard, and whether the
+/// clock stops or not, silence does nothing.
+#[test]
+fn silence_never_helps_and_never_changes_the_rules() {
+    let only_silent = |card: &StoryCard| {
+        let mut silent = card.options.iter().filter(|o| o.silent);
+        let label = silent.next().expect("a default").label.clone();
+        assert!(silent.next().is_none(), "two defaults: {card:?}");
+        label
+    };
+    for code in ["CUB", "DEU", "IND", "CHN"] {
+        let (content, base) = world(3, code);
+        let me = base.player.clone();
+        let lapse = |w: &mut World| {
+            w.day = CampaignDay::new(w.day.units() + 30);
+            w.expire_offers(&content);
+            assert!(w.st().decisions.is_empty());
+        };
+        for size in 3..=5 {
+            for hazard in [Hazard::Quake, Hazard::Flood, Hazard::Drought] {
+                let mut w = base.clone();
+                w.st_mut().decisions.clear();
+                let id = report(&mut w, &content, hazard, size, 5000, 300);
+                let event = w.disaster_paper(id).unwrap().event.clone();
+                let card = w.shock_card(&content, &event).unwrap();
+                assert_eq!(only_silent(&card), "Do nothing", "{code} {size}");
+                let cash = w.countries[&me].available_cash();
+                lapse(&mut w);
+                let d = w.st().shocks.disaster(id).unwrap();
+                assert_eq!(d.answer, Some(ReliefAnswer::Nothing), "{code} {size}");
+                assert_eq!(w.countries[&me].available_cash(), cash, "{code} {size}");
+            }
+        }
+        for curb in [Curb::None, Curb::Advice, Curb::Restrict, Curb::Lockdown] {
+            for stage in ["here", "full"] {
+                let mut w = base.clone();
+                w.st_mut().decisions.clear();
+                let home = w.st().provinces_of(code).next().unwrap().0.to_string();
+                fever(&mut w, &content, &home, 220, 5000);
+                let id = w.st().shocks.outbreaks.last().unwrap().id;
+                w.set_curb(&me, curb);
+                w.shock_calls(&content, &format!("fever:{id}:{stage}"), true);
+                let event = w.st().decisions[0].event.clone();
+                let card = w.shock_card(&content, &event).unwrap();
+                assert_eq!(only_silent(&card), "Do nothing", "{code} {curb:?} {stage}");
+                lapse(&mut w);
+                assert_eq!(w.protection(&me).curb, curb, "{code} {stage}");
+                // Nor does a paper about an epidemic that is over.
+                w.shock_calls(&content, &event, true);
+                w.st_mut().shocks.outbreaks.clear();
+                lapse(&mut w);
+                assert_eq!(w.protection(&me).curb, curb, "{code} {stage}");
+            }
+        }
+    }
+}
 #[test]
 fn a_well_run_province_copes_better_alone() {
     let (_, w) = world(3, "IND");
