@@ -147,6 +147,13 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
         click(&ctx, &mut app, (1440.0, 940.0), game);
         assert_eq!(app.selected.0, *code);
     }
+    // Each of them is as likely as the others to be the one that is open at the start.
+    let mut opened = std::collections::BTreeSet::new();
+    for chance in 100..106 {
+        app.suggest_country(chance);
+        opened.insert(app.selected.0.clone());
+    }
+    assert_eq!(opened.len(), briefs::FIRST_CHOICES.len());
 }
 
 #[test]
