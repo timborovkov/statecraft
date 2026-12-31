@@ -144,13 +144,18 @@ impl World {
             PromiseGoal::Peace => false,
         }
     }
+    /// At war on the side that began it, for its own sake or a friend's.
+    fn attacks(&self, id: &CountryId) -> bool {
+        self.st().wars.iter().any(|w| w.attackers.contains(id))
+    }
     /// Whether nothing the government does can keep the promise any more.
     fn promise_lost(&self, content: &Content, p: &Promise) -> bool {
         match &p.goal {
             PromiseGoal::Peace => {
-                let state = self.st();
-                (state.wars.iter()).any(|w| w.attacker == p.by && w.started >= p.made)
-                    || (state.concluded.iter()).any(|w| w.attacker == p.by && w.started >= p.made)
+                // Nobody who is attacking somebody can promise this, so any attack is new.
+                self.attacks(&p.by)
+                    || (self.st().concluded.iter())
+                        .any(|w| w.attacker == p.by && w.started >= p.made)
             }
             PromiseGoal::Focus(key) => {
                 !self.nation(&p.by).completed.contains(key)
@@ -249,7 +254,10 @@ impl World {
                 YEAR,
             );
         }
-        offer(PromiseTo::Voters, PromiseGoal::Peace, 3 * YEAR);
+        let peaceful = !self.attacks(id);
+        if peaceful {
+            offer(PromiseTo::Voters, PromiseGoal::Peace, 3 * YEAR);
+        }
         if let Some(own) = self.own_party(id) {
             for f in &own.factions {
                 if polity.law(f.wants.category()) != f.wants && polity.law_open(f.wants).is_ok() {
@@ -268,7 +276,7 @@ impl World {
             if readiness < 80 {
                 let goal = PromiseGoal::Readiness((readiness + 15).min(90));
                 offer(to, goal, YEAR);
-            } else {
+            } else if peaceful {
                 offer(to, PromiseGoal::Peace, 3 * YEAR);
             }
         }

@@ -167,7 +167,7 @@ On the Promises page a government gives its word, with a date. Up to three promi
 | A wing of your own party or circle | Pass the law it wants. Breaking it splits a party; a ruler without voters loses loyalty in the inner circle |
 | An ally | Raise the readiness of the forces, or attack nobody |
 
-Giving your word helps at once. Keeping it earns more, and breaking it costs more than it ever brought and is remembered for two years. A promise of restraint counts for half as much as one that asks for work. The page shows how far each promise has come, the "What now?" list names the next step, and an alert appears when the date is near. Another government is not bound by the promises of the last one. Which promises are on offer and what they are worth are original design values.
+Giving your word helps at once. Keeping it earns more, and breaking it costs more than it ever brought and is remembered for two years. A promise of restraint counts for half as much as one that asks for work. The page shows how far each promise has come, the "What now?" list names the next step, and an alert appears when the date is near. Joining a friend's attack breaks a promise of peace as well. When another party takes over, promises made at home lapse, but allies hold the country to its word. Which promises are on offer and what they are worth are original design values.
 
 ## Standstill
 

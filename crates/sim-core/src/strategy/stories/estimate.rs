@@ -16,7 +16,8 @@ pub struct StoryEstimate {
     /// "In your favour: ... Against you: ..."
     pub because: String,
 }
-/// Clauses an adviser gives for one outcome before it becomes a list.
+/// Clauses an adviser gives for one outcome before it becomes a list. A loss is named
+/// beyond that: nobody may learn of a price only after paying it.
 const CLAUSES: usize = 3;
 
 /// A chance in words. The same word always covers the same range.
@@ -123,7 +124,7 @@ fn effect_clause(kind: EffectKind, up: bool, whom: &str) -> String {
 }
 impl Fx {
     /// The same consequence as [`Fx::tag`], as something that may happen.
-    fn clause(self, world: &World, content: &Content, id: &CountryId) -> Option<String> {
+    pub(super) fn clause(self, world: &World, content: &Content, id: &CountryId) -> Option<String> {
         // Nothing to say where the card itself has nothing to show.
         self.tag(world, content, id)?;
         let elected = world.polity_of(id).regime.competitive();
@@ -214,9 +215,13 @@ impl World {
     /// What could happen, in a few short sentences.
     fn outcome_words(&self, content: &Content, id: &CountryId, list: &[Fx]) -> String {
         let mut said: Vec<String> = vec![];
-        for clause in list.iter().filter_map(|f| f.clause(self, content, id)) {
+        for f in list {
+            let Some(clause) = f.clause(self, content, id) else {
+                continue;
+            };
             let clause = format!("{}.", capital(&with_articles(&clause)));
-            if said.len() < CLAUSES && !said.contains(&clause) {
+            let loss = f.tag(self, content, id).is_some_and(|t| t.tone < 0);
+            if (loss || said.len() < CLAUSES) && !said.contains(&clause) {
                 said.push(clause);
             }
         }
