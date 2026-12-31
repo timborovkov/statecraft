@@ -17,7 +17,11 @@ fn every_kind_of_government_has_a_full_table() {
         let mut names: Vec<_> = t.ministers.iter().map(|m| &m.name).collect();
         names.sort();
         names.dedup();
-        assert!(names.len() >= 6, "{player}: {names:?}");
+        assert_eq!(names.len(), 7, "{player}: {names:?}");
+        // Nobody should have to tell three Nigels apart.
+        let mut first: Vec<_> = names.iter().map(|n| n.split(' ').next()).collect();
+        first.dedup();
+        assert_eq!(first.len(), 7, "{player}: {names:?}");
         w.validate(&content).unwrap();
     }
 }
