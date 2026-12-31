@@ -867,3 +867,35 @@ fn a_situation_begins_a_storyline_and_takes_it_away_again() {
     world.drop_faded(&content, &id);
     assert!(world.storyline_of(&id).is_some());
 }
+
+/// A situation does not push in ahead of what the government is doing itself.
+#[test]
+fn a_policy_comes_before_a_situation() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("BRA".into());
+    let mut world = World::new(&content, id.clone(), 7).unwrap();
+    world.day = CampaignDay::new(20);
+    world.note_situations(&content, &id);
+    let begun = |world: &World, day: u32| {
+        let mut w = world.clone();
+        w.day = CampaignDay::new(day);
+        w.start_storyline(&content, &id);
+        let run = w.storyline_of(&id)?;
+        Some(run.cause.clone().unwrap().focus)
+    };
+    let found = begun(&world, 100).expect("a story out of a situation");
+    assert!(situations::situation(&found).is_some(), "{found}");
+    // While the plan is carried out, and in the weeks after that, it waits.
+    let focus = "growth_compact";
+    world.nation_mut(&id).agenda = Some(ActiveAgenda {
+        id: focus.into(),
+        started: CampaignDay::new(40),
+        ready: CampaignDay::new(105),
+    });
+    assert_eq!(begun(&world, 100), None);
+    world.nation_mut(&id).agenda = None;
+    world.day = CampaignDay::new(105);
+    world.focus_complete(&content, &id, focus);
+    assert_eq!(begun(&world, 110), None);
+    assert_eq!(begun(&world, 140).as_deref(), Some(focus));
+}
