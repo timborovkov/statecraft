@@ -701,7 +701,7 @@ impl World {
             }
             PartyOrder::Script { script } => {
                 self.preparing(id, false)?;
-                if self.appointed_house(id) {
+                if self.appoints_next(id) {
                     return Err("Nobody votes here: the ruler appoints the assembly.".into());
                 }
                 if self.vetted_vote(id) {
