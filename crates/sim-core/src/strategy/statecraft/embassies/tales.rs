@@ -5,6 +5,7 @@
 //! cold relations. Every tale is invented: no person, firm or real affair is named, and
 //! places are described only by what many countries there have.
 use super::*;
+use crate::strategy::roster::part_of_world;
 use TroubleKind as K;
 
 /// Whose embassy or citizen it is, seen from the player's desk.
@@ -356,27 +357,6 @@ pub(super) fn plain_tale(kind: TroubleKind, side: Side) -> &'static str {
             .map_or("", |t| t.text),
     }
 }
-/// The part of the world a power belongs to, in the terms of the smaller states.
-fn part_of_world(content: &Content, code: &str) -> String {
-    let base = match code {
-        "GBR" | "FRA" | "DEU" => "europe",
-        "RUS" => "eurasia",
-        "USA" => "north_america",
-        "CHN" | "JPN" | "PRK" => "east_asia",
-        "IND" => "south_asia",
-        "MMR" => "southeast_asia",
-        "SAU" | "IRN" => "middle_east",
-        "ZAF" => "africa",
-        "BRA" => "latin_america",
-        "CUB" => "caribbean",
-        _ => crate::strategy::roster::home_region(code),
-    };
-    if !base.is_empty() {
-        return base.into();
-    }
-    let rules = content.strategy.as_ref();
-    (rules.and_then(|r| r.minor(code))).map_or(String::new(), |m| m.region.clone())
-}
 impl World {
     /// The versions that fit these two countries and were not told in recent years.
     pub(super) fn fresh_tales(
@@ -392,7 +372,7 @@ impl World {
         } else {
             (Home, owner)
         };
-        let region = part_of_world(content, &them.0);
+        let region = part_of_world(content, &them.0).unwrap_or_default();
         let opinion = self.st().opinion(me, them);
         let today = self.day.units();
         let told = |t: &Tale| {
@@ -401,7 +381,7 @@ impl World {
         TALES
             .iter()
             .filter(|t| t.kind == kind && t.side == side)
-            .filter(|t| t.places.is_empty() || t.places.contains(&region.as_str()))
+            .filter(|t| t.places.is_empty() || t.places.contains(&region))
             .filter(|t| t.mood.fits(opinion) && !told(t))
             .collect()
     }

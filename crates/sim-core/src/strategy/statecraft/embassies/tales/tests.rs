@@ -4,8 +4,8 @@ use std::collections::BTreeSet;
 fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
-fn world(content: &Content, seed: u64) -> World {
-    World::new(content, id("GBR"), seed).unwrap()
+fn world(content: &Content, player: &str, seed: u64) -> World {
+    World::new_scenario(content, id(player), seed, crate::Scenario::Sandbox).unwrap()
 }
 /// Open one incident with a fixed opinion and take it off the desk again.
 fn incident(w: &mut World, c: &Content, kind: TroubleKind, owner: &str, host: &str) -> Trouble {
@@ -32,14 +32,29 @@ fn every_version_is_written_out_and_fits_a_place_that_exists() {
             assert!(rules.regions.contains_key(*place), "{}: {place}", t.id);
         }
     }
-    let world = world(&content, 1);
-    for code in world.countries.keys() {
-        let region = part_of_world(&content, &code.0);
-        assert!(
-            rules.regions.contains_key(&region),
-            "{} in {region:?}",
-            code.0
-        );
+}
+
+#[test]
+fn every_playable_country_has_fresh_versions() {
+    let content = Content::grand_strategy_world().unwrap();
+    let rules = content.strategy.as_ref().unwrap();
+    let mut w = world(&content, "GBR", 1);
+    let all: Vec<_> = w.countries.keys().cloned().collect();
+    assert!(all.len() > 150);
+    for (i, me) in all.iter().enumerate() {
+        let region = part_of_world(&content, &me.0).unwrap_or_default();
+        assert!(rules.regions.contains_key(region), "{} in {region:?}", me.0);
+        w.player = me.clone();
+        for step in [1, 40, 97] {
+            let them = &all[(i + step) % all.len()];
+            // A quiet word is for governments that do not get on.
+            for kind in TroubleKind::ALL.iter().filter(|k| **k != K::QuietWord) {
+                for (owner, host) in [(me, them), (them, me)] {
+                    let fresh = w.fresh_tales(&content, *kind, owner, host);
+                    assert!(fresh.len() >= 2, "{kind:?}: {} in {}", owner.0, host.0);
+                }
+            }
+        }
     }
 }
 
@@ -69,29 +84,34 @@ fn every_kind_has_versions_for_every_part_of_the_world() {
 
 #[test]
 fn no_version_comes_twice_within_years_and_campaigns_differ() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut first = vec![];
-    for seed in 0..12 {
-        let mut w = world(&content, seed);
+    // Large and small, free and closed, from every part of the world.
+    let pairs = [
+        ("GBR", "FRA"),
+        ("CUB", "USA"),
+        ("NGA", "GHA"),
+        ("IND", "PAK"),
+    ];
+    for seed in 0..8 {
+        let (me, host) = pairs[seed as usize % pairs.len()];
+        let mut w = world(&content, me, seed);
         let mut told = vec![];
         while !w
-            .fresh_tales(&content, K::Accident, &id("GBR"), &id("FRA"))
+            .fresh_tales(&content, K::Accident, &id(me), &id(host))
             .is_empty()
         {
-            let t = incident(&mut w, &content, K::Accident, "GBR", "FRA");
+            let t = incident(&mut w, &content, K::Accident, me, host);
             told.push(t.tale.expect("a version"));
         }
         let kinds: BTreeSet<_> = told.iter().collect();
         assert_eq!(kinds.len(), told.len(), "repeated: {told:?}");
         // With everything told, a new affair is reported without a story of its own.
-        assert_eq!(
-            incident(&mut w, &content, K::Accident, "GBR", "FRA").tale,
-            None
-        );
+        assert_eq!(incident(&mut w, &content, K::Accident, me, host).tale, None);
         first.push(told);
         // Years later they may come back.
         w.day = CampaignDay::new(w.day.units() + TALE_YEARS * 365);
-        let again = incident(&mut w, &content, K::Accident, "GBR", "FRA");
+        let again = incident(&mut w, &content, K::Accident, me, host);
         assert!(again.tale.is_some());
     }
     let openings: BTreeSet<_> = first.iter().map(|t| &t[0]).collect();
@@ -101,7 +121,7 @@ fn no_version_comes_twice_within_years_and_campaigns_differ() {
 #[test]
 fn place_and_relationship_decide_which_versions_fit() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let mut w = world(&content, 3);
+    let mut w = world(&content, "GBR", 3);
     let ids = |w: &World, kind, host: &str| -> BTreeSet<&str> {
         let list = w.fresh_tales(&content, kind, &id("GBR"), &id(host));
         list.iter().map(|t| t.id).collect()
