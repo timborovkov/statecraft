@@ -5,7 +5,7 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str, seed: u64) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let world = World::new(&content, id(player), seed).unwrap();
     (content, world)
 }
@@ -116,7 +116,11 @@ fn every_power_opens_with_a_coherent_government() {
     for (code, p) in &world.strategy.as_ref().unwrap().politics.countries {
         assert_eq!(p.clout().iter().sum::<i32>(), 100, "{code:?}");
         assert!((2..=MAX_COALITION).contains(&p.coalition.len()), "{code:?}");
-        assert!(p.stage <= UnrestStage::Protests, "{code:?}");
+        // Streets are quiet or full of marchers, except where a war at home is older than the
+        // campaign.
+        let risings = &world.strategy.as_ref().unwrap().rebels.risings;
+        let fighting = risings.iter().any(|r| r.country == code.0);
+        assert!(p.stage <= UnrestStage::Protests || fighting, "{code:?}");
         for category in LawCategory::ALL {
             p.law(*category).suits(&p.regime).unwrap();
         }
@@ -659,7 +663,7 @@ fn balance() {
 
 #[test]
 fn a_president_leaves_when_the_constitution_allows_no_further_term() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let usa = CountryId("USA".into());
     let mut world = World::new(&content, CountryId("BRA".into()), 4).unwrap();
     let opening = world.countries[&usa].executive.clone();

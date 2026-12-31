@@ -812,7 +812,10 @@ pub fn signed(value: i64) -> String {
 pub use crate::sums::{cash, cents, count_in, dollars, money, told, with_dollars};
 /// "14 March 2001" from a campaign day.
 pub fn long_date(day: sim_core::CampaignDay) -> String {
-    let iso = sim_core::date(day);
+    long_date_of(&sim_core::date(day))
+}
+/// The same for a written date, 1997-05-02, which may lie before the campaign.
+pub fn long_date_of(iso: &str) -> String {
     let months = [
         "January",
         "February",

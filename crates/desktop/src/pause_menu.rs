@@ -359,9 +359,7 @@ impl GameApp {
         self.open_desk();
         self.tab = Tab::Overview;
         self.map.select_country(&self.selected);
-        if let Some(c) = self.content.country(&self.selected) {
-            self.map.focus(c.longitude as f32, c.latitude as f32, 2.4);
-        }
+        self.shell.focus = Some(self.selected.0.clone());
     }
     /// The campaign closes only after its manual save succeeds.
     pub(crate) fn quit_to_menu(&mut self) {

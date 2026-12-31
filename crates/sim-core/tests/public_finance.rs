@@ -5,7 +5,7 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id(player), 2000).unwrap();
     refill(&mut world);
     (content, world)
@@ -100,7 +100,10 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
     for o in credit_openings().filter(here) {
         let who = id(o.country);
         let share = world.debt_share(&content, &who);
-        assert!((share - o.debt * 100).abs() <= 2, "{}: {share}", o.country);
+        // Debt is kept in whole millions, which are more of a small economy.
+        let million = 10_000 / gdp(&content, o.country);
+        let off = (share - o.debt * 100).abs();
+        assert!(off <= 2 + million, "{}: {share}", o.country);
         assert_eq!(o.source.url().is_none(), o.source == CreditSource::Authored);
         // The ladder adds up, and nothing is left without a due day.
         let years: i64 = world.bond_calendar(&who).iter().map(|y| y.principal).sum();
@@ -688,7 +691,7 @@ fn sanctions_freeze_what_a_fund_keeps_abroad() {
 }
 #[test]
 fn every_system_of_rule_has_its_own_road_to_a_decision() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut roads = std::collections::BTreeSet::new();
     for n in &content.strategy.as_ref().unwrap().nations {
         let world = World::new(&content, n.country.clone(), 5).unwrap();
@@ -766,7 +769,7 @@ fn damaged_records_are_refused() {
 }
 #[test]
 fn a_busy_campaign_replays_to_the_same_world() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id("USA"), 9).unwrap();
     let issue = |world: &mut World, order| {
         let action = action(order);
@@ -807,7 +810,7 @@ fn earlier_packs_know_nothing_of_it() {
 }
 #[test]
 fn governments_look_after_their_money_for_three_years() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id("GBR"), 21).unwrap();
     let opening = world.clone();
     run(&mut world, &content, 1095);

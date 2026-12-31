@@ -445,3 +445,111 @@ fn far_fewer_days_stop_the_clock_than_carry_important_news() {
         assert!(halts[1] * 3 < halts[0] * 2, "{code}: {halts:?}");
     }
 }
+
+/// Every country the player can choose, not only those of the older pack.
+fn everyone() -> &'static Content {
+    static PACK: OnceLock<Content> = OnceLock::new();
+    PACK.get_or_init(|| Content::grand_strategy_world().unwrap())
+}
+
+#[test]
+fn an_envoy_is_said_to_win_only_a_state_that_could_follow() {
+    let content = everyone();
+    let (mut promises, mut plain) = (0, 0);
+    let mut world = World::new(content, CountryId("DEU".into()), 2000).unwrap();
+    for country in &content.countries {
+        world.player = country.id.clone();
+        let Some(suggest::Posting { code, follows }) = suggest::posting(content, &world) else {
+            continue;
+        };
+        let card = tour::lesson(tour::Step::Envoy, content, &world, "").unwrap();
+        assert_eq!(card.text.contains("follow your lead"), follows.is_some());
+        let Some(months) = follows else {
+            plain += 1;
+            continue;
+        };
+        promises += 1;
+        assert!(months > 0, "{} would win {code} at once", country.name);
+        let target = CountryId(code.clone());
+        let state = world.strategy.as_ref().unwrap();
+        assert!(!state.has_pact(&country.id, &target, Pact::Alliance));
+        if let Some(other) = content.country(&target) {
+            assert!(
+                other.gdp.units() * 5 <= country.gdp.units()
+                    && other.population.0 <= country.population.0,
+                "{} would lead {}",
+                country.name,
+                other.name
+            );
+        }
+    }
+    // Both wordings are met, by large and by small countries.
+    assert!(promises > 0 && plain > 0, "{promises} {plain}");
+}
+
+/// Draw until the camera rests.
+fn let_camera_rest(ctx: &egui::Context, app: &mut GameApp, clock: &mut f64) {
+    for n in 0..200 {
+        *clock += 0.05;
+        let _ = crate::testing::frame(
+            ctx,
+            egui::RawInput {
+                time: Some(*clock),
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1440.0, 900.0),
+                )),
+                ..Default::default()
+            },
+            |ui| app.render(ui),
+        );
+        // The first frames learn how much of the map the panels cover.
+        if n >= 2 && app.map.at_rest() {
+            return;
+        }
+    }
+    panic!("the camera never rests");
+}
+
+#[test]
+fn a_campaign_opens_and_loads_with_its_country_in_view() {
+    let dir = std::env::temp_dir().join(format!("statecraft-opening-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // Large and tiny, on both sides of the map, and without the detailed atlas.
+    for (code, atlas) in [("CAN", true), ("FJI", true), ("STP", false)] {
+        let ctx = egui::Context::default();
+        let mut clock = 0.0;
+        let mut app =
+            GameApp::from_context(&ctx, everyone().clone(), settings::Preferences::default());
+        theme::install(&ctx);
+        if atlas {
+            app.map.use_atlas();
+        }
+        app.save_path = dir
+            .join(format!("{code}-{atlas}.json"))
+            .display()
+            .to_string();
+        let me = CountryId(code.into());
+        let mut setup = new_game::Setup::new(everyone(), &me, 7, true).unwrap();
+        setup.save_path = app.save_path.clone();
+        app.begin_new_campaign(&setup, false).unwrap();
+        app.shell.announced.insert((0, "opening".into()));
+        let home = app.content.country(&me).unwrap();
+        let (longitude, latitude) = (home.longitude as f32, home.latitude as f32);
+        let_camera_rest(&ctx, &mut app, &mut clock);
+        let (at, open) = app.map.on_screen(longitude, latitude);
+        assert!(open.contains(at), "{code} opens at {at:?} of {open:?}");
+        // Close enough to read the country, not the whole world.
+        let zoom = app.map.camera.zoom;
+        assert!(zoom >= 1.6, "{code}: {zoom}");
+
+        app.save();
+        app.map.camera = Default::default();
+        app.load();
+        let_camera_rest(&ctx, &mut app, &mut clock);
+        let (at, open) = app.map.on_screen(longitude, latitude);
+        assert!(open.contains(at), "{code} loads at {at:?} of {open:?}");
+        assert!((app.map.camera.zoom - zoom).abs() < 0.1, "{code}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
