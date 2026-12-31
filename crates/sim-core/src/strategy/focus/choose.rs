@@ -540,7 +540,7 @@ impl World {
         // Or for an eighth more of its own than it makes now, measured by what it uses.
         let home = |good: &str| {
             let now = self.focus_home_share(id, good).clamp(0, 5000);
-            (now + (now / 8).max(5)).to_string()
+            (now + (now / 8).clamp(5, 20)).to_string()
         };
         let miners = self.focus_staff(id, &mine);
         let debt = self.focus_debt(content, id);
