@@ -130,7 +130,9 @@ impl World {
             ));
         } else if let Some(f) = table.and_then(|t| {
             let angry = |f: &&Former| matches!(f.fate, Fate::Rebel | Fate::Exile);
-            t.former.iter().find(angry)
+            // Nobody is their own ally: the leader of a wing is on the list already.
+            let new = |f: &&Former| found.iter().all(|x| x.0 != f.name);
+            t.former.iter().filter(new).find(angry)
         }) {
             found.push((
                 f.name.clone(),
@@ -450,6 +452,12 @@ impl World {
                                 f.leader = heir.clone();
                             }
                         }
+                        // In a struggle for power the wing puts up the next one.
+                        if let Some(s) = self.st_mut().leaders.struggles.get_mut(&me) {
+                            for c in s.claimants.iter_mut().filter(|c| &c.name == name) {
+                                c.name = heir.clone();
+                            }
+                        }
                     }
                     Camp::Minister(_) | Camp::Outcast(_) | Camp::Opposition(_) => {}
                 }
@@ -468,10 +476,6 @@ impl World {
         self.book_mut().ready = Some(CampaignDay::new(day.units() + 90));
         self.record_politics(&me, true, text);
         Ok(())
-    }
-    /// Strength of the best-placed rival, for others who tell stories about the home front.
-    pub fn strongest_rival(&self, content: &Content) -> Option<HomeRival> {
-        self.home_rivals(content).into_iter().next()
     }
     pub(in crate::strategy) fn rivals_validate(&self) -> Result<(), String> {
         let bad = self.st().rivals.iter().any(|(id, b)| {
@@ -594,11 +598,32 @@ mod tests {
         assert_eq!(t.former[0].fate, Fate::Prison);
         // Whoever moves up from the table to the top does not keep the desk.
         let mut risen = seated.clone();
-        risen.welcome(&content, &me, Arrival::Party, Some(name.clone()));
+        risen.welcome(&content, &me, Arrival::Circle, Some(name.clone()));
         risen.cabinet_daily(&content);
         let t = risen.cabinet_table().unwrap();
         assert!(t.ministers.iter().all(|m| m.name != name));
         assert!(t.former.iter().all(|f| f.name != name));
+        // Thrown out of the cabinet, they still lead their wing and are still one person.
+        let mut thrown = seated.clone();
+        let post = thrown.post_of(&name).unwrap();
+        thrown.vacate(post, Fate::Rebel);
+        assert_eq!(same(&thrown), 1);
+        // Nobody wins a struggle for power from a cell.
+        let mut torn = w.clone();
+        torn.polity_mut(&me).succession = 20;
+        torn.succeed(&content, &me, Arrival::Death).unwrap();
+        let claims = |w: &World, who: &str| {
+            let s = w.struggle_of(&me).unwrap();
+            s.claimants.iter().any(|c| c.name == who)
+        };
+        let other = torn.struggle_of(&me).unwrap().claimants[1].name.clone();
+        let locked = go(
+            &torn,
+            RivalOrder::Arrest {
+                name: other.clone(),
+            },
+        );
+        assert!(claims(&torn, &other) && !claims(&locked, &other));
         go(&w, RivalOrder::Discredit { name });
         // Where courts are free, nobody can be locked up for ambition.
         let (content, w) = campaign("GBR");
