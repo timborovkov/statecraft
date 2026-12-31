@@ -1,5 +1,6 @@
 //! Plays campaigns without a player and lists every change of leader, illness and struggle.
 //! `cargo run --release -p sim-core --example leader_trials -- GBR 730 1 2 3`
+//! With `SAVE=folder` every campaign is saved on its last day, to go on in the game.
 use sim_core::*;
 
 fn main() {
@@ -59,6 +60,10 @@ fn main() {
                     last = now.clone();
                 }
                 println!("{}", lines.join("\n"));
+                if let Ok(folder) = std::env::var("SAVE") {
+                    let path = format!("{folder}/{}-{seed}-day-{days}.json", world.player.0);
+                    persistence::save(path.as_ref(), &world, content).expect("saved");
+                }
             });
         }
     });
