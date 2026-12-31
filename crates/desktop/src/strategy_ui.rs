@@ -285,6 +285,7 @@ impl GameApp {
             && self.new_setup.is_none()
             && !self.shell.browse_saves
             && !self.welcome_waits()
+            && !self.tour_holds_letter()
         {
             if grand::decisions::blocking(ctx, &self.content, world) {
                 self.speed = 0;
@@ -340,7 +341,7 @@ impl GameApp {
                 .filter(|s| s.decision.is_some())
                 .map_or_else(String::new, |s| format!(" {}", s.lead));
             let text = sim_core::with_articles(&format!(
-                "It is 1 January 2000, and you lead the government of {country}.{first}\n\nYour ambition: {ambition}.{trouble}\n\nThe tour explains the main pages in short steps. If you know the game, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
+                "It is 1 January 2000, and you lead the government of {country}.{first}\n\nYour ambition: {ambition}.{trouble}\n\nThe tour is a few short steps. If you know the game, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
             ));
             let answer = grand::decisions::announcement(
                 ctx,

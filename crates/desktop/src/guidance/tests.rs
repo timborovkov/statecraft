@@ -172,10 +172,13 @@ fn lessons_fit_the_system_of_rule() {
     }
     for code in STARTS {
         let world = start(code);
-        for step in tour::Step::ALL {
+        let all = tour::Step::TOUR.into_iter().chain(tour::Step::NOTES);
+        for step in all {
             let lesson = tour::lesson(step, content(), &world, "Space");
+            // Only a country with a first situation has a letter on the first day.
             let Some(lesson) = lesson else {
-                panic!("{code} has no {step:?} lesson on the first day");
+                assert_eq!(step, tour::Step::Letter, "{code}");
+                continue;
             };
             assert!(lesson.text.len() < 190, "{step:?}: {}", lesson.text);
         }
@@ -189,9 +192,10 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
         let mut app = app(&ctx, start("DEU"));
         app.tour_start(true);
         let words = settle(&ctx, &mut app, size);
-        assert!(shows(&words, "Look around"), "{size:?}: {words:?}");
-        click(&ctx, &mut app, size, "Next");
-        assert!(shows(&settle(&ctx, &mut app, size), "Read your numbers"));
+        assert!(
+            shows(&words, "What a decision costs"),
+            "{size:?}: {words:?}"
+        );
         click(&ctx, &mut app, size, "Next");
         click(&ctx, &mut app, size, "Open the focus tree");
         assert!(app.tab == Tab::Agendas);
@@ -207,14 +211,102 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
         );
         app.carry_out(grand::Outcome::Order(suggest::begin(focus)));
         let words = settle(&ctx, &mut app, size);
-        assert!(shows(&words, "Send an envoy") && shows(&words, "Well done."));
+        assert!(shows(&words, "Let time run") && shows(&words, "Well done."));
         click(&ctx, &mut app, size, "End the tour");
         app.tab = Tab::Overview;
         let words = settle(&ctx, &mut app, size);
         assert!(shows(&words, "What now?") && !shows(&words, "End the tour"));
         app.tour_start(false);
-        assert!(shows(&settle(&ctx, &mut app, size), "Send an envoy"));
+        assert!(shows(&settle(&ctx, &mut app, size), "Let time run"));
     }
+}
+
+#[test]
+fn the_british_tour_solves_the_first_problem() {
+    for size in SIZES {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx, start("GBR"));
+        app.shell.announced.clear();
+        click(&ctx, &mut app, size, "Show me around");
+        // The letter waits until its price can be read.
+        let words = settle(&ctx, &mut app, size);
+        assert!(
+            shows(&words, "What a decision costs"),
+            "{size:?}: {words:?}"
+        );
+        assert!(!shows(&words, "The Hospitals Are Full"));
+        click(&ctx, &mut app, size, "Open the letter");
+        let words = settle(&ctx, &mut app, size);
+        assert!(
+            shows(&words, "The Hospitals Are Full"),
+            "{size:?}: {words:?}"
+        );
+        // Set aside, the letter stays the next step.
+        click(&ctx, &mut app, size, "Decide later");
+        assert!(shows(
+            &settle(&ctx, &mut app, size),
+            "Answer your first letter"
+        ));
+        click(&ctx, &mut app, size, "Open the letter");
+        assert!(shows(
+            &settle(&ctx, &mut app, size),
+            "The Hospitals Are Full"
+        ));
+        let world = app.world.as_ref().unwrap();
+        let decision = world.first_situation().unwrap().decision.unwrap();
+        let answer = StrategyAction::ResolveDecision {
+            decision,
+            option: 1,
+        };
+        app.carry_out(grand::Outcome::Order(answer));
+        // The next step leads towards a lasting answer.
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, "Choose a national focus") && shows(&words, "Well done."));
+        let world = app.world.as_ref().unwrap();
+        let goal = suggest::goal(content(), world).unwrap();
+        assert!(
+            words.iter().any(|(w, _)| w.contains(goal.name)),
+            "{words:?}"
+        );
+        assert_eq!(world.day.units(), 0, "all of it on the first day");
+        let first = suggest::focus(content(), world).unwrap().id;
+        let path = world.focus_path(content(), &world.player, goal.id);
+        assert!(path.contains(&first));
+        app.carry_out(grand::Outcome::Order(suggest::begin(first)));
+        assert!(shows(&settle(&ctx, &mut app, size), "Let time run"));
+        click(&ctx, &mut app, size, "Next");
+        assert!(shows(
+            &settle(&ctx, &mut app, size),
+            "The bill for the winter"
+        ));
+        click(&ctx, &mut app, size, "Start governing");
+        assert!(app.guidance.saved.finished && app.guidance.saved.notes);
+    }
+}
+
+#[test]
+fn a_page_explains_itself_once_when_it_is_first_opened() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("DEU"));
+    // Players who never asked for the tour are left alone.
+    app.tab = Tab::Research;
+    assert!(!shows(&settle(&ctx, &mut app, size), "Got it"));
+    app.guidance.saved.notes = true;
+    assert!(shows(&settle(&ctx, &mut app, size), "Start research"));
+    click(&ctx, &mut app, size, "Got it");
+    assert!(!shows(&settle(&ctx, &mut app, size), "Got it"));
+    // Politics has two notes, one after the other.
+    app.tab = Tab::Factions;
+    assert!(shows(&settle(&ctx, &mut app, size), "Stay in power"));
+    click(&ctx, &mut app, size, "Got it");
+    assert!(shows(&settle(&ctx, &mut app, size), "Propose a law"));
+    click(&ctx, &mut app, size, "No more notes");
+    app.tab = Tab::Industry;
+    assert!(!shows(&settle(&ctx, &mut app, size), "Got it"));
+    // Starting the tour again brings them all back.
+    app.tour_start(true);
+    assert!(app.guidance.saved.notes && app.guidance.saved.read.is_empty());
 }
 
 #[test]

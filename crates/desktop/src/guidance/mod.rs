@@ -125,6 +125,10 @@ pub struct Saved {
     pub step: Option<String>,
     pub running: bool,
     pub finished: bool,
+    /// Whether a short note explains a page when it is first needed.
+    pub notes: bool,
+    /// Notes the player has read.
+    pub read: Vec<String>,
     /// The list of next steps is folded to its title.
     pub folded: bool,
     /// Named anew when calmer news became the rule, so older files take the new default.
@@ -234,11 +238,14 @@ impl GameApp {
         if strategic && !self.occupied(ctx) {
             if self.guidance.saved.running {
                 self.tour_card(ctx, &marks);
+            } else if let Some(note) = self.note_due() {
+                self.note_card(ctx, note, &marks);
             } else {
                 self.advisor_board(ctx);
             }
         }
-        if strategic && self.guidance.saved.running {
+        let saved = &self.guidance.saved;
+        if strategic && (saved.running || saved.notes) {
             ctx.data_mut(|d| d.insert_temp(marks_id(), Marks::new()));
         }
         self.comfort_questions(ctx);

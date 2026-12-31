@@ -17,10 +17,16 @@ struct Opening {
     chain: &'static str,
     /// The situation in one or two sentences, for the welcome on the first day.
     lead: &'static str,
+    /// The focus that answers the problem in the long run.
+    goal: &'static str,
+    /// What the player can look forward to once the first card is answered.
+    ahead: &'static str,
 }
 static OPENINGS: &[Opening] = &[Opening {
     chain: "gbr_winter",
     lead: "Flu is filling the hospitals, and the health secretary is waiting for a decision today.",
+    goal: "gbr_hospitals",
+    ahead: "The bill for the winter reaches your desk in a few weeks.",
 }];
 
 pub(super) static CHAINS: &[Chain] = &[
@@ -73,6 +79,9 @@ pub(super) fn opens_the_campaign(chain: &str) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FirstSituation {
     pub lead: &'static str,
+    /// The focus that answers the problem in the long run.
+    pub goal: &'static str,
+    pub ahead: &'static str,
     /// The card that still waits for an answer.
     pub decision: Option<u64>,
 }
@@ -99,6 +108,8 @@ impl World {
         let waiting = self.st().decisions.iter().find(|d| d.event == first);
         Some(FirstSituation {
             lead: opening.lead,
+            goal: opening.goal,
+            ahead: opening.ahead,
             decision: waiting.map(|d| d.id),
         })
     }
@@ -114,6 +125,7 @@ mod tests {
             assert!(matches!(chain.scope, Scope::Nation(_)));
             assert!(chain.cause.is_empty(), "{}: it cannot wait", chain.id);
             assert!(o.lead.len() < 130 && o.lead.ends_with('.'));
+            assert!(o.ahead.len() < 80 && o.ahead.ends_with('.'));
         }
         assert_eq!(OPENINGS.len(), CHAINS.len());
     }
@@ -137,6 +149,11 @@ mod tests {
             let card = w.decision_card(&content, d).unwrap();
             assert_eq!(card.title, "The Hospitals Are Full");
             assert_eq!(card.options.len(), 4);
+            let goal = w.first_situation().unwrap().goal;
+            assert!(
+                !w.focus_path(&content, &w.player, goal).is_empty(),
+                "{goal}"
+            );
         }
         for code in ["FRA", "ZAF", "CHN"] {
             let (_, w) = play(code, 2000);

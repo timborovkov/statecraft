@@ -89,10 +89,14 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
 
 ### Finding your way
 
-- **Guided tour.** Offered on the opening card and in the Guide. Thirteen short steps point at
-  the real buttons, follow what you actually do and fit the way the country is ruled. Leave
-  at any step and pick it up later from the Guide. Progress is kept in
-  `saves/first-hour.progress`, outside the campaign.
+- **Guided tour.** Offered on the opening card and in the Guide. Its few steps solve the
+  [first problem of the country](stories.md#first-situations): what a decision costs, the letter itself,
+  the national focus that answers it in the long run, and the clock. In a country that opens without one,
+  the step about the letter is left out. Leave at any step and pick it up later from the Guide.
+- **Notes.** After the tour, a short note explains power, laws, building, research, envoys, deals and
+  trouble, each when you first open its page or first need it. It points at the real button and goes
+  once you have given the order or pressed "Got it". "No more notes" ends them. What you have read is
+  kept with the tour in `saves/first-hour.progress`, outside the campaign.
 - **What now?** The plate under the pennants lists up to five useful next steps, each with its
   reason. Click one to go there, or the heading to fold it.
 - **Why this number?** Point at a number in the top bar to see what makes it up and what

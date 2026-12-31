@@ -1,45 +1,50 @@
 //! The guided first campaign: one sentence at a time beside the real controls.
 //!
+//! The tour is short and solves the first problem of the country: what a decision costs,
+//! the letter itself, the focus that answers it in the long run, and the clock. Every
+//! other page has a note of its own that waits until the player first needs it.
+//!
 //! A step ends when the player has done the thing, in whatever way they liked. The
 //! guide never takes the pointer, stops the clock or gives an order by itself.
 use super::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
-    Map,
     Numbers,
+    Letter,
     Focus,
+    Clock,
+    Farewell,
     Envoy,
     Law,
     Build,
     Research,
     Deal,
-    Clock,
-    Letter,
     Power,
     Trouble,
-    Farewell,
 }
 impl Step {
-    pub const ALL: [Self; 13] = [
-        Self::Map,
+    /// The tour itself, in order.
+    pub const TOUR: [Self; 5] = [
         Self::Numbers,
+        Self::Letter,
         Self::Focus,
-        Self::Envoy,
+        Self::Clock,
+        Self::Farewell,
+    ];
+    /// What waits for its page, the more urgent first.
+    pub const NOTES: [Self; 7] = [
+        Self::Trouble,
+        Self::Power,
         Self::Law,
         Self::Build,
         Self::Research,
+        Self::Envoy,
         Self::Deal,
-        Self::Clock,
-        Self::Letter,
-        Self::Power,
-        Self::Trouble,
-        Self::Farewell,
     ];
     /// Written to the progress file.
     fn key(self) -> &'static str {
         match self {
-            Self::Map => "map",
             Self::Numbers => "numbers",
             Self::Focus => "agenda",
             Self::Envoy => "envoy",
@@ -55,13 +60,17 @@ impl Step {
         }
     }
     fn from_key(key: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|step| step.key() == key)
-    }
-    fn place(self) -> usize {
-        self as usize
+        Self::TOUR.into_iter().find(|step| step.key() == key)
     }
     fn next(self) -> Option<Self> {
-        Self::ALL.get(self.place() + 1).copied()
+        let place = Self::TOUR.iter().position(|step| *step == self)?;
+        Self::TOUR.get(place + 1).copied()
+    }
+    /// The steps of the tour in this campaign.
+    fn planned(world: &World) -> impl Iterator<Item = Self> {
+        let letter = world.first_situation().is_some();
+        let all = Self::TOUR.into_iter();
+        all.filter(move |step| letter || *step != Self::Letter)
     }
     /// Orders given before the guide got here count as done.
     fn task(self) -> Option<Task> {
@@ -105,6 +114,12 @@ fn elected(world: &World) -> bool {
         .politics_of(&world.player)
         .is_some_and(|p| p.regime.competitive())
 }
+/// The letter the campaign opened with has no answer yet.
+fn letter_waits(world: &World) -> bool {
+    world
+        .first_situation()
+        .is_some_and(|s| s.decision.is_some())
+}
 /// None when the step makes no sense today, such as a law while a bill is pending.
 pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Option<Lesson> {
     let me = &world.player;
@@ -121,24 +136,43 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
         spots,
     };
     Some(match step {
-        Step::Map => plain(
-            "Look around",
-            "Drag the map to move it and scroll to zoom in until the provinces show. Then click a country to see where it stands.".into(),
-            vec![],
-        ),
-        Step::Numbers => plain(
-            "Read your numbers",
-            "Rest the pointer on your free cash. Every number up here tells you what it is made of.".into(),
-            vec![Spot::Readout("coins".into())],
-        ),
+        Step::Numbers => {
+            let text = "Decisions cost money, influence or public support. Rest the pointer on a number up here to see what it is made of.";
+            let spots = vec![Spot::Readout("coins".into())];
+            if letter_waits(world) {
+                led(
+                    "What a decision costs",
+                    format!("{text} Then open your first letter: every answer shows its price."),
+                    "Open the letter".into(),
+                    Go::Alert(AlertTarget::Decisions),
+                    spots,
+                )
+            } else {
+                plain("What a decision costs", text.into(), spots)
+            }
+        }
+        Step::Letter => {
+            letter_waits(world).then_some(())?;
+            led(
+                "Answer your first letter",
+                "It waits under the envelope flag. If you leave it too long, your staff will choose.".into(),
+                "Open the letter".into(),
+                Go::Alert(AlertTarget::Decisions),
+                vec![Spot::Alerts],
+            )
+        }
         Step::Focus => {
             let focus = suggest::focus(content, world)?;
+            let why = match suggest::goal(content, world).filter(|g| g.id != focus.id) {
+                Some(goal) => format!(
+                    "{} is the first step towards {}, a lasting answer.",
+                    focus.name, goal.name
+                ),
+                None => format!("{} is a good first one.", focus.name),
+            };
             led(
                 "Choose a national focus",
-                format!(
-                    "Your government follows one step of its national plan at a time. {} is a good first one.",
-                    focus.name
-                ),
+                format!("Your government follows one step of its national plan at a time. {why}"),
                 "Open the focus tree".into(),
                 Go::Focus(focus.id),
                 vec![Spot::Order(Task::Focus), Spot::Ministry(Tab::Agendas)],
@@ -153,7 +187,11 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
                 "Send an envoy",
                 format!(
                     "Envoys win smaller states over, week by week. {name} could follow your lead in about {}.",
-                    if months <= 1 { "a month".into() } else { format!("{months} months") }
+                    if months <= 1 {
+                        "a month".into()
+                    } else {
+                        format!("{months} months")
+                    }
                 ),
                 format!("Go to {name}"),
                 Go::Posting(code),
@@ -186,12 +224,15 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
             let (what, _, why) = suggest::works(content, world)?;
             led(
                 "Build something",
-                format!("New works bring jobs, goods and tax. A good choice today: {}. {why}", what.to_lowercase()),
+                format!(
+                    "New works bring jobs, goods and tax. A good choice today: {}. {why}",
+                    what.to_lowercase()
+                ),
                 "Open industry".into(),
                 Go::Open(Tab::Industry),
                 vec![
                     Spot::Order(Task::Build),
-                    Spot::Choice("Build".into()),
+                    Spot::Choice("Construction".into()),
                     Spot::Ministry(Tab::Industry),
                 ],
             )
@@ -228,9 +269,7 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
                 let name = grand::name_of(content, &other.0);
                 led(
                     "Sign a deal",
-                    format!(
-                        "{name} would accept {words} today. A tick on the button means yes."
-                    ),
+                    format!("{name} would accept {words} today. A tick on the button means yes."),
                     format!("Go to {name}"),
                     Go::Country(other),
                     spots,
@@ -247,31 +286,11 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
         }
         Step::Clock => plain(
             "Let time run",
-            format!("{keys} starts and stops the clock, and 1 to 5 set the speed. Let a few days pass."),
+            format!(
+                "{keys} starts and stops the clock, and 1 to 5 set the speed. Let a few days pass. Meanwhile, drag the map and scroll to look closer."
+            ),
             vec![Spot::Clock],
         ),
-        Step::Letter => {
-            let state = world.strategy.as_ref()?;
-            let waiting = !(state.decisions.is_empty()
-                && state.proposals.is_empty()
-                && state.statecraft.offers.is_empty());
-            let text = "Sooner or later a letter stops the clock. Hover an answer to see what it does, then choose.";
-            if waiting {
-                led(
-                    "Answer a letter",
-                    text.into(),
-                    "Open the letter".into(),
-                    Go::Alert(AlertTarget::Decisions),
-                    vec![Spot::Alerts],
-                )
-            } else {
-                plain(
-                    "Answer a letter",
-                    format!("{text} Let time run until one comes."),
-                    vec![Spot::Clock],
-                )
-            }
-        }
         Step::Power => {
             let polity = world.politics_of(me)?;
             let text = if elected(world) {
@@ -310,12 +329,27 @@ pub fn lesson(step: Step, content: &Content, world: &World, keys: &str) -> Optio
                 None => plain("React to trouble", text.into(), vec![]),
             }
         }
-        Step::Farewell => plain(
-            "The country is yours",
-            "From now on, \"What now?\" lists the most useful next steps. The Guide explains every word, and there is no rush.".into(),
-            vec![Spot::Ministry(Tab::Guide)],
-        ),
+        Step::Farewell => {
+            let ahead = world
+                .first_situation()
+                .map_or_else(String::new, |s| format!("{} ", s.ahead));
+            plain(
+                "The country is yours",
+                format!(
+                    "{ahead}\"What now?\" lists the most useful next steps, and a short note explains each page when you first need it."
+                ),
+                vec![Spot::Ministry(Tab::Guide)],
+            )
+        }
     })
+}
+
+/// What the player pressed on a lesson.
+enum Press {
+    None,
+    Next,
+    End,
+    Go(Go),
 }
 
 #[derive(Default)]
@@ -326,8 +360,6 @@ pub struct Tour {
     /// Step the fields below were noted for.
     since: Option<Step>,
     from_day: u32,
-    from_country: Option<CountryId>,
-    from_tab: Option<Tab>,
     /// Since when the pointer has rested on a number, and whether that was enough.
     reading: Option<f64>,
     read: bool,
@@ -387,20 +419,24 @@ impl GameApp {
     pub(crate) fn tour_start(&mut self, from_beginning: bool) {
         let saved = &mut self.guidance.saved;
         if from_beginning || saved.step.is_none() {
-            saved.step = Some(Step::Map.key().into());
+            saved.step = Some(Step::Numbers.key().into());
+        }
+        if from_beginning {
+            saved.read.clear();
         }
         saved.running = true;
         saved.finished = false;
+        saved.notes = true;
         self.guidance.tour = Tour::default();
     }
     fn tour_step(&self) -> Step {
         let key = self.guidance.saved.step.as_deref();
-        key.and_then(Step::from_key).unwrap_or(Step::Map)
+        key.and_then(Step::from_key).unwrap_or(Step::Numbers)
     }
     fn tour_go_on(&mut self) {
         let saved = &mut self.guidance.saved;
         let step = saved.step.as_deref().and_then(Step::from_key);
-        match step.unwrap_or(Step::Map).next() {
+        match step.unwrap_or(Step::Numbers).next() {
             Some(next) => saved.step = Some(next.key().into()),
             None => {
                 saved.running = false;
@@ -419,8 +455,6 @@ impl GameApp {
             *tour = Tour {
                 since: Some(step),
                 from_day: day,
-                from_country: Some(self.selected.clone()),
-                from_tab: Some(self.tab),
                 praise: tour.praise,
                 height: tour.height,
                 ..Default::default()
@@ -430,13 +464,6 @@ impl GameApp {
             return suggest::ever(world, task);
         }
         match step {
-            Step::Map => {
-                // Powers and smaller states open in different places.
-                tour.from_country.as_ref() != Some(&self.selected)
-                    || (self.tab == Tab::Influence
-                        && self.shell.minor.is_some()
-                        && tour.from_tab != Some(Tab::Influence))
-            }
             Step::Numbers => {
                 let over = ctx.input(|i| i.pointer.hover_pos()).is_some_and(|at| {
                     marks
@@ -451,15 +478,21 @@ impl GameApp {
                 } else {
                     tour.reading = None;
                 }
-                tour.read && !over
+                // The button leads on when a letter waits; it should not open by surprise.
+                tour.read && !over && !letter_waits(world)
             }
             Step::Clock => day >= tour.from_day + 3,
-            Step::Power => self.tab == Tab::Factions && tour.from_tab != Some(Tab::Factions),
-            Step::Trouble => {
-                self.tab != Tab::Overview && tour.from_tab.is_some_and(|from| from != self.tab)
-            }
             _ => false,
         }
+    }
+    /// On the first day the tour says what a decision costs before the first letter opens.
+    pub(crate) fn tour_holds_letter(&self) -> bool {
+        self.guidance.saved.running
+            && self.tour_step() == Step::Numbers
+            && self
+                .world
+                .as_ref()
+                .is_some_and(|w| w.day.units() == 0 && letter_waits(w))
     }
     /// Where the card of a running tour stands.
     pub(crate) fn tour_rect(&self, ctx: &egui::Context) -> Option<Rect> {
@@ -471,6 +504,22 @@ impl GameApp {
         let height = self.guidance.tour.height.clamp(80.0, slot.height());
         Some(Rect::from_min_size(slot.min, vec2(slot.width(), height)))
     }
+    /// The words of a step, renewed when an order was given or ten days have passed:
+    /// advice that shifts with every passing day would be unreadable.
+    fn lesson_of(&mut self, step: Step) -> Option<Lesson> {
+        let world = self.world.as_ref()?;
+        let tour = &mut self.guidance.tour;
+        let (day, len) = (world.day.units(), world.journal.len());
+        let stale = tour
+            .key
+            .is_none_or(|(s, d, l)| s != step || l != len || day >= d + 10);
+        if stale {
+            let keys = self.preferences.active.pause.name();
+            tour.lesson = lesson(step, &self.content, world, keys);
+            tour.key = Some((step, day, len));
+        }
+        tour.lesson.clone()
+    }
     pub(super) fn tour_card(&mut self, ctx: &egui::Context, marks: &[(Spot, Rect)]) {
         let now = ctx.input(|i| i.time);
         let mut step = self.tour_step();
@@ -480,30 +529,99 @@ impl GameApp {
             step = self.tour_step();
         }
         // Steps that make no sense today are passed over.
-        let keys = self.preferences.active.pause.name().to_owned();
         let lesson = loop {
-            let Some(world) = &self.world else {
+            if self.world.is_none() {
                 return;
-            };
-            let key = (step, world.day.units(), world.journal.len());
-            // Advice that shifts with every passing day would be unreadable.
-            let stale = self
-                .guidance
-                .tour
-                .key
-                .is_none_or(|(s, day, len)| s != step || len != key.2 || key.1 >= day + 10);
-            if stale {
-                self.guidance.tour.lesson = lesson(step, &self.content, world, &keys);
-                self.guidance.tour.key = Some(key);
             }
-            if let Some(lesson) = &self.guidance.tour.lesson {
-                break lesson.clone();
+            if let Some(lesson) = self.lesson_of(step) {
+                break lesson;
             }
             self.tour_go_on();
             step = self.tour_step();
         };
-        let Some(slot) = self.guide_slot(ctx) else {
+        let progress = self.world.as_ref().map(|world| {
+            let steps: Vec<Step> = Step::planned(world).collect();
+            let place = steps.iter().position(|s| *s == step).unwrap_or(0);
+            (place, steps.len())
+        });
+        let last = step.next().is_none();
+        let next = if last { "Start governing" } else { "Next" };
+        let end = (!last).then_some(("End the tour", "You can pick it up again from the Guide."));
+        match self.lesson_board(ctx, step, &lesson, marks, progress, (next, end)) {
+            Press::None => {}
+            Press::Next => {
+                self.guidance.tour.praise = None;
+                self.tour_go_on();
+            }
+            Press::End => self.guidance.saved.running = false,
+            Press::Go(go) => {
+                if step == Step::Numbers {
+                    self.tour_go_on();
+                }
+                self.follow(ctx, go);
+            }
+        }
+    }
+    /// The note the open page still owes the player.
+    pub(super) fn note_due(&self) -> Option<Step> {
+        let saved = &self.guidance.saved;
+        let world = self.world.as_ref().filter(|_| saved.notes)?;
+        Step::NOTES.into_iter().find(|step| {
+            !saved.read.iter().any(|key| key == step.key())
+                && step.task().is_none_or(|task| !suggest::ever(world, task))
+                && match step.tab() {
+                    Some(tab) => tab == self.tab && self.selected_page_is_mine(*step),
+                    // Only what is truly urgent calls for a word on trouble.
+                    None => {
+                        self.tab == Tab::Overview
+                            && world.day.units() > 0
+                            && grand::alerts::alerts(&self.content, world)
+                                .iter()
+                                .any(|a| a.color == theme::BAD)
+                    }
+                }
+        })
+    }
+    /// Pages about home are explained at home.
+    fn selected_page_is_mine(&self, step: Step) -> bool {
+        matches!(step, Step::Envoy | Step::Deal)
+            || self
+                .world
+                .as_ref()
+                .is_some_and(|w| w.player == self.selected)
+    }
+    pub(super) fn note_card(&mut self, ctx: &egui::Context, step: Step, marks: &[(Spot, Rect)]) {
+        let read = |app: &mut Self| app.guidance.saved.read.push(step.key().into());
+        let Some(lesson) = self.lesson_of(step) else {
+            // Nothing to do here today; the next visit may bring it.
+            self.advisor_board(ctx);
             return;
+        };
+        let end = Some(("No more notes", "The tour in the Guide brings them back."));
+        match self.lesson_board(ctx, step, &lesson, marks, None, ("Got it", end)) {
+            Press::None => {}
+            Press::Next => read(self),
+            Press::End => self.guidance.saved.notes = false,
+            Press::Go(go) => {
+                if step.task().is_none() {
+                    read(self);
+                }
+                self.follow(ctx, go);
+            }
+        }
+    }
+    /// One lesson on its plate, with the control it is about framed.
+    fn lesson_board(
+        &mut self,
+        ctx: &egui::Context,
+        step: Step,
+        lesson: &Lesson,
+        marks: &[(Spot, Rect)],
+        progress: Option<(usize, usize)>,
+        (next, end): (&str, Option<(&str, &str)>),
+    ) -> Press {
+        let Some(slot) = self.guide_slot(ctx) else {
+            return Press::None;
         };
         // A panel that is already open needs no pointer to its sign.
         let open = step.tab() == Some(self.tab);
@@ -518,34 +636,41 @@ impl GameApp {
             frame(ctx, *rect, !beside_page);
         }
         let ordering = spot.is_some_and(|(spot, _)| matches!(spot, Spot::Order(_)));
+        // The button would only open the page that is open.
+        let there = open && matches!(&lesson.go, Some((_, Go::Open(tab))) if *tab == self.tab);
         let height = self.guidance.tour.height.clamp(80.0, slot.height());
         let rect = Rect::from_min_size(slot.min, vec2(slot.width(), height));
-        let mut go = None;
-        let (mut next, mut end) = (false, false);
+        let now = ctx.input(|i| i.time);
         let praise = self
             .guidance
             .tour
             .praise
             .filter(|(until, _)| *until > now)
             .map(|(_, text)| text);
-        let last = step.next().is_none();
-        let used = board(ctx, "tour", rect, ("compass", &lesson.title), |ui| {
+        let mut press = Press::None;
+        let icon = if progress.is_some() {
+            "compass"
+        } else {
+            "info"
+        };
+        let used = board(ctx, "tour", rect, (icon, &lesson.title), |ui| {
             ui.spacing_mut().item_spacing.y = 7.0;
             // Progress as a divided strip along the foot, clear of any title.
-            let count = Step::ALL.len();
-            let share = (rect.width() - 20.0) / count as f32;
-            for index in 0..count {
-                let left = rect.left() + 10.0 + index as f32 * share;
-                let color = if index <= step.place() {
-                    BRASS_BRIGHT
-                } else {
-                    BRASS.gamma_multiply(0.3)
-                };
-                ui.painter().hline(
-                    left..=left + share - 3.0,
-                    rect.bottom() - 5.0,
-                    Stroke::new(2.0_f32, color),
-                );
+            if let Some((place, count)) = progress {
+                let share = (rect.width() - 20.0) / count as f32;
+                for index in 0..count {
+                    let left = rect.left() + 10.0 + index as f32 * share;
+                    let color = if index <= place {
+                        BRASS_BRIGHT
+                    } else {
+                        BRASS.gamma_multiply(0.3)
+                    };
+                    ui.painter().hline(
+                        left..=left + share - 3.0,
+                        rect.bottom() - 5.0,
+                        Stroke::new(2.0_f32, color),
+                    );
+                }
             }
             if let Some(praise) = praise {
                 ui.horizontal(|ui| {
@@ -559,7 +684,7 @@ impl GameApp {
             }
             ui.add(
                 egui::Label::new(
-                    RichText::new(&lesson.text)
+                    RichText::new(theme::told(&lesson.text))
                         .font(theme::body(14.5))
                         .color(PARCHMENT),
                 )
@@ -574,22 +699,22 @@ impl GameApp {
             }
             if let Some((label, target)) = &lesson.go
                 && !ordering
+                && !there
                 && theme::primary_button_sized(ui, true, label, ui.available_width()).clicked()
             {
-                go = Some(target.clone());
+                press = Press::Go(target.clone());
             }
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 6.0;
-                let label = if last { "Start governing" } else { "Next" };
-                if material::text_button(ui, true, label, 13.0).clicked() {
-                    next = true;
+                if material::text_button(ui, true, next, 13.0).clicked() {
+                    press = Press::Next;
                 }
-                if !last
-                    && material::text_button(ui, true, "End the tour", 13.0)
-                        .on_hover_text("You can pick it up again from the Guide.")
+                if let Some((label, hover)) = end
+                    && material::text_button(ui, true, label, 13.0)
+                        .on_hover_text(hover)
                         .clicked()
                 {
-                    end = true;
+                    press = Press::End;
                 }
             });
             ui.add_space(4.0);
@@ -598,14 +723,7 @@ impl GameApp {
             self.guidance.tour.height = used;
             ctx.request_repaint();
         }
-        if next {
-            self.guidance.tour.praise = None;
-            self.tour_go_on();
-        } else if end {
-            self.guidance.saved.running = false;
-        } else if let Some(go) = go {
-            self.follow(ctx, go);
-        }
+        press
     }
 
     /// The start of the Guide page: the tour, the keys and what to do now.
@@ -628,7 +746,7 @@ impl GameApp {
             } else {
                 (
                     "Guided tour",
-                    "Thirteen short steps on the real screens, from reading the map to handling trouble. You can leave at any time.",
+                    "A few short steps on the real screens, starting with your first decision. Afterwards, a short note explains each page when you first need it.",
                     &["Show me around"],
                 )
             };
