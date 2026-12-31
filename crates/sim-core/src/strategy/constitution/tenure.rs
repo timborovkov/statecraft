@@ -285,4 +285,23 @@ mod tests {
         assert!(lines[1].contains("civic"), "{lines:?}");
         assert!(world.conflict_lines(&me, Statute::FreePress).is_empty());
     }
+    #[test]
+    fn a_bill_goes_on_when_the_house_it_waits_for_is_abolished() {
+        for code in ["USA", "GBR", "DEU", "BRA"] {
+            let (content, mut world, me) = campaign(code);
+            let now = world.polity(&me).law(Statute::FreePress.category());
+            let mut laws = Statute::ALL.iter().copied();
+            let law = laws
+                .find(|l| l.category() == Statute::FreePress.category() && *l != now)
+                .unwrap();
+            let next = CampaignDay::new(world.day.units() + 30);
+            let mut bill = Bill::new(law, world.day, next);
+            bill.phase = world.bill_route(&me, &bill).len() as u8 - 1;
+            world.polity_mut(&me).bill = Some(bill);
+            world.validate(&content).unwrap();
+            world.settle_amendment(&content, &me, Provision::OneHouse, AmendRoute::Regular);
+            assert_eq!(world.polity(&me).chambers.len(), 1, "{code}");
+            world.validate(&content).unwrap();
+        }
+    }
 }
