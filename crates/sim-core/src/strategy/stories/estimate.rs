@@ -126,11 +126,25 @@ impl Fx {
     fn clause(self, world: &World, content: &Content, id: &CountryId) -> Option<String> {
         // Nothing to say where the card itself has nothing to show.
         self.tag(world, content, id)?;
+        let elected = world.polity_of(id).regime.competitive();
         let who = |code: &str| target_name(content, code);
         let could = |who: &str, up: bool, good: &str, bad: &str| {
             format!("{who} could {}", if up { good } else { bad })
         };
         Some(match self.today(world) {
+            Self::Now(EffectKind::Approval, v) | Self::For(EffectKind::Approval, v, _)
+                if !elected =>
+            {
+                could(
+                    "ordinary people",
+                    v > 0,
+                    "warm to you",
+                    "turn away from you",
+                )
+            }
+            Self::Now(EffectKind::LegislativeSupport, v) if !elected => {
+                could("the assembly", v > 0, "come round", "turn against you")
+            }
             Self::Now(kind, v) | Self::For(kind, v, _) => effect_clause(kind, v > 0, ""),
             Self::With("all", v) => could(
                 "other governments",

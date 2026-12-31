@@ -331,7 +331,7 @@ fn law_questions(regime: &Regime) -> Vec<Question> {
         .collect()
 }
 /// Every kind of rule that cards and laws tell apart.
-const RULES: [Regime; 6] = [
+pub(super) const RULES: [Regime; 6] = [
     Regime::Parliamentary,
     Regime::SingleParty,
     Regime::AbsoluteMonarchy,

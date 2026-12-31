@@ -109,3 +109,59 @@ pub(in crate::strategy) fn cards_of(
     }
     out
 }
+
+/// Advice on a gamble has to fit whoever asks for it, in every country and under every
+/// system of rule it could have.
+#[test]
+fn an_adviser_speaks_to_the_ruler_who_asks() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("NZL".into()), 1).unwrap();
+    let all: Vec<CountryId> = world.countries.keys().cloned().collect();
+    let mut asked = 0;
+    for id in &all {
+        let today = world.polity_of(id).regime.clone();
+        for regime in super::super::tradeoffs::RULES.iter().chain([&today]) {
+            let rule = rule_of(regime);
+            let state = &mut world.st_mut().politics.countries;
+            state.get_mut(id).unwrap().regime = regime.clone();
+            for chain in chains() {
+                let theirs = match chain.scope {
+                    Scope::Nation(n) => n == id.0,
+                    Scope::System(wanted) => wanted & rule != 0,
+                    Scope::World => true,
+                };
+                let holds = |f: &If| may_hold(&world, &content, id, rule, *f);
+                if !theirs || !chain.cause.iter().all(holds) {
+                    continue;
+                }
+                let choices = chain.steps.iter().flat_map(|s| s.choices);
+                for c in choices.filter(|c| c.rule & rule != 0) {
+                    let Some(g) = &c.gamble else { continue };
+                    let e = world.story_estimate(&content, id, g, g.percent);
+                    let said = format!("{} {} {}", e.hope, e.fear, e.adviser).to_lowercase();
+                    asked += 1;
+                    if !regime.competitive() {
+                        for word in ["voter", "votes", "parliament", "party managers"] {
+                            assert!(!said.contains(word), "{} {}: {said}", id.0, c.label);
+                        }
+                    } else {
+                        assert!(
+                            !said.contains("inner circle"),
+                            "{} {}: {said}",
+                            id.0,
+                            c.label
+                        );
+                    }
+                }
+            }
+        }
+        world
+            .st_mut()
+            .politics
+            .countries
+            .get_mut(id)
+            .unwrap()
+            .regime = today;
+    }
+    assert!(asked > 10_000, "{asked}");
+}
