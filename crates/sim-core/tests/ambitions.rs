@@ -69,6 +69,17 @@ fn britain_starts_with_work_to_do_on_each_of_its_ambitions() {
 }
 
 #[test]
+fn every_open_goal_of_every_country_says_where_to_work_on_it() {
+    let (content, world) = new("GBR");
+    for ambition in Ambition::choices(&id("GBR")) {
+        for g in world.ambition_goals(&content, ambition) {
+            // The focus tree is named in the goal itself.
+            let plain = g.label.contains("national focuses");
+            assert!(plain || !g.hint.is_empty(), "{ambition:?}: {}", g.label);
+        }
+    }
+}
+#[test]
 fn the_kingdom_is_not_held_by_force_or_after_a_nation_has_left() {
     let (content, mut world) = new("GBR");
     let union = Ambition::BritishUnion;

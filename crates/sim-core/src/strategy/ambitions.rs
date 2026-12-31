@@ -24,7 +24,8 @@ pub struct AmbitionGoal {
     pub current: i64,
     pub target: i64,
     pub met: bool,
-    /// Where the player can work on it; empty where the label says enough.
+    /// Where the player can work on it, shown while the goal is not met; empty where the
+    /// label says enough.
     pub hint: &'static str,
 }
 fn at_least(label: impl Into<String>, current: i64, target: i64) -> AmbitionGoal {
@@ -48,6 +49,10 @@ impl AmbitionGoal {
         self
     }
 }
+
+const PRESTIGE: &str = "Some national focuses and answers to events raise it.";
+const SPHERE: &str =
+    "Post envoys to smaller states on the Influence page until they follow your lead.";
 
 /// The regions of Britain that lost their mines, mills and yards.
 pub const OLD_TOWNS: [&str; 5] = [
@@ -107,18 +112,24 @@ impl World {
         let size = self.scale(content, id);
         match ambition {
             Ambition::Prosperity => vec![
-                at_least("Public approval", c.approval.into(), 68),
+                at_least("Public approval", c.approval.into(), 68)
+                    .hint("Politics shows which groups are unhappy, and what they want from you."),
                 at_least(
                     "Energy and food delivered (%)",
                     c.report.energy_coverage.min(c.report.food_coverage).into(),
                     95,
-                ),
+                )
+                .hint("Industry shows which goods run short, and what you can build or buy."),
                 at_most(
                     "Public debt, % of GDP (ceiling)",
                     c.debt.0 * 100 / self.gdp(content, id),
                     20,
+                )
+                .hint(
+                    "Public finance shows what you owe and what it costs. A surplus pays it back.",
                 ),
-                at_most("Unpaid bills, $M (ceiling)", c.arrears.0, 0),
+                at_most("Unpaid bills, $M (ceiling)", c.arrears.0, 0)
+                    .hint("Spend less than you earn, or borrow before the reserve is empty."),
                 at_least(
                     "Prestige",
                     n.prestige.into(),
@@ -127,7 +138,8 @@ impl World {
                         .as_ref()
                         .and_then(|s| s.nation(id))
                         .map_or(60, |p| i64::from(p.prestige + 10).clamp(40, 90)),
-                ),
+                )
+                .hint(PRESTIGE),
                 at_least("Finished national focuses", n.completed.len() as i64, 30),
             ],
             Ambition::Concert => vec![
@@ -135,14 +147,18 @@ impl World {
                     "Trade agreements",
                     state.partners(id, Pact::Trade).len() as i64,
                     10,
-                ),
+                )
+                .hint("Diplomacy offers one to any government that likes you well enough."),
                 at_least(
                     "Alliances",
                     state.partners(id, Pact::Alliance).len() as i64,
                     4,
+                )
+                .hint("Warm a relationship first. An ally expects help in war."),
+                at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)).hint(SPHERE),
+                at_most("World tension (ceiling)", state.tension.into(), 30).hint(
+                    "Wars and crises raise it, anywhere in the world. It falls when they end.",
                 ),
-                at_least("Sphere weight", weight, (10 + size / 100).clamp(10, 30)),
-                at_most("World tension (ceiling)", state.tension.into(), 30),
             ],
             Ambition::Hegemony => {
                 let opening = self.opening_rank(content, id) as i64;
@@ -161,7 +177,8 @@ impl World {
                     .count()
                     + state.clients(id).count();
                 vec![
-                    at_most("Power rank", rank, target),
+                    at_most("Power rank", rank, target)
+                        .hint("The bars of the powers below show where others are ahead of you."),
                     at_least(
                         "Sphere weight",
                         weight,
@@ -170,14 +187,16 @@ impl World {
                         } else {
                             (12 + size / 80).clamp(12, 45)
                         },
-                    ),
-                    at_least("Prestige", n.prestige.into(), 60),
+                    )
+                    .hint(SPHERE),
+                    at_least("Prestige", n.prestige.into(), 60).hint(PRESTIGE),
                     at_least(
                         "Wars won or clients held",
                         triumphs as i64,
                         // The strongest power has to prove more than that it is strong.
                         if opening <= 1 { 5 } else { 3 },
-                    ),
+                    )
+                    .hint("Win a war you lead, or take a smaller state under your protection."),
                 ]
             }
             Ambition::BritishUnion => self.union_goals(state, id),

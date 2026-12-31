@@ -806,7 +806,7 @@ fn figure(value: i64) -> String {
 fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
-    if !goal.hint.is_empty() {
+    if goal.met && !goal.hint.is_empty() {
         response.on_hover_text(goal.hint);
     }
     let p = ui.painter();
@@ -833,6 +833,14 @@ fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
         PARCHMENT,
         value.left() - rect.left() - 36.0,
     );
+    // What is still missing says at once where to work on it.
+    if !goal.met && !goal.hint.is_empty() {
+        ui.horizontal(|ui| {
+            ui.add_space(26.0);
+            note(ui, goal.hint);
+        });
+        ui.add_space(3.0);
+    }
 }
 fn achievements(ui: &mut Ui, state: &StrategyState) {
     let all = achievement_catalogue();
