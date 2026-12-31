@@ -132,7 +132,7 @@ impl World {
     fn deed_cause(&self, content: &Content, event: &str) -> Option<String> {
         let (who, d) = self.deed_raised(event)?;
         Some(format!(
-            "More than a year has passed since {}, and what you did still counts {:+} in what {} thinks of you. No older letter or crisis stands in the way.",
+            "More than a year has passed since {}, and what you did still counts {:+} in what {} thinks of you.",
             spelled(d.day),
             d.left,
             views::name(content, &who)
@@ -443,6 +443,11 @@ mod tests {
                 card.text
             );
             assert!(card.text.contains("in 2000"), "{}", card.text);
+            let why = w.why_decision(&content, &d).unwrap();
+            assert!(
+                why.contains("2000") && why.contains("still counts -"),
+                "{why}"
+            );
             // They wrote once, and do not write about the same thing every year.
             w.st_mut().decisions.clear();
             assert!(letter(&content, &mut w).is_none());
