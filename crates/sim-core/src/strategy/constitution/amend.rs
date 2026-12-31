@@ -555,6 +555,8 @@ impl World {
             let d = content.country(id).expect("country");
             self.polity_mut(id).rebuild_houses(d, to);
         }
+        self.fit_laws(id);
+        self.refresh_crown(id);
         // A bill waiting for a body that is gone goes on to the last one left.
         if let Some(bill) = &self.polity(id).bill {
             let last = self.bill_route(id, bill).len() - 1;
@@ -562,8 +564,6 @@ impl World {
             let bill = self.polity_mut(id).bill.as_mut();
             bill.expect("bill under way").phase = phase;
         }
-        self.fit_laws(id);
-        self.refresh_crown(id);
     }
     /// Replace laws an article no longer allows by the nearest one that fits.
     pub(in crate::strategy) fn fit_laws(&mut self, id: &CountryId) {
