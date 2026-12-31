@@ -1,4 +1,4 @@
-//! Painted shapes of the politics panel: wedges, arcs, portraits and reason lists.
+//! Painted shapes of the politics panel: wedges, arcs and reason lists.
 use super::*;
 
 pub(super) fn sum(reasons: &Reasons) -> i32 {
