@@ -29,6 +29,7 @@ fn the_page_tells_the_level_its_causes_and_the_way_out() {
                 "Output lost",
                 "Fewer births",
                 "Healed in about",
+                "a month and takes about",
                 "Pay to rebuild",
             ],
         );

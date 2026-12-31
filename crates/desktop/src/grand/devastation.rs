@@ -70,11 +70,13 @@ pub(super) fn section(
     {
         return None;
     }
-    if let Some(payer) = payer {
-        let price = world.rebuild_price(content, province, payer);
-        let words = format!("Rebuilding costs {} a month.", money_text(price));
-        note(ui, words);
+    let price = world.rebuild_price(content, province, payer.unwrap_or(&world.player));
+    let mut words = format!("Rebuilding costs {} a month", money_text(price));
+    if payer.is_none() {
+        let paid = months_text(world.devastation_months(province, true));
+        words += &format!(" and takes about {paid}");
     }
+    note(ui, words + ".");
     let on = payer.is_none();
     let action = StrategyAction::Province(ProvinceOrder::Rebuild {
         province: province.into(),
