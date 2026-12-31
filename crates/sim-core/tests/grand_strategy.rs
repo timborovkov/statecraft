@@ -813,6 +813,9 @@ fn five_unattended_years_stay_lively_and_stable() {
                             assert!((6..=14).contains(&n.completed.len()), "{id:?} agendas");
                         }
                     }
+                    // The debt office of an idle player renews its bonds and pays its bills.
+                    let purse = world.public_finance(&world.player).unwrap();
+                    assert!(purse.defaults.is_empty(), "{player} defaulted");
                     // The European Union keeps to Europe unless a player forces the door.
                     if let Some(union) = s.statecraft.orgs.find("eu") {
                         assert!(union.members.iter().all(|m| {

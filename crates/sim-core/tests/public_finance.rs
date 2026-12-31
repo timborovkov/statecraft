@@ -878,22 +878,121 @@ fn what_homes_lend_leaves_their_savings_and_no_forged_purse_passes() {
     assert!(world.validate(&content).is_err());
 }
 
+/// The player's treasury spends all it has abroad.
+fn empty_the_treasury(world: &mut World) {
+    let me = world.player.clone();
+    let c = &mut **world.countries.get_mut(&me).unwrap();
+    let all = c.accounts.treasury.0;
+    c.accounts.treasury.0 = 0;
+    c.accounts.external.0 += all;
+    c.budget.payments.0 += all;
+}
+fn news<'a>(world: &'a World, text: &str) -> Vec<&'a Event> {
+    let mine = |e: &&Event| e.country == world.player && e.text.contains(text);
+    world.events.iter().filter(mine).collect()
+}
+const ROUTINE: &str = "The debt office sells bonds";
+const UNFUNDED: &str = "finds no lenders";
+
 #[test]
 fn the_debt_office_borrows_for_bills_unless_it_must_pay_in_cash() {
     let (content, opening) = campaign("GBR");
     let me = opening.player.clone();
-    let owed = |refinance: bool| {
+    let after = |refinance: bool| {
         let mut world = opening.clone();
-        // All the cash has been spent abroad.
-        let c = &mut **world.countries.get_mut(&me).unwrap();
-        let all = c.accounts.treasury.0;
-        c.accounts.treasury.0 = 0;
-        c.accounts.external.0 += all;
-        c.budget.payments.0 += all;
-        purse(&mut world, &me.0).office.refinance = refinance;
+        empty_the_treasury(&mut world);
+        if !refinance {
+            let order = FinanceOrder::Instruct {
+                refinance,
+                term: BondTerm::Medium,
+                paydown: 0,
+            };
+            ok(&mut world, &content, order);
+        }
+        let influence = world.strategy.as_ref().unwrap().nations[&me].influence;
         run(&mut world, &content, 25);
-        world.public_finance(&me).unwrap().borrowed
+        round_trip(&world, &content);
+        let now = world.strategy.as_ref().unwrap().nations[&me].influence;
+        assert!(now >= influence, "routine sales cost no influence");
+        world
     };
-    assert!(owed(true) > 0);
-    assert_eq!(owed(false), 0);
+    let (on, off) = (after(true), after(false));
+    assert!(mine(&on).borrowed > 0 && mine(&off).borrowed == 0);
+    // It is reported, but not as important news.
+    let sales = news(&on, ROUTINE);
+    assert!(!sales.is_empty() && sales.iter().all(|e| !e.important));
+    assert!(news(&off, ROUTINE).is_empty());
+    assert_eq!(on, after(true), "the same campaign borrows the same");
+}
+#[test]
+fn the_debt_office_borrows_ahead_of_a_deficit_but_not_against_a_debt_brake() {
+    let (content, opening) = campaign("GBR");
+    let sold = |yearly_deficit: i64, rule: BudgetRule| {
+        let mut world = opening.clone();
+        let size = gdp(&content, "GBR");
+        let cash = world.countries[&id("GBR")].available_cash().0;
+        // A quarter of this deficit is more than the treasury holds.
+        let step = (cash * 6).max(size / 10) * yearly_deficit / 12;
+        let p = purse(&mut world, "GBR");
+        p.office.rule = rule;
+        p.worth = (0..4).map(|m| -m * step).collect();
+        run(&mut world, &content, 15);
+        mine(&world).borrowed
+    };
+    assert_eq!(sold(0, BudgetRule::Free), 0);
+    assert!(sold(1, BudgetRule::Free) > 0);
+    assert_eq!(sold(1, BudgetRule::Brake), 0);
+}
+#[test]
+fn a_refusal_at_home_does_not_stop_routine_sales_but_a_shut_market_does() {
+    let (content, opening) = campaign("GBR");
+    let after = |key: &str| {
+        let mut world = opening.clone();
+        empty_the_treasury(&mut world);
+        let until = CampaignDay::new(world.day.units() + 90);
+        purse(&mut world, "GBR").rests.insert(key.into(), until);
+        run(&mut world, &content, 60);
+        world
+    };
+    let refused = after("sale");
+    assert!(mine(&refused).borrowed > 0 && news(&refused, UNFUNDED).is_empty());
+    let shut = after("market");
+    assert_eq!(mine(&shut).borrowed, 0);
+    let warnings = news(&shut, UNFUNDED);
+    assert_eq!(warnings.len(), 1, "said once, not every month");
+    assert!(warnings[0].important);
+}
+#[test]
+fn a_government_that_can_pay_may_still_choose_to_default() {
+    let (content, opening) = campaign("PRK");
+    let me = id("PRK");
+    let order = FinanceOrder::Default {
+        scope: DefaultScope::Everyone,
+    };
+    assert!(opening.debt_trouble(&content, &me).is_none());
+    // Without support the answer is no, and payments go on.
+    let mut world = opening.clone();
+    world.countries.get_mut(&me).unwrap().elite_support = 40;
+    let q = ok(&mut world, &content, order.clone());
+    assert!(!q.acceptance.unwrap().accepted());
+    assert!(!world.in_default(&me) && mine(&world).defaults.is_empty());
+    no(&mut world, &content, order.clone(), "closed until");
+
+    let mut world = opening.clone();
+    world.countries.get_mut(&me).unwrap().elite_support = 100;
+    let prestige = world.strategy.as_ref().unwrap().nations[&me].prestige;
+    let q = ok(&mut world, &content, order.clone());
+    assert!(q.acceptance.unwrap().accepted());
+    assert!(world.in_default(&me));
+    assert_eq!((mine(&world).rating, mine(&world).defaults.len()), (0, 1));
+    assert!(world.strategy.as_ref().unwrap().nations[&me].prestige < prestige);
+    no(&mut world, &content, order, "stopped already");
+    let plan = sale(&content, "PRK", 100, BondTerm::Medium);
+    let shut = FinanceOrder::SellBonds { plan };
+    no(&mut world, &content, shut, "in default");
+    // The debt office finds the door shut as well.
+    empty_the_treasury(&mut world);
+    run(&mut world, &content, 45);
+    assert_eq!(mine(&world).borrowed, 0);
+    round_trip(&world, &content);
 }

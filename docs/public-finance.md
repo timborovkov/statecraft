@@ -24,8 +24,19 @@ Open it from the treasury, or press B.
   abroad. Bonds in foreign money are cheaper to sell and grow when your currency falls. Bonds in
   home money shrink when prices rise fast.
 - **Falling due.** The debt office swaps old bonds for new ones as long as lenders agree. The
-  rest is paid in cash. You can tell it to stop swapping, choose the new term, or pay down up to
-  3% of GDP a year by itself.
+  rest is paid in cash. You can choose the new term, or have it pay down up to 3% of GDP a year
+  by itself.
+- **Automatic borrowing.** Once a month the debt office also sells bonds for unpaid bills, for
+  what must be repaid in cash within 60 days and for a quarter of the yearly deficit, as far as
+  the treasury cannot cover them. It sells at home first, then abroad, raises the interest
+  offered by up to two points when buyers hold back, and takes part of the money when there is no more.
+  One sale is at most 5% of GDP. It needs no influence and no consent, because it only keeps
+  promises already made, and a refusal of one of your own sales does not stop it. Under a debt
+  brake it no longer borrows for the deficit. These sales are ordinary news. Important news comes
+  when no lender is left, at most twice a year. The other governments decide on their own sales,
+  as described below.
+- **The switch.** Under *Standing orders* on the Debt page, *Borrow anew* is on at the start in
+  every country. *Pay in cash* stops both the swapping and the automatic borrowing.
 - **Other tools.** Early repayment, buy-backs at the market price, a one-off tax rebate, and a
   debt brake that lifts the rating but turns your own side against new borrowing.
 - **Limit.** Nobody lends beyond 150% of a year's output.
@@ -60,7 +71,10 @@ accounts stays the same.
 
 1. **Missed payment.** Shown at once. New sales stop after a month.
 2. **Default.** After 180 days, or by your own choice, against foreign holders only or against
-   everyone. Payments stop, the rating falls to D and fear spreads to other weak borrowers.
+   everyone. Payments stop, the rating falls to D and fear spreads to other weak borrowers. You
+   lose 10 prestige, other governments think less of you, most of all those you owe, and people
+   at home remember it. You can declare it at any time from the Debt page, but those who must agree
+   rarely see a need while the state can pay.
 3. **Settlement.** Offer to repay part of the debt. Holders say why they accept or refuse; they
    soften as time passes. What is left falls due in five, ten and fifteen years.
 4. **Rescue.** The international lender pays in four parts and asks for spending cuts, a bank

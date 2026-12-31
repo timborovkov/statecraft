@@ -3,6 +3,9 @@ use super::*;
 
 const MAX_BONDS: usize = 120;
 pub const SMALLEST_SALE_BPS: i32 = 10;
+/// Set after a failed sale or a settlement: no lender listens until then. A refusal at home
+/// only closes the government's own sales, under "sale".
+pub(super) const MARKET_REST: &str = "market";
 
 impl DebtInstrument {
     /// Holder, term, foreign money and whether payments are stopped, for bonds.
@@ -396,9 +399,16 @@ impl World {
             return;
         };
         self.purse_mut(id).sale = None;
-        self.sell_bonds(content, id, &sale.plan);
+        self.sell_bonds(content, id, &sale.plan, false);
     }
-    pub(super) fn sell_bonds(&mut self, content: &Content, id: &CountryId, plan: &BondPlan) {
+    /// A routine sale is the debt office's own and stays out of the important news.
+    pub(super) fn sell_bonds(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        plan: &BondPlan,
+        routine: bool,
+    ) {
         if let Some(why) = self.market_closed(id) {
             self.event(id, true, format!("The bond sale is called off. {why}"));
             return;
@@ -432,11 +442,16 @@ impl World {
             "Bonds sold",
         );
         self.purse_mut(id).borrowed += got;
+        let title = if routine {
+            "The debt office sells bonds"
+        } else {
+            "Bond sale"
+        };
         self.event(
             id,
-            true,
+            !routine,
             format!(
-                "Bond sale: {} raised of {} asked, for {} at {}. It costs {} a year until {}.",
+                "{title}: {} raised of {} asked, for {} at {}. It costs {} a year until {}.",
                 money_text(got),
                 money_text(plan.amount.0),
                 plan.term.label(),
@@ -449,10 +464,10 @@ impl World {
     fn failed_sale(&mut self, content: &Content, id: &CountryId, demand: i32) {
         let f = self.fin_mut();
         f.panic = (f.panic + 3).min(100);
-        let day = self.day;
-        self.purse_mut(id)
-            .rests
-            .insert("sale".into(), CampaignDay::new(day.units() + 60));
+        let until = CampaignDay::new(self.day.units() + 60);
+        for key in ["sale", MARKET_REST] {
+            self.purse_mut(id).rests.insert(key.into(), until);
+        }
         self.group_remember(
             id,
             MemoryTopic::Group(GroupKind::Business),
