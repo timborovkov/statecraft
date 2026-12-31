@@ -167,7 +167,7 @@ impl World {
         match self.st().cabinets.get(&me) {
             None => self.seat_all(&leader, government),
             Some(t) if t.leader != leader.name || t.government != government => {
-                self.new_table(content, &leader);
+                self.new_table(&leader);
             }
             Some(_) => {}
         }
@@ -178,12 +178,11 @@ impl World {
     }
     fn seat_all(&mut self, leader: &Leader, government: GovernmentId) {
         let me = self.player.clone();
-        let turn = self.st().cabinets.get(&me).map_or(0, |t| t.turn + 1);
         let mut ministers: Vec<Minister> = vec![];
         for p in Post::ALL {
             let known: Vec<String> = ministers.iter().map(|m| m.name.clone()).collect();
             // They came with the leader, also in a save from before there was a cabinet.
-            let m = self.first_choice(*p, turn, &known);
+            let m = self.first_choice(*p, 0, &known);
             ministers.push(Minister {
                 since: leader.since,
                 ..m
@@ -191,15 +190,14 @@ impl World {
         }
         let day = self.day;
         let quiet_until = CampaignDay::new(day.units() + 30);
-        let old = self.st_mut().cabinets.remove(&me);
         let table = Table {
             ministers,
             leader: leader.name.clone(),
             government,
             quiet_until,
-            turn: turn + 1,
-            cards: old.as_ref().map(|t| t.cards.clone()).unwrap_or_default(),
-            former: old.map(|t| t.former).unwrap_or_default(),
+            turn: 1,
+            cards: vec![],
+            former: vec![],
             dismissals: vec![],
             heard: vec![],
         };
@@ -221,7 +219,7 @@ impl World {
         }
     }
     /// A new head of government brings new people, and the old ones meet their fate.
-    fn new_table(&mut self, content: &Content, leader: &Leader) {
+    fn new_table(&mut self, leader: &Leader) {
         let me = self.player.clone();
         let violent = matches!(
             leader.came,
@@ -323,7 +321,6 @@ impl World {
         t.former = gone;
         self.minister_effects();
         self.record_politics(&me, true, text);
-        let _ = content;
     }
     /// Where a minister's loyalty settles, with the reasons.
     pub fn loyalty_parts(&self, m: &Minister) -> Vec<(String, i32)> {
