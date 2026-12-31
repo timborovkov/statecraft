@@ -6,7 +6,7 @@ pub(super) static CHAINS: &[Chain] = &[
     // ---- Ears that hear a friend ------------------------------------------------------
     chain("line_ears", "The Sentence on Tape", System(ANY), &[], &[
         step("tape", "Eleven Seconds", "ear",
-            "Your new listening post near {town} was built to hear smugglers. On its ninth night it heard the prime minister's office of {friend}, by accident and very clearly. Eleven seconds, in which you are discussed. The word used for you is a kind of vegetable. Then comes a sentence about your loan, and a date.",
+            "Your service has a new listening post near {town}, built to hear smugglers. On its ninth night it heard the prime minister's office of {friend}, by accident and very clearly. Eleven seconds, in which you are discussed. The word used for you is a kind of vegetable. Then comes a sentence about your loan, and a date.",
             &[
                 choose("Destroy the tape", "Friends do not listen, and do not have to be told so.")
                     .does(&[Now(Administration, 1), Now(Influence, 3), Mood(Of::Security, -3)]).mark("ears_burnt").told("You ordered the tape to be destroyed.").then("copy", 60, 110),
@@ -79,7 +79,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("ears_sunk"), "The two wrecks lie side by side, and divers from both countries lay flowers."),
                 (Did("ears_nothing"), "You will be asked to lay a wreath at a harbour, some day, and you know which."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("listening_posts", "Your new listening post was built for smugglers, but it cannot choose what it hears.")]).about(&[P::Friend, P::Town]),
+    ]).grows(&[("listening_posts", "You asked your service to know more, and it cannot choose what it hears.")]).about(&[P::Friend, P::Town]),
 
     // ---- A harbour as a present -------------------------------------------------------
     chain("line_harbour", "A Harbour for a Friend", System(ANY), &[Under(G::Wealth, 7000)], &[
@@ -171,14 +171,14 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("harbour_fish"), "The letter has been framed. The fish has not."),
             ]).act(Act::Aftermath),
     ]).grows(&[
-        ("foreign_service", "Your new embassies found many friends, and one of them builds harbours."),
+        ("foreign_service", "You looked for friends abroad, and one of them builds harbours."),
         ("export_offensive", "You had more to sell than your old pier could carry."),
     ]).about(&[P::Friend, P::Port]),
 
     // ---- A guest with a warrant -------------------------------------------------------
     chain("line_guest", "The Guest in Room Nine", System(ANY), &[], &[
         step("list", "The Guest List", "scroll",
-            "Your first great conference will bring thirty leaders to {capital}. The list has one name too many. A former general from {near} has been invited to speak about peace, and in {friend} a judge has signed a warrant for him, for something that happened to a village. He has accepted. He asks for a quiet room, on the ninth floor.",
+            "A conference will bring thirty leaders to {capital}. The list has one name too many. A former general from {near} has been invited to speak about peace, and in {friend} a judge has signed a warrant for him, for something that happened to a village. He has accepted. He asks for a quiet room, on the ninth floor.",
             &[
                 choose("Withdraw the invitation", "A clerical error, very sorry.")
                     .does(&[With(NEAR, -7), With(FRIEND, 4), Now(Prestige, -1)]).mark("guest_error").told("You withdrew the invitation and called it a clerical error.").then("lobby", 50, 90),
@@ -235,12 +235,12 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("guest_home"), "In {near} schoolchildren have begun to learn the name of the village."),
                 (Did("guest_dawn"), "The kitchen staff have been asked by four newspapers what he ate."),
             ]).act(Act::Aftermath),
-    ]).grows(&[("summit_circuit", "You invited the world to your capital, and somebody came whom others were looking for.")]).about(&[P::Friend, P::Near]),
+    ]).grows(&[("summit_circuit", "You brought governments together, and somebody came whom others were looking for.")]).about(&[P::Friend, P::Near]),
 
     // ---- An enemy across the table ----------------------------------------------------
     chain("line_table", "The Table in the Middle", System(ANY), &[], &[
         step("note", "A Note under the Door", "envelope",
-            "{capital} and {rival} do not speak, officially. Unofficially, somebody has pushed a note under the door of your youngest embassy. It proposes a meeting between two old professors, in a boarding house by a lake, about bird migration. The professors are real. One of them used to run the secret service of {rival}.",
+            "{capital} and {rival} do not speak, officially. Unofficially, somebody has pushed a note under the door of one of your embassies. It proposes a meeting between two old professors, in a boarding house by a lake, about bird migration. The professors are real. One of them used to run the secret service of {rival}.",
             &[
                 choose("Send a professor", "Preferably one who knows birds as well.")
                     .pay(6, 0).does(&[With(RIVAL, 4), Trust(RIVAL, 3), Mood(Of::Security, -2)]).mark("table_birds").told("You sent a professor to talk about birds.").then("lake", 70, 120),
@@ -308,7 +308,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("table_stayed"), "Nobody has carried the board away. It has rained on it, and the king has begun to lean."),
             ]).act(Act::Aftermath),
     ]).grows(&[
-        ("summit_circuit", "You offered your capital for talks, and somebody asked whether that included your own quarrels."),
-        ("foreign_service", "Your new embassies opened doors, and a note was pushed under one of them."),
+        ("summit_circuit", "You wanted governments to talk to each other, and somebody asked whether that included your own."),
+        ("foreign_service", "You looked for new doors abroad, and a note was pushed under one of them."),
     ]).about(&[P::Rival, P::Town]),
 ];

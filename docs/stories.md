@@ -70,7 +70,7 @@ name, asks for a system of rule and for facts about the country, and opens where
 
 | Focus you finish | Storyline | What it is about | Where |
 |---|---|---|---|
-| Fiscal review | The Last Shift | A works asks for the loan that your own rules forbid | Elected governments |
+| Fiscal review | The Last Shift | A works asks for a loan that you have ruled out | Elected governments |
 | Fiscal review | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
 | Open budget | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
 | Open budget | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems |
@@ -101,8 +101,11 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
   same to the end. The friend is an ally or a stronger country on good terms, the town lies outside the capital, and the
   works makes something the country really makes. A country without one of the parts does not get the story. Texts
   use the country's own capital, assembly and place names, and consequences reach the countries named.
-- **Shape.** A beginning that names the policy, one or two turns, a climax in which something has to give, and
-  an aftermath that depends on how the climax ended. Different answers lead to different turns, and in
+- **Cause.** National plans give the same shared focus different names and contents: a fiscal review here, a currency
+  reform there. A shared storyline is worded to hold for all of them, and the card names the focus as your own
+  plan does.
+- **Shape.** A beginning that follows from the policy, one or two turns, a climax in which something has to
+  give, and an aftermath that depends on how the climax ended. Different answers lead to different turns, and in
   *The Airfield* to a different climax.
 - **Start.** The first monthly check at least 30 days after the focus is finished starts it. If several fit the
   same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a
