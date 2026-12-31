@@ -355,7 +355,7 @@ impl World {
                     };
                     for c in others.iter().filter(|c| *c != id) {
                         self.st_mut().shift_opinion(id, c, v);
-                        if code != "all" {
+                        if code != "all" && v != 0 {
                             self.remember(id, c, source, v);
                             self.was_choice(id, c);
                         }

@@ -50,16 +50,20 @@ impl World {
     fn deed_raised(&self, event: &str) -> Option<(CountryId, Recalled)> {
         let who = deed_letter_from(event)?;
         let day = event.rsplit_once(':')?.1.parse::<u32>().ok()?;
+        let state = self.st();
+        if !state.nations.contains_key(&who) || state.at_war(&who, &self.player) {
+            return None;
+        }
         let all = self.deeds_remembered(&who, &self.player);
         let deed = all.into_iter().find(|d| d.day.units() == day)?;
         Some((who, deed))
     }
-    /// Once a month somebody may put an old matter on paper.
+    /// Called every day. Once a month somebody may put an old matter on paper.
     pub(super) fn raise_old_deeds(&mut self, content: &Content) {
+        self.drop_forgotten_letters();
         if self.day.units() % 30 != 11 {
             return;
         }
-        self.drop_forgotten_letters();
         let (me, today) = (self.player.clone(), self.day.units());
         let state = self.st();
         let open = state.decisions.iter().any(|d| is_deed_letter(&d.event));
@@ -120,7 +124,7 @@ impl World {
         self.note_card();
         self.event(&me, true, format!("Letter from abroad: {}.", card.title));
     }
-    /// A letter is pointless once its writer has gone or the matter is forgotten.
+    /// A letter is pointless once its writer has gone, the matter is forgotten or there is war.
     pub(super) fn drop_forgotten_letters(&mut self) {
         let stale: Vec<u64> = (self.st().decisions.iter())
             .filter(|d| is_deed_letter(&d.event) && self.deed_raised(&d.event).is_none())

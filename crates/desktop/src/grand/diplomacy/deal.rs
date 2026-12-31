@@ -170,7 +170,6 @@ pub fn relationship(
         }
     });
 }
-/// Treaties between the two governments.
 /// The two people who would sign, face to face.
 pub fn signatories(ui: &mut Ui, world: &World, other: &CountryId) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 62.0), Sense::hover());
@@ -196,6 +195,7 @@ pub fn signatories(ui: &mut Ui, world: &World, other: &CountryId) {
         MUTED,
     );
 }
+/// Treaties between the two governments.
 pub fn treaties(
     ui: &mut Ui,
     content: &Content,

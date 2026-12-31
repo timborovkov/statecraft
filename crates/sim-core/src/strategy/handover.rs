@@ -71,6 +71,8 @@ impl World {
             from: from.clone(),
         });
         state.leaders.resigning = None;
+        // The letters were about what the last country did.
+        state.leaders.raised.clear();
         state.ambition_days = 0;
         state.ambition_won = None;
         // The computer had these answers ready; the player gives their own.

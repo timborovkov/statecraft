@@ -26,6 +26,11 @@ const DEEDS: &[Deed] = &[
     // Betrayals, wars and rescues.
     ("War", Depth::Lasting, "You went to war with us"),
     (
+        "Used nuclear weapons",
+        Depth::Lasting,
+        "You used nuclear weapons against us",
+    ),
+    (
         "Came when called",
         Depth::Lasting,
         "You came when we called",
@@ -71,6 +76,11 @@ const DEEDS: &[Deed] = &[
         "Gave way in a crisis",
         Depth::Term,
         "You forced us to give way",
+    ),
+    (
+        "Set off a nuclear weapon as a warning",
+        Depth::Term,
+        "You set off a nuclear weapon to frighten us",
     ),
     (
         "A broken agreement",
@@ -270,6 +280,11 @@ const DEEDS: &[Deed] = &[
 const PLACED: &[Deed] = &[
     ("Took ", Depth::Lasting, "You took {} from us"),
     (
+        "Quarrel over ",
+        Depth::Term,
+        "You quarrelled with us over {}",
+    ),
+    (
         "Arms sent into a dispute: ",
         Depth::Term,
         "You armed the other side in the quarrel over {}",
@@ -326,7 +341,7 @@ fn deed(i: &Incident) -> Option<(Depth, String)> {
 }
 /// "the Persian Gulf", but "Kashmir".
 fn in_a_sentence(place: &str) -> String {
-    const COMMON: [&str; 12] = [
+    const COMMON: [&str; 11] = [
         "Peninsula",
         "Strait",
         "Gulf",
@@ -338,7 +353,6 @@ fn in_a_sentence(place: &str) -> String {
         "Andes",
         "Levant",
         "Canal",
-        "Straits",
     ];
     let common = place.split(' ').any(|word| COMMON.contains(&word));
     if common && !place.starts_with("the ") {
@@ -526,6 +540,10 @@ mod tests {
         assert_eq!(
             said("Took Kashmir", -15, false),
             yes(Depth::Lasting, "You took Kashmir from us")
+        );
+        assert_eq!(
+            said("Quarrel over a stopped convoy", -12, false),
+            yes(Depth::Term, "You quarrelled with us over a stopped convoy")
         );
         assert_eq!(
             said("Helped settle a dispute: Persian Gulf", 8, false),
