@@ -171,6 +171,6 @@ Yes, by a machine, on 31 December 2026:
 | Follow the README to the Packages workflow and download the newest Linux package | Works with a GitHub account. It came from the latest successful run, on a pull request branch whose game code equals `main` at `8b17597`. The latest run on `main` itself was from 28 December and older, so start a new one before the test |
 | Unpack and start it with an empty home folder, using `scripts/package.py check` | Starts, draws the map, creates its save folder and leaves its own folder unchanged, on software graphics |
 | Begin a campaign as the United Kingdom in that package | Works |
-| Build from source with the README's command on a fresh Linux system | Stops at `alsa-sys` until `libasound2-dev` is installed. [Contributing](../CONTRIBUTING.md#rust-development) names it, the README only links there |
+| Build from source with the README's command on a fresh Linux system | Stopped at `alsa-sys` until `libasound2-dev` was installed. The README named no packages then; it does now. With them the build succeeds |
 
 Not tried: Windows, macOS, a real graphics card, the warnings about unsigned programs, and any real person.

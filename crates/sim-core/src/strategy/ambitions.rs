@@ -212,7 +212,7 @@ impl World {
             at_most(
                 "Wrongs they remember (ceiling)",
                 movements().map(|m| m.memory.into()).max().unwrap_or(0),
-                20,
+                30,
             )
             .hint("Refusals, bans and arrests are remembered for years. Quiet years heal them."),
             at_least(

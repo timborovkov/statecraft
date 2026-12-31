@@ -81,12 +81,8 @@ fn the_kingdom_is_not_held_by_force_or_after_a_nation_has_left() {
         .find(|m| m.country == id("GBR") && m.homeland().iter().any(|p| p == "GBR.scotland"))
         .unwrap();
     let movement = scots.id;
-    let order = SelfRuleOrder::Treat {
-        movement,
-        policy: SelfRulePolicy::Suppressed,
-    };
-    let action = StrategyAction::SelfRule(order);
-    // Peace of mind elsewhere, so that only the ban on the Scots counts.
+    let action = StrategyAction::SelfRule(SelfRuleOrder::Revoke { movement });
+    // Peace of mind elsewhere, so that only the lost parliament of the Scots counts.
     for m in &mut state(&mut world).independence.movements {
         m.memory = 0;
     }
@@ -95,12 +91,10 @@ fn the_kingdom_is_not_held_by_force_or_after_a_nation_has_left() {
         .get_mut(&id("GBR"))
         .unwrap()
         .influence = INFLUENCE_CAP;
-    let mut banned = world.clone();
-    banned.issue(&content, Action::Strategy { action }).unwrap();
-    banned.advance(&content, DaySpan::new(360)).unwrap();
-    world.advance(&content, DaySpan::new(360)).unwrap();
+    let mut forced = world.clone();
+    forced.issue(&content, Action::Strategy { action }).unwrap();
     let wrongs = |w: &World| goal(&content, w, union, "Wrongs").current;
-    assert!(wrongs(&banned) > wrongs(&world));
+    assert!(wrongs(&forced) > wrongs(&world));
 
     // A region that has gone counts, however quiet the rest is.
     let leaving = state(&mut world)

@@ -35,7 +35,7 @@ also have its own, which come first on the main menu. So far only Britain does:
 
 | Ambition | All goals must hold at once |
 |---|---|
-| **Hold the Kingdom Together** | All 12 regions governed from London; no movement for self-rule above 40% support; remembered wrongs at 20 or less; legitimacy at 65 or more; unrest at 20 or less |
+| **Hold the Kingdom Together** | All 12 regions governed from London; no movement for self-rule above 40% support; remembered wrongs at 30 or less; legitimacy at 65 or more; unrest at 20 or less |
 | **Bring Back the Old Towns** | 40 levels of industry in Wales, the North East, the North West, Yorkshire and the West Midlands (29 at the start); infrastructure of 80 in the weakest of them; the national spirit "Post-Industrial Decline" ended; the mood of the workers at 60 or more; debt at most 45% of GDP |
 | **Between Two Shores** | An opinion of 75 or more in Washington, Paris and Berlin alike; seats in the EU and NATO; two treaties with Washington and three with Paris and Berlin; prestige of 70 |
 
