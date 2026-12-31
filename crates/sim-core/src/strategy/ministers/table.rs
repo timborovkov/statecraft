@@ -243,6 +243,12 @@ impl World {
         let mut seats = vec![];
         let mut gone = vec![];
         for m in old {
+            // A minister who now leads the government leaves a desk to somebody else.
+            if m.name == leader.name {
+                let known: Vec<String> = seats.iter().map(|s: &Minister| s.name.clone()).collect();
+                seats.push(self.first_choice(m.post, turn, &known));
+                continue;
+            }
             let fate = self.person_draw(&me, &m.name, "fate", 100);
             if own_side && !m.acting {
                 // The same side goes on: the useful and the harmless stay.
