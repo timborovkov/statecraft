@@ -365,7 +365,7 @@ pub(super) static CHAINS: &[Chain] = &[
     // ---- Doctors who leave ------------------------------------------------------------
     chain("line_doctors", "The Last Doctor", System(ANY), &[Under(G::Wealth, 9000)], &[
         step("letter", "Fourteen Envelopes", "medic",
-            "You promised to look after everybody, and {town} took you at your word. This spring all fourteen doctors of its hospital received the same envelope from {friend}: a contract, a flat and twelve times the wage. Nine have packed. The old surgeon has sent you the fifteenth envelope, which was addressed to the porter.",
+            "You promised to look after everybody, and {town} took you at your word. This month all fourteen doctors of its hospital received the same envelope from {friend}: a contract, a flat and twelve times the wage. Nine have packed. The old surgeon has sent you the fifteenth envelope, which was addressed to the porter.",
             &[
                 choose("Pay them more", "Not twelve times. Three times, and a house.")
                     .pay(0, 14).does(&[Mood(Of::Professionals, 7), Mood(Of::Labour, -2)]).mark("doctors_paid").told("You offered your doctors three times the wage and a house.").then("ward", 70, 120),
@@ -418,7 +418,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Open the envelope", "See what they offered a porter.")
                     .does(&[Now(Influence, 4), Now(Approval, -1)]).told("You opened the envelope. It was a better offer than yours."),
             ]).echo(&[
-                (Did("doctors_home"), "Of those who came home that winter, sixty have not gone back."),
+                (Did("doctors_home"), "Of those who came home that year, sixty have not gone back."),
                 (Did("doctors_silence"), "The four who came have a ward each."),
                 (Did("doctors_closed"), "In {town} the barrier still stands by the road, and children swing on it."),
                 (Did("doctors_students"), "The students of that year are allowed to skip one examination. They choose which."),

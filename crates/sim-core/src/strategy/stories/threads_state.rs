@@ -144,7 +144,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(8, 4).does(&[Loyal(2), Mood(Of::Security, -3)]).mark("nephew_horses").told("You gave the nephew a regiment with horses.").then("wedding", 70, 120),
             ]).act(Act::Opening),
         step("wedding", "The Wedding of the Year", "music",
-            "The nephew is getting married. There will be two thousand guests, nine tents and a cake that arrives by helicopter. The bills go to the army. In {town} a hospital has been waiting since winter for one helicopter. Somebody has printed the two photographs next to each other, and nobody admits to owning a printing press.",
+            "The nephew is getting married. There will be two thousand guests, nine tents and a cake that arrives by helicopter. The bills go to the army. In {town} a hospital has been waiting for a year for one helicopter. Somebody has printed the two photographs next to each other, and nobody admits to owning a printing press.",
             &[
                 choose("Attend, and pay for the cake", "From your own pocket, with a receipt that can be shown.")
                     .pay(0, 5).does(&[Loyal(3), Legit(1), Mood(Of::Civic, -2)]).mark("nephew_cake").told("You went to the wedding and paid for the cake yourself.").then("illness", 70, 120),
