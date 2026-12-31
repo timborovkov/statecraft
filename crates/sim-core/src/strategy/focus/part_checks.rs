@@ -121,7 +121,7 @@ fn a_mission_asks_for_a_little_more_than_today() {
                 if let FocusCondition::Sells(good, goal) = *need {
                     let today = world.focus_export_share(&id, good);
                     assert!(
-                        goal > today && goal <= today + 5,
+                        (today + 2..=today + 5).contains(&goal),
                         "{} {}: {today} to {goal}",
                         id.0,
                         f.id

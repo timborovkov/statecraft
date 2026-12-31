@@ -239,7 +239,7 @@ small plan for tests that uses all of this.
 
 A mission shared by several countries must not ask one for what it has long had and another for what it can
 never reach. `Sells("@ore", 0)` therefore takes its goal from the country: a little more than the share of all
-exports on the day the plan was written, at most five points more. `{ore_goal}` says the number in the text.
+exports on the day the plan was written, two to five points more. `{ore_goal}` says the number in the text.
 The goal is saved with the plan and stays where it was set.
 
 The parts are in `trees/parts/`, one file for each kind. `focus/choose.rs` scores them against the country and
