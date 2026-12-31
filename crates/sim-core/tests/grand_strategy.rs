@@ -778,9 +778,13 @@ fn five_unattended_years_stay_lively_and_stable() {
                     let content = Content::grand_strategy_bundled().unwrap();
                     let mut world = World::new(&content, id(player), seed).unwrap();
                     let opening = world.strategy.clone().unwrap();
+                    let mut moods = std::collections::BTreeMap::<CountryId, Vec<i64>>::new();
                     for _ in 0..20 {
                         advance(&mut world, &content, 90);
                         validate(&world, &content);
+                        for (id, c) in &world.countries {
+                            moods.entry(id.clone()).or_default().push(c.approval.into());
+                        }
                         let s = world.strategy.as_ref().unwrap();
                         assert!(s.decisions.len() <= 2);
                         for w in &s.wars {
@@ -806,7 +810,15 @@ fn five_unattended_years_stay_lively_and_stable() {
                         assert!(c.debt.0 <= gdp * (opening + 20).max(100) / 100, "{id:?}");
                         // Nobody hoards: money, goodwill and popularity all have a pull.
                         assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
-                        assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
+                        // An election or a policy can lift it for some weeks, so the last
+                        // year counts and not its last day.
+                        let year = &moods[id][16..];
+                        let usual = year.iter().sum::<i64>() / 4;
+                        assert!((35..=75).contains(&usual), "{id:?} {year:?}");
+                        assert!(
+                            year.iter().all(|a| (25..=85).contains(a)),
+                            "{id:?} {year:?}"
+                        );
                         let n = &s.nations[id];
                         assert!(n.influence < 360 * 100, "{id:?} hoards influence");
                         if id != &world.player {

@@ -48,6 +48,7 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("CUB"), 2000).unwrap();
     let mut days: Vec<u32> = vec![];
+    let mut paced: Vec<u32> = vec![];
     let mut last: BTreeMap<String, u32> = BTreeMap::new();
     let mut decades: [BTreeSet<String>; 3] = Default::default();
     let mut saved = false;
@@ -83,6 +84,10 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
                 );
             }
             days.push(day);
+            // A disaster or an epidemic comes when it comes. The limit is for all others.
+            if !["shock:", "fever:"].iter().any(|k| d.event.starts_with(k)) {
+                paced.push(day);
+            }
             if let Some(before) = last.insert(d.event.clone(), day) {
                 assert!(
                     day - before >= 5 * 365,
@@ -96,8 +101,8 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     }
     world.validate(&content).unwrap();
     assert!(saved, "no story had a second chapter");
-    for (i, from) in days.iter().enumerate() {
-        let year = days[i..].iter().take_while(|d| **d < from + 365).count();
+    for (i, from) in paced.iter().enumerate() {
+        let year = paced[i..].iter().take_while(|d| **d < from + 365).count();
         // Four, and a dated occasion of the first years on top.
         assert!(
             year <= STORY_YEARLY + 1,
