@@ -37,6 +37,8 @@ pub struct Shell {
     pub outliner: bool,
     /// Ministry names beside the icons of the rail.
     pub rail_names: bool,
+    /// Pages that joined the rail and were not opened yet.
+    pub fresh_pages: Vec<Tab>,
     /// Height of the nation card in the main menu, from last frame.
     pub card_height: f32,
     /// What the player typed to find a country in the main menu.
@@ -89,6 +91,7 @@ impl Default for Shell {
             resume: 1,
             outliner: true,
             rail_names: false,
+            fresh_pages: vec![],
             card_height: 560.0,
             find: String::new(),
             marks: Vec::new(),
@@ -290,7 +293,7 @@ pub fn tab_title(tab: Tab) -> &'static str {
         Tab::Inspector => "Developer inspector",
     }
 }
-fn tab_icon(tab: Tab) -> &'static str {
+pub(crate) fn tab_icon(tab: Tab) -> &'static str {
     match tab {
         Tab::Overview => "map",
         Tab::Country => "house",
@@ -1118,14 +1121,19 @@ impl GameApp {
         if self.world.is_none() {
             return;
         }
+        self.keep_pages(ctx);
+        let more = !self.pages_to_come().is_empty();
         let areas: Vec<(Color32, Vec<Tab>)> = AREAS
             .iter()
             .map(|(_, color, tabs)| {
-                let tabs = tabs.iter().copied().filter(|tab| self.tab_offered(*tab));
+                let tabs = tabs
+                    .iter()
+                    .copied()
+                    .filter(|tab| self.tab_offered(*tab) && self.page_shown(*tab));
                 (*color, tabs.collect())
             })
             .collect();
-        let rows: usize = areas.iter().map(|a| a.1.len()).sum();
+        let rows = areas.iter().map(|a| a.1.len()).sum::<usize>() + usize::from(more);
         let area = self.free_rect(ctx);
         let rect = Rect::from_min_size(area.min, vec2(self.rail_width(ctx), area.height()));
         // Under the emblem, above the switch at the foot.
@@ -1175,6 +1183,9 @@ impl GameApp {
                         }
                     }
                 }
+                if more {
+                    self.more_row(ui, row);
+                }
             });
             let switch = Rect::from_min_max(
                 pos2(rect.left(), rect.bottom() - foot),
@@ -1200,6 +1211,45 @@ impl GameApp {
                 self.shell.rail_names = !named;
             }
         });
+    }
+    /// The way to pages that are not on the rail yet.
+    fn more_row(&mut self, ui: &mut egui::Ui, height: f32) {
+        let (rect, response) =
+            ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
+        let label = "More pages";
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+        let ink = if response.hovered() || response.has_focus() {
+            BRASS_BRIGHT
+        } else {
+            MUTED
+        };
+        let p = ui.painter();
+        let at = pos2(rect.left() + (RAIL - 3.0) / 2.0 + 1.0, rect.center().y);
+        let size = (height * 0.58).clamp(13.0, 20.0);
+        p.text(
+            at,
+            Align2::CENTER_CENTER,
+            theme::icon("dots_three_outline"),
+            theme::icon_font(size),
+            ink,
+        );
+        if self.shell.rail_names {
+            p.text(
+                pos2(rect.left() + RAIL - 4.0, rect.center().y),
+                Align2::LEFT_CENTER,
+                label,
+                theme::bold((height * 0.5).clamp(11.5, 13.5)),
+                ink,
+            );
+        }
+        let response = response
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(label);
+        egui::Popup::menu(&response)
+            .align(egui::RectAlign::RIGHT_END)
+            .gap(6.0)
+            .frame(theme::window_frame().inner_margin(10))
+            .show(|ui| self.more_pages(ui));
     }
     fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, height: f32) -> bool {
         let (rect, response) =
@@ -1261,8 +1311,10 @@ impl GameApp {
                 PARCHMENT.lerp_to_gamma(BRASS_BRIGHT, lit),
             );
         }
-        // A pennant marks a ministry that needs an answer.
-        if let Some((_, color)) = self.shell.marks.iter().find(|(t, _)| *t == tab) {
+        // A pennant marks a ministry that needs an answer, or one that is new.
+        let warned = self.shell.marks.iter().find(|(t, _)| *t == tab);
+        let new = self.shell.fresh_pages.contains(&tab);
+        if let Some(color) = warned.map(|(_, c)| c).or(new.then_some(&BRASS_BRIGHT)) {
             let tip = pos2(at.x + 13.0, at.y - size * 0.5);
             p.add(Shape::convex_polygon(
                 vec![

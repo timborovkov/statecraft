@@ -97,6 +97,15 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
   trouble, each when you first open its page or first need it. It points at the real button and goes
   once you have given the order or pressed "Got it". "No more notes" ends them. What you have read is
   kept with the tour in `saves/first-hour.progress`, outside the campaign.
+- **Few pages at the start.** The rail opens with eleven pages. The others join it one by one during the
+  first six months, or at once when the world gives them something to do: Military in a war, a crisis or an
+  uprising, Public finance when debt reaches 60% of a year's output or payments are in trouble, and any page a
+  warning points at. A line beside the map tells of a new page and a mark stays on it until it is opened.
+  "More pages" at the foot of the rail lists what is still to come, says what brings it and opens it at once;
+  "Always show every page" ends this for good. Letters open every page as before. The page on nuclear weapons
+  inside Military appears only for a government that has them or stands against one that does; others open it
+  from the same list. The days and the 60% are authored pacing. They belong to the interface, so rules, saves
+  and replays are unaffected.
 - **What now?** The plate under the pennants lists up to five useful next steps, each with its
   reason. Click one to go there, or the heading to fold it.
 - **Why this number?** Point at a number in the top bar to see what makes it up and what

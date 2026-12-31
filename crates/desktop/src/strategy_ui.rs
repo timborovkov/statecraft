@@ -241,7 +241,12 @@ impl GameApp {
                 ctx.request_repaint();
             }
         }
-        let alerts = grand::alerts::alerts(&self.content, world);
+        let mut alerts = grand::alerts::alerts(&self.content, world);
+        // A chance on a page that is still to come can wait; trouble cannot.
+        alerts.retain(|a| {
+            matches!(a.color, theme::BAD | theme::WARN)
+                || alert_tab(&a.target).is_none_or(|tab| self.page_shown(tab))
+        });
         let marks = alerts
             .iter()
             .filter(|a| matches!(a.color, theme::BAD | theme::WARN))
@@ -520,7 +525,7 @@ impl GameApp {
 }
 
 /// The ministry an alert belongs to, for the marks on the rail.
-fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
+pub(crate) fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
     use grand::alerts::AlertTarget;
     Some(match target {
         AlertTarget::Nation => Tab::Standing,

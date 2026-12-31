@@ -333,6 +333,79 @@ fn the_welcome_names_the_first_problem_and_comes_before_its_letter() {
     assert!(shows(&words, "Your mandate begins") && !shows(&words, "Flu"));
 }
 
+fn rail(app: &GameApp) -> Vec<&'static str> {
+    let all = [
+        Tab::Research,
+        Tab::Politics,
+        Tab::Provinces,
+        Tab::Military,
+        Tab::Population,
+        Tab::Council,
+        Tab::Standing,
+        Tab::Finance,
+        Tab::Analysis,
+    ];
+    let shown = all.into_iter().filter(|tab| app.page_shown(*tab));
+    shown.map(shell::tab_title).collect()
+}
+
+#[test]
+fn few_pages_at_the_start_and_more_as_the_campaign_grows() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    settle(&ctx, &mut app, size);
+    assert_eq!(rail(&app), Vec::<&str>::new());
+    for tab in [Tab::Agendas, Tab::Factions, Tab::Treasury, Tab::Guide] {
+        assert!(app.page_shown(tab), "{}", shell::tab_title(tab));
+    }
+    let mut before = 0;
+    for days in [20, 60, 200] {
+        app.world = Some(later("GBR", days));
+        settle(&ctx, &mut app, size);
+        let now = rail(&app).len();
+        assert!(now > before, "{days}: {:?}", rail(&app));
+        before = now;
+    }
+    assert_eq!(before, 9);
+    assert!(app.pages_to_come().is_empty());
+}
+
+#[test]
+fn trouble_brings_its_page_at_once_and_every_page_can_be_opened() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    // An uprising in the Caucasus needs the army on the first day.
+    let mut russia = app(&ctx, start("RUS"));
+    settle(&ctx, &mut russia, size);
+    assert!(russia.page_shown(Tab::Military), "{:?}", rail(&russia));
+
+    // Debt opens the page about debt, and only then.
+    let mut world = start("GBR");
+    let me = world.player.clone();
+    let ctx = egui::Context::default();
+    let mut britain = app(&ctx, world.clone());
+    assert!(!britain.page_shown(Tab::Finance));
+    let output = world.countries[&me].debt.0 * 10_000 / world.debt_share(content(), &me);
+    world.countries.get_mut(&me).unwrap().debt.0 = output;
+    britain.world = Some(world);
+    assert!(britain.page_shown(Tab::Finance));
+
+    // A page opened by a letter, a link or the list stays; a new campaign starts small.
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.tab = Tab::Council;
+    settle(&ctx, &mut app, size);
+    app.tab = Tab::Overview;
+    settle(&ctx, &mut app, size);
+    assert_eq!(rail(&app), ["World council"]);
+    app.world = Some(start("FRA"));
+    settle(&ctx, &mut app, size);
+    assert!(!app.page_shown(Tab::Council));
+    app.guidance.saved.pages.all = true;
+    assert_eq!(rail(&app).len(), 9);
+}
+
 #[test]
 fn cards_stay_inside_the_window_with_and_without_a_panel() {
     for code in ["DEU", "SAU"] {

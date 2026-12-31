@@ -9,6 +9,7 @@ pub mod briefs;
 pub mod comfort;
 pub mod explain;
 pub mod glossary;
+pub mod pages;
 pub mod suggest;
 #[cfg(test)]
 mod tests;
@@ -129,6 +130,8 @@ pub struct Saved {
     pub notes: bool,
     /// Notes the player has read.
     pub read: Vec<String>,
+    /// Which pages the rail shows in the present campaign.
+    pub pages: pages::Pages,
     /// The list of next steps is folded to its title.
     pub folded: bool,
     /// Named anew when calmer news became the rule, so older files take the new default.

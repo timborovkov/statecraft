@@ -15,6 +15,13 @@ pub enum Page {
 fn page_key() -> egui::Id {
     egui::Id::unique("military-page")
 }
+fn nuclear_key() -> egui::Id {
+    egui::Id::unique("military-nuclear")
+}
+/// Whether the page about nuclear weapons stands among the others.
+pub fn offer_nuclear(ctx: &egui::Context, offered: bool) {
+    ctx.data_mut(|d| d.insert_temp(nuclear_key(), offered));
+}
 /// Open the tab on a given page the next time it is drawn.
 pub fn open_page(ctx: &egui::Context, page: Page) {
     ctx.data_mut(|d| d.insert_temp(page_key(), page));
@@ -37,6 +44,13 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         pages.insert(1, (Page::Peace, "Peace table"));
     }
     let saved = ui.data(|d| d.get_temp(page_key()));
+    // A warning or a link opens it in any country.
+    let offered = ui
+        .data(|d| d.get_temp::<bool>(nuclear_key()))
+        .unwrap_or(true);
+    if !offered && saved != Some(Page::Nuclear) {
+        pages.retain(|(page, _)| *page != Page::Nuclear);
+    }
     let mut page = saved
         .filter(|p| pages.iter().any(|(q, _)| q == p))
         .unwrap_or(Page::Overview);
