@@ -367,7 +367,9 @@ impl World {
             };
             draft = next;
         }
-        if self.treaty_balance(content, id, &partner, &draft) < 0 {
+        if self.treaty_balance(content, id, &partner, &draft) < 0
+            || !self.sensible_draft(content, id, &partner, &draft)
+        {
             return;
         }
         if partner == self.player && !self.ai_chance(id, "deal-player", 40) {
