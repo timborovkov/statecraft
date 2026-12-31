@@ -33,7 +33,8 @@ impl Relations {
         let (a, b) = if x < y { (x, y) } else { (y, x) };
         self.place(a, b).ok().map(|i| &self.list[i])
     }
-    /// As `between`, with a neutral entry for two governments that had none.
+    /// As `between`, with a neutral entry for two governments that had none. Its two codes
+    /// must stay as they are, because the index is kept.
     pub(super) fn between_mut(&mut self, x: &CountryId, y: &CountryId) -> &mut Relation {
         let (a, b) = if x < y { (x, y) } else { (y, x) };
         let place = self.place(a, b).unwrap_or_else(|i| {
