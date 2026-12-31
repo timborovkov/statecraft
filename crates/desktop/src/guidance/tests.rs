@@ -344,11 +344,12 @@ fn letter(app: &GameApp) -> String {
 fn the_last_step_makes_room_for_what_now_and_promises_nothing_past() {
     let size = SIZES[0];
     let ctx = egui::Context::default();
-    let mut app = app(&ctx, start("DEU"));
+    let mut app = app(&ctx, settled("DEU"));
     app.tour_start(true);
     app.guidance.saved.step = Some(tour::Step::Farewell.key().into());
     assert!(shows(&settle(&ctx, &mut app, size), "The country is yours"));
-    app.world = Some(later("DEU", 12));
+    let world = app.world.as_mut().unwrap();
+    world.advance(content(), DaySpan::new(12)).unwrap();
     let words = settle(&ctx, &mut app, size);
     assert!(shows(&words, "What now?"), "{words:?}");
     assert!(!shows(&words, "Start governing"));
