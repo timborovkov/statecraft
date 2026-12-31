@@ -27,7 +27,7 @@ Open it from the treasury, or press B.
   rest is paid in cash. You can choose the new term, or have it pay down up to 3% of GDP a year
   by itself.
 - **Automatic borrowing.** Once a month the debt office also sells bonds for unpaid bills, for
-  what must be repaid in cash within 60 days and for a quarter of the yearly deficit, as far as
+  what must be repaid in cash within 180 days and for a quarter of the yearly deficit, as far as
   the treasury cannot cover them. It sells at home first, then abroad, raises the interest
   offered by up to two points when buyers hold back, and takes part of the money when there is no more.
   One sale is at most 5% of GDP. It needs no influence and no consent, because it only keeps

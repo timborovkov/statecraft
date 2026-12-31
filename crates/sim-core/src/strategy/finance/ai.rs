@@ -308,11 +308,12 @@ impl World {
         }
         out
     }
-    /// What the debt office has to borrow: unpaid bills, principal due within two months
-    /// and, unless a debt brake forbids it, a quarter of the yearly deficit.
+    /// What the debt office has to borrow: unpaid bills, principal due within half a year,
+    /// so that one large bond is met by several sales, and a quarter of the yearly deficit
+    /// unless a debt brake forbids it.
     fn office_need(&self, content: &Content, id: &CountryId) -> i64 {
         let c = &self.countries[id];
-        let soon = self.principal_in_cash(id, CampaignDay::new(self.day.units() + 60));
+        let soon = self.principal_in_cash(id, CampaignDay::new(self.day.units() + 180));
         let quarter = if self.purse(id).office.rule == BudgetRule::Brake {
             0
         } else {
