@@ -9,9 +9,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "Your new listening post near {town} was built to hear smugglers. On its ninth night it heard the prime minister's office of {friend}, by accident and very clearly. Eleven seconds, in which you are discussed. The word used for you is a kind of vegetable. Then comes a sentence about your loan, and a date.",
             &[
                 choose("Destroy the tape", "Friends do not listen, and do not have to be told so.")
-                    .does(&[Now(Administration, 1), Now(Influence, 3)]).mark("ears_burnt").told("You ordered the tape to be destroyed.").then("copy", 60, 110),
+                    .does(&[Now(Administration, 1), Now(Influence, 3), Mood(Of::Security, -3)]).mark("ears_burnt").told("You ordered the tape to be destroyed.").then("copy", 60, 110),
                 choose("Use the date", "Say nothing, and be prepared for it.")
-                    .does(&[Now(Cash, 9), Now(Prestige, 1)]).mark("ears_used").told("You used what you had heard, and said nothing.").then("dinner", 60, 110),
+                    .does(&[Now(Cash, 9), Now(Prestige, 1), Trust(FRIEND, -4)]).mark("ears_used").told("You used what you had heard, and said nothing.").then("dinner", 60, 110),
                 choose("Keep listening", "It would be rude to stop at a vegetable.")
                     .does(&[For(Covert, 6, 900), Trust(FRIEND, -2)]).mark("ears_kept").told("You had the post near {town} go on listening to {friend}.").then("dinner", 60, 100),
             ]).act(Act::Opening),
@@ -37,13 +37,13 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Dismiss the cook", "Somebody has to have done it.")
                     .does(&[With(FRIEND, 1), Now(Approval, -1), Legit(-1)]).mark("ears_cook").told("You dismissed the cook.").then("ship", 60, 100),
                 choose("Move the post further away", "A new hill, a smaller aerial.")
-                    .pay(0, 5).does(&[Trust(FRIEND, 2)]).mark("ears_moved").told("You moved the listening post to a smaller hill.").then("ship", 70, 120),
+                    .pay(0, 5).does(&[Trust(FRIEND, 2), Mood(Of::Security, -3)]).mark("ears_moved").told("You moved the listening post to a smaller hill.").then("ship", 70, 120),
             ]).act(Act::Turn),
         step("ship", "What Else Was on the Air", "boat",
             "The post has heard something real. A ship under a borrowed flag will reach the coast of {friend} in two days with enough explosives for a harbour. Nobody there knows. If you warn them, they will know how you know, down to the hill and the aerial. If you do not, you will know that you did not.",
             &[
                 choose("Tell them everything", "The ship, the hour and the frequency.")
-                    .does(&[With(FRIEND, 12), Trust(FRIEND, 14), Now(Prestige, 4), For(Covert, -8, 900), Mood(Of::Security, -5)]).mark("ears_everything").told("You told {friend} everything, including how you knew.").then("after", 80, 140),
+                    .does(&[With(FRIEND, 12), Trust(FRIEND, 14), Now(Prestige, 4), For(Covert, -8, 900), Mood(Of::Security, -5), Now(EliteSupport, -7)]).mark("ears_everything").told("You told {friend} everything, including how you knew.").then("after", 80, 140),
                 choose("Warn them through somebody else", "A priest, a fishing captain, an unsigned postcard.")
                     .odds(50, Desk, &[(Did("ears_cook"), 8, "the dismissed cook now works in their embassy"), (Did("ears_fountain"), 12, "the ambassador can take a hint"), (Did("ears_recalled"), -12, "there is no ambassador to whisper to")],
                         &[With(FRIEND, 4), Trust(FRIEND, 4), Mood(Of::Security, 4)], &[With(FRIEND, -10), Trust(FRIEND, -10), Now(Prestige, -4)])
@@ -87,7 +87,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "{friend} would like to build you a deep harbour at {port}. The model has little cranes that move. The loan is long, the interest is friendly, and the first payment is due after the next anniversary of your government. There is an appendix of ninety pages. It has been translated in a hurry, and its last sentence has no end.",
             &[
                 choose("Sign it", "Ships first. Appendices later.")
-                    .does(&[With(FRIEND, 8), Mood(Of::Business, 6), For(Income, 5, 1800)]).mark("harbour_signed").told("You signed for the harbour without the end of the appendix.").then("payment", 90, 150),
+                    .does(&[With(FRIEND, 8), Mood(Of::Business, 6), For(Income, 5, 1800), Now(Prestige, -4), Legit(-3)]).mark("harbour_signed").told("You signed for the harbour without the end of the appendix.").then("payment", 90, 150),
                 choose("Ask for the end of the sentence", "And for a harbour half as large.")
                     .pay(10, 0).odds(50, Abroad, &[], &[With(FRIEND, 3), For(Income, 4, 1800)], &[With(FRIEND, -4), For(Income, 3, 1800)])
                     .told("You asked for the end of the sentence and a smaller harbour.")
@@ -243,7 +243,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "{capital} and {rival} do not speak, officially. Unofficially, somebody has pushed a note under the door of your youngest embassy. It proposes a meeting between two old professors, in a boarding house by a lake, about bird migration. The professors are real. One of them used to run the secret service of {rival}.",
             &[
                 choose("Send a professor", "Preferably one who knows birds as well.")
-                    .pay(6, 0).does(&[With(RIVAL, 4), Trust(RIVAL, 3)]).mark("table_birds").told("You sent a professor to talk about birds.").then("lake", 70, 120),
+                    .pay(6, 0).does(&[With(RIVAL, 4), Trust(RIVAL, 3), Mood(Of::Security, -2)]).mark("table_birds").told("You sent a professor to talk about birds.").then("lake", 70, 120),
                 choose("Read the note out in public", "Let them explain it.")
                     .does(&[With(RIVAL, -7), Trust(RIVAL, -6), Now(Approval, 3), Now(EliteSupport, 3)]).mark("table_public").told("You read the note out in public.").then("border", 50, 90),
                 choose("Answer with a note of your own", "Yes, but in {town}, and no birds.")
@@ -259,7 +259,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .told("You told {circle} what was going on by the lake.")
                     .fates(("table_week", "You were given a week, and a list of things not to give away."), ("table_told", "By evening it was in three papers, each with a different lake.")).then("bridge", 50, 90),
                 choose("Rent the room across the landing", "And every other room in the house.")
-                    .pay(4, 3).does(&[Trust(RIVAL, 4), Now(Administration, 1)]).mark("table_rooms").told("You rented the whole boarding house.").then("bridge", 60, 110),
+                    .pay(4, 3).does(&[Trust(RIVAL, 4), Now(Administration, 1), Now(EliteSupport, -2)]).mark("table_rooms").told("You rented the whole boarding house.").then("bridge", 60, 110),
                 choose("Bring the professors home", "Before it can be called a negotiation.")
                     .does(&[With(RIVAL, -5), Now(EliteSupport, 3), Now(Prestige, -1)]).mark("table_home").told("You called your professor home in the middle of a game.").then("bridge", 60, 110),
             ]).act(Act::Turn),
@@ -298,7 +298,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer the draw", "The road, the prisoners and the fish, in one treaty.")
                     .pay(12, 0).does(&[With(RIVAL, 10), Trust(RIVAL, 8), Now(EliteSupport, -5), Mood(Of::Business, 5)]).told("You offered a draw. The first lorry on the road carried fish, and two brass bands."),
                 choose("Play on by post", "One move a month. There is time.")
-                    .does(&[With(RIVAL, 3), Now(Influence, 4)]).told("You play on by post. The stamps have become collectors' items on both sides."),
+                    .does(&[With(RIVAL, 3), Now(Influence, 4), Now(EliteSupport, -2)]).told("You play on by post. The stamps have become collectors' items on both sides."),
                 choose("Take the queen", "It stands open, and nobody would have hesitated in your place.")
                     .does(&[With(RIVAL, -10), Now(Approval, 3), Loyal(4), Now(EliteSupport, 4)]).told("You took the queen, and published the game. There have been no more postcards."),
             ]).echo(&[

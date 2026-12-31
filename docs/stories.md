@@ -83,10 +83,10 @@ of rule and for facts about the country, and opens wherever they hold.
 | Social contract | The Last Doctor | A richer friend hires the doctors whom you trained | Poor and middling countries with a friend |
 | Social contract, harvest guarantee | The Night Bus | Two hundred people arrive where nobody expected them | Rich countries |
 | Social contract | Question Seven | The entrance examination was for sale | Anywhere |
-| Civil service | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
+| Civil service, budget review | The Ghosts of a town | The dead are on the payroll, and some of them are useful | Weak administration |
 | Open budget, civil service | Two Names for a town | A second name appears on a station sign | Several peoples |
 | Open budget, social contract | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy |
-| Force review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule |
+| Force review, budget review | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule |
 | Joint command | The Nephew's Regiment | A family asks who should command | Closed systems |
 | Joint command | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends |
 | Listening posts | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
