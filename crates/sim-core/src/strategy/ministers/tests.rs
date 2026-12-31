@@ -307,6 +307,26 @@ fn every_system_of_rule_has_plans_of_its_own() {
         );
     }
 }
+/// Every card says why it lies there, from the state of the table.
+#[test]
+fn every_cabinet_card_says_why_now() {
+    let (content, mut w) = campaign("ZAF");
+    let plans = proposals::PLANS
+        .iter()
+        .map(|p| format!("cabinet:plan:{}", p.key));
+    let rest = ["cabinet:rift:1:4", "cabinet:leak:4", "cabinet:leaving:3"].map(String::from);
+    for event in plans.chain(rest) {
+        w.st_mut().decisions.clear();
+        w.table_card(&content, event.clone());
+        let d = &w.st().decisions[0];
+        let why = w.why_decision(&content, d).unwrap();
+        assert!(
+            why.contains("of 100") && why.ends_with('.'),
+            "{event}: {why}"
+        );
+        assert!(!w.decision_can_wait(d));
+    }
+}
 /// An inquiry looks for whoever talked, and there is nothing to look for once they are gone.
 #[test]
 fn a_leak_belongs_to_the_minister_who_talked() {

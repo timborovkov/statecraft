@@ -41,6 +41,36 @@ pub(super) enum Fits {
     /// One of the first dozen powers, with a coast.
     SeaPower,
 }
+impl Fits {
+    /// What in the state of the country brings such a plan to the table.
+    pub fn reason(self) -> &'static str {
+        match self {
+            Self::Everybody => "Such a plan could come up in any government.",
+            Self::Rich => "Your country is rich enough for it.",
+            Self::Modest => "Your country is not rich, and that is where such plans come from.",
+            Self::RichVoters => "Your country is rich, and voters expect something for it.",
+            Self::ModestVoters => {
+                "Your country is not rich, and voters want to see that something is done."
+            }
+            Self::Poor => "Your country is among the poorest.",
+            Self::PoorMarket => {
+                "Your country is among the poorest, and people pay for what the state does not give."
+            }
+            Self::Planned => "Your state plans what is made and sold.",
+            Self::OneParty => "One party rules, and the plan goes through its ranks.",
+            Self::Crown => "The crown rules, and the plan goes through the court.",
+            Self::Officers => "Officers rule, and they expect such plans.",
+            Self::Clergy => "The clergy rules, and it expects such plans.",
+            Self::Strongman => "One person rules, and ministers bring what might please.",
+            Self::Small => "Your country has fewer than two million people.",
+            Self::Inland => "Your country has no coast and depends on a neighbour.",
+            Self::Energy => "Energy sold abroad carries your economy.",
+            Self::Threatened => "You are on very bad terms with a neighbour.",
+            Self::Closed => "Nobody can be voted out, so it could be done.",
+            Self::SeaPower => "Your country is among the first powers and has a coast.",
+        }
+    }
+}
 /// Yearly output a head, in dollars, from which a country counts as rich.
 const COMFORT: i64 = 9_000;
 const HARDSHIP: i64 = 1_200;
