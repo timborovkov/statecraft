@@ -9,7 +9,7 @@ pub(super) const LIST: [FocusModule; 12] = [
         focus("wa_money", WOR, "One Money for the Region", "coins", 160, "A common currency with {near_name} and others. {capital} gives up its own interest rate.").all(&["foreign_service"]).not(&["wa_own"])
             .gives(&[R::Region("@region", 8), R::Toward("@near", 8), R::Gain(E::Income, 5), R::Gain(E::Administration, -4)]).lean(4),
         focus("wa_own", WOR, "Our Own Notes", "stack", 110, "The country keeps its currency and its central bank. Neighbours had hoped for more.").all(&["foreign_service"]).not(&["wa_money"])
-            .gives(&[R::Gain(E::Prestige, 4), R::Gain(E::Administration, 4), R::Region("@region", -4)]),
+            .gives(&[R::Gain(E::Prestige, 4), R::Gain(E::Administration, 4), R::World(-2)]),
         focus("wa_market", ECO, "The Road Between the Markets", "storefront", 140, "Traders cross to {near_name} without paying at ten barriers. Policemen lose their fees.").any(&["wa_money", "wa_own"])
             .gives(&[R::Gain(E::Income, 8), R::Toward("@near", 5), R::Group(G::Security, -5)]).lean(8),
         focus("wa_force", ARM, "The Regional Brigade", "shield", 140, "A battalion stands ready for crises in the region.").all(&["wa_market"])
@@ -60,7 +60,7 @@ pub(super) const LIST: [FocusModule; 12] = [
         focus("na_visas", WOR, "Visas for Factories", "suitcase", 140, "European states give work visas and investment. In return, boats are stopped before they sail.").all(&["foreign_service"]).not(&["na_south"])
             .gives(&[R::Region("europe", 7), R::Gain(E::Income, 8), R::Group(G::Civic, -6)]).lean(6),
         focus("na_south", WOR, "The Road South", "compass", 150, "Trade and universities look across the desert. Europe hears less from {capital}.").all(&["foreign_service"]).not(&["na_visas"])
-            .gives(&[R::Region("africa", 8), R::Gain(E::Prestige, 5), R::Region("europe", -3)]).lean(2),
+            .gives(&[R::Region("africa", 8), R::Gain(E::Prestige, 5), R::World(-2)]).lean(2),
         focus("na_aquifer", SOC, "Water From Under the Desert", "drop", 170, "Pumps bring old water to {capital} and the fields. It does not refill.").all(&["harvest_guarantee"])
             .gives(&[R::Gain(E::FoodCapacity, 9), R::Group(G::Farmers, 5), R::Gain(E::Cash, -25)]).lean(8),
         focus("na_graduates", SOC, "Posts for Graduates", "graduation", 130, "Every year thousands leave university without work. The state hires a part of them.").any(&["na_visas", "na_south"])
@@ -111,7 +111,7 @@ pub(super) const LIST: [FocusModule; 12] = [
         focus("ee_west", WOR, "Homework From Brussels", "scroll", 190, "Thousands of pages of law are changed. Farmers and small firms pay first.").all(&["foreign_service"]).not(&["ee_between"])
             .gives(&[R::Region("europe", 10), R::Gain(E::Administration, 6), R::Gain(E::Income, 6), R::Group(G::Farmers, -8)]).lean(8),
         focus("ee_between", WOR, "Between East and West", "arrows_left_right", 130, "The country trades with both sides and belongs to neither.").all(&["foreign_service"]).not(&["ee_west"])
-            .gives(&[R::Toward("RUS", 8), R::Gain(E::EnvoyEffect, 6), R::Gain(E::Income, 14), R::Region("europe", -3)]).lean(2),
+            .gives(&[R::Toward("RUS", 8), R::Gain(E::EnvoyEffect, 6), R::Gain(E::Income, 14), R::World(-2)]).lean(2),
         focus("ee_corridor", ECO, "The Transit Motorway", "truck", 170, "Lorries cross from {near_name} without stopping. Villages along the road want a bypass.").any(&["ee_west", "ee_between"])
             .gives(&[R::Site("haulage", P::Usual, 30), R::Toward("@near", 5), R::Group(G::Civic, -4)]).lean(8),
         focus("ee_minority", SOC, "Schools in Two Languages", "users_three", 130, "Children learn in the language of their home. {near_name} approves, some voters do not.").all(&["social_contract"])
@@ -127,7 +127,7 @@ pub(super) const LIST: [FocusModule; 12] = [
         focus("we_deeper", WOR, "More Decided Together", "users_three", 150, "Asylum, taxes and police are discussed in common councils. Parliament at home has less to say.").all(&["foreign_service"]).not(&["we_distance"])
             .gives(&[R::Region("europe", 8), R::Gain(E::InfluenceGain, 12), R::Legitimacy(-4)]).lean(4),
         focus("we_distance", WOR, "Good Neighbours, Own Rules", "house", 120, "The country picks the agreements that suit it. Partners call it shopping.").all(&["foreign_service"]).not(&["we_deeper"])
-            .gives(&[R::Legitimacy(5), R::Gain(E::Income, 5), R::Region("europe", -4)]).lean(2),
+            .gives(&[R::Legitimacy(5), R::Gain(E::Income, 5), R::World(-2)]).lean(2),
         focus("we_rail", ECO, "Night Trains and Goods Trains", "train", 170, "Freight from {near_name} moves to rail. Hauliers block the motorway for a day.").any(&["we_deeper", "we_distance"])
             .gives(&[R::Site("haulage", P::Usual, 20), R::Toward("@near", 4), R::Group(G::Business, -5)]).lean(6),
         focus("we_grid", ECO, "Wind for the Neighbours", "wind", 180, "Wind parks and cables sell power abroad on stormy days.").all(&["energy_security"])
@@ -194,7 +194,7 @@ pub(super) const LIST: [FocusModule; 12] = [
         focus("sm_market", WOR, "The Common Market of the South", "globe", 160, "Tariffs follow a common list with {near_name}. Factories in {second} meet larger rivals.").all(&["foreign_service"]).not(&["sm_pacific"])
             .gives(&[R::Region("@region", 9), R::Toward("BRA", 6), R::Gain(E::Income, 6), R::Group(G::Labour, -5)]).lean(4),
         focus("sm_pacific", WOR, "Ships Across the Ocean", "boat", 150, "Agreements with Asia and the north come first. The neighbours feel passed over.").all(&["foreign_service"]).not(&["sm_market"])
-            .gives(&[R::World(3), R::Gain(E::Income, 13), R::Region("@region", -5)]).lean(4),
+            .gives(&[R::World(3), R::Gain(E::Income, 13), R::Group(G::Labour, -8)]).lean(4),
         focus("sm_road", ECO, "The Road Across the Continent", "path", 180, "A paved road through {poorest} to {near_name}. Loggers arrive before the bus does.").any(&["sm_market", "sm_pacific"])
             .gives(&[R::Site("haulage", P::Poorest, 30), R::Toward("@near", 6), R::Gain(E::Prestige, -2)]).lean(6),
         focus("sm_first", SOC, "Titles for the First Peoples", "tree", 140, "Communities receive title to the land they live on. Mines and ranches must ask them first.").all(&["social_contract"])
