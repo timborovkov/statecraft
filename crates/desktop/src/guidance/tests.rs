@@ -175,6 +175,13 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
         click(&ctx, &mut app, (1440.0, 940.0), game);
         assert_eq!(app.selected.0, *code);
     }
+    // Each of them is as likely as the others to be the one that is open at the start.
+    let mut opened = std::collections::BTreeSet::new();
+    for chance in 100..106 {
+        app.suggest_country(chance);
+        opened.insert(app.selected.0.clone());
+    }
+    assert_eq!(opened.len(), briefs::FIRST_CHOICES.len());
 }
 
 #[test]
@@ -738,6 +745,48 @@ fn pages_grow_in_every_kind_of_country_and_none_stays_out_of_reach() {
         // The list is gone by now, so nothing may be left behind on it.
         assert!(app.pages_to_come().is_empty());
         assert_eq!(nuclear(&ctx), Some(true), "{code}");
+    }
+}
+
+#[test]
+fn a_page_waits_for_the_situation_and_not_for_the_name() {
+    let size = SIZES[0];
+    let offered = |world: World| {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx, start("DEU"));
+        app.content = Content::grand_strategy_world().unwrap().into();
+        app.world = Some(world);
+        settle(&ctx, &mut app, size);
+        let nuclear = ctx.data(|d| d.get_temp(egui::Id::unique("military-nuclear")));
+        let pages = [Tab::Finance, Tab::Military].map(|tab| app.page_shown(tab));
+        // A warning about a page brings it as well.
+        let warned = app.shell.marks.iter().any(|(tab, _)| *tab == Tab::Finance);
+        (nuclear.unwrap_or(true), pages[0], pages[1], warned)
+    };
+    let content = Content::grand_strategy_world().unwrap();
+    for code in VARIED {
+        let world = anywhere(code);
+        let me = world.player.clone();
+        let owes =
+            world.debt_share(&content, &me) >= 6_000 || world.debt_trouble(&content, &me).is_some();
+        let armed = world.nuclear_power(&content, &me);
+        let (nuclear, finance, military, warned) = offered(world.clone());
+        assert_eq!((nuclear, finance), (armed, owes || warned), "{code}");
+        // The same country in the other position sees the other pages.
+        let mut other = world;
+        let powers = &mut other.strategy.as_mut().unwrap().nuclear.nations;
+        let mut arsenal = powers.values().find(|n| n.armed()).unwrap().clone();
+        if armed {
+            for leg in &mut arsenal.legs {
+                leg.strength = 0;
+            }
+        }
+        powers.insert(me.clone(), arsenal);
+        let output = other.countries[&me].debt.0 * 10_000 / other.debt_share(&content, &me).max(1);
+        let debt = &mut other.countries.get_mut(&me).unwrap().debt.0;
+        *debt = output.max(*debt);
+        let (nuclear, finance, same, _) = offered(other);
+        assert_eq!((nuclear, finance, same), (!armed, true, military), "{code}");
     }
 }
 

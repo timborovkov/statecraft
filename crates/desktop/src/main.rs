@@ -173,6 +173,7 @@ impl GameApp {
         app.guidance = guidance::Guidance::load();
         app.audio.start();
         app.seed = new_game::fresh_seed();
+        app.suggest_country(app.seed);
         app.developer_mode = developer_mode;
         app.bundled_catalog = bundled_catalog;
         app

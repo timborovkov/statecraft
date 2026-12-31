@@ -377,6 +377,15 @@ fn choice(ui: &mut egui::Ui, id: &CountryId, name: &str, game: &str, chosen: boo
         .clicked()
 }
 impl GameApp {
+    /// The start screen opens on one of the short list by chance, so that no country is the
+    /// first choice of the game itself.
+    pub(crate) fn suggest_country(&mut self, chance: u64) {
+        let (code, _) = FIRST_CHOICES[(chance % FIRST_CHOICES.len() as u64) as usize];
+        let id = CountryId(code.into());
+        if self.content.strategy.is_some() && self.content.country(&id).is_some() {
+            self.choose_country(id);
+        }
+    }
     /// The short list on the start screen. Returns the country the player picked.
     pub(crate) fn first_choices(&self, ui: &mut egui::Ui) -> Option<CountryId> {
         let found: Vec<_> = FIRST_CHOICES
