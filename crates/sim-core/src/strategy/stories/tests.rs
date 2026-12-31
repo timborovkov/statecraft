@@ -879,6 +879,7 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
         event,
         day,
         expires: CampaignDay::new(day.units() + 60),
+        cause: None,
     };
     w.st_mut().decisions = vec![letter("another".into())];
     assert!(w.story_room(chain.id));
