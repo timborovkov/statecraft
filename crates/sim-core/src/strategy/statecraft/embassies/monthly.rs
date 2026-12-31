@@ -162,7 +162,8 @@ impl World {
         self.file_reports(content);
         self.brew_trouble(content);
     }
-    /// Good diplomats help old grievances fade sooner than they would by themselves.
+    /// Good diplomats help old grievances fade sooner than they would by themselves. What was
+    /// grave they can soften, but not make anybody forget.
     fn soothe(&mut self) {
         let calm: Vec<i32> = self
             .sc()
@@ -172,8 +173,9 @@ impl World {
             .collect();
         let list = &mut self.sc_mut().incidents;
         for (i, calm) in list.iter_mut().zip(calm) {
-            if i.left < 0 {
-                i.left = (i.left + calm).min(0);
+            let kept = -leaders::never_soothed(&i.text, i.amount);
+            if i.left < kept {
+                i.left = (i.left + calm).min(kept);
             }
         }
         list.retain(|i| i.left != 0);

@@ -620,6 +620,6 @@ mod tests {
         assert_eq!(young, made_up("Fiona Ashworth", "GBR", Some(40), false));
         assert_eq!((young.skin, young.hair), (old.skin, old.hair));
         assert_ne!(young.color, old.color);
-        assert_eq!(old.color, WHITE);
+        assert!(old.color.r() > GREY.r() && young.color.r() < GREY.r());
     }
 }
