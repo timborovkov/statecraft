@@ -55,7 +55,11 @@ happen.
   a country, or is about one you are at odds with, it still stops the clock;
 - pleasant or curious [occasions](stories.md#occasional-events-and-their-causes).
 
-No government asks for a visit or closer relations while your treasury could not pay for it.
+Each keeps its last day. Unanswered letters lapse as they always did. A paper in the tray keeps nobody
+else from writing until three letters, or three pacts, lie there.
+
+No government asks for a visit, closer relations, sanctions or an embargo while you could only
+decline, for want of money or for another reason.
 
 **Standing instructions.** You can leave small matters to the foreign minister, kind by kind: tick the
 box on a small paper, or use the list at the foot of the *Crises* page. The minister only touches
@@ -72,9 +76,6 @@ papers that would wait in the tray, and reports each one in the news with the ma
 An answer that is not possible, for want of money or influence, stays in the tray. Requests from
 allies to share costs always come to you, and so do occasions. The instructions are part of a saved
 game and end when you take over another government.
-
-Each keeps its last day. Unanswered letters lapse as they always did. A paper in the tray keeps nobody
-else from writing until three letters, or three pacts, lie there.
 
 ## Embassies
 
