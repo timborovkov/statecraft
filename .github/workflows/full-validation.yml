@@ -1,6 +1,10 @@
 name: Full validation
 
+# Nightly on main, and required on every pull request into production.
 on:
+  pull_request:
+    branches: [production]
+    types: [opened, synchronize, reopened, edited]
   schedule:
     - cron: '47 1 * * *'
   workflow_dispatch:
@@ -10,7 +14,7 @@ permissions:
 
 concurrency:
   group: full-validation-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -79,3 +83,22 @@ jobs:
           name: native-launch-${{ matrix.os }}
           path: ${{ runner.temp }}/native-launch.json
           if-no-files-found: warn
+
+  # The status check that the production branch ruleset requires. Nightly runs report
+  # under another name, because they succeed without testing when main has not changed.
+  result:
+    name: ${{ github.event_name == 'schedule' && 'Nightly result' || 'Full validation' }}
+    needs: [changes, check]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every platform that had to run
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          RUN: ${{ needs.changes.outputs.run }}
+          CHECK: ${{ needs.check.result }}
+        run: |
+          echo "changes: $CHANGES; check ($RUN): $CHECK"
+          [ "$CHANGES" = success ]
+          [ "$RUN" = false ] || [ "$CHECK" = success ]
