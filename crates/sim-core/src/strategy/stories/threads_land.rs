@@ -39,7 +39,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[With(NEAR, 5), Now(Prestige, -4), Now(EnergyCapacity, 2)]).mark("lights_late").told("You bought the cable after all, on worse terms.").then("night", 60, 110),
             ]).act(Act::Turn),
         step("night", "Eleven Minutes Past Seven", "warning",
-            "At eleven minutes past seven the lights went out in half of the country. The control room in {capital} says that the fault came over the border. The control room of {near} says the same. Trains stand between stations, hospitals have power for six hours, and it is the coldest evening of the year.",
+            "At eleven minutes past seven the lights went out in half of the country. The control room in {capital} says that the fault came over the border. The control room of {near} says the same. Lifts stand between floors, hospitals have power for six hours, and it is the evening of the cup final.",
             &[
                 choose("Cut {near} off and start alone", "Pull the plug and bring the country up from nothing.")
                     .odds(45, Desk, &[(Did("lights_short"), 18, "the old plants are still warm"), (Did("lights_around"), 15, "the plant at {town} is ready"), (Did("lights_row"), 15, "the plant at {town} is ready"), (Did("lights_long"), -12, "the old plants are scrap")],
@@ -184,7 +184,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Cash, 7), Now(Approval, -3), Legit(-2)]).mark("grain_taxed").told("You taxed the lorries and let them drive.").then("drought", 60, 100),
             ]).act(Act::Turn),
         step("drought", "The Second Dry Year", "warning",
-            "It has not rained for the second year. In {town} bread is sold by the slice. Families walk towards {capital} along the railway line, and the first of them have arrived at the edge of the city. What you have in your granaries is what you have. It will not be enough for everybody, and everybody can count.",
+            "It has not rained for the second year. In {town} bread is sold by the slice. Families walk towards {capital} along the main road, and the first of them have arrived at the edge of the city. What you have in your granaries is what you have. It will not be enough for everybody, and everybody can count.",
             &[
                 choose("Open every granary now", "Feed them on the road, and pray for rain.")
                     .odds(45, Desk, &[(Did("grain_dear"), 12, "the farmers sold you all they had"), (Did("grain_weighed"), 15, "what the books say is really there"), (Did("grain_warned"), -12, "the books are lies"), (Did("grain_poison"), -12, "the books are lies"), (Did("grain_cheap"), -10, "nobody sold you much"), (Did("grain_raised"), 8, "the last price brought grain in")],
@@ -194,7 +194,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ask the world for help", "Show the empty granaries to every camera that will come.")
                     .pay(10, 0).does(&[Now(FoodCapacity, 2), Now(Prestige, -7), Now(Approval, 1)]).mark("grain_help").told("You asked the world for help and showed the cameras everything.").then("after", 90, 150),
                 choose("Feed {capital} first", "Governments fall in cities, not in fields.")
-                    .does(&[Mood(Of::Farmers, -12), Loyal(4), Unrest(5), Legit(-4)]).mark("grain_capital").told("You fed the capital first and stopped the families on the railway line.").then("after", 80, 140),
+                    .does(&[Mood(Of::Farmers, -12), Loyal(4), Unrest(5), Legit(-4)]).mark("grain_capital").told("You fed the capital first and stopped the families on the main road.").then("after", 80, 140),
             ]).echo(&[
                 (Did("grain_closed"), "Now the lorries come the other way, and your searchlights show them the road."),
                 (Did("grain_taxed"), "The grain that you taxed is for sale in {near}, at four times the price."),
@@ -213,7 +213,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("grain_enough"), "People still say nineteen weeks when they mean a long time, and they say it kindly."),
                 (Did("grain_empty"), "One of the bricks lies on the desk of every inspector in the country."),
                 (Did("grain_help"), "The foreign sacks have been sewn into shirts, and the flags on them do not wash out."),
-                (Did("grain_capital"), "Nobody has counted those who turned back on the railway line. In {town} they do it on Sundays."),
+                (Did("grain_capital"), "Nobody has counted those who turned back on the main road. In {town} they do it on Sundays."),
             ]).act(Act::Aftermath),
     ]).grows(&[("harvest_guarantee", "You promised the country better harvests, and somebody painted the granaries.")]).about(&[P::Near, P::Town]),
 
