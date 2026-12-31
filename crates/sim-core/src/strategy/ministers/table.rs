@@ -327,7 +327,7 @@ impl World {
         }
     }
     /// Somebody leaves; a deputy sits in until a successor is chosen.
-    pub(super) fn vacate(&mut self, post: Post, fate: Fate) -> Minister {
+    pub(in crate::strategy) fn vacate(&mut self, post: Post, fate: Fate) -> Minister {
         let me = self.player.clone();
         let day = self.day;
         let deputy = invented(
@@ -363,6 +363,23 @@ impl World {
         self.minister_effects();
         self.drop_cards_about(post);
         m
+    }
+    /// Give a desk to somebody who did not come from the usual list.
+    pub(in crate::strategy) fn sit_down(&mut self, m: Minister) {
+        let post = m.post;
+        let t = self.table_mut();
+        t.turn += 1;
+        *t.minister_mut(post) = m;
+        self.minister_effects();
+    }
+    /// Whoever sat at the table once and is now in a cell.
+    pub(in crate::strategy) fn imprison(&mut self, name: &str) {
+        let me = self.player.clone();
+        if let Some(t) = self.st_mut().cabinets.get_mut(&me) {
+            for f in t.former.iter_mut().filter(|f| f.name == name) {
+                f.fate = Fate::Prison;
+            }
+        }
     }
     /// What throwing somebody out does besides losing them.
     fn dismissal_price(&self, m: &Minister) -> Vec<(i32, String)> {
@@ -523,7 +540,7 @@ impl World {
             growing_to: None,
         });
     }
-    pub(super) fn wing_mood(&mut self, wing: Wing, by: i32) {
+    pub(in crate::strategy) fn wing_mood(&mut self, wing: Wing, by: i32) {
         let me = self.player.clone();
         let party = self.countries[&me].ruling_party.clone();
         if let Some(p) = self.polity_mut(&me).party_mut(&party) {

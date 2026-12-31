@@ -375,11 +375,11 @@ impl World {
         q.lines.extend(shown.tags.iter().map(|t| t.text.clone()));
         Ok(q)
     }
-    fn table_feels(&mut self, post: Post, by: i32) {
+    pub(in crate::strategy) fn table_feels(&mut self, post: Post, by: i32) {
         let m = self.table_mut().minister_mut(post);
         m.loyalty = (m.loyalty + by).clamp(0, 100);
     }
-    fn all_feel(&mut self, by: i32) {
+    pub(in crate::strategy) fn all_feel(&mut self, by: i32) {
         for post in Post::ALL {
             self.table_feels(*post, by);
         }

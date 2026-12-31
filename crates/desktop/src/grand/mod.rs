@@ -30,6 +30,7 @@ pub mod provinces;
 pub mod rebellion;
 pub mod regional;
 pub mod research;
+pub(crate) mod rivals;
 #[cfg(test)]
 mod sample;
 mod scenes;

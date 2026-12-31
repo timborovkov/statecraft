@@ -35,6 +35,7 @@ mod politics;
 mod population;
 mod provinces;
 mod rebellion;
+mod rivals;
 mod roster;
 mod routes;
 mod runtime;
@@ -70,6 +71,7 @@ pub use politics::*;
 pub use population::*;
 pub use provinces::*;
 pub use rebellion::*;
+pub use rivals::*;
 pub use roster::*;
 pub use routes::*;
 pub use shocks::*;
@@ -246,6 +248,9 @@ pub struct StrategyState {
     /// The cabinet of every government the player has led.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub cabinets: BTreeMap<CountryId, Table>,
+    /// How the rivals of every government the player has led stand.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub rivals: BTreeMap<CountryId, RivalBook>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -491,6 +496,7 @@ pub enum StrategyAction {
     Politics(PoliticsOrder),
     Leader(LeaderOrder),
     Cabinet(CabinetOrder),
+    Rival(RivalOrder),
     Industry(IndustryOrder),
     Statecraft(StatecraftOrder),
     Theatre(TheatreOrder),
@@ -695,6 +701,7 @@ impl StrategyState {
             shocks: ShockState::default(),
             leaders: LeaderState::default(),
             cabinets: BTreeMap::new(),
+            rivals: BTreeMap::new(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

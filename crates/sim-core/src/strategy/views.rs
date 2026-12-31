@@ -708,6 +708,7 @@ impl World {
             StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
             StrategyAction::Leader(order) => return self.leader_terms(actor, order),
             StrategyAction::Cabinet(order) => return self.cabinet_terms(actor, order),
+            StrategyAction::Rival(order) => return self.rival_terms(content, actor, order),
             StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
             StrategyAction::Statecraft(order) => {
                 return self.statecraft_terms(content, actor, order);

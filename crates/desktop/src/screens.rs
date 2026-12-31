@@ -2110,10 +2110,13 @@ impl GameApp {
         let mut actions = Vec::new();
         // The grand campaign has a table of people; other campaigns keep the three offices.
         if self.selected == world.player && world.cabinet_table().is_some() {
-            if let Some(crate::grand::Outcome::Order(action)) =
-                crate::grand::cabinet::show(ui, &self.content, world)
-            {
-                actions.push(Some(Action::Strategy { action }));
+            for found in [
+                crate::grand::rivals::show(ui, &self.content, world),
+                crate::grand::cabinet::show(ui, &self.content, world),
+            ] {
+                if let Some(crate::grand::Outcome::Order(action)) = found {
+                    actions.push(Some(Action::Strategy { action }));
+                }
             }
         } else {
             actions.push(self.cabinet_panel.show(ui, &self.content, world));

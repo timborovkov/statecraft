@@ -802,6 +802,7 @@ impl World {
         self.charters_validate()?;
         self.leaders_validate()?;
         self.cabinets_validate()?;
+        self.rivals_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);

@@ -689,6 +689,7 @@ impl World {
                 self.leaders_follow(content, id);
                 if *id == self.player {
                     self.cabinet_daily(content);
+                    self.rivals_daily(content);
                 }
                 self.sync_electoral_mandate(content, id);
                 self.undertaking_succession(id);
