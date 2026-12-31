@@ -21,7 +21,7 @@ simple_enum!(
     /// How somebody came to office, or how the one before them left it.
     Arrival {
         Opening => "In office when the campaign began", Election => "Won an election",
-        TermLimit => "The term limit was reached", Party => "Chosen by the party",
+        TermLimit => "The term limit was reached",
         Death => "The leader before died", Illness => "The leader before fell ill",
         Coup => "Took power in a coup", Revolution => "Carried in by a revolution",
         Settlement => "Agreed in a constitutional settlement", Circle => "Put forward by the ruling circle",
