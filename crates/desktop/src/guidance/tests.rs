@@ -192,7 +192,7 @@ fn advice_is_short_reasoned_and_leaves_the_world_alone() {
             assert_eq!(world.hash(), before);
         }
     }
-    let hungry = advisor::advice(content(), &start("SAU"));
+    let hungry = advisor::advice(content(), &settled("SAU"));
     assert_eq!(hungry[0].go, Go::Programme("agriculture"));
 }
 
@@ -734,7 +734,7 @@ fn warnings_of_one_campaign_bring_no_pages_to_the_next() {
 #[test]
 fn showing_every_page_can_be_undone_in_the_guide() {
     let ctx = egui::Context::default();
-    let mut app = app(&ctx, start("DEU"));
+    let mut app = app(&ctx, settled("DEU"));
     app.guidance.saved.pages.all = true;
     app.tab = Tab::Guide;
     click(&ctx, &mut app, SIZES[0], "Show pages step by step");
