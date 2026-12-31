@@ -72,7 +72,7 @@ points at once, and a third of the unrest above 12, up to 12 points for a year. 
 unpopular gains nothing.
 
 **What it always costs.** Half of your influence, a third of the trust and warmth other governments feel,
-and weaker ministers, who leave. The rest of the table is half as loyal. Half of what each group at home
+and weaker ministers, who leave. The loyalty of the others moves halfway back to 40. Half of what each group at home
 owes you, or holds against you, is forgotten. Governments abroad forget everything but
 [lasting deeds](#memory-of-deeds) by half.
 

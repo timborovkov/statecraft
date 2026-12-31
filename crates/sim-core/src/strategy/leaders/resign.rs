@@ -162,8 +162,9 @@ impl World {
             .push("Trust abroad and warm relations shrink by a third".into());
         q.lines
             .push("Half of what groups at home owe you, or hold against you, is forgotten".into());
-        q.lines
-            .push("Weaker ministers leave; the others are only half as loyal".into());
+        q.lines.push(
+            "Weaker ministers leave, and the loyalty of the others is halfway back to 40".into(),
+        );
         Ok(q)
     }
     pub(super) fn resign(&mut self, content: &Content, exit: WayOut) -> Result<(), String> {
