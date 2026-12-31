@@ -871,7 +871,7 @@ fn skeleton(plan: &FocusPlan) -> Vec<String> {
             .focuses
             .iter()
             .map(|f| {
-                let all = [f.all, f.any, f.lost, plan.rivals(f.id)].map(|l| sorted(l));
+                let all = [f.all, f.any, f.lost, plan.rivals(f.id)].map(&sorted);
                 hash(&(mark(f.id), all))
             })
             .collect();
