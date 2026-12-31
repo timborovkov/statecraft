@@ -143,11 +143,15 @@ standing of central banks and all effects.
 
 Nine countries open with a wealth fund: Azerbaijan, Botswana, Brunei, Kuwait, Malaysia, Norway, Oman,
 Saudi Arabia and Singapore. Founding years, sources and notes are in
-[wealth-funds-2000.json](../data/wealth-funds-2000.json). Only Norway's size is a published figure: 222.4
+[wealth-funds-2000.json](../data/wealth-funds-2000.json). Norway's size is a published figure: 222.4
 billion kroner at the end of 1999, according to
 [its central bank](https://www.norges-bank.no/en/news-events/news/Press-releases/2000/prm20000307100000html/).
-Azerbaijan's was decreed three days earlier and opens empty. For the others no figure of that time was
-found, so they all open with 5% of output, which is a game value and probably far too low for the oldest oil funds. The
+Azerbaijan's was decreed three days earlier and opens empty. Malaysia's had
+[12.1 billion ringgit](https://www.academia.edu/987607/Khazanah_Nasional_Malaysias_Treasure_Trove) at the end
+of 1998. For Brunei there is only
+[an estimate of 2007](https://www.banking.senate.gov/imo/media/doc/111407_Lyons.pdf): about 30 billion dollars after
+a fall in the 1990s. Botswana, Kuwait, Oman, Saudi Arabia and Singapore published no size of that time that could be
+found, so their funds open with 5% of output, which is a game value and probably far too low for the oldest oil funds. The
 list may miss funds. China's
 [investment corporation](http://www.china-inv.cn/en/) was founded in 2007 and France's
 [reserve fund](https://www.fondsdereserve.fr/en/about/25-ans-du-frr/) opened its account in 2001, so
