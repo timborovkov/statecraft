@@ -361,6 +361,9 @@ Rules for modules:
 
 ### What focuses must be able to do
 
+Status: everything in this table exists except what rests on know-how and specialities, which wait for the wave of goods and
+technologies. [National focus trees](focus-trees.md#waiting-for-later-work) lists what is still open.
+
 | New reward | New condition |
 |---|---|
 | Build a named building in a named kind of province | Makes, sells or imports a share of a good |
