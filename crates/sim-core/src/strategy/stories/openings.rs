@@ -128,23 +128,34 @@ mod tests {
             .expect("a card")
     }
     #[test]
-    fn britain_opens_with_its_own_decision_and_others_as_before() {
-        for seed in [0, 7, 2000] {
-            let (content, w) = play("GBR", seed);
-            assert_eq!(w.day.units(), 0);
-            let d = &w.st().decisions[0];
-            assert_eq!((w.st().decisions.len(), d.id), (1, first(&w)));
-            let card = w.decision_card(&content, d).unwrap();
-            assert_eq!(card.title, "The Hospitals Are Full");
-            assert_eq!(card.options.len(), 4);
+    fn every_opening_is_on_the_desk_on_the_first_day_and_only_there() {
+        for o in OPENINGS {
+            let chain = CHAINS.iter().find(|c| c.id == o.chain).unwrap();
+            let Scope::Nation(code) = chain.scope else {
+                panic!("{}", o.chain)
+            };
+            for seed in [0, 7, 2000] {
+                let (content, w) = play(code, seed);
+                assert_eq!(w.day.units(), 0);
+                let d = &w.st().decisions[0];
+                assert_eq!((w.st().decisions.len(), d.id), (1, first(&w)));
+                let card = w.decision_card(&content, d).unwrap();
+                assert_eq!(card.title, chain.steps[0].title);
+                assert_eq!(card.options.len(), chain.steps[0].choices.len());
+            }
         }
-        for code in ["FRA", "ZAF", "CHN"] {
+        // Without an entry a country opens as it always did, and computer governments have none.
+        for code in ["FRA", "ZAF", "CHN", "SAU", "PRK"] {
             let (_, w) = play(code, 2000);
-            assert!(w.first_situation().is_none(), "{code}");
-            assert!(w.st().decisions.is_empty(), "{code}");
-            // A computer government in London has other worries.
-            let ledger = w.ledger(&CountryId("GBR".into()));
-            assert!(ledger.is_none_or(|l| l.runs.is_empty()));
+            if opening_of(&w.player).is_none() {
+                assert!(w.first_situation().is_none(), "{code}");
+                assert!(w.st().decisions.is_empty(), "{code}");
+            }
+            for (id, ledger) in &w.st().stories.nations {
+                assert!(
+                    id == &w.player || ledger.runs.iter().all(|r| !opens_the_campaign(&r.chain))
+                );
+            }
         }
     }
     #[test]
