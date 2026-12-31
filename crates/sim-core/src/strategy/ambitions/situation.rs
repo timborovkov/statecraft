@@ -142,7 +142,8 @@ impl World {
                     .map(|p| state.opinion(id, p))
                     .min()
                     .unwrap_or(0);
-                out.marks = vec![more(coolest, 25, 40, 75)];
+                let deals = state.partners(id, Pact::Trade).len() as i64;
+                out.marks = vec![more(coolest, 25, 40, 75), (deals + 4).max(6)];
                 land_facts(&id.0).is_some_and(|f| f.people < SMALL * 1_000_000)
                     && out.partners.len() == 2
             }
@@ -228,7 +229,7 @@ impl World {
     fn renewal_marks(&self, places: &[String], debt: i64) -> Vec<i64> {
         let industry = self.industry_in(places);
         vec![
-            industry + (industry / 5).max(places.len() as i64),
+            industry + (industry / 2).max(places.len() as i64 * 2),
             (self.weakest_network(places) + 15).clamp(35, 85),
             debt.max(60),
         ]
@@ -390,6 +391,6 @@ fn party(d: &FlashpointDefinition, id: &CountryId) -> Option<(usize, i32)> {
     let stake = d.stake(id).and_then(|s| Some((s.side?, s.weight)));
     let place = (d.places.iter())
         .find(|(p, _)| *p == id.0)
-        .and_then(|(_, side)| Some((usize::from((*side)?), 3)));
+        .and_then(|(_, side)| Some(((*side)?, 3)));
     place.or(stake)
 }

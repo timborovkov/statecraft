@@ -374,17 +374,17 @@ impl World {
                     "Coolest view of you among your large friends",
                     subject.mark(0),
                 ),
-                agreements(4),
+                agreements(subject.mark(1)),
                 at_least(
                     "Treaties in force",
                     (state.statecraft.treaties.iter())
                         .filter(|t| t.binds(id))
                         .count() as i64,
-                    2,
+                    4,
                     TREATIES,
                 ),
                 debt(50),
-                approval(55),
+                approval(60),
             ],
             Ambition::Membership => {
                 let org = subject.org.as_ref().and_then(|k| self.organisation(k));

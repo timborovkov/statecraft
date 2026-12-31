@@ -2472,7 +2472,16 @@ mod interface_tests {
         setup.player = CountryId("CHN".into());
         setup.scenario = Scenario::FiscalSupplyCrisis;
         setup.save_path = dir.join("new.json").display().to_string();
-        let expected_new = setup.prepare().unwrap().hash();
+        // Nobody chose an ambition, so the first one that fits the country is ordered.
+        let mut expected_new = setup.prepare().unwrap();
+        let ambition = expected_new.ambition_choices(&setup.content, &setup.player)[0];
+        assert!(!ambition.general());
+        let action = sim_core::StrategyAction::Configure {
+            difficulty: sim_core::Difficulty::Standard,
+            ambition,
+        };
+        (expected_new.issue(&setup.content, Action::Strategy { action })).unwrap();
+        let expected_new = expected_new.hash();
         app.guidance.saved.running = true;
         app.begin_new_campaign(&setup, true).unwrap();
         assert!(!app.guidance.saved.running, "the tour is offered anew");

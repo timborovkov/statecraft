@@ -85,7 +85,7 @@ impl Nation {
                 PARCHMENT,
                 rect.right() - left,
             );
-            note(ui, &world.ambition_line(content, state.ambition));
+            note(ui, world.ambition_line(content, state.ambition));
             ui.add_space(4.0);
             for goal in &goals {
                 goal_row(ui, goal);
