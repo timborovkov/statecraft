@@ -25,8 +25,30 @@ Cautious excludes Bold, Vengeful excludes Forgiving and Dealmaker excludes Suspi
 your own leader counts a little when you propose: others sign more readily with a dealmaker, and give way
 sooner to somebody bold.
 
-Traits follow only from the seed, the country and the name. That is why the profile of a country can show
-what the leader of its opposition would be like before the vote.
+### Who gets which traits
+
+One rule gives every country its leaders. No trait is written down for a named country or person. Each
+trait starts from the same point everywhere and is then made likelier or rarer by facts the game already
+has about the country:
+
+| Fact in 2000 | More often | Less often |
+|---|---|---|
+| An assertive government | Bold, Proud, Suspicious, Vengeful | Cautious, Forgiving |
+| More enemies than friends abroad | Vengeful, Suspicious, Bold | Forgiving, Dealmaker |
+| Many friends abroad | Forgiving, Dealmaker | Suspicious |
+| Parliamentary government | Dealmaker, Forgiving | Proud |
+| Presidential government | Bold, Proud | |
+| Semi-presidential government | Cautious, Principled | |
+| Single-party state | Cautious, Suspicious, Principled | Forgiving |
+| Absolute monarchy | Proud, Dealmaker, Cautious | Forgiving |
+| Theocracy | Principled, Suspicious | Forgiving |
+| Personalist rule | Suspicious, Proud, Vengeful | Forgiving |
+| Military government | Bold, Suspicious | Forgiving |
+
+The leader of 2000 stays close to this picture and is the same in every campaign. Those who come later
+have their own luck, so a change of leader can change a country's manner. Their traits follow only from the
+seed, the country and the name. That is why the profile of a country can show what the leader of its
+opposition would be like before the vote.
 
 ## New leaders
 
@@ -84,9 +106,9 @@ The profile of a country lists everything its leader remembers of you.
 
 - **From public biographies**: names of the opening leaders (already in the game) and the birth years in
   `leaders/known.rs`. Where no year is recorded there, the game draws an age and does not show it.
-- **Authored**: the traits of the 26 opening leaders written for Britain and the governments it deals
-  with, and every number above. They are a reading chosen to play well, not a judgement of real people.
-- **Drawn**: traits of everybody else.
+- **Authored**: every rule and number above.
+- **Drawn**: all traits. They come from the rule for the country, also for real leaders, and say nothing
+  about how a real person was.
 - **Invented**: every successor. No illness, death or change of office in a campaign describes a real event.
   The two exceptions are the presidents-elect of Guatemala and Uruguay, whose elections were held in 1999.
 
