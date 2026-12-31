@@ -1034,6 +1034,10 @@ fn names_take_their_article_inside_a_sentence() {
         ("In the United States.", "In the United States."),
         ("United States: a trial.", "United States: a trial."),
         ("Nothing to add.", "Nothing to add."),
+        (
+            "A calm start.\n\nDR Congo has been at war since 1998.",
+            "A calm start.\n\nThe DR Congo has been at war since 1998.",
+        ),
     ] {
         assert_eq!(with_articles(raw), said);
     }
