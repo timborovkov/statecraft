@@ -1,0 +1,63 @@
+# Cabinet
+
+Seven named ministers sit at your table in the [grand-strategy campaign](grand-strategy.md). The rules are
+in `crates/sim-core/src/strategy/ministers/` and answer item 3 of the
+[engagement review](engagement-review.md). They are the same under every system of rule. Only the
+government you lead has a table; other governments are represented by their [leader](leaders.md).
+
+## Who sits there
+
+Each minister has skill, loyalty and ambition from 0 to 100, and belongs to a wing of the ruling party or
+circle. Skill above or below 50 changes what the country gets out of the field:
+
+| Post | Moves | One point for each |
+|---|---|---:|
+| Treasury | Income | 2 skill |
+| Foreign affairs | Influence gain | 5 |
+| Home affairs | Public mood | 20 |
+| Defence | Combat strength | 10 |
+| Industry and energy | Production | 15 |
+| Health and welfare | Public mood | 14 |
+| Education and science | Research | 7 |
+
+Loyalty moves by up to 2 a month towards a value that the Government page explains: colleagues in one
+government 62, less a third of the ambition, your approval, the mood of their wing, and fear after recent
+dismissals.
+
+## Changing a minister
+
+Three people apply for every post: an expert with plans of their own, an old friend who owes you
+everything, and the choice of the least contented wing. An appointment to an empty post costs 3
+influence, a dismissal 10. A dismissal also costs
+
+- the mood of the minister's wing, more for an ambitious one,
+- 10 loyalty of every colleague from the same wing,
+- 5 loyalty of the whole table for a year,
+- approval for a year, if ambition is 55 or more: they turn against you in public.
+
+If unrest is 20 or more, a dismissal lowers it by 5, because somebody has paid for the trouble. All of
+this is shown before you decide. A minister who has just started stays for 60 days.
+
+## What comes to the table
+
+About every 75 days, at the earliest, one matter reaches your desk:
+
+- **A plan.** A minister asks for something and a colleague speaks against it. Each of the 21 plans helps
+  one thing and hurts another. Seven are written for Britain and come first there.
+- **A quarrel** between two ambitious ministers.
+- **A leak**, when somebody is disloyal and ambitious enough. Finding out who it was depends on the skill
+  at home affairs.
+- **A resignation**, when loyalty falls below 20.
+
+## After you
+
+A successor from your own side keeps the able ministers. An election sends the ambitious ones into
+opposition. After a coup or a revolution they end up in prison, exile or opposition, or serve the new
+rulers. The page lists what became of them.
+
+## Facts and inventions
+
+All ministers and candidates are **invented**, also in Britain. The plans are **authored**; the British
+ones pick up debates of the time without retelling how they ended. All numbers are authored.
+
+Old saves gain a cabinet on their next day.
