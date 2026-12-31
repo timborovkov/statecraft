@@ -383,7 +383,22 @@ pub(super) const PLANS: &[Plan] = &[
 pub(super) fn plan_by_key(key: &str) -> Option<&'static Plan> {
     PLANS.iter().find(|p| p.key == key)
 }
+/// Everyday plans that the ministers of one campaign know.
+const EVERYDAY: usize = 5;
 impl World {
+    /// What the ministers of this country could bring in this campaign: two thirds of what
+    /// fits its situation and a few everyday plans, so that no two countries hear the same.
+    pub(super) fn plans_here(&self, content: &Content) -> Vec<&'static Plan> {
+        let fits = PLANS.iter().filter(|p| self.plan_fits(content, p.fits));
+        let (mut every, mut own): (Vec<_>, Vec<_>) = fits.partition(|p| p.fits == Fits::Everybody);
+        for list in [&mut every, &mut own] {
+            list.sort_by_key(|p| self.person_draw(&self.player, "plans", p.key, 10_000));
+        }
+        own.truncate((own.len() * 2).div_ceil(3));
+        every.truncate(EVERYDAY);
+        own.extend(every);
+        own
+    }
     pub(super) fn plan_fits(&self, content: &Content, fits: Fits) -> bool {
         let me = &self.player;
         let elected = || self.polity(me).regime.competitive();
