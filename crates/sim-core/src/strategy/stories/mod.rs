@@ -13,6 +13,7 @@
 mod bubble_run;
 mod bubbles;
 mod effects;
+mod estimate;
 mod run;
 mod view;
 

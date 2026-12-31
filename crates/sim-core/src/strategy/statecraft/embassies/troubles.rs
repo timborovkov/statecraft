@@ -627,12 +627,12 @@ impl World {
             (self.trouble_odds(t, actor, option), answer.gamble)
         {
             q.lines.push(format!(
-                "{percent}% chance: {}",
+                "{}. If it works: {}",
+                chance_word(percent),
                 good.lines(&them, mine).join("; ")
             ));
             q.lines.push(format!(
-                "{}% chance: {}",
-                100 - percent,
+                "If it fails: {}",
                 bad.lines(&them, mine).join("; ")
             ));
         }

@@ -426,7 +426,7 @@ impl World {
         let own = id == &self.player;
         let card = self.story_card(content, id, chain, step);
         let echo = own || chain.scope != Scope::World;
-        let odds = c.gamble.map(|g| (g, self.story_chance(content, id, &g).0));
+        let odds = c.gamble.map(|g| (g, self.story_chance(content, id, &g)));
         let (influence, cash) = self.story_price(content, id, c);
         // An accepted order already paid its influence through the quote.
         if !own {
@@ -539,7 +539,7 @@ impl World {
                 c.rule & rule != 0 && price.0 <= influence && price.1.0 <= cash.max(0)
             })
             .max_by_key(|(i, c)| {
-                let odds = c.gamble.map(|g| self.story_chance(content, id, &g).0);
+                let odds = c.gamble.map(|g| self.story_chance(content, id, &g));
                 let whim = self.roll(&format!("{key}:{}:{i}", id.0), 12);
                 (eye.answer(c, odds) + whim, *i)
             })

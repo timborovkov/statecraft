@@ -303,7 +303,6 @@ struct Piece<'a> {
 /// Lays out an option's words from top to bottom so the button can grow to fit them.
 struct Sheet<'a> {
     pieces: Vec<Piece<'a>>,
-    odds_bar: Option<(f32, i32)>,
     room: f32,
     y: f32,
 }
@@ -350,7 +349,6 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
     let width = ui.available_width();
     let mut sheet = Sheet {
         pieces: vec![],
-        odds_bar: None,
         room: width - 32.0,
         y: 28.0,
     };
@@ -358,22 +356,31 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
     sheet.text(&p, option.text.clone(), body(13.5), MUTED);
     sheet.y += 2.0;
     sheet.tags(&p, &option.tags, 0.0);
+    // What is certain stands above in figures. The rest is somebody's judgement.
     if let Some(odds) = &option.odds {
-        sheet.odds_bar = Some((sheet.y + 2.0, odds.percent));
-        sheet.y += 12.0;
-        for (percent, word, tags, color) in [
-            (odds.percent, "success", &odds.good, GOOD),
-            (100 - odds.percent, "failure", &odds.bad, BAD),
-        ] {
-            sheet.text(&p, format!("{percent}% {word}:"), bold(12.5), color);
-            if tags.is_empty() {
-                sheet.y -= 2.0;
-            }
-            sheet.tags(&p, tags, 12.0);
-        }
-        if !odds.reasons.is_empty() {
-            let why = format!("Modifiers: {}.", odds.reasons.join(", "));
-            sheet.text(&p, why, body(12.0), MUTED);
+        let e = &odds.estimate;
+        sheet.y += 4.0;
+        let color = theme::grade(odds.percent, 40, 60);
+        sheet.text(
+            &p,
+            format!("{}, says {}.", e.verdict, e.adviser),
+            bold(14.0),
+            color,
+        );
+        sheet.text(
+            &p,
+            format!("If it works: {}", e.hope),
+            body(13.5),
+            PARCHMENT,
+        );
+        sheet.text(
+            &p,
+            format!("If it fails: {}", e.fear),
+            body(13.5),
+            PARCHMENT,
+        );
+        if !e.because.is_empty() {
+            sheet.text(&p, e.because.clone(), body(12.5), MUTED);
         }
     }
     let mut notes = vec![];
@@ -415,13 +422,6 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
         ink,
         width - 32.0,
     );
-    if let Some((y, percent)) = sheet.odds_bar {
-        let bar = Rect::from_min_size(corner + Vec2::new(0.0, y), Vec2::new(width - 34.0, 5.0));
-        p.rect_filled(bar, 2.0, BAD.gamma_multiply(0.55));
-        let mut good = bar;
-        good.set_width(bar.width() * (percent as f32 / 100.0).clamp(0.0, 1.0));
-        p.rect_filled(good, 2.0, GOOD);
-    }
     for piece in sheet.pieces {
         let at = corner + piece.at;
         if piece.pill {

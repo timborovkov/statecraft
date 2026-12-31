@@ -79,7 +79,7 @@ fn the_network_and_each_capital_fit_every_panel() {
                     &[
                         "Asylum seeker in the embassy",
                         "Hand the dissident over",
-                        "% chance",
+                        "If it fails:",
                         "If you do not decide by",
                     ],
                 );

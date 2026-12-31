@@ -210,7 +210,7 @@ impl World {
             Gamble(chance, good, bad) => {
                 let list = |changes: &[LabChange]| {
                     if changes.is_empty() {
-                        "nothing happens".to_string()
+                        "nothing goes wrong".to_string()
                     } else {
                         changes
                             .iter()
@@ -219,7 +219,12 @@ impl World {
                             .join(", ")
                     }
                 };
-                format!("{chance}% chance: {}. Otherwise: {}", list(good), list(bad))
+                format!(
+                    "{}. If it works: {}. If it fails: {}",
+                    chance_word(*chance),
+                    list(good),
+                    list(bad)
+                )
             }
         }
     }
