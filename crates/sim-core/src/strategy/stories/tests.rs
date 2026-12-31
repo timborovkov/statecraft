@@ -764,7 +764,6 @@ fn every_playable_country_has_several_fitting_storylines() {
     }
 }
 
-<<<<<<< HEAD
 /// A country whose focus tree was written by hand has a storyline of its own as well.
 #[test]
 fn every_own_focus_tree_sets_off_a_storyline_of_its_own() {
@@ -783,7 +782,8 @@ fn every_own_focus_tree_sets_off_a_storyline_of_its_own() {
             assert!(trees.iter().any(|t| t.country == code), "{code}");
         }
     }
-=======
+}
+
 #[test]
 fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -800,5 +800,4 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     assert!(!w.story_room(chain.id));
     w.ledger_mut(&me).runs[0].due = CampaignDay::new(day.units() - 45);
     assert!(w.story_room(chain.id));
->>>>>>> tim/issue-77-storylines-shared
 }
