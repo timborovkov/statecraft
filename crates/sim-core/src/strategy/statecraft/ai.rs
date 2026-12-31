@@ -124,7 +124,7 @@ impl World {
                     && self.st().on_the_list(id, c)
                     && !busy(c)
                     && (c != &self.player
-                        || self.sc().offers.is_empty()
+                        || self.room_for_letters(content)
                             && self.ai_chance(id, "write", 70)
                             && self.heard(content, id))
             })

@@ -408,6 +408,14 @@ impl World {
                 {
                     return Err("Nobody votes on its own case.".into());
                 }
+                if let Some(support) = m.stand
+                    && *ballot != Self::ballot_for(support)
+                {
+                    return Err(format!(
+                        "You have spoken {} it in public, and your delegation votes as you spoke.",
+                        if support { "for" } else { "against" }
+                    ));
+                }
                 if m.ballot == Some(*ballot) {
                     return Err("Your delegation already has these instructions.".into());
                 }

@@ -338,8 +338,14 @@ fn swing(
         .filter(|s| s.code != world.player.0)
         .collect();
     let veto = t.rule == OrgRule::Unanimity;
+    // Those whom the outlook names come first: they turn the vote.
+    let named = match world.org_outlook(content, o, m) {
+        VoteOutlook::Open { voters, .. } => voters,
+        _ => vec![],
+    };
     seats.sort_by_key(|s| {
         (
+            !named.contains(&s.code),
             !(veto && s.ballot == Ballot::No),
             s.reasons.score().abs() - s.weight,
             s.code.clone(),

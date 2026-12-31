@@ -29,6 +29,9 @@ impl VoteOutlook {
     }
 }
 impl World {
+    pub(super) fn ballot_for(support: bool) -> Ballot {
+        if support { Ballot::Yes } else { Ballot::No }
+    }
     pub fn org_outlook(&self, content: &Content, o: &Organisation, m: &OrgMotion) -> VoteOutlook {
         let with = |ballot| {
             let mut trial = m.clone();
@@ -289,7 +292,7 @@ impl World {
             .and_then(|o| o.motions.iter_mut().find(|m| m.id == motion))
         {
             m.stand = Some(support);
-            m.ballot = Some(if support { Ballot::Yes } else { Ballot::No });
+            m.ballot = Some(Self::ballot_for(support));
         }
         let news = format!(
             "{} speaks {} in the {}: {}.",

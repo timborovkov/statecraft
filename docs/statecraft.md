@@ -32,7 +32,7 @@ A letter reaches you only from a government you have something to do with. Its *
 of named ties: war (40), a common border or capitals within 700 km (30), an alliance, a rivalry
 (25 each), sanctions (20), a dispute (10 and more with its heat), a national interest (12 to 36), a
 common organisation (12 to 16), a treaty or trade agreement (8), and the size of its economy next to
-yours (up to 18). From 25 points a government writes to you; so do always the ten closest. The
+yours (up to 18). From 25 points a government writes to you; so do always the ten closest that have any tie with you. The
 others deal with your foreign ministry. Incidents around embassies follow the same ties. War and
 crises reach you from anywhere.
 
@@ -54,7 +54,8 @@ happen.
 - a vote that is [settled](organisations.md#charter);
 - pleasant or curious [occasions](stories.md#occasional-events-and-their-causes).
 
-Each keeps its last day. Unanswered letters lapse as they always did.
+Each keeps its last day. Unanswered letters lapse as they always did. A paper in the tray keeps nobody
+else from writing until three letters, or three pacts, lie there.
 
 ## Embassies
 

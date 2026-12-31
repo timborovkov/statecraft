@@ -20,6 +20,8 @@ const GRUDGE_DAYS: u32 = 1100;
 const FRIEND_AT: i32 = 60;
 /// Heat or tension that friends want to talk about.
 const SHARED_HEAT: i32 = 40;
+/// Papers of one kind that may lie in the tray before others stop writing.
+const TRAY_ROOM: usize = 3;
 /// Days until the same leader can ask again, and until another friend does.
 const VISIT_AGAIN: u32 = 360;
 const CALL_REST: u32 = 90;
@@ -148,10 +150,25 @@ impl World {
             .map(|b| b.weight)
             .sum()
     }
+    /// Whether another letter may come. One that needs an answer comes alone; papers that
+    /// wait in the tray keep nobody from writing until a few have piled up.
+    pub(in crate::strategy) fn room_for_letters(&self, content: &Content) -> bool {
+        let offers = &self.sc().offers;
+        offers.len() < TRAY_ROOM && offers.iter().all(|o| self.offer_can_wait(content, o))
+    }
+    /// The same for pacts, of which each government proposes one at a time.
+    pub(in crate::strategy) fn room_for_pacts(&self, content: &Content, from: &CountryId) -> bool {
+        let list = &self.st().proposals;
+        list.len() < TRAY_ROOM
+            && (list.iter()).all(|p| &p.from != from && self.proposal_can_wait(content, p))
+    }
     /// Whether the player hears from a government. The others deal with the foreign ministry.
     pub fn heard(&self, content: &Content, them: &CountryId) -> bool {
         let me = &self.player;
         let mine = self.closeness(content, me, them);
+        if mine <= 0 {
+            return false;
+        }
         if mine >= HEARD_AT {
             return true;
         }
@@ -383,7 +400,7 @@ impl World {
                 let times = self.gdp(content, giver) / self.gdp(content, taker).max(1);
                 (times >= 2).then(|| {
                     format!(
-                        "{} {} the size of its own.",
+                        "{} {} the size of {}.",
                         if own {
                             format!("{} is an economy", name(content, giver))
                         } else {
@@ -393,7 +410,8 @@ impl World {
                             "twice".into()
                         } else {
                             format!("{times} times")
-                        }
+                        },
+                        if own { "yours" } else { "its own" }
                     )
                 })
             }
@@ -739,7 +757,7 @@ impl World {
     /// and only one friend a season does.
     pub(super) fn wants_to_talk(&self, content: &Content, from: &CountryId) -> bool {
         let me = &self.player;
-        if from == me || !self.sc().offers.is_empty() {
+        if from == me || !self.room_for_letters(content) {
             return false;
         }
         let tie = self.closeness(content, me, from).min(150);

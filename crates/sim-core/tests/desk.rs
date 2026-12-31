@@ -189,6 +189,51 @@ fn every_kind_of_country_hears_from_those_who_matter_to_it() {
     });
 }
 
+/// Nobody writes who has nothing at all to do with the player, however few ties there are.
+#[test]
+fn a_government_without_a_tie_stays_silent() {
+    let content = Content::grand_strategy_world().unwrap();
+    for code in ["HTI", "WSM", "MNG", "GBR"] {
+        let world = World::new(&content, id(code), 1).unwrap();
+        for c in world.countries.keys().filter(|c| **c != world.player) {
+            let tied = !world.shared_ties(&content, &world.player, c).is_empty();
+            assert!(tied || !world.heard(&content, c), "{code} and {}", c.0);
+        }
+    }
+}
+
+/// A paper in the tray keeps nobody else from writing.
+#[test]
+fn a_paper_in_the_tray_does_not_silence_the_others() {
+    let content = Content::grand_strategy_world().unwrap();
+    let senders = |kind: Option<StatecraftOfferKind>| {
+        let mut world = World::new(&content, id("GBR"), 2).unwrap();
+        let state = world.strategy.as_mut().unwrap();
+        if let Some(kind) = kind {
+            let number = state.next_id;
+            state.next_id += 1;
+            state.statecraft.offers.push(StatecraftOffer {
+                id: number,
+                from: id("LUX"),
+                kind,
+                expires: CampaignDay::new(200),
+            });
+        }
+        let mut seen = BTreeSet::new();
+        for _ in 0..60 {
+            world.advance(&content, DaySpan::new(1)).unwrap();
+            let offers = st(&world).statecraft.offers.iter();
+            seen.extend(offers.map(|o| o.from.0.clone()));
+        }
+        seen.remove("LUX");
+        seen
+    };
+    let undisturbed = senders(None);
+    assert!(!undisturbed.is_empty(), "nobody writes in sixty days");
+    let visit = StatecraftOfferKind::Embassy(EmbassyOffer::Visit);
+    assert!(!senders(Some(visit)).is_empty());
+}
+
 #[test]
 fn a_lost_vote_is_a_chance_to_bargain_or_to_take_a_stand() {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -270,6 +315,16 @@ fn a_lost_vote_is_a_chance_to_bargain_or_to_take_a_stand() {
     assert_eq!((m.ballot, m.stand), (Some(Ballot::Yes), Some(true)));
     let again = world.strategy_quote(&content, &me, &take(false));
     assert!(again.unwrap_err().contains("already taken a stand"));
+    // Having spoken for it, the delegation cannot be told to vote otherwise.
+    for ballot in [Ballot::No, Ballot::Abstain] {
+        let turn = StrategyAction::Statecraft(StatecraftOrder::Organisation(OrgOrder::Vote {
+            org,
+            motion,
+            ballot,
+        }));
+        let error = world.strategy_quote(&content, &me, &turn).unwrap_err();
+        assert!(error.contains("spoken for it in public"), "{error}");
+    }
     world.validate(&content).unwrap();
     let text = serde_json::to_string(&world).unwrap();
     let back: World = serde_json::from_str(&text).unwrap();

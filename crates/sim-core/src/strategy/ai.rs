@@ -234,7 +234,7 @@ impl World {
                     let score = if c == &self.player {
                         // Courteous neighbours do not write every month, and governments
                         // with nothing in common never do.
-                        if !self.st().proposals.is_empty()
+                        if !self.room_for_pacts(content, id)
                             || !self.ai_chance(id, "court", 12)
                             || !self.heard(content, id)
                             || !self.worth_a_pact(content, id, pact)
