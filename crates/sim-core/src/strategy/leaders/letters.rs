@@ -68,7 +68,9 @@ impl World {
         let state = self.st();
         let open = state.decisions.iter().any(|d| is_deed_letter(&d.event));
         let lately = state.leaders.raised.last();
-        if open || lately.is_some_and(|r| r.day.units() + PAUSE > today) {
+        let late = lately.is_some_and(|r| r.day.units() + PAUSE > today);
+        // A letter takes one of the places a year has for cards.
+        if open || late || !self.urgent_room() {
             return;
         }
         let mut best: Option<(i32, CountryId, CampaignDay)> = None;

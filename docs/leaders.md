@@ -4,6 +4,25 @@ Heads of government in the [grand-strategy campaign](grand-strategy.md) are peop
 describes the rules of `crates/sim-core/src/strategy/leaders/`. They answer item 1 of the
 [engagement review](engagement-review.md) and hold for every system of rule.
 
+## One structure for every country
+
+No rule here asks which country or which person it is about. The constitution and the system of rule decide
+who there is and what happens to them; facts about the country weigh the draws; names, birth years and looks
+of real people are data that no rule reads.
+
+| Question | Decided by | Elected government | One party, officers, clergy, strongman | Ruling monarch |
+|---|---|---|---|---|
+| Who leads | System of rule | Chair of the ruling party | Head of the strongest wing of the ruling circle | The crown |
+| Who sits at the table | The same for all | Seven [ministers](cabinet.md) | Seven ministers | Seven ministers |
+| Who wants the place | System of rule | Leader of the opposition, a wing, a minister | Two wings, a minister | Two wings, a minister |
+| Who follows a death | System of rule, how settled the succession is | The party's choice | The agreed heir, or a struggle | The first in line |
+| How you leave | System of rule | Party or voters | Heir or struggle | Abdication |
+| How a leader acts | Traits, one scale for all | The same | The same | The same |
+
+When a revolution, a coup or a settlement changes the system, all of this changes with it the same day.
+The test `every_country_has_its_people_under_every_system` takes each playable country through all eight
+systems of rule: table, rivals, possible successors, resignation and what follows.
+
 ## Temperament
 
 Every leader has two or three traits. A trait does two things: it moves how assertive the whole
@@ -48,7 +67,8 @@ has about the country:
 The leader of 2000 stays close to this picture and is the same in every campaign. Those who come later
 have their own luck, so a change of leader can change a country's manner. Their traits follow only from the
 seed, the country and the name. That is why the profile of a country can show what the leader of its
-opposition would be like before the vote.
+opposition would be like before the vote. It is also why nobody's character changes with the system: the facts
+of 2000 keep counting, whatever a country becomes.
 
 Where a collective was in charge in 2000 and nobody held the office, the head of the strongest group speaks
 for the country. That person is invented, and so are the ones who follow.

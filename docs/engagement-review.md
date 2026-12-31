@@ -7,13 +7,13 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 
 ## Built so far
 
-- Item 1: [leaders](leaders.md) with traits, age, illness, death and struggles for power. One rule gives every country its leaders, from its system of rule and its place in the world. Whether players guess reactions right only shows in play.
+- Item 1: [leaders](leaders.md) with traits, age, illness, death and struggles for power. [One structure](leaders.md#one-structure-for-every-country) gives every country its people. In six campaigns of three years (Niger, Malta and China, `leader_guess`), governments whose leader's traits promise that they yield gave way in 35 crises, met halfway in 15 and held out in 2; those whose traits promise the opposite gave way in 3 of 31. Of two governments that like you equally, the traits name the more willing one in 80% of pairs. After 325 changes of leader abroad, 122 newcomers were warm or wary towards somebody, and 33 answers to you turned from yes to no or back.
 - Item 2: governments [remember deeds](leaders.md#memory-of-deeds) by their depth and quote them in letters and crises.
-- Item 3: a [cabinet](cabinet.md) of seven ministers under every system, with plans for fifteen kinds of [situation](cabinet.md#plans-for-every-situation). Whether a dismissal feels hard only shows in play.
+- Item 3: a [cabinet](cabinet.md) of seven ministers under every system, with plans for fifteen kinds of [situation](cabinet.md#plans-for-every-situation). Able ministers are ambitious and soon have doubts, loyal ones are weak: after a year and a half in India five ministers of skill 75 to 89 had doubts, and the two loyal ones had 35 and 52.
 - Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
-- Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. Whether reading them helps to choose only shows in play.
-- Item 6: [portraits](leaders.md#portraits) with age and dress, on letters, crises and at the treaty table. 71 real leaders are drawn; the others are shown by their flag.
-- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. Whether it is sometimes the best move, and whether the country feels different, only shows in play.
+- Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. They disagree and name what each option costs or risks.
+- Item 6: [portraits](leaders.md#portraits) with age and dress, on letters, crises and at the treaty table. Every real leader of 2000 is drawn from a [named picture](leaders.md#portraits).
+- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. It is a gamble, never a free reset: when unrest reached 50 and the leader left at once, unrest a year later was 22 instead of 55 in India and 59 instead of 77 in Sudan, but 61 instead of 51 in Iraq, and Pakistan fell apart either way (`resign_trials`, seed 1). Leaving only once the streets were in uproar never helped.
 
 ## In short
 

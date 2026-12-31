@@ -283,6 +283,79 @@ fn no_playable_country_is_left_without_people() {
     });
     assert!(missing.is_empty(), "{missing:#?}");
 }
+/// Who follows, who sits at the table and who wants the place come from the system of rule.
+/// So every country has all of them under every system, also one it never had before.
+#[test]
+fn every_country_has_its_people_under_every_system() {
+    let content = Content::grand_strategy_world().unwrap();
+    let start = World::new(&content, CountryId("NER".into()), 9).unwrap();
+    let codes: Vec<&CountryId> = content.countries.iter().map(|c| &c.id).collect();
+    let check = |id: &CountryId| {
+        let mut w = start.clone();
+        w.player = id.clone();
+        w.cabinet_daily(&content);
+        for regime in [
+            Regime::Military,
+            Regime::Parliamentary,
+            Regime::SingleParty,
+            Regime::Presidential,
+            Regime::Personalist,
+            Regime::SemiPresidential,
+            Regime::Theocracy,
+            Regime::AbsoluteMonarchy,
+        ] {
+            let at = format!("{} under {}", id.0, regime.label());
+            let country = w.countries.get_mut(id).unwrap();
+            country.constitution.as_mut().unwrap().regime = regime.clone();
+            w.conform_regime(&content, id, regime.clone());
+            w.succeed(&content, id, Arrival::Coup).unwrap();
+            w.cabinet_daily(&content);
+            let table: BTreeSet<String> = (w.cabinet_table().unwrap().ministers.iter())
+                .map(|m| m.name.clone())
+                .collect();
+            assert_eq!(table.len(), 7, "{at}: {table:?}");
+            let rivals = w.home_rivals(&content);
+            assert!((2..=3).contains(&rivals.len()), "{at}: {rivals:?}");
+            let crowned = w.crowned(&content, id);
+            assert_eq!(crowned, regime == Regime::AbsoluteMonarchy, "{at}");
+            let named = !w.prospects(&content, id).is_empty();
+            assert!(named || crowned, "{at}");
+            // A year later the leader goes, as this system has it.
+            w.day = CampaignDay::new(w.day.units() + 365);
+            let order = |exit| StrategyAction::Leader(LeaderOrder::Resign { exit });
+            let quote = |w: &World, exit| w.strategy_quote(&content, id, &order(exit));
+            if !regime.competitive() {
+                assert!(quote(&w, WayOut::Voters).is_err(), "{at}");
+            }
+            // A house that has only just taken a throne may still lack an heir, and says so.
+            if crowned && w.crown(id).unwrap().heirs.is_empty() {
+                let why = quote(&w, WayOut::Succession).unwrap_err();
+                assert!(why.contains("cannot be passed on"), "{at}: {why}");
+                continue;
+            }
+            let q = quote(&w, WayOut::Succession);
+            assert!(q.is_ok(), "{at}: {q:?}");
+            let old = w.leader_of(id).unwrap().name.clone();
+            w.apply_strategy(&content, id, &order(WayOut::Succession))
+                .unwrap();
+            w.day = CampaignDay::new(w.day.units() + 1);
+            w.leaders_daily(&content, id).unwrap();
+            assert_ne!(w.leader_of(id).unwrap().name, old, "{at}");
+            let fought = w.struggle_of(id).is_some();
+            let open = !regime.competitive() && regime != Regime::AbsoluteMonarchy;
+            assert!(open || !fought, "{at}");
+            w.day = CampaignDay::new(w.day.units() + 200);
+            w.leaders_daily(&content, id).unwrap();
+            assert!(w.struggle_of(id).is_none(), "{at}");
+        }
+    };
+    std::thread::scope(|s| {
+        for n in 0..4 {
+            let (check, codes) = (&check, &codes);
+            s.spawn(move || codes.iter().skip(n).step_by(4).for_each(|id| check(id)));
+        }
+    });
+}
 /// What ministers bring fits how a country is ruled, not what it is called.
 #[test]
 fn every_system_of_rule_has_plans_of_its_own() {
