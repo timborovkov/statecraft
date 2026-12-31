@@ -28,8 +28,8 @@ pub(super) const LIST: [FocusModule; 8] = [
             .gives(&[R::Unrest(-8), R::Group(G::Civic, 4), R::Gain(E::Cash, -20)]).lean(10),
         focus("broken_home", SOC, "Return of Displaced Families", "house", 160, "Transport, seed and building material for families going home to {restive}.").all(&["broken_guns"])
             .gives(&[R::Gain(E::FoodCapacity, 6), R::Gain(E::PublicMood, 2), R::Gain(E::Cash, -15)]).lean(8),
-        mission("broken_quiet", STA, "Order Restored", "peace", "Bring unrest below thirty while the country is at peace.").all(&["broken_guns"])
-            .needs(&[C::Peace, C::UnrestBelow(30)]).within(1100).gives(&[R::Legitimacy(8), R::Gain(E::Income, 10)]),
+        mission("broken_quiet", STA, "Order Restored", "peace", "Bring unrest below thirty-five while the country is at peace.").all(&["broken_guns"])
+            .needs(&[C::Peace, C::UnrestBelow(35)]).within(1100).gives(&[R::Legitimacy(8), R::Gain(E::Income, 10)]),
         focus("broken_mandate", WOR, "A Foreign Mandate", "globe", 120, "Order did not return in time. Troops from abroad guard {capital}, and the government shares its power.").lost(&["broken_quiet"])
             .gives(&[R::Unrest(-12), R::Legitimacy(-6), R::World(3), R::Gain(E::Prestige, -5)]).lean(12),
     ], &[spirit("broken_state", "Fragmented Authority", "warning", "Armed groups collect taxes and control roads in parts of the country.", &[(E::Income, -8), (E::PublicMood, -1)], End::Open).opening()], &[]),
@@ -42,8 +42,8 @@ pub(super) const LIST: [FocusModule; 8] = [
             .gives(&[R::World(5), R::Group(G::Labour, 6), R::Group(G::Business, -5)]),
         focus("oil_second", ECO, "A Second Industry", "factory", 180, "Public money builds chemical works in {second}, so that fewer jobs hang on the wells.").any(&["oil_share", "oil_fund"])
             .gives(&[R::Site("chemical_works", P::Usual, 25), R::Skill(Good::Chemicals, 3), R::Group(G::Farmers, -3)]).lean(8),
-        mission("oil_free", ECO, "Books That Stand Without Oil", "star", "Reach six trade agreements and a public debt below {debt_goal} percent of output.").all(&["oil_second"])
-            .needs(&[C::TradePartners(6), C::DebtBelow(GOAL)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
+        mission("oil_free", ECO, "Books That Stand Without Oil", "star", "Reach four trade agreements and a public debt below {debt_goal} percent of output.").all(&["oil_second"])
+            .needs(&[C::TradePartners(4), C::DebtBelow(GOAL)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
         focus("oil_tax", STA, "The First Income Tax", "receipt", 150, "Citizens pay a tax for the first time in years, and ask what they get for it.").all(&["oil_second"]).needs(&[C::Finished(15)])
             .gives(&[R::Gain(E::Income, 14), R::Gain(E::Approval, -6), R::Legitimacy(4), R::Unrest(5)]),
     ], &[spirit("oil_only", "Dependence on Oil", "drop", "Public revenue follows the oil price, and other industries receive little investment.", &[(E::Production, -2)], End::Open).opening()], &[]),
@@ -128,7 +128,7 @@ pub(super) const LIST: [FocusModule; 8] = [
             .gives(&[R::Site("haulage", P::Usual, 30), R::Gain(E::Income, 7), R::Unrest(3)]).lean(6),
         focus("mid_tax", STA, "Tax Offices With Teeth", "scales", 140, "Large fortunes are audited for the first time.").all(&["mid_hills"]).needs(&[C::Finished(14)])
             .gives(&[R::Gain(E::Income, 11), R::Legitimacy(3), R::Group(G::Business, -9)]),
-        mission("mid_club", WOR, "An Emerging Economy", "star", "Reach prestige of thirty and five trade agreements.").all(&["mid_second"])
-            .needs(&[C::Prestige(30), C::TradePartners(5)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 15)]),
+        mission("mid_club", WOR, "An Emerging Economy", "star", "Reach prestige of twenty-five and four trade agreements.").all(&["mid_second"])
+            .needs(&[C::Prestige(25), C::TradePartners(4)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 15)]),
     ], &[spirit("mid_gap", "Regional Inequality", "buildings", "Incomes in the large cities have grown much faster than elsewhere.", &[(E::PublicMood, -1)], End::Open).opening()], &[]),
 ];

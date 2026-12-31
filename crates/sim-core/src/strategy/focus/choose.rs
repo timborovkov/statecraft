@@ -68,13 +68,19 @@ fn two_best(scores: Scores) -> [&'static str; 2] {
 impl World {
     /// How much a country lives on each thing, in thousandths of what it sells, weighed with
     /// where its people work.
-    fn focus_livings(&self, id: &CountryId, plan: &Ground) -> Scores {
+    fn focus_livings(&self, content: &Content, id: &CountryId, plan: &Ground) -> Scores {
         let e = &self.st().economy;
         let table = eco_table();
         let Some(land) = e.lands.get(&id.0) else {
             return vec![];
         };
-        let all = land.exports.iter().sum::<i64>().max(1);
+        // Dollars a week. Where trade has all but stopped, the last thing sold is no living: no
+        // less than three percent of all output counts as what a country sells.
+        let least = self
+            .gdp(content, id)
+            .saturating_mul(1_000_000 * 3 / 100 / 52);
+        let sold: i64 = land.exports.iter().sum();
+        let all = sold.max(least).max(1);
         let sells = |goods: &[&str]| -> i64 {
             let of = |g: &&str| table.good(g).map_or(0, |g| land.exports[g]);
             goods.iter().map(of).sum::<i64>() * 1000 / all
@@ -384,7 +390,7 @@ impl World {
         plan: &Ground,
         now: Option<&FocusBrief>,
     ) -> Option<FocusBrief> {
-        let livings = self.focus_livings(id, plan);
+        let livings = self.focus_livings(content, id, plan);
         if livings.is_empty() {
             return None;
         }
@@ -529,12 +535,12 @@ impl World {
         // point would come by itself, as shares are rounded.
         let goal = |good: &str| {
             let share = self.focus_export_share(id, good).clamp(0, 97);
-            (share + (2 + share / 8).min(5)).min(99).to_string()
+            (share + (2 + share / 10).min(4)).min(99).to_string()
         };
-        // Or for a sixth more of its own than it makes now, measured by what it uses.
+        // Or for an eighth more of its own than it makes now, measured by what it uses.
         let home = |good: &str| {
             let now = self.focus_home_share(id, good).clamp(0, 5000);
-            (now + (now / 6).max(10)).to_string()
+            (now + (now / 8).max(5)).to_string()
         };
         let miners = self.focus_staff(id, &mine);
         let debt = self.focus_debt(content, id);
@@ -567,8 +573,8 @@ impl World {
             ("meat_home_goal", home("meat")),
             ("machine_tools_home_goal", home("machine_tools")),
             ("mine_goal", (miners + (miners / 4).max(1)).to_string()),
-            ("debt_goal", (debt - (debt / 10).max(5)).max(40).to_string()),
-            ("thaw_goal", (cold + 35).clamp(-20, 5).to_string()),
+            ("debt_goal", (debt - (debt / 20).max(4)).max(40).to_string()),
+            ("thaw_goal", (cold + 35).clamp(-30, 5).to_string()),
             ("idle_goal", folk(FocusFolk::Idle)),
             ("fields_goal", folk(FocusFolk::Fields)),
             ("taught_goal", folk(FocusFolk::Taught)),

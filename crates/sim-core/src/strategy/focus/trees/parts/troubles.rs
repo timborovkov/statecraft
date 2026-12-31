@@ -16,8 +16,8 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::Gain(E::Army, 5), R::Unrest(-5), R::Loyalty(-6), R::Letter("tw_mutiny", 400)]).lean(6),
         focus("tw_clinic", SOC, "Doctors for {restive}", "first_aid", 140, "The first hospital there in years. The staff come from {capital}, and not gladly.").all(&["tw_mines"])
             .gives(&[R::Site("hospital", P::Restive, 15), R::Legitimacy(4), R::Group(G::Professionals, -4)]).lean(8),
-        mission("tw_ten", STA, "A Generation Without War", "dove", "Peace, and unrest below twenty-five.").all(&["tw_army"])
-            .needs(&[C::Peace, C::UnrestBelow(25)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5)]),
+        mission("tw_ten", STA, "A Generation Without War", "dove", "Peace, and unrest below thirty.").all(&["tw_army"])
+            .needs(&[C::Peace, C::UnrestBelow(30)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5)]),
     ], &[spirit("tw_scars", "Old Scores", "skull", "Families remember who did what. Investors remember too.", &[(E::PublicMood, -1), (E::Income, -4)], End::Open).opening()],
     &[letter("tw_mutiny", "A Barracks Refuses Orders", "Soldiers in {restive} will not serve under an officer who once fought against them.", &[
         ("Replace the officer", &[R::Unrest(-3), R::Group(G::Security, -6), R::Legitimacy(-2)]),
@@ -34,8 +34,8 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::Site("haulage", P::Restive, 25), R::Unrest(-4), R::Gain(E::Approval, -3)]).lean(8),
         focus("tl_watch", ARM, "Listening in the Hills", "ear", 110, "Informers in every valley. Some of them work for both sides.").all(&["listening_posts"])
             .gives(&[R::Service(B::CounterIntelligence, 8), R::Gain(E::Covert, 5), R::Group(G::Civic, -6), R::Letter("tl_arrest", 400)]),
-        mission("tl_quiet", STA, "{restive} Votes to Stay", "check_circle", "Unrest below twenty-five and legitimacy of fifty-five.").all(&["tl_road"])
-            .needs(&[C::UnrestBelow(25), C::Legitimacy(55)]).within(2200).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
+        mission("tl_quiet", STA, "{restive} Votes to Stay", "check_circle", "Unrest below thirty and legitimacy of fifty.").all(&["tl_road"])
+            .needs(&[C::UnrestBelow(30), C::Legitimacy(50)]).within(2200).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
         focus("tl_federal", STA, "A Looser Union", "tree_structure", 160, "Quiet did not come. The constitution gives every region the right to go its own way in most things.").lost(&["tl_quiet"])
             .gives(&[R::Law(S::FederalStates), R::Unrest(-10), R::Gain(E::Administration, -5)]).lean(12),
     ], &[spirit("tl_grievance", "An Old Grievance", "fist", "One region feels ruled by strangers.", &[(E::PublicMood, -1), (E::InfluenceGain, -6)], End::Open).opening()],

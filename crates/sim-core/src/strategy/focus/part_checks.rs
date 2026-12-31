@@ -122,10 +122,10 @@ fn a_mission_asks_for_a_little_more_than_today() {
             });
             for need in ways {
                 let (today, goal, reach) = match *need {
-                    FocusCondition::Sells(g, n) => (world.focus_export_share(&id, g), n, 2..=5),
+                    FocusCondition::Sells(g, n) => (world.focus_export_share(&id, g), n, 2..=4),
                     FocusCondition::Makes(g, n) => {
                         let now = world.focus_home_share(&id, g);
-                        (now, n, 10..=10.max(now / 6))
+                        (now, n, 5..=5.max(now / 8))
                     }
                     FocusCondition::Runs(k, n) => {
                         let now = world.focus_staff(&id, k);
