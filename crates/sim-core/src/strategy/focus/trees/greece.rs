@@ -72,7 +72,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("grc_2", WOR, "Investment in the Balkans", "path", 150, "Finance banks, roads and phones in the countries to the north.").all(&["foreign_service"])
             .gives(&[R::Toward("BGR", 7), R::Toward("ROU", 6), R::Toward("SRB", 6), R::Gain(E::Income, 5)]).lean(12),
         focus("grc_thaw", WOR, "Earthquake Friendship", "handshake", 150, "Build on the help both countries gave in 1999 and talk with Ankara.").all(&["grc_2"]).not(&["grc_line"])
-            .gives(&[R::Toward("TUR", 14), R::Offer("TUR", Pact::Nonaggression), R::Gain(E::Prestige, 4), R::Gain(E::Tension, -2)]).lean(6),
+            .gives(&[R::Toward("TUR", 14), R::Offer("TUR", Pact::Trade), R::Gain(E::Prestige, 4), R::Gain(E::Tension, -2)]).lean(6),
         focus("grc_line", WOR, "Firm Line in the Aegean", "waves", 130, "Answer every flight and every claim, and make help for Ankara conditional.").all(&["grc_2"]).not(&["grc_thaw"])
             .gives(&[R::Toward("TUR", -9), R::Party(7), R::Gain(E::Readiness, 6), R::Gain(E::Tension, 2), R::Toward("CYP", 7)]),
         focus("grc_name_deal", WOR, "Compromise on the Name", "signature", 160, "Accept a compound name for the northern neighbour, for all uses.").all(&["summit_circuit"]).not(&["grc_name_no"])

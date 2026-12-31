@@ -865,6 +865,38 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
     }
 }
 #[test]
+fn a_focus_promises_money_in_the_currency_it_is_paid_in() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("GBR"), 1).unwrap();
+    let plan = focus_plan(&world.player).unwrap();
+    let ctx = context();
+    let mut table = focus_tree::FocusTable::default();
+    theme::count_in(Some(world.money_unit(&world.player)));
+    let (mut pounds, mut dollars) = (0, vec![]);
+    for f in &plan.focuses {
+        table.show_at(Some(f.id));
+        for _ in 0..2 {
+            let shown = crate::testing::frame(&ctx, input(1600.0, 1400.0, vec![]), |_ui| {
+                table.show(&ctx, &content, &world);
+            });
+            let words = texts(&shown);
+            pounds += words
+                .iter()
+                .filter(|(t, _)| t.contains('£') && t.contains("a year"))
+                .count();
+            dollars.extend(
+                words
+                    .into_iter()
+                    .map(|w| w.0)
+                    .filter(|t| left_in_dollars(t)),
+            );
+        }
+    }
+    theme::count_in(None);
+    assert!(dollars.is_empty(), "{dollars:?}");
+    assert!(pounds > 0, "no focus of Britain promises money");
+}
+#[test]
 fn a_letter_shows_both_answers_and_what_they_do() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("IRN"), 3).unwrap();

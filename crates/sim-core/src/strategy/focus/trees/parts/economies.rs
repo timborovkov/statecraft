@@ -9,8 +9,8 @@ pub(super) const LIST: [FocusModule; 11] = [
     part("lives_oil", "Oil and gas", &[
         focus("lo_partners", ECO, "Open the Fields to Foreign Firms", "signature", 110, "Foreign companies drill, pay up front and take their part of the profits home.").all(&["energy_security"]).not(&["lo_national"])
             .gives(&[R::Law(S::Concessions), R::Investors("oil_field", 35), R::Site("oil_field", P::Usual, 25), R::Group(G::Labour, -5)]).lean(6),
-        focus("lo_national", ECO, "The National Oil Company", "factory", 140, "Wells, prices and jobs stay in the hands of the state, together with the losses.").all(&["energy_security"]).not(&["lo_partners"])
-            .gives(&[R::Law(S::StateMonopoly), R::Gain(E::Income, 9), R::Loyalty(5), R::Group(G::Business, -7)]).lean(4),
+        focus("lo_national", ECO, "The National Oil Company", "factory", 140, "Wells, prices and jobs stay in the hands of the state, together with the losses. Foreign companies sue for their contracts.").all(&["energy_security"]).not(&["lo_partners"])
+            .gives(&[R::Law(S::StateMonopoly), R::Gain(E::Income, 7), R::Loyalty(5), R::World(-4), R::Group(G::Business, -7)]).lean(4),
         focus("lo_injection", ECO, "New Life for Old Wells", "drop", 150, "Water and gas are pressed into the fields to bring up what is left.").any(&["lo_partners", "lo_national"])
             .gives(&[R::Method("oil_field", "Water and gas injection"), R::Gain(E::Income, 5), R::Gain(E::Cash, -20)]).lean(6),
         focus("lo_flares", ECO, "Put Out the Flares", "fire", 130, "Gas that was burnt off is piped to power stations.").any(&["lo_partners", "lo_national"])
