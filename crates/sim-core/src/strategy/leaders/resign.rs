@@ -76,9 +76,17 @@ impl World {
         }
         let was = &self.leader_of(me)?.name;
         let name = self.next_in_line(me, Arrival::Resignation, was)?;
+        let p = self.polity(me);
+        let role = if p.regime.competitive() {
+            "The choice of the party"
+        } else if p.succession >= SETTLED {
+            "The agreed heir"
+        } else {
+            "Would hold the office while the ruling circle fights over it"
+        };
         Some(Prospect {
             traits: self.traits_of(content, me, &name),
-            role: String::new(),
+            role: role.into(),
             name,
         })
     }
@@ -280,7 +288,10 @@ mod tests {
     fn without_an_heir_the_circle_fights() {
         let (c, mut w) = campaign("CHN");
         let me = w.player.clone();
+        w.polity_mut(&me).succession = 80;
+        assert_eq!(w.next_leader(&c).unwrap().role, "The agreed heir");
         w.polity_mut(&me).succession = 20;
+        assert!(w.next_leader(&c).unwrap().role.contains("fights over it"));
         go(&mut w, &c, WayOut::Succession);
         assert!(w.struggle_of(&me).is_some());
     }
