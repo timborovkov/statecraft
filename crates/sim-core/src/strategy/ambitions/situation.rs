@@ -62,7 +62,7 @@ impl World {
                 out.partners.sort();
                 out.partners.dedup();
                 let trade = state.partners(id, Pact::Trade).len() as i64;
-                out.marks = vec![(trade + 6).max(8), grown * 115 / 100];
+                out.marks = vec![(trade + 4).max(6), grown * 115 / 100];
                 !out.partners.is_empty()
             }
             Ambition::Reunion => {
@@ -106,9 +106,10 @@ impl World {
             Ambition::OneExport => {
                 let (good, share) = self.main_export(id)?;
                 out.good = Some(good);
+                let others = self.other_plants(id, good);
                 out.marks = vec![
-                    share - 10,
-                    self.other_plants(id, good) * 125 / 100 + 2,
+                    others + (others / 2).max(6),
+                    grown * 110 / 100,
                     debt.max(60),
                 ];
                 let sold: i64 = self.national_industry(id)?.exported.iter().sum();
@@ -121,10 +122,6 @@ impl World {
                 let (dispute, foes) = self.own_dispute(id)?;
                 out.dispute = Some(dispute);
                 out.partners = foes;
-                // Others stir a dispute too, so its heat need not fall far. Below 45 the two
-                // sides can sign something at last.
-                let heat = state.statecraft.flashpoint(dispute)?.heat;
-                out.marks = vec![more(heat, -12, 30, 44)];
                 other_halves(id).all(|o| !out.partners.contains(&o))
             }
             Ambition::OldIndustry => {

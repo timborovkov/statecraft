@@ -52,10 +52,10 @@ All goals must hold at once, for ten years in total.
 | **Across the Divide** | shares a nation with another state | 4: both Koreas, China and Taiwan | Diplomats, treaties and a far better opinion on the other side, or one state together |
 | **Hold the Country Together** | has a region where many want self-rule | 47, such as Turkey, Canada and Britain | Every region kept, less support for leaving, fewer remembered wrongs |
 | **Out of Poverty** | earns under $5,000 a head (at 2021 prices) | 61, such as Mali and Vietnam | Twice the output, enough food and power, a working administration |
-| **More Than One Export** | gets half its export money from one group of goods | 42, such as Saudi Arabia and Zambia | Other plants, a smaller share of that export |
+| **More Than One Export** | gets half its export money from one group of goods | 42, such as Saudi Arabia and Zambia | Half as many other plants again, growth, no debt spree |
 | **Keep the System Alive** | has no free elections | 54, such as China and North Korea | Legitimacy, a loyal inner circle, a settled succession, calm |
 | **Open the System** | has no free elections | the same 54 | Free elections without a coup or a collapse |
-| **Settle the Old Quarrel** | is a main party to a long dispute | 27, such as India, Pakistan and Ethiopia | A cooler dispute, a treaty and a better opinion on the other side |
+| **Settle the Old Quarrel** | is a main party to a long dispute | 27, such as India, Pakistan and Ethiopia | Peace, treaties and a good opinion on the other side, and a dispute that does not boil over |
 | **Bring Back the Old Industries** | industrialised long ago and has weak industrial regions | 25, such as Poland, Belgium and the United States | Industry and roads there, content workers, no debt spree |
 | **Between Two Capitals** | needs two great powers that disagree | 71, such as South Korea, Japan and Jordan | Both like you, treaties and pacts with each, prestige |
 | **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |

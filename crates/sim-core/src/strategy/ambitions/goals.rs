@@ -292,22 +292,14 @@ impl World {
             ],
             Ambition::OneExport => {
                 let good = subject.good.unwrap_or(Good::Oil);
-                let sold = self.national_industry(id).map_or(0, |m| {
-                    m.exported[good.index()] * 100 / m.exported.iter().sum::<i64>().max(1)
-                });
                 vec![
-                    at_most(
-                        format!("Exports that are {}, % (ceiling)", good.lower()),
-                        sold,
-                        subject.mark(0),
-                        "Build plants that make something else, and sell it abroad.",
-                    ),
                     at_least(
-                        "Plants that make other goods",
+                        format!("Plants that make anything but {}", good.lower()),
                         self.other_plants(id, good),
-                        subject.mark(1),
-                        "Industry shows what each plant costs and earns.",
+                        subject.mark(0),
+                        "Industry shows what each plant costs and earns. Spread them where workers are to be had.",
                     ),
+                    output(subject.mark(1)),
                     debt(subject.mark(2)),
                     supplied(90),
                     approval(55),
@@ -347,14 +339,16 @@ impl World {
                 unrest(20),
                 approval(55),
             ],
-            Ambition::Dispute => (heat(subject.mark(0)).into_iter())
+            // Great powers stir a dispute too, so nobody can promise that it cools, only that
+            // it does not boil over.
+            Ambition::Dispute => (heat(i64::from(CLASH_AT) - 1).into_iter())
                 .chain([
-                    coolest("Coolest view on the other side", 10),
+                    coolest("Coolest view on the other side", 30),
                     wars_with_them(),
                     at_least(
                         "Treaties with the other side",
                         subject.partners.iter().map(treaties).sum::<i64>(),
-                        1,
+                        2,
                         TREATIES,
                     ),
                     approval(55),
