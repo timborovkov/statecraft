@@ -795,6 +795,35 @@ fn every_own_focus_tree_sets_off_a_storyline_of_its_own() {
     }
 }
 
+/// A smaller world leaves countries out, and a story that needs one of them is not told.
+#[test]
+fn a_storyline_waits_for_everybody_it_names() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut waiting = 0;
+    for d in &content.countries {
+        let own = |c: &&Chain| matches!(c.scope, Scope::Nation(n) if n == d.id.0);
+        for chain in chains().filter(|c| c.storyline()).filter(own) {
+            let mut w = World::new(&content, d.id.clone(), 5).unwrap();
+            w.advance(&content, DaySpan::new(20)).unwrap();
+            w.focus_complete(&content, &d.id, chain.roots[0].0);
+            // Every other storyline is over, so this one is the only candidate.
+            let day = w.day;
+            for c in chains().filter(|c| c.storyline() && c.id != chain.id) {
+                w.ledger_mut(&d.id).ended.insert(c.id.into(), day);
+            }
+            w.advance(&content, DaySpan::new(45)).unwrap();
+            w.start_storyline(&content, &d.id);
+            let began = w.storyline_of(&d.id).is_some_and(|r| r.chain == chain.id);
+            if !w.has_everybody(chain) {
+                assert!(!began, "{} in {}", chain.id, d.id.0);
+                waiting += 1;
+            }
+            w.validate(&content).unwrap();
+        }
+    }
+    assert!(waiting > 0, "the small world lacks nobody");
+}
+
 #[test]
 fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     let content = Content::grand_strategy_bundled().unwrap();
