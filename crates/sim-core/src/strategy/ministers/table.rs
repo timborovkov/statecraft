@@ -41,13 +41,14 @@ impl World {
             };
             f.map_or(Wing::Centre, |f| f.wing)
         };
-        let mut taken = known.to_vec();
-        taken.extend(self.leader_of(id).map(|l| l.name.clone()));
+        let mut table = known.to_vec();
+        table.extend(self.leader_of(id).map(|l| l.name.clone()));
+        let mut taken = table.clone();
         ["expert", "friend", "wing"]
             .iter()
             .map(|kind| {
                 let key = format!("minister:{}:{turn}:{kind}", post.label());
-                let name = self.unlike(&key, &taken);
+                let name = self.unlike(&key, &taken, &table);
                 taken.push(name.clone());
                 let draw =
                     |what: &str, low: i32, span: i32| low + self.person_draw(id, &key, what, span);
@@ -85,18 +86,19 @@ impl World {
             })
             .collect()
     }
-    /// A name nobody could confuse with the others: a different first word if there is one
-    /// left, and never the same person twice.
-    fn unlike(&self, key: &str, taken: &[String]) -> String {
+    /// A name nobody could confuse with the others. Countries have only a few first names, so
+    /// applicants may share one with each other before they share one with the table.
+    fn unlike(&self, key: &str, taken: &[String], table: &[String]) -> String {
         let first = |n: &str| n.split(' ').next().unwrap_or_default().to_owned();
         let tries = |n: u32| match n {
             0 => invented(&self.player, key),
             n => invented(&self.player, &format!("{key}:{n}")),
         };
-        (0..40)
-            .map(tries)
-            .find(|n| taken.iter().all(|t| first(t) != first(n)))
-            .or_else(|| (0..40).map(tries).find(|n| !taken.contains(n)))
+        let apart = |n: &String, from: &[String]| from.iter().all(|t| first(t) != first(n));
+        let find = |ok: &dyn Fn(&String) -> bool| (0..120).map(tries).find(|n| ok(n));
+        find(&|n| apart(n, taken))
+            .or_else(|| find(&|n| apart(n, table) && !taken.contains(n)))
+            .or_else(|| find(&|n| !taken.contains(n)))
             .unwrap_or_else(|| tries(0))
     }
     fn seat(&self, post: Post, c: Candidate) -> Minister {
