@@ -332,7 +332,7 @@ fn every_country_has_its_people_under_every_system() {
             // A house that has only just taken a throne may still lack an heir, and says so.
             if crowned && w.crown(id).unwrap().heirs.is_empty() {
                 let why = quote(&w, WayOut::Succession).unwrap_err();
-                assert!(why.contains("cannot be passed on"), "{at}: {why}");
+                assert!(why.contains("No heir"), "{at}: {why}");
                 continue;
             }
             let q = quote(&w, WayOut::Succession);
