@@ -218,7 +218,7 @@ is told once per campaign. A shared one can begin again after nine years at the 
 
 ## Why a story comes to you
 
-A storyline names the policy or situation it grew out of. Every other story at home, 179 of them, now names a dated
+A storyline names the policy or situation it grew out of. Every other story at home, 183 of them, now names a dated
 reason as well, in the box "How it came to this" from its first card on:
 
 - **A part of your plan.** Each story lists the focuses that deal with its subject, the closest first. If you have
