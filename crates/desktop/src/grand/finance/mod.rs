@@ -438,11 +438,8 @@ fn standing(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
             )
             .on_hover_text("Old loans from other states and development banks cost far less than the market asks. A loan that is almost free weighs half.");
         }
-        let unsure = match content.country(id) {
-            Some(c) => (output_is_estimated(c), debt_is_estimated(c)),
-            None => (false, false),
-        };
-        let unsure = match unsure {
+        let output = content.country(id).is_some_and(output_is_estimated);
+        let unsure = match (output, debt_is_estimated(content, id)) {
             (true, true) => "The output and the debt of 2000 are estimates.",
             (true, false) => "The output of 2000 is an estimate.",
             (false, true) => "The debt of 2000 is an estimate.",

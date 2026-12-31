@@ -261,8 +261,8 @@ fn stand_ins_for_real_figures_are_known_as_such() {
     let content = content();
     let of = |code: &str| content.country(&id(code)).unwrap();
     assert!(!output_is_estimated(of("TON")) && !output_is_estimated(of("SWE")));
-    assert!(debt_is_estimated(of("IRQ")) && !debt_is_estimated(of("MLI")));
-    assert!(!debt_is_estimated(of("GBR")));
+    let owed = |code: &str| !debt_is_estimated(&content, &id(code));
+    assert!(!owed("IRQ") && owed("MLI") && owed("GBR"));
     // An older save opened with a larger economy than the published one.
     let mut raised = of("TON").clone();
     raised.gdp = AnnualGdp::new(1_000).unwrap();

@@ -363,7 +363,12 @@ pub fn output_is_estimated(country: &CountryDefinition) -> bool {
     })
 }
 /// Whether the opening debt of a country is an estimate and not its published debt.
-pub fn debt_is_estimated(country: &CountryDefinition) -> bool {
-    let row = tables().debts.iter().find(|r| r.code == country.id.0);
-    row.is_some_and(|r| r.source == "estimated")
+/// Packs of older saves, known by their raised economies, counted half of what poor
+/// countries owed.
+pub fn debt_is_estimated(content: &Content, country: &CountryId) -> bool {
+    let tables = tables();
+    let judged = (tables.debts.iter()).any(|r| r.code == country.0 && r.source == "estimated");
+    let poor = || (tables.countries.iter()).any(|r| r.code == country.0 && r.income == "low");
+    let raised = |c: &CountryDefinition| c.gdp.units() == LEAST_GDP && output_is_estimated(c);
+    judged || poor() && content.countries.iter().any(raised)
 }
