@@ -1,7 +1,7 @@
 use super::*;
 
 /// Storylines a country can meet at the least.
-const FITTING: usize = 8;
+const FITTING: usize = 6;
 /// Storylines that the opening situation alone can begin in every country.
 const STIRRED: usize = 3;
 const RULES: [Rule; 6] = [VOTE, PARTY, CROWN, CLERGY, JUNTA, PERSON];

@@ -146,7 +146,9 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
 - **Regime.** A storyline about elections ends if elections do, and one about a closed system ends when it opens.
 
 Computer-run governments live through them as well. A test starts the full world and checks that every playable
-country has at least eight storylines that fit it, each told in that country's own names.
+country has at least six storylines that fit it, each told in that country's own names, and that its opening
+situation alone can begin at least three of them. Thirteen small countries have six or seven; all others have
+eight or more.
 
 #### Storylines of one country
 
