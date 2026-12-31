@@ -608,6 +608,9 @@ mod tests {
                 .count()
         };
         assert!(raised(&old) > 20 && raised(&now) == 0);
+        // The older pack counted half of what poor countries owed.
+        let mali = CountryId("MLI".into());
+        assert!(debt_is_estimated(&old, &mali) && !debt_is_estimated(&now, &mali));
         let mut world = World::new(&old, old.countries[0].id.clone(), 7).unwrap();
         world.advance(&old, DaySpan::new(35)).unwrap();
         world.validate(&old).unwrap();
