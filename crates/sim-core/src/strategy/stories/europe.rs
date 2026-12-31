@@ -158,7 +158,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The health service is under pressure from an older population with more complex illnesses. Newspapers show patients waiting on trolleys in corridors. Doctors and nurses ask for more money and staff.",
             &[
                 choose("Raise taxes for health care", "Promise that the extra revenue will go only to hospitals.")
-                    .does(&[Votes(-4), Legit(4), For(PublicMood, 3, 1200), Mood(Of::Business, -3)]).mark("gbr_penny").then("winter", 500, 900),
+                    .does(&[Votes(-12), Legit(3), For(PublicMood, 2, 1200), Mood(Of::Business, -7)]).mark("gbr_penny").then("winter", 500, 900),
                 choose("Use private hospitals", "Reduce waiting lists quickly, against opposition from the unions.")
                     .pay(5, 15).does(&[Now(Approval, 2), Mood(Of::Labour, -7), Mood(Of::Business, 5)]).then("winter", 500, 900),
                 choose("Set waiting time targets", "Require hospitals to treat emergency patients within four hours.")

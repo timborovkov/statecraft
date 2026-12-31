@@ -32,6 +32,7 @@ mod finland;
 #[path = "../roster/italy/stories.rs"]
 mod italy;
 mod mideast_africa;
+mod minds;
 mod occasions;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
@@ -596,5 +597,9 @@ impl World {
     }
 }
 
+#[cfg(test)]
+mod british;
+#[cfg(test)]
+pub(super) use british::british_cards;
 #[cfg(test)]
 mod tests;

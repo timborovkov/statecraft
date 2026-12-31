@@ -384,8 +384,8 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Build the line", "Accept years of objections for a lasting gain.")
                     .pay(10, 22).odds(60, Desk, &[(Did("rich_one"), 12, "one authority now runs the railways")], &[For(Income, 9, 2500), Now(Prestige, 3)], &[Now(Cash, -15), Now(Approval, -3)]),
-                choose("Repair the old line first", "Give commuters punctual trains instead of fast ones.")
-                    .pay(0, 9).does(&[Now(Approval, 4), Votes(5)]),
+                choose("Repair the old line first", "Give commuters punctual trains instead of fast ones. Business in both cities is disappointed.")
+                    .pay(0, 9).does(&[Now(Approval, 4), Votes(5), Mood(Of::Business, -5)]),
                 choose("Hold a public inquiry", "Let experts examine the plan for two years.")
                     .does(&[Mood(Of::Civic, 4), Mood(Of::Business, -3)]),
             ]),

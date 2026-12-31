@@ -39,24 +39,24 @@ pub(super) const USA: FocusLate = FocusLate {
 pub(super) const GBR: FocusLate = FocusLate {
     focuses: &[
         focus("gbr_build_homes", SOC, "National Housebuilding", "house", 200, "Build homes on public and rural land, despite local objections.").any(&["gbr_hospitals", "gbr_borders"]).not(&["gbr_green_belt"]).needs(&[C::Finished(15)])
-            .gives(&[R::Spirit("gbr_front_doors"), R::Group(G::Labour, 6), R::Group(G::Farmers, -5), R::Gain(E::Cash, -35)]),
-        focus("gbr_green_belt", SOC, "Countryside Protection", "tree", 130, "Restrict building on green land, limiting the supply of new homes.").any(&["gbr_hospitals", "gbr_borders"]).not(&["gbr_build_homes"]).needs(&[C::Finished(15)])
-            .gives(&[R::Group(G::Farmers, 7), R::Party(10), R::Group(G::Professionals, -4), R::Law(S::CleanAir)]),
+            .gives(&[R::Spirit("gbr_front_doors"), R::Group(G::Labour, 6), R::Group(G::Farmers, -5), R::Gain(E::Cash, -25)]),
+        focus("gbr_green_belt", SOC, "Countryside Protection", "tree", 130, "Restrict building on green land. Fewer homes are built, and rents rise.").any(&["gbr_hospitals", "gbr_borders"]).not(&["gbr_build_homes"]).needs(&[C::Finished(15)])
+            .gives(&[R::Group(G::Farmers, 7), R::Party(10), R::Group(G::Professionals, -5), R::Gain(E::Income, -4), R::Gain(E::PublicMood, -1), R::Law(S::CleanAir)]),
         focus("gbr_high_street", ECO, "High Street Renewal", "storefront", 160, "Fund repairs, transport and small businesses in declining town centres.").any(&["gbr_build_homes", "gbr_green_belt"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::Approval, 5), R::Group(G::Business, 4), R::Unrest(-4), R::Gain(E::Cash, -20)]),
-        focus("gbr_battery", ECO, "Battery Manufacturing", "engine", 200, "Build a large battery and vehicle plant in a former coalfield.").any(&["gbr_offshore_wind", "gbr_science"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Group(G::Labour, 5)]),
+        focus("gbr_battery", ECO, "Battery Manufacturing", "engine", 200, "Build a large battery and vehicle plant in a former coalfield with public money. Other firms ask why they get none.").any(&["gbr_offshore_wind", "gbr_science"]).needs(&[C::Finished(20)])
+            .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Group(G::Labour, 5), R::Group(G::Business, -5), R::Gain(E::Cash, -20)]),
         focus("gbr_second_chamber", STA, "House of Lords Reform", "bank", 180, "Reduce the size of the upper house and make its membership more accountable.").any(&["gbr_devolution", "gbr_strong_centre"]).open(&[C::Elected]).needs(&[C::Finished(14)])
             .gives(&[R::Legitimacy(7), R::Group(G::CivilService, -4), R::Wing(Wing::Reform, 6)]),
         focus("gbr_two_seas", WOR, "Indo-Pacific Policy", "sailboat", 190, "Expand naval and trade links with Asian partners, to China's displeasure.").all(&["gbr_carriers"]).not(&["gbr_home_waters"]).needs(&[C::Finished(24)])
             .gives(&[R::Toward("JPN", 7), R::Toward("IND", 6), R::Toward("CHN", -6), R::Region("southeast_asia", 3), R::Gain(E::Navy, 5)]),
         focus("gbr_home_waters", WOR, "Home Waters Defence", "anchor", 170, "Strengthen patrols around ports, pipelines and undersea cables.").any(&["gbr_carriers", "gbr_quiet_service"]).not(&["gbr_two_seas"]).needs(&[C::TensionAbove(30)])
             .gives(&[R::Service(B::Signals, 1), R::Gain(E::Navy, 7), R::Region("europe", 3), R::Toward("RUS", -4)]),
-        focus("gbr_wider_union", STA, "Federal United Kingdom", "arrows_merge", 210, "Give England, Scotland, Wales and Northern Ireland equal places in a federal settlement.").any(&["gbr_two_seas", "gbr_home_waters", "gbr_second_chamber"]).needs(&[C::Finished(24)])
-            .gives(&[R::Unrest(-8), R::Legitimacy(8), R::Gain(E::Approval, 5), R::Foothold("IRL", 6)]),
+        focus("gbr_wider_union", STA, "Federal United Kingdom", "arrows_merge", 210, "Give all four nations equal places in a federal settlement. Whitehall loses much of its work.").any(&["gbr_two_seas", "gbr_home_waters", "gbr_second_chamber"]).needs(&[C::Finished(24)])
+            .gives(&[R::Unrest(-8), R::Legitimacy(8), R::Gain(E::Approval, 5), R::Foothold("IRL", 6), R::Group(G::CivilService, -8), R::Gain(E::Administration, -3)]),
     ],
     spirits: &[
-        spirit("gbr_front_doors", "Wider Home Ownership", "key", "New construction creates work and gives more households a home of their own.", &[(E::PublicMood, 1), (E::Production, 2)], End::Years(12)),
+        spirit("gbr_front_doors", "Wider Home Ownership", "key", "New construction creates work and gives more households a home of their own.", &[(E::PublicMood, 2), (E::Production, 2)], End::Years(12)),
     ],
     letters: &[],
 };

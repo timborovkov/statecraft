@@ -89,6 +89,7 @@ impl World {
                     tags: (o.effects.iter())
                         .filter(|e| e.amount != 0)
                         .map(|e| self.effect_tag(content, &self.player, e))
+                        .chain(self.minds_tags(content, &self.player, &event.id, index))
                         .collect(),
                     odds: None,
                     silent: index == 0,

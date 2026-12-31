@@ -47,7 +47,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "A major international bank has collapsed overnight, triggering an immediate freeze in interbank lending. Equity markets are plunging, corporate credit lines are seizing up, and your central bank governor warns that domestic institutions face a liquidity run within days.",
             &[
                 choose("Guarantee all deposits", "Issue a blanket sovereign backstop to halt panic, staking the state's balance sheet on market confidence.")
-                    .pay(5, 0).odds(63, Home, &[(Under(G::Debt, 50), 10, "low public debt"), (Over(G::Debt, 90), -15, "high public debt")], &[Legit(6), Now(Approval, 2)], &[Now(Cash, -30), Legit(-5), For(Income, -12, 600)]).mark("world_guarantee").then("queue", 150, 300),
+                    .pay(5, 0).does(&[Mood(Of::Labour, -6)]).odds(63, Home, &[(Under(G::Debt, 50), 10, "low public debt"), (Over(G::Debt, 90), -15, "high public debt")], &[Legit(6), Now(Approval, 2)], &[Now(Cash, -30), Legit(-5), For(Income, -12, 600)]).mark("world_guarantee").then("queue", 150, 300),
                 choose("Recapitalise banks for equity", "Inject emergency treasury funds in exchange for controlling public stakes in major lenders.")
                     .pay(10, 30).does(&[For(Income, 10, 1500), Mood(Of::Business, 5), Mood(Of::Labour, -5), Now(Approval, -2)]).mark("world_shares").then("queue", 150, 300),
                 choose("Allow insolvent lenders to fail", "Refuse bailouts and let market discipline clear distressed institutions, risking a sharp credit contraction.")
@@ -167,7 +167,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Dispatch immediate airlift relief", "Deploy emergency shelters, clean water, and rescue teams within hours.")
                     .pay(5, 10).does(&[Now(Prestige, 6), With("all", 2), Legit(3)]).mark("world_first").then("rubble", 200, 400),
                 choose("Match public charitable donations", "Double citizen contributions through the treasury to mobilise broad civil support.")
-                    .pay(0, 7).odds(70, Home, &[], &[Now(Approval, 4), Now(Prestige, 4), Mood(Of::Civic, 7)], &[Now(Prestige, 1)]).then("rubble", 200, 400),
+                    .pay(0, 7).odds(70, Home, &[], &[Now(Approval, 4), Now(Prestige, 4), Mood(Of::Civic, 7)], &[Now(Prestige, 1), Now(Approval, -2)]).then("rubble", 200, 400),
                 choose("Deploy naval hospital and logistics vessels", "Use military sealift to deliver heavy medical and engineering capacity.")
                     .odds(60, Force, &[], &[Now(Prestige, 7), With("all", 1), Mood(Of::Security, 5)], &[Now(Prestige, -2), Now(Readiness, -3)]).then("rubble", 200, 400),
                 choose("Send diplomatic condolences", "Offer formal sympathy without committing treasury funds or assets.")

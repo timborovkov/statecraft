@@ -41,6 +41,8 @@ mod statecraft;
 mod stories;
 mod theatre;
 mod trade;
+#[cfg(test)]
+mod tradeoffs;
 mod unions;
 mod views;
 mod war;

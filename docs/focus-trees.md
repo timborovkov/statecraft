@@ -60,6 +60,11 @@ Rewards go through the systems that already exist, with their own rules and vote
 Others may refuse. What cannot happen on the day, such as a bill while another is before
 the house, is tried again for three years.
 
+**Every focus of the British plan costs something** besides time, influence and money: a group that
+loses, a law that angers somebody, or a rival path that closes. The effects list shows it before you
+begin. Missions are paid for in the world. The other plans have not been reworked: they wait for a
+playtest of Britain ([engagement review](engagement-review.md), item 7).
+
 ## The 36 plans
 
 Each plan has a trunk of twelve focuses that every country shares in idea, but with local
@@ -185,3 +190,12 @@ The trees are Rust data in `crates/sim-core/src/strategy/focus/trees/`, one modu
 country. The later chapters of the first 24 are in `late.rs`; the others hold their own. Tests in `focus/checks.rs` and
 `tests/focus_trees.rs` cover links, loops, reachability, exclusions, every reward, changes
 of rule, saving and replay.
+
+`strategy/tradeoffs.rs` checks the focuses, letters, laws and cards Britain can meet
+(`cargo test -p sim-core --lib tradeoffs`). It takes each answer apart into who gains, who loses and what
+is at risk, and fails in two cases: nobody minds an answer, or one answer has the highest value in every one
+of nineteen situations, such as an empty treasury, falling polls or a government that depends on the
+unions. The points behind the comparison are rough authored values. The check finds options that are plainly
+better; it cannot tell whether a choice is interesting. Three fields of basic freedoms are left out of the
+comparison, and so are laws that already stand in 2000. Disaster and epidemic cards compute their prices from the
+event, and are not covered.

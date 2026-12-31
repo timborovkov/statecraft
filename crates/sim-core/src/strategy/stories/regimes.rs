@@ -57,11 +57,11 @@ pub(super) static CHAINS: &[Chain] = &[
             "A parliamentary inquiry has called you as a witness. The hearing is broadcast live. The first question concerns a telephone call about the helicopter contracts.",
             &[
                 choose("Tell the truth", "Answer every question in full, whatever the political cost.")
-                    .odds(70, Home, &[(Did("vote_open"), 15, "you published the files yourself")], &[Legit(9), Now(Approval, 3)], &[Now(Approval, -4), Now(LegislativeSupport, -4), Legit(3)]),
+                    .does(&[Mood(Of::Security, -5), Now(LegislativeSupport, -3)]).odds(70, Home, &[(Did("vote_open"), 15, "you published the files yourself")], &[Legit(9), Now(Approval, 3)], &[Now(Approval, -4), Now(LegislativeSupport, -4), Legit(3)]),
                 choose("Claim not to remember", "Avoid a direct answer, which damages your credibility.")
                     .does(&[Legit(-6), Now(LegislativeSupport, 1)]),
                 choose("Dismiss the defence minister", "Let the minister take responsibility for the contracts.")
-                    .does(&[Now(LegislativeSupport, -4), Now(Approval, 1), Mood(Of::Security, -4)]),
+                    .does(&[Now(LegislativeSupport, -4), Now(Approval, 3), Mood(Of::Security, -4)]),
             ]),
     ]).again(13),
     chain("vote_outsider", "A New Party", System(VOTE), &[Over(G::Course, 3)], &[

@@ -565,7 +565,9 @@ impl World {
             })
             .max_by_key(|(i, o)| {
                 let whim = self.roll(&format!("event:{}:{}:{i}", event.id, id.0), 12);
-                (eye.effects(&o.effects) + whim, *i)
+                let minds = minds::answer_minds(&event.id, *i).iter();
+                let minds: i32 = minds.map(|f| f.worth(&eye)).sum();
+                (eye.effects(&o.effects) + minds + whim, *i)
             })
             .map_or(0, |(i, _)| i)
     }
@@ -644,6 +646,7 @@ impl World {
         let option = &event.options[answer];
         let title = self.occasion_words(content, id, event).0;
         self.apply_effects(content, id, &option.effects, &title);
+        self.apply_minds(content, id, &event.id, answer, &title);
         let day = self.day;
         self.ledger_mut(id).met.insert(event.id.clone(), day);
         self.event(

@@ -599,12 +599,15 @@ impl World {
             .collect();
         let title = self.occasion_words(content, &id, event).0;
         let answer = answer_words(event, option).0;
+        let minds = self.minds_tags(content, &id, &event.id, option);
         self.apply_effects(content, &id, &effects, &title);
+        self.apply_minds(content, &id, &event.id, option, &title);
         let summary = chosen
             .effects
             .iter()
             .filter(|e| e.amount != 0)
             .map(|e| self.effect_text(content, &id, e))
+            .chain(minds.into_iter().map(|t| t.text))
             .collect::<Vec<_>>()
             .join(", ");
         self.event(

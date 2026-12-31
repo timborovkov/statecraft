@@ -781,6 +781,8 @@ impl World {
                         q.lines.push(self.effect_text(content, actor, e));
                     }
                 }
+                let minds = self.minds_tags(content, actor, &pending.event, *option);
+                q.lines.extend(minds.into_iter().map(|t| t.text));
             }
             StrategyAction::AssignEnvoy { target } => {
                 let major = CountryId(target.clone());

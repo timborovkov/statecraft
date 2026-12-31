@@ -74,8 +74,8 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::HealthFunds,
         category: LawCategory::Health,
-        text: "Workers and employers pay into funds that cover medical treatment.",
-        stances: [0, 1, 0, 2, 0, 1, 0, 1],
+        text: "Workers and employers pay into funds for treatment, which makes labour dearer.",
+        stances: [-1, 1, 0, 2, 0, 1, 0, 1],
         effects: &[(EffectKind::PublicMood, 1), (EffectKind::Income, -3)],
         order: 0,
         legitimacy: 1,
@@ -104,8 +104,8 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::NationalChampion,
         category: LawCategory::Resources,
-        text: "The state holds a controlling share but leaves daily business to managers.",
-        stances: [1, 1, 0, 0, 1, 1, 0, 0],
+        text: "The state holds a controlling share, and posts often go to friends of ministers.",
+        stances: [1, 1, 0, -1, 1, 1, 0, 0],
         effects: &[(EffectKind::Income, 3), (EffectKind::InfluenceGain, 2)],
         order: 0,
         legitimacy: 0,
@@ -148,8 +148,8 @@ pub(super) const MODERN: [StatuteDefinition; 42] = [
     StatuteDefinition {
         law: Statute::GrowthMandate,
         category: LawCategory::Money,
-        text: "The central bank must balance stable prices against employment.",
-        stances: [0, 1, 1, 1, 0, 1, 0, 0],
+        text: "The central bank weighs prices against jobs, so savers and lenders lose a little.",
+        stances: [-1, 1, 1, 1, 0, 1, 0, 0],
         effects: &[(EffectKind::Income, 2)],
         order: 0,
         legitimacy: 0,

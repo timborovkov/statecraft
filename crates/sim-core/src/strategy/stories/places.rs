@@ -477,8 +477,8 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(0, 12).does(&[Legit(3), Mood(Of::Labour, -3), For(Income, 4, 1800)]).mark("place_closing").then("heaps", 300, 620),
                 choose("Merge it with a healthy mine", "Spread the loss and keep both towns at work for now.")
                     .odds(45, Desk, &[], &[Mood(Of::Labour, 6), Legit(2)], &[For(Income, -4, 900), Mood(Of::Business, -4)]).then("heaps", 300, 620),
-                choose("Keep it open", "Pay the loss from the budget and avoid a strike.")
-                    .does(&[For(Income, -5, 1500), Mood(Of::Labour, 7)]).then("heaps", 300, 620),
+                choose("Keep it open", "Pay the loss from the budget and avoid a strike. Other firms ask for the same.")
+                    .does(&[For(Income, -5, 1500), Mood(Of::Labour, 7), Mood(Of::Business, -4)]).then("heaps", 300, 620),
             ]),
         step("heaps", "What to Do with the Old Mines", "map",
             "Abandoned shafts are filling with water, and the ground is sinking under several streets. A museum association would like the winding tower. The mayor would like a business park.",
@@ -594,8 +594,8 @@ pub(super) static CHAINS: &[Chain] = &[
         step("letters", "Veterans of a Colonial Army", "medal",
             "Old men who fought for your country in its colonies receive a tenth of the pension paid to soldiers born at home. A court has asked the government to explain the difference.",
             &[
-                choose("Pay equal pensions", "Raise all pensions to the same level from next month.")
-                    .pay(0, 8).does(&[Legit(6), Now(Prestige, 4), People(Folk::Veterans, 5)]),
+                choose("Pay equal pensions", "Raise all pensions to the same level from next month. Pensioners at home ask for a rise too.")
+                    .pay(0, 8).does(&[Legit(6), Now(Prestige, 4), People(Folk::Veterans, 5), People(Folk::Pensioners, -3)]),
                 choose("Pay according to local prices", "Raise the pensions to what the same goods cost where they live.")
                     .odds(52, Home, &[(Did("place_returned"), 8, "the return of the bronzes has opened the debate")], &[Legit(3), People(Folk::Veterans, 3)], &[Legit(-3), Now(Prestige, -3)]),
                 choose("Appeal against the ruling", "Let the highest court decide and save the money for now.")
