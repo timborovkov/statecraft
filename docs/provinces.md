@@ -48,7 +48,7 @@ are the same for every country, played or not.
 
 | Cause | Adds | Until the level is |
 |---|---|---|
-| [Disasters](shocks.md) | One and a half times the industry that stops at once | 100% |
+| [Disasters](shocks.md) | Two and a half times the industry that stops, so the output lost is the same at first; at most 70 points at once | 100% |
 | Battles over the province | 3 points a month | 70% |
 | Enemy occupation | 0.8 points a month | 30% |
 | Armed rebels | 1.5 points a month | 4 points for each percent of the province they hold, at least 5% |
