@@ -751,7 +751,7 @@ fn tidy(plan: &FocusPlan) -> focus_tree::Layout {
     }
     table
 }
-/// A tree of a hundred and fifty focuses, from the focuses of three countries.
+/// A tree of a hundred and fifty focuses, from the focuses of four countries.
 fn large_plan() -> FocusPlan {
     let trees: Vec<_> = focus_trees().iter().take(4).collect();
     let mut own: Vec<NationalFocus> = trees.iter().flat_map(|t| t.national()).copied().collect();

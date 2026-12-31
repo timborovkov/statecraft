@@ -23,8 +23,8 @@ impl FocusFolk {
     pub(super) fn goal(self, now: i64) -> i64 {
         let goal = match self {
             Self::Idle => (now - (now / 5).max(1)).max(4),
-            Self::Fields => now - (now / 8).max(2),
-            Self::Taught => now + (now / 5).clamp(3, 8),
+            Self::Fields => now - (now / 14).max(2),
+            Self::Taught => now + (now / 5).clamp(2, 8),
         };
         goal.clamp(1, 99)
     }

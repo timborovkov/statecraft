@@ -114,8 +114,8 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Method("@maker", "Assembly lines"), R::Gain(E::Income, 5), R::Group(G::Labour, -5)]).lean(6),
         focus("lw_lab", ECO, "From Copy to Design", "flask", 180, "Engineers draw their own products. Many designs fail.").all(&["lw_apprentices"]).needs(&[C::Finished(14)])
             .gives(&[R::Gain(E::Research, 6), R::Skill(Good::Electronics, 4), R::Gain(E::Cash, -25)]).lean(8),
-        mission("lw_order", ECO, "The Order Books Are Full", "package", "Six trade agreements. Machinery is {machine_tools_goal} percent of all exports, or covers {machine_tools_home_goal} percent of what the country uses.").all(&["lw_lines"])
-            .needs(&[C::TradePartners(6), C::Any(&[C::Sells("machine_tools", GOAL), C::Makes("machine_tools", GOAL)])]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
+        mission("lw_order", ECO, "The Order Books Are Full", "package", "Four trade agreements. Machinery is {machine_tools_goal} percent of all exports, or covers {machine_tools_home_goal} percent of what the country uses.").all(&["lw_lines"])
+            .needs(&[C::TradePartners(4), C::Any(&[C::Sells("machine_tools", GOAL), C::Makes("machine_tools", GOAL)])]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
     ], &[], &[]),
     part("lives_tourism", "Tourism", &[
         focus("lt_resorts", ECO, "All Inclusive", "suitcase", 120, "Large hotels behind fences bring many guests. Little of the money leaves the gate.").all(&["export_offensive"]).not(&["lt_guesthouses"])
@@ -145,8 +145,8 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Method("port", "Container port"), R::Gain(E::Production, 1), R::Group(G::Labour, -6)]).lean(8),
         focus("lp_free", ECO, "The Free Zone", "storefront", 120, "Goods are sorted, packed and resold without duty. Customs officers look the other way.").all(&["lp_quays"])
             .gives(&[R::Site("trade_centre", P::Coast, 20), R::Gain(E::Income, 7), R::Legitimacy(-4), R::Letter("lp_crate", 500)]).lean(6),
-        mission("lp_hub", WOR, "Where the Routes Cross", "globe", "Five trade agreements, and {near_name} is a friend.").all(&["lp_boxes"])
-            .needs(&[C::TradePartners(5), C::Friend("@near", 30)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::InfluenceGain, 10)]),
+        mission("lp_hub", WOR, "Where the Routes Cross", "globe", "Four trade agreements, and {near_name} is a friend.").all(&["lp_boxes"])
+            .needs(&[C::TradePartners(4), C::Friend("@near", 30)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::InfluenceGain, 10)]),
     ], &[], &[letter("lp_crate", "A Container Without Papers", "Customs has opened a box bound for a war zone. It is full of rifles. The owner knows people in {capital}.", &[
         ("Seize it and say so", &[R::World(4), R::Legitimacy(3), R::Loyalty(-5)]),
         ("Send it back", &[R::Loyalty(3), R::World(-3), R::Gain(E::Income, 2)]),

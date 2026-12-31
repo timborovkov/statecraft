@@ -62,8 +62,8 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::Unrest(-7), R::Legitimacy(6), R::Loyalty(-6)]).lean(4),
         focus("gp_ears", STA, "An Ear in Every Street", "ear", 100, "Block wardens write down who visits whom.").all(&["gp_cadres"]).not(&["gp_villages"])
             .gives(&[R::Loyalty(8), R::Service(B::CounterIntelligence, 8), R::Group(G::Civic, -9), R::World(-2)]).lean(4),
-        mission("gp_congress", STA, "The Congress Applauds", "megaphone", "Legitimacy of fifty-five and unrest below thirty.").any(&["gp_villages", "gp_ears"])
-            .needs(&[C::Legitimacy(55), C::UnrestBelow(30)]).within(1825).gives(&[R::Loyalty(6), R::Gain(E::Income, 7)]),
+        mission("gp_congress", STA, "The Congress Applauds", "megaphone", "Legitimacy of fifty and unrest below thirty.").any(&["gp_villages", "gp_ears"])
+            .needs(&[C::Legitimacy(50), C::UnrestBelow(30)]).within(1825).gives(&[R::Loyalty(6), R::Gain(E::Income, 7)]),
         focus("gp_purge", STA, "Self-Criticism", "prohibit", 100, "The congress was silent. Half the leadership explains its mistakes and goes.").lost(&["gp_congress"])
             .gives(&[R::Legitimacy(6), R::Succession(8), R::Gain(E::Administration, -5)]).lean(10),
     ], &[], &[]),
@@ -97,7 +97,7 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::World(7), R::Legitimacy(5), R::Group(G::Security, -8), R::Unrest(3)]),
         focus("gr_office", STA, "A Government Office in {restive}", "map_pin", 150, "A desk, a flag and a stamp, where there has been no state for years.").all(&["gr_payroll"])
             .gives(&[R::Site("administration", P::Restive, 15), R::Unrest(-6), R::Gain(E::Administration, 3), R::Gain(E::Readiness, -3)]).lean(8),
-        mission("gr_vote", STA, "The First Quiet Vote", "check_circle", "Legitimacy of forty-five and peace inside the borders.").all(&["gr_office"])
-            .needs(&[C::Legitimacy(45), C::Peace, C::UnrestBelow(45)]).gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Income, 9)]),
+        mission("gr_vote", STA, "The First Quiet Vote", "check_circle", "Legitimacy of forty and peace inside the borders.").all(&["gr_office"])
+            .needs(&[C::Legitimacy(40), C::Peace, C::UnrestBelow(45)]).gives(&[R::Gain(E::Prestige, 6), R::Gain(E::Income, 9)]),
     ], &[], &[]),
 ];
