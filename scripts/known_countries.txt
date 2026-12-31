@@ -23,24 +23,15 @@ fact | crates/sim-core/src/strategy/industry/mod.rs | opening_discoveries | USA
 fact | crates/sim-core/src/strategy/mod.rs | opening_imposer | GBR USA
 fact | crates/sim-core/src/strategy/politics/elections.rs | TERM_LIMITS | BRA KOR RUS UKR USA ZAF
 fact | crates/sim-core/src/strategy/politics/laws_people.rs | people_laws | CHN CUB MMR PRK
-fact | crates/sim-core/src/strategy/provinces/table.rs | INLAND | AFG ARM AUT BDI BFA BLR BOL BTN BWA CAF CHE CZE ETH HUN KGZ LAO LSO LUX MDA MKD MLI MNG MWI NER NPL PRY RWA SVK SWZ TCD TJK UGA UZB ZMB ZWE
 fact | crates/sim-core/src/strategy/roster/fold.rs | as_of_2000 | USA
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | open | CHN IRN MMR PAK PRK SAU
 fact | crates/sim-core/src/strategy/roster/world/outside.rs | bond | CHN GBR USA
-fact | crates/sim-core/src/strategy/roster/world/outside.rs | forces | AFG ALB ARM AUT BIH BOL BTN CHE CHL COL ECU ERI ETH GEO KGZ LSO MKD NPL PER RWA TJK
 fact | crates/sim-core/src/strategy/roster/world/state.rs | FEDERAL | ARE ARG AUS AUT BEL BIH CHE COM ETH MEX MYS NGA SRB VEN
 fact | crates/sim-core/src/strategy/roster/world/state.rs | court | SOM
 fact | crates/sim-core/src/strategy/roster/world/state.rs | laws | AUS AUT BLR CHE DNK ERI EST IRL IRQ ISL ISR LBY LUX LVA NLD NOR NZL SGP SWE SYR TKM TWN UZB
 fact | crates/sim-core/src/strategy/roster/world/state.rs | modern_laws | AFG ARM AUT BEL CHE CHL ISR KAZ LUX MEX NLD SGP
 fact | crates/sim-core/src/strategy/roster/world/state.rs | collapsed | AFG AGO COD SLE SOM
 fact | crates/sim-core/src/strategy/roster/world/words.rs | situation | ALB BGR BIH BRN CZE EST HRV HUN LTU LVA MKD MNG ROU SRB SVK SVN
-fact | crates/sim-core/src/strategy/routes/grid.rs | MIXES | BRA CAN CHN CUB DEU EGY FIN FRA GBR IND IRN ITA JPN KOR MMR PAK POL PRK RUS SAU TUR UKR USA ZAF
-fact | crates/sim-core/src/strategy/routes/grid.rs | opening_strength | CHN CUB IDN IND MMR NGA PAK PRK UKR
-fact | crates/sim-core/src/strategy/routes/network.rs | COASTS | AFG ALB ARE AUT BGR BIH BLR BOL BRA CAN CHE CHL CHN COL CYP DEU DNK ECU EGY ERI ESP EST FIN FRA GRC GUY HRV HUN IDN IND IRN ISR ITA JOR JPN KOR LBN LTU LVA MAR MEX MKD MLT MMR MNG MRT MYS OMN PAK PER POL PRK ROU RUS SAU SDN SRB SUR SVN SWE SYR TUR TWN USA VEN YEM ZAF
-fact | crates/sim-core/src/strategy/routes/network.rs | EAST_AFRICA | BDI COM DJI ETH KEN MDG MOZ MUS MWI RWA SOM SWZ SYC TZA UGA ZMB ZWE
-fact | crates/sim-core/src/strategy/routes/network.rs | land_trade | AUS BRA CAN CHN CUB DEU EGY ESP FIN FRA GBR IND IRL IRN ISR ITA JPN KOR MEX MMR NZL PAK POL PRK RUS SAU TUR TWN UKR USA ZAF
-fact | crates/sim-core/src/strategy/routes/network.rs | LNG | ARE AUS BRN DZA IDN MYS NGA OMN QAT TTO USA
-fact | crates/sim-core/src/strategy/shocks/ready.rs | estimate_levels | BGD CHN CUB IND NLD
 fact | crates/sim-core/src/strategy/statecraft/alliances.rs | OPENING_BASES | DEU GBR JPN USA
 fact | crates/sim-core/src/strategy/statecraft/alliances.rs | opening_bonds | JPN USA
 fact | crates/sim-core/src/strategy/statecraft/council.rs | PERMANENT_MEMBERS | CHN FRA GBR RUS USA
@@ -53,9 +44,6 @@ fact | crates/sim-core/src/strategy/statecraft/org/data.rs | in_scope | AFG AGO 
 fact | crates/sim-core/src/strategy/statecraft/org/life.rs | ORDER | AUT BEL DEU DNK ESP FIN FRA GBR GRC IRL ITA LUX NLD PRT SWE
 fact | crates/sim-core/src/strategy/stories/awaited.rs | GAMES_HOST | GRC
 fact | crates/sim-core/src/strategy/stories/bubble_run.rs | opening | CAN DEU FIN FRA GBR JPN KOR USA
-fact | crates/sim-core/src/strategy/theatre/axis.rs | SEATS | BRA CHN DEU IND ITA PAK SAU TUR UKR USA
-fact | crates/sim-core/src/strategy/theatre/axis.rs | province_terrain | BRA CAN CHN EGY FRA GBR IND IRN ITA JPN KOR MMR PAK PRK RUS SAU TUR UKR USA ZAF
-fact | crates/sim-core/src/strategy/theatre/fronts.rs | border | BDI CHN COD DEU ERI ETH FRA IND MMR PRK RUS RWA UGA
 fact | crates/sim-core/src/strategy/trade/sanctions.rs | opening_cases | CUB GBR IRN MMR PRK USA
 fact | crates/sim-core/src/strategy/unions/ladder.rs | FORBIDDEN | AUT CYP DEU
 fact | crates/sim-core/src/strategy/unions/ladder.rs | OPENING_TIES | BLR BTN BWA IND LSO NAM RUS SWZ ZAF

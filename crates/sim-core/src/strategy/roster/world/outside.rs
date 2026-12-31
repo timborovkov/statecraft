@@ -376,19 +376,10 @@ pub(super) fn forces(land: &Land, names: ([&'static str; 8], [&'static str; 12])
     use FormationKind as K;
     let spent = land.gdp * land.stat("military_permille") / 1000;
     let field = match land.region {
-        "southeast_asia" | "oceania" | "caribbean" => Terrain::Jungle,
-        "middle_east" | "north_africa" => Terrain::Desert,
-        "eurasia" => Terrain::Steppe,
         "south_asia" => Terrain::Mountains,
-        _ => Terrain::Plains,
+        region => usual_ground(region, ""),
     };
-    let steep = |code: &str| {
-        [
-            "CHE", "AUT", "NPL", "BTN", "TJK", "KGZ", "AFG", "GEO", "ARM", "BOL", "CHL", "PER",
-            "ECU", "COL", "ALB", "LSO", "ETH", "ERI", "RWA", "MKD", "BIH",
-        ]
-        .contains(&code)
-    };
+    let steep = |code: &str| among(STEEP, code);
     KitForces {
         officers: land.officers(names),
         army: if spent > 2_000 {

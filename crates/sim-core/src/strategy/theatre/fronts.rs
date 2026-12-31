@@ -218,24 +218,15 @@ fn month(day: CampaignDay) -> u32 {
     (of_year * 12 / 366 + 1).min(12)
 }
 fn border(a: &str, b: &str) -> (Terrain, &'static str) {
-    let key = if a < b { (a, b) } else { (b, a) };
-    match key {
-        ("DEU", "FRA") => (Terrain::Plains, "The Rhine front"),
-        ("CHN", "RUS") => (Terrain::Steppe, "The Amur front"),
-        ("CHN", "IND") => (Terrain::Mountains, "The Himalayan front"),
-        ("CHN", "PRK") => (Terrain::Mountains, "The Yalu front"),
-        ("CHN", "MMR") => (Terrain::Jungle, "The Yunnan front"),
-        ("IND", "MMR") => (Terrain::Jungle, "The Naga Hills front"),
-        ("ERI", "ETH") => (Terrain::Mountains, "The Mereb front"),
-        ("COD", "RWA") | ("BDI", "COD") => (Terrain::Jungle, "The Kivu front"),
-        ("COD", "UGA") => (Terrain::Jungle, "The Ituri front"),
-        ("PRK", "RUS") => (Terrain::Mountains, "The Tumen front"),
-        _ => power_kits()
-            .iter()
-            .flat_map(|k| k.forces.fronts.iter().map(move |f| (k.code, f)))
-            .find(|(code, f)| (*code, f.0) == (a, b) || (*code, f.0) == (b, a))
-            .map_or((Terrain::Plains, "The border front"), |(_, f)| (f.1, f.2)),
+    let same = |x: &str, y: &str| (x, y) == (a, b) || (x, y) == (b, a);
+    if let Some((_, _, ground, name)) = FRONTS.iter().find(|f| same(f.0, f.1)) {
+        return (*ground, name);
     }
+    power_kits()
+        .iter()
+        .flat_map(|k| k.forces.fronts.iter().map(move |f| (k.code, f)))
+        .find(|(code, f)| same(code, f.0))
+        .map_or((Terrain::Plains, "The border front"), |(_, f)| (f.1, f.2))
 }
 impl Front {
     pub fn side_of(&self, war: &War, id: &CountryId) -> Option<usize> {

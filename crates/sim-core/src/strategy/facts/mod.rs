@@ -7,7 +7,14 @@ use super::*;
 
 mod first;
 mod nuclear;
+mod world;
 pub(in crate::strategy) use first::*;
 pub use first::{CREDIT_OPENINGS, CURRENCY_OPENINGS};
 pub(in crate::strategy) use nuclear::*;
 pub use nuclear::{NUCLEAR_RECORD, RECOGNISED_POWERS};
+pub(in crate::strategy) use world::*;
+
+/// Whether a list of codes, written "ARG BRA PRY URY", holds one.
+pub(in crate::strategy) fn among(list: &str, code: &str) -> bool {
+    list.split(' ').any(|c| c == code)
+}
