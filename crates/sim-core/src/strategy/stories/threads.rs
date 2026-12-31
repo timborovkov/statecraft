@@ -80,7 +80,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Rewrite the budget rules", "Allow for towns like this one, and admit that the first version was wrong.")
                     .does(&[Mood(Of::Labour, 6), Mood(Of::Business, -6), Now(Prestige, -1), Legit(1)]).told("You rewrote the rules, with a clause that everybody calls the {town} clause."),
                 choose("Send a junior minister", "Lose quietly and keep your distance.")
-                    .does(&[Votes(-5), Now(Influence, 4)]).told("You sent a junior minister, who lost the seat and then the way to the station."),
+                    .does(&[Votes(-5), Now(Influence, 4), Mood(Of::Labour, -4)]).told("You sent a junior minister, who lost the seat and then the way to the station."),
             ]).echo(&[
                 (Did("works_saved"), "The {works} is running again, at a loss that the finance ministry prints every month."),
                 (Did("works_trade"), "Where the {works} stood there are workshops, with jobs for one in three of those who lost theirs."),
@@ -347,7 +347,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer the airfield after all", "Admit that ideas need concrete.")
                     .pay(10, 0).does(&[With(FRIEND, 6), Now(Prestige, -3)]).mark("field_late").told("You offered the airfield after all, on worse terms.").then("fire", 60, 110),
                 choose("Accept the dinner", "Talk to {other} about aircraft, and be seen doing it.")
-                    .does(&[With(OTHER, 7), With(FRIEND, -6)]).mark("field_dinner").told("You dined with the government of {other} and let yourself be photographed.").then("summits", 60, 110),
+                    .does(&[With(OTHER, 7), With(FRIEND, -6), Mood(Of::Security, -4), Now(EliteSupport, -4)]).mark("field_dinner").told("You dined with the government of {other} and let yourself be photographed.").then("summits", 60, 110),
                 choose("Wait for tempers to cool", "Friends have quarrelled before.")
                     .does(&[Mood(Of::Business, -4), Now(Prestige, -1)]).mark("field_patient").told("You waited for tempers to cool.").then("summits", 70, 120),
             ]).act(Act::Turn),

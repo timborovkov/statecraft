@@ -105,14 +105,15 @@ The focuses are named here as in the shared plan; in Britain the fiscal review i
   an aftermath that depends on how the climax ended. Different answers lead to different turns, and in
   *The Airfield* to a different climax.
 - **Start.** The first monthly check at least 30 days after the focus is finished starts it. If several fit the
-  same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a focus older than about three years no longer starts one.
-  Only one storyline runs at a time; the oldest deed comes first. Each is told once.
+  same deed, the campaign's seed decides which comes first. The first card arrives within 40 days of that, and a
+  focus older than about three years no longer starts one. Only one storyline runs at a time; the oldest deed
+  comes first. Each is told once.
 - **Memory.** Every card of a story lists what led to it, with dates: the policy, each answer, and how each
   gamble ended. **Chronicle → Stories** keeps the last 60 stories to read from cause to end. The odds of
   later chapters name the earlier choices they depend on.
-- **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, but do
-  not wait for the yearly limit below. No other story begins on your desk meanwhile. A new war or crisis
-  brings the ordinary limits back.
+- **Pace.** Chapters are 40 to 160 days apart, so a storyline takes about a year. They need 30 quiet days, or
+  seven once they have waited for a month, but do not wait for the yearly limit below. No other story begins on
+  your desk meanwhile. A new war or crisis brings the ordinary limits back.
 - **Regime.** A storyline about elections ends if elections do, and one about a closed system ends when it opens.
 
 Computer-run governments live through them as well. A test starts the full world and checks that every playable
