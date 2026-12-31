@@ -300,10 +300,19 @@ impl World {
     /// Backing below which the ruling circle replaces the leader this month. Every point
     /// missing to 40 adds 3% to the risk, so that angry circles do not all act on one day.
     pub(crate) fn circle_patience(&self, id: &CountryId) -> i32 {
-        if self.strategy.is_none() {
+        if self.strategy.is_none() || self.ld().dropped.contains(id) {
             return 40;
         }
         40 - self.roll(&format!("circle:{}", id.0), 100) / 3
+    }
+    /// The ruling circle has decided: whoever leads now goes at the next monthly review.
+    pub(in crate::strategy) fn drop_leader(&mut self, id: &CountryId) {
+        let c = &mut **self.countries.get_mut(id).expect("country");
+        c.elite_support = c.elite_support.min(35);
+        let dropped = &mut self.ld_mut().dropped;
+        if !dropped.contains(id) {
+            dropped.push(id.clone());
+        }
     }
     fn arrival(&self, id: &CountryId) -> Arrival {
         let p = self.polity(id);
@@ -325,6 +334,7 @@ impl World {
     ) {
         let elect = roster::president_elect(id, self.countries[id].government_number.0).is_some();
         let came = if elect { Arrival::Election } else { came };
+        self.ld_mut().dropped.retain(|d| d != id);
         let old = self.ld_mut().leaders.remove(id);
         let was = old.as_ref().map(|l| l.name.clone()).unwrap_or_default();
         let number = self.countries[id].government_number;

@@ -96,6 +96,9 @@ pub struct Table {
     /// Proposals already heard.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub heard: Vec<String>,
+    /// Cards of the last years. Governments change, but the player has read them already.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cards: Vec<(String, CampaignDay)>,
 }
 /// Somebody who could take a post.
 #[derive(Clone, Debug, PartialEq, Eq)]
