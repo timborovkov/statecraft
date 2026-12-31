@@ -285,7 +285,7 @@ impl World {
         t.quiet_until = CampaignDay::new(day.units() + 45);
         t.dismissals.clear();
         t.heard.clear();
-        gone.extend(t.former.drain(..));
+        gone.append(&mut t.former);
         gone.truncate(24);
         t.former = gone;
         self.minister_effects();
