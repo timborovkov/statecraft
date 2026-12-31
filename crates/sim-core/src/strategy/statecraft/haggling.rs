@@ -22,7 +22,7 @@ fn need(content: &Content, article: &TreatyArticle) -> String {
     match article {
         A::TradeAccess => "its exporters need your market",
         A::MilitaryTransit => "its forces need a safe road",
-        A::BasingRights => "its fleet and air force need a harbour with friends",
+        A::BasingRights => "its forces need a base among friends",
         A::Investment => "its industry is short of capital",
         A::TechnologySharing => "its engineers have to catch up",
         A::ArmsSales => "its forces need better equipment",
@@ -31,7 +31,7 @@ fn need(content: &Content, article: &TreatyArticle) -> String {
         A::JointResearch => "its laboratories cannot pay for this alone",
         A::IntelligenceSharing => "it is afraid of what it does not see coming",
         A::Extradition => "too many wanted people live under your protection",
-        A::PoliticalReform => "its public will not accept your present system",
+        A::PoliticalReform => "your present system is hard to defend at home",
         A::CouncilSupport => "it needs your vote in the council",
         A::Favour => "it wants to be able to call on you one day",
         A::Cash { .. } => "somebody has to pay for all this",
