@@ -649,6 +649,10 @@ impl World {
         e.calendar.sort_by_key(|c| (c.day, c.office));
         if let Some(office) = decides {
             let day = e.next(office).unwrap_or(year_on);
+            // A poll the electoral authority has announced stands, whichever office it fills.
+            let announced = self.countries[id].electoral_authority.as_ref();
+            let announced = announced.and_then(|a| a.announced()).map(|c| c.vote_day);
+            let day = announced.unwrap_or(day);
             self.countries.get_mut(id).expect("country").next_election = Some(day);
             self.sync_calendar(id);
         }
