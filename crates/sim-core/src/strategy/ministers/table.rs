@@ -96,7 +96,12 @@ impl World {
         };
         let apart = |n: &String, from: &[String]| from.iter().all(|t| first(t) != first(n));
         let find = |ok: &dyn Fn(&String) -> bool| (0..120).map(tries).find(|n| ok(n));
-        find(&|n| apart(n, taken))
+        let kin = |n: &String| {
+            let shared = |t: &String| t.split(' ').any(|w| n.split(' ').any(|x| x == w));
+            taken.iter().any(shared)
+        };
+        find(&|n| !kin(n))
+            .or_else(|| find(&|n| apart(n, taken)))
             .or_else(|| find(&|n| apart(n, table) && !taken.contains(n)))
             .or_else(|| find(&|n| !taken.contains(n)))
             .unwrap_or_else(|| tries(0))
@@ -134,7 +139,7 @@ impl World {
         };
         let government = self.countries[&me].government_number;
         match self.st().cabinets.get(&me) {
-            None => self.seat_all(&leader.name, government),
+            None => self.seat_all(&leader, government),
             Some(t) if t.leader != leader.name || t.government != government => {
                 self.new_table(content, &leader);
             }
@@ -145,20 +150,25 @@ impl World {
             self.cabinet_month(content);
         }
     }
-    fn seat_all(&mut self, leader: &str, government: GovernmentId) {
+    fn seat_all(&mut self, leader: &Leader, government: GovernmentId) {
         let me = self.player.clone();
         let turn = self.st().cabinets.get(&me).map_or(0, |t| t.turn + 1);
         let mut ministers: Vec<Minister> = vec![];
         for p in Post::ALL {
             let known: Vec<String> = ministers.iter().map(|m| m.name.clone()).collect();
-            ministers.push(self.first_choice(*p, turn, &known));
+            // They came with the leader, also in a save from before there was a cabinet.
+            let m = self.first_choice(*p, turn, &known);
+            ministers.push(Minister {
+                since: leader.since,
+                ..m
+            });
         }
         let day = self.day;
         let quiet_until = CampaignDay::new(day.units() + 30);
         let old = self.st_mut().cabinets.remove(&me);
         let table = Table {
             ministers,
-            leader: leader.into(),
+            leader: leader.name.clone(),
             government,
             quiet_until,
             turn: turn + 1,
