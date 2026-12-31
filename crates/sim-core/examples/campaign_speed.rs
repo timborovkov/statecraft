@@ -1,7 +1,10 @@
 //! Times each year of an unattended world and prints a hash of its complete state every
 //! month, so that two builds can be compared for speed and for identical results.
 //!
-//! `cargo run --release -p sim-core --example campaign_speed -- YEARS SEED CODE [CODE ...]`
+//! `cargo run --release -p sim-core --example campaign_speed -- YEARS SEED STEP CODE [CODE ...]`
+//!
+//! STEP is how many days are asked for at once: 1 as the running clock of the game does,
+//! 30 as a long skip does.
 //!
 //! Only advancing counts towards the seconds, not hashing. Run one build at a time on an
 //! otherwise idle computer.
@@ -10,11 +13,13 @@ use std::time::{Duration, Instant};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [years, seed, countries @ ..] = &args[..] else {
-        panic!("YEARS SEED CODE [CODE ...]");
+    let [years, seed, step, countries @ ..] = &args[..] else {
+        panic!("YEARS SEED STEP CODE [CODE ...]");
     };
     let years: u32 = years.parse().expect("YEARS is a number");
     let seed: u64 = seed.parse().expect("SEED is a number");
+    let step: u32 = step.parse().expect("STEP is a number");
+    assert!(step > 0, "STEP is at least one day");
     let content = Content::grand_strategy_world().expect("bundled pack");
     println!("{} countries", content.countries.len());
     for code in countries {
@@ -27,9 +32,14 @@ fn main() {
                 let days = left.min(30);
                 left -= days;
                 let start = Instant::now();
-                world
-                    .advance(&content, DaySpan::new(days))
-                    .expect("a valid month");
+                let mut month = days;
+                while month > 0 {
+                    let part = month.min(step);
+                    month -= part;
+                    world
+                        .advance(&content, DaySpan::new(part))
+                        .expect("valid days");
+                }
                 spent += start.elapsed();
                 println!(
                     "{code} seed {seed} day {} state {:016x}",
