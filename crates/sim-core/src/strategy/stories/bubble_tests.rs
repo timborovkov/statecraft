@@ -202,3 +202,25 @@ fn a_warning_replaces_the_open_card_of_the_same_story() {
     assert!(w.st().decisions.is_empty());
     w.stories_validate().unwrap();
 }
+#[test]
+fn a_second_crash_goes_on_with_the_story_of_the_first() {
+    let (content, mut w) = world(3, "USA");
+    let me = w.player.clone();
+    for _ in 0..STORY_BEATS + 3 {
+        w.bubble_story(&me, "share_crash", "fall");
+        w.open_story(&content, "share_crash", "fall");
+        let card = w.st().decisions[0].clone();
+        w.st_mut().decisions.clear();
+        w.resolve_story(&content, &card.event, 0, true);
+        w.stories_validate().unwrap();
+    }
+    // Both crashes can be read afterwards, and the record does not grow without end.
+    let told = |w: &World| {
+        let r = w.story_records().remove(0);
+        (r.ended.is_some(), r.moments.len())
+    };
+    assert_eq!(told(&w), (false, STORY_BEATS));
+    w.end_story(&me, "share_crash");
+    assert_eq!(told(&w), (true, STORY_BEATS));
+    w.stories_validate().unwrap();
+}

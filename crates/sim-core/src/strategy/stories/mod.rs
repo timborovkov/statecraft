@@ -651,7 +651,7 @@ impl World {
             }
             let sound = |told: &[StoryBeat], cause: &Option<StoryCause>, chain: &str| {
                 find_chain(chain).is_some_and(|c| {
-                    told.len() <= c.steps.len()
+                    told.len() <= STORY_BEATS
                         && told.iter().all(|b| {
                             b.day <= day
                                 && (c.step(&b.step))

@@ -395,7 +395,7 @@ impl World {
         }
     }
     /// Start a chain at one of its steps, or move a running one there.
-    fn bubble_story(&mut self, id: &CountryId, chain: &str, step: &str) {
+    pub(super) fn bubble_story(&mut self, id: &CountryId, chain: &str, step: &str) {
         let day = self.day;
         let found = find_chain(chain).expect("bubble story");
         let runs = |w: &Self| {
