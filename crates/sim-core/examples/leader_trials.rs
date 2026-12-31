@@ -1,6 +1,7 @@
 //! Plays campaigns without a player and lists every change of leader, illness and struggle.
 //! `cargo run --release -p sim-core --example leader_trials -- GBR 730 1 2 3`
 //! With `SAVE=folder` every campaign is saved on its last day, to go on in the game.
+//! With `SANCTIONS=ARG` your government orders sanctions on that country on day 60.
 use sim_core::*;
 
 fn main() {
@@ -17,6 +18,16 @@ fn main() {
                 let mut lines = vec![];
                 let mut last = world.strategy.as_ref().expect("strategy").leaders.clone();
                 for _ in 0..days {
+                    if world.day.units() == 60
+                        && let Ok(target) = std::env::var("SANCTIONS")
+                    {
+                        let action = StrategyAction::ProposePact {
+                            target: CountryId(target),
+                            pact: Pact::Sanctions,
+                        };
+                        let order = Action::Strategy { action };
+                        world.issue(content, order).expect("sanctions");
+                    }
                     world
                         .advance(content, DaySpan::new(1))
                         .expect("a valid day");
