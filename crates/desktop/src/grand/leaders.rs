@@ -248,6 +248,7 @@ pub(crate) fn step_down(ui: &mut Ui, content: &Content, world: &World) -> Option
                 faces::portrait(ui.painter(), rect, &next.name, &me.0, BRASS);
                 ui.vertical(|ui| {
                     ui.label(RichText::new(&next.name).font(bold(15.0)).color(PARCHMENT));
+                    ui.label(RichText::new(&next.role).font(body(13.0)).color(MUTED));
                     ui.horizontal_wrapped(|ui| trait_chips(ui, &next.traits));
                 });
             });

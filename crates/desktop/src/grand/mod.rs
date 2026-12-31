@@ -809,7 +809,7 @@ fn confirm(
                 }
                 if order_response(
                     &mut cells[1],
-                    "Stand down",
+                    "Not now",
                     "",
                     &Ok(Quote::default()),
                     Tone::Plain,
