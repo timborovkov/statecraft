@@ -609,7 +609,12 @@ impl World {
         order: &LeaderOrder,
     ) -> Result<(), String> {
         match order {
-            LeaderOrder::Resign { exit } => self.ld_mut().resigning = Some(*exit),
+            LeaderOrder::Resign { exit } => {
+                self.ld_mut().resigning = Some(*exit);
+                let who = self.leader_of(id).map_or("", |l| &l.name);
+                let text = format!("{who} announces their resignation. It takes effect tomorrow.");
+                self.record_politics(id, true, text);
+            }
             LeaderOrder::Back { claimant } => {
                 let s = self
                     .ld_mut()
