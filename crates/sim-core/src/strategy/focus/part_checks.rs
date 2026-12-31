@@ -109,6 +109,37 @@ fn texts_name_real_places_and_goods() {
     }
 }
 
+/// A part that comes years later asks for more than the country has then, and one that stays
+/// keeps the goal it was given.
+#[test]
+fn a_new_part_sets_its_own_goals_and_an_old_one_keeps_them() {
+    let (content, world) = opening();
+    let id = CountryId("TCD".into());
+    let ground = world.focus_ground(content, &id).unwrap();
+    let mut words: BTreeMap<String, String> = (world.focus_words(content, &id, &ground, None, &[]))
+        .into_iter()
+        .collect();
+    for (key, _) in FOCUS_WORDS.iter().filter(|w| w.0.ends_with("_goal")) {
+        words.insert((*key).into(), "7777".into());
+    }
+    let mut seen = 0;
+    for part in focus_modules() {
+        let texts: String = part.focuses.iter().map(|f| f.text).collect();
+        for with in [false, true] {
+            let had = if with { vec![part.key.into()] } else { vec![] };
+            let now = FocusBrief::new(had, words.clone());
+            let next = world.focus_words(content, &id, &ground, Some(&now), &[part.key]);
+            for (key, _) in FOCUS_WORDS.iter().filter(|w| w.0.ends_with("_goal")) {
+                if texts.contains(&format!("{{{key}}}")) {
+                    assert_eq!(next[*key] == "7777", with, "{} {key}", part.key);
+                    seen += 1;
+                }
+            }
+        }
+    }
+    assert!(seen >= 20, "{seen}");
+}
+
 /// What a mission wants sold is more than today and never out of sight, for every country.
 #[test]
 fn a_mission_asks_for_a_little_more_than_today() {

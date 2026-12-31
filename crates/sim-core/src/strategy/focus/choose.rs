@@ -443,7 +443,7 @@ impl World {
         keys.extend([rule, people, trouble]);
         self.focus_brief_of(content, id, plan, now, keys)
     }
-    fn focus_words(
+    pub(super) fn focus_words(
         &self,
         content: &Content,
         id: &CountryId,
@@ -580,22 +580,21 @@ impl World {
             ("taught_goal", folk(FocusFolk::Taught)),
         ];
         let same_ore = now.is_some_and(|b| b.word("ore") == Some(table.goods[ore].id.as_str()));
-        // The neighbours a plan began with stay, unless the quarrel is with another one now.
-        // So does every goal, or it would run away from a country that comes closer to it.
-        let has = |k: &str| keys.contains(&k);
-        let had = |k: &str| now.is_some_and(|b| b.modules().any(|m| m.key == k));
-        let quarrel = has("trouble_rival");
-        let same_people = now
-            .and_then(|b| b.module(FocusSlot::People))
-            .is_some_and(|m| has(m.key));
+        // Neighbours and goals stay as they were set, or a goal would run away from a country
+        // that comes closer to it. A part that has only just come sets its own from today.
+        let came =
+            |k: &str| keys.contains(&k) && !now.is_some_and(|b| b.modules().any(|m| m.key == k));
         let stays = |k: &str| match k {
-            "near" | "near_name" | "next" | "next_name" => !quarrel,
-            "ore_goal" => same_ore,
-            "idle_goal" | "fields_goal" | "taught_goal" => same_people,
-            "mine_goal" => same_ore,
-            "thaw_goal" => !quarrel || had("trouble_rival"),
-            "debt_goal" => had("trouble_debt") || had("oil"),
-            k => k.ends_with("_goal"),
+            "near" | "near_name" | "next" | "next_name" | "thaw_goal" => !came("trouble_rival"),
+            "ore_goal" | "mine_goal" => same_ore && !came("lives_mines"),
+            "fuel_goal" | "fuel_home_goal" => !came("lives_oil"),
+            "meat_goal" | "meat_home_goal" => !came("lives_herds"),
+            "machine_tools_goal" | "machine_tools_home_goal" => !came("lives_works"),
+            "debt_goal" => !came("trouble_debt") && !came("oil"),
+            "idle_goal" => !came("folk_idle") && !came("folk_young"),
+            "fields_goal" => !came("folk_fields"),
+            "taught_goal" => !came("folk_school"),
+            _ => false,
         };
         (fresh.into_iter())
             .map(|(k, v)| {
