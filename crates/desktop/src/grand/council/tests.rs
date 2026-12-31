@@ -237,7 +237,7 @@ fn buttons_send_the_order_they_name() {
 #[test]
 fn map_modes_and_alerts_tell_the_same_story() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let world = tense(&content, "GBR");
+    let mut world = tense(&content, "GBR");
     for lens in [
         Lens::Orgs,
         Lens::Crises,
@@ -290,10 +290,23 @@ fn map_modes_and_alerts_tell_the_same_story() {
         hint(Lens::Crises, &content, &world, "DEU").unwrap(),
         "Stands with United Kingdom"
     );
+    // A small treaty waits in the tray; the same letter from a large partner does not.
+    let waits = |world: &World| {
+        let papers = crate::grand::decisions::tray(&content, world);
+        papers.iter().any(|p| p.id == 904)
+    };
+    let proposal = |world: &World| {
+        let mut found = alerts(&content, world).into_iter().map(|a| a.title);
+        found.find(|t| t.starts_with("Proposal from"))
+    };
+    assert!(waits(&world));
+    assert_eq!(proposal(&world), None);
+    world.strategy.as_mut().unwrap().statecraft.offers[0].from = id("FRA");
+    assert!(!waits(&world));
     let found = alerts(&content, &world);
     for title in [
         "Crisis with Russia",
-        "Proposal from South Africa",
+        "Proposal from France",
         "The council debates us",
     ] {
         assert!(found.iter().any(|a| a.title == title), "missing {title}");
