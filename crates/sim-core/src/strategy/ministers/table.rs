@@ -10,7 +10,7 @@ const SOLIDARITY: i32 = 10;
 /// table of seven, their applicants and the leaders of parties need not share a first name.
 fn minister_name(id: &CountryId, key: &str) -> String {
     let h = crate::stable_hash(format!("minister:stock:{key}").as_bytes());
-    if (h ^ (h >> 31)) % 2 == 0 {
+    if (h ^ (h >> 31)).is_multiple_of(2) {
         invented(id, key)
     } else {
         statecraft::invented_name(&id.0, key)
