@@ -234,19 +234,30 @@ fn five_years_bring_good_and_bad_times_but_no_runaway() {
     let (content, mut world) = campaign("GBR", 77);
     let codes: Vec<CountryId> = world.countries.keys().cloned().collect();
     let mut output = vec![vec![]; codes.len()];
-    for _ in 0..60 {
+    // The last month in which each country was at war.
+    let mut fought = vec![None; codes.len()];
+    for month in 0..60 {
         for _ in 0..6 {
             world.advance(&content, DaySpan::new(5)).unwrap();
         }
         world.validate(&content).unwrap();
-        for (row, code) in output.iter_mut().zip(&codes) {
-            let land = &world.strategy.as_ref().unwrap().economy.lands[&code.0];
+        for ((row, fought), code) in output.iter_mut().zip(&mut fought).zip(&codes) {
+            let state = world.strategy.as_ref().unwrap();
+            let sides = |w: &War| w.attackers.contains(code) || w.defenders.contains(code);
+            if state.wars.iter().any(sides) {
+                *fought = Some(month);
+            }
+            let land = &state.economy.lands[&code.0];
             row.push(land.flows.real);
             let parts = world.home_price_index_parts(code);
             let index = 10_000 + parts.iter().map(|p| p.adds).sum::<i32>();
             assert!((6_500..16_000).contains(&index), "{} {index}", code.0);
             let pay = see(&world, &code.0).home.pay;
-            assert!((6_000..17_000).contains(&pay), "{} pay {pay}", code.0);
+            // Pay is measured against output, so it leaps when a war wrecks the factories. It has
+            // to come back within a year of the peace.
+            let peace = fought.is_none_or(|last| month > last + 12);
+            let most = if peace { 15_000 } else { 20_001 };
+            assert!((6_000..most).contains(&pay), "{} pay {pay}", code.0);
         }
     }
     // Growth differs from country to country, and nobody collapses unattended.
