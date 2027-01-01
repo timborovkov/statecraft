@@ -136,12 +136,12 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 |---|---|---|
 | United States | 150 | The surplus back, towards the debt or into works; a free or a guarded internet; open doors or a tariff; insurance or work; leading the world or coming home; more forces or fewer. |
 | Britain | 53 | The City or the workshops, open or counted borders, one parliament or several, Europe, Washington or neither. |
-| France | 51 | National champions or a lighter state, the suburbs, a longer or a new republic, a European power or an independent one. |
+| France | 127 | State champions or free firms; new reactors or the sun; share the work or work more; the republic's school or its faiths; a core of Europe or grandeur; old friends in Africa or a closed door. |
 | Germany | 139 | Shorter benefits or a guarantee; the large car makers or the small workshops; wind or Russian gas, and the atom in or out; lights in a few eastern cities or a bus to every village; deeper union or a tighter purse; civilian power or rearmament. |
 | Russia | 150 | Who owns oil and metals: the state, loyal tycoons or whoever bids most; pipes to Europe or to Asia; works kept running or closed; central rule or real federation; Europe or the near abroad; a mass army or a small one. |
 | China | 145 | The market or the plan, the coast or the west, joint ventures or open assembly, rights for migrants or the household register, village votes or discipline, a quiet or a proud rise. |
 | India | 150 | One market written in the capital or states that compete; small looms or large mills; dams or village ponds; many faiths or the majority; reserved places or marks alone; Washington or Moscow; restraint or more tests; the sea or the mountains. |
-| Japan | 53 | Reform or the old convoy, nuclear power or not, new neighbours or machines, the peace article or a normal army. |
+| Japan | 142 | Let weak banks fall or carry everybody; factories at home or abroad; robots or a league of chip makers; women at work or the family; reactors or none; Washington or Asia; the peace article or a normal army. |
 | Brazil | 55 | Hunger or order, land reform or agribusiness, forest or roads, the continent or the north. |
 | South Africa | 56 | Investors or a guiding state, treating the epidemic or doubting it, land by sale or at once, quiet or loud diplomacy. |
 | Saudi Arabia | 56 | Dear or plentiful oil, the old bargain with the clergy or cinemas, a family council or one heir, Tehran as guest or rival. |
@@ -182,12 +182,13 @@ legitimacy, or under elections.
 
 ## Large plans
 
-China (145 focuses), the United States, Russia and India (150 each) and Germany (139) have a large plan. Such a plan is divided into six arcs instead of the five parts
-of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question decides
-which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for, in Russia who owns the country, in India whether the capital or the states set the pace, in Germany what work is worth.
+China (145 focuses), the United States, Russia and India (150 each), Germany (139), Japan (142) and France (127) have a large plan. Such a plan is
+divided into six arcs instead of the five parts of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question decides
+which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for, in Russia who owns the country, in India whether the capital or the states set the pace, in Germany what work is worth, in Japan who pays for the
+bubble, in France whether the state or the firms lead.
 
 A large plan is data like every other (`FocusLarge` in `focus/mod.rs`): arcs with a name, a symbol and their
-focuses. The three other great powers can get theirs in the same form. No condition or reward belongs to it alone.
+focuses. The United Kingdom can get theirs in the same form. No condition or reward belongs to it alone.
 Some of its focuses wait for what the campaign brings: chips that another power refuses to sell, a target of the
 state plan that was met or missed, full squares, a crash of prices, a majority in both houses.
 
@@ -260,6 +261,38 @@ Computer governments write into it what they would like best and can begin soon.
 without partners the same reward changes the support in the legislature instead. Parts that settled and young democracies share, and
 the tree of the Netherlands, use it too. The page of the national plan shows the contract, and every focus says what it means for
 trust. The rule is in `focus/contract.rs`. The figures are game design.
+
+## Population clock
+
+When more people stop working than begin, what they knew leaves with them. This is one rule for every country, and it follows from
+the ages of the people who live there.
+
+- The clock runs where the next ten years take at least one percent more workers than they bring. In January 2000 these are
+  Bulgaria, Denmark, Germany, Italy and Japan. Others join as their people grow older, and a country can leave it again.
+- Each month costs a little output, more where more hands are missing, up to 8 percent in all. Missing hands themselves and the cost
+  of pensions are counted elsewhere, so this is only the knowledge that retires.
+- A focus can buy time, in which the clock stands still. Newcomers, births and a later pension change the ages themselves, and
+  then the clock slows down. In a country of the young, the same reward brings income instead.
+
+Japan, Germany, Spain and a part about old people share the reward. A focus or a mission can ask how much has been lost. The page of the
+national plan shows who begins and who stops, and what has been lost. The rule is in `focus/clock.rs`. The figures are game design.
+
+## The street
+
+Reforms that take something from people build up pressure, until a crowd gathers. This is one rule for every country in which people
+may gather, by elections or by free unions: 120 of the 174 in January 2000.
+
+- How much a finished focus heats the street follows from whom it costs something and how much weight they have in that country.
+  Business, officials and the security services do not march. Pressure cools by 2 a month.
+- At 50 a crowd gathers against the focus that was finished last. While it is there, output falls by 2 percent and the public mood by 1.
+- The government can **talk**: influence now, and a little income for good. It can **force the reform through**: legitimacy and unrest,
+  more each time, and half of the pressure stays. Or it can **wait**: a government with 45 percent approval or more sits it out, and
+  against a less popular one the crowd grows. After 300 days everybody goes home.
+- Computer governments wait if they are popular, talk if they are weak, and use force where the police is used to it.
+
+The plans of France and Brazil and a part about too little work move the pressure or ask for it. Every focus says before it begins how
+much it heats the street, and the page of the national plan shows the pressure and the two answers. Where nobody may gather, the same
+reward changes unrest. The rule is in `focus/street.rs`. The figures are game design.
 
 ## State plans
 
@@ -336,7 +369,7 @@ is: none is reached on the first day, some are close, others take a new industry
 The shares that missions ask for were set against the trade the game computes for the opening day. They are design,
 not statistics.
 
-## Sixteen countries: facts and design
+## Eighteen countries: facts and design
 
 These facts about the opening are used in the plans and have a source. Everything else in
 them, including what each path costs and brings, is authored. Nothing after 1 January
@@ -355,6 +388,8 @@ them, including what each path costs and brings, is authored. Nothing after 1 Ja
 | United States | The federal budget had a surplus of 124 billion dollars in 1999, and the Congressional Budget Office expected 176 billion for 2000. The Republicans held both houses of the 106th Congress. Poland, Hungary and the Czech Republic joined NATO in March 1999, and the alliance opened its Membership Action Plan to further candidates in April. The law that let banks, insurers and brokers merge was signed on 12 November 1999. Relations with Cuba had been broken since 1961. | [White House](https://clintonwhitehouse4.archives.gov/WH/New/html/20000204_1.html), [CBO](https://webarchive.library.unt.edu/eot2008/20090111231240id_/http://www.cbo.gov/ftpdocs/18xx/doc1820/eb0100.pdf), [House of Representatives](https://history.house.gov/Institution/Party-Divisions/Party-Divisions/), [106th Congress](https://en.wikipedia.org/wiki/106th_United_States_Congress), [NATO](https://www.nato.int/cps/en/natohq/topics_37356.htm), [Gramm–Leach–Bliley Act](https://en.wikipedia.org/wiki/Gramm%E2%80%93Leach%E2%80%93Bliley_Act), [Cuba](https://en.wikipedia.org/wiki/Cuba%E2%80%93United_States_relations) |
 | India | The country tested nuclear weapons in May 1998. The prime minister rode the first bus to Lahore in February 1999, and the war over Kargil ended on 26 July. An alliance of parties won the election of September and October 1999. Software exports reached about 4 billion dollars in the year to March 2000. A treaty of 12 December 1996 shared the water of the Ganges with Bangladesh for thirty years. In February 1999 the Supreme Court let the Sardar Sarovar dam rise to 85 metres while the case went on. A cyclone struck Odisha on 29 October 1999. | [Election](https://data.ipu.org/election-summary/HTML/2145_99.htm), [The Print](https://theprint.in/past-forward/the-bus-ride-that-almost-helped-vajpayee-sharif-rewrite-history-of-south-asia/255250), [Election Commission](https://www.eci.gov.in/EBooks/Leap-of-Faith/files/basic-html/page110.html), [Parliament](https://eparlib.nic.in/bitstream/123456789/397608/1/15155.pdf), [Ganges treaty](https://lpr.adb.org/resource/treaty-between-bangladesh-and-india-sharing-ganges-water-farakka), [Supreme Court](https://jkhighcourt.nic.in/doc/upload/judgments/2023/sci/S_1999_4_5_11.pdf), [Cyclone](https://en.wikipedia.org/wiki/1999_Odisha_cyclone) |
 | Germany | The Social Democrats and the Greens signed a coalition agreement on 20 October 1998. It wanted to end nuclear power. The German air force flew its first combat missions since the Second World War over Yugoslavia from 24 March 1999. The Bundestag first met in the rebuilt Reichstag on 19 April 1999. At the end of 1999 the state and industry agreed on a fund of about 10 billion marks for people who had been made to work in the war. Unemployment in the east was about twice as high as in the west. | [WISE](https://wiseinternational.org/book/export/html/2136), [Bundeswehr](https://www.bundeswehr.de/de/organisation/luftwaffe/aktuelles/erster-kampfeinsatz-der-luftwaffe-5763270), [Bundestag](https://www.bundestag.de/dokumente/textarchiv/1999-04-19-reichstag-631994), [Federal Archives](https://bundesarchiv.de/zwangsarbeit/leistungen/direktleistungen/leistungsprogramm/index.html.en), [Employment plan 2000](https://edz.bib.uni-mannheim.de/edz/pdf/2000/napde_en.pdf) |
+| Japan | The state put about 7.46 trillion yen of public money into 15 large banks in March 1999, after the Long-Term Credit Bank was taken over on 23 October 1998. The census of 2000 counted 945,090 people of working age fewer than in 1995, the first fall since the census began. North Korea fired a rocket over Japan on 31 August 1998, and the cabinet then decided to build its own satellites. An accident at the fuel works in Tokaimura on 30 September 1999 killed two workers. The first mass-produced hybrid car went on sale on 10 December 1997. | [Japan Times](https://www.japantimes.co.jp/news/1999/03/12/national/frc-approves-7-46-trillion-yen-bank-infusion), [Prime Minister's Office](https://japan.kantei.go.jp/souri/981023thogin.html), [Statistics Bureau](https://www.stat.go.jp/english/data/kokusei/2000/kihon1/00/03.html), [Arms Control Association](https://www.armscontrol.org/act/1998_08-09/nk1as98), [GlobalSecurity](https://www.globalsecurity.org/space/world/japan/imint-1.htm), [Wikipedia](https://en.wikipedia.org/wiki/Tokaimura_nuclear_accidents), [IEEE](https://ethw.org/Milestones:Toyota_Prius,_the_World's_First_Mass-Produced_Hybrid_Vehicle,_1997) |
+| France | The second law on working time of 19 January 2000 brought the 35-hour week to firms with more than 20 employees from 1 February 2000. Nuclear power stations made about 75 percent of the country's electricity in 1999, the highest share in the world. At the end of December 1999 two storms, Lothar and Martin, tore down forests and left 3.4 million customers without electricity. | [Eurofound](https://www.eurofound.europa.eu/en/resources/article/2000/law-35-hour-week-force), [IAEA](https://iaea.org/newscenter/pressreleases/nuclear-power-status-1999), [Wikipedia](https://en.wikipedia.org/wiki/Late_December_1999_European_storms) |
 | Russia | On 17 August 1998 the government devalued the rouble, stopped payments on domestic debt and declared a moratorium on foreign debt. The president resigned on 31 December 1999, and the prime minister became acting president until an election in March. A new movement close to the Kremlin had come second in the election of the State Duma on 19 December. Russia and Turkey had agreed on 15 December 1997 to lay a gas pipe under the Black Sea. | [1998 crisis](https://en.wikipedia.org/wiki/1998_Russian_financial_crisis), [PBS](https://www.pbs.org/newshour/politics/europe-july-dec99-yeltsin_12-31), [Meduza](https://meduza.io/en/feature/2020/01/02/before-putin), [Blue Stream](https://en.wikipedia.org/wiki/Blue_Stream) |
 | Vietnam | The Law on Enterprises took effect on 1 January 2000. A trade agreement with the United States was agreed in principle in July 1999. The land border treaty with China dates from 30 December 1999 (31 December in Chinese sources). A decree on grassroots democracy dates from 1998. Farmers in Thai Binh protested in 1997 against corrupt officials and heavy charges. | [Law 13/1999](https://vbpl.moj.gov.vn/TW/Pages/vbpqen-toanvan.aspx?ItemID=929), [CRS](https://www.everycrsreport.com/files/20000720_RL30416_88ac2a6356cf09283ea2d0b663eaa5df7ec84595.html), [IBRU](https://durham.ac.uk/research/institutes-and-centres/ibru-borders-research/maps-and-publications/publications/publications-catalogue/the-china-vietnam-border-delimitation-treaty-of-30-december-1999.php), [World Bank](https://documents1.worldbank.org/curated/zh/457071468762927100/pdf/313610VN0case1study01WDR20050bkgd0paper1.pdf), [Human Rights Watch](https://www.hrw.org/legacy/reports/1997/vietnm/Vietn97d.htm) |
 | Ethiopia | War with Eritrea had begun in May 1998, with nearly 250,000 soldiers on each side. Eritrea accepted the arrangements of the Organisation of African Unity of August 1999, while Ethiopia found them deficient. Article 39 of the constitution gives each people a right to leave. Drought had killed much of the livestock in the south-east by December 1999. | [Technical arrangements](https://pax.peaceagreements.org/agreements/554), [The New Humanitarian](https://www.thenewhumanitarian.org/report/11552/eritrea-ethiopia-%E2%80%9Ctechnical-arrangements%E2%80%9D-still-unacceptable-ethiopia), [War](https://en.wikipedia.org/wiki/Eritrean%E2%80%93Ethiopian_War), [Constitution](https://en.wikipedia.org/wiki/1995_Constitution_of_Ethiopia), [United Nations field report](https://www.africa.upenn.edu/Hornet/som1299.html) |
