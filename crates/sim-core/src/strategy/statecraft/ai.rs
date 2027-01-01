@@ -11,6 +11,15 @@ pub(super) fn order(order: StatecraftOrder) -> StrategyAction {
     StrategyAction::Statecraft(order)
 }
 impl World {
+    /// Close friends come to the player with a matter that both have a stake in. It is the
+    /// first business of their month, before other plans use up the influence.
+    pub(in crate::strategy) fn ai_call_player(&mut self, content: &Content, id: &CountryId) {
+        if self.wants_to_talk(content, id) {
+            let target = self.player.clone();
+            let visit = EmbassyOrder::Visit { target };
+            self.ai_order(content, id, order(StatecraftOrder::Embassy(visit)));
+        }
+    }
     /// Once a month for each government the player does not control.
     pub(in crate::strategy) fn statecraft_ai(&mut self, content: &Content, id: &CountryId) {
         self.ai_treaties(content, id);
@@ -115,7 +124,9 @@ impl World {
                     && self.st().on_the_list(id, c)
                     && !busy(c)
                     && (c != &self.player
-                        || self.sc().offers.is_empty() && self.ai_chance(id, "write", 70))
+                        || self.room_for_letters(content)
+                            && self.ai_chance(id, "write", 70)
+                            && self.heard(content, id))
             })
             .map(|c| {
                 let score = self.st().opinion(id, &c)
@@ -130,6 +141,9 @@ impl World {
             let Some(draft) = self.ai_draft(content, id, &partner) else {
                 continue;
             };
+            if partner == self.player && !self.worth_a_letter(content, id, &draft) {
+                continue;
+            }
             if self.ai_order(
                 content,
                 id,
@@ -167,7 +181,7 @@ impl World {
             .filter(|x| !matches!(x, TreatyArticle::Cash { size: 2.. }))
             .chain(self.contested_with(id, partner))
             .filter(|x| self.article_legal(content, partner, id, x).is_ok())
-            .filter(|x| *x != TreatyArticle::ArmsSales || self.exports_arms(content, partner))
+            .filter(|x| self.sensible_article(content, partner, id, x))
             .map(|x| {
                 let taste = self.roll(&format!("taste:{}:{x:?}", id.0), 9);
                 (
@@ -185,7 +199,7 @@ impl World {
                     && self.article_points(content, id, partner, x, false) > 0
                     // Reform is conceded under pressure, never volunteered.
                     && *x != TreatyArticle::PoliticalReform
-                    && (*x != TreatyArticle::ArmsSales || self.exports_arms(content, id))
+                    && self.sensible_article(content, id, partner, x)
             })
             .collect();
         let mut best: Option<(i32, TreatyDraft)> = None;
@@ -209,17 +223,64 @@ impl World {
         }
         best.map(|(_, d)| d)
     }
-    /// Whether a country plausibly has an arms industry with something to sell: a large
-    /// economy, or a large army for its size. The limits are authored.
-    fn exports_arms(&self, content: &Content, id: &CountryId) -> bool {
-        super::super::views::gdp(content, id) >= 60_000
-            || self.st().nations.get(id).is_some_and(|n| {
-                [Branch::Army, Branch::Navy, Branch::Air]
-                    .into_iter()
-                    .map(|b| n.force(b))
-                    .sum::<i32>()
-                    >= 40
-            })
+    /// Whether every article of a draft passes from one that has it to one that lacks it.
+    pub(in crate::strategy) fn sensible_draft(
+        &self,
+        content: &Content,
+        from: &CountryId,
+        to: &CountryId,
+        draft: &TreatyDraft,
+    ) -> bool {
+        let sensible = |giver, taker, list: &[TreatyArticle]| {
+            (list.iter()).all(|x| self.sensible_article(content, giver, taker, x))
+        };
+        sensible(from, to, &draft.give) && sensible(to, from, &draft.want)
+    }
+    /// Whether an article is worth a letter: the giver really has the thing and the taker
+    /// really lacks it. Players may still ask for anything legal. The limits are authored;
+    /// what is made, sold and needed comes from the industry of the day.
+    pub fn sensible_article(
+        &self,
+        content: &Content,
+        giver: &CountryId,
+        taker: &CountryId,
+        article: &TreatyArticle,
+    ) -> bool {
+        match article {
+            TreatyArticle::ArmsSales => self.sells_arms(giver) && self.wants_arms(taker, giver),
+            TreatyArticle::EnergySupply => {
+                let fuel = [Good::Oil, Good::Gas, Good::Coal];
+                let sum = |id, of: fn(&NationIndustry) -> &[i64; GOODS]| {
+                    self.national_industry(id)
+                        .map_or(0, |n| fuel.iter().map(|g| of(n)[g.index()]).sum::<i64>())
+                };
+                sum(giver, |n| &n.exported) > sum(giver, |n| &n.imported)
+                    && sum(taker, |n| &n.imported) > sum(taker, |n| &n.exported)
+            }
+            // Forgiving a debt is for states that struggle to pay it.
+            TreatyArticle::DebtRelief => {
+                self.purse(taker).rating <= 7 || self.debt_trouble(content, taker).is_some()
+            }
+            _ => true,
+        }
+    }
+    /// An arms industry with customers abroad, not merely a large army or economy.
+    fn sells_arms(&self, id: &CountryId) -> bool {
+        let k = Good::Arms.index();
+        self.national_industry(id)
+            .is_some_and(|n| n.levels[k] >= 2 && n.exported[k] >= 100)
+    }
+    /// At war, short of what its own works deliver, or in a hot dispute with a stronger
+    /// maker at hand.
+    fn wants_arms(&self, id: &CountryId, seller: &CountryId) -> bool {
+        let k = Good::Arms.index();
+        let (Some(n), Some(s)) = (self.national_industry(id), self.national_industry(seller))
+        else {
+            return false;
+        };
+        self.st().wars_of(id).next().is_some()
+            || n.made[k] * 4 < n.need[k] * 3
+            || self.hot_dispute(id) > 0 && s.made[k] > n.made[k]
     }
     /// The regional state both sides want most, as articles worth asking for.
     pub(super) fn contested_with(&self, id: &CountryId, other: &CountryId) -> Vec<TreatyArticle> {
