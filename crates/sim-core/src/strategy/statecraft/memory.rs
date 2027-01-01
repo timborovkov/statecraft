@@ -540,6 +540,7 @@ mod tests {
                     text: "A test of patience".into(),
                     amount: left,
                     left,
+                    about: None,
                 });
             }
             for id in 0..n as u64 % 4 {
