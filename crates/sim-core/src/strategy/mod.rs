@@ -8,6 +8,7 @@
 //! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
+mod ambitions;
 mod cheats;
 mod cities;
 mod constitution;
@@ -47,6 +48,7 @@ mod trade;
 mod unions;
 mod views;
 mod war;
+pub use ambitions::*;
 pub use cheats::*;
 pub use cities::*;
 pub use constitution::*;
@@ -161,10 +163,6 @@ macro_rules! simple_enum {
 /// Lets the system modules below declare their own labelled enumerations.
 pub(crate) use simple_enum;
 simple_enum!(Difficulty { Relaxed => "Relaxed", Standard => "Standard", Ruthless => "Ruthless" });
-simple_enum!(
-    /// A freely chosen long-term victory path.
-    Ambition { Prosperity => "Golden Age", Concert => "Concert of Nations", Hegemony => "First Among Powers" }
-);
 simple_enum!(Pact { Alliance => "Alliance", Trade => "Trade agreement", Nonaggression => "Non-aggression pact", Sanctions => "Sanctions" });
 simple_enum!(Branch { Army => "Army", Navy => "Navy", Air => "Air force" });
 simple_enum!(Mobilisation { Peacetime => "Peacetime", Heightened => "Heightened alert", Mobilised => "Full mobilisation" });
@@ -176,6 +174,9 @@ simple_enum!(PeaceTerms { Enforce => "Enforce war goal", White => "White peace",
 pub struct StrategyState {
     pub difficulty: Difficulty,
     pub ambition: Ambition,
+    /// What it is about in this country, as it stood when it was chosen.
+    #[serde(default, skip_serializing_if = "AmbitionSubject::is_empty")]
+    pub ambition_subject: AmbitionSubject,
     /// Days banked towards the ambition: one gained while every goal is met, one lost
     /// while any is not.
     pub ambition_days: u32,
@@ -657,6 +658,7 @@ impl StrategyState {
         let mut state = Self {
             difficulty: Difficulty::Standard,
             ambition: Ambition::Prosperity,
+            ambition_subject: AmbitionSubject::default(),
             ambition_days: 0,
             ambition_won: None,
             tension: 12,
