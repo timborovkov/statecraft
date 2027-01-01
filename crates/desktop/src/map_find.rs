@@ -158,6 +158,10 @@ impl WorldMap {
         self.finder.found = Some((query, hits));
     }
     fn visit(&mut self, content: &Content, goal: &Goal, selected: &mut CountryId) {
+        // The inspection box describes the place found now, not the one before.
+        self.canvas.water = None;
+        self.selected_division = None;
+        self.reference_selection = None;
         match goal {
             Goal::Country(id, code) => {
                 self.reference_selection = Some(ReferenceSelection::Country(id.clone()));
@@ -182,7 +186,6 @@ impl WorldMap {
                 self.select_country(selected);
                 self.selected_division = Some(id.clone());
                 self.divisions = true;
-                self.canvas.water = None;
             }
             Goal::Water(water) => {
                 self.frame_bounds(water.bounds);
@@ -232,5 +235,24 @@ mod tests {
         assert_eq!(selected.0, "DEU");
         map.visit(&content, &first(&map, "fiji").goal, &mut selected);
         assert_eq!(selected.0, "FJI");
+        // Each find replaces the one before, whatever kinds of place they are.
+        let places = ["lake superior", "bavaria", "nairobi", "fiji"];
+        for before in places {
+            for now in places.into_iter().filter(|p| *p != before) {
+                map.visit(&content, &first(&map, before).goal, &mut selected);
+                map.visit(&content, &first(&map, now).goal, &mut selected);
+                let shown = (
+                    map.canvas.water.is_some(),
+                    map.selected_division.is_some(),
+                    map.reference_selection.is_some(),
+                );
+                let only = (
+                    now == "lake superior",
+                    now == "bavaria",
+                    now == "nairobi" || now == "fiji",
+                );
+                assert_eq!(shown, only, "{before}, then {now}");
+            }
+        }
     }
 }
