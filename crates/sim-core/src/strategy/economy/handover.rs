@@ -34,6 +34,7 @@ impl EcoLand {
             queue: vec![],
             centres: 0,
             at_work: 0,
+            hired: 0,
             elders: BTreeMap::new(),
             ..self.clone()
         }

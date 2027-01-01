@@ -168,15 +168,29 @@ fn a_campaign_with_all_countries_finds_its_pack_again() {
 fn the_world_lives_through_two_unattended_years() {
     let content = content();
     let mut w = World::new(&content, id("NZL"), 2000).unwrap();
+    let sent = |w: &World| -> std::collections::BTreeMap<String, i64> {
+        let lands = &w.strategy.as_ref().unwrap().economy.lands;
+        (lands.iter().map(|(code, l)| (code.clone(), l.sent_home))).collect()
+    };
+    let mut before = std::collections::BTreeMap::new();
     for quarter in 1..=8 {
         w.advance(&content, DaySpan::new(91)).unwrap();
         w.validate(&content).unwrap();
+        if quarter == 1 {
+            before = sent(&w);
+        }
         if quarter == 4 {
             crate::played_world::governments_govern(&content, &w);
             crate::played_world::a_saved_campaign_goes_on(&content, &w);
         }
     }
     crate::played_world::governments_govern(&content, &w);
+    // What people abroad send home follows how many they are. In two years that cannot double, also
+    // where the opening tables name no community abroad.
+    for (code, now) in sent(&w) {
+        let then = before[&code];
+        assert!(now < then * 2, "{code}: {then} sent home, now {now}");
+    }
     let s = w.strategy.as_ref().unwrap();
     assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
     assert!((5..=75).contains(&s.tension), "tension {}", s.tension);

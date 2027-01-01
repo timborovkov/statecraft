@@ -61,7 +61,8 @@ impl World {
             // The Treasury opens with the weeks of spending that the economy gave it; the campaign takes
             // that sum over below.
             // Interest and the government's own programmes are part of what it spends.
-            l.transfers = (l.transfers - interest - PROGRAMMES * 100).max(0);
+            l.pledged = interest + PROGRAMMES * 100;
+            l.transfers = (l.transfers - l.pledged).max(0);
             l.owed = owed;
             l.last = l.flows;
             economy.books.insert(id.0.clone(), book);
@@ -74,7 +75,7 @@ impl World {
         // The homes are not with the economy at this moment.
         economy.own_money = economy.all_money() + homes.purse() - economy.all_issued();
     }
-    /// Yearly interest in hundredths of a percent of output.
+    /// Yearly interest in hundredths of a percent of the output of 2000.
     fn interest_share(&self, id: &CountryId) -> i64 {
         let c = &self.countries[id];
         let daily = c.financing.as_ref().map_or(0, |f| f.bond_numerator().0);
@@ -95,7 +96,9 @@ impl World {
                 moved(a.households.0, book.homes),
                 moved(a.external.0, book.abroad),
             );
+            let interest = eco_part(self.interest_share(id), ECO_ONE, book.grown.max(1));
             if let Some(l) = economy.lands.get_mut(&id.0) {
+                l.pledged = interest + PROGRAMMES * 100;
                 l.treasury -= firms + homes + abroad;
                 // The Treasury of the campaign is what counts, also after somebody's cheat.
                 let cents = l.treasury.rem_euclid(ECO_MILLION);

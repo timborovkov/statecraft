@@ -18,11 +18,24 @@ const BEFORE_PAY: i64 = 250;
 const NEWER: i64 = 150;
 /// Thousandths by which new plant beats what stands in a country that can copy all that the leaders
 /// know. Authored.
-const FRESH: i64 = 1000;
-/// Growth of output per worker from new tools and plant, in hundredths of a per cent a year, that
-/// people take in with ease, and that beyond which nothing more can be copied. Authored.
-const LEARNED_EASILY: i64 = 300;
-const LEARNED_MOST: i64 = 1000;
+const FRESH: i64 = 4000;
+/// What people have to learn in a year, from new tools and plant and as newcomers, in hundredths of a
+/// per cent of output: as much as they take in with ease, and the most, beyond which nothing more can
+/// be copied. Authored.
+const LEARNED_EASILY: i64 = 100;
+const LEARNED_MOST: i64 = 2200;
+/// The same in an ordinary year before the campaign. Authored.
+const ORDINARY: i64 = 1300;
+/// What a new hand has to learn, in hundredths of what it takes to double the output of an old one.
+/// Teachers lose time as well. Authored.
+const NEWCOMERS: i64 = 450;
+/// Yearly output of a worker, in dollars, at which a country can use half of what it might copy.
+/// Catching up is slowest for those who are furthest behind: Benhabib and Spiegel, "Human Capital
+/// and Technology Diffusion" (2005). The figure is authored.
+const FOOTING: i64 = 200;
+/// Per cent of the part of profits that owners put back which follows from the habit of 2000. What
+/// buildings earn moves the rest. Authored.
+const HABIT: i64 = 90;
 const QUARTER: u32 = 12;
 /// What owners ask of a building a year after wear, in ten-thousandths of its cost.
 const ASKED: i64 = 350;
@@ -41,18 +54,27 @@ pub struct EcoGrowthYear {
     pub methods: i32,
     /// The rest: how full buildings are, what they lack, prices of public work, harvests.
     pub usage: i32,
+    /// People who took up paid work, against those who had it. They explain no output here, but
+    /// they have everything to learn.
+    #[serde(default)]
+    pub newcomers: i32,
 }
 /// The account of the running year, in weekly dollars at base prices, and the years before.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EcoGrowth {
     real: i64,
     workers: i64,
+    #[serde(default)]
+    hired: i64,
     capacity: i64,
     methods: i64,
+    /// Weeks since the last year was closed.
+    #[serde(default)]
+    weeks: i64,
     pub years: Vec<EcoGrowthYear>,
 }
 impl EcoGrowth {
-    fn close(&mut self, real: i64, workers: i64) {
+    fn close(&mut self, real: i64, workers: i64, hired: i64) {
         if self.real > 0 {
             let part = |v: i64| eco_part(v, ECO_ONE, self.real) as i32;
             let all = part(real - self.real);
@@ -64,13 +86,45 @@ impl EcoGrowth {
                 capacity: built - people,
                 methods,
                 usage: all - built - methods,
+                newcomers: if self.hired > 0 {
+                    eco_part(hired - self.hired, ECO_ONE, self.hired) as i32
+                } else {
+                    0
+                },
             });
             if self.years.len() > KEPT {
                 self.years.remove(0);
             }
         }
-        (self.real, self.workers) = (real, workers);
-        (self.capacity, self.methods) = (0, 0);
+        (self.real, self.workers, self.hired) = (real, workers, hired);
+        (self.capacity, self.methods, self.weeks) = (0, 0, 0);
+    }
+    pub(super) fn week(&mut self) {
+        self.weeks += 1;
+    }
+    /// What people had to learn in the last three years, by the year, in the unit of [`LEARNED_MOST`].
+    /// The running year counts as far as it has come, and the third year back for the rest. Years
+    /// before the campaign were ordinary ones.
+    fn learned(&self, hired: i64) -> i64 {
+        let new = |hands: i64| hands.clamp(0, 1000) * NEWCOMERS / 100;
+        let year = |back: usize| {
+            let known = self.years.iter().rev().nth(back);
+            known.map_or(ORDINARY, |y| {
+                i64::from(y.methods) + new(i64::from(y.newcomers))
+            })
+        };
+        let joined = match self.hired {
+            0 => 0,
+            then => new(eco_part(hired - then, ECO_ONE, then)),
+        };
+        let running = eco_part(self.methods, ECO_ONE, self.real.max(1)).min(LEARNED_MOST * 3);
+        let left = (ECO_WEEKS - self.weeks).clamp(0, ECO_WEEKS);
+        (running * i64::from(self.real > 0)
+            + joined
+            + year(0)
+            + year(1)
+            + year(2) * left / ECO_WEEKS)
+            / 3
     }
 }
 impl EcoBuilding {
@@ -135,12 +189,14 @@ impl EcoLand {
         let grasp = 350 + 650 * school / (school + 100);
         let ways = (700 + self.openness().min(300)) * grasp / 1000;
         // New ways of working have to be learned: the more changed in the last three years, the less
-        // can follow.
-        let years = self.growth.years.iter().rev().take(3);
-        let learned = years.clone().map(|y| i64::from(y.methods)).sum::<i64>()
-            / (years.count() as i64).max(1);
+        // can follow. Whoever came from a smallholding or from school has everything to learn, and
+        // keeps those busy who could learn something new.
+        let learned = self.growth.learned(self.hired);
         let room = (LEARNED_MOST - learned).clamp(0, LEARNED_MOST - LEARNED_EASILY);
-        self.behind() * ways / 1000 * room / (LEARNED_MOST - LEARNED_EASILY)
+        // Who makes next to nothing yet has neither the engineers nor the suppliers to copy with.
+        let each = self.output_each().max(0);
+        let footing = eco_part(each, 1000, each + FOOTING);
+        self.behind() * ways / 1000 * footing / 1000 * room / (LEARNED_MOST - LEARNED_EASILY)
     }
     /// Thousandths of the cost of new capacity that the same gain in output per worker costs. Who
     /// is far behind copies what others have; who leads has to find out. Whoever makes far more
@@ -219,6 +275,7 @@ impl EcoState {
                 - eco_part(l.flows.gdp, l.lending, 1_000_000);
             let after = l.flows.dividends - l.flows.tax_dividends();
             let aim = eco_part(wish, ECO_ONE, after.max(1)).clamp(200, 8500);
+            let aim = (aim * (100 - HABIT) + l.reinvest * HABIT) / 100;
             let now = l.put_back.unwrap_or(l.reinvest);
             l.put_back = Some(now + (aim - now) / 60);
         }
@@ -245,7 +302,7 @@ impl EcoState {
             };
             let home = eco_part(*profit, ECO_ONE, (*worth).max(1));
             let better = home - world - l.behind() * DISTRUST / 1000;
-            l.lending = (l.lending + better.clamp(-500, 500) * 2).clamp(-300_000, 60_000);
+            l.lending = (l.lending + better.clamp(-500, 500)).clamp(-300_000, 60_000);
         }
     }
     /// A government left to itself does not hoard. While it has its reserve, the surplus of the week
@@ -297,7 +354,7 @@ impl EcoState {
         }
         for l in self.lands.values_mut() {
             let (real, workers) = (l.flows.real, l.at_work);
-            l.growth.close(real, workers);
+            l.growth.close(real, workers, l.hired);
         }
     }
     /// Dollars that another method costs at today's price of building.

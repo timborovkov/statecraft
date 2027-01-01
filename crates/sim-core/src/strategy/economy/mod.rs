@@ -352,6 +352,10 @@ pub struct EcoLand {
     /// Weekly interest to lenders abroad in 2000, which the trade of that year already paid for.
     #[serde(default)]
     pub owed: i64,
+    /// Interest and the programmes of the government, which other systems pay from the Treasury, in
+    /// hundredths of a per cent of GDP a year. Taxes have to bring them in as well.
+    #[serde(default)]
+    pub pledged: i64,
     /// More goods wait for merchants than they can carry.
     #[serde(default)]
     pub crowded: bool,
@@ -387,6 +391,9 @@ pub struct EcoLand {
     pub queue: Vec<EcoProject>,
     /// Everybody with work.
     pub at_work: i64,
+    /// Those of them who work for pay and not on their own account.
+    #[serde(default)]
+    pub hired: i64,
     /// Staff of all its trade centres.
     pub centres: i64,
     /// Millionths of all transfers that go to each province.

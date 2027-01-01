@@ -145,8 +145,9 @@ fn new_plant_is_better_than_old_plant_only_behind_the_leaders() {
         s.open_ready();
         (skill(&s) - before) * 1000 / before
     };
+    // In China a worker in a new mill makes about twice what one in an old mill does.
     let (china, america) = (better("CHN"), better("USA"));
-    assert!((40..=200).contains(&china), "{china}");
+    assert!((100..=300).contains(&china), "{china}");
     assert!((0..=10).contains(&america), "{america}");
 }
 #[test]
@@ -166,27 +167,28 @@ fn lost_buyers_abroad_cost_output_and_jobs() {
 fn more_mills_without_more_buyers_lower_prices_and_staffing() {
     let at = eco_table().kind("cement_works").unwrap();
     let cement = eco_table().kinds[at].main;
-    let more = run(40, |s| {
+    // Half a year: time to hire, but not yet to win buyers abroad for twice as much.
+    let more = run(24, |s| {
         if s.week > 0 {
             return;
         }
         for p in s.places.iter_mut().filter(|p| p.land == "IND") {
             for b in p.buildings.iter_mut().filter(|b| usize::from(b.kind) == at) {
-                // Investors stop adding, so buyers soon grow into twice as many mills.
-                b.size *= 4;
+                b.size *= 2;
             }
         }
     });
-    let plain = run(40, |_| {});
+    let plain = run(24, |_| {});
     let price = |s: &EcoState| s.market_of("IND").unwrap().prices[cement];
     let filled = |s: &EcoState| {
         let all = s.places_of("IND").filter_map(|p| p.building(at));
         let (n, of) = all.fold((0, 0), |(n, of), b| (n + b.staff, of + b.posts()));
         n * 1000 / of.max(1)
     };
-    assert!(price(&more) < price(&plain));
+    assert!(staff(&more, "IND", "cement_works") * 2 > staff(&plain, "IND", "cement_works") * 3);
+    assert!(price(&more) * 100 < price(&plain) * 98);
     assert!(
-        filled(&more) < filled(&plain),
+        filled(&more) * 100 < filled(&plain) * 95,
         "{} {}",
         filled(&more),
         filled(&plain)
@@ -361,20 +363,55 @@ fn a_country_that_just_learned_much_copies_less() {
     let e = EcoState::opening(&eco_world_seeds());
     let mut land = e.lands["VNM"].clone();
     let copies = |l: &EcoLand| l.copies(800);
-    let fresh = copies(&land);
+    let opening = copies(&land);
     let year = |methods| EcoGrowthYear {
         methods,
         ..EcoGrowthYear::default()
     };
-    land.growth.years = vec![year(300); 3];
+    land.growth.years = vec![year(0); 3];
+    let fresh = copies(&land);
+    land.growth.years = vec![year(100); 3];
     assert_eq!(copies(&land), fresh);
-    land.growth.years = vec![year(650); 3];
+    // Nobody starts a campaign as if nothing had been learned before it.
+    assert!(opening > 0 && opening * 3 < fresh * 2, "{opening} {fresh}");
+    land.growth.years = vec![year(1150); 3];
     assert!((copies(&land) * 2 - fresh).abs() <= 2);
-    // Nobody learns more than a tenth a year for long; a quiet year or two make room again.
-    land.growth.years = vec![year(1200); 3];
+    // There is a most that anybody learns in a year; a quiet year or two make room again.
+    land.growth.years = vec![year(2200); 3];
     assert_eq!(copies(&land), 0);
-    land.growth.years = vec![year(1200), year(0), year(0)];
+    land.growth.years = vec![year(2200), year(0), year(0)];
     assert!(copies(&land) > fresh / 2);
+    // Whoever takes up paid work has everything to learn. People who leave it make no room.
+    let crowd = |newcomers| EcoGrowthYear {
+        newcomers,
+        ..year(300)
+    };
+    let with = |n| {
+        let mut l = land.clone();
+        l.growth.years = vec![crowd(n); 3];
+        copies(&l)
+    };
+    assert!(with(500) < with(200) && with(200) < with(0));
+    assert_eq!(with(-300), with(0));
+}
+
+/// A country that makes almost nothing copies less than one that is a little less far behind, and
+/// one near the leaders has little left to copy.
+#[test]
+fn catching_up_is_slowest_at_the_very_bottom_and_near_the_top() {
+    let e = EcoState::opening(&eco_world_seeds());
+    let mut land = e.lands["VNM"].clone();
+    // Trade follows output here, so that openness stays the same.
+    let trade = land.flows.imports * 1000 / land.flows.gdp;
+    let mut copies = |each: i64| {
+        land.flows.real = each * land.at_work / ECO_WEEKS;
+        land.flows.gdp = land.flows.real;
+        land.flows.imports = land.flows.gdp * trade / 1000;
+        land.copies(800)
+    };
+    let (poorest, poor, rich) = (copies(200), copies(4_000), copies(60_000));
+    assert!(poorest * 3 < poor * 2, "{poorest} {poor}");
+    assert!(rich * 3 < poor, "{rich} {poor}");
 }
 
 #[test]

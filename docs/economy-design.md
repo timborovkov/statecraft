@@ -416,8 +416,12 @@ some of its goods stay unsold: the price tells it soon enough.
   output costs a country at the front three times† as much in tools as in new buildings. A country far behind copies
   what others have worked out and pays little more than for new buildings: the cheaper, the more it imports and the better its adults are
   schooled. Schooling multiplies the rest, as [studies of catch-up](https://www.frbsf.org/research-and-insights/publications/working-papers/2003/12/human-capital-and-technology-diffusion/)
-  find: without it a country copies about a third† of what it could. People also need time to learn. A country whose output
-  per worker rose by up to 3%† a year from new tools in the last three years copies in full; at 10%† it can take in nothing more. When it stops trading, schooling or investing, catching up stops. Imports are compared with those of countries of the same
+  find: without it a country copies about a third† of what it could. People also need time to learn. What a
+  country had to learn in the last three years counts: the gain in output per worker from new tools, and four and a half times† the
+  growth in people who work for pay, because whoever comes from a small plot or from school has everything to learn and keeps
+  the teachers busy. At up to 1%† a year it copies in full; at 22%† it can take in nothing more. Years before the campaign count as 13%†. The very
+  poorest are slowest, as those who make next to nothing have neither engineers nor suppliers: at $200† of output per worker a country uses half of
+  what it could copy. The study above also finds that those who are very far behind catch up more slowly. When it stops trading, schooling or investing, catching up stops. Imports are compared with those of countries of the same
   size, because a big country buys more from its own provinces: across 181 countries of the opening, imports as a share of GDP fall with the
   number of people to the power of 0.15 to 0.20, whatever their income. (Larger countries are known to
   [trade less for their size](https://www.nber.org/papers/w9223.pdf).)
@@ -438,14 +442,17 @@ The skill of a building in 2000 only sets the opening. It moves through these ca
 
 **Hiring** each week in a province: posts are offered in order of pay. The unemployed come first, then people in
 worse paid work who would gain at least a tenth. Only those who qualify can be hired: a profession asks for
-schooling, and laws, papers and discrimination lower the number. At most a fifth of open posts fill in a week.
+schooling, and laws, papers and discrimination lower the number. At most a fifth of open posts fill in a week, and no business
+grows its staff by more than a fifth and one person. Otherwise the few workers of a small power station with many empty posts
+multiply, drown their market and go broke. A business that loses money and has none left lets people go, but one person stays,
+so that a works which a country needs can open again.
 
 **Reserve and dividends.** Profit = sales − inputs − wages − wear − taxes. The reserve may hold ten weeks of
 costs. The nearer it is to full, the more of the profit is paid to the owners; beyond it, all.
 
 **What owners put back.** In 2000 it is the published investment of private owners. After a year they begin to follow what they
 see: enough for buildings to grow with the number of people at work, and a third† of a point of growth more for each point that
-buildings earn above 3.5%† a year. A habit takes about three years to change by half. State businesses keep the part of 2000.
+buildings earn above 3.5%† a year. Nine tenths† of that aim remain the habit of 2000. A habit takes about three years to change by half. State businesses keep the part of 2000.
 What the state's programmes and decisions pay to businesses goes into their cash, by the size of their sales.
 
 **Owners** hold levels: private people at home, a foreign country, the workers, the state. Dividends go to
@@ -464,8 +471,9 @@ it has beyond half as much again as that.
 tax adds to the price. A country's habits (‰ for each need) are set at the start
 and fade: each month they move a 240th† of the way to what people of the same wealth buy elsewhere.
 
-**Governments left to themselves** move tax rates by at most 1% of the rate a month to keep eight weeks of spending in hand, give up
-posts when deep in debt and add some when they have far more than they need.
+**Governments left to themselves** move tax rates by at most 3% of the rate a month upwards and 2% downwards to keep eight weeks of spending
+in hand, with a year to close the gap. Interest and the programmes that other systems pay from the Treasury count as spending; before, taxes fell by what these cost
+and the state ran down. They give up posts when deep in debt and add some when they have far more than they need.
 
 **Land and deposits.** Farms, forestry, fishing, dams and mines need farmland, forest, coast, rivers or a deposit. A province has
 more than it used in 2000 by an authored part: a tenth more for farmland, half more for oil, twice more for coal. A new site
@@ -509,7 +517,9 @@ lose money ask a hundredth more each month, those who cannot carry all that is w
 tariff on top. What the staff of the centres can carry limits the total: trade beyond it falls away by up to a tenth a week, and the
 goods with the smallest gain in price go first. Merchants bring most of their own supplies, so an empty market at home does not stop imports.
 Trade keeps its share of a market that grows. A twentieth of what a market sells stays there, or less where people at home use less:
-nearly all the nickel of Cuba leaves.
+nearly all the nickel of Cuba leaves. Where imports are clearly cheaper than what is at home and orders go unmet, a quarter of what is missing
+is fetched from abroad each week, as a quarter of unsold goods leaves where the world pays clearly more. Before, a country that had never
+bought cotton began with almost nothing and waited years for it.
 
 **Customs unions.** Members bound by a customs union share one market: one price for each good, one exchange rate towards
 the rest of the world, the mean of its members' by the size of their trade, and no merchants between them. On 1 January 2000 those are the European Union and Mercosur.
@@ -695,7 +705,8 @@ What to know about the figures:
 - Taiwan has output and trade but no national accounts, so its GDP of $310 bn is our estimate
   from a [published $288 bn for 1999](https://www.angrin.tlri.gov.tw/apec2003/Chapter6Ap3.pdf). Western Sahara, Guadeloupe,
   Martinique and Réunion have no accounts of their own and no economy here. Aluminium and gold are missing for some of
-  the 24 powers, bauxite for the USA and refinery output for Italy.
+  the 24 powers, bauxite for the USA. The list of refinery output leaves out Italy and others; there it follows from the
+  crude oil that a country digs and imports and does not export.
 - Hong Kong's trade should be read with China's. Trade of the Netherlands, Belgium and Singapore leaves out part of what
   passes through, and arms trade is understated.
 - Which customs heading belongs to which good is an authored choice in `scripts/build_economy_trade.py`.
@@ -781,8 +792,9 @@ Prices are kept every four weeks for four years. On the first day there is no pa
 Not in the model yet: land tax and dividends to foreign owners.
 
 The published use of a good can cost a business more than it earns, as crude oil did in half of the refineries. The opening
-then has it use no more than 90%† of what it makes pays for. One refinery business in ten still opens with a loss, and the world trades
-4% less crude oil than the published figures say once their two sides are made equal.
+then has it use no more than 95%† of what it makes pays for. Refineries run almost by themselves, so they open with a third† of the
+people that other works of the same sales have, and where freight and duties still eat up the margin they use a little less crude oil.
+What a country keeps of its crude oil is refined there, whether the list of refinery output names it or not. REFINERIES
 
 The first week makes within 10% of the published GDP in 165 of 182 countries and within 25% in 13 more. Four make more than
 that: Palestine, Equatorial Guinea, Lesotho and Timor-Leste, the last almost twice as much.
