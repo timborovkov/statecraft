@@ -251,8 +251,15 @@ impl World {
                 spelled(r.since)
             ));
         } else {
-            // The card lists the cause and the answers so far by itself, in `so_far`.
+            // The card lists the cause and the answers so far by itself, in `so_far`. A
+            // figure given there as the cause is not news on the first card.
+            let cause = run
+                .filter(|r| r.chapter == 0)
+                .and_then(|r| r.cause.as_ref());
+            let shown = cause.and_then(|x| x.level.map(|_| chain.shown));
+            let told = |f: &&If| matches!(f, If::Over(g, _) | If::Under(g, _) if Some(*g) == shown);
             let facts = chain.cause.iter().chain(chain.drive.iter().map(|(f, _)| f));
+            let facts = facts.filter(|f| !told(f));
             for words in facts.filter_map(|f| self.fact_words(content, id, *f)) {
                 if said.len() < 2 && !said.contains(&words) {
                     said.push(words);
