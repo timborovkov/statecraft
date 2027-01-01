@@ -137,7 +137,7 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 | United States | 150 | The surplus back, towards the debt or into works; a free or a guarded internet; open doors or a tariff; insurance or work; leading the world or coming home; more forces or fewer. |
 | Britain | 53 | The City or the workshops, open or counted borders, one parliament or several, Europe, Washington or neither. |
 | France | 51 | National champions or a lighter state, the suburbs, a longer or a new republic, a European power or an independent one. |
-| Germany | 150 | Shorter benefits or a guarantee; the large car makers or the small workshops; wind or Russian gas, and the atom in or out; lights in a few eastern cities or a bus to every village; deeper union or a tighter purse; civilian power or rearmament. |
+| Germany | 139 | Shorter benefits or a guarantee; the large car makers or the small workshops; wind or Russian gas, and the atom in or out; lights in a few eastern cities or a bus to every village; deeper union or a tighter purse; civilian power or rearmament. |
 | Russia | 150 | Who owns oil and metals: the state, loyal tycoons or whoever bids most; pipes to Europe or to Asia; works kept running or closed; central rule or real federation; Europe or the near abroad; a mass army or a small one. |
 | China | 145 | The market or the plan, the coast or the west, joint ventures or open assembly, rights for migrants or the household register, village votes or discipline, a quiet or a proud rise. |
 | India | 150 | One market written in the capital or states that compete; small looms or large mills; dams or village ponds; many faiths or the majority; reserved places or marks alone; Washington or Moscow; restraint or more tests; the sea or the mountains. |
@@ -182,7 +182,7 @@ legitimacy, or under elections.
 
 ## Large plans
 
-China (145 focuses), the United States, Russia, India and Germany (150 each) have a large plan. Such a plan is divided into six arcs instead of the five parts
+China (145 focuses), the United States, Russia and India (150 each) and Germany (139) have a large plan. Such a plan is divided into six arcs instead of the five parts
 of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question decides
 which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for, in Russia who owns the country, in India whether the capital or the states set the pace, in Germany what work is worth.
 
