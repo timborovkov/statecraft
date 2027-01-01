@@ -9,6 +9,9 @@ pub const ECO_YEAR: u32 = 52;
 /// Weeks of spending that a Treasury likes to have in hand.
 pub const ECO_TREASURY_WEEKS: i64 = 8;
 
+/// Thousandths of trade kept away from which merchants cannot bring more by paying for it. Dearer
+/// freight keeps some away as well, but ships still sail. AUTHORED.
+const BLOCKADE: i64 = 100;
 impl EcoState {
     pub(super) fn after_week(&mut self, pops: &mut dyn EcoPops) {
         for p in &mut self.places {
@@ -137,8 +140,9 @@ impl EcoState {
                     l.exports[g] += unsold.max(0) / 4;
                 }
                 // Nor does a works wait years for a good that nobody at home makes: what is missing is
-                // fetched where it costs clearly less.
-                if buying > 500 && l.market == *code && l.imports[g] < home.buys[g] {
+                // fetched where it costs clearly less, unless a blockade is what keeps it away.
+                let open = l.border.blocked < BLOCKADE && l.market == *code;
+                if buying > 500 && open && l.imports[g] < home.buys[g] {
                     l.imports[g] = (l.imports[g] - unsold.min(0) / 4).min(home.buys[g]);
                 }
                 pays[g] = [buying > 1000, selling > 1000];

@@ -518,7 +518,7 @@ tariff on top. What the staff of the centres can carry limits the total: trade b
 goods with the smallest gain in price go first. Merchants bring most of their own supplies, so an empty market at home does not stop imports.
 Trade keeps its share of a market that grows. A twentieth of what a market sells stays there, or less where people at home use less:
 nearly all the nickel of Cuba leaves. Where imports are clearly cheaper than what is at home and orders go unmet, a quarter of what is missing
-is fetched from abroad each week, as a quarter of unsold goods leaves where the world pays clearly more. Before, a country that had never
+is fetched from abroad each week unless a blockade stops ships, as a quarter of unsold goods leaves where the world pays clearly more. Before, a country that had never
 bought cotton began with almost nothing and waited years for it.
 
 **Customs unions.** Members bound by a customs union share one market: one price for each good, one exchange rate towards
