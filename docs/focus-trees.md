@@ -4,7 +4,8 @@
 
 Thirty-six countries of the [grand-strategy campaign](grand-strategy.md) have a plan of
 their own: the 24 written by hand and twelve [built from tables](world-countries.md). The
-other 138 share one. A plan replaces the shared agenda list of earlier builds; the ids of that
+other 138 get [a plan put together from parts](#plans-made-of-parts) that suit what they are and
+live on. All follow [one structure](#one-structure-for-every-country). A plan replaces the shared agenda list of earlier builds; the ids of that
 list still work in orders and saves.
 
 The starting points (an ageing Japan, a divided Korea, an epidemic in South Africa,
@@ -74,11 +75,48 @@ Focuses and missions can also ask for facts of the [economy](economy.md): the sh
 output, exports or imports, how far the country depends on its largest seller of a group of goods, and
 whether a certain building is running.
 
+## One structure for every country
+
+All 174 playable countries follow the same rules. None of them names a country.
+
+1. **The situation selects the parts.** Provinces, people, trade, neighbours, debt and the system of rule are
+   scored for every government in the same way. The highest score brings its part, on the first day and again as
+   the campaign goes on.
+2. **Shared conditions and rewards act.** Every focus, letter and spirit is made of the same conditions and
+   rewards. A new kind has to be useful in more than one plan.
+3. **Names, texts and numbers are data.** A part speaks of a country's own provinces, neighbours and goods, and
+   asks for goals that start from its own figures.
+
+138 countries have a plan made of parts from the first day. The 36 others open with a longer plan written for them.
+That plan is data in the same form and stands where the parts would stand, so they begin without any. It notes
+which system of rule and which troubles it was written for. When another system of rule or another heavy trouble
+comes, the country gets the same part as everybody else.
+
 ## Plans made of parts
 
-A plan can be written as one tree or put together from parts, one for each of these: the situation, the
-region, one or two things the country lives on, its system of rule, and its largest trouble. Where two
-parts meet, further focuses can open. Texts name the country's own provinces, neighbours and goods.
+There is one part for each of these: the situation, the region, two things the country lives on, its system of
+rule, its people, and its largest trouble. Where two parts meet, further focuses can open. Texts name the country's
+own provinces, neighbours and goods.
+
+Everyone keeps the shared trunk and the three goals of the country's table; 50 parts and 41 meetings of two parts
+fill the rest:
+
+| Part | How many | Read from |
+|---|---|---|
+| Situation | 8 | Table of the country, later civil war, unrest and what is left of its oil |
+| Region | 12 | Where it lies |
+| What it lives on (two) | 11 | What it really sells abroad, and where its people work |
+| Government | 6 | Its system of rule, and whether democracy is old or new |
+| People | 7 | Who is young, old, from abroad, out of work, on the fields or without school, and how much of the country lives in one city |
+| Trouble | 6 | War and revolt, restive provinces, debt, deaths from disease, cold neighbours, else the weather |
+
+So Chad plans for a landlocked cotton country with a restive region under one strong leader, Jamaica for an
+indebted island of bauxite and hotels, and Laos for forests and sewing halls under one party. In 2000 no two of the
+138 countries have the same parts.
+
+The government part changes on the day the system of rule changes. The others are looked at once a year, and
+a new one must fit clearly better, so one bad harvest changes nothing. A trouble whose work is done makes room
+for the next. Campaigns saved before the parts keep the shared plan they began with.
 
 When the country changes, a part can be exchanged. What was finished stays in the record, work that no
 longer exists ends with the usual price, and the spirits of the old part go with it. The save keeps the
@@ -190,7 +228,7 @@ from a few runs, not guarantees.
 
 ## Limits
 
-- Regional states have no trees.
+- States that nobody can play have no trees.
 - War goals, nuclear programmes and laws beyond the present statutes are not part of the
   trees. New kinds of condition and reward are single entries in `FocusCondition` and
   `FocusReward`.
@@ -217,4 +255,26 @@ today, `focus_plan` only the opening plan, and `World::focus_exchange` changes t
 with `.within(days)`, and `.lost(&["mission"])` opens a focus when it is missed. `focus/trial.rs` holds a
 small plan for tests that uses all of this.
 
-Waiting for later work: know-how and national specialities as rewards ([#87](https://github.com/timborovkov/statecraft/issues/87), [#88](https://github.com/timborovkov/statecraft/issues/88)).
+A mission shared by several countries must not ask one for what it has long had and another for what it can
+never reach. `Sells("@ore", GOAL)` therefore takes its goal from the country: a little more than on the day the
+plan was written. Shares of exports, output at home, people in the mines, debt, jobs, schooling and a cold
+neighbour's opinion work this way. `{ore_goal}` says the number in the text. The goal is saved with the plan and
+stays where it was set. Goals for exports have a second way, because a small country may never sell much of a good:
+making more of it for itself, or work for more people.
+
+The same holds for what a mission states for everybody, such as legitimacy of fifty. Where a country has reached
+all of it on the day the part comes, the mission would be a present. `focus/further.rs` then raises the first figure
+that can rise (prestige, trade agreements, legitimacy, approval, unrest or relations) from where the country stands,
+and the text says so. This figure too is saved with the plan and stays. Put a condition with such a figure into
+every mission of a part.
+
+The parts are in `trees/parts/`, one file for each kind. `focus/choose.rs` scores them against the country and
+finds its names; no rule there names a country, and a new part needs a score in the same place. `focus/ground.rs`
+describes the country: from the table where it has an entry, and otherwise from its provinces, people and money
+alone, so the choice needs no entry. The tests in
+`focus/part_checks.rs` go over all 138 countries: every part is used, every promise is possible, every choice
+costs somebody something. `SHOW_PARTS=1 cargo test -p sim-core --lib every_country_gets_parts -- --nocapture`
+lists who has what.
+
+Waiting for later work: a country born during a campaign would get its parts on its first day, but the game does not
+make such a country playable yet ([#59](https://github.com/timborovkov/statecraft/issues/59)); know-how and national specialities as rewards ([#87](https://github.com/timborovkov/statecraft/issues/87), [#88](https://github.com/timborovkov/statecraft/issues/88)).

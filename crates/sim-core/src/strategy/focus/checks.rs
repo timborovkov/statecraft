@@ -1,4 +1,5 @@
 //! Checks over the authored trees. Everything here runs against every country.
+use super::part_checks::part_plans;
 use super::rewards::FocusDelivery;
 use super::*;
 
@@ -13,14 +14,16 @@ fn campaign(player: &str) -> (Content, World) {
     let world = World::new(&content, CountryId(player.into()), 2000).unwrap();
     (content, world)
 }
-/// One opening with every playable country, for checks that try many things in it.
-fn every_country() -> &'static (Content, World) {
-    static WORLD: std::sync::OnceLock<(Content, World)> = std::sync::OnceLock::new();
-    WORLD.get_or_init(|| {
-        let content = Content::grand_strategy_world().unwrap();
-        let world = World::new(&content, CountryId("TCD".into()), 2000).unwrap();
-        (content, world)
-    })
+/// Every country on the plan of its table, as in campaigns from before the parts.
+fn without_parts(world: &mut World) {
+    let ids: Vec<CountryId> = world.st().nations.keys().cloned().collect();
+    for id in ids {
+        if world.focus_record(&id).is_some_and(|r| r.brief.is_some()) {
+            let record = world.focus_record_mut(&id);
+            record.brief = None;
+            record.spirits.clear();
+        }
+    }
 }
 fn plan_of(tree: &FocusTree) -> (CountryId, &'static FocusPlan) {
     let id = CountryId(tree.country.into());
@@ -40,7 +43,7 @@ fn default_plans() -> impl Iterator<Item = (CountryId, &'static FocusPlan)> {
         .map(plan_of)
 }
 fn plans() -> impl Iterator<Item = (CountryId, &'static FocusPlan)> {
-    own_plans().chain(default_plans())
+    own_plans().chain(default_plans()).chain(part_plans())
 }
 fn every_reward(plan: &FocusPlan) -> Vec<(&'static str, FocusReward)> {
     let focuses = plan
@@ -199,13 +202,20 @@ fn every_other_country_has_the_shared_tree_in_full() {
 fn links_exclusions_and_keys_are_sound() {
     // The full pack knows every place a plan can name.
     let content = Content::grand_strategy_world().unwrap();
-    let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    let mut world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    without_parts(&mut world);
     let rules = content.strategy.as_ref().unwrap();
     let power = |code: &str| rules.nations.iter().any(|n| n.country.0 == code);
     let place = |code: &str| power(code) || rules.minor(code).is_some();
+    let parted = &part_checks::opening().1;
     for (id, plan) in plans() {
+        let world = if plan.homes.is_empty() {
+            &world
+        } else {
+            parted
+        };
         for f in &plan.focuses {
-            for k in f.all.iter().chain(f.any).chain(f.not) {
+            for k in f.all.iter().chain(f.any).chain(f.not).chain(f.lost) {
                 assert!(plan.focus(k).is_some(), "{} points at {k}", f.id);
                 assert_ne!(*k, f.id);
             }
@@ -336,6 +346,10 @@ fn reachable(plan: &FocusPlan, regime: &Regime) -> BTreeSet<&'static str> {
         for k in f.all {
             now = way(plan, regime, k, &now)?;
         }
+        if !f.lost.is_empty() {
+            // The mission has to be open before it can be missed.
+            now = f.lost.iter().find_map(|k| way(plan, regime, k, &now))?;
+        }
         if f.any.is_empty() {
             return Some(now);
         }
@@ -378,6 +392,7 @@ fn enough_focuses_are_open_to_reach_the_later_ones() {
                 let ready = |done: &BTreeSet<&str>, f: &NationalFocus| {
                     !done.contains(f.id)
                         && open.contains(f.id)
+                        && f.lost.is_empty()
                         && f.open.iter().all(|c| c.fits_rule(&regime))
                         && f.all.iter().all(|k| done.contains(k))
                         && (f.any.is_empty() || f.any.iter().any(|k| done.contains(k)))
@@ -430,8 +445,13 @@ fn every_focus_can_be_reached_under_some_rule() {
             .map(|f| f.id)
             .collect();
         assert!(lost.is_empty(), "{id:?} cannot reach {lost:?}");
-        // Elections and their absence lead to different plans.
-        assert!(trees.len() >= 2, "{id:?} has one tree for every rule");
+        // Elections and their absence lead to different plans. Where a plan is made of parts,
+        // the part for the government is exchanged instead.
+        let parts = !plan.homes.is_empty();
+        assert!(
+            parts || trees.len() >= 2,
+            "{id:?} has one tree for every rule"
+        );
     }
 }
 
@@ -457,12 +477,15 @@ fn a_bill_in_the_plan_suits_the_rule_it_is_offered_under() {
 /// Kinds of reward that did something, and rewards that did nothing.
 type Tried = (BTreeMap<String, u32>, Vec<String>);
 /// Try each reward of a list on a fresh world.
-fn try_rewards(id: &CountryId, list: &[(&'static str, FocusReward)]) -> Tried {
+fn try_rewards(id: &CountryId, parts: bool, list: &[(&'static str, FocusReward)]) -> Tried {
     let mut seen: BTreeMap<String, u32> = BTreeMap::new();
     let mut silent = vec![];
-    let (content, world) = every_country();
+    let (content, world) = part_checks::opening();
     let mut fresh = world.clone();
     fresh.player = id.clone();
+    if !parts {
+        without_parts(&mut fresh);
+    }
     // Room to move in both directions.
     fresh.nation_mut(id).prestige = 50;
     let mut all = fresh.clone();
@@ -493,6 +516,8 @@ fn try_rewards(id: &CountryId, list: &[(&'static str, FocusReward)]) -> Tried {
                             | FocusReward::Treaty(..)
                             | FocusReward::Embassy(_)
                             | FocusReward::JoinOrg(_)
+                            | FocusReward::Method(..)
+                            | FocusReward::Duty(..)
                     ),
                     "{id:?} {owner}: {shown}"
                 );
@@ -512,20 +537,29 @@ fn try_rewards(id: &CountryId, list: &[(&'static str, FocusReward)]) -> Tried {
 }
 #[test]
 fn every_reward_changes_the_world_it_promises_to_change() {
+    // What several countries share is tried in the first of them.
+    let mut tried: BTreeSet<&str> = BTreeSet::new();
     let mut work = vec![];
     for (id, plan) in plans() {
-        // Handed out in lots, so that no thread waits for the longest plan.
-        work.extend((every_reward(plan).chunks(24)).map(|l| (id.clone(), l.to_vec())));
+        let parts = !plan.homes.is_empty();
+        let list: Vec<_> = (every_reward(plan).into_iter())
+            .filter(|(owner, _)| !parts || !tried.contains(owner))
+            .collect();
+        if parts {
+            tried.extend(list.iter().map(|(owner, _)| *owner));
+        }
+        // Handed out in small lots, so that no thread waits for the longest plan.
+        work.extend(list.chunks(24).map(|l| (id.clone(), parts, l.to_vec())));
     }
     let next = std::sync::atomic::AtomicUsize::new(0);
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
     let found: Vec<Tried> = std::thread::scope(|s| {
         let run = || {
             let mut out = vec![];
-            while let Some((id, list)) =
+            while let Some((id, parts, list)) =
                 work.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
             {
-                out.push(try_rewards(id, list));
+                out.push(try_rewards(id, *parts, list));
             }
             out
         };
@@ -641,6 +675,19 @@ fn trial_brief(government: &str) -> FocusBrief {
         ("crop", "fibres"),
         ("crop_name", "cotton"),
         ("maker", "textile_mill"),
+        ("ore_goal", "22"),
+        ("fuel_goal", "1"),
+        ("meat_goal", "1"),
+        ("machine_tools_goal", "1"),
+        ("fuel_home_goal", "10"),
+        ("meat_home_goal", "90"),
+        ("machine_tools_home_goal", "10"),
+        ("mine_goal", "40"),
+        ("debt_goal", "60"),
+        ("thaw_goal", "5"),
+        ("idle_goal", "10"),
+        ("fields_goal", "50"),
+        ("taught_goal", "40"),
     ];
     let words = words.map(|(k, w)| (k.to_string(), w.to_string()));
     FocusBrief::new(vec![government.into(), "trial_mines".into()], words.into())

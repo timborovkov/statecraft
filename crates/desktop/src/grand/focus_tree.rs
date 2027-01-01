@@ -21,7 +21,7 @@ fn across(focuses: usize) -> usize {
 }
 const SIDE: f32 = 30.0;
 /// Below this zoom only the icons remain.
-const WORDS: f32 = 0.52;
+const WORDS: f32 = 0.47;
 
 pub(super) fn focus_order(order: FocusOrder) -> StrategyAction {
     StrategyAction::Focus(order)

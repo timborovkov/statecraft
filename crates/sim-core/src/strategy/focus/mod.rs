@@ -18,9 +18,15 @@ use std::collections::BTreeSet;
 mod ai;
 #[cfg(test)]
 mod checks;
+mod choose;
 mod conditions;
+mod folk;
+mod further;
+mod ground;
 mod modules;
 mod orders;
+#[cfg(test)]
+mod part_checks;
 mod rewards;
 mod runtime;
 mod trees;
@@ -29,6 +35,7 @@ mod trial;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use folk::*;
 pub use modules::*;
 pub use rewards::*;
 pub use trees::{default_focus_trees, focus_trees};

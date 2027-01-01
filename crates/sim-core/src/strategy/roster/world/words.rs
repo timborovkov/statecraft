@@ -17,29 +17,70 @@ pub(in crate::strategy) enum WorldSituation {
     Young,
     Middle,
 }
+/// The part of the world a place lies in, by its region and where it stands in tenths of a
+/// degree, longitude first.
+pub(in crate::strategy) fn world_area(
+    region: &str,
+    [east, north]: [i64; 2],
+    planned: bool,
+) -> &'static str {
+    match region {
+        "africa" if east >= 290 && north > -130 => "east_africa",
+        "africa" if east < 0 || east < 140 && north > 45 => "west_africa",
+        "africa" => "south_central_africa",
+        "caribbean" | "north_america" => "caribbean",
+        "latin_america" => "south_america",
+        "south_asia" | "southeast_asia" => "monsoon",
+        "oceania" | "east_asia" => "pacific",
+        "eurasia" if east >= 400 => "steppe",
+        "eurasia" => "east_europe",
+        "europe" if planned => "east_europe",
+        "europe" => "west_europe",
+        "north_africa" => "north_africa",
+        _ => "middle_east",
+    }
+}
+/// Thousandths of output that rents from oil, gas and other finds bring before a rich country
+/// counts as living on them.
+const LIVES_ON_RENTS: i64 = 200;
 pub(super) fn situation(land: &Land) -> WorldSituation {
-    let planned = member("cis", land.code)
-        || [
-            "EST", "LVA", "LTU", "CZE", "SVK", "HUN", "ROU", "BGR", "ALB", "SRB", "HRV", "SVN",
-            "BIH", "MKD", "MNG",
-        ]
-        .contains(&land.code);
+    let oil = economy::oil(land) >= 9;
     if land.tension >= 3 {
         WorldSituation::Broken
-    } else if economy::oil(land) >= 9 && land.wealth < 3
-        || member("gcc", land.code)
-        || land.code == "BRN"
+    } else if oil && land.wealth < 3
+        || land.wealth == 3 && land.stat("resource_rents_permille") >= LIVES_ON_RENTS
     {
         WorldSituation::OilState
-    } else if planned {
+    } else {
+        settled_situation(land)
+    }
+}
+pub(super) fn settled_situation(land: &Land) -> WorldSituation {
+    world_situation(
+        planned_before(land.code),
+        land.wealth,
+        land.near.is_empty(),
+        land.people,
+        land.coast(),
+    )
+}
+/// What shapes a country in which nobody fights and little oil flows.
+pub(in crate::strategy) fn world_situation(
+    planned: bool,
+    wealth: usize,
+    alone: bool,
+    people: i64,
+    coast: bool,
+) -> WorldSituation {
+    if planned {
         WorldSituation::AfterPlan
-    } else if land.wealth == 3 {
+    } else if wealth == 3 {
         WorldSituation::RichAndCalm
-    } else if land.near.is_empty() || land.people < 2_000_000 && land.coast() {
+    } else if alone || people < 2_000_000 && coast {
         WorldSituation::Island
-    } else if !land.coast() {
+    } else if !coast {
         WorldSituation::Inland
-    } else if land.wealth == 0 {
+    } else if wealth == 0 {
         WorldSituation::Young
     } else {
         WorldSituation::Middle

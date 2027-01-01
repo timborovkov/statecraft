@@ -23,6 +23,7 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 ### Simplifications
 
 - Money is counted in whole millions and the economic rules need an economy of at least one billion dollars. Smaller ones are raised to that floor; the fact in the pack says so, and the menu, the dossier and the finance page mark output and debt as estimated.
+- Whether an economy was planned until about 1990 is a list in the table with its source. A rich country counts as an oil state when rents from oil, gas and other finds are at least a fifth of its output; other countries when they pump at least 0.9 percent of the oil of all smaller states together.
 - Somalia opens without a central government, under a collective leadership, in civil war. Afghanistan opens under the Taliban.
 - Yugoslavia is one country with Montenegro and Kosovo as provinces of their own, Kosovo in three parts. Nothing keeps it together or breaks it up.
 - Governments elected in 1999 that had not taken office yet do so on their day: Alfonso Portillo in Guatemala on 14 January 2000 and Jorge Batlle in Uruguay on 1 March 2000, with the new chambers. A change of government before that day cancels the date.
@@ -30,7 +31,7 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 
 ## National focus tree
 
-Twelve of these countries have a [tree of their own](focus-trees.md#the-36-plans): Spain, the Netherlands, Sweden, Greece, Yugoslavia, Mexico, Argentina, Indonesia, Vietnam, Ethiopia, DR Congo and Kazakhstan. The other 138 share one tree. The trunk and about 27 further focuses are the same; a chapter of five focuses, the opening burden and the motto follow the situation: war, oil, end of central planning, high income, island, landlocked, young and poor, middle income. The three goals of the country's own table are steps of the tree. A tree of its own replaces it country by country.
+Twelve of these countries have a [tree of their own](focus-trees.md#the-36-plans): Spain, the Netherlands, Sweden, Greece, Yugoslavia, Mexico, Argentina, Indonesia, Vietnam, Ethiopia, DR Congo and Kazakhstan. The other 138 have a [plan put together from parts](focus-trees.md#plans-made-of-parts): their situation, their region, the two things they live on, their system of rule, their people and their largest trouble, with their own provinces, neighbours and goods in the texts. The three goals of the country's own table are steps of every plan. A tree of its own replaces it country by country. Campaigns saved earlier keep the shared tree they began with.
 
 ## Choosing one
 
@@ -65,4 +66,4 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Not there yet
 
-Focus trees of their own for the other 138, stories of their own, and independence of several provinces together.
+Focus trees written by hand for the other 138, stories of their own, and independence of several provinces together.

@@ -366,7 +366,7 @@ impl World {
             R::Method(kind, way) => {
                 let what = kind_name(kind);
                 match self.focus_method(id, kind, way) {
-                    Some(Way::Used) => format!("{what}: {} is the rule already", way.to_lowercase()),
+                    Some(Way::Used) => format!("{what}: {} is the rule already, 12 of cash instead", way.to_lowercase()),
                     Some(Way::Unknown(needs)) => format!(
                         "New way of working in {what}: {}. Waits up to three years for this technology: {}",
                         way.to_lowercase(),
@@ -643,7 +643,8 @@ impl World {
                     let economy = &mut self.st_mut().economy;
                     economy.order_method(&id.0, k, group, method);
                 }
-                Some(Way::Used) => {}
+                // Nothing to refit: the money is free, as where a site finds no room.
+                Some(Way::Used) => plain(self, EffectKind::Cash, 12, None),
                 _ => return Later,
             },
             R::Duty(good, come, leave) => {

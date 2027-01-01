@@ -59,6 +59,10 @@ PARTY = ["name", "leader", "ideology", "economic", "social", "seats", "governing
 
 # Where the head of state ruled although the constitution names a prime minister.
 RULED_BY_HEAD = "TGO TCD TUN MRT SYR YEM RWA DZA SEN GNB LAO KGZ".split()
+# Economies that were planned until about 1990; the table names the source.
+FORMERLY_PLANNED = (
+    "ALB ARM AZE BGR BIH BLR CZE EST GEO HRV HUN KAZ KGZ LTU LVA MDA MKD MNG POL ROU RUS SRB SVK SVN TJK TKM UKR UZB"
+).split()
 # Judgements changed after the tables were read together.
 TENSION = {"COL": 2}
 # The World Bank counts these apart, but in 2000 they were one state. Output is added
@@ -223,6 +227,8 @@ def main():
     out = {
         "note": "Countries of 1 January 2000 that are built from data. Politics were read page by page in December 2026; `economic`, `social`, `tension` and ideologies are judgements. Each figure is [value, quality, year].",
         "sources": {
+            "formerly_planned": "economies that the IMF counted as in transition in 2000, in Europe and the former Soviet Union, as listed at https://en.wikipedia.org/wiki/Transition_economy (read 31 December 2026); "
+            "Azerbaijan as a member of the Commonwealth of Independent States and Mongolia as a former member of Comecon are added by judgement",
             "politics": "the pages in each country's political_sources",
             "stats": "World Bank, World Development Indicators through api.worldbank.org, read 24 December 2026",
             "TWN": politics["TWN"]["population_gdp_source"]
@@ -230,6 +236,7 @@ def main():
             "people": "data/population-2000.json",
         },
         "series": {k: s for k, (s, _) in SERIES.items()} | {"power": "EG.ELC.*.ZS: coal, oil, gas, nuclear, hydro, other renewables in thousandths"},
+        "formerly_planned": FORMERLY_PLANNED,
         "countries": rows,
         "missing": missing,
     }

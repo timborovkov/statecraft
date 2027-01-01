@@ -43,6 +43,61 @@ pub(super) fn tree(plan: &'static WorldPlan) -> FocusTree {
         letters: LETTERS,
     }
 }
+/// The part of a plan made of parts that never changes. Its parts bring everything else.
+pub(super) fn base(plan: &'static WorldPlan) -> FocusTree {
+    let mut own = goals(plan);
+    for (f, cost) in own.iter_mut().zip(GOAL_COSTS) {
+        f.more = cost;
+    }
+    bare(plan.code, plan.situation, keep(own))
+}
+/// The same for a country without an entry in the table, such as one that came into being
+/// during a campaign: it has no goals of its own yet.
+pub(super) fn newborn() -> FocusTree {
+    bare("", WorldSituation::Young, &[])
+}
+fn bare(
+    country: &'static str,
+    situation: WorldSituation,
+    own: &'static [crate::strategy::NationalFocus],
+) -> FocusTree {
+    let chapter = chapter(situation);
+    FocusTree {
+        country,
+        motto: chapter.motto,
+        limbs: chapter.limbs,
+        trunk: CORE,
+        own,
+        late: FocusLate {
+            focuses: &[],
+            spirits: &[],
+            letters: &[],
+        },
+        spirits: &[],
+        letters: &[],
+    }
+}
+/// What each of the three goals asks for in return.
+const GOAL_COSTS: [&[crate::strategy::FocusReward]; 3] = [
+    &[R::Loyalty(-2)],
+    &[R::Gain(E::Cash, -12)],
+    &[R::Gain(E::Cash, -20)],
+];
+#[rustfmt::skip]
+const CORE: [crate::strategy::FocusTrunk; 12] = [
+    local("Every Ministry's Books", "The treasury in {capital} reviews what each ministry earns, spends and hides. Clerks resent it.", &[R::Group(G::CivilService, -4)]),
+    local("Light in {second}", "Repairs, new generators and fewer losses in the grid.", &[R::Gain(E::Cash, -15)]),
+    local("The Grain Reserve", "Full stores carry the country through a poor harvest. An empty purse is the price.", &[R::Gain(E::Cash, -12)]),
+    local("Sellers Sent Abroad", "Trade offices and credit help firms win customers. Wages must not rise.", &[R::Group(G::Labour, -4)]),
+    local("Open Budgets", "Budgets and contracts are published. Those who lived from the dark ones complain.", &[R::Loyalty(-3)]),
+    local("Exams for Officials", "Posts go by examination and pay arrives on time, which costs money every month.", &[R::Gain(E::Cash, -12)]),
+    local("The First Safety Net", "Basic health care and support for the poorest homes, beginning in {poorest}.", &[R::Gain(E::Cash, -20)]),
+    local("New Embassies", "More posts abroad and trained staff, first of all for {near_name}.", &[R::Gain(E::Cash, -10)]),
+    local("Guests in {capital}", "The capital hosts conferences. Roads are closed and hotels are full.", &[R::Gain(E::Cash, -12)]),
+    local("The Listening Room", "A small unit follows messages that concern the country's safety, and some that do not.", &[R::Group(G::Civic, -5)]),
+    local("Counting Every Rifle", "People, weapons and supplies are checked against the lists. Some officers cannot explain the difference.", &[R::Group(G::Security, -4)]),
+    local("One Staff for All Forces", "One command plans for all branches. Several commanders lose their kingdoms.", &[R::Loyalty(-4)]),
+];
 fn keep<T>(list: Vec<T>) -> &'static [T] {
     Vec::leak(list)
 }

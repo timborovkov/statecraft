@@ -95,7 +95,7 @@ impl World {
                     self.nation_mut(id).capacity_changes.push(change);
                 }
                 E::Cash => {
-                    let amount = self.bps(content, id, v);
+                    let amount = self.share_in_cash(content, id, v);
                     if amount >= 0 {
                         self.strategy_receive(id, amount, source);
                     } else {
