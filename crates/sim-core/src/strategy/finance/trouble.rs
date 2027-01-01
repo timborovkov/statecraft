@@ -229,9 +229,11 @@ impl World {
         p.next_rescue = CampaignDay::new(day.units() + 730);
         let f = self.fin_mut();
         f.panic = (f.panic + 4).min(100);
-        let grade = self.purse(id).rating - 2;
+        // Two steps down, but not into default, and never up for a country that is there.
+        let now = self.purse(id).rating;
+        let grade = (now - 2).max(now.min(1));
         self.event(id, true, text.to_string());
-        self.set_rating(content, id, grade.max(1));
+        self.set_rating(content, id, grade);
         let place = name(content, id);
         self.world_news(
             &[id],

@@ -952,3 +952,24 @@ fn goodwill_for_a_loan_follows_its_size_and_cannot_be_farmed() {
         no(&mut world, &content, forgive, "once a year");
     }
 }
+#[test]
+fn leaving_a_rescue_never_raises_a_rating() {
+    for (rating, after) in [(0, 0), (1, 1), (2, 1), (6, 4)] {
+        let (content, mut world) = campaign("BRA");
+        purse(&mut world, "BRA").rating = 1;
+        ok(&mut world, &content, FinanceOrder::AskRescue);
+        let me = id("BRA");
+        let c = &mut **world.countries.get_mut(&me).unwrap();
+        c.legislative_support = 100;
+        ok(
+            &mut world,
+            &content,
+            FinanceOrder::AnswerRescue {
+                answer: RescueAnswer::Accept,
+            },
+        );
+        purse(&mut world, "BRA").rating = rating;
+        ok(&mut world, &content, FinanceOrder::LeaveRescue);
+        assert_eq!(mine(&world).rating, after, "from {rating}");
+    }
+}
