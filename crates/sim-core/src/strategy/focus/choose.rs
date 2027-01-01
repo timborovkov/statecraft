@@ -652,6 +652,9 @@ impl World {
             self.focus_first_parts(content, &id);
             // Partners can write their contract from the first day.
             self.contract_daily(&id);
+            if self.two_unions(&id).is_none() {
+                self.unions_month(&id);
+            }
         }
     }
     fn focus_first_parts(&mut self, content: &Content, id: &CountryId) {

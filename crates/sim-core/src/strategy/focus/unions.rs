@@ -138,7 +138,7 @@ mod tests {
         let mut world = World::new(&content, CountryId("URY".into()), 2000).unwrap();
         let ids: Vec<_> = world.countries.keys().cloned().collect();
         for id in &ids {
-            world.unions_month(id);
+            // The page shows both scales from the first day.
             let both = world.asks_at_home(id) > 0 && world.in_customs_union(id);
             assert_eq!(world.two_unions(id).is_some(), both, "{}", id.0);
         }
