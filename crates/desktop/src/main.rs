@@ -17,6 +17,7 @@ mod commitments;
 mod console;
 mod constitutions;
 mod consumption;
+mod cut;
 mod demographics;
 mod diplomacy;
 mod elections;
