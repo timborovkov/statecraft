@@ -123,6 +123,79 @@ impl World {
             Call::Fever(id, full) => self.fever_card(content, id, full),
         }
     }
+    /// Why a card about a disaster or an epidemic has come, and why now or why it can wait.
+    pub(in crate::strategy) fn shock_why(
+        &self,
+        content: &Content,
+        d: &PendingDecision,
+    ) -> Option<String> {
+        let me = &self.player;
+        let (id, full) = match read_call(&d.event)? {
+            Call::Disaster(id) => return self.disaster_why(content, id, d.waits()),
+            Call::Fever(id, full) => (id, full),
+        };
+        let land = self.st().shocks.outbreak(id)?.lands.get(&me.0)?;
+        let rules = self.protection(me).curb.label().to_lowercase();
+        Some(if full {
+            format!(
+                "At least one in 100,000 people died of it within a week. The disease has been in the country since {}, and the rules are: {rules}.",
+                spelled(land.since)
+            )
+        } else {
+            let room = if d.waits() {
+                format!(
+                    " It waits because {CALLS_A_YEAR} cards like this already came within a year."
+                )
+            } else {
+                String::new()
+            };
+            format!(
+                "Doctors found it on {}. The earlier people meet less, the fewer catch it. The rules are: {rules}.{room}",
+                spelled(d.day)
+            )
+        })
+    }
+    fn disaster_why(&self, content: &Content, id: u64, waits: bool) -> Option<String> {
+        let me = &self.player;
+        let d = self.st().shocks.disaster(id)?;
+        let from = self.asked_from(me);
+        let dry = d.hazard == Hazard::Drought;
+        let mut text = format!(
+            "The {} {} on {}.",
+            d.hazard.label().to_lowercase(),
+            if dry { "began" } else { "struck" },
+            spelled(d.day)
+        );
+        if !self.exceptional(content, d) {
+            text.push_str(&if dry {
+                " It is not exceptional for a country of your size, so the clock runs on.".into()
+            } else {
+                format!(
+                    " In a country of your size a disaster is exceptional from {} dead, so the clock runs on.",
+                    count_text(from)
+                )
+            });
+            return Some(text);
+        }
+        let great = if d.size == 5 {
+            "It is a catastrophe, the highest of five sizes".into()
+        } else if d.dead >= from {
+            format!(
+                "It is exceptional for a country of your size, which it is from {} dead",
+                count_text(from)
+            )
+        } else if dry {
+            format!("It has cost {}% of the harvest", d.loss / 10)
+        } else {
+            "The damage is exceptional for an economy of your size".into()
+        };
+        text.push_str(&if waits {
+            format!(" {great}. It waits because {CALLS_A_YEAR} cards like this already came within a year.")
+        } else {
+            format!(" {great}, so it cannot wait on a list.")
+        });
+        Some(text)
+    }
     fn disaster_card(&self, content: &Content, id: u64) -> Option<StoryCard> {
         let me = &self.player;
         let d = self.st().shocks.disaster(id)?;
