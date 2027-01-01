@@ -24,6 +24,10 @@ pub enum NuclearOrder {
     SetExports {
         exports: NuclearExports,
     },
+    /// Allow or bar new power stations with reactors.
+    SetReactors {
+        reactors: ReactorLaw,
+    },
     Protect {
         ally: CountryId,
         covered: bool,
@@ -141,6 +145,9 @@ impl NuclearOrder {
                 "Exports of nuclear goods: {}.",
                 exports.label().to_lowercase()
             ),
+            Self::SetReactors { reactors } => {
+                format!("Nuclear power: {}.", reactors.label().to_lowercase())
+            }
             Self::SetDoctrine { real, .. } => format!(
                 "New orders for the nuclear forces: {}.",
                 real.label().to_lowercase()
@@ -362,6 +369,9 @@ impl World {
                         }));
                     }
                     NuclearWorkKind::Civil => {
+                        if !n.policy.reactors.allowed() {
+                            return Err(REACTORS_BARRED.into());
+                        }
                         if n.civil >= 98 {
                             return Err("There is no need for more.".into());
                         }
@@ -459,6 +469,21 @@ impl World {
                     }
                     .into(),
                 );
+            }
+            O::SetReactors { reactors } => {
+                if n.policy.reactors == *reactors {
+                    return Err("This is your policy already.".into());
+                }
+                q.influence = 20;
+                q.lines.extend(match reactors {
+                    ReactorLaw::Allowed => {
+                        ["New power stations with reactors can be built again".to_string()].to_vec()
+                    }
+                    ReactorLaw::Barred => vec![
+                        "No power station with a reactor and no growth of the civil industry can be started".into(),
+                        "What is at work or under construction stays".into(),
+                    ],
+                });
             }
             O::Protect { ally, covered } => {
                 let them = self.nuclear_other(content, actor, ally)?;
@@ -1418,6 +1443,7 @@ impl World {
                     self.settle_offences(id, NuclearOffenceKind::Help);
                 }
             }
+            O::SetReactors { reactors } => self.nun_mut(id).policy.reactors = *reactors,
             O::Protect { ally, covered } => {
                 let list = &mut self.nun_mut(id).policy.umbrella;
                 list.retain(|c| c != ally);

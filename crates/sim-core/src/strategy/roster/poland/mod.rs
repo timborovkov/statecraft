@@ -170,11 +170,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::BorrowAndImprove, ResearchFocus::Universities],
         &["industrial_robotics", "cloud_platforms", "electric_vehicles"],
         &["motorway_ring", "rail_network", "science_city"]),
-    habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("POL", 39, CreditSource::GeneralGovernment, 45, 45, 310, 62, 990, BankMandate::Independent),
     currency: currency_of("POL", false, 1600, CurrencySource::WorldBank),
     former_need: 11,
-    sells_energy: false,
 
     forces: KitForces {
         officers: Officers {
@@ -192,9 +190,8 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("DEU", Terrain::Plains, "The Oder front"),
             ("RUS", Terrain::Plains, "The Masurian front"),
         ],
-        winter: true,
     },
-    nuclear: KitNuclear { force: None, civil: 6, treaty: true, test_ban: AccordStage::Member, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 6, sheltered: true },
 
     interests: &[
         interest("POL", InterestKind::SecurityZone, 3, "The eastern border", "Belarus and Lithuania lie between Poland and Russia, and their stability matters.", &["BLR", "LTU"]),

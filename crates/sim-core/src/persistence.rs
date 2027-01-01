@@ -127,7 +127,7 @@ fn decode_save(bytes: &[u8], content: &Content) -> Result<Save, String> {
     ) {
         return Err("Unsupported save version; supported snapshot formats are 2 through 43. The original file is preserved".into());
     }
-    let save: Save = serde_json::from_slice(bytes).map_err(|e| format!("Damaged save: {e}"))?;
+    let mut save: Save = serde_json::from_slice(bytes).map_err(|e| format!("Damaged save: {e}"))?;
     if save.world.rules == 42 && save.schema != 43 {
         return Err("Grand strategy requires snapshot format 43; original file preserved".into());
     }
@@ -331,6 +331,7 @@ fn decode_save(bytes: &[u8], content: &Content) -> Result<Save, String> {
     if save.checksum != save.world.hash() {
         return Err("Save checksum mismatch; try the .bak recovery file".into());
     }
+    save.world.renew_charters();
     save.world.validate(content)?;
     Ok(save)
 }

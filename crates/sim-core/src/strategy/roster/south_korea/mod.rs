@@ -152,11 +152,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::StateChampions, ResearchFocus::BorrowAndImprove],
         &["broadband_networks", "mobile_computing", "grid_batteries"],
         &["rail_network", "great_port", "supercomputer"]),
-    habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("KOR", 16, CreditSource::GeneralGovernment, 20, 50, 400, 58, 230, BankMandate::Independent),
     currency: currency_of("KOR", false, 1440, CurrencySource::WorldBank),
     former_need: 30,
-    sells_energy: false,
 
     forces: KitForces {
         officers: Officers {
@@ -171,9 +169,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Firepower), steps: 1,
         borders: &[],
         fronts: &[("PRK", Terrain::Mountains, "The armistice line")],
-        winter: true,
     },
-    nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Member, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 62, sheltered: true },
 
     interests: &[
         interest("KOR", InterestKind::Rival, 3, "North Korea", "One people, two states and a demilitarised zone four kilometres wide.", &["PRK"]),

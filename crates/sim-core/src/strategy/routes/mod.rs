@@ -18,6 +18,7 @@ mod straits;
 mod views;
 pub use grid::*;
 pub use lines::*;
+pub(in crate::strategy) use network::Coasts;
 pub use network::*;
 pub use orders::*;
 pub use pipelines::*;

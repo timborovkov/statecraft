@@ -296,6 +296,7 @@ impl World {
                 .retain(|e| e.target != b.0);
         }
         self.sever_ties(x, y);
+        self.close_lost_cases();
         let state = self.st_mut();
         if x == &player || y == &player {
             let other = if x == &player { y } else { x };

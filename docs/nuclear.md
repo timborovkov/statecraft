@@ -13,7 +13,7 @@ allies, stationed weapons, struck places and radioactive land.
 | Page | Choices |
 | --- | --- |
 | Triad | Build, modernise or retire land missiles, submarines and bombers; set the alert; improve early warning and missile defence |
-| Policy | Say what the weapons are for, set the budget, secrecy and export controls, promise protection to allies, station weapons with them |
+| Policy | Say what the weapons are for, set the budget, secrecy and export controls, promise protection to allies, station weapons with them, allow or bar new reactors |
 | Launch authority | Decide who may order a launch and whether commanders may answer alone |
 | Doctrine | Declare a doctrine, give officers the same one or another, choose minimum deterrence or war-fighting |
 | Programme | Expand civil nuclear power; begin, hide, announce, hurry, pause or end a weapons programme; take the last step; test |
@@ -128,6 +128,11 @@ nor denied them, and American weapons stationed in allied countries in Europe. N
 nothing, and its status was uncertain. The statement on Iran says only what was publicly established.
 
 No source is cited for a figure, because the game contains none: it has no counts.
+
+Which countries barred new power stations with reactors on 1 January 2000 is in
+[reactor-laws-2000.json](../data/reactor-laws-2000.json), with the act or decision and a source for each: Australia,
+Austria, Denmark, Ireland, Italy, Spain, Sweden and Switzerland. Germany opens without a bar: its coalition had agreed
+in 1998 to end nuclear power, but the ban on new stations came later.
 
 ## What is authored
 

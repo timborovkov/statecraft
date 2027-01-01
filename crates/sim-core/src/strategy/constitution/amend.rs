@@ -118,6 +118,13 @@ impl World {
         if article == Article::Form || !to.suits(&p.regime) {
             return Err("This changes who governs. Prepare a transformation instead.".into());
         }
+        if article == Article::Seats
+            && self.law_in_force(id, LawCategory::Ballot) == Statute::ProportionalBallot
+        {
+            return Err(
+                "The election law demands proportional elections. Change that law first.".into(),
+            );
+        }
         if article == Article::HeadChoice && b.crowned() {
             return Err("The crown is inherited. Change the form of state first.".into());
         }
@@ -554,6 +561,9 @@ impl World {
         if to.article() == Article::Houses {
             let d = content.country(id).expect("country");
             self.polity_mut(id).rebuild_houses(d, to);
+        }
+        if to.article() == Article::Answers {
+            self.follow_answers(id);
         }
         self.fit_laws(id);
         self.refresh_crown(id);

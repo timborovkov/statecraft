@@ -101,6 +101,9 @@ impl World {
         let known = &state.industry.nations[id].research.known;
         let i = source.index();
         match source {
+            PowerSource::Nuclear if self.reactor_law(id) == ReactorLaw::Barred => {
+                return Err(REACTORS_BARRED.into());
+            }
             PowerSource::Nuclear
                 if grid.built[i] == 0
                     && state.nuclear.nations.get(id).is_none_or(|n| n.civil < 10) =>

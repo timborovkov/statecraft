@@ -547,6 +547,29 @@ fn policy(ui: &mut Ui, content: &Content, world: &World, n: &NuclearNation) -> O
     )
     .or(outcome);
 
+    theme::section(ui, "Nuclear power");
+    note(ui, "Whether new power stations with reactors may be built.");
+    outcome = order_choice(
+        ui,
+        content,
+        world,
+        [
+            (ReactorLaw::Allowed, "Allowed", "nuclear_plant"),
+            (ReactorLaw::Barred, "No new reactors", "lock"),
+        ]
+        .into_iter()
+        .map(|(reactors, l, i)| {
+            (
+                act(NuclearOrder::SetReactors { reactors }),
+                l,
+                i,
+                n.policy.reactors == reactors,
+            )
+        })
+        .collect(),
+    )
+    .or(outcome);
+
     if n.armed() {
         theme::section(ui, "Under your protection");
         note(
