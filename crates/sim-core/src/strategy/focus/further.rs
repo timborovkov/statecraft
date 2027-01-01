@@ -23,7 +23,9 @@ fn beyond(c: &FocusCondition, now: i64) -> Option<i64> {
     let goal = match c {
         C::Prestige(_) => now + 5,
         C::TradePartners(_) => now + 1,
-        C::Legitimacy(_) | C::Approval(_) if now < 85 => now + 5,
+        // Few governments stay well liked; the higher, the harder.
+        C::Legitimacy(_) | C::Approval(_) if now < 60 => now + 5,
+        C::Legitimacy(_) | C::Approval(_) if now < 85 => now + 2,
         C::Friend(..) if now < 80 => now + 10,
         // A goal below ten would leave no room for a bad month.
         C::UnrestBelow(_) if now >= 12 => now - (now / 6),
