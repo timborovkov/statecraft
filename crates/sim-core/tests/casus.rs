@@ -4,6 +4,14 @@ use sim_core::*;
 fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
+/// The world of older campaigns, where some countries are still regional states that can be
+/// invaded without a declared war.
+fn small_campaign(player: &str) -> (Content, World) {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id(player), 2000).unwrap();
+    refill(&mut world);
+    (content, world)
+}
 fn state(world: &mut World) -> &mut StrategyState {
     world.strategy.as_mut().unwrap()
 }
@@ -11,7 +19,7 @@ fn st(world: &World) -> &StrategyState {
     world.strategy.as_ref().unwrap()
 }
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id(player), 2000).unwrap();
     refill(&mut world);
     (content, world)
@@ -155,7 +163,7 @@ fn war_without_grounds_costs_more_in_a_parliament_than_under_one_ruler() {
 }
 #[test]
 fn conquest_frightens_neighbours_more_than_the_far_away() {
-    let (content, mut world) = campaign("IND");
+    let (content, mut world) = small_campaign("IND");
     let shares = world.alarm_spread(&content, &id("IND"), "NPL", 20);
     let rise = |code: &str| {
         shares
@@ -453,6 +461,9 @@ fn clashes_come_from_quarrels_and_can_be_answered_three_ways() {
 fn a_strike_is_short_of_war_but_not_free() {
     let (content, mut world) = campaign("IND");
     hate(&mut world, "IND", "MMR");
+    // A call by hotline would settle the affair at once.
+    let theirs = state(&mut world).nations.get_mut(&id("MMR")).unwrap();
+    theirs.influence = 0;
     let strike = TheatreOrder::Strike {
         target: id("MMR"),
         kind: ClashKind::Border,
@@ -462,7 +473,10 @@ fn a_strike_is_short_of_war_but_not_free() {
     assert!(!st(&world).at_war(&id("IND"), &id("MMR")));
     assert!(world.infamy(&id("IND")) > infamy);
     let theirs = world.war_grounds(&content, &id("MMR"), &id("IND"));
-    assert!(theirs.iter().any(|g| g.kind == GroundKind::BorderIncident));
+    assert!(
+        theirs.iter().any(|g| g.kind == GroundKind::BorderIncident),
+        "{theirs:?}"
+    );
     refill(&mut world);
     refused(
         &world,

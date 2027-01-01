@@ -150,19 +150,23 @@ fn ruled_without_parties(land: &Land) -> bool {
 /// The circle that rules where there are no parties.
 fn court(land: &Land) -> (&'static [KitParty], &'static [&'static str]) {
     let (key, name, ideology, society, groups): (_, _, _, _, &'static [Who]) = match land.regime {
+        _ if land.row.circle.is_some() => {
+            let own = land.row.circle.as_ref().expect("just seen");
+            let groups = own.speaks_for.as_slice();
+            (
+                own.key.as_str(),
+                own.name.as_str(),
+                own.ideology.as_str(),
+                40,
+                groups,
+            )
+        }
         Regime::AbsoluteMonarchy => (
             "court",
             "Royal Court",
             "monarchism",
             70,
             &[Who::Faith, Who::CivilService, Who::Business],
-        ),
-        Regime::Military if among(FACTIONS, land.code) => (
-            "factions",
-            "Council of the Factions",
-            "military_nationalism",
-            40,
-            &[Who::Security, Who::Business],
         ),
         Regime::Military => (
             "council",
