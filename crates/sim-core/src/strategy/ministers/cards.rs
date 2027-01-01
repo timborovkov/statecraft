@@ -186,9 +186,8 @@ impl World {
             Matter::Plan(p) => {
                 let m = t.minister(p.post);
                 format!(
-                    "{} has an ambition of {} of 100 and wants something to show for it. {}",
+                    "{} runs this field and has not asked you for it before. {}",
                     m.name,
-                    m.ambition,
                     p.fits.reason()
                 )
             }
