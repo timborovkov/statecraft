@@ -409,7 +409,10 @@ impl World {
         friends.sort();
         for (_, friend) in friends {
             if friend == self.player {
-                if self.fin().requests.is_empty() && self.ai_chance(id, "ask-player", 50) {
+                if self.fin().requests.is_empty()
+                    && self.ai_chance(id, "ask-player", 50)
+                    && self.heard(content, id)
+                {
                     let request = self.st_mut().allocate();
                     let expires = CampaignDay::new(self.day.units() + 45);
                     self.fin_mut().requests.push(LoanRequest {
