@@ -1504,7 +1504,7 @@ fn run() -> Result<(), String> {
             "--developer" => developer = true,
             "--help" | "-h" => {
                 println!(
-                    "headless [--country GBR] [--scenario sandbox|crisis] [--seed 2000] [--days 360] [--interactive] [--verify] [--save FILE] [--load FILE] [--content FILE] [--developer]"
+                    "headless [--country GBR] [--scenario sandbox|crisis] [--seed 2000] [--days 360] [--interactive] [--verify] [--save FILE] [--load FILE] [--content FILE] [--developer]\n\nPlays the same world as the desktop game. --content plays another one from a JSON file.\nExample: headless --country KEN --days 365 --verify"
                 );
                 return Ok(());
             }
@@ -1539,7 +1539,7 @@ fn run() -> Result<(), String> {
     let mut content = if let Some(path) = content_path {
         Content::from_json(&std::fs::read_to_string(path).map_err(|e| e.to_string())?)?
     } else {
-        Content::recommended_bundled()?
+        Content::grand_strategy_world()?
     };
     let mut world = if let Some(path) = load_path {
         if bundled_catalog {
