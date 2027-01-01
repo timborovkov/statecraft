@@ -843,22 +843,36 @@ fn governments_court_old_friends_with_the_same_orders() {
 }
 #[test]
 fn twelve_unattended_years_stay_calm_and_valid() {
-    let (content, mut world) = campaign("CUB");
-    for _ in 0..12 {
-        days(&mut world, &content, 360);
-        world.validate(&content).unwrap();
-    }
-    let u = &st(&world).unions;
-    assert!(u.federations.len() <= 1, "no wave of unions");
-    let joined = u
-        .bonds
-        .values()
-        .filter(|b| b.step >= Some(StateStep::Integrating))
-        .count();
-    assert!(joined <= 1, "no wave of annexation by treaty");
+    let (content, world) = campaign("CUB");
+    let years = |mut world: World| {
+        for _ in 0..12 {
+            days(&mut world, &content, 360);
+            world.validate(&content).unwrap();
+        }
+        let u = &st(&world).unions;
+        assert!(u.federations.len() <= 1, "no wave of unions");
+        let joined = u
+            .bonds
+            .values()
+            .filter(|b| b.step >= Some(StateStep::Integrating))
+            .count();
+        assert!(joined <= 1, "no wave of annexation by treaty");
+        u.records.len()
+    };
+    // One world may see twice as many changes as another, so several count together.
+    let records: Vec<usize> = std::thread::scope(|scope| {
+        let years = &years;
+        let mut runs = vec![scope.spawn(move || years(world))];
+        for seed in [1, 2, 3] {
+            let mut world = World::new(&content, id("CUB"), seed).unwrap();
+            fund(&mut world, "CUB");
+            runs.push(scope.spawn(move || years(world)));
+        }
+        runs.into_iter().map(|r| r.join().unwrap()).collect()
+    });
+    let all: usize = records.iter().sum();
     assert!(
-        u.records.len() <= 14,
-        "statehood changes too often: {:?}",
-        u.records
+        all <= 12 * records.len(),
+        "statehood changes too often: {records:?}"
     );
 }
