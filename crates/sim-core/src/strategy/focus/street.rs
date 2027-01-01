@@ -8,11 +8,16 @@
 use super::*;
 
 /// Pressure at which a crowd gathers, and below which it goes home.
-pub const STREET_FILLS: i32 = 50;
-const GOES_HOME: i32 = 25;
+///
+/// In campaigns of fifteen years a reform that costs people something comes every half year or
+/// so. Higher limits than these were never reached in any of 174 countries.
+pub const STREET_FILLS: i32 = 40;
+const GOES_HOME: i32 = 20;
 /// Weight of a group, in percent of all, for which one point of mood is one point of pressure.
 const USUAL_WEIGHT: i32 = 12;
-const COOLS: i32 = 2;
+/// People blame more than they thank.
+const BLAME: i32 = 3;
+const COOLS: i32 = 1;
 /// A crowd that is left alone: pressure a month, by whether the government is well liked.
 const TIRES: i32 = 7;
 const SWELLS: i32 = 3;
@@ -84,12 +89,11 @@ impl World {
         for r in f.rewards() {
             heat += match r {
                 R::Group(k, v) if gathers(*k) => {
-                    let all = -v * clout[*k as usize] / USUAL_WEIGHT;
-                    // People thank less than they blame.
-                    if *v > 0 { all / 2 } else { all }
+                    let all = -v * clout[*k as usize];
+                    (if *v > 0 { all } else { all * BLAME }) / USUAL_WEIGHT
                 }
-                R::Gain(EffectKind::PublicMood, v) => -v * if *v > 0 { 2 } else { 6 },
-                R::Gain(EffectKind::Approval, v) if *v < 0 => -v,
+                R::Gain(EffectKind::PublicMood, v) => -v * if *v > 0 { 2 } else { 6 * BLAME },
+                R::Gain(EffectKind::Approval, v) if *v < 0 => -v * BLAME,
                 _ => 0,
             };
         }
@@ -315,6 +319,24 @@ mod tests {
         }
         println!("{open} may gather, {shut} may not, {heated} have a reform that heats the street");
         assert!(open > 40 && shut > 20 && heated * 10 >= open * 9);
+    }
+    /// A rule whose limit is never reached is one that nobody sees.
+    #[test]
+    fn a_few_hard_reforms_in_two_years_fill_the_street() {
+        let (_, world) = start();
+        let (mut open, mut fills) = (0, 0);
+        for id in world.countries.keys().filter(|id| world.may_gather(id)) {
+            let plan = world.focus_plan(id).unwrap();
+            let mut heat: Vec<_> = (plan.focuses.iter())
+                .map(|f| world.street_heat(id, f))
+                .collect();
+            heat.sort_by_key(|h| -h);
+            open += 1;
+            let sum = heat.iter().take(5).sum::<i32>() - 24 * COOLS;
+            fills += usize::from(sum >= STREET_FILLS);
+        }
+        println!("the street can fill in {fills} of {open} countries");
+        assert!(fills * 10 >= open * 9, "{fills} of {open}");
     }
     #[test]
     fn a_crowd_gathers_and_every_answer_has_a_price() {

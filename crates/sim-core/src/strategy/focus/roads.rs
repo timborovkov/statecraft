@@ -6,7 +6,8 @@
 //! The computer governs the country as it does all others, with laws, budgets, envoys and works.
 //! Only its focuses are chosen for it, by the shortest way to each in turn, and its targets for
 //! the state plan. `ROAD_COUNTRY`, `ROAD_SEED`, `ROAD_YEARS` and `ROAD_AIMS=trade,science` change
-//! the campaign, and `ROAD_SAVE=file` keeps it, which the game can open. Without `ROAD` the
+//! the campaign, and `ROAD_SAVE=file` keeps it, which the game can open. `ROAD_CROWD=file` keeps
+//! it as it was when a crowd first gathered. Without `ROAD` the
 //! government chooses by itself. With `ROAD_PLAY=1` the country is the player's, so the campaign can
 //! be opened in the game. The player gives these orders, and officials do the rest as elsewhere.
 use super::*;
@@ -224,6 +225,16 @@ fn along_a_road() {
                 );
                 judged = now;
             }
+        }
+        if let Some(to) = (std::env::var("ROAD_CROWD").ok())
+            .filter(|_| world.street(&me).is_some_and(|s| s.crowd.is_some()))
+            .filter(|to| !std::path::Path::new(to).exists())
+        {
+            crate::persistence::save(to.as_ref(), &world, &content).unwrap();
+        }
+        let crowd = world.street(&me).and_then(|s| s.crowd.clone());
+        if let Some(c) = crowd.filter(|c| c.since.units() + 5 > world.day.units()) {
+            println!("CROWD\t{}\t{}", crate::date(world.day), c.focus);
         }
         if step % 73 == 72 {
             if let Ok(to) = std::env::var("ROAD_SAVE") {

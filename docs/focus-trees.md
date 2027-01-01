@@ -283,8 +283,9 @@ Reforms that take something from people build up pressure, until a crowd gathers
 may gather, by elections or by free unions: 120 of the 174 in January 2000.
 
 - How much a finished focus heats the street follows from whom it costs something and how much weight they have in that country.
-  Business, officials and the security services do not march. Pressure cools by 2 a month.
-- At 50 a crowd gathers against the focus that was finished last. While it is there, output falls by 2 percent and the public mood by 1.
+  Business, officials and the security services do not march. People blame three times as much
+  as they thank, and pressure cools by 1 a month.
+- At 40 a crowd gathers against the focus that was finished last. While it is there, output falls by 2 percent and the public mood by 1.
 - The government can **talk**: influence now, and a little income for good. It can **force the reform through**: legitimacy and unrest,
   more each time, and half of the pressure stays. Or it can **wait**: a government with 45 percent approval or more sits it out, and
   against a less popular one the crowd grows. After 300 days everybody goes home.
