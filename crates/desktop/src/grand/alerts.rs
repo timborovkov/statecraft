@@ -350,7 +350,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 "trophy",
                 BRASS_BRIGHT,
                 "One goal from your ambition".into(),
-                format!("Still to do: {}.", last.label),
+                format!("Still to do: {}.", last.label.replace(", $M", "")),
                 AlertTarget::Nation,
             );
         }

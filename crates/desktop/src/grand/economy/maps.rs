@@ -116,7 +116,11 @@ pub(in crate::grand) fn legend(lens: Lens) -> Vec<(Color32, String)> {
                 let t = (v.max(150.0) / 150.0).ln() / 250.0_f32.ln();
                 (
                     ramp(t),
-                    format!("${} of output a person", grouped(v as i64)),
+                    format!(
+                        "{}{} of output a person",
+                        crate::sums::dollar_sign(),
+                        grouped(v as i64)
+                    ),
                 )
             })
             .to_vec(),
@@ -152,8 +156,9 @@ pub(in crate::grand) fn hint(lens: Lens, world: &World, code: &str) -> Option<St
         Lens::Industry => {
             let each = output_each(e, code)?;
             format!(
-                "Output {} a year, ${} a person",
+                "Output {} a year, {}{} a person",
                 theme::dollars(e.lands[code].flows.gdp * ECO_WEEKS / ECO_MILLION),
+                crate::sums::dollar_sign(),
                 grouped(each)
             )
         }

@@ -26,6 +26,10 @@ fn time(days: u32) -> String {
         _ => format!("{} months", days / 30),
     }
 }
+/// How long free cash, in millions, covers a monthly loss in dollars.
+fn cash_days(cash: i64, flow: i64) -> i64 {
+    cash.max(0) * sim_core::ECO_MILLION / (-flow / 30).max(1)
+}
 fn has_work(world: &World, policy: &str) -> bool {
     let projects = &world.player_country().projects;
     projects.iter().any(|p| p.policy.as_str() == policy)
@@ -105,7 +109,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
 
     // Money.
     let cash = c.available_cash().0;
-    let flow = world.average_daily_balance(content);
+    let flow = world.monthly_balance(content);
     if c.arrears.0 > 0 {
         add(
             100,
@@ -118,16 +122,16 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
             ),
             Go::Open(Tab::Treasury),
         );
-    } else if flow < 0 && !explain::first_month(content, world) && cash / -flow < 240 {
-        let days = (cash / -flow).max(0) as u32;
+    } else if flow < 0 && !explain::first_month(content, world) && cash_days(cash, flow) < 240 {
+        let days = cash_days(cash, flow) as u32;
         add(
             if days < 90 { 92 } else { 70 },
             "coins",
             if days < 90 { BAD } else { WARN },
             "Balance the budget".into(),
             format!(
-                "You lose {} a day. Free cash lasts about {}.",
-                theme::money(-flow),
+                "You lose {} a month. Free cash lasts about {}.",
+                theme::flow(flow).trim_start_matches('-'),
                 time(days)
             ),
             Go::Open(Tab::Treasury),

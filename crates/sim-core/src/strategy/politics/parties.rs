@@ -282,11 +282,7 @@ impl World {
         let gdp = self.gdp(content, id);
         // Thousands of dollars, so that small economies do not round to nothing.
         let k = gdp * i64::from(points) / 2_000;
-        if k >= 1_000 {
-            money_text(k / 1_000)
-        } else {
-            format!("${k}k")
-        }
+        eco_money(k * 1_000)
     }
     /// Why the party holds together, or does not.
     pub fn cohesion_reasons(&self, id: &CountryId, party: &PartyId) -> Reasons {

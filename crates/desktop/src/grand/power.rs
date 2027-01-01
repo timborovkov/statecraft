@@ -816,6 +816,12 @@ fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
     } else {
         p.circle_stroke(tick, 6.0, Stroke::new(1.5_f32, FAINT));
     }
+    // The rules count money in millions of dollars and say so in the label.
+    let (label, in_money) = match goal.label.split_once(", $M") {
+        Some((a, b)) => (format!("{a}{b}"), true),
+        None => (goal.label.clone(), false),
+    };
+    let figure = if in_money { money } else { figure };
     let value = p.text(
         Pos2::new(rect.right(), y),
         Align2::RIGHT_CENTER,
@@ -827,7 +833,7 @@ fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
         p,
         Pos2::new(rect.left() + 26.0, y),
         Align2::LEFT_CENTER,
-        &goal.label,
+        &label,
         body(14.5),
         PARCHMENT,
         value.left() - rect.left() - 36.0,

@@ -809,7 +809,7 @@ pub fn signed(value: i64) -> String {
         value.to_string()
     }
 }
-pub use crate::sums::{cash, cents, count_in, dollars, money, told, with_dollars};
+pub use crate::sums::{cash, cents, count_in, dollars, flow, money, told, with_dollars};
 /// "14 March 2001" from a campaign day.
 pub fn long_date(day: sim_core::CampaignDay) -> String {
     let iso = sim_core::date(day);

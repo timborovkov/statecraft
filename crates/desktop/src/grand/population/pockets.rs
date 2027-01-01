@@ -7,16 +7,6 @@ pub(super) const CLASS_LOOK: [Color32; WEALTH_CLASSES] = [
     Color32::from_rgb(88, 142, 168),
     Color32::from_rgb(204, 172, 92),
 ];
-fn dollars(v: i64) -> String {
-    let a = v.abs();
-    let text = match a {
-        0..=9_999 => format!("{a}"),
-        10_000..=999_999 => format!("{}k", a / 1000),
-        1_000_000..=999_999_999 => format!("{}.{}m", a / 1_000_000, a / 100_000 % 10),
-        _ => format!("{}.{}bn", a / 1_000_000_000, a / 100_000_000 % 10),
-    };
-    format!("{}${text}", if v < 0 { "−" } else { "" })
-}
 /// One column for the start and every year since, the lower class at the bottom.
 fn history(ui: &mut Ui, rows: &[[i32; WEALTH_CLASSES]]) {
     let shown = &rows[rows.len().saturating_sub(30)..];
@@ -154,7 +144,7 @@ fn trade_row(ui: &mut Ui, t: &TradeView, on: bool) -> Response {
         (count_text(t.people), MUTED),
         (format!("{}", t.wealth / 100), PARCHMENT),
         (
-            dollars(t.each(t.income)),
+            cash(t.each(t.income)),
             if gap < -200 {
                 BAD
             } else if gap > 200 {
@@ -200,7 +190,7 @@ fn purchases(ui: &mut Ui, t: &TradeView) {
             );
             let bar = Rect::from_min_max(
                 Pos2::new(rect.left() + rect.width() * 0.46, rect.top() + 6.0),
-                Pos2::new(rect.right() - 116.0, rect.bottom() - 6.0),
+                Pos2::new(rect.right() - 136.0, rect.bottom() - 6.0),
             );
             let got = want as f32 * met as f32 / 1000.0;
             segments(
@@ -210,9 +200,9 @@ fn purchases(ui: &mut Ui, t: &TradeView) {
                 most as f32,
             );
             let share = want * 1000 / spent.max(1);
-            for (right, text, color) in [
-                (62.0, dollars(t.each(want)), PARCHMENT),
-                (6.0, format!("{}.{}%", share / 10, share % 10), MUTED),
+            for (right, room, text, color) in [
+                (58.0, 72.0, cash(t.each(want)), PARCHMENT),
+                (6.0, 50.0, format!("{}.{}%", share / 10, share % 10), MUTED),
             ] {
                 line(
                     p,
@@ -221,13 +211,13 @@ fn purchases(ui: &mut Ui, t: &TradeView) {
                     &text,
                     body(12.5),
                     color,
-                    52.0,
+                    room,
                 );
             }
             response.on_hover_ui(|ui| {
                 ui.label(format!(
                     "{} a year for one person, {}.{}% of what they spend.",
-                    dollars(t.each(want)),
+                    cash(t.each(want)),
                     share / 10,
                     share % 10
                 ));
@@ -325,8 +315,7 @@ impl Population {
                     "Families like to keep eight weeks of income.",
                 ),
             ]) {
-                page::figure(cell, icon, BRASS_BRIGHT, &dollars(value), caption)
-                    .on_hover_text(about);
+                page::figure(cell, icon, BRASS_BRIGHT, &cash(value), caption).on_hover_text(about);
             }
         });
         ui.add_space(4.0);

@@ -716,7 +716,7 @@ impl GameApp {
         }
         let report = &c.report;
         let started = world.day.units() > self.content.start_day().map_or(0, CampaignDay::units);
-        let flow = world.average_daily_balance(&self.content);
+        let flow = world.monthly_balance(&self.content);
         let cash = c.available_cash().0;
         let response = resource(
             ui,
@@ -724,11 +724,7 @@ impl GameApp {
             theme::money(cash),
             started.then(|| {
                 (
-                    format!(
-                        "{}{}/day",
-                        if flow > 0 { "+" } else { "" },
-                        theme::money(flow)
-                    ),
+                    format!("{}/month", theme::flow(flow)),
                     // Most tax has yet to come in during the first weeks.
                     match flow {
                         0.. => GOOD,

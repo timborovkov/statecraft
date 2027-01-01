@@ -21,16 +21,9 @@ fn group_digits(digits: &str) -> String {
     }
     out
 }
-/// Exact money in full and in dollars: 83276 (m) -> "83,276M", or "US$83,276M" where other
-/// sums are in the player's money.
+/// Money with more digits, for tooltips: 83276 (m) -> "83,276M" or "€82,140M".
 pub fn exact(millions: impl Into<i128>) -> String {
-    let millions = millions.into();
-    format!(
-        "{}{}{}M",
-        if millions < 0 { "-" } else { "" },
-        crate::sums::mark(),
-        group_digits(&millions.unsigned_abs().to_string())
-    )
+    crate::sums::exact(i64::try_from(millions.into()).unwrap_or(i64::MAX))
 }
 /// Exact count with thousands separators.
 pub fn count(value: impl Into<i128>) -> String {
@@ -1310,8 +1303,10 @@ pub fn decision_rules(rules: &GovernmentDefinition) -> String {
         )
     }
 }
-/// Reports quote decision rules in shorthand. Put them in words.
+/// Reports quote decision rules in shorthand. Put them in words, and sums in the player's
+/// money.
 pub fn plain_rules(text: &str) -> String {
+    let text = &theme::told(text);
     let shorthand = |route: &DecisionRoute| {
         let rules = GovernmentDefinition {
             route: route.clone(),

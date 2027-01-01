@@ -85,7 +85,7 @@ impl GameApp {
         let world = self.world.as_ref().expect("world");
         let c = world.player_country();
         let opening = world.day == self.content.start_day().expect("validated bookmark");
-        let balance = world.average_daily_balance(&self.content);
+        let balance = world.monthly_balance(&self.content);
         let debt = c.debt.0 * 100 / d.gdp.units();
         cells(ui, 6, 172.0, |ui, index| {
             match index {
@@ -104,11 +104,11 @@ impl GameApp {
             1 => figure(
                 ui,
                 if balance < 0 { "trend_down" } else { "trend_up" },
-                &if opening { "—".into() } else { signed_money(balance) },
-                "Daily balance",
+                &if opening { "—".into() } else { theme::flow(balance) },
+                "Monthly balance",
                 if opening { MUTED } else if balance < 0 { BAD } else { GOOD },
             )
-            .on_hover_text("Average over the last month, without one-off costs."),
+            .on_hover_text("An average month at the pace of today, with interest, forces and envoys but without one-off costs."),
             2 => figure(
                 ui,
                 "smiley",
@@ -419,7 +419,7 @@ impl GameApp {
         let briefs = self.briefs();
         let world = self.world.as_ref().expect("world");
         let c = world.player_country();
-        let balance = world.average_daily_balance(&self.content);
+        let balance = world.monthly_balance(&self.content);
         ui.label(
             RichText::new(diagnosis(c, balance, &briefs))
                 .font(theme::bold(15.5))
@@ -467,7 +467,7 @@ impl GameApp {
             c.elite_support
         };
         let available = c.available_cash().0;
-        let gap = -world.average_daily_balance(&self.content);
+        let gap = -world.monthly_balance(&self.content);
         if c.arrears.0 > 0 {
             out.push(Brief {
                 color: BAD,
@@ -552,13 +552,14 @@ impl GameApp {
             }
         }
         if gap > 0 {
+            let days = available * sim_core::ECO_MILLION / (gap / 30).max(1);
             out.push(Brief {
-                color: if available / gap < 60 { BAD } else { WARN },
+                color: if days < 60 { BAD } else { WARN },
                 icon: "trend_down",
-                title: format!("Spending {} a day more than you raise", theme::money(gap)),
+                title: format!("Spending {} a month more than you raise", theme::flow(gap).trim_start_matches('+')),
                 text: format!(
                     "At this rate your cash lasts about {} days. Raise revenue, cut spending or borrow.",
-                    count(available / gap)
+                    count(days)
                 ),
                 actions: vec![
                     (
@@ -1455,7 +1456,7 @@ impl GameApp {
             .clone();
         let opening = w.day == self.content.start_day().expect("validated bookmark");
         let (income, outgoings) = last_day_flows(c);
-        let balance = w.average_daily_balance(&self.content);
+        let balance = w.monthly_balance(&self.content);
         let outlook = w.funding_outlook(&self.content, 90, None).ok();
         let covered = outlook.as_ref().and_then(|o| o.covered_days);
         cells(ui, 4, 230.0, |ui, index| {
@@ -1478,12 +1479,12 @@ impl GameApp {
             1 => figure(
                 ui,
                 if balance < 0 { "trend_down" } else { "trend_up" },
-                &if opening { "—".into() } else { signed_money(balance) },
-                "Daily balance",
+                &if opening { "—".into() } else { theme::flow(balance) },
+                "Monthly balance",
                 if opening { MUTED } else if balance < 0 { BAD } else { GOOD },
             )
             .on_hover_text(format!(
-                "Average over the last month, without one-off costs. Much tax arrives in one monthly payment.\nYesterday alone: {}.",
+                "An average month at the pace of today, with interest, forces and envoys but without one-off costs.\nYesterday alone: {}.",
                 exact(income - outgoings)
             )),
             2 => figure(
@@ -2295,7 +2296,7 @@ impl GameApp {
             (
                 "eye",
                 "Read the situation",
-                "You start paused. Advance one day, then check food, energy and the daily balance. Short on supplies? Build. Short on cash? Fund first.",
+                "You start paused. Advance one day, then check food, energy and the monthly balance. Short on supplies? Build. Short on cash? Fund first.",
             ),
             (
                 "coins",

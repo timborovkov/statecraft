@@ -1492,6 +1492,11 @@ impl World {
         if election_held {
             self.hold_deciding_election(content, id)?;
         }
+        let gap: i64 = if content.strategy.is_some() {
+            self.balance_of(content, id).iter().map(|p| p.1).sum()
+        } else {
+            0
+        };
         let c = &mut **self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
         let service_score = (felt_services * 5 / 100).min(90) * c.report.service_delivery / 100;
@@ -1717,11 +1722,10 @@ impl World {
         }
         let summary = if content.strategy.is_some() {
             let money = |m: i64| crate::strategy::money_text(m);
-            let gap = c.report.revenue.0 - c.report.spending.0 - c.report.interest.0;
             format!(
-                "The month in numbers: {needs}% of needs met, {}% approval, {} a day {}.{}",
+                "The month in numbers: {needs}% of needs met, {}% approval, {} a month {}.{}",
                 c.approval,
-                money(gap.abs()),
+                crate::eco_money(gap.abs()),
                 if gap < 0 { "short" } else { "to spare" },
                 if c.arrears.0 > 0 {
                     format!(" {} of bills unpaid.", money(c.arrears.0))
