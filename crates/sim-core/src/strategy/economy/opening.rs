@@ -1078,6 +1078,7 @@ impl EcoState {
                 .map(|p| (p.id.clone(), eco_part(p.people, 1_000_000, all_people)))
                 .collect(),
             officials: true,
+            pull: None,
             subsidies: Default::default(),
             offers: BTreeMap::new(),
             thrifts: BTreeMap::new(),

@@ -14,6 +14,25 @@ impl World {
                     - n.expectations
             })
     }
+    /// What officials do for a government each month, apart from envoys, wars and focuses.
+    pub(super) fn officials_govern(&mut self, content: &Content, id: &CountryId) {
+        self.politics_ai(content, id);
+        self.industry_ai(content, id);
+        self.theatre_ai(content, id);
+        self.trade_ai(content, id);
+        self.finance_ai(content, id);
+        self.nuclear_ai(content, id);
+        self.provinces_ai(content, id);
+        self.population_ai(content, id);
+        self.economy_ai(content, id);
+        self.unions_ai(content, id);
+        self.rebels_ai(content, id);
+        self.self_rule_ai(content, id);
+        self.self_rule_friends_ai(content, id);
+        self.charters_ai(content, id);
+        self.routes_ai(content, id);
+        self.shocks_ai(content, id);
+    }
     /// Runs once per day after every country has settled and before validation.
     pub(crate) fn step_strategy(&mut self, content: &Content) -> Result<(), String> {
         if self.strategy.is_none() {
@@ -70,22 +89,7 @@ impl World {
                 if id != &self.player && !self.cabinet_rests(content, id) {
                     self.ai_call_player(content, id);
                     self.ai_strategy_turn(content, id);
-                    self.politics_ai(content, id);
-                    self.industry_ai(content, id);
-                    self.theatre_ai(content, id);
-                    self.trade_ai(content, id);
-                    self.finance_ai(content, id);
-                    self.nuclear_ai(content, id);
-                    self.provinces_ai(content, id);
-                    self.population_ai(content, id);
-                    self.economy_ai(content, id);
-                    self.unions_ai(content, id);
-                    self.rebels_ai(content, id);
-                    self.self_rule_ai(content, id);
-                    self.self_rule_friends_ai(content, id);
-                    self.charters_ai(content, id);
-                    self.routes_ai(content, id);
-                    self.shocks_ai(content, id);
+                    self.officials_govern(content, id);
                 }
             }
             self.regional_crisis(content, &ids);

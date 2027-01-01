@@ -24,6 +24,7 @@ impl World {
             self.focus_new_rule(content, id);
             self.focus_review(content, id, turned);
             self.focus_letters(content, id);
+            self.state_plan_daily(content, id);
             if self.day.units().is_multiple_of(RETRY_DAYS) {
                 self.focus_retry(content, id);
                 self.focus_missions(content, id);
@@ -529,53 +530,12 @@ impl World {
 
     pub(in crate::strategy) fn focus_validate(&self, content: &Content) -> Result<(), String> {
         let state = self.st();
-        let day = self.day;
-        let fail = |id: &CountryId| Err(format!("Invalid national focus state: {}", id.0));
+        let fail = |id: &CountryId, what: &str| {
+            Err(format!("Invalid national focus state: {} ({what})", id.0))
+        };
         for (id, r) in &state.focuses.nations {
-            // Before anything reads the plan: a damaged brief makes none.
-            if !self.focus_brief_sound(content, id) {
-                return fail(id);
-            }
-            let (Some(n), Some(plan)) = (state.nations.get(id), self.focus_plan(id)) else {
-                return fail(id);
-            };
-            let timed = |f: &String| plan.focus(f).is_some_and(|f| f.within > 0);
-            let known = |f: &String| plan.focus(f).is_some();
-            let done = |f: &String| n.completed.contains(f);
-            let running = |f: &String| n.agenda.as_ref().is_some_and(|a| &a.id == f);
-            let distinct =
-                |list: &[String]| list.iter().collect::<BTreeSet<_>>().len() == list.len();
-            let paused: Vec<String> = r.paused.iter().map(|p| p.focus.clone()).collect();
-            if r.queue.len() > FOCUS_QUEUE
-                || !distinct(&r.queue)
-                || r.queue.iter().any(|f| !known(f) || done(f) || running(f))
-                || r.paused.len() > FOCUS_PAUSED
-                || !distinct(&paused)
-                || paused.iter().any(|f| !known(f) || done(f) || running(f))
-                || r.paused.iter().any(|p| p.done >= p.days || p.days > 400)
-                || r.spirits.iter().any(|s| {
-                    plan.spirit(&s.key).is_none()
-                        || s.since > day
-                        || s.until.is_some_and(|d| d <= s.since)
-                })
-                || r.letters.iter().any(|l| {
-                    l.id >= state.next_id
-                        || plan.letter(&l.key).is_none()
-                        || day.units() > l.arrives.units() + FOCUS_LETTER_DAYS
-                })
-                || r.waiting.iter().any(|w| {
-                    plan.focus(&w.focus)
-                        .is_none_or(|f| f.rewards().nth(w.reward).is_none())
-                })
-                || r.finished.iter().any(|(f, x)| !done(f) || x.day > day)
-                || r.terms
-                    .keys()
-                    .any(|f| !timed(f) || done(f) || r.missed.contains_key(f))
-                || r.missed
-                    .iter()
-                    .any(|(f, d)| !timed(f) || done(f) || *d > day)
-            {
-                return fail(id);
+            if let Some(what) = self.focus_fault(content, id, r) {
+                return fail(id, what);
             }
         }
         // Older plans are gone, but what they completed still counts.
@@ -588,13 +548,90 @@ impl World {
             if !n.completed.iter().all(|f| known(f))
                 || n.agenda.as_ref().is_some_and(|a| !known(&a.id))
             {
-                return fail(id);
+                return fail(id, "work");
             }
         }
         Ok(())
     }
 }
 impl World {
+    /// The part of a country's record that cannot be right, if any.
+    pub(super) fn focus_fault(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        r: &FocusRecord,
+    ) -> Option<&'static str> {
+        let (state, day) = (self.st(), self.day);
+        // Before anything reads the plan: a damaged brief makes none.
+        if !self.focus_brief_sound(content, id) {
+            return Some("parts");
+        }
+        if !self.state_plan_sound(id) {
+            return Some("state plan");
+        }
+        let (Some(n), Some(plan)) = (state.nations.get(id), self.focus_plan(id)) else {
+            return Some("no plan");
+        };
+        let timed = |f: &String| plan.focus(f).is_some_and(|f| f.within > 0);
+        let known = |f: &String| plan.focus(f).is_some();
+        let done = |f: &String| n.completed.contains(f);
+        let running = |f: &String| n.agenda.as_ref().is_some_and(|a| &a.id == f);
+        let distinct = |list: &[String]| list.iter().collect::<BTreeSet<_>>().len() == list.len();
+        let open = |list: &[String]| {
+            distinct(list) && list.iter().all(|f| known(f) && !done(f) && !running(f))
+        };
+        let paused: Vec<String> = r.paused.iter().map(|p| p.focus.clone()).collect();
+        let checks = [
+            ("queue", r.queue.len() <= FOCUS_QUEUE && open(&r.queue)),
+            (
+                "paused work",
+                paused.len() <= FOCUS_PAUSED
+                    && open(&paused)
+                    && r.paused.iter().all(|p| p.done < p.days && p.days <= 400),
+            ),
+            (
+                "spirits",
+                r.spirits.iter().all(|s| {
+                    plan.spirit(&s.key).is_some()
+                        && s.since <= day
+                        && s.until.is_none_or(|d| d > s.since)
+                }),
+            ),
+            (
+                "letters",
+                r.letters.iter().all(|l| {
+                    l.id < state.next_id
+                        && plan.letter(&l.key).is_some()
+                        && day.units() <= l.arrives.units() + FOCUS_LETTER_DAYS
+                }),
+            ),
+            (
+                "waiting rewards",
+                r.waiting.iter().all(|w| {
+                    plan.focus(&w.focus)
+                        .is_some_and(|f| f.rewards().nth(w.reward).is_some())
+                }),
+            ),
+            (
+                "finished work",
+                r.finished.iter().all(|(f, x)| done(f) && x.day <= day),
+            ),
+            (
+                "terms",
+                r.terms
+                    .keys()
+                    .all(|f| timed(f) && !done(f) && !r.missed.contains_key(f)),
+            ),
+            (
+                "missed missions",
+                r.missed
+                    .iter()
+                    .all(|(f, d)| timed(f) && !done(f) && *d <= day),
+            ),
+        ];
+        checks.iter().find(|c| !c.1).map(|c| c.0)
+    }
     /// The local name of a focus, or of an agenda from an earlier plan.
     pub fn focus_title(&self, content: &Content, id: &CountryId, focus: &str) -> String {
         self.focus_plan(id)

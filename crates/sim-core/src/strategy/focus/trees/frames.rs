@@ -9,7 +9,7 @@ use super::super::{FocusFrame, FocusLimb, FocusMove};
 use super::short::*;
 
 /// A focus that hangs elsewhere: its part of the plan, then all and any of what comes first.
-const fn at(
+pub(super) const fn at(
     id: &'static str,
     limb: FocusLimb,
     all: &'static [&'static str],
@@ -73,6 +73,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .needs(&[C::Makes("medicines", 120)]).gives(&[R::Gain(E::PublicMood, 2), R::World(3)]),
         mission("cub_lights_on", ECO, "A Year Without Blackouts", "lightning", "Medicines make up at least five percent of all exports, and 55 percent of the fuel is refined at home.").any(&["cub_cigars", "cub_bottles"]).all(&["cub_medicine_chest", "energy_security"])
             .needs(&[C::Sells("medicines", 5), C::Makes("fuel", 55)]).gives(&[R::Gain(E::EnergyCapacity, 8), R::Loyalty(6)]),
+        mission("cub_ration_book", SOC, "More Than the Ration Book", "storefront", "A target for the standard of living is met in a state plan.").all(&["harvest_guarantee"]).open(&[C::PlansEconomy])
+            .needs(&[C::Met(StateAim::Living, 1)]).gives(&[R::Gain(E::PublicMood, 1), R::Legitimacy(5)]),
     ] },
     FocusFrame { country: "ETH", without: &[("summit_circuit", "foreign_service"), ("listening_posts", "force_review")], moved: &[
         at("harvest_guarantee", SOC, &[], &[]), at("social_contract", SOC, &["harvest_guarantee"], &[]), at("export_offensive", ECO, &["harvest_guarantee"], &[]),
@@ -199,6 +201,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .needs(&[C::Makes("coal", 100), C::UnrestBelow(50)]).gives(&[R::Gain(E::Income, 8), R::Toward("CHN", 4)]),
         mission("prk_own_ore", ECO, "Steel Without Foreign Ore", "factory", "Mines at home supply nine tenths of the iron ore.").all(&["prk_juche_steel", "prk_coal_trains"])
             .needs(&[C::Makes("iron_ore", 90)]).gives(&[R::Gain(E::Production, 2), R::Gain(E::Procurement, 4)]),
+        mission("prk_by_calendar", ECO, "Steel by the Calendar", "target", "A target for heavy industry is met in a state plan.").all(&["growth_compact"]).open(&[C::PlansEconomy])
+            .needs(&[C::Met(StateAim::Industry, 1)]).gives(&[R::Gain(E::Prestige, 4), R::Loyalty(5)]),
     ] },
     FocusFrame { country: "SAU", without: &[("harvest_guarantee", "energy_security"), ("listening_posts", "force_review")], moved: &[
         at("summit_circuit", SOC, &["social_contract"], &[]), at("energy_security", ECO, &[], &[]), at("sau_1", ECO, &["energy_security"], &[]),
@@ -273,6 +277,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .needs(&[C::Makes("fuel", 30)]).gives(&[R::Gain(E::EnergyCapacity, 6), R::Gain(E::Prestige, 5)]),
         focus("vnm_refinery", ECO, "A Refinery in the Centre", "hard_hat", 170, "It would be cheaper elsewhere, but the centre needs the work.").all(&["energy_security"])
             .gives(&[R::Site("refinery", P::Poorest, 40), R::Unrest(-3), R::Gain(E::Income, -4)]).lean(4),
+        mission("vnm_hills", ECO, "The Hills Catch Up", "mountains", "A target for the poorer provinces is met in a state plan.").all(&["vnm_refinery"]).open(&[C::PlansEconomy])
+            .needs(&[C::Met(StateAim::Interior, 1)]).gives(&[R::Legitimacy(5), R::Unrest(-4)]),
     ] },
     FocusFrame { country: "SRB", without: &[("energy_security", "growth_compact"), ("listening_posts", "force_review")], moved: &[
         at("summit_circuit", WOR, &[], &[]), at("force_review", ARM, &["open_government"], &[]), at("harvest_guarantee", ECO, &["export_offensive"], &[]), at("srb_minorities", SOC, &["social_contract"], &[]),

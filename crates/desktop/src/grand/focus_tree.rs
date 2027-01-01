@@ -35,25 +35,31 @@ pub(super) fn limb_color(limb: FocusLimb) -> Color32 {
         FocusLimb::Arms => MILITARY,
     }
 }
-fn limb_index(limb: FocusLimb) -> usize {
-    FocusLimb::ALL.iter().position(|l| *l == limb).unwrap_or(0)
+/// One column of the table: the usual parts of government, or the arcs of a large plan.
+pub(super) struct Column {
+    pub(super) name: &'static str,
+    icon: &'static str,
+    color: Color32,
+    pub(super) left: f32,
+    pub(super) width: f32,
 }
-
 /// Where every focus stands on the table, before pan and zoom.
 pub(super) struct Layout {
     pub(super) at: BTreeMap<&'static str, Pos2>,
-    /// Left edge and width of the five limbs.
-    pub(super) limbs: [(f32, f32); 5],
+    pub(super) columns: Vec<Column>,
+    /// The column each focus stands in.
+    pub(super) home: BTreeMap<&'static str, usize>,
     pub(super) size: Vec2,
 }
 impl Layout {
     pub(super) fn of(plan: &FocusPlan) -> Self {
         let mut at = BTreeMap::new();
-        let mut limbs = [(0.0, 0.0); 5];
+        let mut columns = vec![];
+        let mut home = BTreeMap::new();
         let (mut left, mut bottom) = (SIDE, 0.0_f32);
-        for limb in FocusLimb::ALL {
-            let here: Vec<&NationalFocus> =
-                plan.focuses.iter().filter(|f| f.limb == *limb).collect();
+        for column in plan.columns() {
+            let here = column.focuses;
+            home.extend(here.iter().map(|f| (f.id, columns.len())));
             let most = across(here.len());
             let near = |f: &NationalFocus| -> Vec<&'static str> {
                 f.all
@@ -81,14 +87,14 @@ impl Layout {
                 rows.entry(plan.depth(f.id)).or_default().push(f);
             }
             // Slots across, in half steps, so that children stand under their parents.
-            let mut column: BTreeMap<&'static str, f32> = BTreeMap::new();
+            let mut slot: BTreeMap<&'static str, f32> = BTreeMap::new();
             let mut widest = 2.0_f32;
             let mut depth = 0.0_f32;
             for row in rows.values_mut() {
                 let wish = |f: &NationalFocus| -> f32 {
                     let above: Vec<f32> = near(f)
                         .iter()
-                        .filter_map(|k| column.get(k))
+                        .filter_map(|k| slot.get(k))
                         .copied()
                         .collect();
                     if above.is_empty() {
@@ -128,7 +134,7 @@ impl Layout {
                         .max(0.0);
                     x = (x * 2.0).round() / 2.0;
                     for (f, _) in &line {
-                        column.insert(f.id, x);
+                        slot.insert(f.id, x);
                         at.insert(f.id, Pos2::new(left + x * STEP.x, HEAD + depth * STEP.y));
                         x += 1.0;
                     }
@@ -148,13 +154,20 @@ impl Layout {
                 );
             }
             let width = widest * STEP.x - (STEP.x - NODE.x);
-            limbs[limb_index(*limb)] = (left, width);
+            columns.push(Column {
+                name: column.name,
+                icon: column.icon,
+                color: limb_color(column.limb),
+                left,
+                width,
+            });
             left += width + GAP;
             bottom = at.values().map(|p| p.y + NODE.y).fold(bottom, f32::max);
         }
         Self {
             at,
-            limbs,
+            columns,
+            home,
             size: Vec2::new(left - GAP + SIDE, bottom + 26.0),
         }
     }
@@ -382,13 +395,11 @@ impl FocusTable {
                     }
                 }
                 ui.add_space(8.0);
-                for limb in FocusLimb::ALL {
-                    let index = limb_index(*limb);
-                    let color = limb_color(*limb);
-                    let r = icon_button(ui, limb.icon(), color, plan.tree.limbs[index]);
+                for c in &layout.columns {
+                    let r = icon_button(ui, c.icon, c.color, c.name);
                     if r.clicked() {
                         self.zoom = self.zoom.max(0.8);
-                        self.pan.x = 30.0 - layout.limbs[index].0 * self.zoom;
+                        self.pan.x = 30.0 - c.left * self.zoom;
                         self.pan.y = 0.0;
                     }
                 }
@@ -487,8 +498,8 @@ impl FocusTable {
         let at = |p: Pos2| origin + p.to_vec2() * z;
         let p = ui.painter().with_clip_rect(view);
         p.rect_filled(view, 0.0, theme::INK);
-        for limb in FocusLimb::ALL {
-            let (left, width) = layout.limbs[limb_index(*limb)];
+        for c in &layout.columns {
+            let (left, width) = (c.left, c.width);
             let band = Rect::from_min_max(
                 Pos2::new(at(Pos2::new(left - 14.0, 0.0)).x, view.top()),
                 Pos2::new(at(Pos2::new(left + width + 14.0, 0.0)).x, view.bottom()),
@@ -496,8 +507,8 @@ impl FocusTable {
             wash(
                 &p,
                 band,
-                limb_color(*limb).gamma_multiply(0.10),
-                limb_color(*limb).gamma_multiply(0.02),
+                c.color.gamma_multiply(0.10),
+                c.color.gamma_multiply(0.02),
             );
         }
         let me = &world.player;
@@ -524,7 +535,7 @@ impl FocusTable {
                 let Some(from) = spot(key) else { continue };
                 let lit = path.contains(&f.id) && (path.contains(&key) || done(key));
                 let near = self.picked.is_some_and(|k| k == f.id || k == key);
-                let far = plan.focus(key).is_some_and(|o| o.limb != f.limb);
+                let far = layout.home.get(key) != layout.home.get(f.id);
                 let (width, color) = if lost {
                     // The way on from a mission that was missed.
                     (1.6, if near { BAD } else { BAD.gamma_multiply(0.6) })
@@ -640,9 +651,8 @@ impl FocusTable {
         }
         self.picked = picked;
         // Limb names stay in sight while the table moves.
-        for limb in FocusLimb::ALL {
-            let index = limb_index(*limb);
-            let (left, width) = layout.limbs[index];
+        for c in &layout.columns {
+            let (left, width) = (c.left, c.width);
             let (a, b) = (
                 at(Pos2::new(left, 0.0)).x.max(view.left() + 8.0),
                 at(Pos2::new(left + width, 0.0)).x.min(view.right() - 8.0),
@@ -650,13 +660,7 @@ impl FocusTable {
             if b - a < 60.0 {
                 continue;
             }
-            let galley = fit(
-                &p,
-                plan.tree.limbs[index],
-                display(16.0),
-                limb_color(*limb),
-                (b - a - 44.0).max(20.0),
-            );
+            let galley = fit(&p, c.name, display(16.0), c.color, (b - a - 44.0).max(20.0));
             let tag = Rect::from_center_size(
                 Pos2::new((a + b) / 2.0, view.top() + 17.0),
                 Vec2::new(galley.size().x + 42.0, 24.0),
@@ -665,12 +669,12 @@ impl FocusTable {
             glyph(
                 &p,
                 tag.left_center() + Vec2::new(15.0, 0.0),
-                limb.icon(),
+                c.icon,
                 16.0,
-                limb_color(*limb),
+                c.color,
             );
             let start = Pos2::new(tag.left() + 29.0, tag.center().y - galley.size().y / 2.0);
-            p.galley(start, galley, limb_color(*limb));
+            p.galley(start, galley, c.color);
         }
         if view.height() > 300.0 {
             legend(&p, view);

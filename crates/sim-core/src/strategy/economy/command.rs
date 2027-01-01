@@ -414,14 +414,28 @@ impl EcoState {
         let mine: Vec<usize> = (0..self.places.len())
             .filter(|i| self.places[*i].land == code)
             .collect();
-        let i = *mine.get((luck % mine.len().max(1) as u64) as usize)?;
+        let pull = l.pull.as_ref();
+        // Every other search begins where and with what a national direction favours.
+        let liked: Vec<usize> = (mine.iter().copied())
+            .filter(|i| pull.is_some_and(|x| x.places.contains_key(&self.places[*i].id)))
+            .collect();
+        let i = if liked.is_empty() || luck.is_multiple_of(2) {
+            *mine.get((luck % mine.len().max(1) as u64) as usize)?
+        } else {
+            liked[((luck >> 1) % liked.len() as u64) as usize]
+        };
         let p = &self.places[i];
+        let wanted: Vec<u8> = pull.map_or_else(Vec::new, |x| x.kinds.keys().copied().collect());
         if !p.spare || p.hands < 500 || p.access_after(20) < 1000 {
             return None;
         }
         let mut best: Option<(i64, usize, i64)> = None;
         for n in 0..LOOKS {
-            let kind = ((luck >> 8).wrapping_add(n * 31) % t.kinds.len() as u64) as usize;
+            let at = (luck >> 8).wrapping_add(n * 31);
+            let kind = match wanted.len() as u64 {
+                few @ 1.. if n % 2 == 1 => usize::from(wanted[(at % few) as usize]),
+                _ => (at % t.kinds.len() as u64) as usize,
+            };
             let k = &t.kinds[kind];
             if k.public()
                 || k.category == "subsistence"
@@ -438,12 +452,56 @@ impl EcoState {
                 continue;
             }
             let f = self.forecast(p, &self.new_building(p, kind));
-            let gain = f.yearly_return();
-            if gain > 800 && best.is_none_or(|b| b.0 < gain) {
+            let (draw, cheaper) = pull.map_or((100, 0), |x| x.draw(&p.id, kind as u8));
+            let gain = f.yearly_return() + cheaper;
+            if gain <= 800 {
+                continue;
+            }
+            let gain = eco_part(gain, draw, 100);
+            if best.is_none_or(|b| b.0 < gain) {
                 best = Some((gain, kind, f.points));
             }
         }
         best.map(|(_, kind, points)| (i, kind, points))
+    }
+    /// Where officials put up works that a national direction favours: the best of a few places
+    /// and trades, as long as they would cover what they cost to run.
+    pub(super) fn favoured(&self, code: &str, luck: u64) -> Option<(usize, usize, i64)> {
+        const LOOKS: u64 = 16;
+        let l = &self.lands[code];
+        let pull = l.pull.as_ref()?;
+        let t = eco_table();
+        let kinds: Vec<usize> = (pull.kinds.keys().map(|k| usize::from(*k)))
+            .filter(|k| {
+                let k = &t.kinds[*k];
+                !k.public() && !k.serves() && k.main < ECO_GOODS
+            })
+            .collect();
+        let market = self.market_of(code)?;
+        let room = |i: &usize| {
+            let p = &self.places[*i];
+            p.land == code && p.hands >= 500
+        };
+        let mine: Vec<usize> = (0..self.places.len()).filter(room).collect();
+        if kinds.is_empty() || mine.is_empty() {
+            return None;
+        }
+        let mut best: Option<(i64, usize, usize, i64)> = None;
+        for n in 0..LOOKS {
+            let at = luck.wrapping_add(n.wrapping_mul(0x9e37_79b9)) >> 3;
+            let i = mine[(at % mine.len() as u64) as usize];
+            let kind = kinds[((at >> 9) % kinds.len() as u64) as usize];
+            let (p, k) = (&self.places[i], &t.kinds[kind]);
+            if p.room_for(k, &l.queue) < 20 || !k.local() && market.buys[k.main] == 0 {
+                continue;
+            }
+            let f = self.forecast(p, &self.new_building(p, kind));
+            let gain = eco_part(f.yearly_return(), pull.draw(&p.id, kind as u8).0, 100);
+            if gain > 0 && best.is_none_or(|b| b.0 < gain) {
+                best = Some((gain, i, kind, f.points));
+            }
+        }
+        best.map(|(_, i, kind, points)| (i, kind, points))
     }
     /// Once a month firms compare the ways of working that they know at today's prices and take
     /// a better one. Where the government has chosen, its choice stands.

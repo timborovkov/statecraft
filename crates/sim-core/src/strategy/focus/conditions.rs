@@ -82,6 +82,14 @@ pub enum FocusCondition {
     ReliesBelow(Good, i64),
     /// Buildings of a kind are at work, measured in thousands of people.
     Runs(&'static str, i64),
+    /// The state sets targets for the economy.
+    PlansEconomy,
+    /// So many targets of one kind were met in the state plans so far.
+    Met(StateAim, i64),
+    /// A target of this kind was missed.
+    Missed(StateAim),
+    /// Another power refuses to sell a group of goods here.
+    Refused(Good),
     /// A figure about the people at or above, or at or below, so many percent.
     Folk(FocusFolk, i64),
     FolkBelow(FocusFolk, i64),
@@ -438,6 +446,33 @@ impl World {
             C::ReliesBelow(group, n) => {
                 let (share, seller) = self.focus_seller(content, id, *group);
                 most(share, *n, seller_text(content, *group, seller, true))
+            }
+            C::PlansEconomy => yes(self.plans_economy(id), "The state plans the economy".into()),
+            C::Met(aim, n) => {
+                let met = self.state_plan(id).and_then(|p| p.met.get(aim));
+                least(
+                    met.map_or(0, |n| i64::from(*n)),
+                    *n,
+                    format!("Targets met in state plans: {}", aim.label().to_lowercase()),
+                )
+            }
+            C::Missed(aim) => yes(
+                self.state_plan(id)
+                    .is_some_and(|p| p.missed.contains_key(aim)),
+                format!(
+                    "A target missed in a state plan: {}",
+                    aim.label().to_lowercase()
+                ),
+            ),
+            C::Refused(good) => {
+                let by = self.focus_refuses(id, Some(*good));
+                let who = by.map_or("Another power".into(), |c| {
+                    super::name(content, c).to_owned()
+                });
+                yes(
+                    by.is_some(),
+                    format!("{who} refuses to sell you {}", good.lower()),
+                )
             }
             C::Runs(kind, n) => least(
                 self.focus_staff(id, kind),

@@ -223,6 +223,7 @@ impl World {
                     },
                 )
             })
+            .chain(spirit.pulls.iter().map(pull_text))
             .collect()
     }
 }

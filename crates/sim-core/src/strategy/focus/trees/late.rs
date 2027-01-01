@@ -137,27 +137,9 @@ pub(super) const RUS: FocusLate = FocusLate {
 };
 #[rustfmt::skip]
 pub(super) const CHN: FocusLate = FocusLate {
-    focuses: &[
-        focus("chn_ghost_towers", ECO, "Property Debt Limits", "buildings", 180, "Restrict lending to property developers, accepting slower growth to reduce empty construction.").any(&["chn_movers", "chn_champions"]).not(&["chn_build_on"]).needs(&[C::Any(&[C::PriceCrash, C::Finished(19)])])
-            .gives(&[R::Gain(E::Income, -6), R::Legitimacy(5), R::Group(G::Business, -5), R::Unrest(-3)]),
-        focus("chn_build_on", ECO, "Construction Stimulus", "wrench", 160, "Fund more building to protect employment, adding to public debt.").any(&["chn_movers", "chn_champions"]).not(&["chn_ghost_towers"]).needs(&[C::Finished(19)])
-            .gives(&[R::Factory(Good::Steel), R::Gain(E::Cash, -50), R::Group(G::Labour, 5), R::Spirit("chn_concrete")]),
-        focus("chn_electric_streets", ECO, "Urban Electric Transport", "engine", 190, "Replace petrol scooters, buses and cars with electric vehicles.").all(&["chn_blue_sky"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("electric_vehicles"), R::Factory(Good::Vehicles), R::Gain(E::Approval, 4)]),
-        focus("chn_grandparents", SOC, "Elderly Care System", "heart", 200, "Expand pensions and care for families supporting many older relatives.").any(&["chn_second_child", "chn_household"]).needs(&[C::Finished(23)])
-            .gives(&[R::Law(S::SocialInsurance), R::Tech("care_robotics"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -40)]),
-        focus("chn_last_poor", SOC, "Rural Poverty Programme", "mountains", 190, "Build roads, housing and services in the poorest villages.").all(&["chn_villages"]).needs(&[C::Finished(21)])
-            .gives(&[R::Gain(E::Approval, 7), R::Gain(E::Prestige, 5), R::Group(G::Farmers, 7), R::Gain(E::Cash, -30)]),
-        focus("chn_two_markets", ECO, "Domestic Market Strategy", "swap", 180, "Reduce reliance on foreign technology and demand through home production.").all(&["chn_made_here"]).not(&["chn_open_gate"]).needs(&[C::Any(&[C::TensionAbove(35), C::Cold("USA", -25)])])
-            .gives(&[R::Law(S::SelfReliance), R::Tech("many_core_processors"), R::Toward("USA", -6), R::Group(G::Business, -4)]).lean(4),
-        focus("chn_open_gate", ECO, "Wider Market Opening", "door_open", 170, "Remove more trade and investment barriers to improve foreign relations.").any(&["chn_private", "chn_made_here"]).not(&["chn_two_markets"]).needs(&[C::Friend("USA", 5)])
-            .gives(&[R::Law(S::OpenTrade), R::Toward("USA", 6), R::Toward("DEU", 6), R::Toward("JPN", 5), R::Wing(Wing::Reform, 5)]),
-        focus("chn_moderate", STA, "Moderate Prosperity", "smiley", 210, "Share the gains of growth through better services in every region.").any(&["chn_two_markets", "chn_open_gate"]).needs(&[C::Finished(26)])
-            .gives(&[R::Gain(E::Approval, 6), R::Legitimacy(7), R::Unrest(-8), R::World(2)]),
-    ],
-    spirits: &[
-        spirit("chn_concrete", "Construction Boom", "stack", "Rapid building supports industry but adds debt and excess capacity.", &[(E::Production, 4), (E::Income, -6)], End::Years(8)),
-    ],
+    // The later chapters stand in the arcs of the tree itself.
+    focuses: &[],
+    spirits: &[],
     letters: &[],
 };
 #[rustfmt::skip]

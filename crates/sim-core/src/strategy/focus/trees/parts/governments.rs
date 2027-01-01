@@ -55,9 +55,9 @@ pub(super) const LIST: [FocusModule; 6] = [
         focus("gp_cadres", STA, "School for Officials", "graduation", 130, "Posts go to those who pass the exams of the leadership, not to cousins.").all(&["civil_service"])
             .gives(&[R::Gain(E::Administration, 6), R::Legitimacy(3), R::Loyalty(-5)]).lean(8),
         focus("gp_market", ECO, "The Market Under Supervision", "storefront", 140, "Private firms may grow, with a seat for the leadership on every board.").all(&["growth_compact"]).not(&["gp_plan"])
-            .gives(&[R::Law(S::GuidedMarket), R::Gain(E::Income, 11), R::Group(G::Labour, -5), R::Loyalty(-3)]).lean(6),
+            .gives(&[R::Spirit("gp_stalls"), R::Law(S::GuidedMarket), R::Gain(E::Income, 11), R::Group(G::Labour, -5), R::Loyalty(-3)]).lean(6),
         focus("gp_plan", ECO, "Stay With the Plan", "list", 110, "Quotas, not prices, decide what is made. Queues are the price of order.").all(&["growth_compact"]).not(&["gp_market"])
-            .gives(&[R::Loyalty(8), R::Group(G::Labour, 6), R::Gain(E::Production, 1), R::Gain(E::PublicMood, -1)]),
+            .gives(&[R::Spirit("gp_quota"), R::Loyalty(8), R::Group(G::Labour, 6), R::Gain(E::Production, 1), R::Gain(E::PublicMood, -1)]),
         focus("gp_villages", STA, "Village Assemblies", "chats", 130, "Villages choose their own heads from a list. Some lists grow longer than planned.").all(&["gp_cadres"]).not(&["gp_ears"])
             .gives(&[R::Unrest(-7), R::Legitimacy(6), R::Loyalty(-6)]).lean(4),
         focus("gp_ears", STA, "An Ear in Every Street", "ear", 100, "Block wardens write down who visits whom.").all(&["gp_cadres"]).not(&["gp_villages"])
@@ -66,7 +66,14 @@ pub(super) const LIST: [FocusModule; 6] = [
             .needs(&[C::Legitimacy(50), C::UnrestBelow(30)]).within(1825).gives(&[R::Loyalty(6), R::Gain(E::Income, 7)]),
         focus("gp_purge", STA, "Self-Criticism", "prohibit", 100, "The congress was silent. Half the leadership explains its mistakes and goes.").lost(&["gp_congress"])
             .gives(&[R::Legitimacy(6), R::Succession(8), R::Gain(E::Administration, -5)]).lean(10),
-    ], &[], &[]),
+        mission("gp_target", ECO, "Painted on the Factory Gate", "target", "A target of a state plan is met: for heavy industry, self-supply or the standard of living.").all(&["gp_plan"]).open(&[C::PlansEconomy])
+            .needs(&[C::Any(&[C::Met(StateAim::Industry, 1), C::Met(StateAim::Supply, 1), C::Met(StateAim::Living, 1)])]).gives(&[R::Legitimacy(6), R::Gain(E::Prestige, 4)]),
+        focus("gp_figures", STA, "Figures That Lied", "receipt", 110, "Every office reported success, and the target was missed all the same. Inspectors count the sacks themselves.").any(&["gp_plan", "gp_market"]).open(&[C::PlansEconomy]).needs(&[C::Any(&[C::Missed(StateAim::Industry), C::Missed(StateAim::Supply), C::Missed(StateAim::Living), C::Missed(StateAim::Trade), C::Missed(StateAim::Interior), C::Missed(StateAim::Science)])])
+            .gives(&[R::Gain(E::Administration, 6), R::Legitimacy(4), R::Loyalty(-7)]).lean(10),
+    ], &[
+        spirit("gp_stalls", "Stalls under the Slogan", "storefront", "Workshops and shops grow faster than anybody can register them.", &[(E::InfluenceGain, -3)], End::Years(12)).pulls(&[(Pull::Light, 120), (Pull::Homes, 120)]),
+        spirit("gp_quota", "The Quota Comes First", "list", "Cement and steel get their loans. Shoes come in two sizes.", &[(E::Research, -1)], End::Years(12)).pulls(&[(Pull::Heavy, 200)]),
+    ], &[]),
     part("rule_strong", "One strong leader or the army", &[
         focus("gl_circle", STA, "An Inner Circle", "users_three", 100, "Key posts go to relatives and old comrades. Everybody else waits outside.").all(&["open_government"]).not(&["gl_ballot"]).open(&[C::Unelected])
             .gives(&[R::Loyalty(10), R::Succession(6), R::Gain(E::Administration, -4), R::Legitimacy(-3)]).lean(8),

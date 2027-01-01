@@ -222,7 +222,7 @@ fn a_new_system_of_rule_redraws_the_tree() {
 
 #[test]
 fn missions_are_claimed_only_when_the_world_agrees() {
-    let mut claimed = 0;
+    let mut claimed = vec![];
     for tree in focus_trees() {
         let (content, world) = campaign(tree.country, 5);
         let plan = world.focus_plan(&world.player).unwrap();
@@ -240,7 +240,7 @@ fn missions_are_claimed_only_when_the_world_agrees() {
                         status(&world, &content, f.id),
                         FocusStatus::Done(Some(_))
                     ));
-                    claimed += 1;
+                    claimed.push(f.id);
                 }
                 FocusStatus::Locked(why) => {
                     assert!(why.iter().all(|w| w.len() > 8), "{why:?}");
@@ -252,7 +252,7 @@ fn missions_are_claimed_only_when_the_world_agrees() {
         }
     }
     // Hardly any mission is a gift on the first day.
-    assert!(claimed <= 8, "{claimed} missions are met at the start");
+    assert!(claimed.len() <= 8, "met at the start: {claimed:?}");
 }
 
 #[test]
@@ -312,6 +312,62 @@ fn a_campaign_with_a_plan_saves_and_replays_exactly() {
     days(&mut world, &content, 60);
     days(&mut loaded, &content, 60);
     assert_eq!(loaded.hash(), world.hash());
+}
+
+#[test]
+fn targets_of_the_state_are_set_saved_and_replayed() {
+    let content = Content::grand_strategy_world().unwrap();
+    for player in ["LAO", "CUB", "CHN"] {
+        let mut world = World::new(&content, id(player), 21).unwrap();
+        let me = world.player.clone();
+        days(&mut world, &content, 12);
+        let aim = |aim, set| FocusOrder::Aim { aim, set };
+        fund(&mut world);
+        // Influence from outside the game, so this campaign cannot be replayed.
+        let choices: Vec<_> = world.state_choices(&me).iter().map(|t| t.aim).collect();
+        assert!(choices.len() > STATE_TARGETS, "{player}: {choices:?}");
+        for a in &choices[..STATE_TARGETS] {
+            issue(&mut world, &content, aim(*a, true)).unwrap();
+        }
+        assert!(issue(&mut world, &content, aim(choices[0], true)).is_err());
+        assert!(issue(&mut world, &content, aim(choices[3], true)).is_err());
+        issue(&mut world, &content, aim(choices[2], false)).unwrap();
+        days(&mut world, &content, 360);
+        let run: Vec<_> = world.state_targets(&me).iter().map(|t| t.aim).collect();
+        assert_eq!(run, choices[..2], "{player}");
+        // A running plan cannot be rewritten.
+        assert!(issue(&mut world, &content, aim(choices[2], true)).is_err());
+        world.validate(&content).unwrap();
+        let bytes = persistence::encode(&world, &content).unwrap();
+        let mut loaded = persistence::decode(&bytes, &content).unwrap();
+        assert_eq!(loaded, world);
+        days(&mut world, &content, 40);
+        days(&mut loaded, &content, 40);
+        assert_eq!(loaded.hash(), world.hash());
+        // Damage in the part about the plan is noticed.
+        let spoil = |change: &dyn Fn(&mut StatePlan)| {
+            let mut w = world.clone();
+            let record = state(&mut w).focuses.nations.get_mut(&me).unwrap();
+            change(record.plan.as_mut().unwrap());
+            assert!(w.validate(&content).is_err());
+        };
+        spoil(&|p| p.ends = p.begins);
+        spoil(&|p| p.targets[0].goal = p.targets[0].from);
+        spoil(&|p| p.targets.push(p.targets[0].clone()));
+        spoil(&|p| p.draft = vec![StateAim::Trade, StateAim::Trade]);
+    }
+    // Without help from outside, the orders alone lead to the same world.
+    let mut world = World::new(&content, id("VNM"), 5).unwrap();
+    days(&mut world, &content, 12);
+    let order = FocusOrder::Aim {
+        aim: StateAim::Living,
+        set: true,
+    };
+    issue(&mut world, &content, order).unwrap();
+    days(&mut world, &content, 360);
+    assert_eq!(world.state_targets(&world.player).len(), 1);
+    let again = persistence::replay(&world, &content).unwrap();
+    assert_eq!(again.hash(), world.hash());
 }
 
 #[test]

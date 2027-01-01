@@ -20,6 +20,7 @@ mod ai;
 mod checks;
 mod choose;
 mod conditions;
+mod direction;
 mod folk;
 mod further;
 mod ground;
@@ -30,16 +31,21 @@ mod part_checks;
 #[cfg(test)]
 mod reach;
 mod rewards;
+#[cfg(test)]
+mod roads;
 mod runtime;
+mod state_plan;
 mod trees;
 #[cfg(test)]
 mod trial;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use direction::*;
 pub use folk::*;
 pub use modules::*;
 pub use rewards::*;
+pub use state_plan::*;
 pub use trees::{default_focus_trees, focus_trees};
 pub use trunk::FocusTrunk;
 pub use views::*;
@@ -211,6 +217,8 @@ pub struct FocusSpirit {
     pub icon: &'static str,
     pub text: &'static str,
     pub effects: &'static [(EffectKind, i32)],
+    /// Where it draws the money for building, in percent of the usual draw.
+    pub pulls: &'static [(FocusPull, i32)],
     pub end: FocusSpiritEnd,
     /// The country starts the game with it.
     pub opening: bool,
@@ -229,11 +237,16 @@ const fn spirit(
         icon,
         text,
         effects,
+        pulls: &[],
         end,
         opening: false,
     }
 }
 impl FocusSpirit {
+    const fn pulls(mut self, pulls: &'static [(FocusPull, i32)]) -> Self {
+        self.pulls = pulls;
+        self
+    }
     const fn opening(mut self) -> Self {
         self.opening = true;
         self
@@ -300,6 +313,26 @@ pub struct FocusFrame {
     pub moved: &'static [FocusMove],
     pub chain: &'static [NationalFocus],
 }
+/// One of the named columns of a large plan, with everything that stands in it.
+#[derive(Clone, Copy, Debug)]
+pub struct FocusArc {
+    pub name: &'static str,
+    pub icon: &'static str,
+    /// The part of government it belongs to, which gives it its colour.
+    pub limb: FocusLimb,
+    pub focuses: &'static [NationalFocus],
+    /// Shared focuses that stand here instead of in their usual place.
+    pub shared: &'static [FocusMove],
+}
+/// A plan too large for the five usual columns.
+#[derive(Clone, Copy, Debug)]
+pub struct FocusLarge {
+    pub country: &'static str,
+    /// Focuses of the plan before that it does without, and what later work follows instead.
+    /// A focus that left goes here and never out of the tree, or old campaigns cannot be read.
+    pub without: &'static [(&'static str, &'static str)],
+    pub arcs: &'static [FocusArc],
+}
 impl FocusFrame {
     /// Puts a plan in this shape and hands back what fell out of it.
     fn arrange(&self, focuses: &mut Vec<NationalFocus>) -> Vec<NationalFocus> {
@@ -346,6 +379,16 @@ pub struct FocusPlan {
     /// Shared focuses the country does without. Campaigns from before that may have them
     /// finished, at work or in line, so they keep their name and their rewards.
     retired: Vec<NationalFocus>,
+    /// The named columns of a large plan.
+    arcs: &'static [FocusArc],
+}
+/// One column of a plan on the table.
+#[derive(Clone, Debug)]
+pub struct FocusColumn<'a> {
+    pub name: &'static str,
+    pub icon: &'static str,
+    pub limb: FocusLimb,
+    pub focuses: Vec<&'a NationalFocus>,
 }
 impl FocusPlan {
     /// Reads links, exclusions and depths out of a tree.
@@ -353,7 +396,22 @@ impl FocusPlan {
         let mut focuses = trunk::localised(&tree.trunk);
         focuses.extend(tree.national());
         let frame = trees::FRAMES.iter().find(|f| f.country == tree.country);
-        let retired = frame.map_or(vec![], |f| f.arrange(&mut focuses));
+        let large = trees::LARGE.iter().find(|f| f.country == tree.country);
+        let retired = match (frame, large) {
+            (Some(f), _) => f.arrange(&mut focuses),
+            (None, Some(l)) => {
+                focuses.extend(l.arcs.iter().flat_map(|a| a.focuses));
+                let moved: Vec<FocusMove> = l.arcs.iter().flat_map(|a| a.shared).copied().collect();
+                let frame = FocusFrame {
+                    country: l.country,
+                    without: l.without,
+                    moved: moved.leak(),
+                    chain: &[],
+                };
+                frame.arrange(&mut focuses)
+            }
+            _ => vec![],
+        };
         let index: BTreeMap<_, _> = focuses.iter().enumerate().map(|(i, f)| (f.id, i)).collect();
         let rivals = focuses
             .iter()
@@ -395,7 +453,37 @@ impl FocusPlan {
             homes: BTreeMap::new(),
             timed,
             retired,
+            arcs: large.map_or(&[], |l| l.arcs),
         }
+    }
+    /// The columns from left to right: name, icon, part of government and what stands there.
+    pub fn columns(&self) -> Vec<FocusColumn<'_>> {
+        if self.arcs.is_empty() {
+            let limbs = FocusLimb::ALL.iter().zip(self.tree.limbs);
+            return limbs
+                .map(|(limb, name)| FocusColumn {
+                    name,
+                    icon: limb.icon(),
+                    limb: *limb,
+                    focuses: self.focuses.iter().filter(|f| f.limb == *limb).collect(),
+                })
+                .collect();
+        }
+        let of = |a: &'static FocusArc| {
+            let here = |f: &&NationalFocus| {
+                a.focuses.iter().any(|x| x.id == f.id) || a.shared.iter().any(|x| x.id == f.id)
+            };
+            FocusColumn {
+                name: a.name,
+                icon: a.icon,
+                limb: a.limb,
+                focuses: self.focuses.iter().filter(here).collect(),
+            }
+        };
+        self.arcs.iter().map(of).collect()
+    }
+    pub fn is_large(&self) -> bool {
+        !self.arcs.is_empty()
     }
     /// The part a focus came with; nothing for what every plan of the country has.
     pub fn module_of(&self, id: &str) -> Option<&'static FocusModule> {
@@ -494,6 +582,9 @@ pub struct FocusRecord {
     /// The parts that make up the plan, for a country that has them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub brief: Option<FocusBrief>,
+    /// The plan of the state, where it steers the economy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<StatePlan>,
     /// The rule and the government the plan was last checked against.
     pub regime: Option<Regime>,
     pub government: Option<GovernmentId>,
@@ -560,5 +651,10 @@ pub enum FocusOrder {
     Answer {
         letter: u64,
         answer: usize,
+    },
+    /// Put a target in the draft of the next state plan, or take it out.
+    Aim {
+        aim: StateAim,
+        set: bool,
     },
 }

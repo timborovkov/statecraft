@@ -145,6 +145,10 @@ impl Agendas {
                 self.table.show_at(Some(f.id));
             }
         }
+        if let Some(plan) = world.state_plan(me).filter(|_| world.plans_economy(me)) {
+            theme::section(ui, "State plan");
+            state_plan(ui, content, world, plan, &mut keep);
+        }
         theme::section(ui, "National spirits");
         spirits(ui, content, world, me);
         outcome
@@ -167,6 +171,97 @@ impl Agendas {
             self.table.show_at(None);
         }
         ui.add_space(4.0);
+    }
+}
+/// The targets that run, and in the last year of a plan the choice of the next ones.
+fn state_plan(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    plan: &sim_core::StatePlan,
+    keep: &mut impl FnMut(Option<Outcome>),
+) {
+    let me = &world.player;
+    let muted = |ui: &mut Ui, text: String| {
+        ui.add(egui::Label::new(RichText::new(text).font(body(13.0)).color(MUTED)).wrap());
+    };
+    let last = sim_core::CampaignDay::new(plan.ends.units() - 1);
+    if !plan.targets.is_empty() {
+        muted(ui, format!("Targets until {}", sim_core::date(last)));
+    }
+    for t in world.state_targets(me) {
+        let (rect, _) = row(ui, 40.0, &t.text, false);
+        let p = ui.painter();
+        let share = (t.now - t.from) as f32 / (t.goal - t.from).max(1) as f32;
+        let met = t.now >= t.goal;
+        let color = if met { GOOD } else { INFO };
+        glyph(
+            p,
+            rect.left_center() + Vec2::new(18.0, 0.0),
+            t.aim.icon(),
+            17.0,
+            color,
+        );
+        let told = if met {
+            "on course".into()
+        } else {
+            format!("{}% of the way", (share * 100.0).clamp(0.0, 99.0) as i32)
+        };
+        let end = line(
+            p,
+            rect.right_top() + Vec2::new(-10.0, 6.0),
+            Align2::RIGHT_TOP,
+            &told,
+            body(13.0),
+            color,
+            120.0,
+        );
+        let left = rect.left() + 36.0;
+        line(
+            p,
+            Pos2::new(left, rect.top() + 5.0),
+            Align2::LEFT_TOP,
+            &t.text,
+            bold(14.0),
+            PARCHMENT,
+            end.left() - left - 8.0,
+        );
+        let track = Rect::from_min_max(
+            Pos2::new(left, rect.bottom() - 10.0),
+            Pos2::new(rect.right() - 10.0, rect.bottom() - 6.0),
+        );
+        p.rect_filled(track, 1.0, INK);
+        let mut done = track;
+        done.set_width(track.width() * share.clamp(0.0, 1.0));
+        p.rect_filled(done, 1.0, color);
+    }
+    let choices = world.state_choices(me);
+    if choices.is_empty() {
+        return;
+    }
+    let most = sim_core::STATE_TARGETS;
+    let begins = if plan.targets.is_empty() {
+        plan.begins
+    } else {
+        plan.ends
+    };
+    muted(
+        ui,
+        format!(
+            "Choose up to {most} targets for the plan from {}. Officials choose if you do not.",
+            sim_core::date(begins)
+        ),
+    );
+    for t in choices {
+        let set = !plan.draft.contains(&t.aim);
+        let order = focus_order(FocusOrder::Aim { aim: t.aim, set });
+        let label = if set {
+            t.text.clone()
+        } else {
+            format!("In the draft: {}", t.text)
+        };
+        let symbol = if set { t.aim.icon() } else { "check" };
+        keep(order_button(ui, content, world, order, &label, symbol));
     }
 }
 fn entry(ui: &mut Ui, f: &NationalFocus, before: &str, after: &str) -> bool {

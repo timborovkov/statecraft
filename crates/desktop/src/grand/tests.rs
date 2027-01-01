@@ -760,11 +760,7 @@ fn tidy(plan: &FocusPlan) -> focus_tree::Layout {
         }
     }
     for f in &plan.focuses {
-        for k in f
-            .all
-            .iter()
-            .filter(|k| plan.focus(k).unwrap().limb == f.limb)
-        {
+        for k in f.all.iter().filter(|k| table.home[**k] == table.home[f.id]) {
             assert!(table.at[k].y < table.at[f.id].y, "{k} above {}", f.id);
         }
     }
@@ -772,7 +768,8 @@ fn tidy(plan: &FocusPlan) -> focus_tree::Layout {
 }
 /// A tree of a hundred and fifty focuses, from the focuses of four countries.
 fn large_plan() -> FocusPlan {
-    let trees: Vec<_> = focus_trees().iter().take(4).collect();
+    let small = |t: &&FocusTree| !focus_plan(&id(t.country)).unwrap().is_large();
+    let trees: Vec<_> = focus_trees().iter().filter(small).take(4).collect();
     let mut own: Vec<NationalFocus> = trees.iter().flat_map(|t| t.national()).copied().collect();
     own.truncate(138);
     FocusPlan::build(Box::leak(Box::new(FocusTree {
@@ -787,16 +784,25 @@ fn large_plan() -> FocusPlan {
 }
 #[test]
 fn a_tree_of_a_hundred_and_fifty_focuses_stays_in_sight() {
+    for tree in focus_trees() {
+        let real = focus_plan(&id(tree.country)).unwrap();
+        if real.is_large() {
+            in_sight(&tidy(real));
+        }
+    }
     let plan = large_plan();
     // The country whose shared focuses it borrows brings its mission chain as well.
     assert!(plan.focuses.len() >= 150);
     let table = tidy(&plan);
+    in_sight(&table);
+    // A crowded limb grows wider, not only longer.
+    let widest = table.columns.iter().map(|c| c.width).fold(0.0, f32::max);
+    assert!(widest > 3.0 * 188.0);
+}
+fn in_sight(table: &focus_tree::Layout) {
     // The whole tree fits a common screen with nodes that can still be hit and told apart.
     let whole = (1572.0 / table.size.x).min(800.0 / table.size.y);
     assert!(whole >= 0.3, "{whole}: {:?}", table.size);
-    // A crowded limb grows wider, not only longer.
-    let widest = table.limbs.iter().map(|l| l.1).fold(0.0, f32::max);
-    assert!(widest > 3.0 * 188.0);
     assert!(table.size.y < 20.0 * 108.0);
 }
 #[test]

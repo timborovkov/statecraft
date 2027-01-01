@@ -114,6 +114,8 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Method("@maker", "Assembly lines"), R::Gain(E::Income, 5), R::Group(G::Labour, -5)]).lean(6),
         focus("lw_lab", ECO, "From Copy to Design", "flask", 180, "Engineers draw their own products. Many designs fail.").all(&["lw_apprentices"]).needs(&[C::Finished(14)])
             .gives(&[R::Gain(E::Research, 6), R::Skill(Good::Electronics, 4), R::Gain(E::Cash, -25)]).lean(8),
+        focus("lw_refused", ECO, "Parts That Do Not Arrive", "x_circle", 120, "A foreign government stops the delivery of chips and circuits. Engineers take old ones apart to see how they are made.").any(&["lw_foreign", "lw_own"]).needs(&[C::Refused(Good::Electronics)])
+            .gives(&[R::Research(60), R::Skill(Good::Electronics, 3), R::Gain(E::Income, -4), R::Gain(E::Cash, -15)]).lean(14),
         mission("lw_order", ECO, "The Order Books Are Full", "package", "Four trade agreements. Machinery is {machine_tools_goal} percent of all exports, or covers {machine_tools_home_goal} percent of what the country uses.").all(&["lw_lines"])
             .needs(&[C::TradePartners(4), C::Any(&[C::Sells("machine_tools", GOAL), C::Makes("machine_tools", GOAL)])]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
     ], &[], &[]),
