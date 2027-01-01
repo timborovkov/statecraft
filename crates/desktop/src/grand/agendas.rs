@@ -153,6 +153,10 @@ impl Agendas {
             theme::section(ui, "Mandate");
             houses(ui, world, &mandate);
         }
+        if let Some(c) = world.clock(me) {
+            theme::section(ui, "Population clock");
+            clock(ui, world, c);
+        }
         if let Some(c) = world.contract(me) {
             theme::section(ui, "Coalition contract");
             if let Some(focus) = contract(ui, content, world, plan, c) {
@@ -187,6 +191,32 @@ impl Agendas {
         }
         ui.add_space(4.0);
     }
+}
+/// Who will stop working and who will begin, and what the country loses with them.
+fn clock(ui: &mut Ui, world: &World, c: &sim_core::Clock) {
+    let v = world.population_clock(&world.player);
+    let text = |ui: &mut Ui, text: String| {
+        ui.add(egui::Label::new(RichText::new(text).font(body(13.0)).color(MUTED)).wrap());
+    };
+    let count = sim_core::count_text;
+    text(
+        ui,
+        format!(
+            "In ten years {} people stop working and {} begin: {} fewer for every hundred workers.",
+            count(v.stop),
+            count(v.begin),
+            format_args!("{}.{}", v.short().max(0) / 10, v.short().max(0) % 10),
+        ),
+    );
+    let now = match (c.still, v.runs()) {
+        (_, false) => "Enough young people begin again, and the loss shrinks.".into(),
+        (Some(day), _) => format!(
+            "The clock stands still until {}.",
+            crate::theme::long_date(day)
+        ),
+        (None, _) => "The clock runs: each year a little more know-how retires.".into(),
+    };
+    text(ui, format!("−{}% industrial output. {now}", c.lost));
 }
 /// What the parties in government agreed on, and how far they trust each other.
 fn contract(

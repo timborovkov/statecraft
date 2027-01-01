@@ -22,15 +22,15 @@ pub(super) const LIST: [FocusModule; 7] = [
     ], &[spirit("fy_shifts", "School in Three Shifts", "student", "One class leaves the bench and the next sits down. Every year they are larger.", &[(E::Income, -4)], End::Open).opening()]),
     part("folk_old", "Fewer every year", &[
         focus("fo_cradle", SOC, "Money for Every Child", "heart", 130, "Parents receive an allowance from the first day. The childless pay and say so.").all(&["social_contract"]).not(&["fo_machines"])
-            .gives(&[R::EndSpirit("fo_villages"), R::Gain(E::PublicMood, 2), R::Gain(E::Income, -5), R::Gain(E::Cash, -12)]).lean(6),
+            .gives(&[R::EndSpirit("fo_villages"), R::Gain(E::PublicMood, 2), R::Gain(E::Income, -5), R::Gain(E::Cash, -12), R::Time(12)]).lean(6),
         focus("fo_machines", ECO, "Machines for Missing Hands", "robot", 140, "Whatever nobody is left to do, a machine learns. Unions count the posts that will not return.").all(&["growth_compact"]).not(&["fo_cradle"])
-            .gives(&[R::EndSpirit("fo_villages"), R::Gain(E::Production, 3), R::Group(G::Labour, -8), R::Gain(E::Cash, -15)]).lean(6),
+            .gives(&[R::EndSpirit("fo_villages"), R::Gain(E::Production, 3), R::Group(G::Labour, -8), R::Gain(E::Cash, -15), R::Time(12)]).lean(6),
         focus("fo_merge", STA, "Three Districts Become One", "arrows_merge", 120, "{poorest} loses two town halls and keeps one hospital. The old signs disappear and come back at night.").any(&["fo_cradle", "fo_machines"])
             .gives(&[R::Gain(E::Administration, 5), R::Gain(E::Income, 5), R::Gain(E::Approval, -5)]).lean(4),
-        focus("fo_council", STA, "A Seat for the Young", "users_three", 110, "Half of all voters are past fifty. A council of the young may delay their laws by a month.").all(&["open_government"])
+        focus("fo_council", STA, "A Seat for the Young", "users_three", 110, "Half of all voters are past fifty. A council of the young may delay their laws by a month.").all(&["open_government"]).needs(&[C::Any(&[C::Lost(1), C::Finished(9)])])
             .gives(&[R::Legitimacy(5), R::Group(G::Civic, 4), R::Gain(E::Administration, -3)]).lean(4),
-        mission("fo_swings", SOC, "The Swings Are in Use Again", "smiley", "Approval of fifty-five and unrest below twenty.").all(&["fo_merge"])
-            .needs(&[C::Approval(55), C::UnrestBelow(20)]).within(2500).gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Income, 7)]),
+        mission("fo_swings", SOC, "The Swings Are in Use Again", "smiley", "Approval of fifty-five, unrest below twenty, and at most three percent of output lost to the population clock.").all(&["fo_merge"])
+            .needs(&[C::Approval(55), C::UnrestBelow(20), C::LostBelow(3)]).within(2500).gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Income, 7)]),
         focus("fo_ward", SOC, "A Ward Instead of a School", "first_aid", 130, "The children did not come. The empty school of {poorest} becomes a hospital for their grandparents.").lost(&["fo_swings"])
             .gives(&[R::Site("hospital", P::Poorest, 15), R::Gain(E::Approval, 4), R::Gain(E::Income, -4)]).lean(8),
     ], &[spirit("fo_villages", "Lights Out in the Villages", "house", "Schools close for want of children, then the shop, then the bus.", &[(E::Income, -4)], End::Open).opening()]),

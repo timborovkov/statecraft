@@ -82,6 +82,8 @@ pub enum FocusReward {
     /// Investors abroad buy this percent of a kind of business, and take their part of its
     /// profits home from then on.
     Investors(&'static str, i32),
+    /// The population clock stands still for so many months; a young country earns on it.
+    Time(i32),
     /// Trust between parties that govern together; elsewhere the legislature feels it.
     Trust(i32),
     /// One of the commanding heights passes to the state, to loyal owners or to free ones.
@@ -163,6 +165,7 @@ impl FocusReward {
             Self::Investors(..) => "briefcase",
             Self::Height(height, _) => height.icon(),
             Self::Trust(_) => "handshake",
+            Self::Time(_) => "hourglass",
             Self::Skill(..) => "gear",
             Self::Project(_) => "hard_hat",
             Self::Tech(_) | Self::Research(_) => "atom",
@@ -450,6 +453,7 @@ impl World {
                 good_name(good)
             ),
             R::Height(height, to) => self.height_text(id, *height, *to),
+            R::Time(months) => self.time_text(content, id, *months),
             R::Trust(v) if self.contract(id).is_some() => {
                 format!("{v:+} trust between the coalition partners").replace('-', "−")
             }
@@ -714,6 +718,11 @@ impl World {
                 }
             }
             R::Reserve(good, days) => self.keep_reserve(id, good, *days),
+            R::Time(months) => {
+                if !self.buy_time(id, *months) {
+                    plain(self, EffectKind::Income, Self::spare_time(*months), None);
+                }
+            }
             R::Trust(v) => {
                 if !self.trust_moves(id, *v) {
                     plain(self, EffectKind::LegislativeSupport, v / 2, None);

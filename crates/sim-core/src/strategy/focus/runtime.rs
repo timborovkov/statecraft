@@ -27,6 +27,9 @@ impl World {
             self.state_plan_daily(content, id);
             self.spreads_daily(id);
             self.contract_daily(id);
+            if self.day.units() % 30 == 3 {
+                self.clock_month(id);
+            }
             if self.day.units() % 30 == 1 {
                 self.heights_follow(id);
             }
@@ -604,6 +607,7 @@ impl World {
                     && open(&paused)
                     && r.paused.iter().all(|p| p.done < p.days && p.days <= 400),
             ),
+            ("population clock", r.clock.iter().all(Self::clock_sound)),
             (
                 "contract",
                 (r.contract.iter()).all(|c| self.contract_sound(id, c)),

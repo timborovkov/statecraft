@@ -88,6 +88,9 @@ pub enum FocusCondition {
     Runs(&'static str, i64),
     /// A reform that goes from state to state has reached so many percent of the people.
     Spread(&'static str, i64),
+    /// Retired know-how costs at least, or at most, so many percent of output.
+    Lost(i64),
+    LostBelow(i64),
     /// Trust between the parties in government.
     Trust(i64),
     /// Who holds one of the commanding heights.
@@ -213,6 +216,16 @@ impl World {
                     "% of the people in states that joined: {}",
                     (self.focus_plan(id).and_then(|p| p.spirit(key))).map_or(*key, |s| s.name)
                 ),
+            ),
+            C::Lost(n) => least(
+                self.clock(id).map_or(0, |c| i64::from(c.lost)),
+                *n,
+                "% of output lost to the population clock".into(),
+            ),
+            C::LostBelow(n) => most(
+                self.clock(id).map_or(0, |c| i64::from(c.lost)),
+                *n,
+                "% of output lost to the population clock".into(),
             ),
             C::Trust(n) => least(
                 self.contract(id).map_or(0, |c| i64::from(c.trust)),
