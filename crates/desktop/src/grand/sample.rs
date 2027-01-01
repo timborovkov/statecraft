@@ -110,6 +110,7 @@ pub fn world(content: &Content, player: &str) -> World {
             event: event.into(),
             day: day(now),
             expires: day(now + DECISION_DAYS),
+            cause: None,
         })
         .collect();
     state.proposals = vec![Proposal {
