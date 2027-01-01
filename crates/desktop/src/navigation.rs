@@ -13,7 +13,61 @@ pub struct View {
     pub reference: bool,
     pub map: map::View,
 }
+impl View {
+    fn same_route(&self, other: &Self) -> bool {
+        self.tab == other.tab
+            && self.country == other.country
+            && self.policy == other.policy
+            && self.map.same_reference(&other.map)
+            && (self.tab != Tab::Guide || self.reference == other.reference)
+    }
+}
 
+#[derive(Default)]
+pub struct History {
+    views: Vec<View>,
+    cursor: usize,
+}
+impl History {
+    pub fn can_back(&self) -> bool {
+        self.cursor > 0
+    }
+    pub fn can_forward(&self) -> bool {
+        self.cursor + 1 < self.views.len()
+    }
+    pub fn observe(&mut self, view: View) {
+        if self
+            .views
+            .get(self.cursor)
+            .is_some_and(|current| current.same_route(&view))
+        {
+            // Pan, zoom, layer changes and draft edits update this visit, without creating entries.
+            self.views[self.cursor] = view;
+        } else {
+            self.views.truncate(self.cursor + 1);
+            self.views.push(view);
+            if self.views.len() > LIMIT {
+                self.views.remove(0);
+            }
+            self.cursor = self.views.len() - 1;
+        }
+    }
+    pub fn travel(&mut self, current: View, forward: bool) -> Option<View> {
+        self.observe(current);
+        if forward {
+            if !self.can_forward() {
+                return None;
+            }
+            self.cursor += 1;
+        } else {
+            if !self.can_back() {
+                return None;
+            }
+            self.cursor -= 1;
+        }
+        Some(self.views[self.cursor].clone())
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -73,60 +127,5 @@ mod tests {
         current.reference = true;
         history.observe(current.clone());
         assert!(!history.travel(current, false).unwrap().reference);
-    }
-}
-impl View {
-    fn same_route(&self, other: &Self) -> bool {
-        self.tab == other.tab
-            && self.country == other.country
-            && self.policy == other.policy
-            && self.map.same_reference(&other.map)
-            && (self.tab != Tab::Guide || self.reference == other.reference)
-    }
-}
-
-#[derive(Default)]
-pub struct History {
-    views: Vec<View>,
-    cursor: usize,
-}
-impl History {
-    pub fn can_back(&self) -> bool {
-        self.cursor > 0
-    }
-    pub fn can_forward(&self) -> bool {
-        self.cursor + 1 < self.views.len()
-    }
-    pub fn observe(&mut self, view: View) {
-        if self
-            .views
-            .get(self.cursor)
-            .is_some_and(|current| current.same_route(&view))
-        {
-            // Pan, zoom, layer changes and draft edits update this visit, without creating entries.
-            self.views[self.cursor] = view;
-        } else {
-            self.views.truncate(self.cursor + 1);
-            self.views.push(view);
-            if self.views.len() > LIMIT {
-                self.views.remove(0);
-            }
-            self.cursor = self.views.len() - 1;
-        }
-    }
-    pub fn travel(&mut self, current: View, forward: bool) -> Option<View> {
-        self.observe(current);
-        if forward {
-            if !self.can_forward() {
-                return None;
-            }
-            self.cursor += 1;
-        } else {
-            if !self.can_back() {
-                return None;
-            }
-            self.cursor -= 1;
-        }
-        Some(self.views[self.cursor].clone())
     }
 }

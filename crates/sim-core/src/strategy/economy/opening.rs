@@ -797,7 +797,7 @@ impl EcoState {
             }
             let flows = &trial.lands[&seed.code].flows;
             let gap = (flows.revenue() - flows.outlays) as f64 / flows.dividends.max(1) as f64;
-            let kept = balance.then(|| land.reinvest as f64 / ECO_ONE as f64 + gap);
+            let kept = balance.then_some(land.reinvest as f64 / ECO_ONE as f64 + gap);
             self.open_homes(seed, &plan(seed), &mut land, &mut places, Some(kept));
             self.lands.insert(seed.code.clone(), land);
             self.places.extend(places);

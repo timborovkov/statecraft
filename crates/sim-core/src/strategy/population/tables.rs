@@ -193,11 +193,17 @@ macro_rules! table_id {
 }
 table_id!(
     /// A people of the bundled table; saved by its name, so the table can grow.
-    PeopleId, PeopleProfile, people_profiles, "people"
+    PeopleId,
+    PeopleProfile,
+    people_profiles,
+    "people"
 );
 table_id!(
     /// A faith of the bundled table.
-    FaithId, FaithProfile, faith_profiles, "faith"
+    FaithId,
+    FaithProfile,
+    faith_profiles,
+    "faith"
 );
 impl PeopleId {
     /// How close two peoples feel: 0 strangers, 1 a shared family, 2 a shared language, 3 the same.
