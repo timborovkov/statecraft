@@ -65,7 +65,6 @@ impl World {
         }
         let shortfall = self.org_oil_shortfall(content);
         self.st_mut().industry.oil_cut = shortfall;
-        self.drop_needless_pacts();
     }
     /// Rotating chairs pass on in alphabetical order, elected ones to the best placed.
     fn org_next_chair(&mut self, content: &Content, o: &Organisation) {
@@ -195,9 +194,11 @@ impl World {
         parts
     }
     /// Members of a defence treaty or of the European Union have already promised not to
-    /// fight each other, so an older non-aggression pact between them lapses the day it is
-    /// no longer needed.
-    fn drop_needless_pacts(&mut self) {
+    /// fight each other, so an older non-aggression pact between them lapses. A pair comes
+    /// to share such a promise in many ways: a country joins, an organisation comes into
+    /// force or gains the clause, a suspension or an exception ends. So this runs after
+    /// every day and after every order of the player instead of in each of those places.
+    pub(crate) fn drop_needless_pacts(&mut self) {
         let held = |r: &Relation| r.pacts.contains(&Pact::Nonaggression);
         let orgs = &self.sc().orgs;
         let lapsed: Vec<(CountryId, CountryId)> = (self.st().relations.iter())
