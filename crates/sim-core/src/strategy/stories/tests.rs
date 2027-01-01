@@ -512,7 +512,7 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                         1,
                         "{here}"
                     );
-                    let why = desk.why_decision(&content, &pending).unwrap();
+                    let why = desk.why_decision(content, &pending).unwrap();
                     assert!(
                         why.ends_with('.') && why.contains(char::is_numeric),
                         "{here}: {why}"
