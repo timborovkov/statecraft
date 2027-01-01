@@ -95,6 +95,10 @@ impl Council {
         }
         .or(outcome.take())
     }
+    /// Turn to the allies and the state of each alliance.
+    pub fn open_alliances(&mut self) {
+        self.page = Page::Alliances;
+    }
     /// Turn to one organisation, at its votes or at its front page.
     pub fn open_organisation(&mut self, org: u64, votes: bool) {
         self.page = Page::Organisations;
@@ -175,6 +179,7 @@ pub(super) fn offer_terms(
             accept,
         })
     };
+    decisions::why_now(ui, &world.why_offer(content, offer));
     if let StatecraftOfferKind::Treaty(draft) = &offer.kind {
         two_lists(
             ui,
@@ -382,6 +387,17 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     };
     let s = &state.statecraft;
     let me = &world.player;
+    for b in s.alliances.iter().filter(|b| b.joins(me)) {
+        if let Some(n) = b.notice.as_ref().filter(|n| &n.by != me) {
+            found.push(Alert {
+                icon: "hourglass",
+                color: WARN,
+                title: format!("{} leaves your alliance", name_of(content, &n.by.0)),
+                text: format!("It ends in {}.", span(days_left(world, n.ends))),
+                target: AlertTarget::Alliances,
+            });
+        }
+    }
     let mut add = |icon, color, title: String, text: String| {
         found.push(Alert {
             icon,
@@ -399,16 +415,6 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 BAD,
                 format!("{} is on the edge", d.name),
                 format!("Heat {} of 100: fighting can begin in any month.", f.heat),
-            );
-        }
-    }
-    for b in s.alliances.iter().filter(|b| b.joins(me)) {
-        if let Some(n) = b.notice.as_ref().filter(|n| &n.by != me) {
-            add(
-                "hourglass",
-                WARN,
-                format!("{} leaves your alliance", name_of(content, &n.by.0)),
-                format!("It ends in {}.", span(days_left(world, n.ends))),
             );
         }
     }
@@ -431,7 +437,11 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             );
         }
     }
-    if let Some(o) = s.offers.iter().min_by_key(|o| o.expires) {
+    let pressing = s.offers.iter();
+    if let Some(o) = pressing
+        .filter(|o| !world.offer_can_wait(content, o))
+        .min_by_key(|o| o.expires)
+    {
         add(
             "envelope",
             BRASS_BRIGHT,
