@@ -296,7 +296,7 @@ fn letters_arrive_wait_and_answer_themselves() {
 fn a_campaign_with_a_plan_saves_and_replays_exactly() {
     let (content, mut world) = campaign("IND", 21);
     issue(&mut world, &content, start("open_government")).unwrap();
-    issue(&mut world, &content, queue("civil_service")).unwrap();
+    issue(&mut world, &content, queue("ind_womens_seats")).unwrap();
     issue(&mut world, &content, queue("ind_1")).ok();
     days(&mut world, &content, 60);
     issue(&mut world, &content, FocusOrder::Pause).unwrap();
