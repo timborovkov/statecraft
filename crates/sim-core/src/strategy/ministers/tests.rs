@@ -253,6 +253,9 @@ fn no_playable_country_is_left_without_people() {
             let card = card.unwrap();
             let raw = card.text.contains('{') || card.title.contains('{');
             need(!raw, format!("{} has a gap", p.key));
+            let tags = card.options.iter().flat_map(|o| &o.tags);
+            let nothing = tags.clone().find(|t| t.text.contains("$0"));
+            need(nothing.is_none(), format!("{}: {nothing:?}", p.key));
         }
         let names: BTreeSet<String> = (w.cabinet_table().unwrap().ministers.iter())
             .map(|m| m.name.clone())
