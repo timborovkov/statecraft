@@ -877,3 +877,25 @@ fn what_homes_lend_leaves_their_savings_and_no_forged_purse_passes() {
     state.economy.lands.get_mut("BRA").unwrap().pool += 1;
     assert!(world.validate(&content).is_err());
 }
+/// A prepared sale was measured against the output of that day; a little less output since
+/// then does not damage the campaign.
+#[test]
+fn a_prepared_bond_sale_survives_a_fall_in_output() {
+    for code in ["BRA", "DEU", "SAU"] {
+        let (content, mut world) = campaign(code);
+        let plan = BondPlan {
+            amount: Money(world.gdp(&content, &id(code)) / 10),
+            extra: 200,
+            ..sale(&content, code, 100, BondTerm::Medium)
+        };
+        ok(&mut world, &content, FinanceOrder::SellBonds { plan });
+        let book = state(&mut world).economy.books.get_mut(code).unwrap();
+        book.grown = book.grown * 9 / 10;
+        world.validate(&content).unwrap();
+        round_trip(&world, &content);
+        // A sum that no order could have asked for is still refused.
+        let size = world.gdp(&content, &id(code));
+        purse(&mut world, code).sale.as_mut().unwrap().plan.amount = Money(size * 10);
+        assert!(world.validate(&content).is_err());
+    }
+}
