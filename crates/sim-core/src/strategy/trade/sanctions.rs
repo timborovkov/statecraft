@@ -797,7 +797,7 @@ impl World {
         }
         let state = self.st_mut();
         let mut missing: Vec<(CountryId, CountryId)> = vec![];
-        for r in &mut state.relations {
+        for r in state.relations.values_mut() {
             if !r.pacts.contains(&Pact::Sanctions) {
                 continue;
             }
