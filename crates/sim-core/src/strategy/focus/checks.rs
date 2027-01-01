@@ -899,8 +899,6 @@ fn skeleton(plan: &FocusPlan) -> Vec<String> {
     marks
 }
 
-/// One vocabulary for all 174 countries: a kind of condition or reward that only one of them
-/// could ever use would be a rule for that country in disguise.
 /// After its first summer a campaign is rarely calmer than this. A lower limit would be met on
 /// the first day and hardly ever again.
 #[test]
@@ -914,6 +912,8 @@ fn a_calm_world_is_one_that_campaigns_reach() {
     }
 }
 
+/// One vocabulary for all 174 countries: a kind of condition or reward that only one of them
+/// could ever use would be a rule for that country in disguise.
 #[test]
 fn every_kind_of_condition_and_reward_serves_several_countries() {
     fn kinds(c: &FocusCondition, out: &mut BTreeSet<String>) {
