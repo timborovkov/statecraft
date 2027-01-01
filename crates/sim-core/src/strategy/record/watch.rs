@@ -24,6 +24,9 @@ pub(super) struct Watch {
     articles: BTreeMap<Article, Provision>,
     wars: BTreeMap<u64, WatchedWar>,
     provinces: BTreeSet<String>,
+    /// Smaller states in the country's hands, and whether they are annexed.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    states: BTreeMap<String, bool>,
     money: (String, String),
     organisations: BTreeMap<u64, String>,
     federation: Option<(u64, String)>,
@@ -129,6 +132,9 @@ impl World {
             provinces: (state.provinces_of(&id.0))
                 .map(|(p, _)| p.to_owned())
                 .collect(),
+            states: (self.th().held_by(id))
+                .map(|(state, h)| (state.to_owned(), h.annexed))
+                .collect(),
             money: (money.code, money.name),
             organisations: (state.statecraft.orgs.of(&id.0))
                 .map(|o| (o.id, o.name.clone()))
@@ -162,6 +168,7 @@ impl World {
         let mut out = vec![];
         self.turns_of_war(content, id, before, now, &mut out);
         self.turns_of_land(content, before, now, &mut out);
+        self.turns_of_states(content, id, before, now, &mut out);
         self.turns_of_power(content, id, before, now, &mut out);
         self.turns_of_revolt(content, id, before, now, &mut out);
         self.turns_of_money(content, id, before, now, &mut out);
@@ -264,13 +271,21 @@ impl World {
                     .collect(),
             )
         };
-        let gained: Vec<&String> = now.provinces.difference(&before.provinces).collect();
+        // A smaller state that changes hands brings its provinces: `turns_of_states` tells it.
+        // Without a finer map, the state is one province under its own code.
+        let told = |p: &&String| {
+            let state = province_profile(p).map_or(p.as_str(), |x| &x.country.0);
+            before.states.contains_key(state) != now.states.contains_key(state)
+        };
+        let gained: Vec<&String> = (now.provinces.difference(&before.provinces))
+            .filter(|p| !told(p))
+            .collect();
         if !gained.is_empty() {
             let text = format!("You gain {}.", named(gained));
             out.push((TurningKind::Gained, 72, text));
         }
         let mut lost: BTreeMap<&str, Vec<&String>> = BTreeMap::new();
-        for p in before.provinces.difference(&now.provinces) {
+        for p in (before.provinces.difference(&now.provinces)).filter(|p| !told(p)) {
             let to = self.st().province_holder(p).unwrap_or_default();
             // A province that rules itself is its own holder.
             let to = if to == p { "" } else { to };
@@ -284,6 +299,44 @@ impl World {
                 format!("You lose {places} to {}.", target_name(content, to))
             };
             out.push((TurningKind::Ceded, 80, text));
+        }
+    }
+    /// Smaller states taken, annexed or let go. They are held whole, not by province.
+    fn turns_of_states(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        before: &Watch,
+        now: &Watch,
+        out: &mut Vec<Found>,
+    ) {
+        for (state, annexed) in &now.states {
+            let place = target_name(content, state);
+            out.push(match (before.states.get(state), annexed) {
+                (Some(false) | None, true) => {
+                    let text = format!("Now part of your country: {place}.");
+                    (TurningKind::Gained, 74, text)
+                }
+                (None, false) => (TurningKind::Gained, 70, format!("You occupy {place}.")),
+                _ => continue,
+            });
+        }
+        for state in before.states.keys() {
+            if now.states.contains_key(state) {
+                continue;
+            }
+            let place = target_name(content, state);
+            let minor = self.st().minors.get(state);
+            out.push(if let Some((to, _)) = self.holder_of(state) {
+                let text = format!("You lose {place} to {}.", name(content, &to));
+                (TurningKind::Ceded, 76, text)
+            } else if minor.is_some_and(|m| m.sphere.as_ref() == Some(id)) {
+                let text = format!("Now your protectorate: {place}.");
+                (TurningKind::Gained, 50, text)
+            } else {
+                let text = format!("You no longer hold {place}.");
+                (TurningKind::Ceded, 66, text)
+            });
         }
     }
     fn turns_of_power(

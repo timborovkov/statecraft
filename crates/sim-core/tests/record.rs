@@ -201,6 +201,28 @@ fn lost_land_and_wars_are_turning_points() {
 }
 
 #[test]
+fn smaller_states_taken_and_let_go_are_turning_points() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for code in ["EGY", "FRA"] {
+        let mut world = opened(&content, code, 2);
+        let place = state(&mut world).minors.keys().next().unwrap().clone();
+        let order = CheatOrder::Annex {
+            place: place.clone(),
+        };
+        let action = StrategyAction::Cheat(order);
+        world.issue(&content, Action::Strategy { action }).unwrap();
+        world.advance(&content, DaySpan::new(2)).unwrap();
+        state(&mut world).theatre.holdings.remove(&place);
+        world.advance(&content, DaySpan::new(2)).unwrap();
+        // One line for each event, although the provinces of the state move with it.
+        let told = world.reign().unwrap().turning.iter();
+        let told: Vec<_> = told.map(|t| (t.kind, t.text.as_str())).collect();
+        assert_eq!(told.len(), 2, "{code}: {told:?}");
+        assert!(told[0].1.starts_with("Now part of"), "{code}: {told:?}");
+    }
+}
+
+#[test]
 fn what_the_player_orders_after_the_day_is_told_once() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = opened(&content, "EGY", 5);

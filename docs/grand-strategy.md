@@ -138,8 +138,8 @@ The page "Your rule" under Standing keeps a history of the government you lead.
 - **Yearly look.** On taking office and every 1 January the game notes output per person, people out
   of work, living standard, prices, public debt, approval, legitimacy, place among the powers,
   provinces and allies. Four of these are drawn as lines.
-- **Turning points.** Dated lines for wars and how they end, provinces gained or lost, elections,
-  changes of government, constitution or system of rule, coups and revolts, promises kept or broken,
+- **Turning points.** Dated lines for wars and how they end, provinces and smaller states
+  gained or lost, elections, changes of government, constitution or system of rule, coups and revolts, promises kept or broken,
   default, currency crises and a new currency, organisations, unions and client states, strong
   disasters, deadly epidemics, long national focuses, missions and your ambition. The game compares
   each day's state with the day before; it does not read its own news. At most 80 are kept, and the
