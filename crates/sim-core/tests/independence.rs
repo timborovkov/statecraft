@@ -199,6 +199,14 @@ fn suppression_breaks_an_organisation_and_feeds_its_support() {
     let (content, mut world) = new("PAK");
     let m = find(&world, "PAK", "sindhi");
     let movement = m.id;
+    // What the police cost, apart from debts, ministers and whatever else moves income.
+    let police = |w: &World| -> i32 {
+        (st(w).nations[&id("PAK")].modifiers.iter())
+            .filter(|m| m.source == "Police against movements" && m.kind == EffectKind::Income)
+            .map(|m| m.amount)
+            .sum()
+    };
+    assert_eq!(police(&world), 0);
     let treat = |policy| SelfRuleOrder::Treat { movement, policy };
     issue(&content, &mut world, treat(SelfRulePolicy::Suppressed)).unwrap();
     let policy = SelfRulePolicy::Lawful;
@@ -208,8 +216,7 @@ fn suppression_breaks_an_organisation_and_feeds_its_support() {
     assert!(after.organisation < m.organisation, "{after:?}");
     assert!(after.memory > m.memory);
     assert!(world.self_rule_support(&after) > world.self_rule_support(&m));
-    let me = &st(&world).nations[&id("PAK")];
-    assert!(me.modifier(EffectKind::Income) < 0);
+    assert!(police(&world) < 0);
     // Where the constitution protects parties, nobody can be banned.
     let (content, mut world) = new("GBR");
     let movement = find(&world, "GBR", "scottish").id;
