@@ -138,7 +138,7 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 | Britain | 53 | The City or the workshops, open or counted borders, one parliament or several, Europe, Washington or neither. |
 | France | 51 | National champions or a lighter state, the suburbs, a longer or a new republic, a European power or an independent one. |
 | Germany | 50 | Labour reform or solidarity, renewables or Baltic gas, deeper union or a tighter purse, civilian power or rearmament. |
-| Russia | 54 | Central rule or real federation, managed or honest courts, energy or a broader economy, Europe or the near abroad, pressure on Kyiv or none. |
+| Russia | 150 | Who owns oil and metals: the state, loyal tycoons or whoever bids most; pipes to Europe or to Asia; works kept running or closed; central rule or real federation; Europe or the near abroad; a mass army or a small one. |
 | China | 145 | The market or the plan, the coast or the west, joint ventures or open assembly, rights for migrants or the household register, village votes or discipline, a quiet or a proud rise. |
 | India | 51 | Software or cotton, many faiths or the majority, coalitions or a strong centre, Washington or Moscow, talks or none. |
 | Japan | 53 | Reform or the old convoy, nuclear power or not, new neighbours or machines, the peace article or a normal army. |
@@ -182,12 +182,12 @@ legitimacy, or under elections.
 
 ## Large plans
 
-China (145 focuses) and the United States (150) have a large plan. Such a plan is divided into six arcs instead of the five parts
+China (145 focuses), the United States (150) and Russia (150) have a large plan. Such a plan is divided into six arcs instead of the five parts
 of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question decides
-which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for.
+which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for, in Russia who owns the country.
 
 A large plan is data like every other (`FocusLarge` in `focus/mod.rs`): arcs with a name, a symbol and their
-focuses. The six other great powers can get theirs in the same form. No condition or reward belongs to it alone.
+focuses. The five other great powers can get theirs in the same form. No condition or reward belongs to it alone.
 Some of its focuses wait for what the campaign brings: chips that another power refuses to sell, a target of the
 state plan that was met or missed, full squares, a crash of prices, a majority in both houses.
 
@@ -208,6 +208,23 @@ The page of the national plan shows the seats in each house and what they mean f
 order name the reason. Computer governments pay the same. On 1 January 2000 the government of the United States is a few seats
 short in both houses, while most parliamentary governments have their majority. The rule is in `focus/mandate.rs` and uses the
 houses, benches and results that the campaign keeps anyway. The figures are game design.
+
+## Commanding heights
+
+Three things decide who has the last word in a country: energy, metals and the media. This is one rule for every country.
+
+- **Energy** is oil, gas and refineries; **metals** are mines and metalworks. A country has such a height when its sales reach
+  three percent of output. Each is held by the state (at least half of the shares), by loyal owners or by free ones. Before any
+  agreement, private owners count as loyal where the law on party money allows quiet favours, and as free elsewhere.
+- The **media** follow the law on the press and can only change with it.
+- A focus can hand a height over. The state buys 51 percent at half the worth, and waits when it cannot pay. Loyal owners pay
+  half, free owners the full price, and the state keeps a fifth. A free market bars the state from buying, a command
+  economy bars private owners.
+- From month to month a height in the hands of the state brings influence and costs production; loyal owners bring influence
+  and little tax; free owners bring tax and take influence. A new government ends the agreements with loyal owners.
+
+Focuses and parts can ask who holds a height. Parts about oil and national industry use the same rule as Russia. The page of
+the national plan lists the heights. The rule is in `focus/heights.rs`. The figures are game design.
 
 ## State plans
 
@@ -284,7 +301,7 @@ is: none is reached on the first day, some are close, others take a new industry
 The shares that missions ask for were set against the trade the game computes for the opening day. They are design,
 not statistics.
 
-## Thirteen countries: facts and design
+## Fourteen countries: facts and design
 
 These facts about the opening are used in the plans and have a source. Everything else in
 them, including what each path costs and brings, is authored. Nothing after 1 January
@@ -301,6 +318,7 @@ them, including what each path costs and brings, is authored. Nothing after 1 Ja
 | Argentina | One peso had equalled one dollar since 1991, and the economy had shrunk since 1998. Unpaid wages led to protests in Corrientes in December 1999. Laws and pardons had ended trials for crimes of the dictatorship. | [Convertibility plan](https://en.wikipedia.org/wiki/Convertibility_plan), [Depression](https://en.wikipedia.org/wiki/1998%E2%80%932002_Argentine_great_depression), [Derechos](https://derechos.org/sorin/doc/corrientes.html), [Trial of the Juntas](https://en.wikipedia.org/wiki/Trial_of_the_Juntas) |
 | Indonesia | The assembly elected the president in October 1999 and began to amend the constitution. 38 seats were reserved for the armed forces. The police left the armed forces on 1 April 1999. Fighting in the Moluccas had gone on since January 1999, and in Aceh for longer. A state agency had held rescued banks since January 1998. | [Presidential election](https://en.wikipedia.org/wiki/1999_Indonesian_presidential_election), [Legislative election](https://en.wikipedia.org/wiki/1999_Indonesian_legislative_election), [FAS](https://irp.fas.org/world/indonesia/polri.htm), [Maluku conflict](https://en.wikipedia.org/wiki/Maluku_sectarian_conflict), [Aceh](https://en.wikipedia.org/wiki/Insurgency_in_Aceh), [Bank agency](https://en.wikipedia.org/wiki/Indonesian_Bank_Restructuring_Agency) |
 | United States | The federal budget had a surplus of 124 billion dollars in 1999, and the Congressional Budget Office expected 176 billion for 2000. The Republicans held both houses of the 106th Congress. Poland, Hungary and the Czech Republic joined NATO in March 1999, and the alliance opened its Membership Action Plan to further candidates in April. The law that let banks, insurers and brokers merge was signed on 12 November 1999. Relations with Cuba had been broken since 1961. | [White House](https://clintonwhitehouse4.archives.gov/WH/New/html/20000204_1.html), [CBO](https://webarchive.library.unt.edu/eot2008/20090111231240id_/http://www.cbo.gov/ftpdocs/18xx/doc1820/eb0100.pdf), [House of Representatives](https://history.house.gov/Institution/Party-Divisions/Party-Divisions/), [106th Congress](https://en.wikipedia.org/wiki/106th_United_States_Congress), [NATO](https://www.nato.int/cps/en/natohq/topics_37356.htm), [Gramm–Leach–Bliley Act](https://en.wikipedia.org/wiki/Gramm%E2%80%93Leach%E2%80%93Bliley_Act), [Cuba](https://en.wikipedia.org/wiki/Cuba%E2%80%93United_States_relations) |
+| Russia | On 17 August 1998 the government devalued the rouble, stopped payments on domestic debt and declared a moratorium on foreign debt. The president resigned on 31 December 1999, and the prime minister became acting president until an election in March. A new movement close to the Kremlin had come second in the election of the State Duma on 19 December. Russia and Turkey had agreed on 15 December 1997 to lay a gas pipe under the Black Sea. | [1998 crisis](https://en.wikipedia.org/wiki/1998_Russian_financial_crisis), [PBS](https://www.pbs.org/newshour/politics/europe-july-dec99-yeltsin_12-31), [Meduza](https://meduza.io/en/feature/2020/01/02/before-putin), [Blue Stream](https://en.wikipedia.org/wiki/Blue_Stream) |
 | Vietnam | The Law on Enterprises took effect on 1 January 2000. A trade agreement with the United States was agreed in principle in July 1999. The land border treaty with China dates from 30 December 1999 (31 December in Chinese sources). A decree on grassroots democracy dates from 1998. Farmers in Thai Binh protested in 1997 against corrupt officials and heavy charges. | [Law 13/1999](https://vbpl.moj.gov.vn/TW/Pages/vbpqen-toanvan.aspx?ItemID=929), [CRS](https://www.everycrsreport.com/files/20000720_RL30416_88ac2a6356cf09283ea2d0b663eaa5df7ec84595.html), [IBRU](https://durham.ac.uk/research/institutes-and-centres/ibru-borders-research/maps-and-publications/publications/publications-catalogue/the-china-vietnam-border-delimitation-treaty-of-30-december-1999.php), [World Bank](https://documents1.worldbank.org/curated/zh/457071468762927100/pdf/313610VN0case1study01WDR20050bkgd0paper1.pdf), [Human Rights Watch](https://www.hrw.org/legacy/reports/1997/vietnm/Vietn97d.htm) |
 | Ethiopia | War with Eritrea had begun in May 1998, with nearly 250,000 soldiers on each side. Eritrea accepted the arrangements of the Organisation of African Unity of August 1999, while Ethiopia found them deficient. Article 39 of the constitution gives each people a right to leave. Drought had killed much of the livestock in the south-east by December 1999. | [Technical arrangements](https://pax.peaceagreements.org/agreements/554), [The New Humanitarian](https://www.thenewhumanitarian.org/report/11552/eritrea-ethiopia-%E2%80%9Ctechnical-arrangements%E2%80%9D-still-unacceptable-ethiopia), [War](https://en.wikipedia.org/wiki/Eritrean%E2%80%93Ethiopian_War), [Constitution](https://en.wikipedia.org/wiki/1995_Constitution_of_Ethiopia), [United Nations field report](https://www.africa.upenn.edu/Hornet/som1299.html) |
 | DR Congo | Rwanda and Uganda backed two rebel movements in the north and east; Angola, Namibia and Zimbabwe fought beside the government. Seven states had signed at Lusaka in July 1999. Resolution 1279 of 30 November 1999 set up the United Nations mission. | [Second Congo War](https://en.wikipedia.org/wiki/Second_Congo_War), [Lusaka agreement](https://en.wikipedia.org/wiki/Lusaka_Ceasefire_Agreement), [Resolution 1279](https://hrlibrary.umn.edu/resolutions/SC99/1279SC99.html) |
