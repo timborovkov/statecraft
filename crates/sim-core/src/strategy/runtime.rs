@@ -109,6 +109,7 @@ impl World {
         if day.is_multiple_of(30) {
             self.review_achievements(content);
         }
+        self.drop_needless_pacts();
         Ok(())
     }
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
@@ -302,7 +303,7 @@ impl World {
         let conduct = self.conduct_levels();
         let disputes = self.flashpoint_tension();
         let state = self.st_mut();
-        for (r, conduct) in state.relations.iter_mut().zip(conduct) {
+        for (r, conduct) in state.relations.values_mut().zip(conduct) {
             let natural = rules
                 .relations
                 .binary_search_by(|p| (&p.a, &p.b).cmp(&(&r.a, &r.b)))
