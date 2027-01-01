@@ -71,16 +71,14 @@ impl Goods {
             );
         }
         tabs(ui, &mut self.group, &Group::ALL);
-        columns(
-            ui,
-            "Good",
-            &[
-                ("Price", 56.0),
-                ("Made", 86.0),
-                ("Used", 86.0),
-                ("Trade", 86.0),
-            ],
-        );
+        const MAIN: [usize; 2] = [0, 3];
+        let heads = [
+            ("Price", 56.0),
+            ("Made", 86.0),
+            ("Used", 86.0),
+            ("Trade", 86.0),
+        ];
+        columns(ui, "Good", &fitting(ui, &MAIN, &heads));
         let goods = &eco_table().goods;
         let mut list: Vec<(usize, EcoGoodReport)> = (0..goods.len())
             .filter(|g| Group::of(&goods[*g]) == self.group)
@@ -113,7 +111,7 @@ impl Goods {
                 name: &goods[g].name,
                 below,
                 below_color,
-                values: &values,
+                values: &fitting(ui, &MAIN, &values),
                 marked: false,
             };
             if entry(ui, &line)
@@ -130,12 +128,16 @@ impl Goods {
             name: "Building work",
             below: pressure(&points).0,
             below_color: pressure(&points).1,
-            values: &[
-                (price_text(points.price), price_color(points.price), 56.0),
-                (cash(points.made() * ECO_WEEKS), PARCHMENT, 86.0),
-                (cash(points.used() * ECO_WEEKS), PARCHMENT, 86.0),
-                ("—".into(), MUTED, 86.0),
-            ],
+            values: &fitting(
+                ui,
+                &MAIN,
+                &[
+                    (price_text(points.price), price_color(points.price), 56.0),
+                    (cash(points.made() * ECO_WEEKS), PARCHMENT, 86.0),
+                    (cash(points.used() * ECO_WEEKS), PARCHMENT, 86.0),
+                    ("—".into(), MUTED, 86.0),
+                ],
+            ),
             marked: false,
         };
         if self.group == Group::Local && entry(ui, &line).clicked() {
