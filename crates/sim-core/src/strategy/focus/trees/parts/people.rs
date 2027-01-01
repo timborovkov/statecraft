@@ -71,8 +71,8 @@ pub(super) const LIST: [FocusModule; 7] = [
             .gives(&[R::Site("food_works", P::Poorest, 20), R::Unrest(-3), R::Group(G::Business, -4)]).lean(8),
         focus("fa_mast", SOC, "One Telephone per Village", "broadcast", 120, "Prices, weather and news from the children reach {poorest} on the same day. So do complaints.").all(&["social_contract"])
             .gives(&[R::Gain(E::Administration, 3), R::Gain(E::Income, 4), R::Unrest(3), R::Gain(E::Cash, -10)]).lean(6),
-        mission("fa_market", ECO, "More Than a Hoe", "storefront", "At most {fields_goal} percent of all who work still work in the fields.").all(&["fa_mill"])
-            .needs(&[C::FolkBelow(FocusFolk::Fields, GOAL)]).within(2900).gives(&[R::Gain(E::Production, 2), R::Gain(E::Income, 7)]),
+        mission("fa_market", ECO, "More Than a Hoe", "storefront", "At most {fields_goal} percent of all who work are still in the fields, or {taught_goal} percent of grown-ups have finished school.").all(&["fa_mill"])
+            .needs(&[C::Any(&[C::FolkBelow(FocusFolk::Fields, GOAL), C::Folk(FocusFolk::Taught, GOAL)])]).within(2900).gives(&[R::Gain(E::Production, 2), R::Gain(E::Income, 7)]),
         focus("fa_stay", SOC, "Nobody Has to Leave", "tree", 130, "The towns had no room. Villages get wells, a clinic and a road, and life goes on as before.").lost(&["fa_market"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Unrest(-5), R::Gain(E::Cash, -22)]).lean(10),
     ], &[spirit("fa_hoe", "One Hoe per Family", "plant", "Most families eat what they grow and have little left to sell.", &[(E::Production, -1), (E::Income, -3)], End::Open).opening()]),
