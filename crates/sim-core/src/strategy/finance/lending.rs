@@ -5,8 +5,9 @@ pub const FRIENDLY_LOAN_YEARS: u32 = 10;
 /// A country can forgive the same debtor once in this many days.
 pub(super) const FORGIVE_DAYS: u32 = 365;
 /// Opinion that a loan earns: a point for every half percent of the debtor's output, up to 6.
+/// Rounded to the nearest, as an offer of half a percent is cut to whole millions.
 pub(super) fn loan_thanks(amount: i64, output: i64) -> i32 {
-    (amount * 200 / output.max(1)).clamp(0, 6) as i32
+    ((amount * 200 + output / 2) / output.max(1)).clamp(0, 6) as i32
 }
 /// Opinion that a forgiven debt earns: a point for every tenth of a percent, up to 25.
 pub(super) fn forgiven_thanks(owed: i64, output: i64) -> i32 {
