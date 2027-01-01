@@ -597,8 +597,10 @@ impl World {
             let terms = PeaceTerms::White;
             return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
-        // Losing slowly: buy a way out while it is still for sale.
-        if score <= -30
+        // Losing slowly: buy a way out while it is still for sale. So does a government that
+        // fewer than half still stand behind, when nobody gives it peace for nothing.
+        let alone = score < 0 && weary >= 22 && self.countries[id].approval < 50;
+        if (score <= -30 || alone)
             && weary >= 10
             && self.ai_chance(id, "sue", 40)
             && let Some(concessions) = self.lightest_concessions(content, &w, id)
@@ -618,6 +620,11 @@ impl World {
                     concessions,
                 },
             );
+        }
+        // Whoever began a war that it does not win and its own people no longer carry gives in.
+        if alone && tired >= 45 && w.leads(id) && w.side(id) == Some(true) {
+            let terms = PeaceTerms::Concede;
+            return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
         self.ai_ceasefire(content, id, &w, score, weary)
     }
