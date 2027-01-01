@@ -335,7 +335,15 @@ impl World {
                     return Err("You are not leaving.".into());
                 }
                 q.influence = 20;
-                q.lines = vec!["You keep your seat".into(), "−4 prestige".into()];
+                q.lines = vec![
+                    if m.suspended().is_some() {
+                        "You keep your seat, which stays suspended"
+                    } else {
+                        "You keep your seat"
+                    }
+                    .into(),
+                    "−4 prestige".into(),
+                ];
             }
             OrgOrder::ExitTalks { org } => {
                 let (o, m) = self.org_my_seat(actor, *org)?;
@@ -1025,7 +1033,10 @@ impl World {
                 if let Some(o) = self.sc_mut().orgs.get_mut(*org) {
                     title = o.name.clone();
                     if let Some(m) = o.member_mut(&id.0) {
-                        m.standing = OrgStanding::Full;
+                        m.standing = match m.suspended() {
+                            Some(since) => OrgStanding::Suspended { since },
+                            None => OrgStanding::Full,
+                        };
                     }
                 }
                 self.nation_mut(id).gain_prestige(-4);

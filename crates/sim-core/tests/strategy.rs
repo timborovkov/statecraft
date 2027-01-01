@@ -32,6 +32,7 @@ mod organisations;
 mod parties;
 mod playable_countries;
 mod played_world;
+mod political_rules;
 mod politics;
 mod pops;
 mod population;

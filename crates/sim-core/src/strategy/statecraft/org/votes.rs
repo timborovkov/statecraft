@@ -813,7 +813,7 @@ impl World {
                 }
             }
             K::Restore { code } => {
-                if member(code)?.active() {
+                if !matches!(member(code)?.standing, OrgStanding::Suspended { .. }) {
                     return Err("It is not suspended.".into());
                 }
             }

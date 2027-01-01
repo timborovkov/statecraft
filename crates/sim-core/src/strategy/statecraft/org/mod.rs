@@ -99,6 +99,9 @@ pub enum OrgStanding {
         until: CampaignDay,
         /// Rounds of exit talks held, 0 through 3. Each makes leaving cheaper.
         talks: i32,
+        /// Since when the seat was suspended before notice was given.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        suspended: Option<CampaignDay>,
     },
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -116,9 +119,17 @@ impl OrgMember {
     pub fn full(&self) -> bool {
         self.standing == OrgStanding::Full
     }
-    /// Suspended members neither vote nor benefit; those on their way out still do.
+    /// Since when the seat is suspended, also while its holder is on the way out.
+    pub fn suspended(&self) -> Option<CampaignDay> {
+        match self.standing {
+            OrgStanding::Full => None,
+            OrgStanding::Suspended { since } => Some(since),
+            OrgStanding::Leaving { suspended, .. } => suspended,
+        }
+    }
+    /// Suspended members do not benefit; others on their way out still do.
     pub fn active(&self) -> bool {
-        !matches!(self.standing, OrgStanding::Suspended { .. })
+        self.suspended().is_none()
     }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
