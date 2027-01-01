@@ -15,7 +15,8 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
     let kind = match &view.holder {
         ExecutiveHolder::Person { .. } => "Person",
         ExecutiveHolder::Collective { .. } => match &view.body_origin {
-            Some(ExecutiveBodyOrigin::Generated { .. }) => "Governing body",
+            // Named after the person who leads it: "Cabinet of ...".
+            Some(ExecutiveBodyOrigin::Generated { .. }) => view.name.as_str(),
             _ => "Collective leadership",
         },
         ExecutiveHolder::Vacant => "Vacant office",
@@ -40,8 +41,15 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
         theme::long_date(view.mandate_since)
     ));
     if matches!(view.holder, ExecutiveHolder::Collective { .. }) {
+        let invented = matches!(
+            view.body_origin,
+            Some(ExecutiveBodyOrigin::Generated { .. })
+        );
         if view.members.is_empty() {
-            ui.fine("Its members are not on record.");
+            // The opening data may not know who sat on a council; an invented one has its leader.
+            if !invented {
+                ui.fine("Its members are not on record.");
+            }
         } else {
             fact(
                 ui,
