@@ -129,7 +129,7 @@ const PUBLIC_SERVICES: &[NationalFocus] = &[
     focus("gbr_build_homes", SOC, "National Housebuilding", "house", 200, "Build homes on public and rural land, despite local objections.").any(&["gbr_rails_back", "gbr_borders", "gbr_melting_pot"]).not(&["gbr_green_belt"]).needs(&[C::Finished(15)])
         .gives(&[R::Spirit("gbr_front_doors"), R::Group(G::Labour, 6), R::Group(G::Farmers, -5), R::Gain(E::Cash, -35)]),
     focus("gbr_green_belt", SOC, "Countryside Protection", "tree", 130, "Restrict building on green land, limiting the supply of new homes.").any(&["gbr_rails_back", "gbr_borders", "gbr_melting_pot"]).not(&["gbr_build_homes"]).needs(&[C::Finished(15)])
-        .gives(&[R::Group(G::Farmers, 7), R::Party(10), R::Group(G::Professionals, -4), R::Law(S::CleanAir)]),
+        .gives(&[R::Group(G::Farmers, 6), R::Party(8), R::Group(G::Professionals, -6), R::Group(G::Labour, -5), R::Law(S::CleanAir)]),
     mission("gbr_m_wait", SOC, "Nobody Waits for a Year", "clock", "Approval of fifty-five and unrest below twelve.").all(&["social_contract"])
         .needs(&[C::Approval(55), C::UnrestBelow(12), C::Finished(6)]).within(2800).gives(&[R::Gain(E::PublicMood, 1), R::United(5)]),
     focus("gbr_private_ward", SOC, "A Bed in Calais", "first_aid", 110, "Patients who have waited too long are sent across the Channel. They come back with a new hip and an opinion about soup.").lost(&["gbr_m_wait"])
@@ -225,9 +225,9 @@ const EUROPE: &[NationalFocus] = &[
 #[rustfmt::skip]
 const WASHINGTON_AND_THE_SEA: &[NationalFocus] = &[
     focus("gbr_ocean", WOR, "The Special Relationship", "handshake", 150, "Prioritise strategic intelligence, defence technology, and diplomatic alignment with the United States.").not(&["gbr_own_voice"]).open(&[C::Ally("USA")])
-        .gives(&[R::Treaty("USA", D::Intelligence, D::Technology), R::Toward("FRA", -6), R::Service(B::Signals, 10), R::Closer(-5)]).lean(4),
+        .gives(&[R::Treaty("USA", D::Intelligence, D::Technology), R::Toward("FRA", -6), R::Service(B::Signals, 10), R::Gain(E::Readiness, 5), R::Group(G::Security, 5), R::Closer(-5)]).lean(4),
     focus("gbr_own_voice", WOR, "A Voice of Its Own", "megaphone", 130, "The foreign secretary disagrees with Washington before breakfast and is surprised by the silence. It lasts eleven days.").not(&["gbr_ocean"])
-        .gives(&[R::Gain(E::InfluenceGain, 4), R::World(4), R::Closer(4), R::Toward("USA", -9)]),
+        .gives(&[R::Gain(E::InfluenceGain, 4), R::World(3), R::Closer(4), R::Toward("USA", -11), R::Gain(E::Procurement, -5)]),
     // With Washington.
     focus("gbr_shared_ears", WOR, "Five Pairs of Ears", "ear", 120, "Five countries listen together and do not listen to each other, in principle. A white dome stands on a moor in Yorkshire.").all(&["gbr_ocean"])
         .gives(&[R::Service(B::Signals, 12), R::Toward("USA", 5), R::Region("europe", -4), R::Group(G::Civic, -6)]),
@@ -266,7 +266,7 @@ const WASHINGTON_AND_THE_SEA: &[NationalFocus] = &[
     focus("gbr_deep_boats", ARM, "Continuous At-Sea Deterrent", "waves", 210, "Modernise the nuclear submarine fleet to guarantee uninterrupted strategic deterrence.").any(&["gbr_carriers", "gbr_quiet_service"]).needs(&[C::Finished(13)])
         .gives(&[R::Tech("silent_submarines"), R::Gain(E::Navy, 8), R::Doctrine(Doctrine::Firepower), R::Gain(E::Cash, -50)]),
     focus("gbr_two_seas", WOR, "Indo-Pacific Policy", "sailboat", 190, "Expand naval and trade links with Asian partners, to China's displeasure.").any(&["gbr_lean_yard", "gbr_shared_ears", "gbr_singapore"]).not(&["gbr_home_waters"]).needs(&[C::Finished(24)])
-        .gives(&[R::Toward("JPN", 7), R::Toward("IND", 6), R::Toward("CHN", -6), R::Region("southeast_asia", 3), R::Gain(E::Navy, 5)]),
+        .gives(&[R::Toward("JPN", 7), R::Toward("IND", 6), R::Toward("CHN", -8), R::Region("southeast_asia", 3), R::Gain(E::Readiness, -5), R::Gain(E::Cash, -35)]),
     focus("gbr_home_waters", WOR, "Home Waters Defence", "anchor", 170, "Strengthen patrols around ports, pipelines and undersea cables.").any(&["gbr_quiet_service", "gbr_blue_line"]).not(&["gbr_two_seas"]).needs(&[C::TensionAbove(30), C::Finished(13)])
         .gives(&[R::Service(B::Signals, 1), R::Gain(E::Navy, 7), R::Region("europe", 3), R::Toward("RUS", -4), R::Gain(E::Cash, -20)]),
 ];
@@ -345,8 +345,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Authorise the referendum", &[R::Legitimacy(8), R::Unrest(6), R::Gain(E::Prestige, -2)]),
         ]),
         letter("gbr_referendum", "Backbench European Revolt", "Eurosceptic MPs are threatening a parliamentary rebellion unless you commit to an in-or-out referendum on European membership.", &[
-            ("Refuse and enforce party discipline", &[R::Party(-20), R::Gain(E::Influence, -15)]),
-            ("Promise treaty renegotiation", &[R::Cohesion(-6), R::Party(10), R::Wing(Wing::OldGuard, 5)]),
+            ("Refuse and enforce party discipline", &[R::Party(-20), R::Gain(E::Influence, -15), R::Cohesion(5), R::Legitimacy(4)]),
+            ("Promise treaty renegotiation", &[R::Cohesion(-6), R::Closer(-5), R::Party(10), R::Wing(Wing::OldGuard, 5)]),
         ]),
     ],
 };

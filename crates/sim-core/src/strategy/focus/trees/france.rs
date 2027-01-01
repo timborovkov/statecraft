@@ -231,7 +231,7 @@ const AFRICA_AND_THE_FORCES: &[NationalFocus] = &[
     focus("fra_3", WOR, "Francophone Cooperation", "book", 120, "Strengthen political and educational ties with French-speaking countries.").all(&["summit_circuit"]).not(&["fra_end_afrique"])
         .gives(&[R::Region("africa", 6), R::Foothold("CIV", 10), R::Foothold("SEN", 10), R::Letter("fra_coup", 500), R::Infamy(3)]).lean(6),
     focus("fra_end_afrique", WOR, "Reform of Africa Policy", "door_open", 130, "End special arrangements with former colonies and deal with African states as equals.").all(&["summit_circuit"]).not(&["fra_3"]) 
-        .gives(&[R::Region("africa", -2), R::Gain(E::Prestige, 6), R::Infamy(-6), R::Toward("ZAF", 10), R::Gain(E::Income, 6)]),
+        .gives(&[R::Region("africa", -5), R::Gain(E::Prestige, 4), R::Infamy(-6), R::Toward("ZAF", 8), R::Gain(E::Income, 6), R::Group(G::Security, -6)]),
     // The old house.
     focus("fra_franc_zone", WOR, "A Franc for Fourteen Countries", "coins", 130, "Their money is printed in the Auvergne and guaranteed in Paris. So is their say in it.").all(&["fra_3"])
         .gives(&[R::Gain(E::Income, 8), R::Region("africa", 5), R::Infamy(4)]),
@@ -338,11 +338,11 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("fra_strike", "General Strike in Paris", "Strikes against the labour reform have stopped trains, post and refuse collection.", &[
-            ("Withdraw the disputed clause", &[R::Unrest(-8), R::Group(G::Labour, 6), R::Gain(E::Prestige, -2)]),
+            ("Withdraw the disputed clause", &[R::Unrest(-8), R::Group(G::Labour, 6), R::Gain(E::Prestige, -3), R::Gain(E::Income, -5)]),
             ("Keep the reform", &[R::Gain(E::Approval, -4), R::Unrest(4), R::Gain(E::Income, 6)]),
         ]),
         letter("fra_coup", "Coup Attempt in West Africa", "A friendly president faces a coup and asks France to send several hundred soldiers.", &[
-            ("Evacuate the embassy only", &[R::Region("africa", -1), R::Infamy(-3)]),
+            ("Evacuate the embassy only", &[R::Region("africa", -3), R::Infamy(-3), R::Gain(E::Prestige, -4)]),
             ("Send the soldiers", &[R::Foothold("CIV", 14), R::Infamy(5), R::Toward("ZAF", -6), R::Gain(E::Cash, -10)]),
         ]),
     ],
