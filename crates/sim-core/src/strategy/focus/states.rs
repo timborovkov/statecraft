@@ -34,6 +34,10 @@ pub struct SpreadView {
     pub next: Option<CampaignDay>,
     pub works: bool,
 }
+/// The part of an effect that fits so many percent of the people, rounded to the nearest.
+pub(super) fn share_of(amount: i32, percent: i64) -> i32 {
+    ((i64::from(amount) * percent * 2 + 100 * i64::from(amount.signum())) / 200) as i32
+}
 impl World {
     pub fn has_states(&self, id: &CountryId) -> bool {
         let politics = self.st().politics.countries.get(id);
@@ -160,13 +164,12 @@ impl World {
             judged,
         });
         for (kind, amount) in spirit.effects {
-            let part = (i64::from(*amount) * people * 2 + 100 * i64::from(amount.signum())) / 200;
             self.nation_mut(id)
-                .set_modifier(spirit.name, *kind, part as i32);
+                .set_modifier(spirit.name, *kind, share_of(*amount, people));
         }
     }
     /// Once a year each reform that has not reached everybody is judged.
-    pub(super) fn spreads_daily(&mut self, content: &Content, id: &CountryId) {
+    pub(super) fn spreads_daily(&mut self, id: &CountryId) {
         let day = self.day.units();
         let due = |s: &NationalSpirit| {
             let s = s
@@ -220,7 +223,6 @@ impl World {
                 self.event(id, false, text);
             }
         }
-        let _ = content;
     }
     /// States that try something new draw builders, until it is nothing new.
     pub(super) fn spread_draws(&self, id: &CountryId) -> Vec<(String, i64)> {
@@ -288,7 +290,7 @@ mod tests {
                 let s = s.spread.as_mut().unwrap();
                 s.judged = CampaignDay::new(0);
                 w.day = CampaignDay::new(400);
-                w.spreads_daily(&content, &id);
+                w.spreads_daily(&id);
                 w.spread(&id, s_key(w, &id)).unwrap()
             };
             fn s_key(w: &World, id: &CountryId) -> &'static str {

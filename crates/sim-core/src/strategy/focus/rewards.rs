@@ -223,16 +223,35 @@ impl World {
         id: &CountryId,
         spirit: &FocusSpirit,
     ) -> Vec<String> {
-        spirit
-            .effects
-            .iter()
+        self.spirit_text_at(content, id, spirit, 100)
+    }
+    /// What it does today, which is less while a reform has not reached every state.
+    pub fn focus_spirit_now(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        spirit: &FocusSpirit,
+    ) -> Vec<String> {
+        let people = self.spread(id, spirit.key).map_or(100, |v| v.people);
+        self.spirit_text_at(content, id, spirit, people)
+    }
+    fn spirit_text_at(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        spirit: &FocusSpirit,
+        people: i64,
+    ) -> Vec<String> {
+        (spirit.effects.iter())
+            .map(|(kind, amount)| (kind, share_of(*amount, people)))
+            .filter(|(_, amount)| *amount != 0)
             .map(|(kind, amount)| {
                 self.effect_text(
                     content,
                     id,
                     &Effect {
                         kind: *kind,
-                        amount: *amount,
+                        amount,
                         days: None,
                         target: None,
                     },

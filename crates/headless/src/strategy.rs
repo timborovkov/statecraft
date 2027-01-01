@@ -152,7 +152,7 @@ fn overview(world: &World, content: &Content) -> Result<(), String> {
                 "  Spirit: {} ({})",
                 spirit.name,
                 world
-                    .focus_spirit_text(content, &world.player, spirit)
+                    .focus_spirit_now(content, &world.player, spirit)
                     .join(", ")
             );
         }
