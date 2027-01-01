@@ -972,6 +972,16 @@ impl World {
                 .gain_prestige(if t.passes { 2 } else { -1 });
         }
         let player = self.player.clone();
+        // A public stand has had its price already.
+        if motion.kind.matter() == OrgMatter::Admission
+            && motion.ballot == Some(Ballot::No)
+            && motion.stand.is_none()
+            && (t.seats.iter()).any(|s| s.code == player.0 && s.ballot == Ballot::No)
+            && let Some(s) = motion.kind.subject().map(|s| CountryId(s.into()))
+            && self.countries.contains_key(&s)
+        {
+            self.incident(&player, &s, "Voted against their membership", -6);
+        }
         let mine = o.has_member(&player.0) || motion.kind.subject() == Some(&player.0);
         if !t.passes {
             if mine {

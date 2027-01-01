@@ -441,8 +441,10 @@ impl World {
                     && self.countries.contains_key(&CountryId(s.into()))
                     && m.kind.matter() == OrgMatter::Admission
                 {
-                    q.lines
-                        .push(format!("−6 opinion with {}", target_name(content, s)));
+                    q.lines.push(format!(
+                        "−6 opinion with {} once the vote is held",
+                        target_name(content, s)
+                    ));
                 }
             }
             OrgOrder::Lobby {
@@ -1076,7 +1078,6 @@ impl World {
                 motion,
                 ballot,
             } => {
-                let mut subject = None;
                 if let Some(m) = self
                     .sc_mut()
                     .orgs
@@ -1084,9 +1085,6 @@ impl World {
                     .and_then(|o| o.motions.iter_mut().find(|m| m.id == *motion))
                 {
                     m.ballot = Some(*ballot);
-                    if m.kind.matter() == OrgMatter::Admission && *ballot == Ballot::No {
-                        subject = m.kind.subject().map(|s| CountryId(s.into()));
-                    }
                 }
                 self.event(
                     id,
@@ -1096,9 +1094,6 @@ impl World {
                         ballot.label().to_lowercase()
                     ),
                 );
-                if let Some(s) = subject.filter(|s| self.countries.contains_key(s) && s != id) {
-                    self.incident(id, &s, "Voted against their membership", -6);
-                }
             }
             OrgOrder::Lobby {
                 org,

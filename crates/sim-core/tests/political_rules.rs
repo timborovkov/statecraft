@@ -114,3 +114,98 @@ fn a_full_member_on_notice_is_stored_as_before_and_can_stay_in_full() {
         assert!(seat(&world).full(), "{code}");
     }
 }
+
+/// Put a country's admission before an organisation in which the player has a seat.
+fn admission(world: &mut World, wait: u32) -> (u64, u64, CountryId) {
+    let me = world.player.clone();
+    let day = world.day;
+    let powers: Vec<CountryId> = world.countries.keys().cloned().collect();
+    let s = st_mut(world);
+    let motion = s.next_id;
+    s.next_id += 1;
+    let (o, them) = s
+        .statecraft
+        .orgs
+        .list
+        .iter_mut()
+        .filter(|o| o.member(&me.0).is_some_and(OrgMember::full))
+        .find_map(|o| {
+            let them = powers
+                .iter()
+                .find(|c| !o.has_member(&c.0) && o.candidate(&c.0).is_none())?
+                .clone();
+            Some((o, them))
+        })
+        .unwrap();
+    o.candidates.push(OrgCandidate {
+        code: them.0.clone(),
+        stage: if o.light() {
+            OrgStage::Applied
+        } else {
+            OrgStage::Talks
+        },
+        since: day,
+        progress: 1000,
+        backers: vec![],
+        opponents: vec![],
+    });
+    o.motions.push(OrgMotion {
+        id: motion,
+        kind: OrgMotionKind::Admit {
+            code: them.0.clone(),
+        },
+        sponsor: None,
+        vote_on: CampaignDay::new(day.units() + wait),
+        pressure: Default::default(),
+        lobbied: vec![],
+        ballot: None,
+        stand: None,
+    });
+    (o.id, motion, them)
+}
+
+#[test]
+fn a_vote_against_an_admission_is_held_against_a_country_once() {
+    for code in ["FRA", "BRA", "CHN", "EGY"] {
+        for last in [Ballot::No, Ballot::Yes] {
+            let (content, mut world) = campaign(code);
+            let (org, motion, them) = admission(&mut world, 5);
+            let opinion = |w: &World| st(w).opinion(&id(code), &them);
+            let grudges = |w: &World| {
+                st(w)
+                    .statecraft
+                    .incidents
+                    .iter()
+                    .filter(|i| {
+                        i.actor == id(code)
+                            && i.target == them
+                            && i.text == "Voted against their membership"
+                    })
+                    .map(|i| i.amount)
+                    .collect::<Vec<_>>()
+            };
+            let before = opinion(&world);
+            let other = if last == Ballot::No {
+                Ballot::Yes
+            } else {
+                Ballot::No
+            };
+            for _ in 0..3 {
+                for ballot in [other, last] {
+                    let vote = OrgOrder::Vote {
+                        org,
+                        motion,
+                        ballot,
+                    };
+                    ok(&mut world, &content, statecraft(vote));
+                }
+            }
+            assert_eq!(opinion(&world), before, "{code}: nobody has voted yet");
+            days(&mut world, &content, 6);
+            let o = st(&world).statecraft.orgs.get(org).unwrap();
+            assert!(o.motion(motion).is_none(), "{code}: the vote was held");
+            let told = if last == Ballot::No { vec![-6] } else { vec![] };
+            assert_eq!(grudges(&world), told, "{code} {last:?}");
+        }
+    }
+}
