@@ -87,6 +87,10 @@ impl EcoState {
             cut(&mut old.treasury, &mut new.treasury, part);
             cut(&mut old.arrived, &mut new.arrived, part);
         }
+        // Who worked for pay before the border moved is no newcomer to it afterwards.
+        let hired = self.places[at].buildings.iter();
+        let hired = hired.filter(|b| !b.is_informal()).map(|b| b.staff).sum();
+        old.growth.hand_over(&mut new.growth, hired);
         let (gone, kept) = std::mem::take(&mut old.queue)
             .into_iter()
             .partition(|q| q.place == place);

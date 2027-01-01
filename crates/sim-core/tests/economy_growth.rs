@@ -395,6 +395,33 @@ fn a_country_that_just_learned_much_copies_less() {
     assert_eq!(with(-300), with(0));
 }
 
+/// Workers of a province that changes hands knew their trade before. The year in which a border
+/// moves counts as many newcomers to paid work as it would have had without that.
+#[test]
+fn a_moved_border_makes_no_newcomers() {
+    let mut plain = run(100, |_| {});
+    let mut moved = plain.clone();
+    let biggest = plain.places_of("THA").max_by_key(|p| p.people);
+    let place = biggest.unwrap().id.clone();
+    moved.hand_over(&place, "VNM");
+    let hired = |s: &EcoState| s.lands["VNM"].hired;
+    assert!(
+        hired(&moved) * 100 > hired(&plain) * 105,
+        "a large province"
+    );
+    let years = |s: &EcoState| s.lands["VNM"].growth.years.len();
+    let before = years(&plain);
+    while years(&plain) == before {
+        plain.run_week();
+        moved.run_week();
+    }
+    for code in ["THA", "VNM"] {
+        let newcomers = |s: &EcoState| s.lands[code].growth.years.last().unwrap().newcomers;
+        let (now, then) = (newcomers(&moved), newcomers(&plain));
+        assert!((now - then).abs() <= 200, "{code}: {then} {now}");
+    }
+}
+
 /// A country that makes almost nothing copies less than one that is a little less far behind, and
 /// one near the leaders has little left to copy.
 #[test]

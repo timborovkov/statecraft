@@ -185,12 +185,16 @@ fn the_world_lives_through_two_unattended_years() {
         }
     }
     crate::played_world::governments_govern(&content, &w);
-    // What people abroad send home follows how many they are. In two years that cannot double, also
-    // where the opening tables name no community abroad.
+    // What people abroad send home follows how many they are. In two years a wave of emigrants can
+    // more than double it in a poor country, but not in the world, and nowhere does it explode
+    // because the opening tables name no community abroad.
     for (code, now) in sent(&w) {
         let then = before[&code];
-        assert!(now <= then * 2, "{code}: {then} sent home, now {now}");
+        assert!(now <= then * 3, "{code}: {then} sent home, now {now}");
     }
+    let all = |sent: &std::collections::BTreeMap<String, i64>| sent.values().sum::<i64>();
+    let (then, now) = (all(&before), all(&sent(&w)));
+    assert!(now <= then * 5 / 4, "{then} sent home, now {now}");
     let s = w.strategy.as_ref().unwrap();
     assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
     assert!((5..=75).contains(&s.tension), "tension {}", s.tension);

@@ -99,6 +99,15 @@ impl EcoGrowth {
         (self.real, self.workers, self.hired) = (real, workers, hired);
         (self.capacity, self.methods, self.weeks) = (0, 0, 0);
     }
+    /// Count people in paid work with another country from now on.
+    pub(super) fn hand_over(&mut self, to: &mut Self, hired: i64) {
+        let hired = hired.min(self.hired);
+        self.hired -= hired;
+        // A new country has no account yet.
+        if to.hired > 0 {
+            to.hired += hired;
+        }
+    }
     pub(super) fn week(&mut self) {
         self.weeks += 1;
     }
