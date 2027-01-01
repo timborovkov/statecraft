@@ -1333,7 +1333,7 @@ fn spirit_words(
         .italics()
         .color(MUTED);
     ui.add(egui::Label::new(text).wrap());
-    for effect in world.focus_spirit_text(content, &world.player, spirit) {
+    for effect in world.focus_spirit_now(content, &world.player, spirit) {
         let effect = theme::told(&effect);
         ui.label(RichText::new(effect).font(bold(13.5)).color(PARCHMENT));
     }
@@ -1346,6 +1346,8 @@ fn spirit_words(
                 false => "no new state would join today, and the last ones may leave",
             };
             note(ui, format!("Judged on {}: {then}.", long_date(day)));
+            let all = world.focus_spirit_text(content, &world.player, spirit);
+            note(ui, format!("In the whole country: {}.", all.join(", ")));
         }
     }
     let end = match state.until {
@@ -1396,7 +1398,7 @@ pub(crate) fn spirits(ui: &mut Ui, content: &Content, world: &World, id: &Countr
             Align2::LEFT_BOTTOM,
             &spread_words(world, id, state)
                 .into_iter()
-                .chain(world.focus_spirit_text(content, id, spirit))
+                .chain(world.focus_spirit_now(content, id, spirit))
                 .collect::<Vec<_>>()
                 .join(", "),
             body(12.5),

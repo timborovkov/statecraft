@@ -25,7 +25,7 @@ impl World {
             self.focus_review(content, id, turned);
             self.focus_letters(content, id);
             self.state_plan_daily(content, id);
-            self.spreads_daily(content, id);
+            self.spreads_daily(id);
             self.contract_daily(id);
             if self.day.units() % 30 == 1 {
                 self.heights_follow(id);
