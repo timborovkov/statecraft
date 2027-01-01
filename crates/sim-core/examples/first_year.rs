@@ -1,4 +1,5 @@
-//! Prints what lands on the desk of an idle government, and what it reads.
+//! Prints what lands on the desk of an idle government, why it has come now, whether it
+//! stops the clock or waits in the tray (`~`), and what the government reads.
 //!
 //! `cargo run --release -p sim-core --example first_year -- CODE SEED DAYS [news|pacts|arms]`
 use sim_core::*;
@@ -14,19 +15,24 @@ fn main() {
     let mut world = World::new(&content, id.clone(), seed).unwrap();
     let start = world.day.units();
     let mut seen = BTreeSet::new();
+    let (mut heavy, mut light) = (0, 0);
     for _ in 0..days {
         world.advance(&content, DaySpan::new(1)).unwrap();
         let s = world.strategy.as_ref().unwrap();
         let day = world.day.units() - start;
-        let mut say = |id: u64, text: String| {
+        let mut say = |id: u64, waits: bool, why: String, text: String| {
             if seen.insert(id) {
-                println!("day {day:>4}  {text}");
+                println!("day {day:>4} {} {text}", if waits { '~' } else { '!' });
+                println!("           why: {why}");
+                if waits { light += 1 } else { heavy += 1 }
             }
         };
         for d in &s.decisions {
             let card = world.decision_card(&content, d);
             say(
                 d.id,
+                world.decision_can_wait(d),
+                world.why_decision(&content, d).unwrap_or_default(),
                 format!(
                     "DECISION {} · {}",
                     d.event,
@@ -35,14 +41,26 @@ fn main() {
             );
         }
         for p in &s.proposals {
-            say(p.id, format!("PROPOSAL {} {:?}", p.from.0, p.kind));
+            say(
+                p.id,
+                world.proposal_can_wait(&content, p),
+                world.why_proposal(&content, p),
+                format!("PROPOSAL {} {:?}", p.from.0, p.kind),
+            );
         }
         for o in &s.statecraft.offers {
-            say(o.id, format!("OFFER {} {:?}", o.from.0, o.kind));
+            say(
+                o.id,
+                world.offer_can_wait(&content, o),
+                world.why_offer(&content, o),
+                format!("OFFER {} {:?}", o.from.0, o.kind),
+            );
         }
         for t in &s.statecraft.embassies.troubles {
             say(
                 t.id,
+                world.trouble_can_wait(&content, t),
+                world.why_trouble(&content, t),
                 format!(
                     "TROUBLE {:?} owner {} host {} · {}",
                     t.kind,
@@ -53,25 +71,47 @@ fn main() {
             );
         }
         for d in &s.statecraft.espionage.dilemmas {
-            say(d.id, format!("DILEMMA {}", d.title()));
+            say(
+                d.id,
+                false,
+                world.why_dilemma(&content, d),
+                format!("DILEMMA {}", d.title()),
+            );
         }
         for r in &s.finance.requests {
-            say(r.id, format!("LOAN {}", r.from.0));
+            say(
+                r.id,
+                world.loan_can_wait(&content, r),
+                world.why_loan(&content, r),
+                format!("LOAN {}", r.from.0),
+            );
         }
         for c in &s.theatre.skirmishes {
-            say(c.id, format!("CLASH {:?}", c.kind));
+            say(
+                c.id,
+                false,
+                world.why_quarrel(&content, c.other(&id)),
+                format!("CLASH {:?}", c.kind),
+            );
         }
         for (o, m) in world.org_player_votes() {
             if o.close() {
                 say(
                     m.id,
-                    format!("VOTE {} · {}", o.short, m.kind.title(&content)),
+                    world.vote_can_wait(&content, o, m),
+                    world.why_vote(&content, o, m),
+                    format!(
+                        "VOTE {} · {} · {:?}",
+                        o.short,
+                        m.kind.title(&content),
+                        world.org_outlook(&content, o, m)
+                    ),
                 );
             }
         }
         for h in &s.statecraft.orgs.home {
             if h.who == id {
-                say(h.id, "HOME VOTE".into());
+                say(h.id, false, world.why_home(&content, h), "HOME VOTE".into());
             }
         }
         if mode == "news" {
@@ -88,6 +128,7 @@ fn main() {
             }
         }
     }
+    println!("{heavy} papers stopped the clock, {light} waited in the tray");
     if mode == "arms" {
         let s = world.strategy.as_ref().unwrap();
         let k = Good::Arms.index();
