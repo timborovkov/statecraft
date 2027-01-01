@@ -1,7 +1,8 @@
 # Making the game engaging
 
 A review of why the [grand-strategy campaign](grand-strategy.md) can feel mechanical, and a list of
-changes in order of importance. **Everything under "Change" is a design proposal; nothing here is built.**
+changes in order of importance. **Everything under "Change" is a design proposal, except where the row
+says "Built".**
 It adds no requirement IDs. The formal scope stays in the [implementation order](implementation-order.md).
 
 ## In short
@@ -63,7 +64,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 | 7 | A | Check every focus, law and card: each answer needs someone who loses, a risk, or a door that closes | No option is best in every situation |
 | 8 | A | Rules that promise something also bind. Budget rules forbid large deficits; breaking them costs trust | The name of a choice describes what it does |
 | 9 | A | Promises: tell voters, a party or an ally what you will do, with a date. Keeping and breaking them both count | The player acts because of a promise |
-| 10 | B | Do not ask when the answer changes nothing. A lost vote becomes a chance to bargain or make a public stand | Every card can change the outcome |
+| 10 | B | Do not ask when the answer changes nothing. A lost vote becomes a chance to bargain or make a public stand | Every card can change the outcome. **Built** for [votes](organisations.md#charter): the clock stops only for a vote that your ballot, or up to three members you win over, can turn; on any other you can take a public stand |
 | 11 | B | Show certain effects exactly, uncertain ones as an adviser's estimate ("risky, the unions may strike") | Cards read as situations, not as sums |
 | 12 | B | Doing nothing has a price: problems grow, supporters lose patience, approval drifts down without results | An idle government gets into trouble with causes the player can see |
 | 13 | B | Treaty partners bargain back once or twice, and ask for what they need | A deal feels like a negotiation |
@@ -73,10 +74,10 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 | # | Priority | Change | Done when |
 |---|---|---|---|
 | 14 | A | Link events into storylines: a cause in the campaign, two or three turns, a climax, an aftermath | A player can retell what happened and why |
-| 15 | A | Pick events by relevance: neighbours, allies, rivals, trade partners, own laws and earlier choices first | Britain hears from Paris, Washington and Dublin before Haiti |
-| 16 | A | No card without a reason in its text: who is angry, about what, since when | Every card answers "why now?" |
+| 15 | A | Pick events by relevance: neighbours, allies, rivals, trade partners, own laws and earlier choices first | Britain hears from Paris, Washington and Dublin before Haiti. **Built** by [closeness](statecraft.md#your-desk): a sum of named ties decides who writes |
+| 16 | A | No card without a reason in its text: who is angry, about what, since when | Every card answers "why now?". **Built:** every letter, incident, vote, story and occasion has a [Why now](statecraft.md#your-desk). Disasters and epidemics tell their own cause |
 | 17 | B | Many more embassy incidents, in versions by region and relationship, and none twice within some years | Two campaigns do not share a cyclist |
-| 18 | B | Fewer cards, larger weight. Small treaties and routine votes go to a tray or to a minister with standing instructions | The clock stops only for something worth stopping for |
+| 18 | B | Fewer cards, larger weight. Small treaties and routine votes go to a tray or to a minister with standing instructions | The clock stops only for something worth stopping for. **Built** as a [tray](statecraft.md#your-desk) with one alert. Ministers with standing instructions are not built |
 | 19 | B | Small matters may grow: a jailed photographer can become a crisis if both sides stay stubborn | Some crises have a small, remembered beginning |
 
 ### A world that plays back
@@ -84,8 +85,8 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 | # | Priority | Change | Done when |
 |---|---|---|---|
 | 20 | A | Each major government follows a visible aim for years ("Russia wants its neighbours back in line"). The aim belongs to the government, not to the country: if a revolt brings a liberal opposition leader to power in Russia, the aim may become joining Europe, and under a harder ruler it may become open empire. In your own country your choices set the aim, and others react when it turns | Players plan around the aims of others, and a change of power abroad makes them plan again |
-| 21 | A | Alliances end for reasons, with a warning and a chance to save them. France and Belgium do not end their alliance with Britain just because time passed. Inside NATO or the EU, membership is the promise: members need no separate alliance and cannot sign non-aggression pacts with one another. Such pacts are for rivals and wary neighbours | Losing an ally is a story, not a notice, and no two members of NATO or the EU promise not to attack each other |
-| 22 | B | Offers have to make sense: only real arms makers sell arms, and to somebody who needs them | No absurd offers in the first year |
+| 21 | A | Alliances end for reasons, with a warning and a chance to save them. France and Belgium do not end their alliance with Britain just because time passed. Inside NATO or the EU, membership is the promise: members need no separate alliance and cannot sign non-aggression pacts with one another. Such pacts are for rivals and wary neighbours | Losing an ally is a story, not a notice, and no two members of NATO or the EU promise not to attack each other. **Built** for [non-aggression pacts](statecraft.md#treaties); alliances still end by drift |
+| 22 | B | Offers have to make sense: only real arms makers sell arms, and to somebody who needs them | No absurd offers in the first year. **Built** for [treaties](statecraft.md#treaties): arms, energy and debt relief only from those who have it to those who lack it |
 | 23 | B | One or two rivals react to your rise: they court your friends, copy your moves, spoil your plans | Success creates opposition |
 | 24 | B | Regions have their own tension, shown on the map before a crisis breaks out | Crises are feared before they arrive |
 
@@ -145,8 +146,8 @@ Not played for this review; taken from the documents and the [war screen](images
 
 | # | Priority | Fault |
 |---|---|---|
-| 50 | A | World news says "Israel sends arms to Israel" and "China sends arms to Beijing" |
-| 51 | B | The focus tree shows a reward in dollars ("+$1.6B a year") while its price is in pounds |
+| 50 | A | World news says "Israel sends arms to Israel" and "China sends arms to Beijing". **Built:** a party to a [dispute](statecraft.md#flashpoints) may strengthen its own side, and the news took the name of that side for a receiver. It now says that the country moves weapons into the area |
+| 51 | B | The focus tree shows a reward in dollars ("+$1.6B a year") while its price is in pounds. **Built:** the rules write sums in dollars and each screen converts them; the rows with rewards, lasting moods and closed reasons did not. Laws, techniques and leaders' traits had the same fault |
 | 52 | B | The national focus tree covers the whole screen, and cards appear on top of it |
 | 53 | C | Notes and titles are cut off with "…", such as "Youth Employment …" and the notes under Policies |
 
