@@ -129,7 +129,7 @@ pub(super) const LIST: [FocusModule; 11] = [
         focus("lt_limits", SOC, "The Beach Belongs to Everybody", "waves", 130, "Free access to the best places and a limit on new hotels.").all(&["lt_airport"])
             .gives(&[R::Unrest(-5), R::Gain(E::Approval, 5), R::Group(G::Business, -8)]),
         mission("lt_calm", ECO, "The Place Everybody Talks About", "star", "Guests like calm: peace, unrest below twenty-five and prestige of fifteen.").all(&["lt_airport"])
-            .needs(&[C::Peace, C::UnrestBelow(25), C::Prestige(15)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::Prestige, 4)]),
+            .needs(&[C::Peace, C::Prestige(15), C::UnrestBelow(25)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::Prestige, 4)]),
     ], &[], &[letter("lt_season", "An Empty Season", "Bookings have halved after bad news from a country nearby. Hotels ask for help until the guests return.", &[
         ("Pay the wages for a season", &[R::Gain(E::Cash, -22), R::Group(G::Labour, 6), R::Gain(E::Approval, 2)]),
         ("Let the weak ones close", &[R::Gain(E::Income, 3), R::Group(G::Business, -5), R::Unrest(4)]),

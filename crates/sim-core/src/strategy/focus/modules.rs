@@ -117,6 +117,9 @@ pub struct FocusBrief {
     /// Focuses of those parts that were finished or begun.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     past: BTreeSet<String>,
+    /// Missions that were fulfilled when their part came, and what they ask for instead.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    further: BTreeMap<String, i64>,
     #[serde(skip)]
     built: Built,
 }
@@ -163,6 +166,11 @@ impl FocusBrief {
     pub fn word(&self, key: &str) -> Option<&str> {
         self.words.get(key).map(String::as_str)
     }
+    fn missions(&self) -> impl Iterator<Item = (&'static FocusModule, &'static NationalFocus)> {
+        self.modules()
+            .flat_map(|m| m.focuses.iter().map(move |f| (m, f)))
+            .filter(|(_, f)| f.is_mission())
+    }
     /// The plan these parts make for a country.
     pub(super) fn plan(&self, id: &CountryId) -> &'static FocusPlan {
         self.built.0.get_or_init(|| {
@@ -202,6 +210,10 @@ impl FocusBrief {
             && self.gone.iter().all(|k| !self.modules.contains(k))
             && self.gone.iter().collect::<BTreeSet<_>>().len() == self.gone.len()
             && self.past.iter().all(|f| old.contains(f.as_str()))
+            && self
+                .further
+                .iter()
+                .all(|(k, n)| (-100..=999).contains(n) && self.missions().any(|(_, f)| f.id == k))
             && self.words.len() == FOCUS_WORDS.len()
             && FOCUS_WORDS.iter().all(|(key, kind)| {
                 self.words.get(*key).is_some_and(|w| match kind {
@@ -406,8 +418,8 @@ fn interned(id: &CountryId, brief: &FocusBrief) -> &'static FocusPlan {
     type Known = BTreeMap<String, &'static FocusPlan>;
     static KNOWN: Mutex<Known> = Mutex::new(BTreeMap::new());
     let key = format!(
-        "{}|{:?}|{:?}|{:?}|{:?}",
-        id.0, brief.modules, brief.gone, brief.past, brief.words
+        "{}|{:?}|{:?}|{:?}|{:?}|{:?}",
+        id.0, brief.modules, brief.gone, brief.past, brief.words, brief.further
     );
     let mut known = KNOWN
         .lock()
@@ -426,7 +438,11 @@ fn compose(id: &CountryId, brief: &FocusBrief) -> FocusPlan {
     for m in brief.modules() {
         for f in m.focuses {
             homes.insert(f.id, m);
-            own.push(fill.focus(f));
+            let f = fill.focus(f);
+            own.push(match brief.further.get(f.id) {
+                Some(n) => further::pushed(f, *n),
+                None => f,
+            });
         }
     }
     let here = |key: &str| brief.modules.iter().any(|k| k == key);
@@ -504,6 +520,27 @@ impl World {
             Some(brief) => Some(brief.plan(id)),
             None => focus_plan(id),
         }
+    }
+    /// Set what missions ask for that hold on the day their part comes. Those of parts that
+    /// stay keep what they had.
+    pub(super) fn focus_set_further(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        next: &mut FocusBrief,
+        now: Option<&FocusBrief>,
+    ) {
+        let stays = |m: &FocusModule| now.is_some_and(|b| b.modules().any(|o| o.key == m.key));
+        let fill = Fill(&next.words);
+        let list = next.missions().filter_map(|(m, f)| {
+            let n = match now.filter(|_| stays(m)) {
+                Some(b) => b.further.get(f.id).copied(),
+                None => self.focus_beyond(content, id, fill.conditions(f.needs)),
+            };
+            Some((f.id.to_string(), n?))
+        });
+        let list = list.collect();
+        next.further = list;
     }
     pub(super) fn focus_brief_sound(&self, content: &Content, id: &CountryId) -> bool {
         self.focus_record(id)

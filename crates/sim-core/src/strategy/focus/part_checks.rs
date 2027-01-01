@@ -153,7 +153,7 @@ fn a_mission_asks_for_a_little_more_than_today() {
             });
             for need in ways {
                 let (today, goal, reach) = match *need {
-                    FocusCondition::Sells(g, n) => (world.focus_export_share(&id, g), n, 2..=4),
+                    FocusCondition::Sells(g, n) => (world.focus_export_share(&id, g), n, 1..=4),
                     FocusCondition::Makes(g, n) => {
                         let now = world.focus_home_share(&id, g);
                         (now, n, 5..=(now / 8).clamp(5, 20))
@@ -178,6 +178,44 @@ fn a_mission_asks_for_a_little_more_than_today() {
         assert_eq!(goal(b), goal(brief(&later, &id).unwrap()));
     }
     assert!(asked >= 40, "{asked}");
+}
+
+/// A mission that is done before it begins is none.
+#[test]
+fn no_mission_is_over_on_the_first_day() {
+    let (content, world) = opening();
+    let mut over = BTreeMap::<&str, Vec<String>>::new();
+    for (id, plan) in part_plans() {
+        for f in plan.focuses.iter().filter(|f| f.is_mission()) {
+            let met = |c| world.focus_check(content, &id, c).met;
+            if f.needs.iter().all(met) {
+                over.entry(f.id).or_default().push(id.0.clone());
+            }
+        }
+    }
+    assert!(over.is_empty(), "{over:#?}");
+}
+
+/// What a mission asks for instead is set once: it does not run away from a country that grows.
+#[test]
+fn a_raised_goal_is_said_and_stays() {
+    let (content, world) = opening();
+    let said = "This much is reached already";
+    let mut raised = 0;
+    let mut grown = world.clone();
+    for (id, plan) in part_plans() {
+        grown.nation_mut(&id).prestige += 20;
+        let brief = world.focus_record(&id).unwrap().brief.clone().unwrap();
+        let mut next = brief.clone();
+        grown.focus_set_further(content, &id, &mut next, Some(&brief));
+        assert_eq!(next, brief, "{id:?}");
+        raised += plan
+            .focuses
+            .iter()
+            .filter(|f| f.text.contains(said))
+            .count();
+    }
+    assert!(raised > 50, "{raised} missions");
 }
 
 /// Nothing asks for a building or a good that the country cannot have.

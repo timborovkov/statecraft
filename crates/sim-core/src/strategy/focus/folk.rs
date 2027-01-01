@@ -22,8 +22,8 @@ impl FocusFolk {
     /// What a mission asks for where the share is `now`, in percent.
     pub(super) fn goal(self, now: i64) -> i64 {
         let goal = match self {
-            Self::Idle => (now - (now / 5).max(1)).max(4),
-            Self::Fields => now - (now / 18).max(2),
+            Self::Idle => now - (now / 5).max(1),
+            Self::Fields => now - (now / 40).max(1),
             Self::Taught => now + (now / 5).clamp(2, 8),
         };
         goal.clamp(1, 99)

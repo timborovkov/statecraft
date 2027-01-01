@@ -35,7 +35,7 @@ pub(super) const LIST: [FocusModule; 6] = [
         focus("tl_watch", ARM, "Listening in the Hills", "ear", 110, "Informers in every valley. Some of them work for both sides.").all(&["listening_posts"])
             .gives(&[R::Service(B::CounterIntelligence, 8), R::Gain(E::Covert, 5), R::Group(G::Civic, -6), R::Letter("tl_arrest", 400)]),
         mission("tl_quiet", STA, "{restive} Votes to Stay", "check_circle", "Unrest below thirty and legitimacy of fifty.").all(&["tl_road"])
-            .needs(&[C::UnrestBelow(30), C::Legitimacy(50)]).within(2200).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
+            .needs(&[C::Legitimacy(50), C::UnrestBelow(30)]).within(2200).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
         focus("tl_federal", STA, "A Looser Union", "tree_structure", 160, "Quiet did not come. The constitution gives every region the right to go its own way in most things.").lost(&["tl_quiet"])
             .gives(&[R::Law(S::FederalStates), R::Unrest(-10), R::Gain(E::Administration, -5)]).lean(12),
     ], &[spirit("tl_grievance", "An Old Grievance", "fist", "One region feels ruled by strangers.", &[(E::PublicMood, -1), (E::InfluenceGain, -6)], End::Open).opening()],

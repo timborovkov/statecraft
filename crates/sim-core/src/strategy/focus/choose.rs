@@ -381,6 +381,7 @@ impl World {
         let told = now.map_or(vec![], |b| b.told().collect());
         let mut next = FocusBrief::written(told, words);
         next.set_modules(&keys);
+        self.focus_set_further(content, id, &mut next, now);
         Some(next)
     }
     pub(super) fn focus_fitting_parts(
@@ -535,7 +536,7 @@ impl World {
         // point would come by itself, as shares are rounded.
         let goal = |good: &str| {
             let share = self.focus_export_share(id, good).clamp(0, 97);
-            (share + (2 + share / 10).min(4)).min(99).to_string()
+            (share + (1 + share / 8).min(4)).min(99).to_string()
         };
         // Or for an eighth more of its own than it makes now, measured by what it uses.
         let home = |good: &str| {
