@@ -18,7 +18,7 @@ const BANKS_AND_THE_DIET: &[NationalFocus] = &[
         .gives(&[R::Law(S::OpenRecords), R::Legitimacy(6), R::Group(G::Business, -8), R::Unrest(3)]),
     focus("jpn_shareholders", ECO, "Questions at the Shareholders' Meeting", "megaphone", 130, "The meeting used to last twelve minutes. A fund from New York has brought a list.").all(&["jpn_empty_branch"])
         .gives(&[R::Investors("offices", 12), R::Gain(E::Production, 2), R::Group(G::Labour, -6), R::Wing(Wing::OldGuard, -5)]),
-    focus("jpn_young_firms", ECO, "Borrowing on an Idea", "lightbulb", 150, "A founder of twenty-six gets a loan without land and without an uncle. Most such firms fail, and that is new too.").any(&["jpn_hard_audit", "jpn_shareholders"]).all(&["jpn_reform"]).needs(&[C::Finished(8)])
+    focus("jpn_young_firms", ECO, "Borrowing on an Idea", "lightbulb", 150, "A founder of twenty-six gets a loan without land and without an uncle. Most such firms fail, and that is new too.").any(&["jpn_hard_audit", "jpn_shareholders", "jpn_game_console"]).all(&["jpn_reform"]).needs(&[C::Finished(8)])
         .gives(&[R::Site("software_house", P::Usual, 30), R::Gain(E::Research, 2), R::Gain(E::PublicMood, -1)]),
     focus("jpn_open_books", ECO, "A Market Like the Others", "trend_up", 210, "Firms are bought, sold and closed. Output grows again, and lifelong posts are something fathers talk about.").all(&["jpn_young_firms", "jpn_shareholders"]).needs(&[C::Finished(16)])
         .gives(&[R::Gain(E::Income, 15), R::Gain(E::Production, 2), R::Group(G::Labour, -9), R::Gain(E::PublicMood, -1)]),
@@ -67,7 +67,7 @@ const FACTORIES: &[NationalFocus] = &[
     // At home.
     focus("jpn_monozukuri", ECO, "The Hand That Made It", "hammer", 120, "A man of seventy-one grinds the lens by touch. He is asked to take a pupil before the machine is oiled.").all(&["jpn_home_lines"])
         .gives(&[R::Skill(Good::Machinery, 5), R::Time(8), R::Gain(E::Cash, -20)]),
-    focus("jpn_small_suppliers", ECO, "Nine Hundred Workshops of Ota", "gear", 140, "Behind each large name stand workshops with four employees and one drawing. They get fair prices, in writing.").all(&["jpn_home_lines"])
+    focus("jpn_small_suppliers", ECO, "Nine Hundred Workshops of Ota", "gear", 140, "Behind each large name stand workshops with four employees and one drawing. They get fair prices, in writing.").all(&["jpn_home_lines", "jpn_convoy"])
         .gives(&[R::Site("machine_works", P::Usual, 35), R::Group(G::Labour, 4), R::Group(G::Business, -6)]),
     focus("jpn_zero_waste", ECO, "Nothing Is Thrown Away", "leaf", 140, "The mill melts yesterday's refrigerators. Ore ships find a berth free.").all(&["jpn_small_suppliers"])
         .gives(&[R::Method("steelworks", "Electric arc furnaces"), R::Group(G::Civic, 5), R::Group(G::Business, -5)]),
@@ -92,23 +92,23 @@ const FACTORIES: &[NationalFocus] = &[
     focus("jpn_network", ECO, "Regional Rail Extension", "train", 160, "Extend high-speed rail to more regions and mountain valleys.").all(&["export_offensive"])
         .gives(&[R::Tech("computer_aided_design"), R::Project("rail_network"), R::Gain(E::Cash, -30)]),
     mission("jpn_maglev", ECO, "High-Speed Rail Network", "train", "Finish the national high-speed network.").all(&["jpn_network"])
-        .gives(&[R::Gain(E::Prestige, 8), R::Tech("vacuum_lines"), R::Gain(E::Income, 5)]),
-    focus("jpn_guests", ECO, "Tourism Expansion", "map_trifold", 170, "Increase visitor numbers and invest in transport at crowded historic sites.").any(&["jpn_network", "jpn_head_office"]).needs(&[C::Finished(18)])
+        .needs(&[C::Built("rail_network")]).gives(&[R::Gain(E::Prestige, 8), R::Tech("vacuum_lines"), R::Gain(E::Income, 5)]),
+    focus("jpn_guests", ECO, "Tourism Expansion", "map_trifold", 170, "Increase visitor numbers and invest in transport at crowded historic sites.").any(&["jpn_network", "jpn_head_office", "jpn_night_school"]).needs(&[C::Finished(18)])
         .gives(&[R::Gain(E::Income, 9), R::Toward("CHN", 4), R::World(2), R::Group(G::Civic, -3)]),
     focus("jpn_lowest_floor", ECO, "The Floor above Tokyo Station", "map_trifold", 140, "Visitors sleep in rooms two metres wide and praise the towel. The neighbours count the suitcases.").all(&["jpn_guests"])
         .gives(&[R::Site("shops", P::Capital, 30), R::Gain(E::Income, 6), R::Group(G::Civic, -5)]),
     mission("jpn_m_cars", ECO, "One Million Hybrids", "steering_wheel", "Vehicles and machines sell abroad, and the country masters electric drives.").all(&["jpn_hybrid"])
         .needs(&[C::Exports(Good::Vehicles), C::Exports(Good::Machinery), C::Tech("electric_vehicles")]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5)]),
     focus("jpn_port_strike", ECO, "Parts for Thirty Days", "package", 120, "A supplier abroad stopped delivering. The warehouse that lean production abolished is built again.").all(&["export_offensive"]).needs(&[C::Any(&[C::Refused(Good::Machinery), C::Refused(Good::Electronics), C::TensionAbove(60)])])
-        .gives(&[R::Reserve("chips", 90), R::Gain(E::Income, -5), R::Gain(E::Readiness, 4)]),
+        .gives(&[R::Reserve("chips", 90), R::Gain(E::Income, -5), R::Gain(E::Readiness, 4), R::Gain(E::Cash, -25)]),
 ];
 
 #[rustfmt::skip]
 const ROBOTS_AND_CHIPS: &[NationalFocus] = &[
     focus("jpn_robots", ECO, "Industrial Robot Programme", "robot", 180, "Expand robotics in electronics and other factories.").not(&["jpn_chip_league"])
-        .gives(&[R::Tech("industrial_robotics"), R::Skill(Good::Electronics, 4), R::Gain(E::Production, 2)]).lean(8),
+        .gives(&[R::Tech("industrial_robotics"), R::Skill(Good::Electronics, 4), R::Gain(E::Production, 2), R::Group(G::Labour, -8)]).lean(8),
     focus("jpn_chip_league", ECO, "Five Rivals, One Chip", "cpu", 180, "Five makers who never shared a lift now share a laboratory. Somebody labels the milk in the refrigerator.").not(&["jpn_robots"])
-        .gives(&[R::Spirit("jpn_league"), R::Site("chip_works", P::Usual, 40), R::Group(G::Labour, -4), R::Gain(E::Cash, -30)]),
+        .gives(&[R::Spirit("jpn_league"), R::Site("chip_works", P::Usual, 40), R::Group(G::Professionals, 7), R::Gain(E::Cash, -30)]),
     // Robots.
     focus("jpn_cage", ECO, "The Robot Leaves Its Cage", "robot", 140, "It works beside Mrs Sato now and stops when she touches it. She has given it a name.").all(&["jpn_robots"])
         .gives(&[R::Method("car_works", "Robots"), R::Time(12), R::Group(G::Labour, -5)]),
@@ -174,7 +174,7 @@ const AGEING_AND_NEWCOMERS: &[NationalFocus] = &[
         .gives(&[R::Gain(E::PublicMood, 2), R::Time(12), R::Gain(E::Income, -10)]),
     focus("jpn_night_visit", SOC, "Somebody Knocks Every Evening", "ear", 120, "The postman asks each old person one question and writes down the answer. Sometimes nobody answers.").all(&["jpn_three_roof"])
         .gives(&[R::Gain(E::Approval, 5), R::Unrest(-4), R::Gain(E::Cash, -25)]),
-    focus("jpn_home_town", SOC, "Tax for the Town You Left", "map_pin", 150, "City people may send a part of their tax to the village of their childhood. It thanks them with a crab.").any(&["jpn_night_visit", "jpn_child_money"]).all(&["jpn_family"]).needs(&[C::Finished(9)])
+    focus("jpn_home_town", SOC, "Tax for the Town You Left", "map_pin", 150, "City people may send a part of their tax to the village of their childhood. It thanks them with a crab.").any(&["jpn_night_visit", "jpn_child_money", "jpn_hot_spring"]).all(&["jpn_family"]).needs(&[C::Finished(9)])
         .gives(&[R::Site("food_works", P::Poorest, 30), R::Group(G::Farmers, 7), R::Gain(E::Administration, -3)]),
     focus("jpn_slow_country", SOC, "The Slow Country", "smiley", 210, "Fewer people live longer and need less. Economists shake their heads, and go there on holiday.").all(&["jpn_child_money", "jpn_home_town"]).needs(&[C::Finished(17)])
         .gives(&[R::Gain(E::PublicMood, 3), R::Legitimacy(7), R::Gain(E::Income, -10), R::Gain(E::Production, -2)]),
@@ -183,20 +183,20 @@ const AGEING_AND_NEWCOMERS: &[NationalFocus] = &[
         .gives(&[R::World(4), R::Gain(E::InfluenceGain, 4), R::Factory(Good::Services)]).lean(8),
     focus("jpn_newcomers", SOC, "Foreign Worker Programme", "door_open", 160, "Admit foreign nurses and skilled workers to fill vacancies, over conservative objections.").any(&["jpn_women", "jpn_child_money"]).not(&["jpn_care_robots"]).needs(&[C::Finished(8)])
         .gives(&[R::Law(S::GuestWorkers), R::Spirit("jpn_new_hands"), R::Group(G::Faith, -5), R::Time(12)]).lean(-4),
-    focus("jpn_care_robots", SOC, "Care Robotics", "robot", 180, "Develop robots and remote medicine for hospitals and elderly care.").any(&["jpn_family", "jpn_second_career"]).not(&["jpn_newcomers"]).needs(&[C::Finished(8)])
+    focus("jpn_care_robots", SOC, "Care Robotics", "robot", 180, "Develop robots and remote medicine for hospitals and elderly care.").any(&["jpn_family", "jpn_second_career", "jpn_robots"]).not(&["jpn_newcomers"]).needs(&[C::Finished(8)])
         .gives(&[R::Tech("telemedicine"), R::Tech("care_robotics"), R::Gain(E::PublicMood, 1), R::Time(12), R::Gain(E::Cash, -30)]),
     focus("jpn_night_school", SOC, "Two Thousand Characters by Spring", "book", 140, "The nurse from Manila knows the heart and the lung. The examination asks for their names in old writing.").all(&["jpn_newcomers"])
         .gives(&[R::Law(S::SkilledEntry), R::Time(12), R::Foothold("PHL", 8), R::Group(G::Faith, -6)]),
     focus("jpn_garbage_day", SOC, "How to Sort Seven Kinds of Rubbish", "users_three", 120, "A leaflet in nine languages keeps the peace in the staircase. One neighbour corrects it by hand.").all(&["jpn_night_school"])
         .gives(&[R::Unrest(-5), R::World(4), R::Party(-6)]),
     focus("jpn_empty_villages", SOC, "Rural Revival Plan", "map_pin", 200, "Combine local services and automate farming in shrinking villages.").any(&["jpn_newcomers", "jpn_care_robots"]).needs(&[C::Finished(23)]) 
-        .gives(&[R::Unrest(-5), R::Gain(E::Administration, 5), R::Tech("precision_farming")]),
+        .gives(&[R::Unrest(-5), R::Gain(E::Administration, 5), R::Tech("precision_farming"), R::Gain(E::Cash, -30)]),
     focus("jpn_go_home", SOC, "Working Time Limits", "clock", 150, "Enforce shorter office hours to protect health and family life.").any(&["jpn_women", "jpn_family"]).not(&["jpn_overtime"]).needs(&[C::Finished(16)]) 
         .gives(&[R::Group(G::Labour, 8), R::Group(G::Business, -4), R::Spirit("jpn_evenings")]),
     focus("jpn_overtime", SOC, "Longer Working Hours", "suitcase", 140, "Relax overtime limits to increase output, at the expense of workers.").any(&["jpn_women", "jpn_family"]).not(&["jpn_go_home"]).needs(&[C::Finished(16)]) 
         .gives(&[R::Gain(E::Production, 3), R::Group(G::Business, 7), R::Group(G::Labour, -7), R::Gain(E::Approval, -3)]),
     focus("jpn_fewer", STA, "Smaller Population Plan", "smiley", 210, "Adapt housing, care and public services to long-term population decline.").all(&["jpn_empty_villages"]).needs(&[C::Finished(24)])
-        .gives(&[R::Tech("care_robotics"), R::Gain(E::Approval, 6), R::Legitimacy(6), R::Gain(E::Prestige, 4), R::Gain(E::Income, -6)]),
+        .gives(&[R::Tech("care_robotics"), R::Gain(E::Approval, 6), R::Legitimacy(6), R::Gain(E::Prestige, 4), R::Gain(E::Income, -6), R::Group(G::Farmers, -5)]),
     focus("jpn_last_class", SOC, "The Last Pupil of the Valley", "graduation", 120, "Nine teachers clap for one girl at her graduation. Then the school becomes a clinic.").all(&["social_contract"]).needs(&[C::Lost(1)])
         .gives(&[R::Site("hospital", P::Poorest, 30), R::Time(6), R::Group(G::Civic, -4), R::Gain(E::Approval, -2)]),
     mission("jpn_m_clock", SOC, "Ten Years Won", "hourglass", "No more than two percent of output is lost to the population clock.").all(&["social_contract"])
@@ -227,15 +227,15 @@ const ENERGY: &[NationalFocus] = &[
         .gives(&[R::Skill(Good::Consumer, 4), R::Gain(E::EnergyCapacity, 3), R::Group(G::Business, -6)]),
     focus("jpn_hot_spring", ECO, "Steam from the Volcano", "mountains", 130, "The islands lie on a stove. The owners of four hundred hot baths object.").all(&["jpn_no_atoms"])
         .gives(&[R::Gain(E::EnergyCapacity, 5), R::Group(G::Professionals, 5), R::Group(G::Farmers, -6)]),
-    focus("jpn_blue_roofs", ECO, "Two Million Blue Roofs", "lightning", 140, "The meter runs backwards at noon. The power company asks who ordered this.").all(&["jpn_top_runner"])
-        .gives(&[R::Tech("cheap_solar"), R::Gain(E::PublicMood, 1), R::Gain(E::Income, -7)]),
-    focus("jpn_floating_wind", ECO, "Windmills That Swim", "wind", 160, "The sea is too deep for a pillar, so the tower floats. Fishermen are given one ticket each to look.").any(&["jpn_hot_spring", "jpn_blue_roofs"]).all(&["jpn_no_atoms"]).needs(&[C::Finished(9)])
+    focus("jpn_blue_roofs", ECO, "Two Million Blue Roofs", "lightning", 140, "The meter runs backwards at noon. The power company asks who ordered this.").all(&["jpn_top_runner", "jpn_reform"])
+        .gives(&[R::Tech("cheap_solar"), R::Gain(E::PublicMood, 1), R::Gain(E::Income, -7), R::Group(G::Business, -4)]),
+    focus("jpn_floating_wind", ECO, "Windmills That Swim", "wind", 160, "The sea is too deep for a pillar, so the tower floats. Fishermen are given one ticket each to look.").any(&["jpn_hot_spring", "jpn_blue_roofs", "jpn_three_arrows"]).all(&["jpn_no_atoms"]).needs(&[C::Finished(9)])
         .gives(&[R::Site("wind_power", P::Coast, 45), R::Gain(E::Prestige, 3), R::Group(G::Farmers, -4)]),
     focus("jpn_cool_biz", ECO, "The Minister without a Tie", "t_shirt", 210, "Offices are kept at twenty-eight degrees and nobody wears a jacket. The country uses a third less than its neighbours and sells them the meter.").all(&["jpn_blue_roofs", "jpn_floating_wind"]).needs(&[C::Finished(17)])
         .gives(&[R::Gain(E::EnergyCapacity, 9), R::World(6), R::Gain(E::Income, 5), R::Group(G::Business, -7)]),
     // Whoever needs fuel.
     focus("jpn_cold_ships", ECO, "Gas at Minus One Hundred and Sixty", "sailboat", 130, "White ships bring frozen gas from Qatar and Australia. Every tenth day one must arrive.").all(&["energy_security"])
-        .gives(&[R::Reserve("gas", 60), R::Region("middle_east", 4), R::Gain(E::Income, -4)]),
+        .gives(&[R::Reserve("gas", 60), R::Region("middle_east", 4), R::Gain(E::Income, -4), R::Gain(E::Cash, -20)]),
     focus("jpn_sakhalin", ECO, "A Pipe from the Cold Island", "flag", 150, "Gas lies four hundred kilometres to the north. So do four islands and a peace treaty nobody has signed.").all(&["jpn_cold_ships"]).needs(&[C::Friend("RUS", 5)])
         .gives(&[R::Treaty("RUS", D::Energy, D::Investment), R::Gain(E::EnergyCapacity, 5), R::Toward("USA", -5)]),
     focus("jpn_dark_evening", ECO, "Tokyo Switches Off Its Signs", "lightbulb", 60, "For one winter the crossing is dark and people see the moon. Shopkeepers see less.").all(&["energy_security"]).needs(&[C::Any(&[C::Refused(Good::Oil), C::Refused(Good::Gas), C::EnergyBelow(95)])])
@@ -249,14 +249,14 @@ const ENERGY: &[NationalFocus] = &[
 #[rustfmt::skip]
 const PEACE_ARTICLE_AND_ASIA: &[NationalFocus] = &[
     focus("jpn_pacific_partner", WOR, "Alliance with Washington", "handshake", 130, "Expand security and technology cooperation with the United States.").not(&["jpn_asia_first"]).open(&[C::Ally("USA")])
-        .gives(&[R::Treaty("USA", D::Basing, D::Technology), R::Toward("USA", 8), R::Toward("CHN", -4), R::Group(G::Civic, -4)]).lean(8),
+        .gives(&[R::Treaty("USA", D::Basing, D::Technology), R::Toward("USA", 8), R::Toward("CHN", -4), R::Group(G::Civic, -4), R::Gain(E::Readiness, 6)]).lean(8),
     focus("jpn_asia_first", WOR, "Asia-First Diplomacy", "globe", 140, "Improve relations with China and South-East Asia, accepting distance from Washington.").not(&["jpn_pacific_partner"])
-        .gives(&[R::Toward("CHN", 12), R::Region("southeast_asia", 5), R::Offer("CHN", Pact::Trade), R::Toward("USA", -6)]),
+        .gives(&[R::Toward("CHN", 12), R::Region("southeast_asia", 5), R::Offer("CHN", Pact::Trade), R::Toward("USA", -6), R::Group(G::Security, -6)]),
     // With Washington.
     focus("jpn_okinawa", WOR, "The Noise over Okinawa", "airplane", 130, "The runway ends where the school begins. A new one is to be built on coral, and nobody has asked the coral.").all(&["jpn_pacific_partner"])
         .gives(&[R::Toward("USA", 6), R::Gain(E::Air, 5), R::Unrest(4), R::Group(G::Civic, -6)]),
     focus("jpn_rear_area", WOR, "Fuel for a Friend's Ships", "anchor_simple", 120, "The tanker refuels American destroyers in the Indian Ocean. The Diet debates for forty hours what 'rear' means.").all(&["jpn_pacific_partner"])
-        .gives(&[R::Toward("USA", 8), R::Gain(E::Readiness, 4), R::Region("middle_east", -3), R::Gain(E::Approval, -3)]),
+        .gives(&[R::Toward("USA", 8), R::Gain(E::Readiness, 4), R::Region("southeast_asia", 2), R::Gain(E::Approval, -3)]),
     focus("jpn_four_seas", WOR, "Four Democracies on One Ocean", "compass", 160, "India, Australia and America send a ship each. Officially they practise rescue.").any(&["jpn_okinawa", "jpn_rear_area"]).all(&["jpn_pacific_partner"]).needs(&[C::Finished(10)])
         .gives(&[R::Toward("IND", 8), R::Gain(E::Navy, 5), R::Toward("CHN", -8)]),
     focus("jpn_anchor_state", WOR, "The Anchor of the Pacific", "anchor", 210, "No plan in Washington is made without a call to Tokyo. No plan in Beijing is made without thinking of it.").all(&["jpn_four_seas", "jpn_okinawa"]).needs(&[C::Finished(18)])
@@ -278,7 +278,7 @@ const PEACE_ARTICLE_AND_ASIA: &[NationalFocus] = &[
     focus("jpn_islands_north", WOR, "Kuril Islands Negotiations", "map", 150, "Seek a compromise with Russia on the four disputed islands.").any(&["jpn_apology", "jpn_asia_first"])
         .gives(&[R::Toward("RUS", 14), R::Treaty("RUS", D::Investment, D::Energy), R::Letter("jpn_fishermen", 240), R::Group(G::Faith, -5)]),
     mission("jpn_free_seas", WOR, "South-East Asian Sea Lanes", "waves", "Hold two South-East Asian states in the sphere.").any(&["jpn_currency_ring", "jpn_rear_area"])
-        .gives(&[R::Gain(E::Income, 7), R::Heat(F::SouthChinaSea, -8), R::Gain(E::InfluenceGain, 4)]),
+        .needs(&[C::Region("southeast_asia", 4)]).gives(&[R::Gain(E::Income, 7), R::Heat(F::SouthChinaSea, -8), R::Gain(E::InfluenceGain, 4)]),
     mission("jpn_m_trust", WOR, "Neighbours Who Visit", "users_four", "The opinion of China reaches fifteen.").all(&["jpn_free_seas"])
         .needs(&[C::Friend("CHN", 15)]).within(4200).gives(&[R::Gain(E::Income, 6), R::Heat(F::Taiwan, -6)]),
     // The ninth article.
@@ -290,7 +290,7 @@ const PEACE_ARTICLE_AND_ASIA: &[NationalFocus] = &[
         .gives(&[R::Site("shipyard", P::Coast, 35), R::Gain(E::Navy, 8), R::Toward("CHN", -6), R::Gain(E::Cash, -30)]),
     focus("jpn_two_percent", ARM, "One Percent and No Ceiling", "chart_line_up", 160, "For decades the forces were given one percent and no more. The finance minister asks where the new ceiling is.").all(&["jpn_3"]).needs(&[C::TensionAbove(50)])
         .gives(&[R::Gain(E::Army, 6), R::Gain(E::Air, 7), R::Gain(E::Income, -12)]),
-    focus("jpn_arms_shop", ARM, "Arms for Export", "package", 150, "For a generation nothing that shoots was sold abroad. The first customer wants submarines.").any(&["jpn_flat_top", "jpn_two_percent"]).all(&["jpn_3"]).needs(&[C::Finished(11)])
+    focus("jpn_arms_shop", ARM, "Arms for Export", "package", 150, "For a generation nothing that shoots was sold abroad. The first customer wants submarines.").any(&["jpn_flat_top", "jpn_two_percent", "jpn_head_office"]).all(&["jpn_3"]).needs(&[C::Finished(11)])
         .gives(&[R::Site("missile_works", P::Usual, 30), R::Gain(E::Income, 7), R::Group(G::Civic, -8), R::World(-3)]),
     focus("jpn_rescue", ARM, "Soldiers with Shovels", "medic", 130, "When the ground shakes, they come first. Most people have only ever seen them carrying somebody.").all(&["jpn_article"])
         .gives(&[R::Gain(E::Approval, 6), R::Gain(E::Administration, 3), R::Gain(E::Combat, -2)]),

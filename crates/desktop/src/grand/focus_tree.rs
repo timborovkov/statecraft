@@ -1279,6 +1279,9 @@ fn buttons(
                 note(ui, line);
             }
         }
+        if let Some(line) = world.street_line(&world.player, f) {
+            note(ui, line);
+        }
         for line in world.contract_lines(&world.player, f) {
             note(ui, line);
         }

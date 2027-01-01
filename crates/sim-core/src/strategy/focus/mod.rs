@@ -20,8 +20,6 @@ mod ai;
 mod checks;
 mod choose;
 mod clock;
-mod street;
-mod unions;
 mod conditions;
 mod contract;
 mod direction;
@@ -42,14 +40,14 @@ mod roads;
 mod runtime;
 mod state_plan;
 mod states;
+mod street;
 mod trees;
 #[cfg(test)]
 mod trial;
 mod trunk;
+mod unions;
 mod views;
 pub use clock::*;
-pub use street::*;
-pub use unions::*;
 pub use conditions::*;
 pub use contract::*;
 pub use direction::*;
@@ -60,8 +58,10 @@ pub use modules::*;
 pub use rewards::*;
 pub use state_plan::*;
 pub use states::*;
+pub use street::*;
 pub use trees::{default_focus_trees, focus_trees};
 pub use trunk::FocusTrunk;
+pub use unions::*;
 pub use views::*;
 
 /// Focuses that can wait in line, and that can lie half-finished.

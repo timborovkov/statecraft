@@ -156,7 +156,11 @@ mod tests {
                 world.unions_month(id);
             }
             let later = world.two_unions(id).unwrap();
-            assert!(later.home < first.home && later.abroad < first.abroad, "{}: {later:?}", id.0);
+            assert!(
+                later.home < first.home && later.abroad < first.abroad,
+                "{}: {later:?}",
+                id.0
+            );
         }
         let without = ids.iter().find(|id| !with.contains(id)).unwrap();
         assert!(!world.unions_move(without, 10, 10));

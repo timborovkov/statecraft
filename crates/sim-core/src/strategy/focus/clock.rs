@@ -10,7 +10,7 @@ use super::*;
 use crate::strategy::population::AGE_BANDS;
 
 /// Fewer workers in ten years, for a thousand today, from which the clock runs.
-pub const CLOCK_RUNS: i64 = 30;
+pub const CLOCK_RUNS: i64 = 10;
 /// Months times missing workers that cost one percent of output, and the most that is lost.
 const ONE_PERCENT: i64 = 2400;
 const MOST: i32 = 8;
@@ -164,7 +164,7 @@ mod tests {
             .iter()
             .max_by_key(|id| world.population_clock(id).short());
         let old = old.unwrap().clone();
-        let mut month = |w: &mut World| {
+        let month = |w: &mut World| {
             w.day = CampaignDay::new(w.day.units() + 30);
             w.clock_month(&old);
             w.clock(&old).unwrap().clone()
@@ -180,9 +180,9 @@ mod tests {
         }
         month(&mut world);
         assert!(month(&mut world).months > 60);
-        let lost = world
-            .nation(&old)
-            .modifier_from(SOURCE, EffectKind::Production);
+        let lost = (world.nation(&old).modifiers.iter())
+            .find(|m| m.source == SOURCE)
+            .map_or(0, |m| m.amount);
         assert_eq!(lost, -world.clock(&old).unwrap().lost);
         let young = ids
             .iter()

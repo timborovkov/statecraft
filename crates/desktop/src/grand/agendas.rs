@@ -210,7 +210,12 @@ fn unions(ui: &mut Ui, content: &Content, world: &World, u: &sim_core::TwoUnions
         ("Unity at home", u.home),
     ] {
         ui.label(RichText::new(label).font(body(13.5)));
-        theme::meter(ui, value as f32 / 100.0, BRASS_BRIGHT, &format!("{value} of 100"));
+        theme::meter(
+            ui,
+            value as f32 / 100.0,
+            BRASS_BRIGHT,
+            &format!("{value} of 100"),
+        );
     }
     let heading = match (u.heading() - u.home).signum() {
         1 => format!("Unity rises towards {} at this closeness.", u.heading()),
@@ -237,14 +242,21 @@ fn street(
     let fills = sim_core::STREET_FILLS;
     text(
         ui,
-        format!("Pressure {} of 100. At {fills} a crowd gathers.", s.pressure),
+        format!(
+            "Pressure {} of 100. At {fills} a crowd gathers.",
+            s.pressure
+        ),
     );
     let crowd = s.crowd.as_ref()?;
-    let name = plan.focus(&crowd.focus).map_or("the government", |f| f.name);
+    let name = plan
+        .focus(&crowd.focus)
+        .map_or("the government", |f| f.name);
     let since = crate::theme::long_date(crowd.since);
     text(
         ui,
-        format!("Crowds have been out against “{name}” since {since}: −2% industrial output and −1 public mood. Left alone, they tire where approval is 45 or more, and grow where it is lower."),
+        format!(
+            "Crowds have been out against “{name}” since {since}: −2% industrial output and −1 public mood. Left alone, they tire where approval is 45 or more, and grow where it is lower."
+        ),
     );
     let mut outcome = None;
     for (answer, icon) in [
@@ -252,7 +264,14 @@ fn street(
         (sim_core::StreetAnswer::Force, "shield_warning"),
     ] {
         let order = focus_order(FocusOrder::Street { answer });
-        outcome = outcome.or(order_button(ui, content, world, order, answer.label(), icon));
+        outcome = outcome.or(order_button(
+            ui,
+            content,
+            world,
+            order,
+            answer.label(),
+            icon,
+        ));
     }
     outcome
 }

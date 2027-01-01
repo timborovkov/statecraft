@@ -264,3 +264,93 @@ impl World {
             && s.crowd.iter().all(|c| c.since <= self.day)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Content;
+
+    fn start() -> (Content, World) {
+        let content = Content::grand_strategy_world().unwrap();
+        let world = World::new(&content, CountryId("URY".into()), 2000).unwrap();
+        (content, world)
+    }
+    /// A focus of the country that heats its street.
+    fn hot(world: &World, id: &CountryId) -> Option<&'static str> {
+        let plan = world.focus_plan(id)?;
+        (plan.focuses.iter())
+            .max_by_key(|f| (world.street_heat(id, f), f.id))
+            .filter(|f| world.street_heat(id, f) > 2)
+            .map(|f| f.id)
+    }
+    #[test]
+    fn reforms_heat_the_street_wherever_people_may_gather() {
+        let (_, world) = start();
+        let (mut open, mut shut, mut heated) = (0, 0, 0);
+        for id in world.countries.keys() {
+            if world.may_gather(id) {
+                open += 1;
+                heated += usize::from(hot(&world, id).is_some());
+            } else {
+                shut += 1;
+                assert!(hot(&world, id).is_none(), "{}", id.0);
+            }
+        }
+        println!("{open} may gather, {shut} may not, {heated} have a reform that heats the street");
+        assert!(open > 40 && shut > 20 && heated * 10 >= open * 9);
+    }
+    #[test]
+    fn a_crowd_gathers_and_every_answer_has_a_price() {
+        let (content, start) = start();
+        let id = start.player.clone();
+        let focus = hot(&start, &id).unwrap();
+        let crowd = |w: &mut World| {
+            assert!(w.street_moves(&id, STREET_FILLS, Some(focus)));
+            assert_eq!(w.street(&id).unwrap().crowd.as_ref().unwrap().focus, focus);
+        };
+        let source = |w: &World, s: &str, k: EffectKind| {
+            (w.nation(&id).modifiers.iter())
+                .find(|m| m.source == s && m.kind == k)
+                .map_or(0, |m| m.amount)
+        };
+        // Nobody in the street: there is nothing to answer.
+        assert!(
+            start
+                .street_terms(&content, &id, StreetAnswer::Talk)
+                .is_err()
+        );
+
+        let mut talk = start.clone();
+        crowd(&mut talk);
+        assert_eq!(source(&talk, SOURCE, EffectKind::Production), -2);
+        let order = |answer| StrategyAction::Focus(FocusOrder::Street { answer });
+        talk.nation_mut(&id).influence = 100 * 100;
+        let before = talk.nation(&id).influence;
+        talk.command(&content, &id, &order(StreetAnswer::Talk))
+            .unwrap();
+        assert!(talk.street(&id).unwrap().crowd.is_none());
+        assert_eq!(source(&talk, SOURCE, EffectKind::Production), 0);
+        assert_eq!(source(&talk, PROMISE, EffectKind::Income), -TALK_INCOME);
+        assert!(talk.nation(&id).influence < before);
+
+        let mut force = start.clone();
+        crowd(&mut force);
+        force
+            .command(&content, &id, &order(StreetAnswer::Force))
+            .unwrap();
+        let s = force.street(&id).unwrap();
+        assert!(s.crowd.is_none() && s.pressure == STREET_FILLS / 2 && s.forced == 1);
+
+        // Left alone, it ends one day.
+        let mut wait = start.clone();
+        crowd(&mut wait);
+        for _ in 0..12 {
+            wait.day = CampaignDay::new(wait.day.units() + 30);
+            wait.street_month(&id);
+        }
+        assert!(wait.street(&id).is_none_or(|s| s.crowd.is_none()));
+        for w in [talk, force, wait] {
+            w.focus_validate(&content).unwrap();
+        }
+    }
+}
