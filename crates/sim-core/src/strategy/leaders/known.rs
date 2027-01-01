@@ -165,6 +165,7 @@ const PEOPLE: &[Known] = &[
     year("Sheikh Zayed bin Sultan Al Nahyan", 1918),
     year("Slobodan Milošević", 1941),
     year("Sultan Qaboos bin Said", 1940),
+    year("Sérgio Vieira de Mello", 1948),
     year("Taufa'ahau Tupou IV", 1918),
     year("Teodoro Obiang Nguema Mbasogo", 1942),
     year("Thabo Mbeki", 1942),

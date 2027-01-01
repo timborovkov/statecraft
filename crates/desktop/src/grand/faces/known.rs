@@ -1,7 +1,7 @@
 //! How the real heads of government of 2000 look, by what anybody would recognise them by:
 //! plain marks for a stylised sketch, never a likeness. Every line names the picture it was
 //! written from: the lead picture of the person's page on Wikipedia, seen on 31 December
-//! 2026, to be found as `https://commons.wikimedia.org/wiki/File:<name>` or, where Commons
+//! 2026 or 1 January 2027, to be found as `https://commons.wikimedia.org/wiki/File:<name>` or, where Commons
 //! has none, under the same name on the English Wikipedia. Many of those pictures were taken
 //! years before or after, so hair is as grey as the age in 2000 suggests, and where a person
 //! is known to have dressed or worn a beard differently in office, the line says how then.
@@ -185,6 +185,7 @@ pub(super) const KNOWN: &[Known] = people! {
     "Sheikh Zayed bin Sultan Al Nahyan": 3 Cloth BLACK Full false Robe "Sheikh_Zayed_with_King_Faisal,_1974_(cropped).jpg";
     "Slobodan Milošević": 0 Swept WHITE None false Suit "Stevan_Kragujević,_Slobodan_Milošević,_portret.jpg";
     "Sultan Qaboos bin Said": 2 Turban GREY Full false Robe "Official_portrait_of_Sultan_Qaboos_bin_Said_(cropped).jpg";
+    "Sérgio Vieira de Mello": 1 Swept GREY None false Suit "Sérgio_Vieira_de_Mello.jpg";
     "Taufa'ahau Tupou IV": 3 Short WHITE None false Suit "Tāufaʻāhau_Tupou_IV_-_ETH-Bibliothek_Com_LC1500-0777-001.tif";
     "Teodoro Obiang Nguema Mbasogo": 4 Short BLACK None true Suit "2026_Teodoro_Obiang_(cropped).jpg";
     "Thabo Mbeki": 4 Short GREY Full false Suit "Thabo_Mbeki,_August_2023.jpg";
