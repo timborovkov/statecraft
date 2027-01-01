@@ -374,15 +374,11 @@ impl EmbassyState {
     pub fn level(&self, x: &CountryId, y: &CountryId) -> Ties {
         self.link(x, y).map_or(Ties::Embassy, |l| l.level)
     }
-    pub(super) fn missions_by_country(&self) -> BTreeMap<CountryId, i32> {
-        let mut count = BTreeMap::new();
-        for l in self.links.iter().filter(|l| l.level == Ties::Mission) {
-            *count.entry(l.a.clone()).or_insert(0) += 1;
-            if l.a != l.b {
-                *count.entry(l.b.clone()).or_insert(0) += 1;
-            }
-        }
-        count
+    /// Both sides of every closed embassy that still has a mission.
+    pub(super) fn mission_sides(&self) -> impl Iterator<Item = &CountryId> {
+        (self.links.iter())
+            .filter(|l| l.level == Ties::Mission)
+            .flat_map(|l| std::iter::once(&l.a).chain((l.a != l.b).then_some(&l.b)))
     }
     fn missions(&self, id: &CountryId) -> usize {
         self.links
@@ -545,11 +541,10 @@ impl World {
     }
     pub(super) fn embassy_effects(
         &self,
-        id: &CountryId,
         missions: i32,
+        regional: i32,
         wanted: &mut Vec<(&'static str, EffectKind, i32)>,
     ) {
-        let regional = self.em().regional_of(id).count() as i32;
         wanted.push((UPKEEP_SOURCE, EffectKind::Income, -regional));
         wanted.push((
             UPKEEP_SOURCE,

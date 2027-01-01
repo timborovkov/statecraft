@@ -291,7 +291,18 @@ impl FlashpointId {
             .expect("every flashpoint is defined")
     }
 }
+/// A disputed area inside a sentence; only Kashmir goes without an article.
+pub(super) fn disputed(area: &str) -> String {
+    match area {
+        "Kashmir" => area.into(),
+        _ => format!("the {area}"),
+    }
+}
 impl FlashpointDefinition {
+    /// The name inside a sentence: "the Levant", "Kashmir".
+    pub fn place(&self) -> String {
+        disputed(self.name)
+    }
     pub fn stake(&self, power: &CountryId) -> Option<&'static FlashpointStake> {
         self.powers
             .iter()
@@ -300,12 +311,16 @@ impl FlashpointDefinition {
     }
     /// Stakes that countries added later bring with them.
     fn kit_stakes(&self) -> impl Iterator<Item = &'static FlashpointStake> {
-        let id = self.id;
-        power_kits()
-            .iter()
-            .flat_map(|k| k.stakes)
-            .filter(move |s| s.0 == id)
-            .map(|s| &s.1)
+        // They never change, so they are sorted by dispute once.
+        static BY_DISPUTE: std::sync::LazyLock<BTreeMap<FlashpointId, Vec<&FlashpointStake>>> =
+            std::sync::LazyLock::new(|| {
+                let mut map: BTreeMap<_, Vec<_>> = BTreeMap::new();
+                for (id, stake) in power_kits().iter().flat_map(|k| k.stakes) {
+                    map.entry(*id).or_default().push(stake);
+                }
+                map
+            });
+        BY_DISPUTE.get(&self.id).into_iter().flatten().copied()
     }
     pub fn covers(&self, code: &str) -> bool {
         self.places.iter().any(|(p, _)| *p == code)
