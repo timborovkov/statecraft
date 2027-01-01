@@ -91,6 +91,44 @@ fn a_second_victor_keeps_its_disarmament_when_the_first_peace_is_gone() {
     }
 }
 
+// ---- Nuclear secrecy ----------------------------------------------------------
+
+#[test]
+fn changing_nuclear_secrecy_back_and_forth_earns_no_trust() {
+    for code in ["CHN", "IND", "FRA", "USA", "PAK"] {
+        let (content, mut world) = campaign(code);
+        let me = id(code);
+        let trust = |w: &World| -> Vec<i32> {
+            w.countries
+                .keys()
+                .filter(|c| **c != me)
+                .map(|c| w.trust(c, &me))
+                .collect()
+        };
+        let set = |openness| StrategyAction::Nuclear(NuclearOrder::SetOpenness { openness });
+        let start = st(&world).nuclear.nations[&me].policy.openness;
+        let before = trust(&world);
+        for _ in 0..3 {
+            for o in NuclearOpenness::ALL.iter().filter(|o| **o != start) {
+                ok(&mut world, &content, set(*o));
+            }
+            ok(&mut world, &content, set(start));
+        }
+        assert_eq!(trust(&world), before, "{code}");
+        // The price of secrecy is paid once, and the quote names it.
+        if start != NuclearOpenness::Open {
+            ok(&mut world, &content, set(NuclearOpenness::Open));
+        }
+        let open = trust(&world);
+        let q = quote(&world, &content, &set(NuclearOpenness::Secret)).unwrap();
+        assert!(q.lines.iter().any(|l| l.contains("−5 trust")), "{q:?}");
+        ok(&mut world, &content, set(NuclearOpenness::Secret));
+        for (was, now) in open.iter().zip(trust(&world)) {
+            assert_eq!(now, (was - 5).max(-100), "{code}");
+        }
+    }
+}
+
 // ---- Organisations ------------------------------------------------------------
 
 #[test]
