@@ -505,10 +505,12 @@ impl Content {
         ))
     }
     pub fn bundled_for_hash(hash: u64) -> Result<Self, String> {
+        // Almost every save is of the world that players get.
         for factory in [
-            Self::bundled as fn() -> Result<Self, String>,
-            Self::diplomacy_bundled,
+            Self::grand_strategy_world as fn() -> Result<Self, String>,
             Self::grand_strategy_bundled,
+            Self::bundled,
+            Self::diplomacy_bundled,
             Self::legislation_bundled,
             Self::executive_identities_bundled,
             Self::statistical_history_bundled,
