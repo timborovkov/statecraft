@@ -36,6 +36,8 @@ impl EcoProject {
 }
 /// Sites that investors, and a government left to itself, keep open in one country.
 const ECO_SITES: usize = 24;
+/// One part in so many of public building goes to works that a national direction favours.
+const FAVOURED: i64 = 4;
 /// Weeks in which the pool spends what it has.
 pub const ECO_POOL_WEEKS: i64 = 8;
 
@@ -130,7 +132,14 @@ impl EcoState {
                     .iter()
                     .filter(|q| q.private == private && !q.ordered)
                     .count();
-                let most = sites - open.min(sites);
+                // With a national direction officials keep one site that it favours open.
+                let missing = !private
+                    && l.pull.as_ref().is_some_and(|x| {
+                        !l.queue
+                            .iter()
+                            .any(|q| !q.private && x.kinds.contains_key(&q.kind))
+                    });
+                let most = (sites - open.min(sites)).max(usize::from(missing));
                 if budget <= 0 || most == 0 {
                     continue;
                 }
@@ -145,7 +154,11 @@ impl EcoState {
                 }
                 // The first week finds an empty queue and fills it with work at every stage.
                 let first = self.week <= 1;
-                let count = if first { most } else { most.min(sites / 2) };
+                let count = if first {
+                    most
+                } else {
+                    most.min(sites / 2).max(1)
+                };
                 // Otherwise new sites open while the open ones hold less than a quarter's work.
                 let mut work: i64 = l
                     .queue
@@ -169,12 +182,18 @@ impl EcoState {
                     let points = (budget * 26 / sites as i64).max(1);
                     // One site in eight is something new, where that would pay.
                     let luck = draw(self.week, code, 1000 + n as u64);
-                    if private
-                        && !first
-                        && luck.is_multiple_of(8)
-                        && let Some((i, kind, one)) = self.founding(code, luck / 8)
-                    {
-                        let size = eco_part(points, 100, one).clamp(5, 100);
+                    let new = match private {
+                        _ if first => None,
+                        true if luck.is_multiple_of(8) => self.founding(code, luck / 8),
+                        false if missing && n == 0 => self.favoured(code, luck),
+                        _ => None,
+                    };
+                    if let Some((i, kind, one)) = new {
+                        let size = if private {
+                            eco_part(points, 100, one).clamp(5, 100)
+                        } else {
+                            eco_part(budget / FAVOURED * 26, 100, one).clamp(1, 100)
+                        };
                         next += 1;
                         let points = eco_part(size, one, 100).max(1);
                         work += points;
@@ -262,17 +281,30 @@ impl EcoState {
                         .min(q.points - q.done);
                     budget -= q.pace;
                 }
+                // Then what a national direction favours, with its own part of the money.
+                let liked = |q: &EcoProject| {
+                    let pull = l.pull.as_ref();
+                    !private && l.officials && pull.is_some_and(|x| x.kinds.contains_key(&q.kind))
+                };
+                let mut part = budget.max(0) / FAVOURED;
+                for q in l.queue.iter_mut() {
+                    if !q.private && !q.ordered && liked(q) {
+                        q.pace = part.min(q.points - q.done);
+                        part -= q.pace;
+                        budget -= q.pace;
+                    }
+                }
                 let left: i64 = l
                     .queue
                     .iter()
-                    .filter(|q| q.private == private && !q.ordered)
+                    .filter(|q| q.private == private && !q.ordered && !liked(q))
                     .map(|q| q.points - q.done)
                     .sum();
                 let officials = private || l.officials;
                 for q in l
                     .queue
                     .iter_mut()
-                    .filter(|q| q.private == private && !q.ordered)
+                    .filter(|q| q.private == private && !q.ordered && !liked(q))
                 {
                     if !officials {
                         q.pace = 0;

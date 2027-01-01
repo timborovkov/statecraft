@@ -7,9 +7,33 @@
 //! Only its focuses are chosen for it, by the shortest way to each in turn, and its targets for
 //! the state plan. `ROAD_COUNTRY`, `ROAD_SEED`, `ROAD_YEARS` and `ROAD_AIMS=trade,science` change
 //! the campaign, and `ROAD_SAVE=file` keeps it, which the game can open. Without `ROAD` the
-//! government chooses by itself.
+//! government chooses by itself. With `ROAD_PLAY=1` the country is the player's, so the campaign can
+//! be opened in the game. The player gives these orders, and officials do the rest as elsewhere.
 use super::*;
 
+/// An order of the government, or of the player who leads it.
+fn give(content: &Content, world: &mut World, me: &CountryId, order: FocusOrder) -> bool {
+    let action = StrategyAction::Focus(order);
+    if me == &world.player {
+        world.issue(content, Action::Strategy { action }).is_ok()
+    } else {
+        world.ai_order(content, me, action)
+    }
+}
+/// Does as the player what officials would do elsewhere: they decide on a copy, and the player
+/// gives the same orders.
+fn govern(content: &Content, world: &mut World, me: &CountryId, focuses: bool) {
+    let mut desk = world.clone();
+    desk.officials_govern(content, me);
+    if focuses {
+        desk.focus_ai(content, me);
+    }
+    let orders = desk.journal[world.journal.len()..].iter();
+    for order in orders.filter(|e| &e.command.issuer == me) {
+        // One order can stand in the way of the next, as for anybody.
+        let _ = world.issue(content, order.command.action.clone());
+    }
+}
 /// Starts the next step towards the first goal that is still open.
 fn next(content: &Content, world: &mut World, me: &CountryId, goals: &[String]) {
     let nation = world.nation(me);
@@ -23,8 +47,7 @@ fn next(content: &Content, world: &mut World, me: &CountryId, goals: &[String]) 
         steps.extend(path.iter().filter(|k| !done(k)).map(|k| k.to_string()));
     }
     for focus in steps {
-        let order = StrategyAction::Focus(FocusOrder::Start { focus });
-        if world.ai_order(content, me, order) {
+        if give(content, world, me, FocusOrder::Start { focus }) {
             return;
         }
     }
@@ -138,6 +161,11 @@ fn along_a_road() {
     let player = content.countries.iter().map(|c| c.id.clone());
     let player = player.rev().find(|c| *c != me).unwrap();
     let seed = told("ROAD_SEED", "2000").parse().unwrap();
+    let player = if std::env::var("ROAD_PLAY").is_ok() {
+        me.clone()
+    } else {
+        player
+    };
     let mut world = World::new(&content, player, seed).unwrap();
     let goals = list("ROAD");
     let plan = world.focus_plan(&me).unwrap();
@@ -160,10 +188,22 @@ fn along_a_road() {
                 aim: *aim,
                 set: true,
             };
-            world.ai_order(&content, &me, StrategyAction::Focus(order));
+            give(&content, &mut world, &me, order);
         }
         next(&content, &mut world, &me, &goals);
+        if me == world.player && step % 6 == 5 {
+            govern(&content, &mut world, &me, goals.is_empty());
+        }
         world.advance(&content, DaySpan::new(5)).unwrap();
+        // A campaign that cannot be saved is of no use to anybody.
+        if let Err(fault) = world.focus_validate(&content) {
+            let broken = world.st().focuses.nations.iter();
+            let broken = broken.filter(|(id, r)| world.focus_fault(&content, id, r).is_some());
+            for (id, r) in broken {
+                println!("FAULT\t{}\t{id:?}\t{r:?}", crate::date(world.day));
+            }
+            panic!("{fault}");
+        }
         let plan = world.focus_plan(&me).unwrap();
         let done = &world.nation(&me).completed;
         for k in &done[seen.min(done.len())..] {
@@ -184,6 +224,9 @@ fn along_a_road() {
             }
         }
         if step % 73 == 72 {
+            if let Ok(to) = std::env::var("ROAD_SAVE") {
+                crate::persistence::save(to.as_ref(), &world, &content).unwrap();
+            }
             let (p, n) = (world.polity(&me), world.nation(&me));
             println!(
                 "YEAR\t{}\t{:?}\tunrest {}\tlegitimacy {}\tapproval {}\tinfluence {}\tdone {}",
@@ -203,8 +246,5 @@ fn along_a_road() {
     println!("SPIRITS\t{spirits:?}");
     for (what, v) in figures(&content, &world, &me) {
         println!("FIGURE\t{what}\t{v}");
-    }
-    if let Ok(to) = std::env::var("ROAD_SAVE") {
-        crate::persistence::save(to.as_ref(), &world, &content).unwrap();
     }
 }

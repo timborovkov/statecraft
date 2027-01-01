@@ -139,7 +139,7 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 | France | 51 | National champions or a lighter state, the suburbs, a longer or a new republic, a European power or an independent one. |
 | Germany | 50 | Labour reform or solidarity, renewables or Baltic gas, deeper union or a tighter purse, civilian power or rearmament. |
 | Russia | 54 | Central rule or real federation, managed or honest courts, energy or a broader economy, Europe or the near abroad, pressure on Kyiv or none. |
-| China | 55 | The coast or the west, state firms or red capitalists, household registration, one core or collective rule, a quiet or a proud rise. |
+| China | 142 | The market or the plan, the coast or the west, joint ventures or open assembly, rights for migrants or the household register, village votes or discipline, a quiet or a proud rise. |
 | India | 51 | Software or cotton, many faiths or the majority, coalitions or a strong centre, Washington or Moscow, talks or none. |
 | Japan | 53 | Reform or the old convoy, nuclear power or not, new neighbours or machines, the peace article or a normal army. |
 | Brazil | 55 | Hunger or order, land reform or agribusiness, forest or roads, the continent or the north. |
@@ -203,11 +203,28 @@ Korea, Syria, Turkmenistan, Uzbekistan and Vietnam. A country that changes its l
   each asks for starts from the country's own figures and names its own goods.
 - A target asks something of the country for as long as it stands. If it is met, the wing of the party that wanted it gains. If it
   is missed, the country loses prestige and the other wing gains.
+- While a target stands, it also sets a [direction](#directions).
 - Focuses can wait for a target that was met or missed. North Korea, Cuba and Vietnam have a mission of this kind,
   and every country with the part "One party or one faith in power" can get one.
 
 The rule is in `focus/state_plan.rs` and names no country. The years are modelled on the calendar of several planned
 economies; what is asked, given and lost is game design.
+
+## Directions
+
+One factory changes little in a large country. So a focus can also set a direction for years, through a national spirit,
+and a target of a state plan does the same while it stands. A direction draws the money for building towards one of six
+things: heavy industry, light industry, advanced industry, homes with food and services, the coast, or the provinces that
+made less per head than the country in 2000.
+
+- Investors choose sites that the direction favours more often, and get cheaper loans there. New kinds of works in a
+  province follow it too.
+- A quarter of public building goes to works it favours, as long as such works would cover what they cost to run.
+- The money itself stays the same. Whatever is not favoured gets less, and that is the price.
+
+Every country can have any direction. In this version they come from the targets of all state plans, from the two
+economic roads of the part "One party or one faith in power", and from China's large plan. The rule is in
+`focus/direction.rs` and `economy/build.rs`. The percentages are game design.
 
 ## Mission chains
 

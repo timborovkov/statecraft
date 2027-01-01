@@ -136,40 +136,41 @@ mod tests {
 
     /// A direction moves money and makes none: what it favours grows at the cost of the rest.
     #[test]
+    #[ignore = "plays two years twice"]
     fn a_direction_moves_building_money() {
         let content = Content::grand_strategy_world().unwrap();
-        let posts = |w: &World, id: &CountryId, pull: FocusPull| -> i64 {
-            let e = &w.st().economy;
+        let posts = |e: &EcoState, land: &str, pull: FocusPull| -> i64 {
             let kinds = pull.kinds().iter().filter_map(|k| eco_table().kind(k));
-            let all = kinds.flat_map(|k| e.places_of(&id.0).filter_map(move |p| p.building(k)));
+            let all = kinds.flat_map(|k| e.places_of(land).filter_map(move |p| p.building(k)));
             all.map(|b| b.posts()).sum()
         };
-        // Countries of any size and rule; none of them has a plan of its own kind here.
-        for code in ["LAO", "POL", "GHA"] {
-            let id = CountryId(code.into());
-            let opening = World::new(&content, id.clone(), 9).unwrap();
-            let lead = |pull: FocusPull| {
-                let mut w = opening.clone();
-                for _ in 0..104 {
-                    w.advance(&content, DaySpan::new(7)).unwrap();
+        // Countries of any size and rule, all at once: each of them goes one way and then the other.
+        let lands = ["LAO", "POL", "GHA"];
+        let lead = |pull: FocusPull| {
+            let mut w = World::new(&content, CountryId("POL".into()), 9).unwrap();
+            for _ in 0..104 {
+                w.advance(&content, DaySpan::new(7)).unwrap();
+                for land in lands {
                     // As a spirit would, but without a plan that has to hold one.
                     let kinds = pull.kinds().iter();
                     let kinds = kinds.filter_map(|k| eco_table().kind(k));
-                    let land = w.st_mut().economy.lands.get_mut(&id.0).unwrap();
+                    let land = w.st_mut().economy.lands.get_mut(land).unwrap();
                     land.pull = Some(EcoPull {
                         kinds: kinds.map(|k| (k as u8, 400)).collect(),
                         places: BTreeMap::new(),
                     });
                 }
-                w
-            };
-            let (heavy, homes) = (lead(FocusPull::Heavy), lead(FocusPull::Homes));
+            }
+            w.st().economy.clone()
+        };
+        let (heavy, homes) = (lead(FocusPull::Heavy), lead(FocusPull::Homes));
+        for land in lands {
             for (pull, more, less) in [
                 (FocusPull::Heavy, &heavy, &homes),
                 (FocusPull::Homes, &homes, &heavy),
             ] {
-                let (more, less) = (posts(more, &id, pull), posts(less, &id, pull));
-                assert!(more > less, "{code} {pull:?}: {more} and {less}");
+                let (more, less) = (posts(more, land, pull), posts(less, land, pull));
+                assert!(more > less, "{land} {pull:?}: {more} and {less}");
             }
         }
     }

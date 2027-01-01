@@ -55,9 +55,9 @@ const STATE_AND_MARKET: &[NationalFocus] = &[
     focus("chn_laid_off", ECO, "Pay for the Laid-Off", "hand_heart", 100, "Millions who lost a post for life get a small sum each month.").any(&["chn_small_sold", "chn_champions"])
         .gives(&[R::EndSpirit("chn_layoffs"), R::Unrest(-5), R::Group(G::Labour, 6), R::Gain(E::Cash, -30)]),
     focus("chn_ghost_towers", ECO, "Property Debt Limits", "house", 180, "Builders may borrow less. Half-finished towers stand at the edge of every city.").all(&["chn_laid_off"]).not(&["chn_build_on"]).needs(&[C::Any(&[C::PriceCrash, C::Finished(17)])])
-        .gives(&[R::Gain(E::Income, -6), R::Legitimacy(5), R::Group(G::Business, -5), R::Unrest(-3)]),
+        .gives(&[R::Gain(E::Income, -6), R::Legitimacy(5), R::Group(G::Business, -7), R::Group(G::Labour, -4)]),
     focus("chn_build_on", ECO, "Construction Stimulus", "wrench", 160, "More roads, more towers, more work. The debt is moved to companies nobody has heard of.").all(&["chn_laid_off"]).not(&["chn_ghost_towers"]).needs(&[C::Finished(17)])
-        .gives(&[R::Site("cement_works", P::Usual, 30), R::Gain(E::Cash, -50), R::Group(G::Labour, 6), R::Spirit("chn_concrete")]),
+        .gives(&[R::Site("cement_works", P::Usual, 30), R::Gain(E::Cash, -30), R::Group(G::Labour, 6), R::Gain(E::Approval, 4), R::Spirit("chn_concrete")]),
     focus("chn_clean_books", ECO, "Clean the Banks", "receipt", 150, "Loans that will never be paid go to four offices that exist to forget them.").any(&["chn_banks_say_no", "chn_directed_credit"]).needs(&[C::Any(&[C::DebtAbove(60), C::PriceCrash, C::Finished(12)])])
         .gives(&[R::Gain(E::Cash, -45), R::Gain(E::Income, 10), R::Gain(E::Approval, -3)]),
 ];
@@ -160,9 +160,9 @@ const WORKSHOP_TO_INVENTOR: &[NationalFocus] = &[
         .gives(&[R::World(5), R::Toward("USA", 12), R::Heat(F::Taiwan, -8), R::Loyalty(-8), R::Wing(Wing::Reform, 5)]),
     // Where it ends.
     focus("chn_robots", ECO, "Robots for Missing Hands", "robot", 200, "There are fewer young people each year. The lines run in the dark.").any(&["chn_chip_fund", "chn_made_here", "chn_urban_nation"]).not(&["chn_stay_workshop"]).needs(&[C::Finished(18)])
-        .gives(&[R::Tech("industrial_robotics"), R::Gain(E::Production, 6), R::Group(G::Labour, -9), R::Gain(E::Cash, -30)]),
+        .gives(&[R::Tech("industrial_robotics"), R::Gain(E::Production, 6), R::Gain(E::Research, 3), R::Skill(Good::Machinery, 5), R::Group(G::Labour, -9), R::Gain(E::Cash, -20)]),
     focus("chn_stay_workshop", ECO, "Stay the World's Workshop", "factory", 150, "Low wages, long hours, full ships. It works for as long as there are hands.").any(&["chn_own_brand", "chn_dormitories", "chn_quiet_floor"]).not(&["chn_robots"]).needs(&[C::Finished(15)])
-        .gives(&[R::Site("household_works", P::Coast, 40), R::Gain(E::Income, 14), R::Gain(E::Research, -5), R::Gain(E::PublicMood, -1)]),
+        .gives(&[R::Site("household_works", P::Coast, 40), R::Gain(E::Income, 10), R::Gain(E::Research, -5), R::Gain(E::PublicMood, -1)]),
     // The chain "Made Here".
     mission("chn_m_phones", ECO, "Phones for the World", "device_mobile", "Electronics make up at least a tenth of all sales abroad.").any(&["chn_joint", "chn_assembly"])
         .needs(&[C::Sells("electronics", 10)]).within(2500).gives(&[R::Gain(E::Income, 7), R::Gain(E::Prestige, 3)]),
@@ -171,7 +171,7 @@ const WORKSHOP_TO_INVENTOR: &[NationalFocus] = &[
     mission("chn_m_half", ECO, "Half of Our Own Chips", "cpu", "Works at home make half of the chips the country uses.").any(&["chn_m_phones", "chn_radios"])
         .needs(&[C::Makes("chips", 50)]).within(4000).gives(&[R::Gain(E::Research, 5), R::Gain(E::Income, 8)]),
     focus("chn_buy_best", ECO, "Buy the Best Abroad", "storefront", 120, "The chips at home were neither good nor cheap. Contracts and full stores have to do.").lost(&["chn_m_half"])
-        .gives(&[R::Reserve("chips", 90), R::World(3), R::Gain(E::Income, -4)]),
+        .gives(&[R::Reserve("chips", 90), R::World(3), R::Gain(E::Income, -6), R::Group(G::Professionals, -4)]),
     mission("chn_m_plant", ECO, "A Plant without Visitors", "factory", "Master fine circuits and employ 150,000 people in chip works.").any(&["chn_m_half", "chn_buy_best"])
         .needs(&[C::Tech("deep_submicron_chips"), C::Runs("chip_works", 150)]).gives(&[R::Skill(Good::Electronics, 6), R::Gain(E::Prestige, 5)]),
     // Chip equipment takes this place when the economy has it (#87).
@@ -302,7 +302,7 @@ const STRAIT_AND_WORLD: &[NationalFocus] = &[
     focus("chn_1", WOR, "Go Out Policy", "package", 120, "Firms buy mines, ports and contracts overseas with money that could have stayed.").all(&["export_offensive"])
         .gives(&[R::Spirit("chn_go_out"), R::Region("africa", 4), R::Region("latin_america", 3), R::Gain(E::Cash, -25)]).lean(8),
     focus("chn_north_pipe", WOR, "Pipes from the North", "gas_pump", 150, "Oil and gas by land, where no fleet can stop them. The seller knows it.").any(&["energy_security", "chn_great_power"])
-        .gives(&[R::Treaty("RUS", D::Energy, D::Investment), R::Gain(E::EnergyCapacity, 5), R::Gain(E::Income, -5)]),
+        .gives(&[R::Treaty("RUS", D::Energy, D::Investment), R::Gain(E::EnergyCapacity, 5), R::Gain(E::Income, -5), R::Toward("USA", -5)]),
     focus("chn_pearls", WOR, "Indian Ocean Ports", "anchor", 160, "Harbours in Pakistan and Sri Lanka along the main trade routes, to India's concern.").all(&["chn_1"])
         .gives(&[R::Foothold("PAK", 12), R::Foothold("LKA", 14), R::Toward("IND", -8), R::Gain(E::Cash, -18)]),
     focus("chn_silk_road", WOR, "Eurasian Trade Routes", "path", 220, "Railways, ports and roads across a continent. Some borrowers will never pay.").any(&["chn_pearls", "chn_asian_bank"]).needs(&[C::Finished(16)])

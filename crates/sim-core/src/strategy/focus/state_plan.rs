@@ -17,6 +17,8 @@ const TARGET_PRICE: i32 = 10;
 const THIRD_PRICE: i32 = 25;
 /// Days before the end of a plan in which the next is written.
 const DRAFTING: u32 = 365;
+/// Years of the longest first plan: one that begins a year before the usual day.
+const LONGEST: u32 = 6;
 /// Source of what the running targets ask of the country.
 const BURDEN: &str = "Targets of the state plan";
 
@@ -118,6 +120,11 @@ impl StateAim {
         }
     }
 }
+/// The year after the last of a first plan that begins in this one. Plans end with the years that
+/// end in 5 and 0, and a first one lasts two years at least.
+fn first_end(begins: u16) -> u16 {
+    (begins + 2..).find(|y| y % 5 == 1).expect("a year")
+}
 /// One target of a running plan.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StateTarget {
@@ -199,7 +206,7 @@ impl World {
             list.len() <= STATE_TARGETS && list.iter().collect::<BTreeSet<_>>().len() == list.len()
         };
         p.begins < p.ends
-            && p.ends.units() - p.begins.units() <= 5 * 366
+            && p.ends.units() - p.begins.units() <= LONGEST * 366
             && once(p.draft.clone())
             && once(p.targets.iter().map(|t| t.aim).collect())
             && p.targets.iter().all(|t| {
@@ -506,8 +513,7 @@ impl World {
         let next = year_of(day) + 1;
         let stale = |p: &StatePlan| p.targets.is_empty() && day.units() > p.begins.units() + 10;
         if self.state_plan(id).is_none_or(stale) {
-            // Plans end with the years that end in 5 and 0; a short one lasts two at least.
-            let ends = (next + 2..).find(|y| y % 5 == 1).expect("a year");
+            let ends = first_end(next);
             let plan = &mut self.focus_record_mut(id).plan;
             let old = plan.take();
             let (met, missed) = old.map_or_else(Default::default, |p| (p.met, p.missed));
@@ -711,6 +717,37 @@ mod tests {
             }
         }
     }
+    /// A country can turn to planning in any year, and its plan can be saved.
+    #[test]
+    fn a_first_plan_fits_the_calendar() {
+        for begins in 2001..2031 {
+            let years = first_end(begins) - begins;
+            assert!(
+                (2..=LONGEST).contains(&u32::from(years)),
+                "{begins}: {years}"
+            );
+        }
+        let (_, mut world) = opening("LAO");
+        let me = world.player.clone();
+        let plan = world.state_plan(&me).cloned().unwrap_or(StatePlan {
+            begins: first_of(2005),
+            ends: first_of(first_end(2005)),
+            targets: vec![],
+            draft: vec![],
+            met: BTreeMap::new(),
+            missed: BTreeMap::new(),
+        });
+        for begins in 2001..2031 {
+            let (begins, ends) = (first_of(begins), first_of(first_end(begins)));
+            let plan = StatePlan {
+                begins,
+                ends,
+                ..plan.clone()
+            };
+            world.focus_record_mut(&me).plan = Some(plan);
+            assert!(world.state_plan_sound(&me), "{begins:?}");
+        }
+    }
     /// Every aim pays the wing that asked for it when it is met, and the other when it is not.
     #[test]
     fn a_plan_is_judged_by_its_targets() {
@@ -763,6 +800,8 @@ mod tests {
         };
         assert!(!world.state_plan(&me).unwrap().targets.is_empty());
         assert!(burden(&world));
+        let steered = |w: &World| w.st().economy.lands[&me.0].pull.is_some();
+        assert!(steered(&world) && !world.focus_pulls(&me).is_empty());
         let plan = world.focus_record_mut(&me).plan.as_mut().unwrap();
         plan.met.insert(StateAim::Trade, 1);
         let free = Statute::FreeMarket;
@@ -770,9 +809,10 @@ mod tests {
             .polity_mut(&me)
             .laws
             .insert(LawCategory::Economy, free);
-        world.advance(&content, DaySpan::new(10)).unwrap();
+        world.advance(&content, DaySpan::new(36)).unwrap();
         assert!(world.state_targets(&me).is_empty());
         assert!(!burden(&world));
+        assert!(!steered(&world) && world.focus_pulls(&me).is_empty());
         let met = FocusCondition::Met(StateAim::Trade, 1);
         assert!(world.focus_check(&content, &me, &met).met);
         let command = Statute::CommandEconomy;

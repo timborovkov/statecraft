@@ -693,7 +693,13 @@ fn champion(answers: &[(String, Vec<(String, i64)>)]) -> Option<String> {
 fn every_choice_in_a_part_has_a_price() {
     let mut free = BTreeSet::new();
     let mut easy = BTreeMap::new();
-    for (_, plan) in part_plans() {
+    let large = focus_trees().iter().filter_map(|t| {
+        let id = CountryId(t.country.into());
+        focus_plan(&id).filter(|p| p.is_large()).map(|p| (id, p))
+    });
+    // What the trunk costs in a written plan is set where all its focuses are weighed (#76).
+    let trunk = |f: &str| opening().0.strategy.as_ref().unwrap().agenda(f).is_some();
+    for (_, plan) in part_plans().chain(large) {
         for f in plan.focuses.iter().filter(|f| !f.is_mission()) {
             let rivals = plan.rivals(f.id);
             let mine = list(plan, f.rewards());
@@ -704,7 +710,8 @@ fn every_choice_in_a_part_has_a_price() {
                     .map(|p| p.1)
                     .sum();
                 let hurts = mine.iter().any(|(w, v)| *v < 0 && !money(w));
-                if !hurts && bill > -100 {
+                let shared = plan.is_large() && trunk(f.id);
+                if !hurts && bill > -100 && !shared {
                     free.insert(f.id);
                 }
                 continue;
