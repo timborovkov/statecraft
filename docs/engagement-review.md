@@ -13,7 +13,7 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 - Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
 - Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. They disagree and name what each option costs or risks.
 - Item 6: [portraits](leaders.md#portraits) with age and dress, on letters, crises and at the treaty table. Every real leader of 2000 is drawn from a [named picture](leaders.md#portraits).
-- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. It is a gamble, never a free reset: when unrest reached 50 and the leader left at once, unrest a year later was 22 instead of 55 in India and 59 instead of 77 in Sudan, but 61 instead of 51 in Iraq, and Pakistan fell apart either way (`resign_trials`, seed 1). Leaving only once the streets were in uproar never helped.
+- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. It is a gamble, never a free reset. In four campaigns unrest reached 50 and went on three ways (`resign_trials`, seed 1): in Iraq the government was overthrown within the year when its leader stayed or left late, and survived when they left at once; in Sudan unrest a year later was 68 instead of 78; India and Pakistan gained nothing. Leaving only once it looked like flight never helped.
 
 ## In short
 
