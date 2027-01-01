@@ -126,10 +126,40 @@ Partners leave when their own reasons run out. When the leading country wants to
 with a front of its own does not, the partner takes over the lead and fights on. Computer governments
 do not hand the lead to the player. The numbers are authored.
 
-A defender that is winning need not agree to end a war for nothing. So a computer government whose position is worse than
-even, which is tired of the war and which fewer than half of its people support, offers a price for a way out. If it began
-the war, is exhausted and finds no price that is accepted, it surrenders. This holds for every country; a country that was
-attacked never surrenders by this rule.
+A defender that is winning need not agree to end a war for nothing. So a computer government whose
+position is worse than even, which is tired of the war and which fewer than half of its people support,
+offers a price for a way out. If it began the war, is exhausted and no deal is to be had, it surrenders.
+This holds for every country; a country that was attacked never surrenders by this rule, and players
+decide for themselves.
+
+The price for a way out is the cheapest set of terms that the other side would sign. Small things go
+first; disarming, years of payments and land are a last resort. Nobody offers its capital, its
+independence, an arsenal it already has, land the enemy never lost, or a place in which the enemy has no
+part.
+
+### What surrender costs
+
+Giving up, by order or because the war is lost completely, is priced too.
+
+- **Whoever began the war** pays by how badly it stands. In a close war that is a humiliation and small
+  things. Once the winner's position is worth it, the country must disarm or pay reparations, and then
+  comes whatever else the position buys: land that the winner holds, yearly payments, places in the
+  region. The prices, the legal limits and the most terms are those of the peace table. The capital is
+  never taken, and no country becomes a client this way.
+- **It never costs less than the deal** that was to be had on the same day. All that the deal would have
+  taken is taken, and its war aim can only be replaced by a dearer one.
+- **Whoever was attacked** and gives up gets the aim of the war that was declared on it, as before.
+
+A lost war is felt at home: less legitimacy, less trust from officers and the ruling circle, more unrest,
+for up to two years. A government that **began** the war answers for it: the blow grows with the defeat,
+and it also loses approval and support in the chamber. In a parliamentary system the house votes on it at
+once, unless a campaign or talks about a government are under way or it voted within the last year. Other
+elected governments meet their voters with what is left; where nobody votes, officers may turn on a weak
+government. This also holds for a war that ends with a deal in which the country that began it gives more
+than it gets.
+
+"Concede defeat" and the peace page list the terms and the blow at home before anything is signed. The
+figures are game design.
 
 ## Ceasefires
 
