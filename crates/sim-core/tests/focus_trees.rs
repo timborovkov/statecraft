@@ -300,7 +300,7 @@ fn a_campaign_with_a_plan_saves_and_replays_exactly() {
     issue(&mut world, &content, queue("ind_1")).ok();
     days(&mut world, &content, 60);
     issue(&mut world, &content, FocusOrder::Pause).unwrap();
-    issue(&mut world, &content, start("growth_compact")).unwrap();
+    issue(&mut world, &content, start("social_contract")).unwrap();
     days(&mut world, &content, 200);
     let bytes = persistence::encode(&world, &content).unwrap();
     let mut loaded = persistence::decode(&bytes, &content).unwrap();
@@ -379,7 +379,7 @@ fn older_orders_and_older_plans_still_work() {
             &content,
             Action::Strategy {
                 action: StrategyAction::StartAgenda {
-                    agenda: "growth_compact".into(),
+                    agenda: "open_government".into(),
                 },
             },
         )
@@ -387,7 +387,7 @@ fn older_orders_and_older_plans_still_work() {
     days(&mut world, &content, 61);
     let me = world.player.clone();
     assert_eq!(
-        world.agenda_status(&content, &me, "growth_compact"),
+        world.agenda_status(&content, &me, "open_government"),
         AgendaStatus::Completed
     );
     // Every id of the shared list still means something to somebody.
