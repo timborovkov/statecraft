@@ -237,21 +237,23 @@ impl Polity {
             Provision::WeakUpper | Provision::EqualHouses
                 if self.chambers.iter().all(|c| c.kind != ChamberKind::Upper) =>
             {
-                let Some(lower) = self.chambers.first() else {
-                    return;
-                };
-                let shares: Vec<(PartyId, i64)> = lower
-                    .benches
-                    .iter()
-                    .map(|b| (b.party.clone(), i64::from(b.seats)))
-                    .collect();
-                self.chambers.push(Chamber {
-                    kind: ChamberKind::Upper,
-                    name: "Senate".into(),
-                    seats: 100,
-                    benches: benches(100, &shares),
-                    power: ChamberPower::Delay,
-                });
+                // An advisory council beside the lower house becomes the upper house.
+                let council = |c: &&mut Chamber| c.kind == ChamberKind::Consultative;
+                if self.chambers.len() > 1
+                    && let Some(c) = self.chambers.iter_mut().find(council)
+                {
+                    c.kind = ChamberKind::Upper;
+                } else if let Some(lower) = self.chambers.first() {
+                    let share = |b: &Bench| (b.party.clone(), i64::from(b.seats));
+                    let shares: Vec<(PartyId, i64)> = lower.benches.iter().map(share).collect();
+                    self.chambers.push(Chamber {
+                        kind: ChamberKind::Upper,
+                        name: "Senate".into(),
+                        seats: 100,
+                        benches: benches(100, &shares),
+                        power: ChamberPower::Delay,
+                    });
+                }
             }
             _ => {}
         }

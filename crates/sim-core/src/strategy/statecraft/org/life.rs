@@ -63,7 +63,6 @@ impl World {
                 }
             }
         }
-        self.drop_needless_pacts();
         let shortfall = self.org_oil_shortfall(content);
         self.st_mut().industry.oil_cut = shortfall;
     }
@@ -193,8 +192,11 @@ impl World {
         parts
     }
     /// Members of a defence treaty or of the European Union have already promised not to
-    /// fight each other, so an older non-aggression pact between them lapses.
-    fn drop_needless_pacts(&mut self) {
+    /// fight each other, so an older non-aggression pact between them lapses. A pair comes
+    /// to share such a promise in many ways: a country joins, an organisation comes into
+    /// force or gains the clause, a suspension or an exception ends. So this runs after
+    /// every day and after every order of the player instead of in each of those places.
+    pub(crate) fn drop_needless_pacts(&mut self) {
         let held = |r: &Relation| r.pacts.contains(&Pact::Nonaggression);
         let orgs = &self.sc().orgs;
         let lapsed: Vec<(CountryId, CountryId)> = (self.st().relations.iter())
@@ -245,7 +247,6 @@ impl World {
         }
         self.org_tendencies(content);
         self.org_small_states(content);
-        self.drop_needless_pacts();
     }
     /// How fast entry talks move, in percent of an ordinary pace, with reasons.
     pub fn org_talk_pace(
