@@ -181,10 +181,10 @@ const CENTRE_AND_REGIONS: &[NationalFocus] = &[
     focus("rus_seven_envoys", STA, "Seven Envoys", "users_three", 100, "Each of seven districts gets a general with a desk. The governors get a neighbour.").all(&["rus_1"]).needs(&[C::Any(&[C::UnrestAbove(30), C::Finished(4)])])
         .gives(&[R::Gain(E::Administration, 6), R::Loyalty(5), R::Group(G::CivilService, -5)]),
     focus("rus_named_governors", STA, "Governors by Appointment", "signature", 140, "Voters in the provinces are relieved of one of their duties.").all(&["rus_seven_envoys"]).needs(&[C::Finished(7)])
-        .gives(&[R::Law(S::AppointedGovernors), R::Loyalty(8), R::Legitimacy(-6), R::Group(G::Civic, -5)]),
+        .gives(&[R::AllStates("rus_one_ladder"), R::Law(S::AppointedGovernors), R::Loyalty(8), R::Legitimacy(-6), R::Group(G::Civic, -5)]),
     focus("rus_region_purse", STA, "Half the Tax Stays Here", "hand_coins", 130, "Provinces keep half of what they collect. Ten of them have nothing to collect.").all(&["rus_federation"])
-        .gives(&[R::Site("school", P::Poorest, 15), R::Unrest(-5), R::Group(G::CivilService, 4), R::Gain(E::Income, -7)]),
-    focus("rus_city_halls", STA, "Mayors People Know", "buildings", 120, "Town halls get a budget, and someone to shout at.").all(&["rus_region_purse"]).needs(&[C::Finished(7)])
+        .gives(&[R::States("rus_purses"), R::Site("school", P::Poorest, 15), R::Unrest(-5), R::Group(G::CivilService, 4), R::Gain(E::Income, -7)]),
+    focus("rus_city_halls", STA, "Mayors People Know", "buildings", 120, "Town halls get a budget, and someone to shout at.").all(&["rus_region_purse"]).needs(&[C::Spread("rus_purses", 60)])
         .gives(&[R::Law(S::ElectedCouncils), R::Gain(E::Approval, 4), R::Gain(E::Administration, -4)]),
     // Who may speak.
     focus("rus_tower", STA, "The Television Tower", "broadcast", 90, "The two great channels return to the state. The evening news gets shorter and happier.").any(&["rus_take_back", "rus_1"]).not(&["rus_own_channel"])
@@ -394,6 +394,8 @@ pub(super) const TREE: FocusTree = FocusTree {
         spirit("rus_state_hand", "The Hand of the State", "bank", "Orders, loans and blame all come from the same building.", &[(E::Production, 2), (E::Income, -5)], End::Years(12)).pulls(&[(Pull::Heavy, 300)]),
         spirit("rus_round_table", "The Round Table", "suitcase", "Twenty men pay their taxes, mostly, and keep to their own affairs, mostly.", &[(E::InfluenceGain, 5), (E::PublicMood, -1)], End::Years(12)).pulls(&[(Pull::Heavy, 120), (Pull::Homes, 100)]),
         spirit("rus_fair_start", "A Fair Start", "gavel", "Anybody can bid, and anybody can lose.", &[(E::Income, 8), (E::Production, -2)], End::Years(12)).pulls(&[(Pull::Light, 200), (Pull::Learned, 120)]),
+        spirit("rus_purses", "Regional Purses", "hand_coins", "Some provinces mend their roads. Others learn what a road costs.", &[(E::Production, 2), (E::Income, -3)], End::Years(12)).pulls(&[(Pull::Poorer, 150)]),
+        spirit("rus_one_ladder", "One Ladder", "crown", "Every governor looks up, and nobody looks sideways.", &[(E::Procurement, 2), (E::InfluenceGain, 2), (E::Production, -1)], End::Years(12)),
         spirit("rus_full_gates", "Full Gates at Seven", "fire", "The shift goes in as it always did. What comes out is another matter.", &[(E::PublicMood, 1), (E::Production, 2), (E::Income, -7)], End::Years(12)).pulls(&[(Pull::Heavy, 250)]),
         spirit("rus_lean_works", "Fewer Works, Better Works", "gear", "Those that are left have buyers.", &[(E::Income, 5), (E::PublicMood, -1)], End::Years(12)).pulls(&[(Pull::Light, 200), (Pull::Learned, 100)]),
     ],

@@ -103,27 +103,9 @@ pub(super) const CHN: FocusLate = FocusLate {
 };
 #[rustfmt::skip]
 pub(super) const IND: FocusLate = FocusLate {
-    focuses: &[
-        focus("ind_farm_laws", ECO, "Agricultural Market Reform", "tractor", 170, "Let private buyers compete with state markets, at the risk of large farmers' protests.").all(&["harvest_guarantee"]).not(&["ind_fair_price"]).needs(&[C::Finished(19)])
-            .gives(&[R::Gain(E::Income, 9), R::Group(G::Farmers, -10), R::Unrest(7), R::Tech("precision_farming")]),
-        focus("ind_fair_price", ECO, "Guaranteed Crop Prices", "hand_coins", 160, "Buy grain at fixed prices to protect farmers, at high public cost.").all(&["harvest_guarantee"]).not(&["ind_farm_laws"]).needs(&[C::Finished(19)])
-            .gives(&[R::Group(G::Farmers, 10), R::Gain(E::FoodCapacity, 4), R::Gain(E::Income, -7), R::Party(10)]),
-        focus("ind_toilets", SOC, "Rural Sanitation Programme", "drop", 170, "Build household toilets to improve health, safety and school attendance.").any(&["ind_schools", "ind_vaccines"]).needs(&[C::Finished(16)])
-            .gives(&[R::Gain(E::Approval, 7), R::Group(G::Civic, 5), R::Gain(E::Cash, -30)]),
-        focus("ind_rivers", ECO, "Ganges Clean-Up", "waves", 190, "Treat sewage and industrial waste before it enters the river.").any(&["ind_sun_deserts", "ind_swadeshi"]).needs(&[C::Finished(20)])
-            .gives(&[R::Law(S::CleanAir), R::Project("desalination_works"), R::Group(G::Faith, 5), R::Group(G::Business, -4)]),
-        focus("ind_payments", ECO, "Mobile Payments", "device_mobile", 160, "Create a public payment system usable by banks, shops and street traders.").any(&["ind_identity", "ind_2"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("electronic_government"), R::Spirit("ind_code_cart"), R::Group(G::Business, 4)]),
-        focus("ind_four_corners", WOR, "Four-Power Partnership", "compass", 180, "Work with the United States, Japan and Australia on Indian Ocean security.").any(&["ind_strategic_partner", "ind_ocean"]).not(&["ind_own_pole"]).needs(&[C::Cold("CHN", -15)])
-            .gives(&[R::Toward("USA", 8), R::Toward("JPN", 8), R::Toward("CHN", -7), R::Treaty("USA", D::Trade, D::Technology)]),
-        focus("ind_own_pole", WOR, "Strategic Autonomy", "star", 180, "Keep separate energy and defence partnerships without joining a formal bloc.").any(&["ind_old_friend", "ind_voice_south"]).not(&["ind_four_corners"]).needs(&[C::Friend("RUS", 40)])
-            .gives(&[R::World(4), R::Toward("RUS", 5), R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 4)]).lean(5),
-        focus("ind_hundred", STA, "Centenary Plan", "hourglass", 210, "Set long-term goals for education and research before independence reaches its centenary.").any(&["ind_four_corners", "ind_own_pole"]).needs(&[C::Finished(24)])
-            .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 4), R::Legitimacy(6), R::Unrest(-6)]),
-    ],
-    spirits: &[
-        spirit("ind_code_cart", "Digital Payments Network", "device_mobile", "Low-cost transfers bring small traders into the formal economy.", &[(E::Income, 9), (E::PublicMood, 1)], End::Years(15)),
-    ],
+    // The later chapters stand in the arcs of the tree itself.
+    focuses: &[],
+    spirits: &[],
     letters: &[],
 };
 #[rustfmt::skip]

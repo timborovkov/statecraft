@@ -576,13 +576,9 @@ fn parts_of(plan: &FocusPlan, reward: &FocusReward) -> Vec<(String, i64)> {
         R::Toward(c, v) | R::Foothold(c, v) => one(format!("with {c}"), v, 10),
         R::World(v) => one("Opinion".into(), v, 60),
         R::Region(c, v) => one(format!("region {c}"), v, 30),
-        R::Spirit(key) | R::EndSpirit(key) => {
+        R::Spirit(key) | R::States(key) | R::AllStates(key) | R::EndSpirit(key) => {
             let s = plan.spirit(key).unwrap();
-            let sign = if matches!(reward, R::Spirit(_)) {
-                1
-            } else {
-                -1
-            };
+            let sign = if reward.begins().is_some() { 1 } else { -1 };
             (s.effects.iter())
                 .map(|(k, v)| effect(*k, *v * sign, None))
                 .collect()

@@ -675,6 +675,7 @@ impl World {
         let plan = self.focus_plan(id).expect("a plan of parts");
         for s in plan.tree.all_spirits().filter(|s| s.opening) {
             self.focus_record_mut(id).spirits.push(NationalSpirit {
+                spread: None,
                 key: s.key.into(),
                 since: day,
                 until: match s.end {

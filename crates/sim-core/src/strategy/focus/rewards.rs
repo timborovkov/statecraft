@@ -52,6 +52,10 @@ pub enum FocusReward {
     Foothold(&'static str, i32),
     Spirit(&'static str),
     EndSpirit(&'static str),
+    /// A spirit that begins in willing states and spreads, where states have a say.
+    States(&'static str),
+    /// The same, in every state from today.
+    AllStates(&'static str),
     /// Put a bill on the table; the usual votes follow.
     Law(Statute),
     Claim(&'static str),
@@ -113,6 +117,13 @@ pub(super) const REWARD_PATIENCE: u32 = 1095;
 const TECH_SHARE: i32 = 60;
 
 impl FocusReward {
+    /// The national spirit that begins with it, if one does.
+    pub fn begins(&self) -> Option<&'static str> {
+        match self {
+            Self::Spirit(key) | Self::States(key) | Self::AllStates(key) => Some(key),
+            _ => None,
+        }
+    }
     pub fn icon(&self) -> &'static str {
         match self {
             Self::Gain(kind, _) => match kind {
@@ -132,6 +143,7 @@ impl FocusReward {
             Self::Toward(..) | Self::World(_) => "handshake",
             Self::Region(..) | Self::Foothold(..) => "map_pin",
             Self::Spirit(_) | Self::EndSpirit(_) => "flag_banner",
+            Self::States(_) | Self::AllStates(_) => "map",
             Self::Law(_) => "gavel",
             Self::Claim(_) => "map",
             Self::Heat(_, v) if *v > 0 => "fire",
@@ -211,16 +223,35 @@ impl World {
         id: &CountryId,
         spirit: &FocusSpirit,
     ) -> Vec<String> {
-        spirit
-            .effects
-            .iter()
+        self.spirit_text_at(content, id, spirit, 100)
+    }
+    /// What it does today, which is less while a reform has not reached every state.
+    pub fn focus_spirit_now(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        spirit: &FocusSpirit,
+    ) -> Vec<String> {
+        let people = self.spread(id, spirit.key).map_or(100, |v| v.people);
+        self.spirit_text_at(content, id, spirit, people)
+    }
+    fn spirit_text_at(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        spirit: &FocusSpirit,
+        people: i64,
+    ) -> Vec<String> {
+        (spirit.effects.iter())
+            .map(|(kind, amount)| (kind, share_of(*amount, people)))
+            .filter(|(_, amount)| *amount != 0)
             .map(|(kind, amount)| {
                 self.effect_text(
                     content,
                     id,
                     &Effect {
                         kind: *kind,
-                        amount: *amount,
+                        amount,
                         days: None,
                         target: None,
                     },
@@ -292,6 +323,16 @@ impl World {
                     )
                 },
             ),
+            R::States(key) => self.spread_text(content, id, key),
+            R::AllStates(key) => {
+                let s = plan.and_then(|p| p.spirit(key));
+                let effects = s.map(|s| self.focus_spirit_text(content, id, s).join(", "));
+                format!(
+                    "Every state has to join \"{}\": {}",
+                    s.map_or(*key, |s| s.name),
+                    effects.unwrap_or_default()
+                )
+            }
             R::EndSpirit(key) => format!(
                 "Ends the national spirit \"{}\"",
                 plan.and_then(|p| p.spirit(key)).map_or(*key, |s| s.name)
@@ -525,6 +566,8 @@ impl World {
                 }
             }
             R::Spirit(key) => self.begin_focus_spirit(content, id, key),
+            R::States(key) => self.begin_spread(content, id, key),
+            R::AllStates(key) => self.whole_spread(content, id, key),
             R::EndSpirit(key) => self.end_focus_spirit(id, key),
             R::Law(law) => {
                 let politics = &self.st().politics.countries[id];

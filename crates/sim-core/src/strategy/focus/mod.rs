@@ -37,6 +37,7 @@ mod rewards;
 mod roads;
 mod runtime;
 mod state_plan;
+mod states;
 mod trees;
 #[cfg(test)]
 mod trial;
@@ -50,6 +51,7 @@ pub use mandate::*;
 pub use modules::*;
 pub use rewards::*;
 pub use state_plan::*;
+pub use states::*;
 pub use trees::{default_focus_trees, focus_trees};
 pub use trunk::FocusTrunk;
 pub use views::*;
@@ -542,6 +544,9 @@ pub struct NationalSpirit {
     pub key: String,
     pub since: CampaignDay,
     pub until: Option<CampaignDay>,
+    /// For a reform that goes from state to state.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spread: Option<Spread>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PendingLetter {
@@ -615,6 +620,7 @@ impl FocusState {
                     record.spirits.push(NationalSpirit {
                         key: s.key.into(),
                         since: day,
+                        spread: None,
                         until: match s.end {
                             FocusSpiritEnd::Years(y) => {
                                 Some(CampaignDay::new(day.units() + 365 * y))

@@ -1319,9 +1319,22 @@ fn spirit_words(
         .italics()
         .color(MUTED);
     ui.add(egui::Label::new(text).wrap());
-    for effect in world.focus_spirit_text(content, &world.player, spirit) {
+    for effect in world.focus_spirit_now(content, &world.player, spirit) {
         let effect = theme::told(&effect);
         ui.label(RichText::new(effect).font(bold(13.5)).color(PARCHMENT));
+    }
+    if let Some(text) = spread_words(world, &world.player, state) {
+        ui.label(RichText::new(text).font(body(13.5)).color(PARCHMENT));
+        let waits = world.spread(&world.player, &state.key);
+        if let Some(day) = waits.as_ref().and_then(|v| v.next) {
+            let then = match waits.is_some_and(|v| v.works) {
+                true => "more states will join if nothing changes",
+                false => "no new state would join today, and the last ones may leave",
+            };
+            note(ui, format!("Judged on {}: {then}.", long_date(day)));
+            let all = world.focus_spirit_text(content, &world.player, spirit);
+            note(ui, format!("In the whole country: {}.", all.join(", ")));
+        }
     }
     let end = match state.until {
         Some(day) => format!("Fades on {}.", long_date(day)),
@@ -1331,6 +1344,17 @@ fn spirit_words(
         ),
     };
     note(ui, end);
+}
+/// How far a reform that goes from state to state has come.
+fn spread_words(world: &World, id: &CountryId, state: &NationalSpirit) -> Option<String> {
+    let v = world.spread(id, &state.key)?;
+    Some(match v.next {
+        Some(_) => format!(
+            "{} of {} states, {}% of the people",
+            v.joined, v.states, v.people
+        ),
+        None => "In the whole country".into(),
+    })
 }
 /// A row per spirit, for the panels.
 pub(crate) fn spirits(ui: &mut Ui, content: &Content, world: &World, id: &CountryId) {
@@ -1358,7 +1382,11 @@ pub(crate) fn spirits(ui: &mut Ui, content: &Content, world: &World, id: &Countr
             p,
             Pos2::new(left, rect.bottom() - 4.0),
             Align2::LEFT_BOTTOM,
-            &world.focus_spirit_text(content, id, spirit).join(", "),
+            &spread_words(world, id, state)
+                .into_iter()
+                .chain(world.focus_spirit_now(content, id, spirit))
+                .collect::<Vec<_>>()
+                .join(", "),
             body(12.5),
             spirit_color(spirit),
             room,
