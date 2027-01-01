@@ -735,8 +735,7 @@ pub(crate) fn order_response(
         ORDER_HEIGHT
     };
     let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), sense);
-    response
-        .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, quote.is_ok(), label));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, quote.is_ok(), label));
     if ui.is_rect_visible(rect) {
         paint_order(ui, rect, &response, label, name, quote, tone);
     }

@@ -20,7 +20,7 @@ pub fn reveal(painter: &Painter, rect: Rect, galley: &Galley, text: &str) {
     if !seen.contains(at) || covered {
         return;
     }
-    let p = ctx.layer_painter(LayerId::new(Order::Tooltip, Id::new("cut text")));
+    let p = ctx.layer_painter(LayerId::new(Order::Tooltip, Id::unique("cut text")));
     let screen = ctx.content_rect().shrink(4.0);
     let full = p.layout(
         text.to_owned(),
@@ -62,8 +62,8 @@ mod tests {
             };
             let mut output = Default::default();
             for _ in 0..2 {
-                output = ctx.run(input.clone(), |ctx| {
-                    egui::CentralPanel::default().show(ctx, |ui| {
+                output = crate::testing::frame(&ctx, input.clone(), |ui| {
+                    egui::CentralPanel::default().show(ui, |ui| {
                         let at = Pos2::new(20.0, 100.0);
                         let (font, ink) = (theme::body(14.0), theme::PARCHMENT);
                         crate::screens::kit::clipped(

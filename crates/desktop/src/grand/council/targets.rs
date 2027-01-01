@@ -189,8 +189,8 @@ mod tests {
         let ctx = context();
         let mut targets = Targets::default();
         let mut frame = |events| {
-            let output = ctx.run(input(560.0, 3000.0, events), |ctx| {
-                egui::CentralPanel::default().show(ctx, |ui| {
+            let output = crate::testing::frame(&ctx, input(560.0, 3000.0, events), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| {
                     targets.show(ui, &content, &world, state(&world).unwrap());
                 });
             });

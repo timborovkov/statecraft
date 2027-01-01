@@ -1161,8 +1161,8 @@ fn a_narrow_order_puts_its_price_below_the_label_and_cuts_nothing() {
     let ctx = context();
     let height = |width: f32| {
         let mut rect = Rect::NOTHING;
-        let output = ctx.run(input(width, 200.0, vec![]), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| {
+        let output = crate::testing::frame(&ctx, input(width, 200.0, vec![]), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
                 rect = order_response(ui, "Train ground forces", "fist", &quote, Tone::Plain).rect;
             });
         });
