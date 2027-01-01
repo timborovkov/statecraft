@@ -925,6 +925,8 @@ impl World {
             {
                 let steep: Vec<(PartyId, i64)> = votes
                     .iter()
+                    // Independents and tiny parties together are not a candidate.
+                    .filter(|(p, _)| p != &others(id))
                     .map(|(p, v)| (p.clone(), (v / 100).pow(6)))
                     .collect();
                 for s in chambers::benches(n, &steep) {
