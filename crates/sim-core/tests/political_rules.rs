@@ -36,6 +36,61 @@ fn statecraft(order: OrgOrder) -> StrategyAction {
     StrategyAction::Statecraft(StatecraftOrder::Organisation(order))
 }
 
+// ---- Peace terms --------------------------------------------------------------
+
+#[test]
+fn a_new_war_ends_the_disarmament_that_the_old_peace_ordered() {
+    for (victor, loser) in [("BRA", "TUR"), ("IND", "PAK"), ("USA", "CUB")] {
+        let (content, mut world) = campaign(victor);
+        let war = |goal| StrategyAction::DeclareWar {
+            target: id(loser),
+            goal,
+        };
+        ok(&mut world, &content, war(WarGoal::Disarm));
+        let win = StrategyAction::Cheat(CheatOrder::EndWars { win: true });
+        ok(&mut world, &content, win);
+        let bound = |w: &World| st(w).nations[&id(loser)].disarmed_until;
+        assert!(bound(&world).is_some(), "{loser}");
+        days(&mut world, &content, 1100);
+        assert!(bound(&world).is_some(), "the peace still holds for {loser}");
+        ok(&mut world, &content, war(WarGoal::Humiliate));
+        assert_eq!(world.clauses_of(&id(loser)).count(), 0);
+        assert_eq!(bound(&world), None, "{loser} may defend itself");
+    }
+}
+
+#[test]
+fn a_second_victor_keeps_its_disarmament_when_the_first_peace_is_gone() {
+    for (first, second, loser) in [("BRA", "DEU", "TUR"), ("IND", "CHN", "PAK")] {
+        let (content, mut world) = campaign(loser);
+        let until = |n| CampaignDay::new(n);
+        for (at, holder, end) in [(1, first, 1500), (2, second, 1000)] {
+            st_mut(&mut world).theatre.clauses.push(Clause {
+                id: at,
+                kind: ClauseKind::Disarmament,
+                holder: id(holder),
+                bound: id(loser),
+                since: until(0),
+                until: until(end),
+                paid: 0,
+                missed: 0,
+            });
+        }
+        let me = id(loser);
+        st_mut(&mut world)
+            .nations
+            .get_mut(&me)
+            .unwrap()
+            .disarmed_until = Some(until(1500));
+        let tear = |clause| StrategyAction::Theatre(TheatreOrder::BreakClause { clause });
+        ok(&mut world, &content, tear(1));
+        let bound = |w: &World| st(w).nations[&id(loser)].disarmed_until;
+        assert_eq!(bound(&world), Some(until(1000)), "{loser} and {second}");
+        ok(&mut world, &content, tear(2));
+        assert_eq!(bound(&world), None);
+    }
+}
+
 // ---- Organisations ------------------------------------------------------------
 
 #[test]
