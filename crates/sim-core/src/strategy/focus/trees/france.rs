@@ -36,8 +36,8 @@ const NATIONAL_CHAMPIONS: &[NationalFocus] = &[
     // Whoever sells.
     mission("fra_airframe", ECO, "Toulouse Aircraft Industry", "airplane", "Run a vehicle and aircraft industry of level fourteen and sell abroad.").any(&["fra_champions", "fra_loosen"]) .needs(&[C::Industry(Good::Vehicles, 14), C::Exports(Good::Vehicles)])
         .gives(&[R::Gain(E::Income, 7), R::Tech("low_cost_aviation"), R::Gain(E::Prestige, 4)]),
-    mission("fra_m_twin", ECO, "A Giant with Two Decks", "airplane", "Make half as many aircraft again as the country uses, and sell machines abroad.").all(&["fra_airframe"])
-        .needs(&[C::Makes("aircraft", 150), C::Exports(Good::Machinery)]).within(3600).gives(&[R::Gain(E::Prestige, 6), R::Skill(Good::Vehicles, 3)]),
+    mission("fra_m_twin", ECO, "A Giant with Two Decks", "airplane", "Make five times as many aircraft as the country uses, and sell machines abroad.").all(&["fra_airframe"])
+        .needs(&[C::Makes("aircraft", 500), C::Exports(Good::Machinery)]).within(3600).gives(&[R::Gain(E::Prestige, 6), R::Skill(Good::Vehicles, 3)]),
     mission("fra_m_robots", ECO, "Arms That Never Strike", "robot", "The country masters industrial robots and low-cost aviation.").all(&["fra_m_twin"])
         .needs(&[C::Tech("industrial_robotics"), C::Tech("low_cost_aviation")]).gives(&[R::Gain(E::Production, 2), R::Gain(E::Income, 6)]),
     focus("fra_museum_hangar", ECO, "The Hangar Becomes a Museum", "airplane", 130, "The big one found no buyers. Children climb its stairs on Sundays, and the engineers look for work.").lost(&["fra_m_twin"])
