@@ -210,17 +210,18 @@ impl World {
             }
         }
         // Hardly any order moves an industry, so the sums are compared first.
+        const NOTHING: [i32; GOODS] = [0; GOODS];
         let mut placed: BTreeMap<&str, [i32; GOODS]> = BTreeMap::new();
         for (key, p) in &provinces.provinces {
-            if province_profile(key).is_some() {
-                let sums = placed.entry(&p.holder).or_insert([0; GOODS]);
+            if p.levels != NOTHING && province_profile(key).is_some() {
+                let sums = placed.entry(&p.holder).or_insert(NOTHING);
                 for (sum, level) in sums.iter_mut().zip(&p.levels) {
                     *sum += level;
                 }
             }
         }
         let moved: std::collections::BTreeSet<&str> = (state.industry.nations.iter())
-            .filter(|(id, n)| placed.get(id.0.as_str()).is_some_and(|p| *p != n.levels))
+            .filter(|(id, n)| *placed.get(id.0.as_str()).unwrap_or(&NOTHING) != n.levels)
             .map(|(id, _)| id.0.as_str())
             .collect();
         if moved.is_empty() {
