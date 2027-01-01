@@ -728,8 +728,15 @@ impl World {
                 }
             }
             R::Street(v) => {
-                if !self.street_moves(id, *v, None) {
-                    self.group_remember(id, MemoryTopic::Unrest, v / 3, 365, source);
+                let now = self.street(id).map_or(0, |s| s.pressure);
+                // Whoever calms an empty street calms the country.
+                let rest = if self.street_moves(id, *v, None) {
+                    (v + now).min(0)
+                } else {
+                    *v
+                };
+                if rest / 3 != 0 {
+                    self.group_remember(id, MemoryTopic::Unrest, rest / 3, 365, source);
                 }
             }
             R::Trust(v) => {
