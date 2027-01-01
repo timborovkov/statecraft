@@ -795,9 +795,12 @@ impl World {
             self.reopen_laboratories(&case);
             self.tr_mut().sanctions.retain(|c| c != &case);
         }
-        let state = self.st_mut();
+        let state = self.st();
         let mut missing: Vec<(CountryId, CountryId)> = vec![];
-        for r in state.relations.values_mut() {
+        // Renamed afterwards, because this runs every day and a change copies every
+        // relationship that the last day still holds.
+        let mut renamed: Vec<(CountryId, CountryId, CountryId)> = vec![];
+        for r in &state.relations {
             if !r.pacts.contains(&Pact::Sanctions) {
                 continue;
             }
@@ -814,7 +817,7 @@ impl World {
             });
             match oldest {
                 Some(_) if stands => {}
-                Some(by) => r.sanctioned_by = Some(by),
+                Some(by) => renamed.push((r.a.clone(), r.b.clone(), by)),
                 None => {
                     if let Some(by) = &r.sanctioned_by {
                         let target = if by == &r.a { &r.b } else { &r.a };
@@ -822,6 +825,9 @@ impl World {
                     }
                 }
             }
+        }
+        for (a, b, by) in renamed {
+            self.st_mut().relation_mut(&a, &b).sanctioned_by = Some(by);
         }
         for (by, target) in missing {
             let (reason, _) = self.best_sanction_reason(content, &by, &target);
