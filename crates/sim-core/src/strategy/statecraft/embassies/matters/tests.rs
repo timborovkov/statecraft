@@ -202,6 +202,29 @@ fn friends_are_less_stubborn_and_an_ally_is_never_threatened() {
     assert!(w.sc().crises.is_empty());
 }
 
+/// The odds and results of every answer say "the United States", as the stories do.
+#[test]
+fn the_terms_of_an_answer_name_a_country_as_people_do() {
+    let c = Content::grand_strategy_bundled().unwrap();
+    for kind in K::ALL {
+        let mut w = start(&c, "MEX", 5);
+        w.open_trouble(&c, *kind, &id("MEX"), &id("USA"));
+        let t = desk(&w)[0].clone();
+        for option in 0..t.answers(&id("MEX")).len() {
+            let order = EmbassyOrder::Settle {
+                trouble: t.id,
+                option,
+            };
+            let action = StrategyAction::Statecraft(StatecraftOrder::Embassy(order));
+            let quote = w.strategy_quote(&c, &id("MEX"), &action).unwrap();
+            for line in &quote.lines {
+                let bare = line.replace("the United States", "");
+                assert!(!bare.contains("United States"), "{line}");
+            }
+        }
+    }
+}
+
 /// A light affair may wait in the tray. Once it has come back it stops the clock, and says
 /// since when nobody has let go of it.
 #[test]
