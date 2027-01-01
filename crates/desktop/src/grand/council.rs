@@ -6,6 +6,7 @@ pub(super) mod emblems;
 mod flashpoints;
 mod maps;
 pub(crate) mod orgs;
+mod targets;
 #[cfg(test)]
 mod tests;
 pub(super) use alliances::{hesitant, interests};

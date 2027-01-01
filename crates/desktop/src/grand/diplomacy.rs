@@ -4,6 +4,7 @@ use super::*;
 mod deal;
 mod table;
 use super::council::{craft, demands};
+pub(super) use table::{Kept, found, search};
 
 /// The pages of one country, so that no page is a scroll of everything.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

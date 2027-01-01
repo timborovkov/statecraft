@@ -7,8 +7,7 @@ pub struct Board {
     sway: Option<CountryId>,
     promise: Option<TreatyArticle>,
     favour: bool,
-    /// The power about to receive a demand.
-    target: Option<CountryId>,
+    targets: targets::Targets,
 }
 fn yield_word(score: i32) -> (&'static str, Color32) {
     match score {
@@ -46,23 +45,7 @@ impl Board {
         }
         if !crises.iter().any(|c| c.leads(me).is_some()) {
             theme::section(ui, "Press a demand");
-            let mut targets: Vec<CountryId> =
-                state.nations.keys().filter(|c| *c != me).cloned().collect();
-            targets.sort_by_key(|c| {
-                let near = (content.strategy.as_ref()).is_some_and(|r| r.adjacent(me, c));
-                (state.opinion(me, c), !near, name_of(content, &c.0))
-            });
-            flag_picker(ui, content, &targets, &mut self.target, |c| {
-                vec![format!(
-                    "{} ({})",
-                    opinion_word(state.opinion(me, c)),
-                    theme::signed(i64::from(state.opinion(me, c)))
-                )]
-            });
-            match &self.target {
-                Some(t) => outcome = demands(ui, content, world, t).or(outcome),
-                None => note(ui, "Choose a government to confront."),
-            }
+            outcome = self.targets.show(ui, content, world, state).or(outcome);
         }
         if !s.settled_crises.is_empty() {
             theme::section(ui, "Settled crises");
