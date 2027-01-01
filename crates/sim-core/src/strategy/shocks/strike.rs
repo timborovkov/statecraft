@@ -385,9 +385,11 @@ impl World {
         }
     }
     /// Where it happened: "Kansai" at home, "Kansai (Japan)" abroad.
+    /// A province that broke away is its own holder and needs no second name.
     pub fn disaster_place(&self, content: &Content, d: &Disaster) -> String {
         let place = self.province_name(content, &d.province);
-        if province_profile(&d.province).is_some() && d.holder != self.player.0 {
+        let abroad = d.holder != self.player.0 && d.holder != d.province;
+        if province_profile(&d.province).is_some() && abroad {
             format!("{place} ({})", target_name(content, &d.holder))
         } else {
             place
