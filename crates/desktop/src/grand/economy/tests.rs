@@ -145,8 +145,6 @@ fn lists_of_goods_and_buildings_are_not_cut_off() {
                     });
                     page.show(ui, &content, &world);
                 });
-                // A narrow heading may be short of room; every row says all it has to say.
-                let cut: Vec<_> = cut.iter().filter(|t| t.len() > 14).collect();
                 assert!(cut.is_empty(), "{player} {view:?} at {width}: {cut:?}");
             }
         }

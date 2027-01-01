@@ -127,7 +127,9 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str, jobless: i32) {
         .checked_sub(14)
         .and_then(|i| book.past.get(i));
     let since = |now: i64, then: i64| (now - then) * 1000 / then.max(1);
-    ui.columns(4, |cells| {
+    // Two rows of two where four in a row would be cut off.
+    let across = if narrow(ui) { 2 } else { 4 };
+    ui.columns(across, |cells| {
         let growth = year_ago.map(|p| since(l.flows.real / ECO_MILLION, p.real));
         figure(
             &mut cells[0],
@@ -190,7 +192,7 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str, jobless: i32) {
             count_text((posts - staff).max(0))
         ));
         figure(
-            &mut cells[2],
+            &mut cells[2 % across],
             "storefront",
             price_color(l.price_level),
             &price_text(l.price_level),
@@ -204,7 +206,7 @@ fn headline(ui: &mut Ui, e: &EcoState, me: &str, jobless: i32) {
             v => v,
         };
         figure(
-            &mut cells[3],
+            &mut cells[3 % across],
             "hammer",
             theme::INFO,
             &cash(building * ECO_WEEKS),
