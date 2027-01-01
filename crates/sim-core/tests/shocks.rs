@@ -118,3 +118,44 @@ fn a_save_from_before_disasters_still_opens() {
     old.advance(&content, DaySpan::new(90)).unwrap();
     old.validate(&content).unwrap();
 }
+/// A province that broke away governs itself: no government and no smaller state holds it.
+#[test]
+fn a_province_that_broke_away_can_ask_the_world_for_help() {
+    let (content, mut world) = campaign("TUR", 4);
+    let me = world.player.clone();
+    for (n, code) in ["IND", "BRA", "POL"].into_iter().enumerate() {
+        let state = world.strategy.as_ref().unwrap();
+        let free = state.provinces_of(code).nth(1).unwrap().0.to_string();
+        world.transfer_province(&free, &free).unwrap();
+        let (day, state) = (world.day, world.strategy.as_mut().unwrap());
+        let id = state.next_id;
+        state.next_id += 1;
+        state.shocks.disasters.push(Disaster {
+            id,
+            hazard: Hazard::Quake,
+            day,
+            holder: free.clone(),
+            province: free,
+            places: 1,
+            size: 4,
+            dead: 3000 + n as i64,
+            homeless: 20_000,
+            loss: 500,
+            ready: 100,
+            over: Some(day),
+            answer: Some(ReliefAnswer::Local),
+            appeal: Some(day),
+            helpers: vec![],
+            hidden: false,
+        });
+        // Nobody can hold influence there, so none is promised.
+        let send = StrategyAction::Shock(ShockOrder::SendRelief { disaster: id });
+        let quote = world.strategy_quote(&content, &me, &send).unwrap();
+        assert!(
+            !quote.lines.iter().any(|l| l.contains("influence share")),
+            "{quote:?}"
+        );
+    }
+    world.advance(&content, DaySpan::new(16)).unwrap();
+    world.validate(&content).unwrap();
+}
