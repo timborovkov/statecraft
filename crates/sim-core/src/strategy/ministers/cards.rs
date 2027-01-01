@@ -172,6 +172,13 @@ impl World {
         self.wing_mood(m.wing, -5);
         format!("{} resigns from the cabinet.", m.name)
     }
+    /// What a plan does here. A sum too small for the books of a tiny country is left out.
+    fn plan_tags(&self, content: &Content, p: &proposals::Plan, half: bool) -> Vec<StoryTag> {
+        let mut effects = p.effects(half);
+        let sum = |v: i32| self.bps(content, &self.player, v);
+        effects.retain(|e| e.kind != EffectKind::Cash || sum(e.amount) != 0);
+        self.effect_tags(content, &effects)
+    }
     /// Why something comes to the table today, from the people around it.
     fn table_cause(&self, event: &str) -> Option<String> {
         let t = self.cabinet_table()?;
@@ -270,9 +277,9 @@ impl World {
         let (title, icon, text, mut options) = match &matter {
             Matter::Plan(p) => {
                 let (m, c) = (t.minister(p.post), t.critic(p.post));
-                let mut yes = self.effect_tags(content, &p.effects(false));
+                let mut yes = self.plan_tags(content, p, false);
                 yes.extend([self.feels(m.post, 10), self.feels(c.post, -7)]);
-                let mut half = self.effect_tags(content, &p.effects(true));
+                let mut half = self.plan_tags(content, p, true);
                 half.insert(0, influence(1));
                 half.push(self.feels(m.post, 2));
                 let no = vec![self.feels(m.post, -10), self.feels(c.post, 4)];

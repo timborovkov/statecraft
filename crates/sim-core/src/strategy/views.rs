@@ -397,6 +397,12 @@ fn effect_text_at(content: &Content, country: &CountryId, effect: &Effect, grown
             let a = effect.amount.unsigned_abs();
             format!("{sign}{}.{:02} influence a day", a / 100, a % 100)
         }
+        // Money is counted in millions. A share of a very small economy is less than one, but it
+        // still counts, together with everything else.
+        E::Income if effect.amount != 0 && share(effect.amount) == 0 => {
+            let sign = if effect.amount < 0 { "−" } else { "+" };
+            format!("{sign}less than {} a year", money_text(1))
+        }
         E::Income => format!("{} a year", money(share(effect.amount))),
         E::PublicMood => format!("{v} lasting approval"),
         E::Combat => format!("{v}% combat strength"),
