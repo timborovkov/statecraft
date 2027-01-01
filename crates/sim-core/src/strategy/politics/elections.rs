@@ -1329,9 +1329,11 @@ impl World {
                     None,
                     day,
                 )?;
+                self.welcome(content, id, Arrival::TermLimit, None);
                 format!(
-                    "{name} stays in office with {share}% of the chamber. The constitution allows {leaving} no further term: {} takes over.",
-                    c.executive
+                    "{name} stays in office with {share}% of the chamber. The constitution allows {} no further term: {} takes over.",
+                    person_of(&leaving),
+                    person_of(&self.countries[id].executive)
                 )
             } else {
                 format!("{name} stays in office with {share}% of the chamber.")

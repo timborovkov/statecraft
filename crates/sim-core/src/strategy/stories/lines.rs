@@ -268,7 +268,7 @@ impl World {
             // Another story waits rather than fall between two chapters of a storyline.
             let soon = (self.storyline_of(&self.player))
                 .is_some_and(|r| r.due.units() <= today + STORYLINE_GAP);
-            return !soon && self.card_room();
+            return !soon && self.spare_room();
         }
         let Some(run) = self.storyline_of(&self.player) else {
             return false;

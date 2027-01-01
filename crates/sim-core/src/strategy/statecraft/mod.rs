@@ -67,6 +67,18 @@ pub struct Incident {
     pub amount: i32,
     /// What is still remembered of it.
     pub left: i32,
+    /// What it was about, to complete the sentence: "in our crisis with Iraq".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<String>,
+    /// The answer to a story card; `text` is its title.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub choice: bool,
+}
+impl Incident {
+    /// Close enough to act on, and not merely remembered.
+    pub(in crate::strategy) fn recent(&self, today: CampaignDay) -> bool {
+        today.units() <= self.day.units() + 548
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InfamyNote {
@@ -435,11 +447,7 @@ impl World {
     /// Every thirtieth day, after the strategic cash settlement.
     pub(in crate::strategy) fn statecraft_monthly(&mut self, content: &Content, ids: &[CountryId]) {
         let day = self.day;
-        for i in &mut self.sc_mut().incidents {
-            let step = (i.amount.abs() + 17) / 18;
-            i.left -= i.left.signum() * step.min(i.left.abs());
-        }
-        self.sc_mut().incidents.retain(|i| i.left != 0);
+        self.deeds_fade();
         // Nobody forgets while the guns are still firing or the garrisons still there.
         let wars = self.st().wars.iter().map(|w| w.attacker.clone());
         let garrisons = self
@@ -858,7 +866,8 @@ impl World {
             .strategy
             .as_ref()
             .and_then(|s| s.nation(id))
-            .map_or(0, |n| n.assertiveness)
+            .map_or(0, |n| n.assertiveness + self.leader_drive(id))
+            .max(0)
     }
     fn is_nuclear(&self, content: &Content, id: &CountryId) -> bool {
         self.nuclear_power(content, id)

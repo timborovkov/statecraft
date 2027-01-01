@@ -693,12 +693,18 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
         if waiting > 1 {
             caption.push_str(&format!("  ·  {position} of {waiting}"));
         }
-        banner(
+        let rect = banner(
             ui,
             scene_for(&pending.event, &card.icon),
             &card.title,
             &caption,
         );
+        let writer = deed_letter_from(&pending.event);
+        if let Some(from) = &writer {
+            let place = rect.min + Vec2::new(22.0, 20.0);
+            let place = Rect::from_min_size(place, Vec2::new(80.0, 60.0));
+            paint_flag(ui.ctx(), ui.painter(), place, &from.0);
+        }
         body_frame(ui, |ui| {
             // Long cards scroll on small screens; the answers stay within reach.
             let room = (ui.ctx().content_rect().height() - 340.0).max(220.0);
@@ -708,12 +714,17 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
                 .id_salt(pending.id)
                 .max_height(room)
                 .show(ui, |ui| {
+                    // A letter about the past shows who writes; the words are in the text.
+                    if let Some(from) = &writer {
+                        sender(ui, content, world, state, from, false);
+                    }
                     story_trail(ui, &card);
                     story(ui, &card.text);
                     if let Some(why) = world.why_decision(content, pending) {
                         why_now(ui, &why);
                     }
                     ui.add_space(2.0);
+                    cabinet::voices(ui, &world.player.0, &world.card_advice(pending, &card));
                     for option in &card.options {
                         let action = StrategyAction::ResolveDecision {
                             decision: pending.id,
@@ -887,7 +898,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
         body_frame(ui, |ui| {
             story(ui, &terms);
             why_now(ui, &world.why_proposal(content, proposal));
-            sender(ui, content, world, state, &proposal.from);
+            sender(ui, content, world, state, &proposal.from, true);
             let answer = |accept| StrategyAction::Respond {
                 proposal: proposal.id,
                 accept,
@@ -1010,7 +1021,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 letter,
                 Letter::Dilemma(_) | Letter::Rescue(_) | Letter::Vote(..) | Letter::Home(..)
             ) {
-                sender(ui, content, world, state, from);
+                sender(ui, content, world, state, from, true);
             }
             let outcome = match &letter {
                 Letter::Peace(o) => {
@@ -1032,9 +1043,46 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
     })
 }
 /// Who is writing, and how the two governments stand.
-fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, from: &CountryId) {
+/// With `recalls` they also bring up what you once did.
+fn sender(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    state: &StrategyState,
+    from: &CountryId,
+    recalls: bool,
+) {
     let opinion = state.opinion(&world.player, from);
+    // Without a picture the flag above says enough.
+    if !faces::drawn(world, from) {
+        return words(ui, content, world, from, opinion, recalls);
+    }
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 14.0;
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(76.0), Sense::hover());
+        faces::leader(
+            ui.ctx(),
+            ui.painter(),
+            rect,
+            world,
+            from,
+            opinion_color(opinion),
+        );
+        ui.vertical(|ui| words(ui, content, world, from, opinion, recalls));
+    });
+}
+fn words(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    from: &CountryId,
+    opinion: i32,
+    recalls: bool,
+) {
     let (_, leader) = government(content, world, from);
+    if recalls {
+        leaders::letter_words(ui, world, from);
+    }
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
         chip(ui, "user", &leader, MUTED);
@@ -1048,6 +1096,9 @@ fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, 
             ),
             opinion_color(opinion),
         );
+        if let Some(l) = world.leader_of(from) {
+            leaders::trait_chips(ui, &l.traits);
+        }
     });
 }
 /// A single-button card for war, peace and ambition news. `code` picks the flag.

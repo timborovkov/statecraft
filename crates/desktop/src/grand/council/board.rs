@@ -84,6 +84,9 @@ impl Board {
     ) -> Option<Outcome> {
         let me = &world.player;
         face_off(ui, content, world, c);
+        if let Some(mine) = c.leads(me) {
+            leaders::letter_words(ui, world, c.leader(!mine));
+        }
         clock(ui, world, c);
         ui.add_space(2.0);
         if let Some(m) = &c.origin {
@@ -117,6 +120,8 @@ impl Board {
                     "handshake",
                 );
             }
+            caption(ui, "Your ministers");
+            cabinet::voices(ui, &world.player.0, &world.crisis_advice(content, c));
             caption(ui, "Your move");
             let moves = [
                 (CrisisMove::Mobilise, "Mobilise", "shield"),
@@ -367,7 +372,7 @@ pub(in crate::grand) fn demands(
 }
 /// Both leaders, their backers and the demand between them.
 fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 118.0), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 134.0), Sense::hover());
     let p = ui.painter();
     let mid = rect.center().x;
     // Each side glows in its own colour, and the glow grows with the tension.
@@ -402,6 +407,12 @@ fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
         let at = Rect::from_center_size(Pos2::new(x, rect.top() + 32.0), flag);
         p.rect_filled(at.expand(2.5), 1.0, color);
         paint_flag(ui.ctx(), p, at, &leader.0);
+        if faces::drawn(world, leader) {
+            let inward = if claimant { 62.0 } else { -62.0 };
+            let face =
+                Rect::from_center_size(at.center() + Vec2::new(inward, 0.0), Vec2::splat(52.0));
+            faces::leader(ui.ctx(), p, face, world, leader, color);
+        }
         let (edge, anchor) = if claimant {
             (rect.left() + 8.0, Align2::LEFT_TOP)
         } else {
@@ -416,6 +427,12 @@ fn face_off(ui: &mut Ui, content: &Content, world: &World, c: &Crisis) {
             PARCHMENT,
             third - 10.0,
         );
+        if let Some(l) = world.leader_of(leader) {
+            let said = format!("{}: {}", l.name, traits_said(&l.traits));
+            let half = mid - rect.left() - 14.0;
+            let at = Pos2::new(edge, rect.top() + 80.0);
+            line(p, at, anchor, &said, body(13.0), MUTED, half);
+        }
         for (i, b) in c.backers(claimant).iter().take(7).enumerate() {
             let step = 25.0 * i as f32 + 12.0;
             let x = if claimant { edge + step } else { edge - step };
