@@ -141,13 +141,13 @@ pub const LIST_DAYS: u32 = 90;
 /// Given names, family names, and whether the family name comes first.
 pub(in crate::strategy) type Pool = ([&'static str; 6], [&'static str; 6], bool);
 pub(in crate::strategy) fn has_envoys(code: &str) -> bool {
-    pool(code) != pool("")
+    pool(code).is_some()
 }
-fn pool(code: &str) -> Pool {
+fn pool(code: &str) -> Option<Pool> {
     if let Some(kit) = power_kit(code) {
-        return kit.envoys;
+        return Some(kit.envoys);
     }
-    match code {
+    Some(match code {
         "GBR" => (
             ["Rosalind", "Adrian", "Judith", "Piers", "Harriet", "Colin"],
             [
@@ -320,16 +320,17 @@ fn pool(code: &str) -> Pool {
             ["Ryom", "Paek", "Om", "Tong", "Ok", "Ma"],
             true,
         ),
-        _ => (
+        "MMR" => (
             ["Thurein", "Pwint", "Lin Htet", "Mya Nu", "Shein", "Wai Yan"],
             ["Myat", "Hnin", "Zeya", "Yadana", "Soe", "Kyaw"],
             true,
         ),
-    }
+        _ => return None,
+    })
 }
 /// An invented name for a delegate of this country.
 pub(in crate::strategy::statecraft) fn invented_name(code: &str, key: &str) -> String {
-    let (given, family, family_first) = pool(code);
+    let (given, family, family_first) = pool(code).expect("ambassadors for every playable country");
     let h = crate::stable_hash(format!("delegate:{code}:{key}").as_bytes());
     let mixed = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     let g = given[(mixed >> 40) as usize % given.len()];

@@ -64,6 +64,7 @@ impl World {
             self.independence_monthly(content, &ids);
             self.routes_monthly(content);
             self.shocks_monthly(content, &ids);
+            self.devastation_monthly(content);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -800,6 +801,7 @@ impl World {
         self.routes_validate()?;
         self.economy_validate()?;
         self.shocks_validate()?;
+        self.devastation_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.independence_valid()?;
@@ -814,6 +816,7 @@ impl World {
             || rules.nations.iter().any(|n| !known(&n.country))
             || state.next_id == 0
             || state.ambition_won.is_some_and(|d| d.units() > day)
+            || !(state.ambition_subject.partners.iter()).all(known)
         {
             return fail("overview");
         }

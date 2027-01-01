@@ -87,7 +87,12 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
         );
     }
 
-    let waiting = state.decisions.len() + state.proposals.len() + state.statecraft.offers.len();
+    let decisions = state.decisions.iter();
+    let proposals = state.proposals.iter();
+    let offers = state.statecraft.offers.iter();
+    let waiting = decisions.filter(|d| !world.decision_can_wait(d)).count()
+        + (proposals.filter(|p| !world.proposal_can_wait(content, p))).count()
+        + (offers.filter(|o| !world.offer_can_wait(content, o))).count();
     if waiting > 0 {
         add(
             95,
@@ -271,14 +276,20 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
     if idle > 0 {
         let posting = suggest::posting(content, world);
         let (title, why, go) = match posting {
-            Some((code, months)) => (
+            Some(suggest::Posting { code, follows }) => (
                 sim_core::with_articles(&format!(
                     "Send an envoy to {}",
                     grand::name_of(content, &code)
                 )),
                 format!(
-                    "It could follow your lead in about {}. {}",
-                    time(months.max(1) * 30).replace("30 days", "a month"),
+                    "{} {}",
+                    match follows {
+                        Some(months) => format!(
+                            "It could follow your lead in about {}.",
+                            time(months.max(1) * 30).replace("30 days", "a month")
+                        ),
+                        None => "Your influence there would grow week by week.".into(),
+                    },
                     if idle == 1 {
                         "One envoy is free.".into()
                     } else {
@@ -312,6 +323,18 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
 
     // Trouble the other panels already warn of, unless it is covered above.
     for alert in grand::alerts::alerts(content, world) {
+        // Unlike a small treaty, silence on a disaster has a price at home.
+        if alert.target == AlertTarget::Tray && alert.color == WARN {
+            add(
+                94,
+                alert.icon,
+                alert.color,
+                alert.title,
+                alert.text,
+                Go::Alert(alert.target),
+            );
+            continue;
+        }
         let covered = matches!(
             alert.target,
             AlertTarget::Decisions

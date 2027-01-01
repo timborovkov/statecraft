@@ -54,7 +54,7 @@ and with new factories. Private utilities follow about two thirds of it; the res
 
 - **Stations** take three to nine years, stand in a province and need money up front. At most two are built at once.
   Coal and nuclear stations cost some mood in their province. Hydro needs rivers, nuclear needs a civil
-  nuclear industry, renewables need research into wind farms.
+  nuclear industry and a law that allows new reactors, renewables need research into wind farms.
 - **Fuel** comes from the market. If too little coal, oil or gas reaches the country, the stations slow
   down. Dry years do the same to dams.
 - **Too little power** means cuts that spread over a season. They slow industry and lower the public mood.
@@ -73,7 +73,8 @@ and with new factories. Private utilities follow about two thirds of it; the res
 ## Other governments
 
 They build stations for the demand of five years ahead, protect ships on routes they need, sweep mines, pay for
-passage and settle quarrels. They shut a passage or a valve almost only in war, and open it again when
+passage and settle quarrels. A government that runs short of power lifts a bar on new reactors if it has a
+civil nuclear industry and has not chosen a green transition. They shut a passage or a valve almost only in war, and open it again when
 the war ends.
 
 In an unattended run of twelve years nobody closed a passage, valves were shut or halved for 13 of the more

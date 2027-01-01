@@ -5,7 +5,7 @@
 //! with one job at a time and works month by month. An **embassy** is a house: it stays,
 //! has an ambassador, changes how everything else goes, and can be closed in anger.
 //!
-//! [`OPENING_TIES`] simplifies well-known facts of 1 January 2000 to one level for each
+//! `DIPLOMATIC_TIES` simplifies well-known facts of 1 January 2000 to one level for each
 //! pair. Everything else here (talents, prices, odds, which missions count as large) is an
 //! AUTHORED GAME VALUE. All ambassadors are invented.
 mod matters;
@@ -281,162 +281,18 @@ pub const VISIT_PAIR_DAYS: u32 = 540;
 pub const VISIT_REST_DAYS: u32 = 120;
 pub(super) const UPKEEP_SOURCE: &str = "Embassy network";
 
-/// Pairs that did not simply keep embassies on 1 January 2000. The levels simplify
-/// well-known facts: where one side had an office and the other did not, or where an
-/// ambassador covered the country from a neighbour, one level stands for both.
-/// `Mission` entries are an authored judgement about size, not a record.
-const OPENING_TIES: [(&str, &str, Ties, &str); 24] = [
-    (
-        "BRA",
-        "MMR",
-        Ties::Charge,
-        "Relations exist, but the ambassadors cover the country from a neighbouring capital.",
-    ),
-    (
-        "BRA",
-        "PRK",
-        Ties::Severed,
-        "No diplomatic relations have ever been established.",
-    ),
-    (
-        "CUB",
-        "MMR",
-        Ties::Charge,
-        "Relations exist, but the ambassadors cover the country from a neighbouring capital.",
-    ),
-    (
-        "CUB",
-        "SAU",
-        Ties::Charge,
-        "Relations exist, but neither keeps a resident ambassador.",
-    ),
-    (
-        "CUB",
-        "USA",
-        Ties::Interests,
-        "No embassies since 1961. Each has kept an interests section in the other capital since 1977.",
-    ),
-    (
-        "DEU",
-        "FRA",
-        Ties::Mission,
-        "One of the closest working relationships between any two governments.",
-    ),
-    (
-        "DEU",
-        "PRK",
-        Ties::Interests,
-        "No full relations yet. Germany keeps an office in Pyongyang under another flag.",
-    ),
-    (
-        "DEU",
-        "USA",
-        Ties::Mission,
-        "A very large mission on both sides since the Cold War.",
-    ),
-    (
-        "FRA",
-        "PRK",
-        Ties::Severed,
-        "France has never established diplomatic relations with the government in Pyongyang.",
-    ),
-    (
-        "GBR",
-        "PRK",
-        Ties::Severed,
-        "No diplomatic relations have been established yet.",
-    ),
-    (
-        "GBR",
-        "USA",
-        Ties::Mission,
-        "Among the largest missions either country runs.",
-    ),
-    (
-        "IRN",
-        "MMR",
-        Ties::Charge,
-        "Relations exist, but the ambassadors cover the country from a neighbouring capital.",
-    ),
-    (
-        "IRN",
-        "USA",
-        Ties::Interests,
-        "Relations were broken in 1980. Switzerland and Pakistan look after each side's interests.",
-    ),
-    (
-        "JPN",
-        "PRK",
-        Ties::Severed,
-        "No diplomatic relations have ever been established.",
-    ),
-    (
-        "JPN",
-        "USA",
-        Ties::Mission,
-        "A very large mission on both sides since the alliance was signed.",
-    ),
-    (
-        "MMR",
-        "PRK",
-        Ties::Severed,
-        "Myanmar broke off relations after the Rangoon bombing of 1983.",
-    ),
-    (
-        "MMR",
-        "SAU",
-        Ties::Severed,
-        "No diplomatic relations have been established yet.",
-    ),
-    (
-        "MMR",
-        "USA",
-        Ties::Charge,
-        "The United States has sent no ambassador since 1990, only a chargé d'affaires.",
-    ),
-    (
-        "MMR",
-        "ZAF",
-        Ties::Charge,
-        "Relations are new, and the ambassadors cover the country from elsewhere.",
-    ),
-    (
-        "PRK",
-        "SAU",
-        Ties::Severed,
-        "No diplomatic relations have ever been established.",
-    ),
-    (
-        "PRK",
-        "USA",
-        Ties::Severed,
-        "The two have never had diplomatic relations. A back channel runs through New York.",
-    ),
-    (
-        "PRK",
-        "ZAF",
-        Ties::Charge,
-        "Relations date from 1998 and neither keeps a resident ambassador.",
-    ),
-    (
-        "GBR",
-        "IRN",
-        Ties::Embassy,
-        "Ambassadors returned to both capitals only in 1999.",
-    ),
-    (
-        "CHN",
-        "ZAF",
-        Ties::Embassy,
-        "Full relations began in 1998, when South Africa moved its embassy from Taipei to Beijing.",
-    ),
-];
 fn opening_entry(a: &CountryId, b: &CountryId) -> Option<(Ties, &'static str)> {
     let (a, b) = if a < b { (a, b) } else { (b, a) };
-    OPENING_TIES
+    DIPLOMATIC_TIES
         .iter()
         .find(|t| t.0 == a.0 && t.1 == b.0)
         .map(|t| (t.2, t.3))
+        .or_else(|| {
+            let pair = |t: &&(&str, &str, Ties, &str)| {
+                t.0 == a.0 && among(t.1, &b.0) || t.0 == b.0 && among(t.1, &a.0)
+            };
+            DISTANT_TIES.iter().find(pair).map(|t| (t.2, t.3))
+        })
         .or_else(|| kit_ties(&a.0, &b.0))
 }
 /// The level of relations on 1 January 2000.

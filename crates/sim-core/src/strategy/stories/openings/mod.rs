@@ -309,7 +309,7 @@ mod tests {
                 "{}",
                 s.opening.chain
             );
-            let named = |f: &If| matches!(f, If::Among(_) | If::Not(_));
+            let named = |f: &If| matches!(f, If::Among(_) | If::Keeps(_));
             assert!(!s.when.iter().any(named), "{}", s.opening.chain);
         }
     }

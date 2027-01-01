@@ -20,33 +20,6 @@ pub const GOODWILL_CAP: i32 = 24;
 /// Chance in a hundred that a rigged count is exposed.
 pub const FRAUD_EXPOSED: i32 = 45;
 
-/// Unions that treaties in force on 1 January 2000 rule out: the state, the powers
-/// (none means everybody) and the treaty.
-const FORBIDDEN: [(&str, &[&str], &str); 2] = [
-    (
-        "AUT",
-        &["DEU"],
-        "The State Treaty of 1955 forbids a union with Germany",
-    ),
-    (
-        "CYP",
-        &[],
-        "The Treaty of Guarantee of 1960 forbids a union with any state",
-    ),
-];
-/// Close ties that existed on 1 January 2000. The step is a game reading of them.
-const OPENING_TIES: [(&str, &str); 6] = [
-    // Treaty on the Creation of a Union State, signed on 8 December 1999.
-    ("BLR", "RUS"),
-    // Treaty of Friendship of 1949: Bhutan is guided by India in its external relations.
-    ("BTN", "IND"),
-    // Southern African Customs Union.
-    ("BWA", "ZAF"),
-    ("LSO", "ZAF"),
-    ("NAM", "ZAF"),
-    ("SWZ", "ZAF"),
-];
-
 /// Needs of one step.
 #[derive(Clone, Copy, Debug)]
 pub struct StepNeeds {
@@ -206,7 +179,7 @@ impl UnionsState {
     pub(crate) fn opening(content: &Content) -> Self {
         let mut state = Self::default();
         let start = content.start_day().unwrap_or(CampaignDay::new(0));
-        for (code, patron) in OPENING_TIES {
+        for (code, patron) in ASSOCIATED_STATES {
             let patron = CountryId(patron.into());
             if content
                 .strategy
@@ -279,7 +252,7 @@ impl World {
     }
     /// The treaty that forbids a union, if there is one.
     pub fn forbidden_union(patron: &CountryId, code: &str) -> Option<&'static str> {
-        FORBIDDEN
+        FORBIDDEN_UNIONS
             .iter()
             .find(|(c, powers, _)| {
                 *c == code && (powers.is_empty() || powers.contains(&patron.0.as_str()))

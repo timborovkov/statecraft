@@ -293,11 +293,19 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`. `scripts/draw_flags_of_2000.py` redraws the flags of DR Congo, the Comoros, Lesotho and Iraq as they were on 1 January 2000.
 
+### Wealth funds
+
+[wealth-funds-2000.json](wealth-funds-2000.json) lists the national wealth funds that are known to have existed on 1 January 2000, with founding year and source. `value` is there only where a figure for 1999 was found. The file is written by hand.
+
 ### Constitutions, political culture and state capacity
 
-[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries and 31 of the largest further ones, and opening values of political culture and state capacity for 179 countries. For the other 119 countries `plain` lists facts by article with their source: death penalty, chambers, regions, official religion, choice of the head of state, length and number of terms. The weight of religion is judged for 196 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
+[constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries and 31 of the largest further ones, and opening values of political culture and state capacity for 179 countries. For the other 120 countries `plain` lists facts by article with their source: death penalty, chambers, regions, official religion, choice of the head of state, length and number of terms. The weight of religion is judged for 196 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
 
 **Articles** follow the constitutions and basic laws named for each country. The [comparison with the texts](../docs/constitution-sources.md) lists what was checked.
+
+`presidents` names the party of a president who did not lead the government that day, with a source, and `electors` the size of an electoral college where it is not the number of seats in parliament.
+
+`votes` says how votes became seats and the bar for lists, in tenths of a percent, with a source, for twelve countries. Other countries take both from their country file. China, Saudi Arabia, North Korea, Myanmar and the Democratic Republic of the Congo have no entry and open with party lists: the first two and the last held no national vote of that kind, and for the others no source was found. The bars of Brazil and France, and the 3 percent used where a country file names no figure, are game values, not laws.
 
 **Culture and capacity are authored game values.** The habit of elections, the habit of free speech, the weight of religion, the reach of the state, the strength of courts and the honesty of offices are judged in five steps from 1 to 5. Every step gives a reason in one sentence, for one country or for a group. The judgements come from general knowledge of the countries. They follow no index, and no figures of an index are stored. Attachment to a crown, self-rule of regions and obedience to authority are estimates as well.
 
@@ -307,6 +315,10 @@ Limits:
 - Each article reduces a long text to one of a few values. Where practice and text differ, the note of the country says which one was entered.
 - The weight of religion says how far religion shapes public life. The shares of believers in [peoples-2000.json](peoples-2000.json) only say who belongs to a faith, so they are not used as this value. The script checks that religion never weighs more than the share of believers.
 - Culture describes what a population has lived with. It is never derived from ethnicity.
+
+## Reactor laws in 2000
+
+[reactor-laws-2000.json](reactor-laws-2000.json) lists the countries whose law, referendum or stated policy barred new nuclear power stations on 1 January 2000, with the decision and a source for each. Its note names the countries left out because the sources do not settle the question.
 
 ## People in 2000
 
@@ -402,7 +414,7 @@ much, is an authored game value.
 
 ## Movements for self-rule in 2000
 
-[movements-2000.json](movements-2000.json) lists 89 movements in 54 of the 174 countries of a new campaign, keyed by country
+[movements-2000.json](movements-2000.json) lists 89 movements in 54 of the 175 countries of a new campaign, keyed by country
 and people, with the provinces that each calls its homeland. [build_movements_data.py](../scripts/build_movements_data.py)
 writes it from the rows in the script and from [movement-facts-2000.json](movement-facts-2000.json), and `--check` compares them.
 
@@ -430,8 +442,20 @@ South Ossetia, Transnistria, Nagorno-Karabakh, northern Cyprus, Iraqi Kurdistan,
 Further limits: evidence is thin for the Igbo and Pamiri movements and for the Armenians of Javakheti, whose organisation had
 mostly fallen apart. The federation asked for by the Turkish Cypriots stands for a loose union of two states. No organised
 movement was found for Karakalpakstan, and Adjara was run by a regional leader, so neither has a row. Puntland is
-missing because a country holds one movement of each people. The Palestinian territories, New Caledonia and East Timor have no
-province of their own in the campaign, and Taiwan is a country there, so they are not in this table.
+missing because a country holds one movement of each people. The Palestinian territories and New Caledonia have no
+province of their own in the campaign, and East Timor and Taiwan are countries there, so they are not in this table.
+
+### Areas without control and areas without a country
+
+[areas-2000.json](areas-2000.json) holds two lists, each row with its source. `separate` are the nine parts of a country that
+its government did not control: who ran them, since when, and which countries recognised them. Each belongs to one movement
+above with `self_rule` set to `separate`; a test keeps the two tables equal. South Ossetia shares its province with land that
+Georgia controlled, and only the province of Kurdistan stands for the Kurdish north of Iraq.
+
+`areas` are the 31 areas of the map atlas that are neither one of the 175 countries nor counted to one under `territories` in
+the content pack: 18 independent states too small to be played (`state`), three areas held within a country (`held`), eight
+without an agreed owner (`disputed`) and two that no state rules (`nobody`). The map names them and says what they were.
+Nothing in this file changes a campaign.
 
 ## Global display atlas
 
@@ -490,10 +514,26 @@ dependencies; other compiler platforms remain unverified.
 ## Currencies of January 2000
 
 `currencies-2000.json` holds 152 currencies (ISO code of that time, name, customary sign, units for one US
-dollar in millionths, date, source, published or estimated) and what each of the 174 countries used, how its
+dollar in millionths, date, source, published or estimated) and what each of the 175 countries used, how its
 rate was set and what it was tied to. `scripts/build_currencies.py` writes it from three downloaded files; the
 tables at the top of the script hold the choice between sources and the few rates set by hand. How the sources
 were chosen, and where they disagree, is in [Currencies and prices](../docs/currencies-and-prices.md#where-the-opening-figures-come-from).
+
+## Public debt in 2000
+
+[world-debt-2000.json](world-debt-2000.json), written by `scripts/build_debt_table.py`, gives the public
+debt of the 151 countries built from tables in percent of output at the end of 1999 or in the nearest year
+published, with its source per row: the IMF's Global Debt Database, the World Bank's World Development
+Indicators or its International Debt Statistics. 97 rows also hold the part owed abroad and what was paid
+on it in 2000. `estimated` marks a judgement (Afghanistan, Iraq, East Timor). See
+[Countries built from tables](../docs/world-countries.md).
+
+## Terms of office in 2000
+
+[terms-2000.json](terms-2000.json) gives the day on which each leader in office on 1 January 2000 took
+the office shown in the game, with its source per row: the World Factbook 2000 (public domain), Wikidata
+(CC0) or Wikipedia (CC BY-SA 4.0; only dates are taken). It is for display and changes no rule or save.
+See [the world of 1 January 2000](../docs/start-of-2000.md#terms-of-office).
 
 ## Named cities
 

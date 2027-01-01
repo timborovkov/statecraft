@@ -348,7 +348,7 @@ const CANDIDATES: [(&str, &[(&str, i32)]); 3] = [
 /// them. Only used as an entry condition. AUTHORED.
 const CLOSED: &str = "AFG ARE BHR BLR BRN CUB EGY ERI GNQ IRQ KAZ KWT LAO LBY OMN QAT RWA SDN SOM SRB SWZ SYR TJK TKM TUN UZB VNM";
 pub(in crate::strategy) fn was_closed(code: &str) -> bool {
-    CLOSED.split(' ').any(|c| c == code)
+    among(CLOSED, code)
 }
 /// Members with a special position in 2000.
 fn position(key: &str, code: &str) -> (bool, &'static [OrgArticle]) {
@@ -562,56 +562,60 @@ pub(super) fn in_scope(content: &Content, scope: OrgScope, code: &str) -> bool {
         .as_ref()
         .and_then(|s| s.minor(code))
         .map_or_else(|| home_region(code), |m| m.region.as_str());
-    let among = |list: &str| list.split(' ').any(|c| c == code);
     match scope {
         S::World => true,
         S::Invited => false,
-        S::Europe => region == "europe" || among("DEU FRA GBR TUR UKR MDA GEO ARM"),
-        S::Atlantic => region == "europe" || among("DEU FRA GBR USA CAN TUR UKR GEO MDA"),
-        S::Eurasia => region == "eurasia" && code != "MNG" || code == "RUS",
-        S::InnerAsia => {
-            region == "eurasia" && among("KAZ KGZ TJK TKM UZB MNG")
-                || among("CHN RUS IND PAK IRN AFG")
-        }
-        S::SoutheastAsia => region == "southeast_asia" || among("MMR PNG"),
-        S::SouthAsia => region == "south_asia" || among("IND AFG MMR"),
-        S::Pacific => {
-            region == "oceania"
-                || region == "southeast_asia" && !among("LAO")
-                || among("CHN JPN KOR TWN USA CAN MEX RUS CHL PER ECU COL")
-        }
-        S::Arab => among(
-            "ARE BHR COM DJI DZA EGY IRQ JOR KWT LBN LBY MAR MRT OMN QAT SAU SDN SOM SYR TUN YEM",
-        ),
-        S::Gulf => among("ARE BHR KWT OMN QAT SAU YEM JOR"),
-        S::Africa => region == "africa" || region == "north_africa" || code == "ZAF",
-        S::WestAfrica => among("BEN BFA CIV CPV GHA GIN GMB GNB LBR MLI MRT NER NGA SEN SLE TGO"),
-        S::SouthernAfrica => {
-            among("AGO BWA COD COM LSO MDG MOZ MUS MWI NAM SWZ SYC TZA ZAF ZMB ZWE")
-        }
-        S::Americas => {
-            matches!(region, "latin_america" | "caribbean" | "north_america")
-                || among("BRA USA CUB")
-        }
-        S::SouthAmerica => region == "latin_america" || code == "BRA",
-        S::NorthAmerica => region == "north_america" || among("USA DOM"),
-        S::Muslim => among(
-            "AFG ALB ARE AZE BEN BFA BGD BHR BIH BRN CIV CMR COM DJI DZA EGY ERI ETH GAB GIN GMB GNB GUY IDN IRN IRQ JOR KAZ KGZ KWT LBN LBY MAR MDV MLI MOZ MRT MYS NER NGA OMN PAK QAT SAU SDN SEN SLE SOM SUR SYR TCD TGO TJK TKM TUN TUR TZA UGA UZB YEM",
-        ),
-        S::Oil => among(
-            "ARE DZA IDN IRN IRQ KWT LBY NGA QAT SAU VEN AGO ECU GAB GNQ COG OMN AZE KAZ SDN RUS NOR MEX BRA TCD",
-        ),
-        S::Industrial => among("CAN DEU FRA GBR ITA JPN RUS USA CHN IND BRA KOR ESP"),
-        S::OldEmpire => among(
-            "AUS BGD BHS BLZ BRN BWA CAN CMR CYP FJI GBR GHA GMB GUY IND JAM KEN LKA LSO MDV MLT MOZ MUS MWI MYS NAM NGA NZL PAK PNG RWA SGP SLB SLE SWZ SYC TON TTO TZA UGA VUT WSM ZAF ZMB ZWE YEM SDN MDG",
-        ),
-        S::Unaligned => {
-            !matches!(region, "europe" | "north_america")
-                && !among("USA GBR FRA DEU RUS CHN JPN AUS NZL CAN TUR KOR TWN ISR")
-                || among("CYP MLT SRB NIC GTM HND BLZ PAN CRI SLV")
-        }
+        _ => REACHES.iter().any(|r| {
+            r.scope == scope
+                && (among(r.with, code) || r.regions.contains(&region) && !among(r.without, code))
+        }),
     }
 }
+/// The part of the world an organisation is open to.
+struct Reach {
+    scope: OrgScope,
+    regions: &'static [&'static str],
+    /// Countries it takes in besides, and those of its regions it leaves out.
+    with: &'static str,
+    without: &'static str,
+}
+const fn reach(
+    scope: OrgScope,
+    regions: &'static [&'static str],
+    with: &'static str,
+    without: &'static str,
+) -> Reach {
+    Reach {
+        scope,
+        regions,
+        with,
+        without,
+    }
+}
+/// The fifteen countries of the base pack belong to no region and are named.
+#[rustfmt::skip]
+const REACHES: [Reach; 20] = [
+    reach(S::Europe, &["europe"], "DEU FRA GBR TUR UKR MDA GEO ARM", ""),
+    reach(S::Atlantic, &["europe"], "DEU FRA GBR USA CAN TUR UKR GEO MDA", ""),
+    reach(S::Eurasia, &["eurasia"], "RUS", "MNG"),
+    reach(S::InnerAsia, &[], "KAZ KGZ TJK TKM UZB MNG CHN RUS IND PAK IRN AFG", ""),
+    reach(S::SoutheastAsia, &["southeast_asia"], "MMR PNG", ""),
+    reach(S::SouthAsia, &["south_asia"], "IND AFG MMR", ""),
+    reach(S::Pacific, &["oceania", "southeast_asia"], "CHN JPN KOR TWN USA CAN MEX RUS CHL PER ECU COL", "LAO"),
+    reach(S::Arab, &[], "ARE BHR COM DJI DZA EGY IRQ JOR KWT LBN LBY MAR MRT OMN QAT SAU SDN SOM SYR TUN YEM", ""),
+    reach(S::Gulf, &[], "ARE BHR KWT OMN QAT SAU YEM JOR", ""),
+    reach(S::Africa, &["africa", "north_africa"], "ZAF", ""),
+    reach(S::WestAfrica, &[], "BEN BFA CIV CPV GHA GIN GMB GNB LBR MLI MRT NER NGA SEN SLE TGO", ""),
+    reach(S::SouthernAfrica, &[], "AGO BWA COD COM LSO MDG MOZ MUS MWI NAM SWZ SYC TZA ZAF ZMB ZWE", ""),
+    reach(S::Americas, &["latin_america", "caribbean", "north_america"], "BRA USA CUB", ""),
+    reach(S::SouthAmerica, &["latin_america"], "BRA", ""),
+    reach(S::NorthAmerica, &["north_america"], "USA DOM", ""),
+    reach(S::Muslim, &[], "AFG ALB ARE AZE BEN BFA BGD BHR BIH BRN CIV CMR COM DJI DZA EGY ERI ETH GAB GIN GMB GNB GUY IDN IRN IRQ JOR KAZ KGZ KWT LBN LBY MAR MDV MLI MOZ MRT MYS NER NGA OMN PAK QAT SAU SDN SEN SLE SOM SUR SYR TCD TGO TJK TKM TUN TUR TZA UGA UZB YEM", ""),
+    reach(S::Oil, &[], "ARE DZA IDN IRN IRQ KWT LBY NGA QAT SAU VEN AGO ECU GAB GNQ COG OMN AZE KAZ SDN RUS NOR MEX BRA TCD", ""),
+    reach(S::Industrial, &[], "CAN DEU FRA GBR ITA JPN RUS USA CHN IND BRA KOR ESP", ""),
+    reach(S::OldEmpire, &[], "AUS BGD BHS BLZ BRN BWA CAN CMR CYP FJI GBR GHA GMB GUY IND JAM KEN LKA LSO MDV MLT MOZ MUS MWI MYS NAM NGA NZL PAK PNG RWA SGP SLB SLE SWZ SYC TON TTO TZA UGA VUT WSM ZAF ZMB ZWE YEM SDN MDG", ""),
+    reach(S::Unaligned, &["", "africa", "caribbean", "east_asia", "eurasia", "latin_america", "middle_east", "north_africa", "oceania", "south_asia", "southeast_asia"], "CYP MLT SRB NIC GTM HND BLZ PAN CRI SLV", "USA GBR FRA DEU RUS CHN JPN AUS NZL CAN TUR KOR TWN ISR"),
+];
 /// Opening pull towards an organisation for states outside it. AUTHORED.
 pub(super) fn pull(key: &str) -> i32 {
     match key {

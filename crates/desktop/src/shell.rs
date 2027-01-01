@@ -30,7 +30,11 @@ pub struct Shell {
     pub browse_saves: bool,
     /// The game menu behind Escape.
     pub pause_menu: Option<crate::pause_menu::PauseMenu>,
+    /// What each country could aim for, shown in the main menu.
+    pub openings: crate::openings::Openings,
     pub ambition: sim_core::Ambition,
+    /// The player chose the ambition; until then the first of the country is marked.
+    pub ambition_picked: bool,
     pub difficulty: sim_core::Difficulty,
     /// Speed restored when the clock is resumed.
     pub resume: u32,
@@ -86,7 +90,9 @@ impl Default for Shell {
             saves: None,
             browse_saves: false,
             pause_menu: None,
+            openings: Default::default(),
             ambition: sim_core::Ambition::Prosperity,
+            ambition_picked: false,
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,

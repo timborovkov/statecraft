@@ -532,21 +532,24 @@ impl World {
     ) -> Option<String> {
         self.occasion_cause(content, event).map(|c| c.words)
     }
-    /// Why this decision has come now. Disasters and epidemics give their own reasons.
+    /// Why this decision has come now.
     pub fn why_decision(&self, content: &Content, d: &PendingDecision) -> Option<String> {
         self.strategy.as_ref()?;
         let words = if let Some(cause) = &d.cause {
             cause.clone()
         } else if let Some((chain, step)) = read_key(&d.event) {
             self.why_chapter(content, &self.player, chain, step)
+        } else if let Some(why) = self.shock_why(content, d) {
+            why
         } else {
             self.occasion_cause(content, &d.event)?.words
         };
         Some(with_articles(&words))
     }
-    /// Pleasant and curious occasions keep their date in the tray.
+    /// Pleasant and curious occasions keep their date in the tray, and so does a disaster
+    /// that is ordinary for the country.
     pub fn decision_can_wait(&self, d: &PendingDecision) -> bool {
-        LIGHT.contains(&d.event.as_str())
+        d.waits() || LIGHT.contains(&d.event.as_str())
     }
 }
 /// The people behind an interest group, inside a sentence.

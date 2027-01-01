@@ -5,7 +5,14 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    open(Content::grand_strategy_world().unwrap(), player)
+}
+/// The world of older campaigns, where some countries are still regional states that can be
+/// invaded without a declared war.
+fn small_campaign(player: &str) -> (Content, World) {
+    open(Content::grand_strategy_bundled().unwrap(), player)
+}
+fn open(content: Content, player: &str) -> (Content, World) {
     let mut world = World::new(&content, id(player), 2000).unwrap();
     let player = id(player);
     state(&mut world)
@@ -109,7 +116,13 @@ fn every_power_opens_with_a_high_command_that_adds_up() {
                 .filter(|(f, _)| f.kind.branch() == *branch)
                 .map(|(_, s)| s)
                 .sum();
-            assert_eq!(total, st(&world).nations[country].force(*branch));
+            // A country that holds ground of others from the first day has men tied down there.
+            let away = match branch {
+                Branch::Army => world.garrison_points(country),
+                _ => 0,
+            };
+            let force = st(&world).nations[country].force(*branch);
+            assert_eq!(total, (force - away).max(0), "{country:?} {branch:?}");
         }
         for f in &command.formations {
             assert!(!f.commander.name.is_empty());
@@ -377,7 +390,7 @@ fn blockades_need_the_sea_and_hurt() {
 
 #[test]
 fn a_campaign_ends_in_occupation_and_every_way_out_works() {
-    let (content, mut world) = campaign("USA");
+    let (content, mut world) = small_campaign("USA");
     no(
         &mut world,
         &content,
@@ -504,7 +517,7 @@ fn a_campaign_ends_in_occupation_and_every_way_out_works() {
 
 #[test]
 fn weak_armies_fail_and_can_leave() {
-    let (content, mut world) = campaign("CUB");
+    let (content, mut world) = small_campaign("CUB");
     let hard = world
         .campaign_forecast(&content, &world.player, "MEX")
         .unwrap();
@@ -522,7 +535,7 @@ fn weak_armies_fail_and_can_leave() {
 
 #[test]
 fn harsh_occupations_can_be_thrown_out() {
-    let (content, mut world) = campaign("USA");
+    let (content, mut world) = small_campaign("USA");
     ok(&mut world, &content, invade("HTI"));
     advance(&mut world, &content, 150);
     let mut freed = false;
@@ -581,6 +594,10 @@ fn a_prepared_case_makes_force_cheaper() {
 fn nuclear_wars_climb_a_ladder_that_warns_at_every_step() {
     let (content, mut world) = campaign("USA");
     let war = declare(&mut world, &content, "RUS", WarGoal::Humiliate);
+    let ended = |w: &World| {
+        let ours = |c: &&ConcludedWar| c.attacker == id("USA") && c.defender == id("RUS");
+        st(w).concluded.iter().find(ours).unwrap().clone()
+    };
     let defy = TheatreOrder::Defy { war };
     let step = |w: &World| st(w).theatre.rooms[&war].ladder;
     no(&mut world, &content, defy.clone(), "below Alert");
@@ -590,7 +607,7 @@ fn nuclear_wars_climb_a_ladder_that_warns_at_every_step() {
         set_score(&mut world, war, score);
         advance(&mut world, &content, 7);
         assert_eq!(step(&world), rung);
-        let warned = world.events.iter().rev().take(20);
+        let warned = world.events.iter().rev().take(200);
         assert!(
             warned
                 .clone()
@@ -601,8 +618,8 @@ fn nuclear_wars_climb_a_ladder_that_warns_at_every_step() {
     let mut calm = world.clone();
     set_score(&mut calm, war, 75);
     advance(&mut calm, &content, 7);
-    assert!(st(&calm).wars.is_empty());
-    assert!(st(&calm).concluded[0].outcome.contains("standoff"));
+    assert!(st(&calm).war(war).is_none());
+    assert!(ended(&calm).outcome.contains("standoff"));
 
     ok(&mut world, &content, defy);
     set_score(&mut world, war, 75);
@@ -624,7 +641,7 @@ fn nuclear_wars_climb_a_ladder_that_warns_at_every_step() {
     ok(&mut wise, &content, TheatreOrder::StandDown { war });
     set_score(&mut wise, war, 75);
     advance(&mut wise, &content, 7);
-    assert!(st(&wise).concluded[0].outcome.contains("standoff"));
+    assert!(ended(&wise).outcome.contains("standoff"));
 
     for _ in 0..NUCLEAR_BRINK_DAYS / 7 {
         if st(&world).war(war).is_some() {
@@ -632,7 +649,7 @@ fn nuclear_wars_climb_a_ladder_that_warns_at_every_step() {
             advance(&mut world, &content, 7);
         }
     }
-    let end = &st(&world).concluded[0];
+    let end = ended(&world);
     assert!(end.outcome.contains("Nobody won") && end.winner.is_none());
     assert!(st(&world).tension >= 90);
     for side in ["USA", "RUS"] {
@@ -697,10 +714,11 @@ fn settlements_price_terms_explain_answers_and_counter() {
         accept,
     };
     ok(&mut signed, &content, answer(true));
-    assert!(st(&signed).wars.is_empty());
+    assert!(st(&signed).war(war).is_none());
     assert_eq!(st(&signed).concluded[0].winner, Some(id("IND")));
     assert!(st(&signed).has_pact(&id("IND"), &id("MMR"), Pact::Nonaggression));
-    assert!(st(&signed).theatre.fronts.is_empty() && st(&signed).theatre.rooms.is_empty());
+    assert!(!st(&signed).theatre.rooms.contains_key(&war));
+    assert!(st(&signed).theatre.fronts.iter().all(|f| f.war != war));
     let sore = st(&signed).theatre.grievances.iter();
     assert!(
         sore.clone()
@@ -713,7 +731,7 @@ fn settlements_price_terms_explain_answers_and_counter() {
 
 #[test]
 fn regional_states_change_hands_at_the_table_but_powers_keep_land_nobody_took() {
-    let (content, mut world) = campaign("CHN");
+    let (content, mut world) = small_campaign("CHN");
     let war = declare(&mut world, &content, "MMR", WarGoal::Humiliate);
     let m = state(&mut world).minors.get_mut("LAO").unwrap();
     // Two outsiders hold a share as well: the new patron must not push the total past 100.
@@ -749,7 +767,7 @@ fn regional_states_change_hands_at_the_table_but_powers_keep_land_nobody_took() 
 
 #[test]
 fn a_war_with_every_part_in_motion_saves_and_replays_exactly() {
-    let (content, mut world) = campaign("USA");
+    let (content, mut world) = small_campaign("USA");
     ok(&mut world, &content, invade("HTI"));
     let war = declare(&mut world, &content, "CUB", WarGoal::Humiliate);
     no(

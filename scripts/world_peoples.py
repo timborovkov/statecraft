@@ -109,6 +109,7 @@ ALIAS = {
     "TCD": {"Shuwa Arabs": "chadian_arab", "Maba": "hadjarai", "Hadjerai": "hadjarai", "Mundang": "kirdi", "Tupuri": "kirdi", "Masa": "kirdi", "Kanembu": "kanuri", "Zaghawa": "toubou", "Ngambay": "sara", "Kotoko": "kanuri"},
     "TGO": {"Mina": "ewe", "Moba": "gurma", "Tem": "kabye", "Akposso": "other_african"},
     "THA": {"Central Thais": "thai", "Isan Lao": "isan", "Southern Thais": "thai", "Northern Thais": "thai", "Thai Chinese": "chinese", "Hill peoples": "karen hmong", "Kuy": "khmer", "Mon": "burman"},
+    "TLS": {"Kemak and Bunak": "other_oceanian", "Makasae and Fataluku": "other_oceanian", "Atoni": "eastern_indonesian"},
     "TTO": {"Indo-Trinidadians": "indo_caribbean", "Afro-Trinidadians": "afro_caribbean", "Mixed": "mixed_caribbean"},
     "TUN": {"Tunisian Arabs": "tunisian", "Berbers": "amazigh"},
     "TWN": {"Hoklo": "taiwanese", "Hakka": "taiwanese", "Indigenous peoples": "taiwanese_indigenous"},

@@ -1062,6 +1062,16 @@
    "lead": "The new parliament agrees with you already. The circle counts its chairs."
   },
   {
+   "code": "TLS",
+   "story": "day_storm",
+   "scene": "After the vote for independence in 1999 militias destroyed more than seven in ten homes and public buildings, and many people are still in camps across the border.",
+   "lead": "The vote was won in August, and by the end of September most towns had burnt.",
+   "sources": [
+    "https://www.unhcr.org/ie/sites/en-ie/files/legacy-pdf/3e2d4d687.pdf",
+    "https://en.wikipedia.org/wiki/1999_East_Timorese_crisis"
+   ]
+  },
+  {
    "code": "TON",
    "story": "day_throne",
    "scene": "The king and the nobles choose most of those who govern, and a peaceful movement asks why.",

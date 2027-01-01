@@ -186,7 +186,10 @@ impl Panel {
                 let (kind, _) = kind(e);
                 match self.filter {
                     Filter::Highlights => {
-                        e.important || matches!(kind, Kind::Programme | Kind::Abroad)
+                        // A disaster that waits for an answer stops no clock, yet it is news.
+                        e.important
+                            || matches!(kind, Kind::Programme | Kind::Abroad)
+                            || e.text.contains("Waiting for your answer")
                     }
                     Filter::Money => kind == Kind::Money,
                     Filter::Power => kind == Kind::Power,

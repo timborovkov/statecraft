@@ -26,7 +26,7 @@ Every playable country opens with a problem of its own: a decision card that wai
 the card says about the country is sourced. The answers, their prices, their effects and the second card are
 invented, as in every [story](stories.md#first-situations).
 
-`data/first-situations-2000.json` holds one row for each of the 174 countries: the story it opens with, the
+`data/first-situations-2000.json` holds one row for each of the 175 countries: the story it opens with, the
 scene the card begins with and the sentence that greets the player. Most scenes rest on the row of the same
 country in the [world table](world-countries.md), with its political sources and its statistics for 2000.
 Where a scene says more than that row, or the country has none, the row names its own pages under
@@ -80,11 +80,20 @@ A government may still go to the polls early.
 | Cuba | National Assembly, 11 January 2003 | Five years from the [election of 11 January 1998](https://en.wikipedia.org/wiki/1998_Cuban_parliamentary_election) |
 | Pakistan | None | The army suspended the assemblies in [October 1999](https://en.wikipedia.org/wiki/1999_Pakistani_coup_d%27%C3%A9tat) and named no day |
 
+## Terms of office
+
+`data/terms-2000.json` holds the day on which each leader of the opening took office: 174 dates, one for
+every playable country with a government. Somalia had no central government and has none. The rules count
+from the first day of the campaign and do not use these dates; the government window shows them for as
+long as the leader of the opening is in office. 103 come from the World Factbook 2000, 67 from Wikidata
+and 4 from Wikipedia. Where two sources differ by days, the day of taking office is used and not that of
+the election. An earlier term counts only if it ran on into this one.
+
 ## Organisations
 
 The Organisation of African Unity can become the African Union: its members had already asked for one in
 the [Sirte Declaration of 9 September 1999](https://en.wikipedia.org/wiki/Sirte_Declaration). It needs a
-cohesion of 36 or more. The Shanghai Five can widen their work when China and Russia get on well, and the
+cohesion of 36 or more. The Shanghai Five can widen their work when their two largest members get on well, and the
 neighbour that thinks best of both asks to join. Three or more large states outside the military alliances
 that are on good terms can found a forum. Names, odds and conditions are authored, no year is a condition
 beyond the first, and the player is never signed up without asking.

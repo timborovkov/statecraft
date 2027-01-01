@@ -1,7 +1,8 @@
 //! Stories that belong to a certain kind of place: a coast, a mountain range, a forest, a
-//! crop, a neighbourhood. The lists name countries by their geography and trade as they
-//! were on 1 January 2000; the rest of the cause is the state of the campaign. What
-//! happens in the stories is invented.
+//! crop, a neighbourhood. Ports and coal follow the campaign. The lists name countries by
+//! geography, crops and history as they were on 1 January 2000, for which the simulation has
+//! no measure; the rest of the cause is the state of the campaign. What happens in the
+//! stories is invented.
 use super::prelude::*;
 
 /// Low islands and coasts that live with the sea.
@@ -60,7 +61,6 @@ const FORMER_UNION: &[&str] = &[
     "ARM", "AZE", "BLR", "EST", "GEO", "KAZ", "KGZ", "LTU", "LVA", "MDA", "TJK", "TKM", "UKR",
     "UZB",
 ];
-const COAL_TOWNS: &[&str] = &["BGR", "CZE", "DEU", "GBR", "POL", "ROU", "RUS", "UKR"];
 const NARROW_SEAS: &[&str] = &[
     "DJI", "DNK", "EGY", "IDN", "MYS", "PAN", "SGP", "TUR", "YEM",
 ];
@@ -81,11 +81,6 @@ const GRASSLAND: &[&str] = &["KAZ", "KGZ", "MNG", "TKM"];
 /// Dry country where families move with their animals.
 const HERDERS: &[&str] = &[
     "DJI", "ERI", "ETH", "KEN", "MLI", "MRT", "NER", "SDN", "SOM", "TCD", "UGA",
-];
-/// Countries without a coast whose trade passes through a neighbour's port.
-const NO_PORT: &[&str] = &[
-    "AFG", "ARM", "BDI", "BFA", "BOL", "BTN", "CAF", "ETH", "KGZ", "LAO", "LSO", "MKD", "MLI",
-    "MNG", "MWI", "NER", "NPL", "PRY", "RWA", "SWZ", "TCD", "TJK", "UGA", "UZB", "ZMB", "ZWE",
 ];
 const PILGRIM_ROUTES: &[&str] = &["DZA", "IDN", "MAR", "MYS", "TUN", "TUR"];
 
@@ -268,7 +263,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[Now(Administration, 1), People(Folk::Minorities, -6)]),
             ]),
     ]).tied(&["harvest_guarantee"]).again(10),
-    chain("place_transit", "The Neighbour's Port", System(ANY), &[Among(NO_PORT)], &[
+    chain("place_transit", "The Neighbour's Port", System(ANY), &[No(&Port), Under(G::Wealth, 12_000)], &[
         step("queue", "Lorries Wait at the Border", "path",
             "Four hundred lorries are waiting at the border because the neighbouring country has changed its customs rules. Fuel and medicines come in on that road. Traders say that a small payment to the officers would shorten the wait.",
             &[
@@ -469,7 +464,7 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(4, 8).odds(48, Desk, &[(Did("place_exits"), 14, "buyers trust the safety of your factories")], &[Plant(Good::Consumer, 1), For(Income, 4, 1500)], &[Now(Cash, -5)]),
             ]),
     ]).tied(&["mid_wages", "export_offensive"]).again(9),
-    chain("place_pit", "The Coal Towns", System(ANY), &[Among(COAL_TOWNS)], &[
+    chain("place_pit", "The Coal Towns", System(ANY), &[Output(Good::Coal, 250)], &[
         step("seam", "The Deepest Mine Loses Money", "factory",
             "The deepest coal mine in the country loses money on every tonne. Four thousand people work there, and the town has no other large employer. Imported coal costs half as much.",
             &[

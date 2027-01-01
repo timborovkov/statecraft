@@ -806,16 +806,6 @@ pub fn alerts(content: &Content, world: &World) -> Vec<(&'static str, Color32, S
 
 // ---- Map modes ---------------------------------------------------------------
 
-/// Smaller states with laboratories of their own, and those with modern industry.
-const LEADING: &[&str] = &[
-    "AUS", "AUT", "BEL", "CAN", "CHE", "DNK", "ESP", "FIN", "IRL", "ISL", "ISR", "ITA", "KOR",
-    "LUX", "NLD", "NOR", "NZL", "SGP", "SWE", "TWN",
-];
-const MODERN: &[&str] = &[
-    "ARE", "ARG", "BGR", "BHR", "BLR", "BRN", "CHL", "COL", "CRI", "CYP", "CZE", "EGY", "EST",
-    "GRC", "HRV", "HUN", "KAZ", "KWT", "LTU", "LVA", "MEX", "MLT", "MYS", "POL", "PRT", "QAT",
-    "ROU", "SRB", "SVK", "SVN", "THA", "TTO", "TUN", "TUR", "UKR", "URY", "VEN",
-];
 fn ramp(t: f32) -> Color32 {
     let dark = Color32::from_rgb(54, 52, 88);
     let mid = Color32::from_rgb(72, 120, 206);
@@ -848,12 +838,11 @@ fn level(content: &Content, world: &World, code: &str) -> Option<f32> {
         return Some(standing(n) as f32 / leader(world) as f32);
     }
     rules(content)?.minor(code)?;
-    Some(if LEADING.contains(&code) {
-        0.75
-    } else if MODERN.contains(&code) {
-        0.4
-    } else {
-        0.08
+    // Without a research ledger of its own, income is the best guide.
+    Some(match land_facts(code)?.income {
+        30_000.. => 0.75,
+        8_800.. => 0.4,
+        _ => 0.08,
     })
 }
 pub(super) fn shade(_lens: Lens, content: &Content, world: &World, code: &str) -> Option<Shade> {

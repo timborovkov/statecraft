@@ -138,6 +138,12 @@ impl World {
                 p.idle = OCCUPIED;
             }
         }
+        for place in s.devastation.keys() {
+            if let Ok(at) = economy.places.binary_search_by(|p| p.id.cmp(place)) {
+                let p = &mut economy.places[at];
+                p.idle = p.idle.max(self.devastation_idle(place).into());
+            }
+        }
         for (place, wound) in &s.shocks.wounds {
             if let Ok(at) = economy.places.binary_search_by(|p| p.id.cmp(place)) {
                 let p = &mut economy.places[at];

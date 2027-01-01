@@ -16,9 +16,8 @@ pub(super) fn template(regime: &Regime) -> &'static str {
         Regime::Military => "MMR",
     }
 }
-const FEDERAL: &str = "ARE ARG AUS AUT BEL BIH CHE COM ETH MEX MYS NGA SRB VEN";
 pub(super) fn territorial_form(land: &Land) -> &'static str {
-    if FEDERAL.split(' ').any(|c| c == land.code) {
+    if among(FEDERAL, land.code) {
         "federation"
     } else if land.regime.competitive() && land.wealth >= 2 {
         "decentralized_unitary"
@@ -151,19 +150,23 @@ fn ruled_without_parties(land: &Land) -> bool {
 /// The circle that rules where there are no parties.
 fn court(land: &Land) -> (&'static [KitParty], &'static [&'static str]) {
     let (key, name, ideology, society, groups): (_, _, _, _, &'static [Who]) = match land.regime {
+        _ if land.row.circle.is_some() => {
+            let own = land.row.circle.as_ref().expect("just seen");
+            let groups = own.speaks_for.as_slice();
+            (
+                own.key.as_str(),
+                own.name.as_str(),
+                own.ideology.as_str(),
+                40,
+                groups,
+            )
+        }
         Regime::AbsoluteMonarchy => (
             "court",
             "Royal Court",
             "monarchism",
             70,
             &[Who::Faith, Who::CivilService, Who::Business],
-        ),
-        Regime::Military if land.code == "SOM" => (
-            "factions",
-            "Council of the Factions",
-            "military_nationalism",
-            40,
-            &[Who::Security, Who::Business],
         ),
         Regime::Military => (
             "council",
@@ -239,8 +242,7 @@ fn laws(land: &Land) -> [S; 12] {
     let rich = land.wealth == 3;
     let after_soviet = member("cis", land.code);
     let gulf = member("gcc", land.code);
-    let left = land.regime == Regime::SingleParty
-        || ["LBY", "SYR", "BLR", "TKM", "UZB", "IRQ"].contains(&land.code);
+    let left = land.regime == Regime::SingleParty || among(STATE_SOCIALISM, land.code);
     let oil = economy::oil(land) >= 20;
     [
         match (open, land.row.ballot.as_str()) {
@@ -265,8 +267,8 @@ fn laws(land: &Land) -> [S; 12] {
         },
         match (open, land.region) {
             (false, _) if left || land.regime == Regime::Military => S::PoliticalArmy,
-            (true, "europe") if land.code != "IRL" && land.code != "LUX" => S::SelectiveService,
-            _ if ["ISR", "ERI", "SGP", "TWN", "CHE"].contains(&land.code) => S::NationalService,
+            (true, "europe") if !among(NO_DRAFT, land.code) => S::SelectiveService,
+            _ if among(NATIONAL_SERVICE, land.code) => S::NationalService,
             _ if after_soviet => S::NationalService,
             _ => S::VolunteerArmy,
         },
@@ -286,21 +288,17 @@ fn laws(land: &Land) -> [S; 12] {
         match land.wealth {
             _ if oil => S::StateLevies,
             3 => S::ProgressiveTax,
-            _ if land.code == "EST" || land.code == "LVA" => S::FlatTax,
+            _ if among(FLAT_TAX, land.code) => S::FlatTax,
             _ => S::ConsumptionTax,
         },
         match (open, land.region) {
             _ if gulf => S::UnionsBanned,
-            (true, "europe") if ["AUT", "SWE", "DNK", "NLD", "LUX", "NOR"].contains(&land.code) => {
-                S::BoardSeats
-            }
+            (true, "europe") if among(WORKERS_ON_BOARDS, land.code) => S::BoardSeats,
             (true, _) => S::FreeUnions,
             _ => S::OfficialUnions,
         },
         match land.wealth {
-            3 if ["SWE", "DNK", "NOR", "ISL", "NLD"].contains(&land.code) || gulf => {
-                S::UniversalCare
-            }
+            3 if among(UNIVERSAL_CARE, land.code) || gulf => S::UniversalCare,
             3 if land.region == "europe" => S::SocialInsurance,
             3 => S::WorkTested,
             1 | 2 => S::SocialInsurance,
@@ -314,7 +312,7 @@ fn laws(land: &Land) -> [S; 12] {
         },
         match land.wealth {
             _ if gulf => S::GuestWorkers,
-            3 if ["AUS", "NZL", "SGP"].contains(&land.code) => S::SkilledEntry,
+            3 if among(SKILLED_ENTRY, land.code) => S::SkilledEntry,
             _ if left => S::ClosedBorders,
             3 => S::GuestWorkers,
             _ => S::OpenDoor,
@@ -342,7 +340,7 @@ pub(super) fn modern_laws(land: &Land) -> ModernLaws {
             _ => S::LoyalCourts,
         },
         match land.wealth {
-            3 if ["CHE", "AUT", "BEL", "NLD", "LUX", "ISR"].contains(&land.code) => S::HealthFunds,
+            3 if among(HEALTH_FUNDS, land.code) => S::HealthFunds,
             3 => S::NationalHealth,
             1 | 2 if europe || soviet => S::NationalHealth,
             2 => S::HealthFunds,
@@ -373,7 +371,7 @@ pub(super) fn modern_laws(land: &Land) -> ModernLaws {
             _ => S::QuietFavours,
         },
         match land.wealth {
-            _ if soviet && land.code != "ARM" => S::StateLand,
+            _ if soviet && !among(PRIVATE_FARMLAND, land.code) => S::StateLand,
             3 if europe => S::PublicHousing,
             3 => S::LandMarket,
             _ if land.region.contains("america") => S::GreatEstates,
@@ -381,7 +379,7 @@ pub(super) fn modern_laws(land: &Land) -> ModernLaws {
             _ => S::LandMarket,
         },
         match land.wealth {
-            _ if gulf || land.code == "AFG" => S::Guardianship,
+            _ if gulf || among(GUARDIANSHIP, land.code) => S::Guardianship,
             3 if europe => S::FamilyLeave,
             3 => S::EqualRights,
             _ if soviet || europe => S::EqualRights,
@@ -394,7 +392,7 @@ pub(super) fn modern_laws(land: &Land) -> ModernLaws {
             _ => S::AppointedGovernors,
         },
         match land.wealth {
-            _ if ["CHL", "MEX", "SGP", "KAZ"].contains(&land.code) => S::PensionAccounts,
+            _ if among(PENSION_ACCOUNTS, land.code) => S::PensionAccounts,
             0 if !soviet => S::OldAgeAtHome,
             _ => S::StatePension,
         },
@@ -402,7 +400,7 @@ pub(super) fn modern_laws(land: &Land) -> ModernLaws {
 }
 /// Leaders so weak at the start that few believe in the state at all.
 fn collapsed(land: &Land) -> bool {
-    ["SOM", "AFG", "COD", "SLE", "AGO"].contains(&land.code)
+    among(COLLAPSED, land.code)
 }
 pub(super) fn opening(land: &Land, parties: &[KitParty], coalition: &[&'static str]) -> Opening {
     // The pillar of an unelected system always sits in government.
@@ -516,7 +514,9 @@ pub(super) fn terms(land: &Land) -> &'static [Term] {
         .and_then(Provision::term_years)
         .unwrap_or(years);
     // The constitution sets the term of one office; the table knows that of parliament.
-    let (head, lower_years) = if term_office(&id, &land.regime) == ElectedOffice::Presidency {
+    let (head, lower_years) = if term_office(&id, &land.regime, opening_answers(&id, &land.regime))
+        == ElectedOffice::Presidency
+    {
         (written, years)
     } else {
         (years.max(4), written)

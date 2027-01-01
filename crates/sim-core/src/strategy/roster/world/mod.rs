@@ -15,6 +15,7 @@ mod outside;
 mod state;
 mod words;
 use data::*;
+pub(super) use data::{Edition, LEAST_GDP};
 pub use data::{debt_is_estimated, output_is_estimated};
 pub(in crate::strategy) use data::{world_peoples, world_power_mix};
 pub(in crate::strategy) use words::WorldSituation;
@@ -40,6 +41,8 @@ pub(in crate::strategy) struct WorldPlan {
 pub(super) struct WorldCountries {
     pub kits: Vec<&'static PowerKit>,
     pub plans: Vec<WorldPlan>,
+    /// Pairs the first edition of the world left without a relation.
+    pub later_missions: Vec<(&'static str, &'static str)>,
 }
 
 /// The province that holds the capital of a country from the tables.
@@ -71,21 +74,31 @@ pub(super) fn incoming(code: &str) -> Option<Incoming> {
             .collect(),
     })
 }
-pub(super) fn world_countries(by_hand: &[&'static PowerKit]) -> &'static WorldCountries {
-    static WORLD: OnceLock<WorldCountries> = OnceLock::new();
-    WORLD.get_or_init(|| {
+pub(super) fn world_countries(
+    by_hand: &[&'static PowerKit],
+    edition: Edition,
+) -> &'static WorldCountries {
+    static WORLD: [OnceLock<WorldCountries>; 2] = [const { OnceLock::new() }; 2];
+    WORLD[edition as usize].get_or_init(|| {
         let tables = tables();
         let lands: Vec<Land> = (tables.countries.iter())
             .filter(|r| !by_hand.iter().any(|k| k.code == r.code))
-            .map(|row| Land::new(tables, row))
+            .filter(|r| r.minor.is_none() || edition == Edition::Current)
+            .map(|row| Land::new(tables, row, edition))
             .collect();
         WorldCountries {
             kits: (0..lands.len())
                 .map(|i| &*Box::leak(Box::new(build(&lands, i))))
                 .collect(),
             plans: lands.iter().map(plan).collect(),
+            later_missions: outside::later_missions(&lands),
         }
     })
+}
+/// What a pack published without this country lacks: its entry among the smaller states.
+pub(super) fn own_minor(code: &str) -> Option<&'static MinorProfile> {
+    let row = tables().countries.iter().find(|r| r.code == code)?;
+    row.minor.as_ref()
 }
 fn plan(land: &Land) -> WorldPlan {
     let levels = economy::industry(land).levels;
@@ -121,7 +134,7 @@ fn build(lands: &[Land], i: usize) -> PowerKit {
             gdp: land.gdp,
             gdp_published: &land.row.gdp_published,
             tax: economy::tax(land),
-            services: land.by_wealth([5, 6, 8, 10]),
+            services: economy::services(land),
             welfare: land.by_wealth([2, 2, 3, 5]),
             energy: economy::energy(land),
             food: economy::food(land),
@@ -160,16 +173,9 @@ fn build(lands: &[Land], i: usize) -> PowerKit {
         turnout: land.row.turnout.unwrap_or(60).clamp(30, 90),
         industry: economy::industry(land),
         character: economy::character(land),
-        habits: ResearchHabits {
-            carriers: false,
-            fast_trains: land.wealth == 3 && land.people > 5_000_000,
-            engineered_crops: land.region.contains("america"),
-            new_reactors: outside::reactors(land.code) > 0,
-        },
         credit: economy::credit(land),
         currency: economy::currency(land),
         former_need: economy::former_need(land),
-        sells_energy: economy::oil(land) > 0,
         forces: outside::forces(land, officers),
         nuclear: outside::nuclear(land),
         interests: outside::interests(land),
