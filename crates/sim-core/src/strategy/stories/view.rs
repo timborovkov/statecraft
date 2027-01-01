@@ -297,7 +297,7 @@ impl World {
             If::NoVote => self.basic_law(id).is_some_and(|b| b.interim.is_some()),
         }
     }
-    fn story_gauge(&self, content: &Content, id: &CountryId, gauge: Gauge) -> i32 {
+    pub(super) fn story_gauge(&self, content: &Content, id: &CountryId, gauge: Gauge) -> i32 {
         let state = self.st();
         let p = self.polity_of(id);
         let c = &self.countries[id];

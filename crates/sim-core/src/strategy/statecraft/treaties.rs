@@ -218,12 +218,13 @@ impl World {
         use EffectKind as E;
         use TreatyArticle as A;
         // Square roots of the two economies set how much each can matter to the other.
-        let (g, t) = (
-            self.scale(content, giver).max(1),
-            self.scale(content, taker).max(1),
-        );
-        let to_taker = |base: i64, low: i64, high: i64| (base * g / t).clamp(low, high) as i32;
-        let to_giver = |base: i64, low: i64, high: i64| (base * t / g).clamp(low, high) as i32;
+        let size = |id: &CountryId| self.scale(content, id).max(1);
+        let to_taker = |base: i64, low: i64, high: i64| {
+            (base * size(giver) / size(taker)).clamp(low, high) as i32
+        };
+        let to_giver = |base: i64, low: i64, high: i64| {
+            (base * size(taker) / size(giver)).clamp(low, high) as i32
+        };
         match article {
             A::TradeAccess => (
                 vec![(E::Income, -to_giver(2, 1, 4))],

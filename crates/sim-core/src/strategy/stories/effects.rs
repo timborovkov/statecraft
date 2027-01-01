@@ -303,7 +303,7 @@ impl StoryEye {
     }
 }
 impl World {
-    pub(super) fn polity_of(&self, id: &CountryId) -> &Polity {
+    pub(in crate::strategy) fn polity_of(&self, id: &CountryId) -> &Polity {
         &self.st().politics.countries[id]
     }
     pub(super) fn story_eye(&self, content: &Content, id: &CountryId) -> StoryEye {
