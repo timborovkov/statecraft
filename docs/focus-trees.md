@@ -240,7 +240,7 @@ much to its states and that has at least two provinces on the map.
 
 Focuses can wait until a reform has reached enough people. On 1 January 2000 the rule holds in Argentina, Brazil, Canada, Germany,
 India, Mexico, Nigeria, Russia and the United States, and a country that becomes a federation joins them. Besides India, Russia
-and the part "A restive region" use it. The national spirits show how far a reform has come and when it is judged next. The rule is in
+and the part "A region that wants to leave" use it. The national spirits show how far a reform has come and when it is judged next. The rule is in
 `focus/states.rs`. The figures are game design.
 
 ## State plans
