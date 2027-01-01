@@ -184,9 +184,6 @@ impl GameApp {
     ) -> Self {
         theme::install(ctx);
         let selected = content.countries[0].id.clone();
-        let target_date = date(sim_core::CampaignDay::new(
-            ((content.start_day().expect("validated bookmark")).units() + 30).min(MAX_DAY),
-        ));
         ctx.set_zoom_factor(preferences.active.ui_scale);
         Self {
             content: content.into(),
@@ -221,7 +218,7 @@ impl GameApp {
             analysis: analysis::Analysis::default(),
             pending: None,
             autosave: None,
-            target_date,
+            target_date: String::new(),
             preferences,
             developer_mode: false,
             inspector: inspector::Inspector::default(),
@@ -482,9 +479,6 @@ impl GameApp {
                 self.content = content;
                 self.refresh_policy_selection();
                 self.selected = w.player.clone();
-                self.target_date = date(sim_core::CampaignDay::new(
-                    (w.day.units() + 30).min(MAX_DAY),
-                ));
                 self.guidance.comfort.keep(&w);
                 self.world = Some(w);
                 self.leave_autosave();
@@ -587,9 +581,6 @@ impl GameApp {
         self.seed = new_game::fresh_seed();
         self.scenario = world.scenario;
         self.selected = world.player.clone();
-        self.target_date = date(sim_core::CampaignDay::new(
-            (world.day.units() + 30).min(MAX_DAY),
-        ));
         self.content = setup.content.clone().into();
         self.world = Some(world);
         self.navigation = navigation::History::default();
@@ -1007,9 +998,6 @@ impl GameApp {
                         self.content = content;
                         self.refresh_policy_selection();
                         self.selected = world.player.clone();
-                        self.target_date = date(sim_core::CampaignDay::new(
-                            (world.day.units() + 30).min(MAX_DAY),
-                        ));
                         self.world = Some(world);
                         self.leave_autosave();
                         self.open_desk();
@@ -1558,6 +1546,11 @@ mod interface_tests {
                 "Campaign"
             };
             editor_shortcut_focus(ctx, app, scale, menu);
+            if menu == "Advance" {
+                // The menu opens with a date of its own.
+                app.target_date = label.into();
+                editor_shortcut_frame(ctx, app, scale, vec![]);
+            }
             output = editor_shortcut_frame(ctx, app, scale, vec![]);
         }
         let point = editor_shortcut_point(&output, label);

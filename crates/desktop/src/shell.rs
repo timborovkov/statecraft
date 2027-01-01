@@ -502,15 +502,22 @@ pub(crate) fn key_cap(ui: &mut egui::Ui, key: &str) {
         .galley(rect.center() - galley.size() / 2.0, galley, PARCHMENT);
 }
 /// A small button in the frame that opens a menu and keeps it open while it is used.
-pub(crate) fn frame_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui)) {
+///
+/// `content` learns whether the menu has just opened.
+pub(crate) fn frame_menu(
+    ui: &mut egui::Ui,
+    label: &str,
+    content: impl FnOnce(&mut egui::Ui, bool),
+) {
     let response = material::text_button(ui, true, label, 12.5);
     // The trigger must not keep Enter while an editor in the menu confirms input.
-    if response.clicked() {
+    let opened = response.clicked();
+    if opened {
         response.surrender_focus();
     }
     egui::Popup::from_toggle_button_response(&response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(content);
+        .show(|ui| content(ui, opened));
 }
 
 impl GameApp {
@@ -931,7 +938,7 @@ impl GameApp {
         if bar_button(ui, icon, 24.0, false, &format!("{hint}{key}")) {
             self.toggle_mute();
         }
-        frame_menu(ui, "Campaign", |ui| self.campaign_menu(ui));
+        frame_menu(ui, "Campaign", |ui, _| self.campaign_menu(ui));
         self.advance_menu(ui);
     }
     /// Five lamps in a sunken slot; click one to set that speed.
@@ -987,7 +994,11 @@ impl GameApp {
     }
 
     fn advance_menu(&mut self, ui: &mut egui::Ui) {
-        frame_menu(ui, "Advance", |ui| {
+        frame_menu(ui, "Advance", |ui, opened| {
+            if opened && let Some(world) = &self.world {
+                let day = (world.day.units() + 30).min(MAX_DAY);
+                self.target_date = date(CampaignDay::new(day));
+            }
             ui.set_width(190.0);
             for (days, label) in [(1, "+1 day"), (30, "+30 days")] {
                 if ui
@@ -1015,11 +1026,12 @@ impl GameApp {
                 match parse_date(&self.target_date) {
                     Ok(day) => {
                         let current = self.world.as_ref().expect("active campaign").day;
-                        if day < current {
-                            self.status = "Choose a future date.".into();
+                        if day <= current {
+                            self.status = "Choose a date after today.".into();
                         } else {
                             self.speed = 0;
                             self.advance(DaySpan::new(day.units() - current.units()));
+                            ui.close();
                         }
                     }
                     Err(e) => self.status = e,
@@ -1761,6 +1773,90 @@ mod tests {
         for (i, key) in keys.iter().enumerate() {
             assert!(!keys[..i].contains(key), "{key:?} is used twice");
         }
+    }
+
+    fn frame(
+        app: &mut GameApp,
+        ctx: &egui::Context,
+        size: Vec2,
+        events: Vec<egui::Event>,
+    ) -> Vec<(String, Rect)> {
+        let input = egui::RawInput {
+            focused: true,
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
+            events,
+            ..Default::default()
+        };
+        let output = crate::testing::frame(ctx, input, |ui| app.render(ui));
+        let words = output.shapes.iter().filter_map(|s| match &s.shape {
+            Shape::Text(t) => Some((
+                t.galley.text().to_owned(),
+                Rect::from_min_size(t.pos, t.galley.size()),
+            )),
+            _ => None,
+        });
+        words.collect()
+    }
+    fn place(words: &[(String, Rect)], label: &str) -> Option<Pos2> {
+        let found = words.iter().find(|(text, _)| text == label);
+        found.map(|(_, rect)| rect.center())
+    }
+    fn click(app: &mut GameApp, ctx: &egui::Context, size: Vec2, label: &str) {
+        frame(app, ctx, size, vec![]);
+        let words = frame(app, ctx, size, vec![]);
+        let pos = place(&words, label).unwrap_or_else(|| panic!("{label} is missing: {words:?}"));
+        for pressed in [true, false] {
+            let button = egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame(app, ctx, size, vec![egui::Event::PointerMoved(pos), button]);
+        }
+        frame(app, ctx, size, vec![]);
+    }
+    fn desk(country: &str, tab: Tab) -> (GameApp, egui::Context) {
+        let content = sim_core::Content::grand_strategy_world().unwrap();
+        let world = sim_core::World::new(&content, CountryId(country.into()), 17).unwrap();
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, content, crate::settings::Preferences::default());
+        app.selected = world.player.clone();
+        app.world = Some(world);
+        app.tab = tab;
+        // The opening letter lies over the desk.
+        for _ in 0..5 {
+            frame(&mut app, &ctx, WIDE, vec![]);
+            if !app.dialog_open(&ctx) {
+                break;
+            }
+            let escape = egui::Event::Key {
+                key: egui::Key::Escape,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame(&mut app, &ctx, WIDE, vec![escape]);
+        }
+        app.tab = tab;
+        app.shell.pause_menu = None;
+        (app, ctx)
+    }
+    const WIDE: Vec2 = vec2(1600.0, 1000.0);
+
+    #[test]
+    fn advancing_to_a_date_starts_from_today() {
+        let (mut app, ctx) = desk("SAU", Tab::Overview);
+        app.target_date = "2000-01-05".into();
+        let content = app.content.clone();
+        let world = app.world.as_mut().unwrap();
+        world.advance(&content, DaySpan::new(20)).unwrap();
+        click(&mut app, &ctx, WIDE, "Advance");
+        assert_eq!(app.target_date, "2000-02-20");
+        app.target_date = "2000-01-21".into();
+        click(&mut app, &ctx, WIDE, "Advance to date");
+        assert!(app.pending.is_none() && app.status.contains("after today"));
     }
 
     #[test]
