@@ -298,6 +298,7 @@ impl World {
         if short < 2500 || !self.ai_chance(id, "routes:plant", if excess > 20 { 45 } else { 22 }) {
             return;
         }
+        self.ai_reactor_law(content, id);
         let floor = if excess > 20 { 120 } else { 260 };
         let n = &self.st().industry.nations[id];
         let grid = &self.st().routes.grids[id];

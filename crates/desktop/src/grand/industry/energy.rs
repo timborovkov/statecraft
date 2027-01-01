@@ -1264,9 +1264,6 @@ fn heaviest(world: &World, code: &str) -> Option<(i32, Strait)> {
         .max_by_key(|(v, s)| (*v, std::cmp::Reverse(*s)))
 }
 fn holds(code: &str) -> Option<Strait> {
-    if code == "GRL" {
-        return None; // Its keeper's straits are far away.
-    }
     Strait::ALL
         .iter()
         .find(|s| s.can_close() && s.info().shores.contains(&code))

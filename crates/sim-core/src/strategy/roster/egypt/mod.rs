@@ -168,11 +168,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::GrandProjects, ResearchFocus::BorrowAndImprove],
         &["drip_irrigation", "cheap_solar", "climate_proof_harvests"],
         &["great_port", "desalination_works", "power_spine", "motorway_ring"]),
-    habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: true, new_reactors: true },
     credit: credit_of("EGY", 73, CreditSource::GeneralGovernment, 38, 90, 260, 54, 270, BankMandate::Controlled),
     currency: currency_of("EGY", false, 1670, CurrencySource::WorldBank),
     former_need: 6,
-    sells_energy: true,
 
     forces: KitForces {
         officers: Officers {
@@ -187,9 +185,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Firepower), steps: 1,
         borders: &["LBY", "SDN", "ISR"],
         fronts: &[],
-        winter: false,
     },
-    nuclear: KitNuclear { force: None, civil: 14, treaty: true, test_ban: AccordStage::Signed, sheltered: false },
+    nuclear: KitNuclear { force: None, civil: 14, sheltered: false },
 
     interests: &[
         interest("EGY", InterestKind::Lifeline, 3, "The Nile", "Nearly all of Egypt's water comes from countries upstream.", &["SDN", "ETH", "UGA"]),

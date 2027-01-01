@@ -337,6 +337,13 @@ impl EcoState {
         b.state = built(b.state, if q.private { 0 } else { 1000 });
         b.abroad = built(b.abroad, 0);
         b.grow(&mut land.growth, false, |b| b.size += q.size);
+        if !b.info().public() && !b.is_informal() {
+            let fresher = land.fresher(p.schooling, b.skill);
+            let gain = eco_part(fresher, q.size, b.size.max(1));
+            b.grow(&mut land.growth, true, |b| {
+                b.skill += eco_part(b.skill, gain, 1_000_000);
+            });
+        }
     }
     /// Have all buildings of a kind in a country work by another method in one of the three
     /// groups. The state pays for the sites, and each building changes when its own is done.

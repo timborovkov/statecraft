@@ -533,3 +533,32 @@ fn years_of_neglect_leave_a_valid_world() {
     assert!(started.len() >= 5, "governments should build");
     assert!(started.len() < years as usize * 40, "but rarely");
 }
+/// Damage from the campaign itself, repaired by order: the same from a save and a replay.
+#[test]
+fn rebuilding_survives_a_save_and_a_replay() {
+    let (content, mut world) = campaign("CHN");
+    let order = |province: &str, on: bool| ProvinceOrder::Rebuild {
+        province: province.into(),
+        on,
+    };
+    let place = loop {
+        assert!(world.day.units() < 1500, "four quiet years in China");
+        wait(&content, &mut world, 30);
+        let damaged = (state(&world).devastation.keys())
+            .find(|p| quote(&content, &world, "CHN", order(p, true)).is_ok());
+        if let Some(p) = damaged {
+            break p.clone();
+        }
+    };
+    assert!(quote(&content, &world, "IND", order(&place, true)).is_err());
+    let q = quote(&content, &world, "CHN", order(&place, true)).unwrap();
+    assert!(q.lines[0].contains("a month"), "{q:?}");
+    let before = world.devastation(&place);
+    world.issue(&content, act(order(&place, true))).unwrap();
+    assert!(quote(&content, &world, "CHN", order(&place, true)).is_err());
+    wait(&content, &mut world, 60);
+    assert!(world.devastation(&place) < before);
+    let bytes = persistence::encode(&world, &content).unwrap();
+    assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+    assert_eq!(persistence::replay(&world, &content).unwrap(), world);
+}

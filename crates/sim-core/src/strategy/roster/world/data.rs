@@ -1,6 +1,39 @@
 //! Reading the tables, and the few measures every rule below asks for.
 use super::*;
 
+/// Which reading of the tables a pack was built from. A save begun with an earlier one
+/// goes on with it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(in crate::strategy::roster) enum Edition {
+    /// Without the rows that joined later, and with economies below [`LEAST_GDP`] raised
+    /// to it.
+    Raised,
+    /// Every row of the tables.
+    Current,
+}
+/// The smallest economy earlier packs could hold, in million US dollars.
+pub(in crate::strategy::roster) const LEAST_GDP: i64 = 1_000;
+
+/// One line of the debt table.
+#[derive(Deserialize)]
+pub(super) struct DebtRow {
+    pub code: String,
+    /// Percent of output when the year 2000 began.
+    pub debt_pct: i64,
+    pub source: String,
+    /// Percent of the debt owed abroad.
+    #[serde(default)]
+    pub foreign_pct: Option<i64>,
+    /// Paid in 2000 on the debt abroad, in basis points of it.
+    #[serde(default)]
+    pub interest_bps: Option<i32>,
+    #[serde(default)]
+    pub repaid_bps: Option<i32>,
+}
+#[derive(Deserialize)]
+struct Debts {
+    countries: Vec<DebtRow>,
+}
 #[derive(Deserialize)]
 pub(super) struct Row {
     pub code: String,
@@ -9,6 +42,13 @@ pub(super) struct Row {
     pub capital: String,
     pub capital_at: [f64; 2],
     pub regime: String,
+    /// Who rules where there are neither parties nor a crown, if the usual names do not fit.
+    #[serde(default)]
+    pub circle: Option<CircleRow>,
+    /// What the content pack says of the other smaller states; for a country that joined
+    /// after the pack was published.
+    #[serde(default)]
+    pub minor: Option<MinorProfile>,
     pub currency: String,
     #[serde(default)]
     pub houses: Vec<HouseRow>,
@@ -34,6 +74,13 @@ pub(super) struct Row {
     pub stats: BTreeMap<String, (i64, String, i64)>,
     /// Thousandths of the electricity by source, whether it is published, and its year.
     pub power: ([i32; POWER_SOURCES], String, i64),
+}
+#[derive(Deserialize)]
+pub(super) struct CircleRow {
+    pub key: String,
+    pub name: String,
+    pub ideology: String,
+    pub speaks_for: Vec<GroupKind>,
 }
 /// A government elected before the campaign that takes office after it begins.
 #[derive(Deserialize)]
@@ -111,9 +158,15 @@ struct PackMinors {
 pub(super) struct Tables {
     pub countries: Vec<Row>,
     formerly_planned: Vec<String>,
+    pub debts: Vec<DebtRow>,
     provinces: Provinces,
     names: NameBook,
     minors: Vec<MinorProfile>,
+}
+/// A smaller state of the pack, or a country that brings its own entry.
+pub(super) fn known_minor(code: &str) -> Option<&'static MinorProfile> {
+    let own = tables().countries.iter().filter_map(|r| r.minor.as_ref());
+    tables().minors.iter().chain(own).find(|m| m.code == code)
 }
 pub(super) fn tables() -> &'static Tables {
     static TABLES: OnceLock<Tables> = OnceLock::new();
@@ -132,6 +185,11 @@ pub(super) fn tables() -> &'static Tables {
                 "world provinces",
                 include_str!("../../../../../../data/world-provinces.json"),
             ),
+            debts: read::<Debts>(
+                "debt table",
+                include_str!("../../../../../../data/world-debt-2000.json"),
+            )
+            .countries,
             names: read(
                 "book of names",
                 include_str!("../../../../../../data/world-names.json"),
@@ -147,10 +205,11 @@ pub(super) fn tables() -> &'static Tables {
 }
 
 /// One country with the measures the rules use.
-/// The smallest economy the game can count, in million US dollars.
-const LEAST_GDP: i64 = 1_000;
 pub(super) struct Land {
     pub row: &'static Row,
+    pub edition: Edition,
+    /// What the state owed when the year 2000 began and on what terms.
+    pub debt: &'static DebtRow,
     pub code: &'static str,
     pub name: &'static str,
     pub region: &'static str,
@@ -173,11 +232,10 @@ pub(super) struct Land {
     family_first: bool,
 }
 impl Land {
-    pub fn new(tables: &'static Tables, row: &'static Row) -> Self {
+    pub fn new(tables: &'static Tables, row: &'static Row, edition: Edition) -> Self {
         let code = row.code.as_str();
-        let minor = (tables.minors.iter())
-            .find(|m| m.code == code)
-            .unwrap_or_else(|| panic!("{code} is no smaller state of the pack"));
+        let minor =
+            known_minor(code).unwrap_or_else(|| panic!("{code} is no smaller state of the pack"));
         let area = &tables.names.areas[&tables.names.countries[code]];
         let across = |(a, b): &'static (String, String)| {
             let other = if a == code { b } else { a };
@@ -185,6 +243,10 @@ impl Land {
         };
         Self {
             row,
+            edition,
+            debt: (tables.debts.iter())
+                .find(|r| r.code == code)
+                .unwrap_or_else(|| panic!("{code}: no debt")),
             code,
             name: &row.name,
             region: &minor.region,
@@ -198,9 +260,10 @@ impl Land {
             people: land_facts(code)
                 .unwrap_or_else(|| panic!("{code}: no population"))
                 .people,
-            // Money is counted in whole millions; a smaller economy could not pay a day's
-            // wages, so the smallest are raised to one billion a year.
-            gdp: row.stats["gdp"].0.max(LEAST_GDP),
+            gdp: match edition {
+                Edition::Current => row.stats["gdp"].0,
+                Edition::Raised => row.stats["gdp"].0.max(LEAST_GDP),
+            },
             wealth: match row.income.as_str() {
                 "low" => 0,
                 "lower_middle" => 1,
@@ -217,6 +280,13 @@ impl Land {
     /// A figure of the table; thousandths, basis points or persons as its name says.
     pub fn stat(&self, key: &str) -> i64 {
         self.row.stats.get(key).map_or(0, |v| v.0)
+    }
+    /// Public debt in percent of output, as this edition of the pack counted it.
+    pub fn debt_pct(&self) -> i64 {
+        match self.edition {
+            Edition::Current => self.debt.debt_pct,
+            Edition::Raised => self.stat("debt_pct"),
+        }
     }
     pub fn facts(&self) -> &'static LandFacts {
         land_facts(self.code).expect("checked when the land was read")
@@ -312,14 +382,22 @@ pub(in crate::strategy) fn world_peoples(province: &str) -> Option<&'static [Pro
     });
     book.get(province).map(Vec::as_slice)
 }
-/// Whether the opening output of a country is a stand-in: its real economy was smaller
-/// than the rules can count.
-pub fn output_is_estimated(code: &str) -> bool {
-    let row = tables().countries.iter().find(|r| r.code == code);
-    row.is_some_and(|r| r.stats["gdp"].0 < LEAST_GDP || r.stats["gdp"].1 != "published_observation")
+/// Whether the opening output of a country is an estimate and not its published figure.
+/// Packs of older saves raised the smallest economies.
+pub fn output_is_estimated(country: &CountryDefinition) -> bool {
+    let row = tables().countries.iter().find(|r| r.code == country.id.0);
+    row.is_some_and(|r| {
+        let (output, quality, _) = &r.stats["gdp"];
+        quality != "published_observation" || *output != country.gdp.units()
+    })
 }
 /// Whether the opening debt of a country is an estimate and not its published debt.
-pub fn debt_is_estimated(code: &str) -> bool {
-    let row = tables().countries.iter().find(|r| r.code == code);
-    row.is_some_and(|r| r.income == "low" || r.stats["debt_pct"].1 != "published_observation")
+/// Packs of older saves, known by their raised economies, counted half of what poor
+/// countries owed.
+pub fn debt_is_estimated(content: &Content, country: &CountryId) -> bool {
+    let tables = tables();
+    let judged = (tables.debts.iter()).any(|r| r.code == country.0 && r.source == "estimated");
+    let poor = || (tables.countries.iter()).any(|r| r.code == country.0 && r.income == "low");
+    let raised = |c: &CountryDefinition| c.gdp.units() == LEAST_GDP && output_is_estimated(c);
+    judged || poor() && content.countries.iter().any(raised)
 }

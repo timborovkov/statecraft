@@ -513,6 +513,7 @@ fn try_rewards(id: &CountryId, parts: bool, list: &[(&'static str, FocusReward)]
                     matches!(
                         reward,
                         FocusReward::Law(_)
+                            | FocusReward::Article(_)
                             | FocusReward::Project(_)
                             | FocusReward::Offer(..)
                             | FocusReward::Treaty(..)
@@ -896,7 +897,7 @@ fn skeleton(plan: &FocusPlan) -> Vec<String> {
     marks
 }
 
-/// One vocabulary for all 174 countries: a kind of condition or reward that only one of them
+/// One vocabulary for all countries: a kind of condition or reward that only one of them
 /// could ever use would be a rule for that country in disguise.
 /// After its first summer a campaign is rarely calmer than this. A lower limit would be met on
 /// the first day and hardly ever again.
@@ -945,7 +946,7 @@ fn every_kind_of_condition_and_reward_serves_several_countries() {
         }
         countries.insert(id);
     }
-    assert_eq!(countries.len(), 174);
+    assert_eq!(countries.len(), 175);
     let alone: Vec<_> = users.iter().filter(|(_, l)| l.len() < 2).collect();
     assert!(alone.is_empty(), "written for one country only: {alone:?}");
 }

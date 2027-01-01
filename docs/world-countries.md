@@ -1,6 +1,6 @@
 # Countries built from tables
 
-A new campaign has 174 countries that can be played. Twenty-four are written by hand ([Playable countries](playable-countries.md)); the other 150 are built from tables when the pack is read. Each is a full nation: government, parties, laws, interest groups, economy, debt, currency, forces, provinces, relations, interests, agendas, a briefing and a national focus tree.
+A new campaign has 175 countries that can be played. Twenty-four are written by hand ([Playable countries](playable-countries.md)); the other 151 are built from tables when the pack is read. Each is a full nation: government, parties, laws, interest groups, economy, debt, currency, forces, provinces, relations, interests, agendas, a briefing and a national focus tree.
 
 ## What is sourced and what is estimated
 
@@ -13,16 +13,19 @@ A new campaign has 174 countries that can be played. Twenty-four are written by 
 - **Electricity:** shares of generation by source, World Bank, 2000. Taiwan's are estimated by hand. Demand and the size of the grid follow from people and output, as for every power; there is no separate model of small or isolated grids, and nothing is bought from a neighbour's grid by name.
 - **Towns:** Natural Earth, with a few places from GeoNames where a province had none; names as used in 2000.
 - **States that were one in 2000:** Yugoslavia is Serbia, Montenegro and Kosovo added up (no output is published for Kosovo, so it is missing from the total); the people of Sudan include the south. The other series describe Serbia and northern Sudan alone.
-- **Two corrections for play, both estimates:** poor countries enter with half of their published debt, because most of it was owed to public lenders far below market rates; the state's income is the published central tax share plus 6 to 11 points for local taxes, contributions and, in poor countries, grants.
-- **Constitutions:** culture and state capacity are judged country by country in `data/constitutions-2000.json`. Thirty-one of these countries have every article written down. For the other 119 the death penalty, chambers, regions, official religion and terms come from [public lists](constitution-sources.md#plain-facts-of-the-other-119-countries); rights, court review, emergency rule, citizenship, secession and amendment follow from the system of rule and can differ from the real text. The system of rule itself is a judgement of how a country was governed: Sudan opens under the army, Algeria as semi-presidential, Yemen as presidential.
+- **Debt:** `data/world-debt-2000.json`, written by `scripts/build_debt_table.py`, holds what each state owed at the end of 1999 or in the nearest year published: 146 from the IMF's Global Debt Database (58 for all levels of government, 88 for the central one), one from the World Development Indicators (central government) and one from International Debt Statistics (debt abroad alone). Afghanistan, Iraq and East Timor, which had borrowed nothing, published none; theirs are judgements and marked as estimates. For 97 countries the same table keeps the part owed abroad and the interest and principal really paid in 2000, and they open on those terms. For the others the part owed abroad and its terms are estimates by income.
+- **One correction for play, an estimate:** the state's income is the published central tax share plus 6 to 11 points for local taxes, contributions and, in poor countries, grants.
+- **Constitutions:** culture and state capacity are judged country by country in `data/constitutions-2000.json`. Thirty-one of these countries have every article written down. For the other 120 the death penalty, chambers, regions, official religion and terms come from [public lists](constitution-sources.md#plain-facts-of-the-other-120-countries); rights, court review, emergency rule, citizenship, secession and amendment follow from the system of rule and can differ from the real text. The system of rule itself is a judgement of how a country was governed: Sudan opens under the army, Algeria as semi-presidential, Yemen as presidential.
 - **Monarchies:** nineteen parliaments under a monarch and eleven ruling monarchs open with their dynasty. Monarchs and named heirs: [CIA World Factbook 2000](https://www.gutenberg.org/ebooks/3672). Birth years: the Factbook, [Unofficial Royalty](https://www.unofficialroyalty.com/) and, for the Gulf, Nepal, Cambodia, Malaysia, Lesotho, Morocco and Tonga, encyclopedia entries on each person; accounts differ on the Emir of Kuwait (1926 or 1928; 1926 is used). Oman and Swaziland had named no heir. Cambodia elects its king and Malaysia's rulers take turns, which the game shows as a line of succession. Samoa's head of state held office for life but was not to be followed by an heir, so Samoa opens as a republic. Respect for the crown and strength of claims are authored.
-- **Provinces:** 677, joined by hand from the first-level divisions of Natural Earth along real regions. Shares of population and output, peoples and restiveness of each province are **estimates from general reference knowledge**, marked as such in `data/world-provinces.json`. The outlines show present-day divisions. `scripts/world_peoples.py` writes the peoples of a province in the entries of the population table and brings them together with each people's national share.
+- **Provinces:** 681, joined by hand from the first-level divisions of Natural Earth along real regions. Shares of population and output, peoples and restiveness of each province are **estimates from general reference knowledge**, marked as such in `data/world-provinces.json`. The outlines show present-day divisions. `scripts/world_peoples.py` writes the peoples of a province in the entries of the population table and brings them together with each people's national share.
 - **Weak rows:** Belarus, Kyrgyzstan, Latvia and Tajikistan rest on fewer pages than the rest.
 - **Authored for play:** forces, prestige, relations, moods, influence and every effect, as for the hand-made powers. Later politicians, officers and ambassadors have invented names from the country's language area.
 
 ### Simplifications
 
-- Money is counted in whole millions and the economic rules need an economy of at least one billion dollars. Smaller ones are raised to that floor; the fact in the pack says so, and the menu, the dossier and the finance page mark output and debt as estimated.
+- Every economy opens at its published size, down to São Tomé and Príncipe with 76 million dollars a year. The treasury still counts in whole millions, so its smallest payments are rounded; the economy itself counts in dollars.
+- A poor country is taken to have borrowed at most 40% of its output at home. What a published debt holds beyond that counts as owed abroad.
+- States and development banks renew their old cheap loans on the old terms for as long as the country pays. Debt relief as a programme of its own, such as the one for heavily indebted poor countries, is not modelled.
 - Whether an economy was planned until about 1990 is a list in the table with its source. A rich country counts as an oil state when rents from oil, gas and other finds are at least a fifth of its output; other countries when they pump at least 0.9 percent of the oil of all smaller states together.
 - Somalia opens without a central government, under a collective leadership, in civil war. Afghanistan opens under the Taliban.
 - Yugoslavia is one country with Montenegro and Kosovo as provinces of their own, Kosovo in three parts. Nothing keeps it together or breaks it up.
@@ -56,13 +59,20 @@ Smaller nations decide every second or fourth month, in turns, unless they are a
 
 ## Earlier campaigns
 
-`Content::grand_strategy_world` is the pack of new campaigns, `Content::grand_strategy_bundled` the one with the countries written by hand. A save finds its pack by hash and goes on with the countries it began with.
+`Content::grand_strategy_world` is the pack of new campaigns, `Content::grand_strategy_bundled` the one with the countries written by hand. A save finds its pack by hash and goes on with the countries it began with. Campaigns begun before the smallest economies stood at their published size keep a pack in which 21 of them were raised to one billion dollars; their menus and finance page call that output an estimate. Campaigns from before East Timor joined keep the 174 countries they began with.
+
+## East Timor
+
+On 1 January 2000 East Timor was run by the United Nations. Resolution 1272 of October 1999 gave the Transitional Administrator, Sérgio Vieira de Mello, all legislative and executive power until independence. In the game it is a country like the others, with one difference in its row: `circle` names the UN administration as the group that rules without parties or a crown. Any row can carry such a name; Somalia's factions use it too. There is no parliament and no date for an election, so the way to self-government is an ordinary change of system. The flag is that of the United Nations.
+
+Output, trade and shares of the economy are published by the World Bank for 2000. Prices, taxes, military spending, reserves, soldiers, electricity and debt are estimates and listed under `missing` in `data/world-2000.json`. A country that joins after the content pack was published brings its entry among the smaller states along in its row, under `minor`.
 
 ## Rebuilding the data
 
 1. `python3 scripts/build_world_table.py` writes `data/world-2000.json`.
-2. `python3 scripts/build_world_provinces.py --source-dir DIR` joins the divisions of `data/world-regions.json`.
-3. `python3 scripts/build_province_borders.py` links the provinces.
+2. `python3 scripts/build_debt_table.py --source-dir DIR --download` writes `data/world-debt-2000.json`.
+3. `python3 scripts/build_world_provinces.py --source-dir DIR` joins the divisions of `data/world-regions.json`.
+4. `python3 scripts/build_province_borders.py` links the provinces.
 
 ## Not there yet
 

@@ -2,7 +2,7 @@
 
 [![Rust CI](https://github.com/timborovkov/statecraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timborovkov/statecraft/actions/workflows/ci.yml)
 
-A grand-strategy game in Rust for macOS, Linux and Windows. Lead any of 174 countries from **1 January 2000**, as a democracy, a single-party state, a monarchy or a military regime.
+A grand-strategy game in Rust for macOS, Linux and Windows. Lead any of 175 countries from **1 January 2000**, as a democracy, a single-party state, a monarchy or a military regime.
 
 ![The world map at the start of a campaign](docs/images/campaign.png)
 
@@ -18,13 +18,13 @@ The builds are not signed, so Windows and macOS warn before the first start. [Ho
 
 ## Play from source
 
-Install [Rust](https://rustup.rs/) and your platform's C linker ([details](CONTRIBUTING.md#rust-development)), then run:
+Install [Rust](https://rustup.rs/) and your platform's C linker ([details](CONTRIBUTING.md#rust-development)). Debian and Ubuntu also need `sudo apt install pkg-config libasound2-dev libxkbcommon-x11-0`. Then run:
 
 ```sh
 cargo run -p desktop --release --locked
 ```
 
-Pick a power and an ambition, click **Begin**, and press Space to start the clock. F1 lists the controls, and the [grand-strategy guide](docs/grand-strategy.md) explains every system. There is also a [terminal version](docs/gameplay-reference.md).
+Pick a power and an ambition (most depend on the situation of your country), click **Begin**, and press Space to start the clock. F1 lists the controls, and the [grand-strategy guide](docs/grand-strategy.md) explains every system. There is also a [terminal version](docs/gameplay-reference.md).
 
 ## Status
 

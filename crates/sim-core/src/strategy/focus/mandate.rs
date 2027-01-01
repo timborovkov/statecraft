@@ -170,6 +170,7 @@ mod tests {
             exit_poll: vec![],
             winner: ours,
             decider: None,
+            electors: false,
             trusted: true,
         });
     }

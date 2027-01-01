@@ -50,6 +50,20 @@ fn draw(week: u32, key: &str, n: u64) -> u64 {
     h = (h ^ (h >> 31)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
     h ^ (h >> 29)
 }
+/// Thousandths of what will be offered that must have orders before anybody adds to it. AUTHORED.
+const FEW_ORDERS: i64 = 900;
+/// Levels that stand and levels under way, by the place of the buyers and the kind.
+type Coming<'a> = BTreeMap<(&'a str, u8), (i64, i64)>;
+/// Where the buyers of a good are: in the province, in the country or in its whole market.
+fn buyers_at<'a>(p: &'a EcoPlace, l: &'a EcoLand, main: usize) -> &'a str {
+    if eco_table().local.get(main).is_some_and(|s| s.is_some()) {
+        &p.id
+    } else if main == ECO_POINTS {
+        &p.land
+    } else {
+        &l.market
+    }
+}
 /// Yearly real output of a worker in the leading countries of 2000, in dollars.
 const LEADER: i64 = 72_000;
 impl EcoLand {
@@ -118,6 +132,7 @@ impl EcoState {
         self.open_ready();
         let mut next = self.next_project;
         let mut plans: Vec<(String, Vec<EcoProject>)> = vec![];
+        let coming = self.coming();
         for (code, l) in &self.lands {
             let mut plan = vec![];
             // Big countries build in more places at once.
@@ -144,7 +159,7 @@ impl EcoState {
                     continue;
                 }
                 let choices = if private {
-                    self.private_choices(code, l)
+                    self.private_choices(code, l, &coming)
                 } else {
                     self.public_choices(code, l)
                 };
@@ -315,11 +330,63 @@ impl EcoState {
             }
         }
     }
+    /// Levels that stand and levels that open sites will add, by kind and by where its buyers are.
+    fn coming(&self) -> Coming<'_> {
+        let mut sums = Coming::new();
+        for p in &self.places {
+            let l = &self.lands[&p.land];
+            for b in &p.buildings {
+                if !b.is_informal() && !b.info().public() {
+                    let at = (buyers_at(p, l, b.info().main), b.kind);
+                    sums.entry(at).or_default().0 += b.size;
+                }
+            }
+            // Better tools make more as well.
+            for q in l.queue.iter().filter(|q| q.place == p.id) {
+                let more = match (q.method, q.renews) {
+                    (Some(_), _) => continue,
+                    (None, false) => q.size,
+                    (None, true) => {
+                        let b = p.building(usize::from(q.kind));
+                        eco_part(q.size, b.map_or(0, |b| b.size), 1_000_000)
+                    }
+                };
+                let main = eco_table().kinds[usize::from(q.kind)].main;
+                sums.entry((buyers_at(p, l, main), q.kind)).or_default().1 += more;
+            }
+        }
+        sums
+    }
+    /// Today's orders in thousandths of what will be offered once the open sites are done. A business
+    /// that earns well today earns less when all who saw that have built.
+    fn orders_ahead(&self, p: &EcoPlace, l: &EcoLand, b: &EcoBuilding, coming: &Coming) -> i64 {
+        let main = b.info().main;
+        if main >= ECO_PRICED {
+            return 1000;
+        }
+        let (buys, sells) = match eco_table().local[main] {
+            Some(slot) => (p.local_buys[slot], p.local_sells[slot]),
+            None => {
+                let m = if main == ECO_POINTS {
+                    self.market_at(&p.land)
+                } else {
+                    self.market_of(&p.land)
+                };
+                let m = m.expect("a market");
+                (m.buys[main], m.sells[main])
+            }
+        };
+        let at = (buyers_at(p, l, main), b.kind);
+        let (stands, more) = coming.get(&at).copied().unwrap_or((1, 0));
+        let offered = sells + eco_part(sells, more, stands.max(1));
+        eco_part(buys, 1000, offered.max(1))
+    }
     /// Investors go where money earns most, and big industries draw more of them.
     fn private_choices(
         &self,
         code: &str,
         l: &EcoLand,
+        coming: &Coming,
     ) -> Vec<(i64, &EcoPlace, &EcoBuilding, bool)> {
         let mut choices = vec![];
         for p in self.places.iter().filter(|p| p.land == code) {
@@ -345,11 +412,16 @@ impl EcoState {
                 if b.sold < 880 || gain <= HURDLE {
                     continue;
                 }
+                let orders = self.orders_ahead(p, l, b, coming);
+                if orders <= FEW_ORDERS {
+                    continue;
+                }
                 // Empty posts and unsold goods put investors off by degrees.
                 let hands = if tools { 150 } else { (full - 850).min(150) };
                 let ease = hands * (b.sold - 880).min(100) / 150 + 1;
                 let worth = eco_part(b.level_cost(l.cost), b.size, 100) / 1000;
                 let score = eco_part(worth.max(1), gain.min(6000) * gain.min(6000), 1_000_000);
+                let score = score * (orders - FEW_ORDERS).min(100) / 100;
                 let score = eco_part(score * ease / 100, draw, 100);
                 choices.push((score.max(1), p, b, tools));
             }

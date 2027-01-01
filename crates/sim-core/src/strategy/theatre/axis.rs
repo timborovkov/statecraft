@@ -114,18 +114,6 @@ pub fn province_neighbours(id: &str) -> &'static [&'static str] {
 /// The province a government sits in. The first list names capitals that are not in the
 /// richest province of their country.
 pub fn seat_province(country: &CountryId) -> Option<&'static str> {
-    const SEATS: [&str; 10] = [
-        "DEU.berlin",
-        "USA.chesapeake",
-        "CHN.beijing_hebei",
-        "IND.delhi",
-        "BRA.goias_brasilia",
-        "SAU.riyadh",
-        "ITA.lazio",
-        "TUR.ankara",
-        "PAK.islamabad",
-        "UKR.kyiv",
-    ];
     static SEAT: std::sync::OnceLock<BTreeMap<&str, &str>> = std::sync::OnceLock::new();
     SEAT.get_or_init(|| {
         let mut seats: BTreeMap<&str, &ProvinceProfile> = BTreeMap::new();
@@ -146,66 +134,22 @@ pub fn seat_province(country: &CountryId) -> Option<&'static str> {
 }
 /// The kind of ground a province is, where it is not ordinary country.
 pub fn province_terrain(id: &str) -> Terrain {
-    match id {
-        "CHN.tibet"
-        | "CHN.yunnan_guizhou"
-        | "CHN.sichuan"
-        | "IND.kashmir"
-        | "RUS.north_caucasus"
-        | "USA.mountains"
-        | "FRA.rhone_alpes"
-        | "GBR.scotland"
-        | "PRK.chagang"
-        | "PRK.ryanggang"
-        | "PRK.north_hamgyong"
-        | "PRK.kangwon"
-        | "JPN.highlands"
-        | "JPN.tohoku"
-        | "IRN.zagros"
-        | "IRN.kurdistan"
-        | "IRN.west_azerbaijan"
-        | "IRN.east_azerbaijan"
-        | "SAU.asir"
-        | "MMR.chin"
-        | "ITA.piedmont"
-        | "ITA.alto_adige"
-        | "ITA.abruzzo"
-        | "TUR.trabzon"
-        | "TUR.van"
-        | "TUR.diyarbakir"
-        | "PAK.frontier"
-        | "PAK.tribal"
-        | "PAK.azad_kashmir"
-        | "PAK.northern_areas"
-        | "UKR.carpathians"
-        | "KOR.gangwon"
-        | "KOR.north_chungcheong"
-        | "CAN.british_columbia" => Terrain::Mountains,
-        "IND.northeast" | "BRA.amazonas" | "BRA.para" | "FRA.overseas" | "MMR.kachin"
-        | "MMR.shan" | "MMR.kayah" | "MMR.kayin" | "MMR.sagaing" | "MMR.tanintharyi"
-        | "MMR.rakhine" => Terrain::Jungle,
-        "CHN.xinjiang"
-        | "CHN.northwest"
-        | "IND.rajasthan"
-        | "USA.southwest"
-        | "SAU.riyadh"
-        | "SAU.eastern"
-        | "SAU.hail"
-        | "SAU.tabuk"
-        | "SAU.northern_borders"
-        | "SAU.najran"
-        | "SAU.qassim"
-        | "SAU.madinah"
-        | "IRN.kerman_yazd"
-        | "IRN.sistan"
-        | "ZAF.northern_cape"
-        | "PAK.balochistan"
-        | "EGY.sinai"
-        | "EGY.western_desert"
-        | "EGY.red_sea" => Terrain::Desert,
-        "RUS.west_siberia" | "RUS.east_siberia" | "RUS.yakutia" | "RUS.tyumen" | "RUS.north"
-        | "RUS.far_east" | "CHN.inner_mongolia" | "USA.plains" | "USA.alaska" | "UKR.black_sea"
-        | "UKR.crimea" | "CAN.saskatchewan" | "CAN.yukon_nwt" | "CAN.nunavut" => Terrain::Steppe,
+    if let Some(row) = PROVINCE_TERRAIN.iter().find(|r| r.1.contains(&id)) {
+        return row.0;
+    }
+    // Countries built from the tables have no survey of their provinces.
+    match id.split('.').next() {
+        Some(code) if is_world_power(code) => usual_ground(home_region(code), code),
+        _ => Terrain::Plains,
+    }
+}
+/// The ground most of a country has.
+pub(in crate::strategy) fn usual_ground(region: &str, code: &str) -> Terrain {
+    match region {
+        _ if among(STEEP, code) => Terrain::Mountains,
+        "southeast_asia" | "oceania" | "caribbean" => Terrain::Jungle,
+        "middle_east" | "north_africa" => Terrain::Desert,
+        "eurasia" => Terrain::Steppe,
         _ => Terrain::Plains,
     }
 }
@@ -222,7 +166,12 @@ impl World {
         })
     }
     /// Opening share of the country's output, as basis points of the holder's own GDP.
-    fn province_worth(&self, content: &Content, province: &str, in_terms_of: &CountryId) -> i32 {
+    pub(in crate::strategy) fn province_worth(
+        &self,
+        content: &Content,
+        province: &str,
+        in_terms_of: &CountryId,
+    ) -> i32 {
         let gdp = |id| self.gdp(content, id);
         province_profile(province).map_or(0, |p| {
             (i64::from(p.economy) * 10 * gdp(&p.country) / gdp(in_terms_of)).min(20_000) as i32

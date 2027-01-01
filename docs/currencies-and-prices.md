@@ -1,7 +1,7 @@
 # Currencies and prices
 
 Part of the [grand-strategy campaign](grand-strategy.md), beside [public finance](public-finance.md).
-Each of the 174 countries has a currency with an exchange rate, reserves, a way of setting its rate, a
+Each of the 175 countries has a currency with an exchange rate, reserves, a way of setting its rate, a
 yearly rise of prices and wages that follow. All of it is on the Public finance page (press B), under
 **Currency** and **Prices**. The bar at the top shows how fast prices rise.
 
@@ -78,7 +78,7 @@ weak currencies come under pressure. A promise from a friend is paid in first, a
 Denmark or Bulgaria, the rand for Lesotho, or a basket. It moves with its anchor against every other
 currency. All baskets use the weights of the special drawing right of that time: 39% dollar, 32% euro,
 18% yen, 11% pound; what each country really had in its basket is not modelled. Whoever fixes a rate later
-ties it to the currency it had as an anchor in 2000, to the euro in and around Europe, or to the dollar.
+ties it to the currency it had as an anchor in 2000, to the euro if it is a close partner of a euro member, or to the dollar.
 
 **The euro.** Its eleven members of 1 January 2000 share one rate and the European Central Bank from the
 start: Austria, Belgium, Finland, France, Germany, Ireland, Italy, Luxembourg, the Netherlands, Portugal

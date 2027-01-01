@@ -32,6 +32,7 @@ mod weight;
 mod world;
 pub use weight::within_reach;
 pub(in crate::strategy) use weight::{world_quarrels, worth_a_quarrel};
+use world::{Edition, LEAST_GDP};
 pub(in crate::strategy) use world::{
     WorldPlan, WorldSituation, planned_before, world_area, world_capital, world_peoples,
     world_power_mix, world_situation,
@@ -68,7 +69,7 @@ fn roster() -> &'static Roster {
     ROSTER.get_or_init(|| {
         let kits: Vec<_> = HAND
             .iter()
-            .chain(&world::world_countries(HAND).kits)
+            .chain(&world::world_countries(HAND, Edition::Current).kits)
             .copied()
             .collect();
         let mut place = vec![u16::MAX; 26 * 26 * 26];
@@ -88,7 +89,7 @@ pub(in crate::strategy) fn power_kit(code: &str) -> Option<&'static PowerKit> {
 }
 /// What the shared national plan needs to know about the countries built from the tables.
 pub(in crate::strategy) fn world_plans() -> &'static [WorldPlan] {
-    &world::world_countries(HAND).plans
+    &world::world_countries(HAND, Edition::Current).plans
 }
 /// Codes of the countries that were added by hand, in order.
 pub fn added_powers() -> impl Iterator<Item = &'static str> {

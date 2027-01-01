@@ -14,9 +14,14 @@ fn answer(decision: u64, option: usize) -> StrategyAction {
 fn story(event: &str) -> Option<(&str, &str)> {
     event.strip_prefix("story:")?.split_once(':')
 }
+/// Disasters and epidemics ask apart from the pace of stories.
+fn nature(event: &str) -> bool {
+    let event = event.strip_prefix("wait:").unwrap_or(event);
+    event.starts_with("shock:") || event.starts_with("fever:")
+}
 /// Plays on until a card lies on the desk.
 fn await_card(world: &mut World, content: &Content, days: u32) {
-    let quiet = |w: &World| state(w).decisions.is_empty();
+    let quiet = |w: &World| state(w).decisions.iter().all(|d| d.waits());
     let days = DaySpan::new(days.min(3660));
     world.advance_while(content, days, quiet).unwrap();
 }
@@ -27,7 +32,9 @@ fn settle(world: &mut World, content: &Content) -> Vec<PendingDecision> {
         let card = world
             .decision_card(content, d)
             .expect("a card for every decision");
-        assert!((2..=4).contains(&card.options.len()), "{}", d.event);
+        // Relief has five answers where the press is not free.
+        let most = if nature(&d.event) { 5 } else { 4 };
+        assert!((2..=most).contains(&card.options.len()), "{}", d.event);
         let legal: Vec<_> = (card.options.iter())
             .filter(|o| {
                 world
@@ -47,7 +54,8 @@ fn settle(world: &mut World, content: &Content) -> Vec<PendingDecision> {
 fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("CUB"), 2000).unwrap();
-    let mut days: Vec<u32> = vec![];
+    // Day of each card, and whether it is about a disaster or an epidemic.
+    let mut days: Vec<(u32, bool)> = vec![];
     let mut last: BTreeMap<String, u32> = BTreeMap::new();
     let mut decades: [BTreeSet<String>; 3] = Default::default();
     let mut saved = false;
@@ -74,7 +82,14 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
         }
         for d in settle(&mut world, &content) {
             let day = d.day.units();
-            if let Some(gap) = days.last().map(|x| day - x) {
+            if d.waits() {
+                decades[(day / 3650).min(2) as usize].insert(d.event);
+                continue;
+            }
+            // Nature has its own limit and does not hold up a story.
+            let emergency = nature(&d.event);
+            let before = days.iter().rev().find(|x| !x.1 && !emergency);
+            if let Some(gap) = before.map(|x| day - x.0) {
                 // Dated occasions of the pack may fall close to another card.
                 assert!(
                     gap >= STORY_GAP || story(&d.event).is_none(),
@@ -82,7 +97,7 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
                     d.event
                 );
             }
-            days.push(day);
+            days.push((day, emergency));
             if let Some(before) = last.insert(d.event.clone(), day) {
                 assert!(
                     day - before >= 5 * 365,
@@ -96,12 +111,19 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     }
     world.validate(&content).unwrap();
     assert!(saved, "no story had a second chapter");
-    for (i, from) in days.iter().enumerate() {
-        let year = days[i..].iter().take_while(|d| **d < from + 365).count();
+    for (i, (from, _)) in days.iter().enumerate() {
+        let year = || days[i..].iter().take_while(|d| d.0 < from + 365);
+        let urgent = year().filter(|d| d.1).count();
+        let paced = year().count() - urgent;
         // Four, and a dated occasion of the first years on top.
         assert!(
-            year <= STORY_YEARLY + 1,
-            "{year} cards in the year after day {from}"
+            paced <= STORY_YEARLY + 1,
+            "{paced} cards in the year after day {from}"
+        );
+        // A disaster does not wait for its turn, but a year full of them would drown the rest.
+        assert!(
+            urgent <= 3,
+            "{urgent} emergencies in the year after day {from}"
         );
     }
     for (i, d) in decades.iter().enumerate() {
@@ -118,6 +140,66 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
         "{} different cards in thirty years",
         all.len()
     );
+}
+
+/// In India and China something strikes every few weeks. It must not fill the desk, nor
+/// keep stories away.
+#[test]
+fn thirty_years_in_a_giant_country_belong_to_its_stories() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    std::thread::scope(|s| {
+        for (code, seed) in [("IND", 7), ("CHN", 2000)] {
+            let content = &content;
+            s.spawn(move || {
+                let mut world = World::new(content, id(code), seed).unwrap();
+                let (mut stories, mut others) = (0, 0);
+                let mut asked: Vec<(u32, u8)> = vec![];
+                let mut waited = BTreeSet::new();
+                while world.day.units() < 30 * 365 {
+                    let left = 30 * 365 - world.day.units();
+                    // A waiting paper lapses after 30 days, so look at the desk more often.
+                    await_card(&mut world, content, left.min(20));
+                    let shocks = &state(&world).shocks;
+                    for d in &state(&world).decisions {
+                        if d.waits() {
+                            waited.insert(d.event.clone());
+                            continue;
+                        }
+                        let struck = (d.event.strip_prefix("shock:"))
+                            .and_then(|n| shocks.disaster(n.parse().unwrap()));
+                        if let Some(struck) = struck {
+                            assert!(struck.answer.is_none());
+                            asked.push((d.day.units(), struck.size));
+                        } else if nature(&d.event) {
+                            let always = d.event.ends_with(":full");
+                            asked.push((d.day.units(), if always { 5 } else { 0 }));
+                        } else if story(&d.event).is_some() {
+                            stories += 1;
+                        } else {
+                            others += 1;
+                        }
+                    }
+                    settle(&mut world, content);
+                }
+                world.validate(content).unwrap();
+                let shown = format!(
+                    "{code}: {stories} stories, {others} others, {} waited, {asked:?}",
+                    waited.len()
+                );
+                println!("{shown}");
+                // As many as a middle-sized country is told, and most of the desk.
+                assert!(stories >= 55, "{shown}");
+                assert!(asked.len() * 3 <= stories + others, "{shown}");
+                // The rest still came to the player, as papers that wait.
+                assert!(waited.len() >= 50, "{shown}");
+                // Nothing but a catastrophe or full hospitals goes beyond the limit.
+                for (i, (day, size)) in asked.iter().enumerate() {
+                    let year = asked[..i].iter().filter(|(d, _)| day - d < 365).count();
+                    assert!(*size == 5 || year < CALLS_A_YEAR, "{shown}");
+                }
+            });
+        }
+    });
 }
 
 #[test]

@@ -109,6 +109,83 @@ fn every_page_of_the_economy_renders_without_changing_the_world() {
         assert_eq!(world.hash(), before);
     }
 }
+/// The words that a page of this width cuts off.
+fn cut_off(width: f32, mut draw: impl FnMut(&mut Ui)) -> Vec<String> {
+    fn collect(shape: &Shape, found: &mut Vec<String>) {
+        match shape {
+            Shape::Text(t) if t.galley.elided => found.push(t.galley.text().to_owned()),
+            Shape::Vec(v) => v.iter().for_each(|s| collect(s, found)),
+            _ => {}
+        }
+    }
+    let ctx = context();
+    let mut found = vec![];
+    for _ in 0..3 {
+        let output = crate::testing::frame(&ctx, input(width, 6000.0, vec![]), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| draw(ui));
+        });
+        found.clear();
+        for shape in &output.shapes {
+            collect(&shape.shape, &mut found);
+        }
+    }
+    found
+}
+#[test]
+fn lists_of_goods_and_buildings_are_not_cut_off() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for (player, days) in [("FIN", 0), ("DEU", 35)] {
+        let world = world(&content, player, days);
+        for width in [360.0, 580.0] {
+            for view in [View::Buildings, View::Market] {
+                let cut = cut_off(width, |ui| {
+                    let mut page = page(Economy {
+                        view,
+                        ..Default::default()
+                    });
+                    page.show(ui, &content, &world);
+                });
+                assert!(cut.is_empty(), "{player} {view:?} at {width}: {cut:?}");
+            }
+        }
+    }
+}
+#[test]
+fn a_province_names_its_buildings_and_sites_in_full() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = world(&content, "GBR", 35);
+    let e = &world.strategy.as_ref().unwrap().economy;
+    let places: Vec<&String> = e.places_of("GBR").map(|p| &p.id).collect();
+    assert!(places.len() > 5);
+    for place in places {
+        for width in [360.0, 580.0] {
+            let cut = cut_off(width, |ui| {
+                standing(ui, &world, place);
+            });
+            assert!(cut.is_empty(), "{place} at {width}: {cut:?}");
+        }
+        let words = panel(580.0, |ui| {
+            standing(ui, &world, place);
+        });
+        assert!(
+            !words
+                .iter()
+                .any(|w| w.contains("+0.0 ") || w.ends_with("+0.0"))
+        );
+    }
+}
+#[test]
+fn unemployment_and_filled_posts_have_their_own_names() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = world(&content, "FIN", 0);
+    let words = panel(580.0, |ui| {
+        page(Economy::default()).show(ui, &content, &world);
+    });
+    let idle = world.population_of("FIN").idle();
+    expect(&words, &["out of work", "Posts filled"]);
+    expect(&words, &[&format!("{}.{}%", idle / 10, idle % 10)]);
+    assert!(!words.iter().any(|w| w.contains("at work") || w == "Staff"));
+}
 #[test]
 fn what_a_good_page_says_adds_up() {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -202,6 +279,13 @@ fn figures_are_short_and_plain() {
     assert_eq!(yearly(1025), "10.2%");
     assert_eq!(levels(40), "0.4");
     assert_eq!(levels(123_456), "1,235");
+    // Something small never reads as nothing.
+    assert_eq!(levels(0), "0");
+    assert!((1..100).all(|v| levels(v) != "0.0"));
+    assert_eq!(
+        (levels(4), levels(9), levels(10)),
+        ("0.04".into(), "0.09".into(), "0.1".into())
+    );
     assert_eq!(price_text(10_449), "104");
     let steel = eco_table().good("steel").unwrap();
     let tonne = eco_table().goods[steel].price;

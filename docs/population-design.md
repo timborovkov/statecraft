@@ -317,7 +317,10 @@ moves and weighing countries against each other. Between months the layer is sha
   recounted once on the first day.
 - Soldiers killed in battle leave the provinces in proportion to the soldiers and young adults who live there. One casualty in four is counted as dead.
 - Money sent home by people abroad raises living standards there. In the economy it is part of the balance with the
-  world and follows, by at most a tenth a month, how many live abroad and how well.
+  world and follows, by at most a tenth a month, how many live abroad and how well. The tables of 2000 list only the larger communities.
+  Where these are too few for the money that a country received, at $700 a head a year, the rest is counted as people who are
+  not listed: some 175 million lived outside the country of their birth (United Nations) and sent home some $120 billion
+  (World Bank). Without them the first few thousand emigrants of a small country multiplied what it received.
 - Neighbours answer visa bans, expulsions and forced labour with opinion, broken trade pacts and votes in
   organisations. A government whose citizens are barred bars the other side in return and opens again when that ends. Easy visas end
   where a law keeps nearly everybody out. When more than 25 (or 60) in a thousand people arrive within a year, governments

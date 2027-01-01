@@ -17,7 +17,7 @@ fn every_country_of_the_tables_is_complete() {
         content.countries.len(),
         15 + added_powers().count() + world_powers().count()
     );
-    assert_eq!(world_powers().count(), 150);
+    assert_eq!(world_powers().count(), 151);
     let gaps: Vec<String> = (content.countries.iter())
         .flat_map(|c| roster_gaps(&content, &c.id.0))
         .collect();
@@ -168,18 +168,43 @@ fn a_campaign_with_all_countries_finds_its_pack_again() {
 fn the_world_lives_through_two_unattended_years() {
     let content = content();
     let mut w = World::new(&content, id("NZL"), 2000).unwrap();
+    let sent = |w: &World| -> std::collections::BTreeMap<String, i64> {
+        let lands = &w.strategy.as_ref().unwrap().economy.lands;
+        (lands.iter().map(|(code, l)| (code.clone(), l.sent_home))).collect()
+    };
+    let mut before = std::collections::BTreeMap::new();
+    let mut tension = vec![];
     for quarter in 1..=8 {
         w.advance(&content, DaySpan::new(91)).unwrap();
         w.validate(&content).unwrap();
+        if quarter > 4 {
+            tension.push(w.strategy.as_ref().unwrap().tension);
+        }
+        if quarter == 1 {
+            before = sent(&w);
+        }
         if quarter == 4 {
             crate::played_world::governments_govern(&content, &w);
             crate::played_world::a_saved_campaign_goes_on(&content, &w);
         }
     }
     crate::played_world::governments_govern(&content, &w);
+    // What people abroad send home follows how many they are. In two years a wave of emigrants can
+    // more than double it in a poor country, but not in the world, and nowhere does it explode
+    // because the opening tables name no community abroad.
+    for (code, now) in sent(&w) {
+        let then = before[&code];
+        assert!(now <= then * 3, "{code}: {then} sent home, now {now}");
+    }
+    let all = |sent: &std::collections::BTreeMap<String, i64>| sent.values().sum::<i64>();
+    let (then, now) = (all(&before), all(&sent(&w)));
+    assert!(now <= then * 5 / 4, "{then} sent home, now {now}");
     let s = w.strategy.as_ref().unwrap();
     assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
-    assert!((5..=75).contains(&s.tension), "tension {}", s.tension);
+    // One shock, such as a war that ends in a nuclear standoff, may frighten the world for some
+    // weeks. It must not live on edge all year.
+    let usual = tension.iter().sum::<i32>() / tension.len() as i32;
+    assert!((5..=75).contains(&usual), "tension {tension:?}");
     let (mut quiet, mut desperate, mut broke) = (vec![], vec![], vec![]);
     for code in world_powers() {
         let c = &w.countries[&id(code)];
@@ -257,9 +282,77 @@ fn peoples_live_where_they_lived_in_2000() {
 
 #[test]
 fn stand_ins_for_real_figures_are_known_as_such() {
-    // Tonga's economy is raised to what the rules can count; Sweden's is published.
-    assert!(output_is_estimated("TON") && !output_is_estimated("SWE"));
-    assert!(debt_is_estimated("MLI") && !output_is_estimated("GBR"));
+    // Even the smallest economies stand as they were published; Iraq published no debt.
+    let content = content();
+    let of = |code: &str| content.country(&id(code)).unwrap();
+    assert!(!output_is_estimated(of("TON")) && !output_is_estimated(of("SWE")));
+    let owed = |code: &str| !debt_is_estimated(&content, &id(code));
+    assert!(!owed("IRQ") && owed("MLI") && owed("GBR"));
+    // An older save opened with a larger economy than the published one.
+    let mut raised = of("TON").clone();
+    raised.gdp = AnnualGdp::new(1_000).unwrap();
+    assert!(output_is_estimated(&raised));
+    let gdp = |code: &str| of(code).gdp.units();
+    assert_eq!(
+        (gdp("STP"), gdp("TON"), gdp("SWE") > 200_000),
+        (76, 205, true)
+    );
+}
+
+/// Sao Tome lived on 76 million dollars a year. A state that small still taxes, pays its
+/// way and stays valid from the first day.
+#[test]
+fn the_smallest_economies_run_a_state_of_their_real_size() {
+    let content = content();
+    let mut sizes: Vec<_> = (content.countries.iter())
+        .map(|c| (c.gdp.units(), c.id.clone()))
+        .collect();
+    sizes.sort();
+    let mut w = World::new(&content, sizes[0].1.clone(), 5).unwrap();
+    w.validate(&content).unwrap();
+    w.advance(&content, DaySpan::new(360)).unwrap();
+    w.validate(&content).unwrap();
+    let eco = &w.strategy.as_ref().unwrap().economy;
+    for (size, small) in &sizes[..12] {
+        let c = &w.countries[small];
+        let output = eco.lands[&small.0].flows.gdp * ECO_WEEKS / ECO_MILLION;
+        assert!(
+            (size / 2..=size * 2).contains(&output),
+            "{}: {output} after a year from {size}",
+            small.0
+        );
+        assert!(c.debt.0 >= 0 && c.approval > 0, "{}", small.0);
+        assert!(!w.in_default(small), "{} is in default", small.0);
+    }
+}
+
+/// The published debts stand in full, most of what poor countries owe at the low rates of
+/// states and development banks, and nobody goes under in the first months because of them.
+#[test]
+fn published_debts_open_in_full_and_can_be_borne() {
+    let content = content();
+    let mut w = World::new(&content, id("NZL"), 9).unwrap();
+    let share = |w: &World, code: &str| (w.debt_share(&content, &id(code)) + 50) / 100;
+    for code in world_powers() {
+        let published = credit_opening(&id(code)).debt;
+        assert!((share(&w, code) - published).abs() <= 2, "{code}");
+    }
+    // Deep in debt at low rates, and deep in debt at the market's.
+    for (code, least, most) in [("MRT", 50, 100), ("STP", 500, 400), ("BEL", 110, 800)] {
+        let size = content.country(&id(code)).unwrap().gdp.units();
+        let interest = w.yearly_interest(&id(code)) * 10_000 / size;
+        assert!(share(&w, code) >= least, "{code}: {}", share(&w, code));
+        assert!(interest <= most, "{code}: {interest} of ten thousand");
+    }
+    // Lenders do not count a loan that costs almost nothing at its face.
+    assert!(w.debt_burden(&content, &id("STP")) < w.debt_share(&content, &id("STP")) * 3 / 4);
+    assert_eq!(
+        w.debt_burden(&content, &id("BEL")),
+        w.debt_share(&content, &id("BEL"))
+    );
+    w.advance(&content, DaySpan::new(180)).unwrap();
+    let broke: Vec<&str> = world_powers().filter(|c| w.in_default(&id(c))).collect();
+    assert!(broke.is_empty(), "in default after half a year: {broke:?}");
 }
 
 #[test]

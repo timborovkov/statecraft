@@ -39,7 +39,8 @@ pub(in crate::grand) fn standing(ui: &mut Ui, world: &World, place: &str) -> Opt
     }
     let queue = e.lands.get(&p.land).map_or(&[][..], |l| &l.queue);
     let mut outcome = None;
-    let columns = if ui.available_width() >= 420.0 { 3 } else { 2 };
+    // Names such as "Fruit and vegetable farms" need some 190 points beside their figures.
+    let columns = (ui.available_width() / 260.0).clamp(1.0, 3.0) as usize;
     ui.spacing_mut().item_spacing.y = 3.0;
     grid(ui, &list, columns, |ui, b| {
         let k = b.info();

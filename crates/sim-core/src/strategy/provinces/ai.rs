@@ -5,6 +5,7 @@ use super::*;
 impl World {
     pub(in crate::strategy) fn provinces_ai(&mut self, content: &Content, id: &CountryId) {
         self.ai_province_setbacks(content, id);
+        self.rebuild_ai(content, id);
         let fighting = self.st().wars_of(id).next().is_some();
         if fighting {
             return;

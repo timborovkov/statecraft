@@ -45,7 +45,7 @@ impl World {
         let (mut weight, mut sum) = (0i64, 0i64);
         for id in &u.members {
             let w = match u.votes {
-                MoneyVotes::BySize => self.gdp(content, id) / 1000,
+                MoneyVotes::BySize => (self.gdp(content, id) / 1000).max(1),
                 MoneyVotes::Equal => 1,
             };
             weight += w;

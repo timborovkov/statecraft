@@ -15,6 +15,13 @@ Compared were: form of state, whom the government answers to, choice and powers 
 | South Korea | Emergency rule | Government alone for some weeks | Parliament consents | Article 76: emergency orders lapse at once without the assembly's approval. Article 77: the president must lift martial law when a majority of the assembly asks. The text sets no period in which the government may act alone. |
 | Egypt | Length of terms | Five years | Six years | Article 77: the president serves six years. In this regime the president decides who governs; the five years were those of the assembly (Article 92). |
 | Egypt | Emergency rule | Government alone, without limit | Parliament consents | Article 148: a state of emergency goes to the assembly within fifteen days for a decision, has a fixed length and is extended only with the assembly's approval. |
+| Russia, Ukraine | Government answers to | President and parliament | President above parliament | Russia, Articles 83 and 117, and [Ukraine in 1996](https://hrlibrary.umn.edu/research/ukraine-constitution.html), Article 106: the president can end the term of the government. The game always counted the presidential vote as decisive here |
+| Sri Lanka | Government answers to | President and parliament | President above parliament | [Article 47 before 2015](https://www.ft.lk/Opinion-and-Issues/Tenure-of-Prime-Minister-s-office-pre-19th-Amendment/44-653312): the president could remove the prime minister in writing |
+| Algeria | Government answers to | President and parliament | President above parliament | [Text of 1996](https://mjp.univ-perp.fr/constit/dz1996.htm): the president appoints and dismisses the head of government |
+| Iran | Government answers to | Religious authorities | Clergy, beside an elected president | Articles 99 and 114: voters elect a president. The game always held this vote |
+| United States | Choice of the head of state | Popular vote | Electoral college | Article II and the 12th and 23rd Amendments. The game always counted electors |
+
+The other semi-presidential countries share power in the game. Some of their presidents could also dismiss a cabinet in 2000; Taiwan, Armenia, Senegal and others were not checked against their texts, so they keep the usual value.
 
 ## Sources and remaining doubts
 
@@ -85,7 +92,7 @@ Articles of 31 further countries were entered straight from their texts, with th
 | Iraq | [Interim constitution of 1970](https://www.servat.unibe.ch/icl/iz01000_.html) | 3 to 8, 13, 16, 19 to 26, 37, 38, 41 to 45, 46, 47, 50 to 53, 56 to 58, 60, 62 to 67 | The translation read (ICL edition) does not include the changes of September 1995; the seven years come from news reports of that vote. The National Council debated drafts, but the Command Council could legislate alone, so one chamber overstates it. The text read mentions a Kurdish region without setting out its autonomy; "devolved" rests on the autonomy law of 1974, which was not opened. The text is silent on court review; Article 57 mentions capital punishment. Citizenship by descent and the rights are general knowledge. |
 | Yemen | [Constitution of 1991, as amended in 1994](https://al-bab.com/constitution-republic-yemen-1994) | 1 to 3, 5 to 7, 40 to 43, 46 to 52, 57, 61, 62, 64, 94, 95, 97, 98, 100, 104 to 107, 111, 119 to 130, 143, 151, 156, 158 | A translation was read. Article 97 lets the House dismiss the government by a majority, so the text is nearer to "both"; "president" follows the game's regime and the practice of the time. Article 151 gives the Supreme Court review of laws; limited review is entered because judges mostly deferred. The Consultative Council only advised and is not counted as a chamber. The election of 1999, citizenship by descent and the rights are general knowledge. |
 
-## Plain facts of the other 119 countries
+## Plain facts of the other 120 countries
 
 These countries have no full row. The articles below are entered from public lists as of 1 January 2000; everything else follows from the system of rule. The tables are in `PLAIN` in [build_constitution_data.py](../scripts/build_constitution_data.py).
 
@@ -95,7 +102,7 @@ These countries have no full row. The articles below are entered from public lis
 | Chambers | [CIA World Factbook 2000](https://www.gutenberg.org/ebooks/3672) and, for eight countries missing there, [2001](https://www.gutenberg.org/ebooks/27638) | Every country, by the chambers that sat. Councils that only advise a ruler are not counted. "Equal" means that the upper chamber can stop any law; that reading is a judgement |
 | Regions | Factbook 2000 | Seven federations and ten states with autonomous regions. The provinces of Madagascar existed only on paper |
 | Official religion | [List of state religions](https://en.wikipedia.org/wiki/State_religion) with the articles it quotes | Sweden is secular: its church left the state that day. Zambia's preamble names a Christian nation without a state church and stays secular. Religious law is entered where the text makes it the basis of all law |
-| Choice of the head of state | Factbook 2000 | Only where the usual way of the system is wrong |
+| Choice of the head of state | Factbook 2000 | Only where the usual way of the system is wrong. The administrator of East Timor was named by the United Nations, which the game shows as "by force or decree" |
 | Length of terms | Factbook 2000 and 2001; [Angola's constitution of 1992](https://www.servat.unibe.ch/icl/ao00000_.html) | Of the president, or of parliament where it decides who governs. Bosnia and Herzegovina voted every two years; the shortest term of the game is three |
 | Number of terms | [French collection of constitutions](https://mjp.univ-perp.fr/constit/constitintro.htm), [Constitute](https://www.constituteproject.org/), [Georgetown database](https://pdba.georgetown.edu/) and the encyclopedia entry on each office | "One term" also covers presidents who may stand again after a pause. Limits of three terms (Angola, Madagascar) have no value of their own. For Mozambique, Seychelles, Tunisia, Kyrgyzstan and Yugoslavia the text of 1999 was not found; they keep the usual entry |
 

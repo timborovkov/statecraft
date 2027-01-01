@@ -314,7 +314,7 @@ fn faith(land: &Land) -> &'static str {
     "Religious Communities"
 }
 pub(super) fn brief(land: &Land) -> PowerBrief {
-    let hard = land.tension + i32::from(land.wealth == 0) + i32::from(land.stat("debt_pct") > 100);
+    let hard = land.tension + i32::from(land.wealth == 0) + i32::from(land.debt_pct() > 100);
     let (appeal, first, plan) = match situation(land) {
         WorldSituation::Broken => (
             "A divided state whose authority has to be restored.",
@@ -357,7 +357,7 @@ pub(super) fn brief(land: &Land) -> PowerBrief {
             "Expand exports and extend public services",
         ),
     };
-    let debt = land.stat("debt_pct");
+    let debt = land.debt_pct();
     let prices = land.stat("inflation_bps");
     let second = if prices > 2500 {
         "High inflation reduces household incomes"

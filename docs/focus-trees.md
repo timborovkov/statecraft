@@ -77,7 +77,7 @@ whether a certain building is running.
 
 ## One structure for every country
 
-All 174 playable countries follow the same rules. None of them names a country.
+All 175 playable countries follow the same rules. None of them names a country.
 
 1. **The situation selects the parts.** Provinces, people, trade, neighbours, debt and the system of rule are
    scored for every government in the same way. The highest score brings its part, on the first day and again as

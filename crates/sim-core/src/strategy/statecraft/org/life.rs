@@ -74,12 +74,10 @@ impl World {
         }
         let next = if o.key == "eu" && o.members.len() == 15 {
             // The order the fifteen had agreed on.
-            const ORDER: [&str; 15] = [
-                "PRT", "FRA", "SWE", "BEL", "ESP", "DNK", "GRC", "ITA", "IRL", "NLD", "LUX", "GBR",
-                "AUT", "FIN", "DEU",
-            ];
-            let now = ORDER.iter().position(|c| Some(*c) == o.chair.as_deref());
-            now.map(|i| ORDER[(i + 1) % 15].to_string())
+            let now = CHAIR_ORDER
+                .iter()
+                .position(|c| Some(*c) == o.chair.as_deref());
+            now.map(|i| CHAIR_ORDER[(i + 1) % CHAIR_ORDER.len()].to_string())
                 .filter(|c| full.iter().any(|m| &m.code == c))
         } else {
             None
@@ -407,6 +405,25 @@ impl World {
             }
         }
     }
+    /// Chance in a thousand each month that a member outside the common currency adopts it.
+    /// One that is willing and already ties its own money to it is nearly there.
+    /// Asked only for countries in the background, whose money stays as it opened; a playable
+    /// country decides for itself.
+    fn org_coin_chance(&self, o: &Organisation, code: &str) -> i32 {
+        let eager = self.org_eagerness(o, code);
+        let tied = self.euro_union().is_some_and(|u| {
+            crate::strategy::currency_use(code).is_some_and(|c| {
+                c.arrangement.regime() == crate::strategy::CurrencyRegime::Peg
+                    && c.anchor.as_deref() == Some(u.code.as_str())
+            })
+        });
+        match eager {
+            0.. if tied => 90,
+            0.. => 14,
+            -6..0 => 6,
+            _ => 1,
+        }
+    }
     /// Things that tended to happen, as chances with conditions. Nothing is certain.
     fn org_tendencies(&mut self, content: &Content) {
         let union = self.euro_union().cloned();
@@ -448,16 +465,7 @@ impl World {
                 if !out || !waited || !steady {
                     continue;
                 }
-                let eager = self.org_eagerness(o, &m.code);
-                let chance = if m.code == "GRC" {
-                    90
-                } else if eager >= 0 {
-                    14
-                } else if eager >= -6 {
-                    6
-                } else {
-                    1
-                };
+                let chance = self.org_coin_chance(o, &m.code);
                 if self.roll(&format!("org-coin:{}", m.code), 1000) < chance {
                     adopted.push((o.id, m.code.clone()));
                 }
@@ -690,4 +698,47 @@ pub(super) fn theme_year(day: CampaignDay) -> i32 {
         .next()
         .and_then(|y| y.parse().ok())
         .unwrap_or(2000)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pact_lapses_on_the_day_both_are_members() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("USA".into()), 7).unwrap();
+        let [ireland, romania, india] = ["IRL", "ROU", "IND"].map(|c| CountryId(c.into()));
+        for partner in [&romania, &india] {
+            world.sign_pact(&ireland, partner, Pact::Nonaggression);
+            assert!(world.st().has_pact(&ireland, partner, Pact::Nonaggression));
+        }
+        let eu = world.sc().orgs.find("eu").unwrap().id;
+        world.org_enter(&content, eu, "ROU");
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let pact = |with| world.st().has_pact(&ireland, with, Pact::Nonaggression);
+        assert!(!pact(&romania));
+        assert!(pact(&india), "a pact with an outsider stays");
+    }
+    #[test]
+    fn a_willing_member_tied_to_the_common_money_adopts_it_soon() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let world = World::new(&content, CountryId("USA".into()), 7).unwrap();
+        let mut eu = world.sc().orgs.find("eu").unwrap().clone();
+        let chance = |o: &Organisation, code: &str| world.org_coin_chance(o, code);
+        // Greece wanted in and kept to a band; Denmark kept to one and wanted to stay out.
+        assert_eq!(chance(&eu, "GRC"), 90);
+        assert_eq!(chance(&eu, "DNK"), 1);
+        assert_eq!(chance(&eu, "SWE"), 1);
+        // In a union where nobody's wish is known, any willing country with tied money is
+        // as quick, and a willing one with money of its own is not.
+        eu.key.clear();
+        let states: Vec<String> = (content.strategy.as_ref().unwrap().minors.iter())
+            .map(|m| m.code.clone())
+            .collect();
+        let willing = |c: &&String| world.org_eagerness(&eu, c) >= 0;
+        let quick = (states.iter().filter(willing)).filter(|c| chance(&eu, c) == 90);
+        let slow = (states.iter().filter(willing)).filter(|c| chance(&eu, c) == 14);
+        assert!(quick.filter(|c| *c != "GRC").count() >= 2);
+        assert!(slow.count() >= 10);
+    }
 }

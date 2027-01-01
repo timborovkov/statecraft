@@ -38,8 +38,6 @@ const EMPTY_RESERVES: i64 = 80;
 const MOST_RESERVES: i64 = 6000;
 const LOWEST: i32 = 3000;
 const HIGHEST: i32 = 16_000;
-/// Money others keep in their own reserves. AUTHORED for the start of the campaign.
-pub(super) const TRUSTED_ISSUERS: [&str; 4] = ["USA", "DEU", "FRA", "JPN"];
 /// One unit is one unit of January 2000.
 pub const SAME_UNIT: i64 = 1_000_000;
 /// Room for a currency that lost three zeros several times over.
@@ -208,7 +206,6 @@ pub struct CurrencyOpening {
     pub reserves_source: CurrencySource,
 }
 use CurrencyRegime as R;
-use CurrencySource as C;
 pub(in crate::strategy) const fn currency_of(
     country: &'static str,
     controls: bool,
@@ -222,25 +219,6 @@ pub(in crate::strategy) const fn currency_of(
         reserves_source,
     }
 }
-/// Reserves were read on 23 December 2026 and rounded to a tenth of a percent of GDP.
-#[rustfmt::skip]
-pub const CURRENCY_OPENINGS: [CurrencyOpening; 15] = [
-    currency_of("BRA", false, 610, C::WorldBank),
-    currency_of("CHN", true, 1460, C::WorldBank),
-    currency_of("CUB", true, 300, C::Authored),
-    currency_of("DEU", false, 420, C::WorldBank),
-    currency_of("FRA", false, 460, C::WorldBank),
-    currency_of("GBR", false, 270, C::WorldBank),
-    currency_of("IND", true, 780, C::WorldBank),
-    currency_of("IRN", true, 800, C::Authored),
-    currency_of("JPN", false, 630, C::WorldBank),
-    currency_of("MMR", true, 390, C::WorldBank),
-    currency_of("PRK", true, 200, C::Authored),
-    currency_of("RUS", false, 630, C::WorldBank),
-    currency_of("SAU", false, 1130, C::WorldBank),
-    currency_of("USA", false, 140, C::WorldBank),
-    currency_of("ZAF", false, 490, C::WorldBank),
-];
 /// Every opening currency, those of later countries last.
 pub fn currency_openings() -> impl Iterator<Item = &'static CurrencyOpening> {
     static FIRST: &[CurrencyOpening] = &CURRENCY_OPENINGS;
@@ -334,13 +312,37 @@ impl World {
         unions.iter().find(|u| u.code == EURO)
     }
     /// Is this money others save in?
-    pub fn currency_trusted(&self, id: &CountryId) -> bool {
-        TRUSTED_ISSUERS.contains(&id.0.as_str())
-            && self.purse(id).rating >= 15
-            && self.purse(id).inflation < 800
-            || self
-                .currency_union_of(id)
-                .is_some_and(|u| u.tie.is_none() && u.trusted)
+    pub fn currency_trusted(&self, content: &Content, id: &CountryId) -> bool {
+        match self.currency_union_of(id) {
+            Some(u) => u.tie.is_none() && u.trusted,
+            None => {
+                self.purse(id).rating >= 15
+                    && self.purse(id).inflation < 800
+                    && self.world_saver(content, id)
+            }
+        }
+    }
+    /// Would the world lose money it saves in if this country gave up its own? True of its
+    /// own money, or of a shared one it stands for a fifth of.
+    pub(super) fn carries_savings(&self, content: &Content, id: &CountryId) -> bool {
+        match self.currency_union_of(id) {
+            Some(u) => {
+                let all: i64 = u.members.iter().map(|m| self.gdp(content, m)).sum();
+                u.tie.is_none() && u.trusted && self.gdp(content, id) * 5 >= all
+            }
+            None => self.world_saver(content, id),
+        }
+    }
+    /// Is the economy behind this country's own money large enough for the world to save
+    /// in it? The same share counts for a shared currency.
+    pub(super) fn world_saver(&self, content: &Content, id: &CountryId) -> bool {
+        if self.currency_union_of(id).is_some() {
+            return false;
+        }
+        let world: i64 = (self.fin().nations.keys())
+            .map(|c| self.gdp(content, c))
+            .sum();
+        self.gdp(content, id) * 100 > world * TRUSTED_SHARE
     }
     /// Reserves and a friend's promise together, in basis points of output.
     pub fn currency_cover(&self, content: &Content, id: &CountryId) -> i64 {
@@ -370,7 +372,7 @@ impl World {
             let better = m.trade - usual - self.fin().trade_drift;
             add("Trade with the world", (better * 2).clamp(-1500, 1500));
         }
-        let trusted = self.currency_trusted(id);
+        let trusted = self.currency_trusted(content, id);
         if !trusted {
             let cover = self.currency_cover(content, id);
             add(
@@ -536,7 +538,7 @@ impl World {
         let (mut weight, mut drift, mut prices) = (0i64, 0i64, 0i64);
         for id in &ids {
             let now = self.trade_share(content, id);
-            let w = self.gdp(content, id) / 1000;
+            let w = (self.gdp(content, id) / 1000).max(1);
             let p = self.purse_mut(id);
             let usual = p.money.usual_trade.get_or_insert(now);
             // People grow used to a new balance over some years.
@@ -675,7 +677,7 @@ impl World {
                 self.price_doubt(id),
             );
         }
-        if !self.currency_trusted(id) {
+        if !self.currency_trusted(content, id) {
             add("Nervous investors", self.fin().panic * (19 - p.rating) / 40);
         }
         if m.controls {
@@ -712,7 +714,7 @@ impl World {
             .map(|p| p.1)
             .sum();
         let goal = goal.clamp(0, 100);
-        let attacked = held && self.speculators_strike(id, dear);
+        let attacked = held && self.speculators_strike(content, id, dear);
         let m = self.coin_mut(id);
         let old = m.pressure;
         if attacked {
@@ -744,8 +746,8 @@ impl World {
         }
     }
     /// Now and then big traders bet against a rate they think is too good to last.
-    fn speculators_strike(&self, id: &CountryId, dear: i32) -> bool {
-        if self.currency_trusted(id) {
+    fn speculators_strike(&self, content: &Content, id: &CountryId, dear: i32) -> bool {
+        if self.currency_trusted(content, id) {
             return false;
         }
         let p = self.purse(id);
@@ -864,7 +866,7 @@ impl World {
         if !shared {
             out.push("You share no trade bloc with all its members.".into());
         }
-        if self.currency_trusted(id) {
+        if self.currency_trusted(content, id) {
             out.push("The world saves in your own money. It will not give that up.".into());
         }
         if self.euro_opt_out(id) {
@@ -978,5 +980,54 @@ impl World {
             &[id],
             &format!("{me} leaves the {title} and brings back its own money.{why}"),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_world_saves_in_the_money_of_whoever_has_grown_large() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("BRA".into()), 7).unwrap();
+        let id = |c: &str| CountryId(c.into());
+        for c in ["USA", "JPN", "DEU", "FRA"] {
+            assert!(world.currency_trusted(&content, &id(c)), "{c}");
+        }
+        let carries = |c: &str| world.carries_savings(&content, &id(c));
+        assert!(["USA", "JPN", "DEU", "FRA"].into_iter().all(carries));
+        assert!(!["FIN", "PRT", "GBR", "BRA"].into_iter().any(carries));
+        for c in ["BRA", "GBR", "CHN"] {
+            assert!(!world.currency_trusted(&content, &id(c)), "{c}");
+        }
+        let resize = |world: &mut World, c: &str, by: i64| {
+            let book = world.st_mut().economy.books.get_mut(c).unwrap();
+            book.grown = book.grown * by / 100;
+            let purse = world.purse_mut(&id(c));
+            (purse.rating, purse.inflation) = (17, 200);
+        };
+        resize(&mut world, "BRA", 1000);
+        resize(&mut world, "JPN", 20);
+        assert!(world.currency_trusted(&content, &id("BRA")));
+        assert!(!world.currency_trusted(&content, &id("JPN")));
+    }
+    #[test]
+    fn close_partners_look_to_the_euro_only_while_it_has_members() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("BRA".into()), 7).unwrap();
+        let free = |world: &World| -> Vec<CountryId> {
+            let ids = world.st().nations.keys();
+            ids.filter(|c| world.coin(c).tie.is_none() && world.usual_anchor(c) == EURO)
+                .filter(|c| currency_use(&c.0).and_then(|u| u.anchor.clone()).is_none())
+                .cloned()
+                .collect()
+        };
+        let near = free(&world);
+        assert!(!near.is_empty());
+        world.fin_mut().currency_unions.retain(|u| u.code != EURO);
+        for c in near {
+            assert_ne!(world.usual_anchor(&c), EURO, "{}", c.0);
+        }
     }
 }

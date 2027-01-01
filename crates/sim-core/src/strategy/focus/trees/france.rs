@@ -53,7 +53,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fra_cradle", SOC, "Family and Childcare Policy", "heart", 130, "Extend public childcare and health services for families.").any(&["fra_suburbs", "fra_faiths"])
             .gives(&[R::Law(S::UniversalCare), R::Gain(E::PublicMood, 1)]),
         focus("fra_quinquennat", STA, "Five-Year Presidency", "calendar", 90, "Align the presidential and parliamentary terms to avoid divided government.").all(&["open_government"]).not(&["fra_sixth"])
-            .open(&[C::Elected]).gives(&[R::Law(S::PresidentialRule), R::Wing(Wing::Centre, 5), R::Legitimacy(4)]),
+            .open(&[C::Elected]).gives(&[R::Law(S::PresidentialRule), R::Wing(Wing::Centre, 5), R::Legitimacy(4), R::Article(crate::strategy::Provision::TermFive)]),
         focus("fra_sixth", STA, "Sixth Republic", "scroll", 170, "Replace presidential government with a parliamentary system and proportional elections.").all(&["open_government"]).not(&["fra_quinquennat"])
             .open(&[C::Elected]).gives(&[R::Law(S::ParliamentaryRule), R::Law(S::ProportionalBallot), R::Wing(Wing::Reform, 6)]).lean(-10),
         focus("fra_regions", STA, "Decentralisation", "map", 130, "Transfer powers and budgets from Paris to the regions.").all(&["civil_service"])

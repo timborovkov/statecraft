@@ -1,4 +1,4 @@
-//! Monarchies among the countries built from the tables, on 1 January 2000.
+//! Monarchies on 1 January 2000.
 //!
 //! Reigning monarchs and heirs come from the CIA World Factbook 2000; the sources of the
 //! birth years are listed in `docs/world-countries.md`. Claims and respect are authored game values. Oman and
@@ -20,6 +20,58 @@ const fn crown(
         heirs,
     }
 }
+/// Those of the countries written by hand and of the largest others: birth years from the
+/// public biographies of the reigning families.
+pub(super) const CROWNS: &[OpeningCrown] = &[
+    crown(
+        "GBR",
+        "House of Windsor",
+        1926,
+        68,
+        &[(1948, 80), (1982, 90), (1984, 85)],
+    ),
+    crown(
+        "CAN",
+        "House of Windsor",
+        1926,
+        58,
+        &[(1948, 75), (1982, 85), (1984, 80)],
+    ),
+    crown("JPN", "Imperial House", 1933, 72, &[(1960, 95), (1965, 90)]),
+    crown("SAU", "House of Saud", 1921, 55, &[(1924, 80), (1928, 70)]),
+    crown(
+        "AUS",
+        "House of Windsor",
+        1926,
+        52,
+        &[(1948, 65), (1982, 80), (1984, 75)],
+    ),
+    crown(
+        "ESP",
+        "House of Bourbon",
+        1938,
+        74,
+        &[(1968, 88), (1963, 50)],
+    ),
+    crown(
+        "THA",
+        "House of Chakri",
+        1927,
+        90,
+        &[(1952, 60), (1955, 75)],
+    ),
+    crown("NPL", "House of Shah", 1945, 66, &[(1971, 82), (1978, 70)]),
+    // The rulers of the states take turns; the next in turn stand for the line here.
+    crown(
+        "MYS",
+        "Conference of Rulers",
+        1926,
+        64,
+        &[(1943, 88), (1962, 85)],
+    ),
+    crown("MAR", "Alaouite dynasty", 1963, 70, &[(1970, 80)]),
+];
+/// Those of the countries built from the tables.
 pub(super) const WORLD_CROWNS: &[OpeningCrown] = &[
     crown("ARE", "House of Nahyan", 1918, 84, &[(1948, 82)]),
     crown(
