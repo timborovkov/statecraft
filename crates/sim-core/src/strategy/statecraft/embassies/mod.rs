@@ -186,7 +186,7 @@ pub struct EmbassyReport {
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EmbassyState {
     /// Sorted by (a, b) with a < b. An absent pair keeps ordinary embassies.
-    pub links: Vec<Link>,
+    pub links: crate::Shared<Vec<Link>>,
     /// Sorted by owner, then state.
     pub regional: Vec<RegionalEmbassy>,
     /// Matters on the player's desk.
@@ -481,7 +481,7 @@ impl EmbassyState {
             }
         }
         Self {
-            links,
+            links: links.into(),
             ..Default::default()
         }
     }
