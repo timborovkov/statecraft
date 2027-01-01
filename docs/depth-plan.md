@@ -1,6 +1,6 @@
 # Deeper economy, technologies and focus trees: vision and plan
 
-**Proposal of 28 December 2026. Nothing on this page is built.** It says where goods, buildings, technologies and
+**Proposal of 28 December 2026.** Lines that begin with *Status* say which parts are built; the rest is not. It says where goods, buildings, technologies and
 focus trees should go, and in what order. What exists today is described in [the economy in play](economy.md),
 [economy design](economy-design.md), [industry and research](industry-and-research.md) and [focus trees](focus-trees.md).
 
@@ -289,6 +289,8 @@ product: "what do I still need for electric cars?" lists technologies, buildings
 | Everyone else | 138 | About 50 focuses, put together from modules | Modules by hand, combination by rule |
 
 A country can be moved up a tier later without changing anything else. Brazil is the first candidate.
+
+Status: the 28 regional plans have different skeletons and one mission chain each ([mission chains](focus-trees.md#mission-chains)), with named goods and buildings instead of the 14 groups. Know-how waits for wave A. Brazil stays among them for now and moves up first, after the eight.
 
 **Why not 300 focuses?** A focus takes 149 days on average, so a government that never rests finishes about 73 in thirty years.
 Forks close part of the tree. With 120 to 150 a player sees roughly half and has a reason to start again.

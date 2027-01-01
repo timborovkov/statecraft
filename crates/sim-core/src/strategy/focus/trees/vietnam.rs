@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     trunk: [
         local("Hanoi Budget Discipline", "Limit credit to state firms so that prices stay stable.", &[]),
         local("North-South Power Line", "Strengthen the line that joins northern dams and southern factories.", &[]),
-        local("Mekong Rice Surplus", "Improve mills and storage in one of the largest rice exporters.", &[R::Factory(Good::Grain)]),
+        local("Mekong Rice Surplus", "Improve mills and storage in one of the largest rice exporters.", &[R::Site("grain_farm", P::Usual, 25)]),
         local("Coffee, Shrimp and Shoes", "Help exporters to meet the standards of rich markets.", &[]),
         local("Village Accounts on Display", "Communes must show villagers how fees and land are used.", &[R::Unrest(-3)]),
         local("One Door for Permits", "One office handles papers that once needed ten stamps.", &[]),
@@ -29,15 +29,15 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("vnm_3", ECO, "The Enterprise Law", "briefcase", 140, "Let citizens register a company without asking an official for permission.").all(&["growth_compact"])
             .gives(&[R::EndSpirit("vnm_permits"), R::Gain(E::Income, 6), R::Group(G::Business, 6), R::Group(G::CivilService, -3)]).lean(14),
         focus("vnm_private", ECO, "Private Firms First", "storefront", 160, "Sell small state firms and lend to private ones on equal terms.").all(&["vnm_3"]).not(&["vnm_state"])
-            .gives(&[R::Law(S::SocialMarket), R::Factory(Good::Consumer), R::Gain(E::Income, 6), R::Loyalty(-5), R::Group(G::Labour, -4)]).lean(2),
+            .gives(&[R::Law(S::SocialMarket), R::Site("textile_mill", P::Usual, 25), R::Gain(E::Income, 6), R::Loyalty(-5), R::Group(G::Labour, -4)]).lean(2),
         focus("vnm_state", ECO, "Leading Role of State Firms", "factory", 160, "Group state firms into large corporations for ships, steel and coal.").all(&["vnm_3"]).not(&["vnm_private"])
-            .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Steel), R::Factory(Good::Coal), R::Loyalty(6), R::Letter("vnm_shipyard", 1500)]).lean(4),
+            .gives(&[R::Law(S::GuidedMarket), R::Site("steelworks", P::Usual, 25), R::Site("coal_mine", P::Usual, 25), R::Loyalty(6), R::Letter("vnm_shipyard", 1500)]).lean(4),
         focus("vnm_zones", ECO, "Industrial Parks", "buildings", 150, "Prepare land, power and ports for foreign makers of shoes and electronics.").any(&["vnm_private", "vnm_state"])
-            .gives(&[R::Factory(Good::Electronics), R::Gain(E::Income, 7), R::Gain(E::Cash, -20), R::Group(G::Farmers, -3)]).lean(6),
+            .gives(&[R::Site("electronics_works", P::Usual, 25), R::Gain(E::Income, 7), R::Gain(E::Cash, -20), R::Group(G::Farmers, -3)]).lean(6),
         focus("vnm_dam", ECO, "Great Dam in the North-West", "drop", 210, "Dam the Black River for power and move tens of thousands of hill people.").all(&["energy_security"]).not(&["vnm_gas"])
             .gives(&[R::Gain(E::EnergyCapacity, 11), R::Unrest(5), R::Gain(E::Cash, -40), R::Project("power_spine")]).lean(2),
         focus("vnm_gas", ECO, "Gas from the Southern Sea", "gas_pump", 170, "Pipe gas ashore with foreign partners and burn it in new plants.").all(&["energy_security"]).not(&["vnm_dam"])
-            .gives(&[R::Tech("combined_cycle"), R::Factory(Good::Gas), R::Gain(E::EnergyCapacity, 5), R::Toward("CHN", -4)]).lean(2),
+            .gives(&[R::Tech("combined_cycle"), R::Site("gas_field", P::Usual, 25), R::Gain(E::EnergyCapacity, 5), R::Toward("CHN", -4)]).lean(2),
         mission("vnm_workshop", ECO, "Export Growth", "package", "Reach five trade agreements while the country is at peace.").all(&["vnm_zones"])
             .needs(&[C::TradePartners(5), C::Peace]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
 
@@ -106,7 +106,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("vnm_chips", ECO, "From Assembly to Design", "cpu", 190, "Train engineers so that more than assembly remains in the country.").all(&["vnm_zones"]).needs(&[C::Finished(18)])
-            .gives(&[R::Tech("microelectronics"), R::Factory(Good::Electronics), R::Gain(E::Research, 3), R::Gain(E::Cash, -30)]).lean(6),
+            .gives(&[R::Tech("microelectronics"), R::Site("chip_works", P::Usual, 25), R::Gain(E::Research, 3), R::Gain(E::Cash, -30)]).lean(6),
         focus("vnm_banks", ECO, "Bad Loans Removed", "bank", 170, "Move the bad loans of the state banks to a separate company.").all(&["vnm_zones"]).needs(&[C::Finished(14)])
             .gives(&[R::Gain(E::Income, 8), R::Gain(E::Administration, 3), R::Gain(E::Cash, -30)]).lean(4),
         focus("vnm_delta", SOC, "Salt Water in the Delta", "waves", 180, "Store fresh water and change crops where the sea enters the Mekong delta.").any(&["vnm_students", "vnm_faith"]).needs(&[C::Finished(17)])

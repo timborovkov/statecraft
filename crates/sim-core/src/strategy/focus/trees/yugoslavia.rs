@@ -39,7 +39,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("srb_banks", ECO, "Frozen Savings Repaid", "vault", 160, "Pay back the foreign currency that families lost in the banks in 1991.").any(&["srb_market", "srb_workers", "srb_circle"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Legitimacy(6), R::Gain(E::Cash, -35)]).lean(4),
         focus("srb_farm_exports", ECO, "Food for Export", "package", 150, "Meet foreign rules for fruit, meat and grain and sell beyond the region.").all(&["export_offensive"])
-            .gives(&[R::Factory(Good::Grain), R::Gain(E::Income, 7), R::Toward("AUT", 4)]).lean(4),
+            .gives(&[R::Site("food_works", P::Usual, 25), R::Gain(E::Income, 7), R::Toward("AUT", 4)]).lean(4),
 
         focus("srb_refugees", SOC, "Papers for Refugees", "house", 140, "Give citizenship and homes to refugees from Croatia, Bosnia and Kosovo.").all(&["social_contract"])
             .gives(&[R::EndSpirit("srb_displaced"), R::Unrest(-4), R::Gain(E::Production, 1), R::Gain(E::Cash, -20)]).lean(12),
@@ -111,7 +111,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("srb_cars", ECO, "Partner for Kragujevac", "truck", 190, "Find a foreign partner for the car and arms town in central Serbia.").all(&["srb_banks"]).needs(&[C::Finished(14), C::Legitimacy(45)])
-            .gives(&[R::Factory(Good::Vehicles), R::Group(G::Labour, 6), R::Gain(E::Income, 5), R::Gain(E::Cash, -25)]).lean(4),
+            .gives(&[R::Site("car_works", P::Usual, 25), R::Group(G::Labour, 6), R::Gain(E::Income, 5), R::Gain(E::Cash, -25)]).lean(4),
         focus("srb_corridor", ECO, "Motorway and Rail Corridor", "path", 200, "Complete the route from Hungary to Greece and Bulgaria.").any(&["srb_banks", "srb_farm_exports"]).needs(&[C::Finished(17)])
             .gives(&[R::Tech("trunk_routes"), R::Gain(E::Income, 9), R::Toward("GRC", 4), R::Gain(E::Cash, -35)]).lean(4),
         focus("srb_emigrants", SOC, "Ties with the Diaspora", "envelope", 140, "Offer votes, bank accounts and research posts to citizens abroad.").all(&["srb_doctors"]).needs(&[C::Finished(13)])

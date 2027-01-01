@@ -14,7 +14,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Audit of Public Accounts", "Count the debts of ministries, hospitals and state firms in one ledger.", &[]),
         local("Island Power Cables", "Connect the islands to the mainland and replace their diesel plants.", &[]),
         local("Quality Marks for Farm Goods", "Bottle oil and pack cheese and fruit at home instead of selling in bulk.", &[R::Group(G::Farmers, 4)]),
-        local("Shipping and Tourism Credit", "Lend to ferry lines, yards and hotels that earn foreign currency.", &[R::Factory(Good::Services)]),
+        local("Shipping and Tourism Credit", "Lend to ferry lines, yards and hotels that earn foreign currency.", &[R::Site("shipyard", P::Usual, 20)]),
         local("Citizens' Service Centres", "One counter handles papers that now need visits to several offices.", &[]),
         local("Examinations for Public Posts", "Fill public posts by examination and not through a deputy's letter.", &[]),
         local("Minimum Pension Supplement", "Raise the lowest pensions, above all in villages.", &[]),

@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Repay the Rescue Loans", "Return the money borrowed from the International Monetary Fund ahead of schedule.", &[]),
         local("Secure Fuel Imports", "Safeguard supplies for a country that imports nearly all of its energy.", &[]),
         local("Support Rice Farmers", "Keep rice prices high at home to protect small farms.", &[R::Group(G::Farmers, 4)]),
-        local("Export Through Busan", "Expand container traffic and production of electronics for export.", &[R::Factory(Good::Electronics)]),
+        local("Export Through Busan", "Expand container traffic and production of electronics for export.", &[R::Site("electronics_works", P::Usual, 25)]),
         local("Open Press Conferences", "Answer journalists' questions that have not been agreed in advance.", &[]),
         local("Open Civil Service Exams", "Select officials through open and highly competitive examinations.", &[]),
         local("Support for the Unemployed", "Help those who lost their jobs in the financial crisis.", &[]),
@@ -45,11 +45,11 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("kor_champions", ECO, "Back the Conglomerates", "trophy", 110, "Support the largest groups with loans so that they can lead the recovery.").all(&["growth_compact"]).not(&["kor_1"])
             .gives(&[R::EndSpirit("kor_crash"), R::Law(S::NationalChampion), R::Gain(E::Production, 2), R::Group(G::Business, 8), R::Group(G::Civic, -6)]),
         focus("kor_chips", ECO, "Advanced Chip Factories", "cpu", 170, "Invest in the production of smaller and more powerful memory chips.").any(&["kor_1", "kor_champions"])
-            .gives(&[R::Factory(Good::Electronics), R::Factory(Good::Electronics), R::Tech("deep_submicron_chips")]).lean(12),
+            .gives(&[R::Site("chip_works", P::Usual, 35), R::Site("computer_works", P::Usual, 15), R::Tech("deep_submicron_chips")]).lean(12),
         focus("kor_3", ECO, "National Broadband", "wifi_high", 140, "Connect apartment blocks across the country to fast internet lines.").all(&["export_offensive"])
             .gives(&[R::Tech("broadband_networks"), R::Gain(E::Research, 3), R::Group(G::Professionals, 5)]).lean(14),
         focus("kor_ships", ECO, "Expand the Shipyards", "anchor", 160, "Increase capacity at the world's leading shipyards and the steelworks that supply them.").all(&["export_offensive"])
-            .gives(&[R::Factory(Good::Machinery), R::Factory(Good::Steel), R::Gain(E::Navy, 5)]).lean(8),
+            .gives(&[R::Site("shipyard", P::Coast, 35), R::Site("steelworks", P::Usual, 25), R::Gain(E::Navy, 5)]).lean(8),
         focus("kor_cards", ECO, "Promote Credit Cards", "receipt", 70, "Encourage spending on credit to revive demand, at the risk of high household debt.").all(&["export_offensive"])
             .gives(&[R::Gain(E::Cash, 35), R::Gain(E::Approval, 4), R::Letter("kor_cards", 900)]).lean(-6),
         focus("kor_open_rice", ECO, "Open the Rice Market", "grains", 140, "Allow more imported rice as trade rules require, against protest from farmers.").all(&["harvest_guarantee"]).not(&["kor_own_rice"])
@@ -79,7 +79,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("kor_two_hundred", WOR, "Family Reunions", "users_three", 110, "Arrange meetings between relatives separated since the Korean War.").all(&["kor_2"])
             .gives(&[R::Gain(E::Approval, 6), R::Gain(E::Prestige, 5), R::Heat(F::Korea, -6), R::Toward("PRK", 6)]).lean(8),
         focus("kor_zone", WOR, "A Joint Industrial Zone", "factory", 170, "Open factories in the North that combine southern capital with northern labour.").all(&["kor_two_hundred"])
-            .gives(&[R::Factory(Good::Consumer), R::Toward("PRK", 10), R::Talks(F::Korea, 10), R::Letter("kor_wire", 1300)]).lean(4),
+            .gives(&[R::Site("textile_mill", P::Usual, 25), R::Toward("PRK", 10), R::Talks(F::Korea, 10), R::Letter("kor_wire", 1300)]).lean(4),
         focus("kor_japan", WOR, "World Cup with Japan", "flag", 120, "Use the tournament to be shared in 2002 to improve relations with Tokyo.").all(&["summit_circuit"]).not(&["kor_rocks"])
             .gives(&[R::Toward("JPN", 15), R::Gain(E::Prestige, 5), R::Region("east_asia", 3), R::Party(-3)]).lean(8),
         focus("kor_rocks", WOR, "Assert the Dokdo Claim", "mountains", 70, "Strengthen the presence on the disputed islets, straining relations with Japan.").all(&["summit_circuit"]).not(&["kor_japan"])
@@ -98,7 +98,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("kor_guns_north", ARM, "Forces Facing the North", "target", 150, "Concentrate artillery and aircraft against the threat from the North.").all(&["joint_command"]).not(&["kor_blue_water"])
             .gives(&[R::Gain(E::Army, 12), R::Gain(E::Air, 5), R::Heat(F::Korea, 6), R::Doctrine(Doctrine::Firepower)]).lean(6),
         focus("kor_howitzers", ARM, "Export Howitzers", "truck", 160, "Build artillery for foreign customers with fast delivery and reliable service.").any(&["kor_own_command", "kor_shoulder"])
-            .gives(&[R::Factory(Good::Arms), R::Gain(E::Procurement, 6), R::Gain(E::Income, 4), R::Toward("TUR", 5)]).lean(8),
+            .gives(&[R::Site("tank_works", P::Usual, 25), R::Gain(E::Procurement, 6), R::Gain(E::Income, 4), R::Toward("TUR", 5)]).lean(8),
         focus("kor_shorter", ARM, "Shorter Military Service", "suitcase", 90, "Reduce service by two months, which is popular but leaves a smaller army.").any(&["kor_own_command", "kor_shoulder"])
             .gives(&[R::Gain(E::Approval, 6), R::Gain(E::Army, -4), R::Gain(E::PublicMood, 1), R::Group(G::Security, -4)]),
     ],
@@ -134,7 +134,7 @@ const LATE: FocusLate = FocusLate {
         focus("kor_stage", SOC, "Pop Music Exports", "music", 150, "Promote Korean pop groups to audiences in the Americas and beyond.").all(&["kor_soap_operas"]).needs(&[C::Finished(18)])
             .gives(&[R::Gain(E::Prestige, 10), R::Region("latin_america", 3), R::Gain(E::Income, 5), R::Toward("USA", 4)]).lean(10),
         focus("kor_batteries", ECO, "Electric Vehicle Batteries", "steering_wheel", 180, "Convert engine factories to batteries and electric cars, with some loss of jobs.").any(&["kor_chips", "kor_ships"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Factory(Good::Chemicals), R::Group(G::Labour, -3)]).lean(10),
+            .gives(&[R::Tech("grid_batteries"), R::Site("electrical_works", P::Usual, 25), R::Site("chemical_works", P::Usual, 25), R::Group(G::Labour, -3)]).lean(10),
         focus("kor_reactors", ECO, "Export Nuclear Reactors", "nuclear_plant", 200, "Build reactors at home and offer them to customers in the Middle East.").all(&["energy_security"]).not(&["kor_wind_sea"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::EnergyCapacity, 13), R::Region("middle_east", 3), R::Gain(E::Prestige, 4), R::Group(G::Civic, -5)]).lean(6),
         focus("kor_wind_sea", ECO, "Offshore Wind Power", "wind", 180, "Build wind farms off the south-west coast in agreement with local fishing communities.").all(&["energy_security"]).not(&["kor_reactors"]).needs(&[C::Finished(13)])

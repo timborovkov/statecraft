@@ -11,8 +11,8 @@ pub(super) const TREE: FocusTree = FocusTree {
     trunk: [
         local("Currency Stability", "Keep inflation low and build trust in the real after the 1999 currency crisis.", &[]),
         local("Backup Power Plants", "Build gas-fired plants to protect supply when drought limits hydropower.", &[R::Tech("combined_cycle")]),
-        local("Cerrado Farming", "Expand grain production on the savannah with soil treatment and research.", &[R::Factory(Good::Grain)]),
-        local("Regional Aircraft Exports", "Support sales of Brazilian regional jets to foreign airlines.", &[R::Factory(Good::Vehicles)]),
+        local("Cerrado Farming", "Expand grain production on the savannah with soil treatment and research.", &[R::Site("grain_farm", P::Usual, 25)]),
+        local("Regional Aircraft Exports", "Support sales of Brazilian regional jets to foreign airlines.", &[R::Site("aircraft_works", P::Usual, 25)]),
         local("Participatory Budgeting", "Let residents help decide local public spending.", &[]),
         local("Civil Service Recruitment", "Replace political patronage with open recruitment and professional staff.", &[]),
         local("School Grants", "Pay poor families a grant when their children attend school.", &[]),
@@ -35,25 +35,25 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("bra_land", SOC, "Land Reform", "tractor", 150, "Settle landless families on unused estates, against landowner resistance.").any(&["bra_1", "harvest_guarantee"]).not(&["bra_agribusiness"])
             .gives(&[R::Group(G::Farmers, 10), R::Unrest(-4), R::Group(G::Business, -7), R::Gain(E::FoodCapacity, 3)]),
         focus("bra_agribusiness", ECO, "Agribusiness Expansion", "tractor", 140, "Support large mechanised grain farms, despite environmental objections.").all(&["harvest_guarantee"]).not(&["bra_land"])
-            .gives(&[R::Tech("precision_farming"), R::Factory(Good::Grain), R::Factory(Good::Grain), R::Group(G::Business, 6), R::Group(G::Civic, -4)]),
+            .gives(&[R::Tech("precision_farming"), R::Site("ranch", P::Usual, 25), R::Site("food_works", P::Usual, 25), R::Group(G::Business, 6), R::Group(G::Civic, -4)]),
         focus("bra_games", SOC, "Rio Olympic Games", "trophy", 190, "Host the Games to gain prestige, at high public cost.").any(&["bra_hill_schools", "bra_2"]).needs(&[C::Prestige(42)])
             .gives(&[R::Gain(E::Prestige, 9), R::Gain(E::Cash, -45), R::World(3), R::Letter("bra_bus_fare", 400)]).lean(4),
         focus("bra_3", ECO, "Offshore Oil Fields", "lightning", 200, "Drill deep beneath the seabed off the Atlantic coast.").all(&["energy_security"])
-            .gives(&[R::Tech("horizontal_drilling"), R::Tech("deepwater_fields"), R::Factory(Good::Oil), R::Factory(Good::Oil)]).lean(8),
+            .gives(&[R::Tech("horizontal_drilling"), R::Tech("deepwater_fields"), R::Site("oil_field", P::Usual, 40), R::Site("shipyard", P::Usual, 25)]).lean(8),
         focus("bra_ethanol", ECO, "Ethanol Fuel", "gas_pump", 140, "Expand sugar-cane fuel for cars and support the chemical industry.").all(&["energy_security"])
-            .gives(&[R::Gain(E::EnergyCapacity, 5), R::Law(S::CleanAir), R::Factory(Good::Chemicals)]).lean(5),
+            .gives(&[R::Gain(E::EnergyCapacity, 5), R::Law(S::CleanAir), R::Site("sugar_estate", P::Usual, 25)]).lean(5),
         focus("bra_champions", ECO, "Development Bank Loans", "bank", 140, "Offer cheap credit to large steel and machinery firms, creating risks of favouritism.").all(&["growth_compact"]).not(&["bra_open_shop"])
-            .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Steel), R::Factory(Good::Machinery), R::Letter("bra_carwash", 1800)]),
+            .gives(&[R::Law(S::GuidedMarket), R::Site("steelworks", P::Usual, 25), R::Site("iron_mine", P::Usual, 25), R::Letter("bra_carwash", 1800)]),
         focus("bra_open_shop", ECO, "Privatisation and Open Trade", "storefront", 140, "Sell state companies and lower trade barriers, over union objections.").all(&["growth_compact"]).not(&["bra_champions"])
             .gives(&[R::Law(S::OpenTrade), R::Gain(E::Income, 12), R::Group(G::Labour, -7), R::Group(G::Business, 6)]),
         focus("bra_salt_fund", ECO, "Oil Education Fund", "vault", 170, "Save offshore oil income for schools and research.").all(&["bra_3"]).needs(&[C::Finished(13)])
             .gives(&[R::Spirit("bra_salt"), R::Gain(E::Research, 3)]),
-        mission("bra_breadbasket", ECO, "Grain and Oil Exports", "package", "Sell more grain and oil than you buy.").any(&["bra_agribusiness", "bra_land", "bra_3"])
-            .needs(&[C::Exports(Good::Grain), C::Exports(Good::Oil)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 4)]),
+        mission("bra_breadbasket", ECO, "Grain and Oil Exports", "package", "Sell more grain than you buy, and pump seven tenths of the oil the country uses.").any(&["bra_agribusiness", "bra_land", "bra_3"])
+            .needs(&[C::Exports(Good::Grain), C::Makes("oil", 70)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 4)]),
         focus("bra_forest", ECO, "Amazon Protection", "tree", 160, "Enforce limits on clearing with satellites and rangers, over farmers' objections.").all(&["listening_posts"]).not(&["bra_frontier"])
             .gives(&[R::Law(S::CleanAir), R::World(5), R::Gain(E::Prestige, 6), R::Group(G::Farmers, -5), R::Spirit("bra_green_giant")]).lean(5),
         focus("bra_frontier", ECO, "Amazon Roads and Mining", "truck", 140, "Open the forest to roads and mines, raising income and deforestation.").all(&["listening_posts"]).not(&["bra_forest"])
-            .gives(&[R::Law(S::ExtractFirst), R::Factory(Good::Metals), R::Gain(E::Income, 8), R::World(-5), R::Group(G::Civic, -7)]),
+            .gives(&[R::Law(S::ExtractFirst), R::Site("iron_mine", P::Usual, 25), R::Gain(E::Income, 8), R::World(-5), R::Group(G::Civic, -7)]),
         focus("bra_coalition", STA, "Coalition Bargaining", "handshake", 100, "Trade ministries for votes in Congress, at a cost in public trust.").all(&["open_government"]).not(&["bra_clean_hands"]).open(&[C::Elected])
             .gives(&[R::Gain(E::LegislativeSupport, 10), R::Legitimacy(-5), R::Wing(Wing::OldGuard, 6)]),
         focus("bra_clean_hands", STA, "Anti-Corruption Drive", "scales", 150, "Give prosecutors greater independence, even against allies in Congress.").all(&["open_government"]).not(&["bra_coalition"]).open(&[C::Elected])
@@ -79,13 +79,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("bra_portuguese", WOR, "Shared Language Ties", "book", 120, "Build closer ties with Angola and Mozambique through language and trade.").all(&["summit_circuit"])
             .gives(&[R::Foothold("AGO", 14), R::Foothold("MOZ", 14), R::Region("africa", 2)]),
         focus("bra_blue_amazon", ARM, "Atlantic Naval Expansion", "waves", 180, "Build ships to protect coastal waters and offshore resources.").all(&["joint_command"])
-            .gives(&[R::Gain(E::Navy, 12), R::Tech("missile_ships"), R::Factory(Good::Arms)]),
+            .gives(&[R::Gain(E::Navy, 12), R::Tech("missile_ships"), R::Site("shipyard", P::Usual, 25)]),
         focus("bra_peacekeepers", ARM, "Peacekeeping in Haiti", "peace", 130, "Send troops and aid to help stabilise Haiti.").all(&["force_review"]).not(&["bra_hard_border"])
             .gives(&[R::Foothold("HTI", 16), R::Gain(E::Prestige, 5), R::Gain(E::EnvoyEffect, 6)]).lean(8),
         focus("bra_hard_border", ARM, "Jungle Border Command", "barricade", 130, "Expand surveillance and troops along the remote northern and western borders.").all(&["force_review"]).not(&["bra_peacekeepers"])
             .gives(&[R::Gain(E::Army, 7), R::Service(B::Analysis, 8), R::Doctrine(Doctrine::Depth)]),
         focus("bra_fighter", ARM, "National Fighter Programme", "airplane", 200, "Build modern fighter aircraft with domestic industry.").any(&["bra_blue_amazon", "bra_hard_border", "bra_peacekeepers"]).needs(&[C::Finished(15)])
-            .gives(&[R::Gain(E::Air, 12), R::Factory(Good::Arms), R::Commander]),
+            .gives(&[R::Gain(E::Air, 12), R::Site("aircraft_works", P::Usual, 25), R::Commander]),
     ],
     spirits: &[
         spirit("bra_gap", "Severe Inequality", "scales", "A wide gap in income, housing and public services weakens confidence.", &[(E::PublicMood, -1)], End::Years(6)).opening(),

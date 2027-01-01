@@ -91,7 +91,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("nld_home", ARM, "Territorial Defence First", "shield", 130, "Keep the forces for alliance territory and end distant missions.").all(&["nld_inquiry"]).not(&["nld_missions"])
             .gives(&[R::Gain(E::Readiness, 8), R::Gain(E::Procurement, 7), R::Gain(E::Prestige, -4), R::Cohesion(2)]),
         focus("nld_fighter", ARM, "Successor to the F-16", "airplane", 190, "Choose a new fighter and win work on it for Dutch industry.").any(&["nld_missions", "nld_home"])
-            .gives(&[R::Gain(E::Air, 11), R::Toward("USA", 5), R::Factory(Good::Arms), R::Gain(E::Cash, -40)]),
+            .gives(&[R::Gain(E::Air, 11), R::Toward("USA", 5), R::Site("aircraft_works", P::Usual, 20), R::Gain(E::Cash, -40)]),
     ],
     spirits: &[
         spirit("nld_benefits", "Many on Disability Benefit", "aid", "Hundreds of thousands of people below pension age receive disability benefit.", &[(E::Income, -6)], End::Open).opening(),
@@ -109,7 +109,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("nld_chips", ECO, "Precision Machinery Cluster", "cpu", 190, "Train technicians and extend credit around the makers of chip machines.").all(&["nld_knowledge"]).needs(&[C::Finished(16)])
-            .gives(&[R::Factory(Good::Machinery), R::Tech("precision_engineering"), R::Gain(E::Research, 3)]).lean(6),
+            .gives(&[R::Site("machine_works", P::Usual, 30), R::Tech("precision_engineering"), R::Gain(E::Research, 3)]).lean(6),
         focus("nld_gas_end", ECO, "Life After Natural Gas", "gas_pump", 180, "Set a date for closing the northern field and insulate homes in its place.").any(&["nld_market_power", "nld_public_power"]).needs(&[C::Finished(20)])
             .gives(&[R::Law(S::GreenTransition), R::Gain(E::Income, -6), R::Legitimacy(6), R::Gain(E::EnergyCapacity, 5)]),
         focus("nld_pension_later", SOC, "Later State Pension", "hourglass", 160, "Raise the pension age with life expectancy, against union protest.").all(&["nld_care"]).not(&["nld_pension_funds"]).needs(&[C::Finished(15)])

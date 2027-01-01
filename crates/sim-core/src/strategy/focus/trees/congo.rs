@@ -14,7 +14,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("A Franc That Holds", "Stop printing money for soldiers' pay and end the fixed exchange rate.", &[]),
         local("Inga Turbines Repaired", "Repair the machines of the great dam, most of which stand still.", &[]),
         local("Cassava and River Barges", "Clear the river and feeder roads so that food reaches Kinshasa.", &[]),
-        local("Copper and Cobalt Shipments", "Get ore by rail to a port again, through Angola or Zambia.", &[R::Factory(Good::Metals)]),
+        local("Copper and Cobalt Shipments", "Get ore by rail to a port again, through Angola or Zambia.", &[R::Site("copper_mine", P::Usual, 25)]),
         local("Decrees Made Public", "Print every decree and let newspapers comment on it.", &[]),
         local("Payroll Without Ghosts", "Count teachers, clerks and soldiers and pay those who exist.", &[]),
         local("Vaccines Across Front Lines", "Agree on days without fighting so that children can be vaccinated.", &[]),
@@ -29,9 +29,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("cod_3", ECO, "Audit of Mining Contracts", "file_text", 150, "List who holds which mine, under what terms, and what was ever paid.").all(&["growth_compact"])
             .gives(&[R::EndSpirit("cod_plunder"), R::Gain(E::Income, 5), R::World(2), R::Loyalty(-3)]).lean(12),
         focus("cod_state_mines", ECO, "State Mining Company Rebuilt", "hammer", 180, "Repair the pits and smelters of Katanga under public ownership.").all(&["cod_3"]).not(&["cod_concessions", "cod_diggers"])
-            .gives(&[R::Law(S::StateMonopoly), R::Factory(Good::Metals), R::Group(G::Labour, 6), R::Gain(E::Cash, -35)]),
+            .gives(&[R::Law(S::StateMonopoly), R::Site("copper_mine", P::Usual, 25), R::Group(G::Labour, 6), R::Gain(E::Cash, -35)]),
         focus("cod_concessions", ECO, "Mines for Foreign Firms", "mountains", 140, "Offer long leases by tender in return for rail, power and royalties.").all(&["cod_3"]).not(&["cod_state_mines", "cod_diggers"])
-            .gives(&[R::Law(S::Concessions), R::Factory(Good::Metals), R::Gain(E::Cash, 30), R::Unrest(4), R::Group(G::Labour, -5)]).lean(4),
+            .gives(&[R::Law(S::Concessions), R::Site("metal_mine", P::Usual, 25), R::Gain(E::Cash, 30), R::Unrest(4), R::Group(G::Labour, -5)]).lean(4),
         focus("cod_diggers", ECO, "Licences for Small Miners", "users", 140, "Register the many who dig by hand and buy their stones at fair prices.").all(&["cod_3"]).not(&["cod_state_mines", "cod_concessions"])
             .gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Income, 5), R::Unrest(-4), R::Gain(E::Administration, -2)]).lean(2),
         focus("cod_certificates", ECO, "Certificates for Minerals", "seal", 160, "Tag diamonds and ore at the pit so that war cannot be paid with them.").any(&["cod_state_mines", "cod_concessions", "cod_diggers"])
@@ -77,8 +77,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Offer("ZWE", Pact::Alliance), R::Offer("AGO", Pact::Alliance), R::Gain(E::Income, -6), R::Toward("RWA", -7)]).lean(2),
         focus("cod_rwanda", WOR, "Settlement with Kigali", "signature", 180, "Disarm the Hutu militias in the east in return for a sealed border.").any(&["cod_all_out", "cod_allies_stay"])
             .gives(&[R::Toward("RWA", 12), R::Offer("RWA", Pact::Nonaggression), R::Talks(F::GreatLakes, 12), R::Party(-5)]).lean(4),
-        mission("cod_quiet", WOR, "The War Is Over", "peace", "See the war of the Great Lakes cool below twenty-five, or settled.").all(&["cod_2"])
-            .needs(&[C::Quiet(F::GreatLakes, 25), C::Peace]).gives(&[R::Legitimacy(8), R::Gain(E::Income, 11)]),
+        mission("cod_quiet", WOR, "The War Is Over", "peace", "See the war of the Great Lakes cool below thirty, or settled.").all(&["cod_2"])
+            .needs(&[C::Quiet(F::GreatLakes, 30), C::Peace]).gives(&[R::Legitimacy(8), R::Gain(E::Income, 11)]),
 
         focus("cod_merge", ARM, "Rebels Join the Army", "users_four", 170, "Mix government troops and rebels in new brigades with regular pay.").all(&["force_review"]).not(&["cod_guard"])
             .gives(&[R::Gain(E::Army, 7), R::Unrest(-6), R::Loyalty(-6), R::Gain(E::Combat, -3), R::Gain(E::Cash, -20)]).lean(4),
@@ -106,7 +106,7 @@ const LATE: FocusLate = FocusLate {
         focus("cod_grand_inga", ECO, "Grand Inga", "lightning", 220, "Plan the world's largest hydropower works with partners across Africa.").all(&["cod_certificates", "energy_security"]).needs(&[C::Finished(18), C::Peace])
             .gives(&[R::Gain(E::EnergyCapacity, 14), R::Toward("ZAF", 6), R::Gain(E::Cash, -50), R::Gain(E::Prestige, 5)]).lean(4),
         focus("cod_cobalt", ECO, "Refining at Home", "factory", 190, "Refine copper and cobalt in Katanga before they are exported.").any(&["cod_certificates", "cod_railway"]).needs(&[C::Finished(16)])
-            .gives(&[R::Factory(Good::Metals), R::Factory(Good::Chemicals), R::Gain(E::Income, 5), R::Gain(E::Cash, -30)]).lean(4),
+            .gives(&[R::Site("metal_mine", P::Usual, 25), R::Site("chemical_works", P::Usual, 25), R::Gain(E::Income, 5), R::Gain(E::Cash, -30)]).lean(4),
         focus("cod_forest", SOC, "Forest Kept Standing", "tree", 170, "Limit logging in the second largest rainforest and seek payment for it.").all(&["cod_return"]).not(&["cod_timber"]).needs(&[C::Finished(14)])
             .gives(&[R::Law(S::CleanAir), R::World(4), R::Gain(E::Prestige, 5), R::Group(G::Business, -4)]).lean(2),
         focus("cod_timber", SOC, "Logging Concessions", "truck", 150, "Lease forest to companies that build roads and pay per tree.").all(&["cod_return"]).not(&["cod_forest"]).needs(&[C::Finished(14)])

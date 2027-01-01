@@ -27,6 +27,8 @@ mod modules;
 mod orders;
 #[cfg(test)]
 mod part_checks;
+#[cfg(test)]
+mod reach;
 mod rewards;
 mod runtime;
 mod trees;
@@ -280,6 +282,53 @@ impl FocusTree {
         self.letters.iter().chain(self.late.letters)
     }
 }
+/// Where a focus hangs in the plan of one country.
+#[derive(Clone, Copy, Debug)]
+pub struct FocusMove {
+    pub id: &'static str,
+    pub limb: FocusLimb,
+    pub all: &'static [&'static str],
+    pub any: &'static [&'static str],
+}
+/// How a country arranges its plan: shared focuses it does without or keeps elsewhere, and a
+/// chain of missions of its own.
+#[derive(Clone, Copy, Debug)]
+pub struct FocusFrame {
+    pub country: &'static str,
+    /// A shared focus that is gone, and the one that later work now follows instead.
+    pub without: &'static [(&'static str, &'static str)],
+    pub moved: &'static [FocusMove],
+    pub chain: &'static [NationalFocus],
+}
+impl FocusFrame {
+    /// Puts a plan in this shape and hands back what fell out of it.
+    fn arrange(&self, focuses: &mut Vec<NationalFocus>) -> Vec<NationalFocus> {
+        let gone = |id: &str| self.without.iter().find(|(old, _)| *old == id);
+        let links = |ids: &'static [&'static str]| -> &'static [&'static str] {
+            if !ids.iter().any(|id| gone(id).is_some()) {
+                return ids;
+            }
+            let mut list: Vec<&'static str> = vec![];
+            for id in ids.iter().map(|id| gone(id).map_or(*id, |(_, new)| *new)) {
+                if !list.contains(&id) {
+                    list.push(id);
+                }
+            }
+            // Plans are built once and kept for good.
+            list.leak()
+        };
+        let retired = focuses.extract_if(.., |f| gone(f.id).is_some()).collect();
+        for f in focuses.iter_mut() {
+            f.all = links(f.all);
+            f.any = links(f.any);
+            if let Some(m) = self.moved.iter().find(|m| m.id == f.id) {
+                (f.limb, f.all, f.any) = (m.limb, m.all, m.any);
+            }
+        }
+        focuses.extend(self.chain);
+        retired
+    }
+}
 /// A plan ready for play: shared trunk and own focuses in one list.
 #[derive(Debug)]
 pub struct FocusPlan {
@@ -294,12 +343,17 @@ pub struct FocusPlan {
     homes: BTreeMap<&'static str, &'static FocusModule>,
     /// Missions that end after a time.
     timed: Vec<usize>,
+    /// Shared focuses the country does without. Campaigns from before that may have them
+    /// finished, at work or in line, so they keep their name and their rewards.
+    retired: Vec<NationalFocus>,
 }
 impl FocusPlan {
     /// Reads links, exclusions and depths out of a tree.
     pub fn build(tree: &'static FocusTree) -> Self {
         let mut focuses = trunk::localised(&tree.trunk);
         focuses.extend(tree.national());
+        let frame = trees::FRAMES.iter().find(|f| f.country == tree.country);
+        let retired = frame.map_or(vec![], |f| f.arrange(&mut focuses));
         let index: BTreeMap<_, _> = focuses.iter().enumerate().map(|(i, f)| (f.id, i)).collect();
         let rivals = focuses
             .iter()
@@ -340,6 +394,7 @@ impl FocusPlan {
             depth,
             homes: BTreeMap::new(),
             timed,
+            retired,
         }
     }
     /// The part a focus came with; nothing for what every plan of the country has.
@@ -350,7 +405,12 @@ impl FocusPlan {
         self.timed.iter().map(|i| &self.focuses[*i])
     }
     pub fn focus(&self, id: &str) -> Option<&NationalFocus> {
-        self.index.get(id).map(|i| &self.focuses[*i])
+        let gone = || self.retired.iter().find(|f| f.id == id);
+        self.index.get(id).map(|i| &self.focuses[*i]).or_else(gone)
+    }
+    /// Whether a focus is only known from campaigns that began before the plan changed.
+    pub fn is_retired(&self, id: &str) -> bool {
+        self.retired.iter().any(|f| f.id == id)
     }
     pub fn rivals(&self, id: &str) -> &[&'static str] {
         self.index.get(id).map_or(&[], |i| &self.rivals[*i])

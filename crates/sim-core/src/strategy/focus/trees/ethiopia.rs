@@ -33,7 +33,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("eth_land_title", ECO, "Land as Private Property", "file_text", 160, "Let farmers own, sell and mortgage their fields, against the constitution's rule.").all(&["eth_3"]).not(&["eth_state_land"])
             .gives(&[R::Law(S::LandMarket), R::Gain(E::Income, 8), R::Gain(E::Production, 1), R::Unrest(6), R::Loyalty(-4)]),
         focus("eth_factories", ECO, "Leather, Textiles and Cement", "factory", 170, "Guide public credit to a few industries that use local materials.").any(&["eth_state_land", "eth_land_title"])
-            .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Consumer), R::Gain(E::Income, 5), R::Gain(E::Cash, -20)]).lean(6),
+            .gives(&[R::Law(S::GuidedMarket), R::Site("textile_mill", P::Usual, 25), R::Gain(E::Income, 5), R::Gain(E::Cash, -20)]).lean(6),
         focus("eth_nile", ECO, "Dams on the Blue Nile", "drop", 210, "Plan large dams for power, although Egypt and Sudan object.").all(&["energy_security"]).not(&["eth_small_water"])
             .gives(&[R::Gain(E::EnergyCapacity, 12), R::Toward("EGY", -10), R::Toward("SDN", -5), R::Party(6), R::Gain(E::Cash, -45)]),
         focus("eth_small_water", ECO, "Small Dams and Irrigation", "waves", 160, "Build many small works and share plans with the states downstream.").all(&["energy_security"]).not(&["eth_nile"])
@@ -111,7 +111,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("eth_parks", ECO, "Industrial Parks", "buildings", 190, "Prepare land, power and customs for foreign clothing makers.").all(&["eth_factories"]).needs(&[C::Finished(17)])
-            .gives(&[R::Factory(Good::Consumer), R::Toward("CHN", 5), R::Gain(E::Income, 6), R::Gain(E::Cash, -30)]).lean(4),
+            .gives(&[R::Site("textile_mill", P::Usual, 40), R::Toward("CHN", 5), R::Gain(E::Income, 6), R::Gain(E::Cash, -30)]).lean(4),
         focus("eth_telecom", ECO, "Telephone Monopoly Opened", "device_mobile", 160, "License private networks beside the state company.").all(&["eth_factories"]).needs(&[C::Finished(14)])
             .gives(&[R::Gain(E::Cash, 30), R::Gain(E::Research, 2), R::Gain(E::Income, 5), R::Loyalty(-4)]),
         focus("eth_safety_net", SOC, "Food for Work Each Year", "grains", 160, "Give poor households work and food every lean season, not only in famine.").all(&["eth_school_all"]).needs(&[C::Finished(13)])

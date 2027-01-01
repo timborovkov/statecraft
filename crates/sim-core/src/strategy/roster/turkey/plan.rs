@@ -13,7 +13,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Stabilise the Lira", "Slow the rise in prices so that wages and savings keep their value.", &[]),
         local("Secure Winter Gas Supply", "Maintain imports and storage so that homes stay warm in winter.", &[]),
         local("Hazelnuts, Wheat and Tea", "Support the farm cooperatives behind Turkey's main export crops.", &[R::Group(G::Farmers, 4)]),
-        local("Textile Exports", "Expand the clothing and fabric industry that supplies European brands.", &[R::Factory(Good::Consumer)]),
+        local("Textile Exports", "Expand the clothing and fabric industry that supplies European brands.", &[R::Site("textile_mill", P::Usual, 25)]),
         local("Transparent Public Offices", "Redesign public offices so that citizens can follow how their requests are handled.", &[]),
         local("Merit-Based Recruitment", "Hire civil servants by examination instead of personal connections.", &[]),
         local("Neighbourhood Solidarity", "Support local associations that help poor families in the growing cities.", &[]),
@@ -30,19 +30,19 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("tur_bank_doctor", ECO, "The Bank Rescue Programme", "bank", 130, "Bring in an international economist, free the central bank and accept painful spending cuts.").all(&["tur_1"]).not(&["tur_own_way"])
             .gives(&[R::Law(S::IndependentBank), R::Gain(E::Income, 12), R::Gain(E::Approval, -6), R::Group(G::Labour, -5), R::Toward("USA", 4)]).lean(10),
         focus("tur_own_way", ECO, "A Home-Grown Recovery", "fist", 110, "Reject foreign lenders' conditions and support industry with state money instead.").all(&["tur_1"]).not(&["tur_bank_doctor"])
-            .gives(&[R::Law(S::GuidedMarket), R::Gain(E::Approval, 6), R::Gain(E::Cash, -35), R::Toward("USA", -5), R::Factory(Good::Consumer)]),
+            .gives(&[R::Law(S::GuidedMarket), R::Gain(E::Approval, 6), R::Gain(E::Cash, -35), R::Toward("USA", -5), R::Site("household_works", P::Usual, 25)]),
         focus("tur_2", ECO, "Industry in Anatolia", "factory", 160, "Support family firms in cities such as Kayseri that export furniture and machinery.").any(&["tur_bank_doctor", "tur_own_way"])
-            .gives(&[R::Spirit("tur_tigers"), R::Factory(Good::Machinery), R::Factory(Good::Consumer), R::Group(G::Business, 6)]).lean(10),
+            .gives(&[R::Spirit("tur_tigers"), R::Site("furniture_works", P::Usual, 25), R::Site("textile_mill", P::Usual, 25), R::Group(G::Business, 6)]).lean(10),
         focus("tur_cars", ECO, "Commercial Vehicle Exports", "truck", 170, "Build vans and lorries in Bursa for customers across Europe.").all(&["export_offensive"]).any(&["tur_2", "tur_bank_doctor"])
-            .gives(&[R::Factory(Good::Vehicles), R::Factory(Good::Steel), R::Offer("DEU", Pact::Trade)]),
+            .gives(&[R::Site("car_works", P::Usual, 25), R::Site("steelworks", P::Usual, 25), R::Offer("DEU", Pact::Trade)]),
         focus("tur_gap", ECO, "Dams on the Euphrates", "drop", 190, "Complete twenty-two dams for power and irrigation, despite flooded towns and foreign protest.").all(&["energy_security"]).not(&["tur_old_town"])
             .gives(&[R::Gain(E::EnergyCapacity, 9), R::Gain(E::FoodCapacity, 5), R::World(-3), R::Unrest(4)]).lean(4),
         focus("tur_old_town", ECO, "Protect Ancient Hasankeyf", "church", 120, "Cancel the dam that would flood an ancient town and invest in wind power instead.").all(&["energy_security"]).not(&["tur_gap"])
             .gives(&[R::Gain(E::Prestige, 5), R::Foothold("SYR", 8), R::Foothold("IRQ", 6), R::Group(G::Civic, 7), R::Tech("wind_farms")]),
         focus("tur_tunnel", ECO, "Rail Tunnel at the Bosphorus", "train", 210, "Connect the European and Asian railways under the strait, a slow and costly project.").any(&["tur_2", "tur_cars"]).needs(&[C::Finished(13)])
             .gives(&[R::Tech("high_speed_rail"), R::Gain(E::Income, 8), R::Gain(E::Prestige, 4), R::Gain(E::Cash, -30)]),
-        mission("tur_workshop", ECO, "Consumer Goods Exports", "gear_six", "Export consumer goods with an industry level of thirty-four.").all(&["tur_2"])
-            .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 34)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::InfluenceGain, 4)]),
+        mission("tur_workshop", ECO, "Consumer Goods Exports", "gear_six", "Export consumer goods with an industry level of thirty.").all(&["tur_2"])
+            .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 30)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::InfluenceGain, 4)]),
 
         focus("tur_quake", SOC, "Earthquake-Safe Housing", "house", 160, "Rebuild after the earthquake of August 1999, which killed about seventeen thousand people, and enforce building rules.").all(&["social_contract"])
             .gives(&[R::EndSpirit("tur_tents"), R::Gain(E::Administration, 4), R::Legitimacy(5), R::Gain(E::Cash, -30), R::Letter("tur_builders", 400)]).lean(14),
@@ -86,15 +86,15 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("AZE", 12), R::Foothold("GEO", 12), R::Gain(E::EnergyCapacity, 5), R::Gain(E::Income, 6), R::Heat(F::Caucasus, -6)]).lean(8),
         focus("tur_ararat", WOR, "Open the Armenian Border", "door_open", 130, "Reopen the railway at Kars and start talks, although Azerbaijan objects.").any(&["tur_seismic", "tur_mothers"])
             .gives(&[R::Foothold("ARM", 18), R::Foothold("AZE", -10), R::Talks(F::Caucasus, 16), R::Toward("FRA", 5), R::Group(G::Security, -4)]),
-        mission("tur_cousins", WOR, "Turkic States Summit", "users_three", "Hold three states of the former Soviet south in the sphere.").all(&["tur_3"])
-            .needs(&[C::Region("eurasia", 3)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Factory(Good::Services)]),
+        mission("tur_cousins", WOR, "Turkic States Summit", "users_three", "Hold a state of the former Soviet south in the sphere.").all(&["tur_3"])
+            .needs(&[C::Region("eurasia", 1)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Site("trade_centre", P::Usual, 25)]),
 
         focus("tur_mehmetcik", ARM, "Universal Conscription", "users", 100, "Keep eighteen months of service for all men to maintain a large army.").all(&["force_review"]).not(&["tur_professionals"])
             .gives(&[R::Law(S::NationalService), R::Gain(E::Army, 10), R::Legitimacy(3), R::Gain(E::Income, -4)]),
         focus("tur_professionals", ARM, "A Smaller Trained Army", "gear", 150, "Reduce the number of conscripts and invest in mobile, better trained units.").all(&["force_review"]).not(&["tur_mehmetcik"])
             .gives(&[R::Law(S::SelectiveService), R::Gain(E::Combat, 4), R::Gain(E::Army, -6), R::Doctrine(Doctrine::Manoeuvre)]),
         focus("tur_own_arms", ARM, "National Arms Industry", "rocket_launch", 180, "Produce more weapons at home so that a foreign embargo cannot stop supplies.").any(&["tur_mehmetcik", "tur_professionals"])
-            .gives(&[R::Factory(Good::Arms), R::Factory(Good::Arms), R::Gain(E::Procurement, 8)]).lean(8),
+            .gives(&[R::Site("arms_works", P::Usual, 25), R::Site("tank_works", P::Usual, 25), R::Gain(E::Procurement, 8)]).lean(8),
         focus("tur_ships", ARM, "Build Warships at Home", "anchor", 170, "Design and launch corvettes in Turkish shipyards to strengthen the navy.").all(&["joint_command", "tur_own_arms"]).needs(&[C::Finished(13)])
             .gives(&[R::Gain(E::Navy, 12), R::Gain(E::Prestige, 3)]),
         focus("tur_mountain_brigades", ARM, "Mountain Brigades", "mountains", 130, "Train units for operations in snow and high passes.").all(&["joint_command"])
@@ -118,7 +118,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("tur_drones", ARM, "National Drone Programme", "drone", 190, "Develop unmanned aircraft with young engineers and offer them for export.").all(&["tur_own_arms"]).needs(&[C::Finished(19)])
-            .gives(&[R::Tech("unmanned_aircraft"), R::Factory(Good::Arms), R::Spirit("tur_drone_sales"), R::Foothold("AZE", 6)]),
+            .gives(&[R::Tech("unmanned_aircraft"), R::Site("aircraft_works", P::Usual, 25), R::Spirit("tur_drone_sales"), R::Foothold("AZE", 6)]),
         focus("tur_airport", ECO, "A New Istanbul Airport", "airplane", 200, "Build one of the world's largest airports, at great expense and with difficult working conditions.").any(&["tur_tunnel", "tur_cars"]).not(&["tur_gardens"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5), R::Gain(E::Cash, -45), R::Group(G::Labour, -4)]),
         focus("tur_gardens", SOC, "Protect City Parks", "tree", 120, "Listen to residents and stop building on the last green spaces of the city centre.").any(&["tur_girls", "tur_criteria"]).not(&["tur_airport"]).needs(&[C::Finished(16), C::UnrestAbove(20)])

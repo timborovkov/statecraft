@@ -14,7 +14,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Pay Wages in Money", "End payment in goods and make sure public employees receive their wages in cash.", &[]),
         local("Metering at the Gas Border", "Measure gas deliveries accurately so that supply and debt can be agreed with Moscow.", &[]),
         local("Larger Grain Harvests", "Raise harvests on some of the most fertile soil in the world.", &[R::Group(G::Farmers, 4)]),
-        local("Steel for Export", "Increase output at the steelworks and ship more through the port of Mariupol.", &[R::Factory(Good::Steel)]),
+        local("Steel for Export", "Increase output at the steelworks and ship more through the port of Mariupol.", &[R::Site("steelworks", P::Usual, 25)]),
         local("Open Parliament Files", "Publish the full record of debates and decisions since independence in 1991.", &[]),
         local("Fewer Business Inspections", "Limit each firm to one yearly inspection so that small businesses face less harassment.", &[]),
         local("Factory Clinics and Schools", "Keep hospitals and camps running where the factories that owned them have closed.", &[]),
@@ -31,21 +31,21 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("ukr_cash_only", ECO, "Cash Payments for Energy", "lightning", 140, "End barter in the electricity market, raising revenue at the expense of well-connected firms.").all(&["ukr_1"]).not(&["ukr_barter"])
             .gives(&[R::Gain(E::Income, 12), R::Group(G::Business, -7), R::Legitimacy(4), R::Unrest(3)]).lean(12),
         focus("ukr_barter", ECO, "Tolerate Barter Trade", "swap", 90, "Let large firms settle debts in coal, steel and gas, which suits them but costs the state revenue.").all(&["ukr_1"]).not(&["ukr_cash_only"])
-            .gives(&[R::Group(G::Business, 9), R::Party(6), R::Gain(E::Income, -4), R::Legitimacy(-5), R::Factory(Good::Coal)]).lean(-10),
+            .gives(&[R::Group(G::Business, 9), R::Party(6), R::Gain(E::Income, -4), R::Legitimacy(-5), R::Site("coal_mine", P::Usual, 25)]).lean(-10),
         focus("ukr_3", ECO, "Break Up Collective Farms", "grains", 160, "Turn shares in the collective farms into real plots owned by the people who work them.").all(&["harvest_guarantee"])
             .gives(&[R::EndSpirit("ukr_kolkhoz"), R::Law(S::LandReform), R::Gain(E::FoodCapacity, 5), R::Group(G::Farmers, 4)]).lean(14),
         focus("ukr_family_fields", ECO, "Support Family Farms", "plant", 140, "Offer credit and machinery to small farmers who cannot borrow from commercial banks.").all(&["ukr_3"]).not(&["ukr_agroholding"])
             .gives(&[R::Group(G::Farmers, 9), R::Gain(E::PublicMood, 1), R::Gain(E::Cash, -18), R::Unrest(-3)]).lean(4),
         focus("ukr_agroholding", ECO, "Large Farm Companies", "tractor", 160, "Let companies lease vast fields for export crops, at the expense of small farmers.").all(&["ukr_3"]).not(&["ukr_family_fields"])
-            .gives(&[R::Factory(Good::Grain), R::Factory(Good::Grain), R::Gain(E::Income, 5), R::Group(G::Farmers, -6), R::Group(G::Business, 5)]).lean(4),
+            .gives(&[R::Site("grain_farm", P::Usual, 25), R::Site("food_works", P::Usual, 25), R::Gain(E::Income, 5), R::Group(G::Farmers, -6), R::Group(G::Business, 5)]).lean(4),
         focus("ukr_open_sale", ECO, "Open Privatisation", "gavel", 130, "Sell state firms at public auctions with open bidding for the highest price.").all(&["growth_compact"]).not(&["ukr_friendly_sale"])
             .gives(&[R::Gain(E::Cash, 60), R::Law(S::OpenRecords), R::Legitimacy(6), R::Group(G::Business, -6)]).lean(10),
         focus("ukr_friendly_sale", ECO, "Insider Privatisation", "briefcase", 80, "Sell state firms cheaply to allies of the government in return for political support.").all(&["growth_compact"]).not(&["ukr_open_sale"])
             .gives(&[R::Gain(E::Cash, 16), R::Group(G::Business, 10), R::Party(8), R::Legitimacy(-7)]).lean(-14),
         focus("ukr_rockets", ECO, "Commercial Rocket Launches", "rocket_launch", 180, "Use the rocket works at Dnipropetrovsk to launch satellites for foreign customers.").any(&["export_offensive", "ukr_open_sale"])
-            .gives(&[R::Tech("satellite_imaging"), R::Factory(Good::Electronics), R::Toward("USA", 4), R::Toward("BRA", 6), R::Gain(E::Prestige, 4)]).lean(6),
+            .gives(&[R::Tech("satellite_imaging"), R::Site("missile_works", P::Usual, 20), R::Toward("USA", 4), R::Toward("BRA", 6), R::Gain(E::Prestige, 4)]).lean(6),
         focus("ukr_big_plane", ECO, "Heavy Transport Aircraft", "airplane", 160, "Support the builders of the world's largest cargo aircraft and win new orders.").all(&["export_offensive"])
-            .gives(&[R::Factory(Good::Machinery), R::Gain(E::Prestige, 5), R::Gain(E::Air, 5), R::Gain(E::Cash, -20)]),
+            .gives(&[R::Site("aircraft_works", P::Usual, 25), R::Gain(E::Prestige, 5), R::Gain(E::Air, 5), R::Gain(E::Cash, -20)]),
         mission("ukr_granary", ECO, "Grain Export Drive", "grains", "Sell more grain than you buy, with an industry level of thirty.").all(&["ukr_3"])
             .needs(&[C::Exports(Good::Grain), C::Industry(Good::Grain, 30)]).gives(&[R::Gain(E::Income, 10), R::Region("north_africa", 3), R::Gain(E::InfluenceGain, 4)]),
 
@@ -89,15 +89,15 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::Income, 5), R::Gain(E::Navy, 4), R::Legitimacy(5), R::Toward("RUS", -4), R::Toward("USA", 4)]).lean(8),
         focus("ukr_posts", WOR, "Mark the Eastern Border", "map_pin", 160, "Survey and mark the long border with Russia, and equip the border guard.").any(&["ukr_lease", "ukr_west"])
             .gives(&[R::Gain(E::Readiness, 6), R::Law(S::ClosedBorders), R::Legitimacy(4), R::Toward("RUS", -3), R::Service(B::CounterIntelligence, 1)]).lean(10),
-        mission("ukr_middle_sea", WOR, "Leader of the Black Sea", "sailboat", "Hold two states of the former union in the sphere, and keep a friend in Ankara.").all(&["ukr_five_letters"])
-            .needs(&[C::Region("eurasia", 2), C::Friend("TUR", 40)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Factory(Good::Services)]),
+        mission("ukr_middle_sea", WOR, "Leader of the Black Sea", "sailboat", "Hold a state of the former union in the sphere, and keep a friend in Ankara.").all(&["ukr_five_letters"])
+            .needs(&[C::Region("eurasia", 1), C::Friend("TUR", 40)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Site("port", P::Coast, 20)]),
 
         focus("ukr_small_army", ARM, "A Smaller Volunteer Army", "gear", 150, "Sell surplus tanks and use the money to pay and train professional soldiers.").all(&["force_review"]).not(&["ukr_mass_army"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Combat, 5), R::Gain(E::Army, -7), R::Gain(E::Cash, 14), R::Doctrine(Doctrine::Manoeuvre)]).lean(6),
         focus("ukr_mass_army", ARM, "Keep a Mass Army", "engine", 110, "Maintain conscription and the large tank force, despite the cost to the economy.").all(&["force_review"]).not(&["ukr_small_army"])
             .gives(&[R::Law(S::NationalService), R::Gain(E::Army, 9), R::Doctrine(Doctrine::Depth), R::Gain(E::Income, -5)]).lean(4),
         focus("ukr_export_desk", ARM, "Controlled Arms Exports", "package", 130, "Account for the weapons left in Soviet depots and sell them only to approved buyers.").any(&["ukr_small_army", "ukr_mass_army"])
-            .gives(&[R::Factory(Good::Arms), R::Gain(E::Income, 5), R::World(3), R::Treaty("IND", D::Arms, D::Trade)]).lean(6),
+            .gives(&[R::Site("tank_works", P::Usual, 25), R::Gain(E::Income, 5), R::World(3), R::Treaty("IND", D::Arms, D::Trade)]).lean(6),
         focus("ukr_helmets", ARM, "Ukrainian Peacekeepers", "peace", 120, "Send transport aircraft and troops to United Nations missions abroad.").all(&["joint_command"])
             .gives(&[R::Commander, R::World(3), R::Region("africa", 2), R::Gain(E::Prestige, 4), R::Heat(F::Balkans, -5)]).lean(6),
     ],
@@ -119,7 +119,7 @@ pub(super) const TREE: FocusTree = FocusTree {
 const LATE: FocusLate = FocusLate {
     focuses: &[
         focus("ukr_code", ECO, "Software Industry", "device_mobile", 160, "Support young firms that write software for customers abroad.").any(&["ukr_rockets", "ukr_one_word", "ukr_two_words"]).needs(&[C::Finished(14)])
-            .gives(&[R::Tech("cloud_platforms"), R::Factory(Good::Services), R::Factory(Good::Electronics), R::Group(G::Professionals, 7)]),
+            .gives(&[R::Tech("cloud_platforms"), R::Site("software_house", P::Usual, 25), R::Site("electronics_works", P::Usual, 25), R::Group(G::Professionals, 7)]),
         focus("ukr_own_gas", ECO, "Gas Imports from the West", "gas_pump", 180, "Reverse the flow of pipelines to buy gas through Slovakia and rely less on Russia.").any(&["ukr_cash_only", "ukr_west"]).needs(&[C::Any(&[C::Cold("RUS", 0), C::Finished(15)])])
             .gives(&[R::Gain(E::EnergyCapacity, 7), R::Foothold("SVK", 7), R::Toward("DEU", 4), R::Toward("RUS", -6), R::Tech("horizontal_drilling")]),
         focus("ukr_town_money", STA, "Local Budgets", "coins", 170, "Let towns and villages keep part of their taxes to pay for local services.").any(&["ukr_rada", "ukr_prosecutor", "ukr_square"]).not(&["ukr_one_centre"]).needs(&[C::Finished(16)])
@@ -127,7 +127,7 @@ const LATE: FocusLate = FocusLate {
         focus("ukr_one_centre", STA, "Centralised Administration", "target", 130, "Manage the regions from Kyiv for faster decisions, at the risk of local discontent.").any(&["ukr_strong_hand", "ukr_drawer", "ukr_vertical"]).not(&["ukr_town_money"]).needs(&[C::Finished(16)])
             .gives(&[R::Law(S::CentralRule), R::Gain(E::Administration, 5), R::Loyalty(5), R::Unrest(5)]),
         focus("ukr_workshop_wings", ARM, "Domestic Drone Production", "drone", 170, "Turn small workshops into suppliers of reconnaissance aircraft for the army.").any(&["ukr_export_desk", "ukr_helmets"]).needs(&[C::Finished(19)])
-            .gives(&[R::Tech("unmanned_aircraft"), R::Factory(Good::Arms), R::Gain(E::Readiness, 6)]).lean(8),
+            .gives(&[R::Tech("unmanned_aircraft"), R::Site("aircraft_works", P::Usual, 25), R::Gain(E::Readiness, 6)]).lean(8),
         focus("ukr_hedgehogs", ARM, "Territorial Defence", "barricade", 180, "Train local volunteers to guard bridges and roads, at considerable cost.").any(&["ukr_posts", "ukr_mass_army"]).needs(&[C::Any(&[C::Cold("RUS", 0), C::TensionAbove(35)])])
             .gives(&[R::Gain(E::Army, 9), R::Doctrine(Doctrine::Depth), R::Spirit("ukr_territorial"), R::Gain(E::Cash, -26)]).lean(10),
         focus("ukr_phone_state", STA, "Digital Public Services", "device_mobile", 160, "Offer passports, licences and certificates online, with fewer offices and less corruption.").any(&["civil_service", "ukr_code"]).needs(&[C::Finished(23)])

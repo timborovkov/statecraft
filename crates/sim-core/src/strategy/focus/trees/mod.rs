@@ -18,6 +18,7 @@ mod egypt;
 mod ethiopia;
 #[path = "../../roster/finland/plan.rs"]
 mod finland;
+mod frames;
 mod france;
 mod germany;
 mod greece;
@@ -107,6 +108,7 @@ pub(super) mod short {
         }
     }
 }
+pub(super) use frames::FRAMES;
 /// Parts that a plan can be made of, and what opens where two of them meet.
 pub(super) use parts::{CROSSINGS, MODULES, heading};
 /// What the plan of a country built from the tables keeps whatever happens: the shared trunk

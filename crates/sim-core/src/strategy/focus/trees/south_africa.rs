@@ -12,7 +12,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Growth and Jobs Plan", "Control the budget while investing in jobs, despite union criticism.", &[]),
         local("Power Supply Plan", "Plan new generating capacity after official warnings of future shortages.", &[]),
         local("Farm Support and Reform", "Raise production while helping new farmers gain land and training.", &[R::Group(G::Farmers, 4)]),
-        local("Vehicle Exports", "Support car plants that sell to Europe and other foreign markets.", &[R::Factory(Good::Vehicles)]),
+        local("Vehicle Exports", "Support car plants that sell to Europe and other foreign markets.", &[R::Site("car_works", P::Usual, 25)]),
         local("Constitutional Court", "Protect the independence of the country's highest constitutional court.", &[R::Legitimacy(3)]),
         local("Unified Civil Service", "Complete the merger of separate apartheid-era administrations.", &[]),
         local("Public Housing Programme", "Build basic homes with water, sanitation and secure tenure.", &[]),
@@ -29,17 +29,17 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("zaf_open", ECO, "Open to Investment", "trend_up", 140, "Lower trade barriers and deregulate, over union objections.").all(&["zaf_1"]).not(&["zaf_developmental"])
             .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 12), R::Group(G::Labour, -8), R::Group(G::Business, 7)]),
         focus("zaf_developmental", ECO, "State-Led Development", "factory", 150, "Direct public credit and contracts towards steel, machinery and infrastructure.").all(&["zaf_1"]).not(&["zaf_open"])
-            .gives(&[R::Law(S::GuidedMarket), R::Factory(Good::Steel), R::Factory(Good::Machinery), R::Group(G::Labour, 6), R::Letter("zaf_brothers", 1800)]),
+            .gives(&[R::Law(S::GuidedMarket), R::Site("steelworks", P::Usual, 25), R::Site("machine_works", P::Usual, 25), R::Group(G::Labour, 6), R::Letter("zaf_brothers", 1800)]),
         focus("zaf_beneficiate", ECO, "Mineral Processing", "seal", 140, "Refine more gold, platinum and diamonds before export.").any(&["zaf_open", "zaf_developmental"])
-            .gives(&[R::Factory(Good::Consumer), R::Factory(Good::Metals), R::Tech("advanced_alloys")]),
+            .gives(&[R::Site("metal_mine", P::Usual, 25), R::Site("chemical_works", P::Usual, 25), R::Tech("advanced_alloys")]),
         focus("zaf_big_coal", ECO, "New Coal Power Stations", "factory", 190, "Build two large coal stations to secure supply, at high public cost.").all(&["energy_security"]).not(&["zaf_sun_plan"])
-            .gives(&[R::Gain(E::EnergyCapacity, 10), R::Factory(Good::Coal), R::Gain(E::Cash, -35), R::Group(G::Labour, 4)]),
+            .gives(&[R::Gain(E::EnergyCapacity, 10), R::Site("coal_power", P::Usual, 40), R::Gain(E::Cash, -35), R::Group(G::Labour, 4)]),
         focus("zaf_sun_plan", ECO, "Karoo Solar Power", "leaf", 170, "Build solar plants in the dry interior, despite concern among coal workers.").all(&["energy_security"]).not(&["zaf_big_coal"])
             .gives(&[R::Tech("cheap_solar"), R::Law(S::GreenTransition), R::Gain(E::EnergyCapacity, 5), R::Group(G::Labour, -4)]),
         focus("zaf_load_shedding", ECO, "End of Power Cuts", "lightning", 180, "Repair plants and transmission lines to end planned outages.").any(&["zaf_big_coal", "zaf_sun_plan"]).needs(&[C::EnergyBelow(85)])
             .gives(&[R::Gain(E::EnergyCapacity, 7), R::Project("power_spine"), R::Gain(E::PublicMood, 1)]),
         focus("zaf_gateway", ECO, "Gateway to Africa", "package", 170, "Support South African retailers, banks and services in continental markets.").any(&["zaf_beneficiate", "export_offensive"])
-            .gives(&[R::Region("africa", 4), R::Factory(Good::Services), R::Gain(E::Income, 6)]).lean(5),
+            .gives(&[R::Region("africa", 4), R::Site("airport", P::Usual, 20), R::Gain(E::Income, 6)]).lean(5),
         mission("zaf_metal_house", ECO, "Metal and Coal Exports", "stack", "Sell more metals and coal than you buy, with an industry level of twenty.").all(&["zaf_beneficiate"])
             .needs(&[C::Exports(Good::Metals), C::Industry(Good::Metals, 20)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
         focus("zaf_treat", SOC, "HIV Treatment Programme", "pill", 130, "Provide antiretroviral medicine through the public health system.").all(&["social_contract"]).not(&["zaf_denial"])
@@ -79,7 +79,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         mission("zaf_quiet_lakes", WOR, "Peace in the Great Lakes", "dove", "See the war of the Great Lakes cool below thirty, or settled.").all(&["zaf_3"])
             .needs(&[C::Quiet(F::GreatLakes, 30)]).gives(&[R::Gain(E::Prestige, 8), R::Gain(E::EnvoyEffect, 8), R::Region("africa", 3)]),
         mission("zaf_union", WOR, "Leadership in Africa", "map", "Hold eight African states in the sphere.").all(&["zaf_2"])
-            .needs(&[C::Region("africa", 8)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 5), R::Factory(Good::Services)]),
+            .needs(&[C::Region("africa", 8)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 5), R::Site("trade_centre", P::Usual, 25)]),
         focus("zaf_fifth_letter", WOR, "Emerging Powers", "plus", 160, "Offer trade agreements to China, India and Brazil.").any(&["zaf_quiet", "zaf_loud"]).needs(&[C::Friend("CHN", 15), C::Friend("IND", 30)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Offer("IND", Pact::Trade), R::Offer("BRA", Pact::Trade), R::Gain(E::Influence, 20)]),
         focus("zaf_no_bomb", ARM, "Nuclear Disarmament", "peace", 100, "Use South Africa's decision to dismantle its nuclear weapons to promote disarmament.").all(&["force_review"])

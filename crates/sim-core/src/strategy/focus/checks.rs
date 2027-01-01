@@ -855,3 +855,184 @@ fn a_damaged_brief_is_refused() {
     );
     assert!(world.focus_exchange(&content, &id, wrong).is_err());
 }
+
+/// The bare graph of a plan: what hangs from what, what excludes what and in which part it
+/// stands, without a single name. Plans with the same graph get the same text.
+fn skeleton(plan: &FocusPlan) -> Vec<String> {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let hash = |x: &(String, [String; 4])| {
+        let mut h = DefaultHasher::new();
+        x.hash(&mut h);
+        h.finish().to_string()
+    };
+    let mut marks: Vec<String> = plan
+        .focuses
+        .iter()
+        .map(|f| format!("{:?}{}{}", f.limb, f.is_mission(), f.within > 0))
+        .collect();
+    for _ in 0..6 {
+        let mark = |id: &str| {
+            let i = plan.focuses.iter().position(|f| f.id == id).unwrap();
+            marks[i].clone()
+        };
+        let sorted = |ids: &[&'static str]| {
+            let mut list: Vec<String> = ids.iter().map(|id| mark(id)).collect();
+            list.sort();
+            list.join(",")
+        };
+        let next: Vec<String> = plan
+            .focuses
+            .iter()
+            .map(|f| {
+                let all = [f.all, f.any, f.lost, plan.rivals(f.id)].map(&sorted);
+                hash(&(mark(f.id), all))
+            })
+            .collect();
+        marks = next;
+    }
+    marks.sort();
+    marks
+}
+
+/// One vocabulary for all 174 countries: a kind of condition or reward that only one of them
+/// could ever use would be a rule for that country in disguise.
+#[test]
+fn every_kind_of_condition_and_reward_serves_several_countries() {
+    fn kinds(c: &FocusCondition, out: &mut BTreeSet<String>) {
+        out.insert(kind(c));
+        if let FocusCondition::Any(list) = c {
+            list.iter().for_each(|c| kinds(c, out));
+        }
+    }
+    fn kind(x: &impl std::fmt::Debug) -> String {
+        let text = format!("{x:?}");
+        let end = text.find(['(', ' ']).unwrap_or(text.len());
+        text[..end].to_string()
+    }
+    let mut users: BTreeMap<String, BTreeSet<CountryId>> = BTreeMap::new();
+    let mut countries = BTreeSet::new();
+    for (id, plan) in own_plans().chain(part_plans()) {
+        let mut used = BTreeSet::new();
+        for f in &plan.focuses {
+            f.open
+                .iter()
+                .chain(f.needs)
+                .for_each(|c| kinds(c, &mut used));
+        }
+        for s in plan.tree.all_spirits() {
+            if let FocusSpiritEnd::While(c) = &s.end {
+                kinds(c, &mut used);
+            }
+        }
+        used.extend(every_reward(plan).iter().map(|(_, r)| kind(r)));
+        for k in used {
+            users.entry(k).or_default().insert(id.clone());
+        }
+        countries.insert(id);
+    }
+    assert_eq!(countries.len(), 174);
+    let alone: Vec<_> = users.iter().filter(|(_, l)| l.len() < 2).collect();
+    assert!(alone.is_empty(), "written for one country only: {alone:?}");
+}
+
+#[test]
+fn no_two_plans_have_the_same_skeleton() {
+    let mut shapes: BTreeMap<Vec<String>, CountryId> = BTreeMap::new();
+    let mut roots: BTreeMap<String, CountryId> = BTreeMap::new();
+    for (id, plan) in own_plans() {
+        if let Some(other) = shapes.insert(skeleton(plan), id.clone()) {
+            panic!("{id:?} and {other:?} have the same skeleton");
+        }
+        // Where the shared focuses stand differs too, apart from the great powers, whose
+        // plans are still to be written anew (#90, #95).
+        if !trees::FRAMES.iter().any(|f| f.country == id.0) {
+            continue;
+        }
+        let shared: Vec<_> = (plan.focuses.iter().filter(|f| f.shared))
+            .map(|f| (f.id, f.limb, f.all, f.any))
+            .collect();
+        if let Some(other) = roots.insert(format!("{shared:?}"), id.clone()) {
+            panic!("{id:?} and {other:?} arrange the shared focuses alike");
+        }
+    }
+    assert_eq!(roots.len(), trees::FRAMES.len());
+}
+
+#[test]
+fn every_frame_fits_its_tree_and_brings_a_chain_of_missions() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    let shared: BTreeSet<_> = trunk::ids().collect();
+    for frame in trees::FRAMES {
+        let id = CountryId(frame.country.into());
+        let plan = focus_plan(&id).unwrap();
+        for (old, new) in frame.without {
+            assert!(shared.contains(old) && plan.is_retired(old), "{id:?} {old}");
+            assert!(
+                !plan.is_retired(new) && plan.focus(new).is_some(),
+                "{id:?} {new}"
+            );
+            // A campaign from before may have it finished, and it can no longer be begun.
+            assert!(matches!(
+                world.focus_status(&content, &id, old),
+                FocusStatus::Closed(_)
+            ));
+        }
+        for m in frame.moved {
+            assert!(plan.focuses.iter().any(|f| f.id == m.id), "{id:?} {}", m.id);
+        }
+        let timed: Vec<_> = frame.chain.iter().filter(|f| f.within > 0).collect();
+        assert!(
+            frame.chain.iter().filter(|f| f.is_mission()).count() >= 2,
+            "{id:?}"
+        );
+        assert!(
+            !timed.is_empty(),
+            "{id:?} has no mission that can be missed"
+        );
+        for f in timed {
+            let second = frame.chain.iter().any(|o| o.lost == [f.id]);
+            assert!(second, "{id:?}: nothing follows when {} is missed", f.id);
+        }
+        // The chain is about named goods, not about the fourteen groups.
+        let goods = frame
+            .chain
+            .iter()
+            .flat_map(|f| f.needs)
+            .flat_map(|c| match c {
+                FocusCondition::Any(ways) => ways.iter(),
+                one => std::slice::from_ref(one).iter(),
+            })
+            .filter(|c| matches!(c, FocusCondition::Sells(..) | FocusCondition::Makes(..)));
+        assert!(goods.count() >= 2, "{id:?}");
+        for f in frame.chain.iter().filter(|f| f.is_mission()) {
+            let open = f
+                .needs
+                .iter()
+                .all(|c| world.focus_check(&content, &id, c).met);
+            assert!(!open, "{id:?}: {} is reached on the first day", f.id);
+            println!(
+                "{} {}: {} {:?}",
+                id.0,
+                f.id,
+                if open { "MET" } else { "open" },
+                f.needs
+                    .iter()
+                    .map(|c| world.focus_check(&content, &id, c))
+                    .map(|c| (c.text, c.progress))
+                    .collect::<Vec<_>>()
+            );
+        }
+    }
+    // The goods and buildings themselves are named, too.
+    for (id, plan) in own_plans().filter(|(id, _)| trees::FRAMES.iter().any(|f| f.country == id.0))
+    {
+        for f in &plan.focuses {
+            assert!(
+                !f.rewards().any(|r| matches!(r, FocusReward::Factory(_))),
+                "{id:?} {}",
+                f.id
+            );
+        }
+    }
+}

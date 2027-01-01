@@ -118,8 +118,8 @@ pub(super) const LIST: [FocusModule; 12] = [
             .gives(&[R::Toward("@near", 8), R::Unrest(-5), R::Region("europe", 3), R::Gain(E::Approval, -4)]).lean(4),
         focus("ee_seasonal", SOC, "Those Who Left for Work", "envelope", 120, "Offices abroad help citizens with contracts. Whole villages follow.").any(&["ee_west", "ee_between"])
             .gives(&[R::Gain(E::Income, 8), R::Gain(E::Approval, 3), R::Group(G::Professionals, -7)]),
-        mission("ee_anchor", WOR, "Firm Ground", "anchor", "Four trade agreements, and {near_name} is a friend.").all(&["ee_corridor"])
-            .needs(&[C::TradePartners(4), C::Friend("@near", 35)]).within(2500).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),
+        mission("ee_anchor", WOR, "Firm Ground", "anchor", "Four trade agreements. {near_name} is a friend, or no single power sells more than half of the gas.").all(&["ee_corridor"])
+            .needs(&[C::TradePartners(4), C::Any(&[C::Friend("@near", 35), C::ReliesBelow(Good::Gas, 50)])]).within(2500).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),
         focus("ee_waiting", STA, "The Waiting Room", "hourglass", 110, "The doors stay half open. A smaller programme for own strength replaces the great promise.").lost(&["ee_anchor"])
             .gives(&[R::Gain(E::Administration, 4), R::Gain(E::Income, 5), R::Legitimacy(-3)]).lean(8),
     ], &[]),

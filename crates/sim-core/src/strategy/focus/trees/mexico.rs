@@ -29,13 +29,13 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("mex_3", ECO, "Bank Rescue Settlement", "bank", 150, "Settle who pays for the bank rescue and publish the largest loans.").all(&["growth_compact"])
             .gives(&[R::EndSpirit("mex_rescue"), R::Gain(E::Approval, 3), R::Group(G::Business, -4)]).lean(12),
         focus("mex_oil_open", ECO, "Private Partners in Energy", "gas_pump", 170, "Let foreign firms drill and build plants beside the state company.").all(&["mex_3"]).not(&["mex_oil_state"])
-            .gives(&[R::Law(S::Concessions), R::Factory(Good::Oil), R::Gain(E::Income, 7), R::Unrest(5), R::Toward("USA", 4)]).lean(2),
+            .gives(&[R::Law(S::Concessions), R::Site("oil_field", P::Usual, 25), R::Gain(E::Income, 7), R::Unrest(5), R::Toward("USA", 4)]).lean(2),
         focus("mex_oil_state", ECO, "Investment in the State Firm", "drop", 170, "Leave more profit with the oil company for wells and refineries.").all(&["mex_3"]).not(&["mex_oil_open"])
-            .gives(&[R::Law(S::StateMonopoly), R::Factory(Good::Oil), R::Factory(Good::Chemicals), R::Gain(E::Income, -6), R::Group(G::Labour, 5)]).lean(2),
+            .gives(&[R::Law(S::StateMonopoly), R::Site("oil_field", P::Usual, 25), R::Site("refinery", P::Usual, 25), R::Gain(E::Income, -6), R::Group(G::Labour, 5)]).lean(2),
         focus("mex_taxes", ECO, "Broader Tax Base", "receipt", 160, "Tax untaxed goods and large incomes so that oil pays less of the budget.").any(&["mex_oil_open", "mex_oil_state"])
             .gives(&[R::Gain(E::Income, 11), R::Gain(E::Approval, -6), R::Gain(E::Administration, 3)]).lean(4),
         focus("mex_border_plants", ECO, "Border Assembly Plants", "factory", 140, "Extend tax relief for plants that assemble goods for the north.").all(&["export_offensive"]).not(&["mex_inland"])
-            .gives(&[R::Factory(Good::Consumer), R::Gain(E::Income, 7), R::Group(G::Labour, -4), R::Toward("USA", 3)]).lean(2),
+            .gives(&[R::Site("electronics_works", P::Usual, 25), R::Gain(E::Income, 7), R::Group(G::Labour, -4), R::Toward("USA", 3)]).lean(2),
         focus("mex_inland", ECO, "Industry for the South", "train", 180, "Build roads, rail and ports across the Isthmus of Tehuantepec.").all(&["export_offensive"]).not(&["mex_border_plants"])
             .gives(&[R::Project("rail_network"), R::Gain(E::Income, 5), R::Unrest(-4), R::Gain(E::Cash, -30)]),
 
