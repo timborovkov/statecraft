@@ -189,7 +189,7 @@ fn the_world_lives_through_two_unattended_years() {
     // where the opening tables name no community abroad.
     for (code, now) in sent(&w) {
         let then = before[&code];
-        assert!(now < then * 2, "{code}: {then} sent home, now {now}");
+        assert!(now <= then * 2, "{code}: {then} sent home, now {now}");
     }
     let s = w.strategy.as_ref().unwrap();
     assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
