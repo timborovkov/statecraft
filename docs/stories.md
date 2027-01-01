@@ -97,8 +97,8 @@ needed and the speed are authored.
 A story or recurring occasion comes only if fewer than four cards came in the last 365 days, and at
 least 80 days after the last card. In the first year of a war or crisis, and during an uprising, the limits are
 two cards and 170 days, and new stories begin a third as often. After that the ordinary
-pace returns, however long the trouble lasts. Cards about a disaster or an epidemic do not wait for
-room, but they count, so the next story comes later. A national story
+pace returns, however long the trouble lasts. Cards about [disasters and epidemics](shocks.md#answering)
+have their own limit and do not count here. A national story
 is told once per campaign. A shared one can begin again after nine years at the earliest.
 
 ## The stories
@@ -155,16 +155,31 @@ campaigns that answer every card and prints how many cards came, how many were d
 world fared. Set `STORY_LIST=1` to list them.
 
 One game with seed 2000 for each government. *Before* is from the time without stories, for the United
-States, Russia, India, Saudi Arabia and Cuba. *Now* leaves India out:
+States, Russia, India, Saudi Arabia and Cuba. *Now* leaves India and China out:
 
 | Measured | 10 years before | 10 years now | 30 years before | 30 years now |
 |---|---|---|---|---|
-| Cards | 64 | 32–35 | 178 | 89–98 |
-| Different cards | 24–27 | 31–35 | 25–28 | 65–79 |
+| Cards | 64 | 32–35 | 178 | 89–100 |
+| Different cards | 24–27 | 31–35 | 25–28 | 66–81 |
 | Closest repeat | 435–525 days | one after 259 days | 405–480 days | one after 259 days, others 3036–3469 days |
 
-Every [disaster](shocks.md) counts as a different card. In India disasters fill most of the desk: more than
-100 cards in thirty years, which leave little room for stories.
+Every [disaster](shocks.md) counts as a different card. While each one of the third size brought a card and
+took the room of a story, they filled the desk in India and China. The same seeds before and after disasters were
+measured against the size of the country and given a limit of their own. Papers wait without stopping the clock:
+
+| Campaign, 30 years | Cards | Disasters | Epidemics | Stories | Other | Papers that wait | Most from nature in a year |
+|---|---|---|---|---|---|---|---|
+| India, seed 7 | 158 → 110 | 121 → 8 | 8 → 10 | 28 → 82 | 1 → 10 | 0 → 114 | 11 → 2 |
+| China, seed 7 | 149 → 110 | 103 → 9 | 10 → 8 | 35 → 85 | 1 → 8 | 0 → 95 | 11 → 2 |
+| India, seed 2000 | 184 → 109 | 163 → 14 | 7 → 5 | 14 → 79 | 0 → 11 | 0 → 149 | 12 → 2 |
+| China, seed 2000 | 151 → 103 | 128 → 11 | 3 → 7 | 17 → 72 | 3 → 13 | 0 → 113 | 10 → 3 |
+| United States, seed 2000 | 94 → 100 | 3 → 1 | 3 → 4 | 76 → 80 | 12 → 15 | 0 → 2 | 2 → 2 |
+| Russia, seed 2000 | 98 → 101 | 6 → 3 | 4 → 5 | 73 → 69 | 15 → 24 | 0 → 3 | 2 → 2 |
+| Saudi Arabia, seed 2000 | 95 → 92 | 4 → 4 | 2 → 3 | 65 → 66 | 24 → 19 | 0 → 0 | 2 → 2 |
+| Cuba, seed 2000 | 89 → 92 | 11 → 8 | 2 → 2 | 63 → 64 | 13 → 18 | 0 → 3 | 2 → 2 |
+
+Two cards a year is the rule. China's third was for full hospitals in an epidemic, which always stop
+the clock.
 
 These are single idle campaigns, not limits. Average approval, output, cash and debt stay close to
 their earlier values. World tension runs a few points higher over the first ten years.

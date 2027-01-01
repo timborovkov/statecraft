@@ -146,18 +146,34 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
         );
     }
     let papers = decisions::tray(content, world);
-    if let Some(first) = papers.first() {
+    // One alert for the whole tray. A paper that costs something when it lapses leads it.
+    let grave = papers.iter().filter(|p| p.grave).count();
+    if let Some(first) = papers.iter().find(|p| p.grave).or(papers.first()) {
         let more = match papers.len() {
             1 => String::new(),
             2 => " One more paper waits.".into(),
             n => format!(" {} more papers wait.", n - 1),
         };
+        let silence = if first.grave {
+            " If you do not answer, nothing is done."
+        } else {
+            ""
+        };
+        let (icon, color) = if first.grave {
+            ("warning", WARN)
+        } else {
+            ("stack", INFO)
+        };
         add(
-            "stack",
-            INFO,
-            "Papers that can wait".into(),
+            icon,
+            color,
+            match grave {
+                0 => "Papers that can wait".into(),
+                1 => format!("Decide: {}", first.title),
+                n => format!("Decide on {n} matters at home"),
+            },
             format!(
-                "{}: {} left to answer.{more}",
+                "{}: {} left to answer.{silence}{more}",
                 first.title,
                 span(days_left(world, first.expires))
             ),

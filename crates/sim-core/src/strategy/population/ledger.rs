@@ -89,10 +89,10 @@ impl World {
     /// Take what people abroad send home, and how strongly countries draw others, as they are
     /// on the first day.
     fn measure_abroad(&self, pop: &mut PopulationState) {
-        for (code, sent) in abroad::money_home(pop) {
-            if let Some(book) = pop.countries.get_mut(&code) {
-                (book.sent, book.first_sent) = (sent, sent);
-            }
+        let mut listed = abroad::money_home(pop);
+        for (code, book) in &mut pop.countries {
+            let sent = listed.remove(code).unwrap_or(0) + book.unlisted;
+            (book.sent, book.first_sent) = (sent, sent);
         }
         self.measure_migration(pop);
     }
@@ -101,6 +101,7 @@ impl World {
         let mut pop = std::mem::take(&mut self.st_mut().population);
         let hard = self.hardships(&pop);
         pop.adopt_economy(eco, &hard);
+        pop.count_unlisted(eco);
         self.measure_abroad(&mut pop);
         self.st_mut().population = pop;
         self.settle_opening_movements();

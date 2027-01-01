@@ -212,8 +212,10 @@ impl Provinces {
                 });
             });
         });
+        let repair = devastation::section(ui, content, world, &profile.id);
         population::province(ui, world, &profile.id);
-        let mut outcome = cities::section(ui, content, world, &profile.id, &mut self.naming);
+        let cities = cities::section(ui, content, world, &profile.id, &mut self.naming);
+        let mut outcome = repair.or(cities);
         theme::section(ui, "Known for");
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
@@ -903,6 +905,7 @@ impl Lens {
                 | Self::Movements
                 | Self::Hazards
                 | Self::Outbreak
+                | Self::Devastation
         )
     }
 }
@@ -939,6 +942,9 @@ pub fn fills(lens: Lens, world: &World) -> BTreeMap<&'static str, Color32> {
     }
     if matches!(lens, Lens::Hazards | Lens::Outbreak) {
         return shocks::fills(lens, world);
+    }
+    if lens == Lens::Devastation {
+        return devastation::fills(world);
     }
     if lens == Lens::Movements {
         return movements::fills(world);
@@ -1059,6 +1065,7 @@ pub fn map_notes(
         ));
     }
     out.extend(rebellion::map_notes(content, world, id));
+    out.extend(devastation::map_notes(world, id));
     out.extend(shocks::map_notes(world, id));
     out.extend(movements::map_notes(world, id));
     if p.holder != profile.country.0 && p.holder != id {

@@ -35,6 +35,7 @@ pub enum Lens {
     Moves,
     Hazards,
     Outbreak,
+    Devastation,
 }
 /// How one country is drawn; stripes mark a contest or a second owner.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -84,6 +85,7 @@ impl Lens {
         Self::Moves,
         Self::Hazards,
         Self::Outbreak,
+        Self::Devastation,
     ];
     pub fn title(self) -> &'static str {
         match self {
@@ -119,6 +121,7 @@ impl Lens {
             Self::Moves => "Net migration",
             Self::Hazards => "Natural hazards",
             Self::Outbreak => "Epidemics",
+            Self::Devastation => "Devastation",
         }
     }
     pub fn icon(self) -> &'static str {
@@ -155,6 +158,7 @@ impl Lens {
             Self::Moves => "suitcase",
             Self::Hazards => "waves",
             Self::Outbreak => "medic",
+            Self::Devastation => "fire",
         }
     }
     pub fn about(self) -> &'static str {
@@ -195,6 +199,9 @@ impl Lens {
             Self::Hazards => {
                 "Where earthquakes, storms, floods, droughts, heat and volcanoes threaten most."
             }
+            Self::Devastation => {
+                "Lasting damage from war, rebellion and disasters, province by province."
+            }
             Self::Outbreak => {
                 "Where the worst known epidemic has been found, and how many are ill."
             }
@@ -229,6 +236,7 @@ impl Lens {
             Self::Routes => energy::shade(world, code),
             Self::Living | Self::Peoples | Self::Moves => population::shade(self, world, code),
             Self::Hazards | Self::Outbreak => shocks::shade(self, world, code),
+            Self::Devastation => devastation::shade(world, code),
         }
     }
     /// Colour key, most useful first.
@@ -257,6 +265,7 @@ impl Lens {
             Self::Routes => energy::legend(),
             Self::Living | Self::Peoples | Self::Moves => population::legend(self, world),
             Self::Hazards | Self::Outbreak => shocks::legend(self),
+            Self::Devastation => devastation::legend(),
         }
     }
     /// One short line for the map tooltip.
@@ -285,6 +294,7 @@ impl Lens {
             Self::Routes => energy::hint(content, world, code),
             Self::Living | Self::Peoples | Self::Moves => population::hint(self, world, code),
             Self::Hazards | Self::Outbreak => shocks::hint(self, world, code),
+            Self::Devastation => devastation::hint(content, world, code),
         }
     }
 }

@@ -4,8 +4,20 @@ use super::*;
 
 const DISASTER: &str = "shock:";
 const FEVER: &str = "fever:";
+/// Before the event of a paper that waits without stopping the clock.
+const WAITS: &str = "wait:";
+const YEAR: u32 = 365;
+/// Cards about disasters and first patients in 365 days. Catastrophes and full hospitals
+/// always bring one, and count.
+pub const CALLS_A_YEAR: usize = 2;
 pub(in crate::strategy) fn is_shock_card(event: &str) -> bool {
-    event.starts_with(DISASTER) || event.starts_with(FEVER)
+    read_call(event).is_some()
+}
+impl PendingDecision {
+    /// It waits until the player looks at it: no window opens and the clock runs on.
+    pub fn waits(&self) -> bool {
+        self.event.starts_with(WAITS)
+    }
 }
 enum Call {
     Disaster(u64),
@@ -13,6 +25,7 @@ enum Call {
     Fever(u64, bool),
 }
 fn read_call(event: &str) -> Option<Call> {
+    let event = event.strip_prefix(WAITS).unwrap_or(event);
     if let Some(id) = event.strip_prefix(DISASTER) {
         return id.parse().ok().map(Call::Disaster);
     }
@@ -22,22 +35,31 @@ fn read_call(event: &str) -> Option<Call> {
 fn tag(icon: &'static str, tone: i32, text: String) -> StoryTag {
     StoryTag { text, icon, tone }
 }
+/// The answer to a card about an epidemic that changes nothing, and the one that silence gives.
+const KEEP: usize = 4;
 /// Answers to a card about an epidemic: rules, and whether the world is told.
-fn fever_choice(full: bool, option: usize) -> Option<(Curb, bool)> {
+fn fever_choice(full: bool, option: usize, now: Curb) -> Option<(Curb, bool)> {
     let curb = match (full, option) {
         (false, 3) => return Some((Curb::None, true)),
         (_, 0) => Curb::Advice,
         (_, 1) => Curb::Restrict,
         (_, 2) => Curb::Lockdown,
         (true, 3) => Curb::None,
+        (_, KEEP) => now,
         _ => return None,
     };
     Some((curb, false))
 }
 impl World {
-    /// Put a card on the player's desk, once for each occasion.
-    pub(super) fn shock_calls(&mut self, content: &Content, event: &str) {
+    /// Put a card on the player's desk, once for each occasion: at once, or as a paper that
+    /// waits. One that waits already may become urgent.
+    pub(super) fn shock_calls(&mut self, content: &Content, event: &str, loud: bool) {
+        let quiet = format!("{WAITS}{event}");
         if self.st().decisions.iter().any(|d| d.event == event) {
+            return;
+        }
+        let before = self.st().decisions.iter().position(|d| d.event == quiet);
+        if before.is_some() && !loud {
             return;
         }
         let Some(card) = self.shock_card(content, event) else {
@@ -46,18 +68,38 @@ impl World {
         let day = self.day;
         let me = self.player.clone();
         let state = self.st_mut();
+        if let Some(at) = before {
+            state.decisions.remove(at);
+        }
         let id = state.allocate();
         state.decisions.push(PendingDecision {
             id,
-            event: event.into(),
+            event: if loud { event.into() } else { quiet },
             day,
             expires: CampaignDay::new(day.units() + 30),
             cause: None,
         });
-        self.note_card();
+        if !loud {
+            self.event(
+                &me,
+                false,
+                format!("Waiting for your answer: {}.", card.title),
+            );
+            return;
+        }
+        // Counted apart from stories, so that nature does not take their room.
+        let calls = &mut self.st_mut().shocks.calls;
+        calls.retain(|d| day.units() - d.units() < YEAR);
+        calls.push(day);
         self.event(&me, true, format!("Decision needed: {}.", card.title));
     }
-    /// Disasters that a card on the desk asks about.
+    /// Whether nature may put another card on the desk this year.
+    pub(super) fn call_room(&self) -> bool {
+        let today = self.day.units();
+        let recent = |d: &&CampaignDay| today - d.units() < YEAR;
+        self.st().shocks.calls.iter().filter(recent).count() < CALLS_A_YEAR
+    }
+    /// Disasters that a card or a waiting paper asks about.
     pub(super) fn disasters_asked(&self) -> Vec<u64> {
         (self.st().decisions.iter())
             .filter_map(|d| match read_call(&d.event)? {
@@ -65,6 +107,11 @@ impl World {
                 Call::Fever(..) => None,
             })
             .collect()
+    }
+    /// The paper on the player's desk that asks about a disaster.
+    pub fn disaster_paper(&self, disaster: u64) -> Option<&PendingDecision> {
+        (self.st().decisions.iter())
+            .find(|d| matches!(read_call(&d.event), Some(Call::Disaster(id)) if id == disaster))
     }
     pub(in crate::strategy) fn shock_card(
         &self,
@@ -75,6 +122,79 @@ impl World {
             Call::Disaster(id) => self.disaster_card(content, id),
             Call::Fever(id, full) => self.fever_card(content, id, full),
         }
+    }
+    /// Why a card about a disaster or an epidemic has come, and why now or why it can wait.
+    pub(in crate::strategy) fn shock_why(
+        &self,
+        content: &Content,
+        d: &PendingDecision,
+    ) -> Option<String> {
+        let me = &self.player;
+        let (id, full) = match read_call(&d.event)? {
+            Call::Disaster(id) => return self.disaster_why(content, id, d.waits()),
+            Call::Fever(id, full) => (id, full),
+        };
+        let land = self.st().shocks.outbreak(id)?.lands.get(&me.0)?;
+        let rules = self.protection(me).curb.label().to_lowercase();
+        Some(if full {
+            format!(
+                "At least one in 100,000 people died of it within a week. The disease has been in the country since {}, and the rules are: {rules}.",
+                spelled(land.since)
+            )
+        } else {
+            let room = if d.waits() {
+                format!(
+                    " It waits because {CALLS_A_YEAR} cards like this already came within a year."
+                )
+            } else {
+                String::new()
+            };
+            format!(
+                "Doctors found it on {}. The earlier people meet less, the fewer catch it. The rules are: {rules}.{room}",
+                spelled(d.day)
+            )
+        })
+    }
+    fn disaster_why(&self, content: &Content, id: u64, waits: bool) -> Option<String> {
+        let me = &self.player;
+        let d = self.st().shocks.disaster(id)?;
+        let from = self.asked_from(me);
+        let dry = d.hazard == Hazard::Drought;
+        let mut text = format!(
+            "The {} {} on {}.",
+            d.hazard.label().to_lowercase(),
+            if dry { "began" } else { "struck" },
+            spelled(d.day)
+        );
+        if !self.exceptional(content, d) {
+            text.push_str(&if dry {
+                " It is not exceptional for a country of your size, so the clock runs on.".into()
+            } else {
+                format!(
+                    " In a country of your size a disaster is exceptional from {} dead, so the clock runs on.",
+                    count_text(from)
+                )
+            });
+            return Some(text);
+        }
+        let great = if d.size == 5 {
+            "It is a catastrophe, the highest of five sizes".into()
+        } else if d.dead >= from {
+            format!(
+                "It is exceptional for a country of your size, which it is from {} dead",
+                count_text(from)
+            )
+        } else if dry {
+            format!("It has cost {}% of the harvest", d.loss / 10)
+        } else {
+            "The damage is exceptional for an economy of your size".into()
+        };
+        text.push_str(&if waits {
+            format!(" {great}. It waits because {CALLS_A_YEAR} cards like this already came within a year.")
+        } else {
+            format!(" {great}, so it cannot wait on a list.")
+        });
+        Some(text)
     }
     fn disaster_card(&self, content: &Content, id: u64) -> Option<StoryCard> {
         let me = &self.player;
@@ -120,11 +240,17 @@ impl World {
                 if legit != 0 {
                     tags.push(tag("scales", legit, format!("{} legitimacy", sign(legit))));
                 }
+                if !dry {
+                    let pace =
+                        (self.repair_pace(&me.0) as i32 + self.relief_repair(d, *a)).clamp(10, 150);
+                    // Half of the damage is gone after about this time.
+                    tags.push(tag(
+                        "house",
+                        self.relief_repair(d, *a),
+                        format!("Half repaired in {}", span_words(693 / pace)),
+                    ));
+                }
                 match a {
-                    ReliefAnswer::Local if !dry => {
-                        tags.push(tag("house", -1, "Slow repairs".into()))
-                    }
-                    ReliefAnswer::Full => tags.push(tag("house", 1, "Faster repairs".into())),
                     ReliefAnswer::Abroad => {
                         tags.push(tag(
                             "handshake",
@@ -138,7 +264,7 @@ impl World {
                         -1,
                         format!("Risk of −{} legitimacy if it comes out", d.size * 2),
                     )),
-                    ReliefAnswer::Local => {}
+                    _ => {}
                 }
                 StoryOption {
                     index,
@@ -146,7 +272,7 @@ impl World {
                     text: a.about().into(),
                     tags,
                     odds: None,
-                    silent: *a == ReliefAnswer::Local,
+                    silent: *a == ReliefAnswer::Nothing,
                     returns: false,
                 }
             })
@@ -201,12 +327,17 @@ impl World {
         }
         let quiet = !full && o.told.is_none() && self.may_hide_fever(me);
         let now = self.protection(me).curb;
-        let options = (0..4)
-            .filter_map(|index| Some((index, fever_choice(full, index)?)))
-            .filter(|(_, (_, hide))| !hide || quiet)
+        let options = (0..=KEEP)
+            .filter_map(|index| Some((index, fever_choice(full, index, now)?)))
+            // Rules already in force are kept by doing nothing.
+            .filter(|(index, (curb, hide))| {
+                *index == KEEP || if *hide { quiet } else { *curb != now }
+            })
             .map(|(index, (curb, hide))| {
                 let mut tags = vec![];
-                if hide {
+                if index == KEEP {
+                    // Nothing changes, so nothing is gained or lost.
+                } else if hide {
                     tags.push(tag("coins", 1, "Trade goes on".into()));
                     tags.push(tag("warning", -1, "Other countries are not warned".into()));
                 } else {
@@ -228,15 +359,23 @@ impl World {
                 }
                 StoryOption {
                     index,
-                    label: if hide { "Say nothing".into() } else { curb.label().into() },
-                    text: if hide {
+                    label: if index == KEEP {
+                        "Do nothing".into()
+                    } else if hide {
+                        "Say nothing".into()
+                    } else {
+                        curb.label().into()
+                    },
+                    text: if index == KEEP {
+                        format!("The rules stay as they are: {}.", curb.label().to_lowercase())
+                    } else if hide {
                         "Doctors are told to keep quiet. The disease spreads without anybody looking for it.".into()
                     } else {
                         format!("{} You can change the rules at any time.", curb.about())
                     },
                     tags,
                     odds: None,
-                    silent: if full { curb == now || now == Curb::None && index == 0 } else { index == 0 },
+                    silent: index == KEEP,
                     returns: false,
                 }
             })
@@ -281,24 +420,29 @@ impl World {
     ) {
         let me = self.player.clone();
         let option = if lapsed {
-            (self.shock_card(content, event))
-                .and_then(|c| c.options.iter().find(|o| o.silent).map(|o| o.index))
-                .unwrap_or(0)
+            let card = self.shock_card(content, event);
+            let silence = card.and_then(|c| c.options.iter().find(|o| o.silent).map(|o| o.index));
+            // Without a card the matter is over, and nothing is done about it.
+            let Some(silence) = silence else {
+                return;
+            };
+            silence
         } else {
             option
         };
         match read_call(event) {
             Some(Call::Disaster(id)) => {
-                self.answer_disaster(content, &me, id, ReliefAnswer::ALL[option.min(3)]);
+                self.answer_disaster(content, &me, id, ReliefAnswer::ALL[option.min(4)]);
             }
             Some(Call::Fever(id, full)) => {
-                let Some((curb, hide)) = fever_choice(full, option) else {
+                let now = self.protection(&me).curb;
+                let Some((curb, hide)) = fever_choice(full, option, now) else {
                     return;
                 };
                 if !full {
                     self.fever_answer(content, id, hide);
                 }
-                if curb != self.protection(&me).curb {
+                if curb != now {
                     self.set_curb(&me, curb);
                 } else {
                     let text = if hide {
@@ -311,6 +455,13 @@ impl World {
             }
             None => {}
         }
+    }
+}
+fn span_words(months: i32) -> String {
+    match months {
+        ..=1 => "a month".into(),
+        2..=23 => format!("{months} months"),
+        _ => format!("{} years", months / 12),
     }
 }
 fn capital(text: &str) -> String {
