@@ -36,8 +36,7 @@ const SPHERE: &str =
     "Post envoys to smaller states on the Influence page until they follow your lead.";
 const TREATIES: &str = "Bargain over a treaty on the page of that country.";
 const TRADE: &str = "Diplomacy offers one to any government that likes you well enough.";
-const SYSTEM: &str =
-    "Government shows how the constitution can be changed. The Politics page has the laws.";
+const SYSTEM: &str = "Grant one freedom after the other by law. Each makes the change less frightening. Then prepare it under Constitution > New order.";
 
 impl World {
     /// How far a country is from an ambition, given what the ambition is about there.

@@ -80,7 +80,11 @@ impl World {
                     if claims.is_empty() || support < RESTLESS && m.memory < WRONGED {
                         continue;
                     }
-                    strongest = strongest.max(support);
+                    // Self-rule wins people over. Whoever has it already can offer little
+                    // more, and sets out to keep the movement from a majority.
+                    let given = self.self_rule_status(m) == SelfRuleStatus::Real;
+                    let aim = if given { support + 5 } else { support - 15 };
+                    strongest = strongest.max(aim);
                     wronged = wronged.max(m.memory);
                     for claim in claims {
                         if !out.places.contains(&claim.province) {
@@ -93,9 +97,9 @@ impl World {
                 // Whoever has already lost a region sets out to win one back.
                 out.marks = vec![
                     governed + gone.min(1),
-                    more(strongest, -15, 20, 50),
+                    more(strongest, 0, 20, 49),
                     // Wrongs fade by two points a year where nobody adds to them.
-                    more(wronged, -10, 30, 90),
+                    more(wronged, -10, 15, 90),
                 ];
                 !out.places.is_empty()
             }
@@ -166,9 +170,9 @@ impl World {
             Ambition::CatchUp => {
                 out.marks = vec![
                     more(c.administration, 25, 80, 92),
-                    more(self.average_infrastructure(id), 10, 45, 85),
+                    more(self.average_infrastructure(id), 4, 40, 85),
                     debt.max(60),
-                    grown * 160 / 100,
+                    grown * 130 / 100,
                 ];
                 income.is_some_and(|v| (POOR..RICH).contains(&v))
             }
