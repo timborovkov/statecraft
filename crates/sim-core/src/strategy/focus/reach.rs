@@ -3,7 +3,10 @@
 //! `REACH_PLAY=1 cargo test --release -p sim-core --lib how_far -- --ignored --nocapture`
 //!
 //! plays every country towards its missions for fifteen years at once and prints one line for
-//! each condition: how far it was from its goal at first and at best. Without `REACH_PLAY` governments do as they please.
+//! each condition: how far it was from its goal at first and at best, and one for each tree:
+//! how much of it was finished. Without `REACH_PLAY` governments do as they please.
+//! `REACH_SAVE=file` keeps the campaign, which the game can open; `REACH_PLAYER`, `REACH_SEED`
+//! and `REACH_YEARS` change it.
 use super::*;
 use std::collections::BTreeMap;
 
@@ -71,12 +74,19 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
         let roads = (plan.focuses.iter().filter(|f| f.is_mission()))
             .map(|f| world.focus_path(content, id, f.id))
             .filter(|p| p.len() > 1);
-        if let Some(road) = roads.min_by_key(Vec::len) {
-            for focus in road.iter().map(|f| f.to_string()) {
-                let order = StrategyAction::Focus(FocusOrder::Start { focus });
-                if world.ai_order(content, id, order) {
-                    break;
-                }
+        let road = roads.min_by_key(Vec::len).unwrap_or_default();
+        // Then whatever else the tree still offers, so that it is played to its end.
+        let open =
+            |f: &&NationalFocus| matches!(world.focus_status(content, id, f.id), FocusStatus::Open);
+        let rest = plan.focuses.iter().filter(open);
+        let all: Vec<String> = (road.iter().copied())
+            .chain(rest.map(|f| f.id))
+            .map(String::from)
+            .collect();
+        for focus in all {
+            let order = StrategyAction::Focus(FocusOrder::Start { focus });
+            if world.ai_order(content, id, order) {
+                break;
             }
         }
     }
@@ -274,6 +284,27 @@ fn how_far_the_missions_are() {
         if month % 12 == 11 {
             eprintln!("year {}", month / 12 + 1);
         }
+    }
+    for id in &ids {
+        let Some(plan) = world.focus_plan(id) else {
+            continue;
+        };
+        let [mut done, mut open, mut locked, mut closed] = [0; 4];
+        for f in plan.focuses.iter() {
+            *match world.focus_status(&content, id, f.id) {
+                FocusStatus::Done(_) => &mut done,
+                FocusStatus::Closed(_) => &mut closed,
+                FocusStatus::Locked(_) => &mut locked,
+                _ => &mut open,
+            } += 1;
+        }
+        println!(
+            "TREE\t{}\t{done} done\t{open} open\t{locked} locked\t{closed} closed",
+            id.0
+        );
+    }
+    if let Ok(to) = std::env::var("REACH_SAVE") {
+        crate::persistence::save(to.as_ref(), &world, &content).unwrap();
     }
     for ((id, f, i), (first, best, goal, met, text, months)) in &seen {
         let done = world
