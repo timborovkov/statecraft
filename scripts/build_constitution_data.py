@@ -466,7 +466,7 @@ PLAIN = {
     # ordinary crimes only. Greece kept it for treason in war until 2004.
     "death_penalty": {
         "death_abolished": "AGO AUT AZE BEL BGR CHE CPV CRI CZE DJI DNK DOM ECU EST GEO GNB HND HRV HTI HUN IRL ISL KHM LTU LUX "
-                           "MDA MKD MOZ MUS NAM NIC NLD NOR NZL PAN PRT PRY SLB STP SVK SVN SWE SYC TKM URY VUT",
+                           "MDA MKD MOZ MUS NAM NIC NLD NOR NZL PAN PRT PRY SLB STP SVK SVN SWE SYC TKM TLS URY VUT",
         "death_wartime": "BIH BOL CYP FJI GRC ISR LVA MLT SLV",
         # In the law, but unused for ten years or more.
         "death_retained": "ALB BFA BRN BTN CAF CIV COG GMB MDG MDV MLI NER PNG SEN SUR TGO TON WSM "
@@ -477,7 +477,7 @@ PLAIN = {
     # The chambers that sat. A council that only advises a ruler is no chamber. Two chambers
     # are equal where the upper one can stop any law.
     "houses": {
-        "no_house": "ARE BHR BRN CIV COM OMN QAT SOM",
+        "no_house": "ARE BHR BRN CIV COM OMN QAT SOM TLS",
         "one_house": "AGO ALB ARM AZE BDI BEN BGR BTN BWA CAF CMR COG CPV CRI CYP DJI DNK ECU ERI EST GEO GIN GMB GNB GNQ GRC GTM GUY "
                      "HND HUN ISL ISR KWT LAO LBN LBY LTU LUX LVA MDA MDG MDV MKD MLI MLT MNG MOZ MUS MWI NER NIC NOR NZL PAN PNG "
                      "PRT RWA SGP SLB SLE SLV STP SUR SVK SWE SYC SYR TCD TGO TJK TKM TON TUN VUT WSM ZMB ZWE",
@@ -497,11 +497,12 @@ PLAIN = {
         "established_church": "ARE BHR BOL BRN BTN COM CRI DJI DNK DOM GRC ISL JOR KHM KWT LBY MLT NOR QAT TUN",
         "religious_law": "MDV MRT OMN",
     },
-    # Only where the usual way of the system of rule is wrong.
+    # Only where the usual way of the system of rule is wrong. The administrator of East
+    # Timor was named by the United Nations: the game calls that "by force or decree".
     "head_choice": {
         "popular_vote": "AUT BGR BIH IRL ISL MKD SGP SVK SVN",
         "chosen_by_assembly": "MDV SRB SUR SYR",
-        "self_appointed": "COG LBY",
+        "self_appointed": "COG LBY TLS",
     },
     "head_powers": {"governing": "BWA"},
     # Years between votes for the president, or for parliament where it decides who governs.

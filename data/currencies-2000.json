@@ -311,6 +311,7 @@
 {"code":"THA","currency":"THB","arrangement":"float","source":"imf_2000"},
 {"code":"TJK","currency":"TJR","arrangement":"managed","source":"imf_2000"},
 {"code":"TKM","currency":"TMM","arrangement":"peg","source":"imf_2000","anchor":"USD"},
+{"code":"TLS","currency":"IDR","arrangement":"other_legal_tender","source":"judged","anchor":"IDR","note":"Not in the IMF's table. The rupiah was still used; the United Nations made the dollar legal tender in January 2000."},
 {"code":"TON","currency":"TOP","arrangement":"basket_peg","source":"imf_2000","anchor":"basket"},
 {"code":"TTO","currency":"TTD","arrangement":"peg","source":"imf_2000","anchor":"USD"},
 {"code":"TUN","currency":"TND","arrangement":"crawling_peg","source":"imf_2000"},

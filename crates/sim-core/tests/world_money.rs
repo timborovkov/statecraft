@@ -1,4 +1,4 @@
-//! The money of all 174 countries: opening rates, rates between any two currencies, currencies
+//! The money of all 175 countries: opening rates, rates between any two currencies, currencies
 //! that follow another one, and the shared ones. On the pack that new campaigns run on.
 use sim_core::*;
 use std::{collections::BTreeSet, sync::OnceLock};
@@ -38,7 +38,7 @@ fn near(a: CrossRate, b: CrossRate) -> bool {
 #[test]
 fn every_country_has_a_currency_a_rate_and_a_source() {
     let (content, world) = opening();
-    assert_eq!(world.countries.len(), 174);
+    assert_eq!(world.countries.len(), 175);
     for c in &content.countries {
         let used = currency_use(&c.id.0).unwrap_or_else(|| panic!("{} has no money", c.id.0));
         let money = world_currency(&used.currency).unwrap();

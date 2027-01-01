@@ -148,27 +148,78 @@ pub(super) fn character(land: &Land) -> Character {
     };
     character_of(land.code, likes, focus, goals, projects)
 }
+/// What the interest of the first year takes, in basis points of output.
+fn interest(land: &Land) -> i64 {
+    let o = credit(land);
+    let abroad = o.abroad.map_or(o.coupon, |a| a.interest);
+    o.debt * (o.foreign * i64::from(abroad) + (100 - o.foreign) * i64::from(o.coupon)) / 10_000
+}
+/// Services a government pays for, in percent of output. Heavy interest leaves less.
+pub(super) fn services(land: &Land) -> i32 {
+    let usual = land.by_wealth([5, 6, 8, 10]);
+    match land.edition {
+        Edition::Current => (usual - (interest(land) / 200) as i32).max(4),
+        Edition::Raised => usual,
+    }
+}
+/// The most a poor country can have borrowed at home, in percent of its output.
+const LENT_AT_HOME: i64 = 40;
 pub(super) fn credit(land: &Land) -> CreditOpening {
-    // Poor countries owed most of their debt to public lenders at rates far below the
-    // market. The game counts what it is worth at market rates: an estimated half.
-    let face = land.stat("debt_pct").clamp(1, 240);
-    let debt = if land.wealth == 0 {
-        (face / 2).max(1)
-    } else {
-        face
+    let row = land.debt;
+    let debt = row.debt_pct.max(1);
+    let source = match row.source.as_str() {
+        "general" => CreditSource::GeneralGovernment,
+        "central" => CreditSource::CentralGovernment,
+        "outlook" => CreditSource::WorldEconomicOutlook,
+        "bank" => CreditSource::WorldBank,
+        "external" => CreditSource::ExternalOnly,
+        _ => CreditSource::Authored,
     };
-    let source = if land.published("debt_pct") && land.wealth > 0 {
-        CreditSource::WorldBank
-    } else {
-        CreditSource::Authored
+    // Little of what a poor country owes was ever lent at home. What goes beyond that is
+    // owed abroad, though the bank's list of loans does not show it.
+    let abroad_of = |listed: i64| {
+        if land.wealth < 2 {
+            listed.max(100 - 100 * LENT_AT_HOME / debt)
+        } else {
+            listed
+        }
+    };
+    let (foreign, abroad) = match (row.foreign_pct, row.interest_bps, row.repaid_bps) {
+        (Some(listed), Some(interest), Some(repaid)) => {
+            let foreign = abroad_of(listed);
+            // What was paid was paid on the listed loans; nothing is known of the others.
+            let over = |bps: i32| (i64::from(bps) * listed / foreign.max(1)) as i32;
+            let terms = OldLoans {
+                interest: over(interest),
+                repaid: over(repaid),
+            };
+            (foreign, Some(terms))
+        }
+        // Nothing is published for these. Those with great debts were cut off from lenders
+        // and paid little: an estimate.
+        _ if land.wealth < 3 && debt > 90 => {
+            let terms = OldLoans {
+                interest: 60,
+                repaid: 50,
+            };
+            (100 - (100 * LENT_AT_HOME / debt).min(80), Some(terms))
+        }
+        _ if land.wealth < 2 => {
+            let terms = OldLoans {
+                interest: 120,
+                repaid: 300,
+            };
+            (abroad_of(80), Some(terms))
+        }
+        _ => ([80, 65, 50, 35][land.wealth], None),
     };
     let euro = land.row.currency == "EUR";
-    let trust = land.by_wealth([42, 48, 60, 84]) - (debt / 12) as i32 - land.tension * 4;
-    credit_of(
+    let trust = land.by_wealth([42, 48, 60, 84]) - (debt / 12).min(8) as i32 - land.tension * 4;
+    let opening = credit_of(
         land.code,
-        debt,
+        row.debt_pct,
         source,
-        [80, 65, 50, 35][land.wealth],
+        foreign,
         if euro {
             0
         } else {
@@ -182,7 +233,8 @@ pub(super) fn credit(land: &Land) -> CreditOpening {
             (true, _) => BankMandate::Guided,
             _ => BankMandate::Controlled,
         },
-    )
+    );
+    CreditOpening { abroad, ..opening }
 }
 pub(super) fn currency(land: &Land) -> CurrencyOpening {
     let controls = !land.regime.competitive() && !member("gcc", land.code);

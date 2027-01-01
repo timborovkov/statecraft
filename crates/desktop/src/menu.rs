@@ -517,11 +517,13 @@ impl GameApp {
                 font,
                 BRASS_BRIGHT,
             );
+            let leader = format!("{} {}", d.office, d.executive);
+            let font = grand::snug(ui.painter(), &leader, theme::body(13.5), 10.0, room);
             ui.painter().text(
                 beside + Vec2::new(0.0, 39.0),
                 egui::Align2::LEFT_CENTER,
-                format!("{} {}", d.office, d.executive),
-                theme::body(13.5),
+                leader,
+                font,
                 PARCHMENT,
             );
             let inner = egui::Rect::from_min_max(
@@ -554,7 +556,7 @@ impl GameApp {
                                 fact(
                                     ui,
                                     "coins",
-                                    if output_is_estimated(&d.id.0) {
+                                    if output_is_estimated(&d) {
                                         "Economy a year, estimated"
                                     } else {
                                         "Economy a year"
@@ -752,8 +754,6 @@ impl GameApp {
             .and_then(|setup| self.begin_new_campaign(&setup, false));
         if let Err(error) = result {
             self.status = error;
-        } else if let Some(c) = self.content.country(&self.selected) {
-            self.map.focus(c.longitude as f32, c.latitude as f32, 2.4);
         }
     }
 

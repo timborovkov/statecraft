@@ -370,6 +370,7 @@ impl<'a> Cast<'a> {
                 let rules = self.content.strategy.as_ref()?;
                 rules.minor(code).map(|m| m.name.clone())
             })
+            .or_else(|| sim_core::map_area(code).map(|a| a.name.clone()))
             .unwrap_or_else(|| code.into())
     }
     fn tint(&self, id: &CountryId) -> Rgb {
@@ -717,12 +718,31 @@ impl WorldMap {
     pub fn set_covered(&mut self, points: f32) {
         self.canvas.covered = points.max(0.0);
     }
+    /// Draw the detailed atlas in tests, without a graphics device.
+    #[cfg(test)]
+    pub fn use_atlas(&mut self) {
+        self.reference = Some(crate::reference_atlas::Atlas::load().unwrap().0);
+    }
+    #[cfg(test)]
+    pub fn at_rest(&self) -> bool {
+        self.canvas.flight.is_none()
+    }
+    /// Where a place stands on the screen, and the part of the map no panel covers.
+    #[cfg(test)]
+    pub fn on_screen(&self, longitude: f32, latitude: f32) -> (Pos2, Rect) {
+        let mut open = Rect::from_min_size(Pos2::ZERO, self.canvas.size.unwrap());
+        let frame = Frame::new(self.camera, open);
+        let at = frame.project([longitude, latitude]);
+        open.min.x += self.canvas.covered;
+        (at, open)
+    }
     /// Outline the province whose panel is open.
     pub fn mark_province(&mut self, id: Option<String>) {
         self.canvas.provinces.selected = id;
     }
-    /// Frame a country, regional state or territory by atlas code, or a province.
-    pub fn focus_code(&mut self, code: &str) {
+    /// Frame a country, regional state or territory by atlas code, or a province. Without the
+    /// atlas a country of the content is found by its coordinates.
+    pub fn focus_code(&mut self, content: &Content, code: &str) {
         if sim_core::province_profile(code).is_some() {
             if let Some(bounds) = provinces::province_bounds(code) {
                 let size = self.canvas.size.unwrap_or(Vec2::new(1600.0, 1000.0));
@@ -736,6 +756,10 @@ impl WorldMap {
             return;
         }
         let Some(atlas) = self.reference.clone() else {
+            let id = CountryId(code.into());
+            if let Some(c) = content.country(&id) {
+                self.focus(c.longitude as f32, c.latitude as f32, 2.4);
+            }
             return;
         };
         let Some(index) = atlas.countries.iter().position(|c| c.code == code) else {
@@ -1341,13 +1365,13 @@ impl WorldMap {
                 } else {
                     0.94 - ((size - 60.0) / 130.0).min(1.0) * 0.54
                 } * (1.0 - (size - 230.0) / 90.0).clamp(0.0, 1.0);
-                // They stand back where the names of provinces take over.
+                // They give way where the names of provinces take over.
                 let local = lands.map_or(0.0, |map| {
                     map.presence(&atlas.countries[fit.owner as usize].code, scale)
                 });
                 // Nor do they cover the cities of a smaller state.
-                let local = local.max(((scale - 34.0) / 24.0).clamp(0.0, 1.0));
-                let alpha = alpha * (1.0 - 0.62 * local);
+                let near = ((scale - 34.0) / 24.0).clamp(0.0, 1.0);
+                let alpha = alpha * (1.0 - local) * (1.0 - 0.62 * near);
                 if alpha <= 0.12 {
                     continue;
                 }
@@ -1797,6 +1821,9 @@ impl WorldMap {
                     format!("{} · territory", feature.name),
                     theme::PARCHMENT,
                 );
+                if let Some(area) = sim_core::map_area(&feature.code) {
+                    muted(ui, area.text.clone());
+                }
             }
             notes.iter().for_each(|n| n.show(ui));
             if let Some(report) = reports.and_then(|r| r.reports.get(&id)) {
@@ -1911,6 +1938,9 @@ impl WorldMap {
                     }
                 });
             } else {
+                if let Some(area) = sim_core::map_area(&owner.code) {
+                    muted(ui, area.text.clone());
+                }
                 muted(ui, "No government in this campaign".into());
             }
         });
@@ -2386,7 +2416,7 @@ impl WorldMap {
                 let label = sim_core::with_articles(&format!("Go to {name}"));
                 if ui.button(label).clicked() {
                     if atlas.is_some() {
-                        self.focus_code(&selected.0);
+                        self.focus_code(content, &selected.0);
                     } else if let Some(c) = content.country(selected) {
                         self.focus(c.longitude as f32, c.latitude as f32, 4.0);
                     }
@@ -2567,6 +2597,10 @@ impl WorldMap {
                                         details = true;
                                     }
                                 } else if content.strategy.as_ref().and_then(|r| r.minor(&c.code)).is_none() {
+                                    if let Some(area) = sim_core::map_area(&c.code) {
+                                        ui.label(&area.text);
+                                        ui.hyperlink_to("Source", &area.url);
+                                    }
                                     ui.label("Not part of this campaign");
                                 }
                             }
@@ -3197,6 +3231,34 @@ mod tests {
         assert_eq!(world.hash(), before);
     }
     #[test]
+    fn every_area_of_the_map_is_a_country_or_explained() {
+        let (atlas, _, _) = Atlas::load().unwrap();
+        let content = Content::grand_strategy_world().unwrap();
+        let rules = content.strategy.as_ref().unwrap();
+        let cast = Cast::new(&atlas, &content, None);
+        let country = |code: &str| content.country(&CountryId(code.into())).is_some();
+        for (i, c) in atlas.countries.iter().enumerate() {
+            let area = sim_core::map_area(&c.code);
+            let known = country(&c.code) || rules.territories.contains_key(&c.code);
+            assert!(known != area.is_some(), "{}: listed once", c.code);
+            let owner = &atlas.countries[cast.owners[i] as usize].code;
+            assert_ne!(cast.name(owner), *owner, "a name, not a code");
+            if let Some(area) = area {
+                assert_eq!(area.country.is_some(), country(owner), "{}", c.code);
+                assert_eq!(
+                    area.country.is_some(),
+                    area.kind == sim_core::AreaKind::Held,
+                    "{}",
+                    c.code
+                );
+                assert!(area.text.ends_with('.') && area.url.starts_with("https://"));
+            }
+        }
+        for area in sim_core::map_areas() {
+            assert!(atlas.countries.iter().any(|c| c.code == area.code));
+        }
+    }
+    #[test]
     fn map_canvas_reports_clicks_by_government_and_settles_after_focus() {
         let (atlas, _, _) = Atlas::load().unwrap();
         let content = Content::grand_strategy_bundled().unwrap();
@@ -3254,7 +3316,7 @@ mod tests {
             assert_eq!(click, expected);
         }
         assert_eq!(selected.0, "FRA");
-        map.focus_code("JPN");
+        map.focus_code(&content, "JPN");
         for _ in 0..400 {
             run(
                 &mut map,

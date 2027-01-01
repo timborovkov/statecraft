@@ -62,9 +62,9 @@ mod strategy_ui;
 mod subnational;
 mod sums;
 mod technologies;
+mod terms_2000;
 #[cfg(test)]
 mod testing;
-
 mod theme;
 mod undertakings;
 mod walkthrough;
@@ -479,11 +479,8 @@ impl GameApp {
                 self.world = Some(w);
                 self.leave_autosave();
                 self.open_desk();
-                if self.content.strategy.is_some()
-                    && let Some(home) = self.content.country(&self.selected)
-                {
-                    self.map
-                        .focus(home.longitude as f32, home.latitude as f32, 2.4);
+                if self.content.strategy.is_some() {
+                    self.shell.focus = Some(self.selected.0.clone());
                 }
                 self.status = "Campaign loaded. Simulation paused.".into();
                 self.recovery.clear();
@@ -613,6 +610,10 @@ impl GameApp {
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
         self.shell.ranking_key = None;
+        if self.content.strategy.is_some() {
+            // Framed by its size, beside the panels, once the desk is open.
+            self.shell.focus = Some(self.selected.0.clone());
+        }
         // Without a choice of the player's own, the country aims for what its situation
         // calls for first. Campaign setup may also have named another country than the menu.
         let choices =

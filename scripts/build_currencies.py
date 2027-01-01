@@ -279,6 +279,8 @@ OTHERS = {
     "CUB": ("peg", "Not a member of the IMF. The Factbook calls the peso linked to the dollar."),
     "PRK": ("peg", "Not a member of the IMF. A rate set by the state; judged."),
     "TWN": ("managed", "Not a member of the IMF; judged."),
+    "TLS": ("other_legal_tender", "Not in the IMF's table. The rupiah was still used; the United Nations "
+            "made the dollar legal tender in January 2000."),
     "SRB": ("peg", "Not a member of the IMF in 2000. Official rate held against the mark; judged."),
 }
 # What a rate is tied to. Without an entry a peg follows a basket. The IMF's table separates single
@@ -287,6 +289,7 @@ ANCHOR = {
     "USD": "BHS BHR BLZ CHN EGY SLV IRN IRQ JOR LBN MYS MDV OMN PAK QAT SAU SYR TTO TKM ARE ZWE VNM ARG DJI "
     "LTU PAN CUB PRK",
     "EUR": "BIH BGR EST CPV COM MKD DNK GRC CYP SRB " + IMF["cfa"],
+    "IDR": "TLS",
     "ZAR": "LSO NAM SWZ",
     "INR": "BTN NPL",
     "SGD": "BRN",

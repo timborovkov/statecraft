@@ -7,6 +7,7 @@
 //! fall back when they are met (`course.rs`). `docs/independence-design.md` explains the
 //! model, `data/README.md` the opening figures. Every threshold, speed and size here is an
 //! AUTHORED GAME VALUE.
+mod areas;
 mod course;
 mod friends;
 mod orders;
@@ -15,6 +16,7 @@ mod self_rule_ai;
 mod table;
 mod tempers;
 mod votes;
+pub use areas::*;
 pub use course::*;
 pub use friends::*;
 pub use orders::*;

@@ -777,7 +777,7 @@ fn whole(seed: u64, code: &str) -> (Content, World) {
 #[test]
 fn every_country_of_the_world_has_risks_and_protection() {
     let (_, w) = whole(3, "BGD");
-    assert_eq!(w.st().nations.len(), 174);
+    assert_eq!(w.st().nations.len(), 175);
     // Every government is a full one: none falls back on the rules of smaller states.
     for id in w.st().provinces.provinces.keys() {
         let holder = w.st().province_holder(id).unwrap();

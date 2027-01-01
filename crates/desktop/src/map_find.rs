@@ -165,7 +165,7 @@ impl WorldMap {
         match goal {
             Goal::Country(id, code) => {
                 self.reference_selection = Some(ReferenceSelection::Country(id.clone()));
-                self.focus_code(code);
+                self.focus_code(content, code);
                 let id = CountryId(code.clone());
                 if content.country(&id).is_some() {
                     *selected = id;
