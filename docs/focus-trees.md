@@ -262,6 +262,12 @@ neighbour's opinion work this way. `{ore_goal}` says the number in the text. The
 stays where it was set. Goals for exports have a second way, because a small country may never sell much of a good:
 making more of it for itself, or work for more people.
 
+The same holds for what a mission states for everybody, such as legitimacy of fifty. Where a country has reached
+all of it on the day the part comes, the mission would be a present. `focus/further.rs` then raises the first figure
+that can rise (prestige, trade agreements, legitimacy, approval, unrest or relations) from where the country stands,
+and the text says so. This figure too is saved with the plan and stays. Put a condition with such a figure into
+every mission of a part.
+
 The parts are in `trees/parts/`, one file for each kind. `focus/choose.rs` scores them against the country and
 finds its names; no rule there names a country, and a new part needs a score in the same place. `focus/ground.rs`
 describes the country: from the table where it has an entry, and otherwise from its provinces, people and money

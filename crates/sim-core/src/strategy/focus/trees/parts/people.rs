@@ -15,8 +15,8 @@ pub(super) const LIST: [FocusModule; 7] = [
             .gives(&[R::Gain(E::Production, 2), R::Unrest(-4), R::Group(G::Business, -5)]).lean(8),
         focus("fy_square", STA, "Friday Evening on the Square", "music", 100, "The young may gather, sing and complain in {capital}. The police write down the songs.").all(&["open_government"])
             .gives(&[R::Legitimacy(5), R::Group(G::Civic, 6), R::Group(G::Security, -5), R::Unrest(3)]).lean(4),
-        mission("fy_first", ECO, "A First Job for the Large Class", "briefcase", "Unrest falls below thirty, and at most {idle_goal} percent are looking for work.").all(&["fy_bench"])
-            .needs(&[C::UnrestBelow(30), C::FolkBelow(FocusFolk::Idle, GOAL)]).within(2500).gives(&[R::Gain(E::Production, 2), R::Gain(E::Income, 7)]),
+        mission("fy_first", ECO, "A First Job for the Large Class", "briefcase", "Approval of forty-five, unrest below thirty, and at most {idle_goal} percent looking for work.").all(&["fy_bench"])
+            .needs(&[C::Approval(45), C::UnrestBelow(30), C::FolkBelow(FocusFolk::Idle, GOAL)]).within(2500).gives(&[R::Gain(E::Production, 2), R::Gain(E::Income, 7)]),
         focus("fy_overseas", WOR, "Contracts Overseas", "suitcase", 110, "Recruiters from richer countries hold interviews in {capital}. Families count on the money.").lost(&["fy_first"])
             .gives(&[R::Gain(E::Income, 9), R::Unrest(-5), R::Gain(E::Research, -2), R::Gain(E::Prestige, -3)]).lean(6),
     ], &[spirit("fy_shifts", "School in Three Shifts", "student", "One class leaves the bench and the next sits down. Every year they are larger.", &[(E::Income, -4)], End::Open).opening()]),
