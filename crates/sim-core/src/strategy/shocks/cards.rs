@@ -52,6 +52,7 @@ impl World {
             event: event.into(),
             day,
             expires: CampaignDay::new(day.units() + 30),
+            cause: None,
         });
         self.note_card();
         self.event(&me, true, format!("Decision needed: {}.", card.title));

@@ -66,11 +66,11 @@ pub struct Watch {
     reason: Option<String>,
 }
 impl Watch {
-    pub fn new(stops: Stops, world: &World) -> Self {
+    pub fn new(stops: Stops, content: &Content, world: &World) -> Self {
         let stops = stops.in_force(world);
         Self {
             stops,
-            known: pressing(stops, world),
+            known: pressing(stops, content, world),
             wars: wars(world),
             reason: None,
         }
@@ -80,7 +80,7 @@ impl Watch {
         self.reason.clone()
     }
     /// True on a day the player asked to be stopped on.
-    pub fn halts(&mut self, world: &World) -> bool {
+    pub fn halts(&mut self, content: &Content, world: &World) -> bool {
         match self.stops {
             Stops::Never => false,
             Stops::News => world
@@ -88,7 +88,7 @@ impl Watch {
                 .iter()
                 .any(|e| e.day == world.day && e.country == world.player && e.important),
             Stops::Danger | Stops::Answers => {
-                let now = pressing(self.stops, world);
+                let now = pressing(self.stops, content, world);
                 let fresh: Vec<_> = now.difference(&self.known).cloned().collect();
                 self.known = now;
                 let wars = wars(world);
@@ -117,7 +117,9 @@ fn wars(world: &World) -> BTreeSet<String> {
     let own = state.wars_of(&world.player);
     own.map(|w| format!("war {}", w.id)).collect()
 }
-fn pressing(stops: Stops, world: &World) -> BTreeSet<String> {
+/// Everything that waits for an answer and is worth stopping for. What can wait lies in
+/// the tray, with its date.
+fn pressing(stops: Stops, content: &Content, world: &World) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
     let Some(state) = &world.strategy else {
         return found;
@@ -125,10 +127,24 @@ fn pressing(stops: Stops, world: &World) -> BTreeSet<String> {
     if !matches!(stops, Stops::Danger | Stops::Answers) {
         return found;
     }
-    found.extend(state.decisions.iter().map(|d| format!("decision {}", d.id)));
-    found.extend(state.proposals.iter().map(|p| format!("proposal {}", p.id)));
-    let offers = &state.statecraft.offers;
-    found.extend(offers.iter().map(|o| format!("offer {}", o.id)));
+    let decisions = state.decisions.iter();
+    found.extend(
+        decisions
+            .filter(|d| !world.decision_can_wait(d))
+            .map(|d| format!("decision {}", d.id)),
+    );
+    let proposals = state.proposals.iter();
+    found.extend(
+        proposals
+            .filter(|p| !world.proposal_can_wait(content, p))
+            .map(|p| format!("proposal {}", p.id)),
+    );
+    let offers = state.statecraft.offers.iter();
+    found.extend(
+        offers
+            .filter(|o| !world.offer_can_wait(content, o))
+            .map(|o| format!("offer {}", o.id)),
+    );
     if world
         .politics_of(&world.player)
         .is_some_and(|p| p.upheaval.is_some())
