@@ -70,7 +70,7 @@ const WORKSHOPS_AND_REGIONS: &[NationalFocus] = &[
         .gives(&[R::Investors("car_works", 25), R::Toward("JPN", 8), R::Method("car_works", "Robots"), R::Group(G::Labour, -4)]),
     focus("gbr_call_centre", ECO, "How May I Help You", "broadcast", 120, "The pit had nine hundred men and the call centre has nine hundred women. The coffee machine is better.").all(&["gbr_enterprise"])
         .gives(&[R::Site("telecom_net", P::Poorest, 35), R::Gain(E::Income, 6), R::Gain(E::PublicMood, -1)]),
-    focus("gbr_move_south", ECO, "The Train to London, One Way", "train", 150, "Whoever wants to rise gets on. The towns they leave keep the grandparents and the football club.").any(&["gbr_car_guest", "gbr_call_centre"]).all(&["gbr_enterprise"]).needs(&[C::Finished(9)])
+    focus("gbr_move_south", ECO, "The Train to London, One Way", "train", 150, "Whoever wants to rise gets on. The towns they leave keep the grandparents and the football club.").any(&["gbr_car_guest", "gbr_call_centre"]).all(&["gbr_enterprise", "gbr_light_touch"]).needs(&[C::Finished(9)])
         .gives(&[R::Gain(E::Income, 11), R::Gain(E::Production, 2), R::United(-8), R::Group(G::Farmers, -4)]),
     focus("gbr_warehouse_isle", ECO, "An Island of Parcels", "package", 210, "Nothing is made here any more, and it arrives tomorrow. A scanner tells each worker how slow they are.").all(&["gbr_move_south", "gbr_call_centre"]).needs(&[C::Finished(17)])
         .gives(&[R::Site("haulage", P::Usual, 45), R::Gain(E::Income, 14), R::Group(G::Labour, -9), R::Gain(E::PublicMood, -1)]),
@@ -85,9 +85,9 @@ const WORKSHOPS_AND_REGIONS: &[NationalFocus] = &[
         .gives(&[R::Reserve("gas", 60), R::Gain(E::Readiness, 3), R::Gain(E::Income, -5)]),
     focus("gbr_northern", ECO, "Northern Rail Corridor", "train", 200, "Build high-capacity rail links connecting northern industrial cities to London and major ports.").any(&["gbr_works", "gbr_enterprise"]).needs(&[C::Finished(13), C::DebtBelow(110)])
         .gives(&[R::Project("rail_network"), R::Gain(E::Production, 2), R::EndSpirit("gbr_towns"), R::Unrest(-4), R::Gain(E::Cash, -40)]), // Towns and services
-    focus("gbr_battery", ECO, "Battery Manufacturing", "engine", 200, "Build a large battery and vehicle plant in a former coalfield.").all(&["gbr_offshore_wind"]).needs(&[C::Finished(20)])
+    focus("gbr_battery", ECO, "Battery Manufacturing", "engine", 200, "Build a large battery and vehicle plant in a former coalfield.").all(&["gbr_offshore_wind", "gbr_patient_money"]).needs(&[C::Finished(20)])
         .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Group(G::Labour, 5), R::Gain(E::Cash, -40)]),
-    focus("gbr_high_street", ECO, "High Street Renewal", "storefront", 160, "Fund repairs, transport and small businesses in declining town centres.").any(&["gbr_red_mill", "gbr_call_centre"]).needs(&[C::Finished(19)])
+    focus("gbr_high_street", ECO, "High Street Renewal", "storefront", 160, "Fund repairs, transport and small businesses in declining town centres.").all(&["gbr_building_society"]).any(&["gbr_red_mill", "gbr_call_centre"]).needs(&[C::Finished(19)])
         .gives(&[R::Gain(E::Approval, 5), R::Group(G::Business, 4), R::Unrest(-4), R::Gain(E::Cash, -20)]),
     focus("gbr_burning_cattle", ECO, "Smoke over Cumbria", "fire", 60, "Six million animals are burned because of a disease that does not harm people. The footpaths are shut and the hotels are empty.").all(&["harvest_guarantee"])
         .gives(&[R::Group(G::Farmers, 8), R::Gain(E::Readiness, 2), R::Gain(E::Cash, -45)]),
@@ -161,7 +161,7 @@ const FOUR_NATIONS: &[NationalFocus] = &[
         .gives(&[R::Gain(E::PublicMood, 1), R::Unrest(-6), R::Gain(E::Prestige, 4), R::Foothold("IRL", 12), R::Group(G::Security, -5), R::United(5)]).lean(10),
     focus("gbr_soft_border", STA, "A Border Made of a Change in Asphalt", "path", 130, "The watchtowers come down and only the speed limit changes. Smugglers look for other work.").all(&["gbr_good_friday"])
         .gives(&[R::Foothold("IRL", 10), R::Unrest(-4), R::Closer(4), R::Group(G::Security, -5)]),
-    focus("gbr_fair_votes", STA, "Electoral Reform", "scales", 150, "Replace first-past-the-post with proportional representation to align seats with the national vote.").any(&["gbr_devolution", "gbr_money_north"]).open(&[C::Elected])
+    focus("gbr_fair_votes", STA, "Electoral Reform", "scales", 150, "Replace first-past-the-post with proportional representation to align seats with the national vote.").any(&["gbr_devolution", "gbr_money_north", "gbr_mayors"]).open(&[C::Elected])
         .gives(&[R::Law(S::ProportionalBallot), R::Legitimacy(6), R::Party(-10)]).lean(-12),
     focus("gbr_expenses", STA, "A Duck House on Expenses", "receipt", 90, "A newspaper prints what members claimed: a moat, a duck house, one bath plug. The plug annoys people most.").all(&["open_government"]).needs(&[C::Any(&[C::UnrestAbove(15), C::Finished(13)])])
         .gives(&[R::Law(S::WatchdogAgency), R::Legitimacy(7), R::Party(-10)]),
@@ -265,7 +265,7 @@ const WASHINGTON_AND_THE_SEA: &[NationalFocus] = &[
         .gives(&[R::Service(B::CounterIntelligence, 10), R::Tech("cyber_defence"), R::Commander, R::Group(G::Civic, -4)]),
     focus("gbr_deep_boats", ARM, "Continuous At-Sea Deterrent", "waves", 210, "Modernise the nuclear submarine fleet to guarantee uninterrupted strategic deterrence.").any(&["gbr_carriers", "gbr_quiet_service"]).needs(&[C::Finished(13)])
         .gives(&[R::Tech("silent_submarines"), R::Gain(E::Navy, 8), R::Doctrine(Doctrine::Firepower), R::Gain(E::Cash, -50)]),
-    focus("gbr_two_seas", WOR, "Indo-Pacific Policy", "sailboat", 190, "Expand naval and trade links with Asian partners, to China's displeasure.").any(&["gbr_lean_yard", "gbr_shared_ears"]).not(&["gbr_home_waters"]).needs(&[C::Finished(24)])
+    focus("gbr_two_seas", WOR, "Indo-Pacific Policy", "sailboat", 190, "Expand naval and trade links with Asian partners, to China's displeasure.").any(&["gbr_lean_yard", "gbr_shared_ears", "gbr_singapore"]).not(&["gbr_home_waters"]).needs(&[C::Finished(24)])
         .gives(&[R::Toward("JPN", 7), R::Toward("IND", 6), R::Toward("CHN", -6), R::Region("southeast_asia", 3), R::Gain(E::Navy, 5)]),
     focus("gbr_home_waters", WOR, "Home Waters Defence", "anchor", 170, "Strengthen patrols around ports, pipelines and undersea cables.").any(&["gbr_quiet_service", "gbr_blue_line"]).not(&["gbr_two_seas"]).needs(&[C::TensionAbove(30), C::Finished(13)])
         .gives(&[R::Service(B::Signals, 1), R::Gain(E::Navy, 7), R::Region("europe", 3), R::Toward("RUS", -4), R::Gain(E::Cash, -20)]),
