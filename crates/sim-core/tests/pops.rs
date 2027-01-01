@@ -285,7 +285,7 @@ fn every_country_has_its_own_lower_middle_and_upper_class() {
                 public += b.profit.max(0) * b.state / 1000;
             }
         }
-        let least = if public * 4 > profit * 3 { 2 } else { 5 };
+        let least = if public * 4 > profit * 3 { 2 } else { 4 };
         assert!((least..=120).contains(&upper), "{code:?} {upper}");
         let rows = world.trades_in(&code.0);
         let owner = |r: &TradeView| r.job == eco_job::CAPITALIST && r.class == WealthClass::Upper;

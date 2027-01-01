@@ -451,11 +451,15 @@ fn every_cabinet_is_heard_within_two_years() {
                 } else {
                     others += 1;
                 }
-                let action = StrategyAction::ResolveDecision {
-                    decision: d.id,
-                    option: 0,
-                };
-                w.issue(&content, Action::Strategy { action }).unwrap();
+                // The first answer the treasury can pay for: no card may leave a poor country stuck.
+                let answered = (0..8).any(|option| {
+                    let action = StrategyAction::ResolveDecision {
+                        decision: d.id,
+                        option,
+                    };
+                    w.issue(&content, Action::Strategy { action }).is_ok()
+                });
+                assert!(answered, "{player}: no way to answer {}", d.event);
             }
         }
         assert!(

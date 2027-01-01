@@ -43,6 +43,15 @@ impl World {
                 0
             },
         );
+        let wound = state.shocks.wound(id);
+        add(
+            if wound.care < 0 {
+                "Left alone after a disaster"
+            } else {
+                "Help after a disaster"
+            },
+            (wound.care / 2).clamp(-8, 0) + (wound.care / 12).clamp(0, 4),
+        );
         add(
             "Fighting in the province",
             if rebels.rising_in(id).is_some_and(RebelRising::armed) {

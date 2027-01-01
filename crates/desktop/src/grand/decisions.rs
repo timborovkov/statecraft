@@ -36,20 +36,23 @@ pub struct Paper {
     pub id: u64,
     pub title: String,
     pub expires: CampaignDay,
+    /// Letting it lapse has a price at home.
+    pub grave: bool,
 }
-/// Small treaties, courtesies and votes that go their way without the player, the most urgent first.
-/// They have a date like every letter, and they neither open by themselves nor stop the
+/// Disasters that are ordinary for the country, small treaties, courtesies, and votes that
+/// go their way without the player; the first to lapse comes first. They have a date like every letter, and they neither open by themselves nor stop the
 /// clock.
 pub fn tray(content: &Content, world: &World) -> Vec<Paper> {
     let mut found = vec![];
     let Some(state) = state(world) else {
         return found;
     };
-    let mut add = |id, title: String, expires| {
+    let mut add = |id, title: String, expires, grave| {
         found.push(Paper {
             id,
             title: sim_core::with_articles(&title),
             expires,
+            grave,
         });
     };
     for d in state
@@ -58,12 +61,17 @@ pub fn tray(content: &Content, world: &World) -> Vec<Paper> {
         .filter(|d| world.decision_can_wait(d))
     {
         if let Some(card) = world.decision_card(content, d) {
-            add(d.id, card.title, d.expires);
+            add(d.id, card.title, d.expires, d.waits());
         }
     }
     for p in &state.proposals {
         if world.proposal_can_wait(content, p) {
-            add(p.id, proposal_text(content, world, state, p).0, p.expires);
+            add(
+                p.id,
+                proposal_text(content, world, state, p).0,
+                p.expires,
+                false,
+            );
         }
     }
     for o in &state.statecraft.offers {
@@ -72,12 +80,18 @@ pub fn tray(content: &Content, world: &World) -> Vec<Paper> {
                 o.id,
                 council::offer_title(content, &state.statecraft, o),
                 o.expires,
+                false,
             );
         }
     }
     for t in &state.statecraft.embassies.troubles {
         if world.trouble_can_wait(content, t) {
-            add(t.id, embassies::trouble_title(content, world, t), t.expires);
+            add(
+                t.id,
+                embassies::trouble_title(content, world, t),
+                t.expires,
+                false,
+            );
         }
     }
     for r in &state.finance.requests {
@@ -86,12 +100,13 @@ pub fn tray(content: &Content, world: &World) -> Vec<Paper> {
                 r.id,
                 format!("{} asks for a loan", name_of(content, &r.from.0)),
                 r.expires,
+                false,
             );
         }
     }
     for (o, m) in world.org_player_votes() {
         if o.close() && world.vote_can_wait(content, o, m) {
-            add(m.id, m.kind.title(content), m.vote_on);
+            add(m.id, m.kind.title(content), m.vote_on, false);
         }
     }
     found.sort_by_key(|p| (p.expires, p.id));
@@ -173,11 +188,11 @@ fn next_decision<'a>(
     world: &World,
     state: &'a StrategyState,
 ) -> Option<(&'a PendingDecision, StoryCard)> {
-    state
-        .decisions
-        .iter()
+    // In the tray a disaster comes before a pleasant occasion.
+    (state.decisions.iter())
         .filter(|d| !aside(ctx, world, d.id, world.decision_can_wait(d)))
-        .find_map(|d| Some((d, world.decision_card(content, d)?)))
+        .filter_map(|d| Some((d, world.decision_card(content, d)?)))
+        .min_by_key(|(d, _)| world.decision_can_wait(d) && !d.waits())
 }
 fn next_proposal<'a>(
     ctx: &egui::Context,
@@ -598,8 +613,12 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
 pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
     let (pending, card) = next_decision(ctx, content, world, state)?;
-    let waiting = state.decisions.len();
-    let position = state.decisions.iter().position(|d| d.id == pending.id)? + 1;
+    let mut alike = state
+        .decisions
+        .iter()
+        .filter(|d| world.decision_can_wait(d) == world.decision_can_wait(pending));
+    let waiting = alike.clone().count();
+    let position = alike.position(|d| d.id == pending.id)? + 1;
     modal(ctx, "decision-popup", |ui| {
         let mut caption = theme::long_date(pending.day);
         if !card.caption.is_empty() {
@@ -682,7 +701,7 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:fra_hours:century"
         | "story:cub_two:table"
         | "story:closed_list:mothers" => Scene::Hall,
-        _ if event.starts_with("shock:") => match icon {
+        _ if event.trim_start_matches("wait:").starts_with("shock:") => match icon {
             "wind" => Scene::Storm,
             "warning" => Scene::NightCity,
             _ => Scene::for_icon(icon),

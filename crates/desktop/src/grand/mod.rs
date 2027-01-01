@@ -10,6 +10,7 @@ pub mod casus;
 pub mod cities;
 pub mod council;
 pub mod decisions;
+pub mod devastation;
 pub mod diplomacy;
 pub mod economy;
 pub mod embassies;

@@ -70,7 +70,12 @@ impl World {
         }
     }
     /// Everything a blow does to the country it falls on.
-    pub(super) fn nuclear_blow(&mut self, content: &Content, id: &CountryId, ruin: i32) {
+    pub(in crate::strategy) fn nuclear_blow(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        ruin: i32,
+    ) {
         if ruin == 0 {
             self.shift_approval(id, -4);
             return;
@@ -78,6 +83,12 @@ impl World {
         let x = self.nu_mut().scars.entry(id.0.clone()).or_default();
         x.ruin = (x.ruin + ruin).min(100);
         let total = x.ruin;
+        let struck: Vec<String> = (self.st().provinces_of(&id.0))
+            .map(|(p, _)| p.to_string())
+            .collect();
+        for p in struck {
+            self.devastate(content, &p, ruin * 8, Ruin::Nuclear);
+        }
         // People are counted once a day; the dead leave the count tomorrow morning.
         let toll = self.nu_mut().toll.entry(id.clone()).or_default();
         *toll = (*toll + nuclear_permille(ruin)).min(900);

@@ -258,6 +258,7 @@ impl PopulationState {
                     first_groups: [0; 8],
                     sent: 0,
                     first_sent: 0,
+                    unlisted: 0,
                     hungry: 0,
                     sent_told: 0,
                     came_from: BTreeMap::new(),
