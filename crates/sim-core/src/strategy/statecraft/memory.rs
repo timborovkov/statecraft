@@ -1,6 +1,13 @@
 //! What governments remember: trust, favours, rivalry, infamy and containment.
 use super::*;
 
+/// What two governments have in common on paper.
+struct SharedTies {
+    treaties: i32,
+    tables: i32,
+    close: bool,
+}
+
 impl World {
     /// How far the world distrusts a power, 0 through 100.
     pub fn infamy(&self, id: &CountryId) -> i32 {
@@ -13,7 +20,8 @@ impl World {
     pub fn trust(&self, a: &CountryId, b: &CountryId) -> i32 {
         self.strategy
             .as_ref()
-            .map_or(0, |s| s.statecraft.esteem(a, b).trust)
+            .and_then(|s| s.statecraft.kept_esteem(a, b))
+            .map_or(0, |e| e.trust)
     }
     /// Blacken (or slowly restore) a government's name; the reason is shown to players.
     pub fn add_infamy(&mut self, id: &CountryId, amount: i32, reason: &str) {
@@ -127,26 +135,37 @@ impl World {
     pub(super) fn conduct_parts(&self, a: &CountryId, b: &CountryId) -> Vec<(String, i32)> {
         let s = self.sc();
         let mut parts = vec![];
-        let mut add = |label: &str, v: i32| {
+        for i in &s.incidents {
+            let ours = (&i.actor == a && &i.target == b) || (&i.actor == b && &i.target == a);
+            if ours && i.left != 0 {
+                parts.push((i.text.clone(), i.left));
+            }
+        }
+        let shared = SharedTies {
+            treaties: s.treaties_between(a, b).count() as i32,
+            tables: s.orgs.loose_ties(&a.0, &b.0),
+            close: s.share_org(a, b),
+        };
+        self.conduct_from(a, b, &shared, &mut |label, v| {
             if v != 0 {
                 parts.push((label.to_string(), v));
             }
-        };
-        for i in &s.incidents {
-            if (&i.actor == a && &i.target == b) || (&i.actor == b && &i.target == a) {
-                add(&i.text, i.left);
-            }
-        }
+        });
+        parts
+    }
+    /// The same without the incidents, from ties that were counted before.
+    fn conduct_from(
+        &self,
+        a: &CountryId,
+        b: &CountryId,
+        shared: &SharedTies,
+        add: &mut dyn FnMut(&str, i32),
+    ) {
+        let s = self.sc();
         add("Trust", (self.trust(a, b) + self.trust(b, a)) / 12);
-        add(
-            "Treaties in force",
-            (3 * s.treaties_between(a, b).count() as i32).min(6),
-        );
-        add(
-            "Seats at the same tables",
-            s.orgs.loose_ties(&a.0, &b.0).min(3),
-        );
-        if s.share_org(a, b) {
+        add("Treaties in force", (3 * shared.treaties).min(6));
+        add("Seats at the same tables", shared.tables.min(3));
+        if shared.close {
             add("Partners in an organisation", 5);
         } else {
             let dread = |v: i32| (v - WARY_AT).max(0) / 5;
@@ -158,15 +177,41 @@ impl World {
         if s.is_rival(a, b) || s.is_rival(b, a) {
             add("Declared rivalry", -12);
         }
-        parts.extend(self.interest_opinion(a, b));
-        parts
+        for (label, v) in self.interest_opinion(a, b) {
+            add(&label, v);
+        }
     }
     /// Extra settling level for every stored relationship, in the same order.
     pub(in crate::strategy) fn conduct_levels(&self) -> Vec<i32> {
+        // Every pair is asked for, so incidents, treaties and memberships are sorted once.
+        let s = self.sc();
+        fn pair<'a>(a: &'a CountryId, b: &'a CountryId) -> (&'a CountryId, &'a CountryId) {
+            if a < b { (a, b) } else { (b, a) }
+        }
+        let mut incidents: BTreeMap<_, i32> = BTreeMap::new();
+        for i in &s.incidents {
+            *incidents.entry(pair(&i.actor, &i.target)).or_default() += i.left;
+        }
+        let mut treaties: BTreeMap<_, i32> = BTreeMap::new();
+        for t in &s.treaties {
+            *treaties.entry(pair(&t.a, &t.b)).or_default() += 1;
+        }
+        let tables = s.orgs.seating();
         self.st()
             .relations
             .iter()
-            .map(|r| self.conduct_parts(&r.a, &r.b).iter().map(|p| p.1).sum())
+            .map(|r| {
+                let key = pair(&r.a, &r.b);
+                let (loose, close) = tables.shared(&r.a.0, &r.b.0);
+                let shared = SharedTies {
+                    treaties: treaties.get(&key).copied().unwrap_or(0),
+                    tables: loose,
+                    close,
+                };
+                let mut sum = incidents.get(&key).copied().unwrap_or(0);
+                self.conduct_from(&r.a, &r.b, &shared, &mut |_, v| sum += v);
+                sum
+            })
             .collect()
     }
     /// The opinion between two powers as signed reasons that add up exactly to it.
@@ -449,5 +494,79 @@ impl World {
             return Err(format!("You already stand against {them}."));
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What is counted once for a whole round agrees with what one pair or one country is
+    /// told, also after incidents both ways, treaties, suspensions and double entries.
+    #[test]
+    fn counts_for_a_round_agree_with_those_for_one_country() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("FRA".into()), 7).unwrap();
+        let ids: Vec<CountryId> = world.st().nations.keys().take(12).cloned().collect();
+        let day = world.day;
+        let s = &mut world.st_mut().statecraft;
+        for (n, two) in ids.windows(2).enumerate() {
+            let (a, b) = (&two[0], &two[1]);
+            for (actor, target, left) in [(a, b, -7), (b, a, 3), (a, b, 0)] {
+                s.incidents.push(Incident {
+                    day,
+                    actor: actor.clone(),
+                    target: target.clone(),
+                    text: "A test of patience".into(),
+                    amount: left,
+                    left,
+                });
+            }
+            for id in 0..n as u64 % 4 {
+                s.treaties.push(Treaty {
+                    id: 1_000_000 + id,
+                    a: b.clone(),
+                    b: a.clone(),
+                    a_gives: vec![],
+                    b_gives: vec![],
+                    signed: day,
+                    expires: day,
+                    years: 1,
+                    imposed: false,
+                });
+            }
+        }
+        for o in &mut s.orgs.list {
+            // The first entry counts, so its suspension holds against the second.
+            o.members.push(o.members[0].clone());
+            o.members[0].standing = OrgStanding::Suspended { since: day };
+        }
+        assert!(s.alliances.len() > 3);
+        for (n, b) in s.alliances.iter_mut().enumerate() {
+            b.bases = match n % 4 {
+                0 => vec![],
+                1 => vec![b.a.clone()],
+                2 => vec![b.b.clone(), b.b.clone()],
+                _ => vec![b.a.clone(), b.b.clone()],
+            };
+        }
+
+        let levels = world.conduct_levels();
+        assert_eq!(levels.len(), world.st().relations.len());
+        let counted = world.st().relations.iter().zip(levels);
+        for (r, level) in counted.filter(|(r, _)| ids.contains(&r.a)) {
+            let parts = world.conduct_parts(&r.a, &r.b);
+            let sum: i32 = parts.iter().map(|p| p.1).sum();
+            assert_eq!(level, sum, "{:?} and {:?}: {parts:?}", r.a, r.b);
+        }
+        let soldiers = world.soldiers_abroad();
+        for id in world.st().nations.keys() {
+            let hosted = (world.sc().alliances.iter())
+                .filter(|b| b.joins(id) && b.bases.iter().any(|g| g != id))
+                .count() as i32;
+            let abroad = world.sc().bases_of(id).count() as i32;
+            let counted = soldiers.get(id).copied().unwrap_or_default();
+            assert_eq!(counted, (abroad, hosted), "{id:?}");
+        }
     }
 }
