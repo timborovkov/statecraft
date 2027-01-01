@@ -238,8 +238,8 @@ const EUROPE_AND_THE_EURO: &[NationalFocus] = &[
         .gives(&[R::Foothold("UKR", 12), R::Group(G::Civic, 4), R::Party(-8), R::Group(G::Security, -4)]),
     focus("deu_south_fire", WOR, "Holidays Cancelled in Athens", "warning", 70, "Markets ask one question, and seventeen ministers give answers until four in the morning.").any(&["deu_union", "deu_paymaster"]).needs(&[C::PriceCrash])
         .gives(&[R::Cohesion(8), R::Region("europe", 3), R::Gain(E::Cash, -55), R::Party(-6)]),
-    mission("deu_m_friends", WOR, "Surrounded by Friends", "users_four", "Two allies, and tension below forty-five.").all(&["deu_neighbours"])
-        .needs(&[C::Allies(2), C::TensionBelow(45)]).within(3200).gives(&[R::Gain(E::EnvoyEffect, 6), R::Gain(E::Income, 6)]),
+    mission("deu_m_friends", WOR, "Surrounded by Friends", "users_four", "Two allies, and world tension below sixty-five.").all(&["deu_neighbours"])
+        .needs(&[C::Allies(2), C::TensionBelow(65)]).within(3200).gives(&[R::Gain(E::EnvoyEffect, 6), R::Gain(E::Income, 6)]),
     focus("deu_middle_age", STA, "National Cohesion Plan", "tree", 210, "Strengthen public institutions and present Germany as a reliable partner.").any(&["deu_east_shop", "deu_fewer_eggs", "deu_trains"]).needs(&[C::Finished(24)]) 
         .gives(&[R::World(4), R::Gain(E::Prestige, 5), R::Legitimacy(6), R::Unrest(-6), R::Gain(E::Cash, -25)]),
 ];
