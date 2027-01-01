@@ -360,9 +360,39 @@ fn silence_never_helps_and_never_changes_the_rules() {
         assert!(silent.next().is_none(), "two defaults: {card:?}");
         label
     };
-    for code in ["CUB", "DEU", "IND", "CHN"] {
-        let (content, base) = world(3, code);
+    for code in ["CUB", "DEU", "IND", "CHN", "PRK"] {
+        let (content, mut base) = world(3, code);
         let me = base.player.clone();
+        // Even an empty treasury leaves a choice, and every choice has its own result.
+        let cash = &mut base.countries.get_mut(&me).unwrap().accounts.treasury.0;
+        *cash = (*cash).min(0);
+        let choices = |w: &World| {
+            let paper = &w.st().decisions[0];
+            let why = w.why_decision(&content, paper).expect("a reason");
+            assert!(why.len() > 40 && why.ends_with('.'), "{why}");
+            let card = w.decision_card(&content, paper).unwrap();
+            let after: Vec<World> = (card.options.iter())
+                .filter_map(|o| {
+                    let mut w = w.clone();
+                    let action = StrategyAction::ResolveDecision {
+                        decision: paper.id,
+                        option: o.index,
+                    };
+                    w.issue(&content, Action::Strategy { action }).ok()?;
+                    Some(w)
+                })
+                .collect();
+            assert!(after.len() >= 2, "{code}: {} answers", after.len());
+            for (i, a) in after.iter().enumerate() {
+                for b in &after[i + 1..] {
+                    assert!(
+                        a.countries != b.countries || a.strategy != b.strategy,
+                        "{code}: two answers of {} end the same",
+                        paper.event
+                    );
+                }
+            }
+        };
         let lapse = |w: &mut World| {
             w.day = CampaignDay::new(w.day.units() + 30);
             w.expire_offers(&content);
@@ -376,6 +406,7 @@ fn silence_never_helps_and_never_changes_the_rules() {
                 let event = w.disaster_paper(id).unwrap().event.clone();
                 let card = w.shock_card(&content, &event).unwrap();
                 assert_eq!(only_silent(&card), "Do nothing", "{code} {size}");
+                choices(&w);
                 let cash = w.countries[&me].available_cash();
                 lapse(&mut w);
                 let d = w.st().shocks.disaster(id).unwrap();
@@ -395,6 +426,7 @@ fn silence_never_helps_and_never_changes_the_rules() {
                 let event = w.st().decisions[0].event.clone();
                 let card = w.shock_card(&content, &event).unwrap();
                 assert_eq!(only_silent(&card), "Do nothing", "{code} {curb:?} {stage}");
+                choices(&w);
                 lapse(&mut w);
                 assert_eq!(w.protection(&me).curb, curb, "{code} {stage}");
                 // Nor does a paper about an epidemic that is over.

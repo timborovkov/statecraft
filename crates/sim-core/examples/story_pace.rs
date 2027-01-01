@@ -178,7 +178,12 @@ fn main() {
         None => (1..=seeds.parse().unwrap_or(1)).map(|s| s * 2000).collect(),
     };
     let codes: Vec<String> = args.collect();
-    let content = Content::grand_strategy_bundled().unwrap();
+    // The countries written by hand are quicker to play; for any other the whole world plays.
+    let mut content = Content::grand_strategy_bundled().unwrap();
+    let known = |c: &String| World::new(&content, CountryId(c.clone()), 1).is_ok();
+    if !codes.iter().all(known) {
+        content = Content::grand_strategy_world().unwrap();
+    }
     let jobs: Vec<(String, u64)> = codes
         .iter()
         .flat_map(|c| seeds.iter().map(move |s| (c.clone(), *s)))
