@@ -85,7 +85,24 @@ impl World {
             .politics_of(id)
             .is_some_and(|p| !p.elections.results.is_empty());
         let confirmed = office.strip_prefix("Acting ").filter(|_| elected);
-        confirmed.unwrap_or(office).to_owned()
+        let office = confirmed.unwrap_or(office);
+        // Whoever took over in play is invented, and a name does not say whether that is a
+        // king or a queen.
+        if self
+            .leader_of(id)
+            .is_none_or(|l| l.came == Arrival::Opening)
+        {
+            return office.to_owned();
+        }
+        // What stands in brackets describes who else held power in 2000.
+        let office = office.split(" (").next().unwrap_or(office);
+        let words = office.split(' ').map(|word| match word {
+            "King" | "Queen" | "Sultan" | "Emir" | "Prince" => "Monarch",
+            "Chairman" => "Chair",
+            "Co-Chairmen" => "Co-Chairs",
+            word => word,
+        });
+        words.collect::<Vec<_>>().join(" ")
     }
     pub fn public_report(
         &self,

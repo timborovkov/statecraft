@@ -1933,39 +1933,43 @@ impl GameApp {
         let ruling = d.party(&c.ruling_party);
         let mut talks = false;
         theme::card(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 13.0;
-                let (rect, _) = ui.allocate_exact_size(Vec2::splat(54.0), egui::Sense::hover());
-                theme::plate(ui.painter(), rect);
-                ui.painter().text(
-                    rect.center(),
-                    egui::Align2::CENTER_CENTER,
-                    theme::icon("user"),
-                    theme::icon_font(34.0),
-                    BRASS,
-                );
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 2.0;
-                    ui.label(
-                        RichText::new("Head of government")
-                            .font(theme::body(12.5))
-                            .color(MUTED),
+            if world.leader_of(&self.selected).is_some() {
+                crate::grand::leaders::leader_card(ui, &self.content, world, &self.selected);
+            } else {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 13.0;
+                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(54.0), egui::Sense::hover());
+                    theme::plate(ui.painter(), rect);
+                    ui.painter().text(
+                        rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        theme::icon("user"),
+                        theme::icon_font(34.0),
+                        BRASS,
                     );
-                    ui.label(
-                        RichText::new(&c.executive)
-                            .font(theme::display(23.0))
-                            .color(BRASS_BRIGHT),
-                    );
-                    ui.label(
-                        RichText::new(format!(
-                            "{} · {}",
-                            d.office,
-                            ruling.map_or("No party", |p| p.name.as_str())
-                        ))
-                        .color(PARCHMENT),
-                    );
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 2.0;
+                        ui.label(
+                            RichText::new("Head of government")
+                                .font(theme::body(12.5))
+                                .color(MUTED),
+                        );
+                        ui.label(
+                            RichText::new(&c.executive)
+                                .font(theme::display(23.0))
+                                .color(BRASS_BRIGHT),
+                        );
+                        ui.label(
+                            RichText::new(format!(
+                                "{} · {}",
+                                d.office,
+                                ruling.map_or("No party", |p| p.name.as_str())
+                            ))
+                            .color(PARCHMENT),
+                        );
+                    });
                 });
-            });
+            }
             executive_identity::show(ui, &self.content, world);
         });
 
@@ -2104,7 +2108,20 @@ impl GameApp {
             });
         });
         let mut actions = Vec::new();
-        actions.push(self.cabinet_panel.show(ui, &self.content, world));
+        // The grand campaign has a table of people; other campaigns keep the three offices.
+        if self.selected == world.player && world.cabinet_table().is_some() {
+            for found in [
+                crate::grand::rivals::show(ui, &self.content, world),
+                crate::grand::cabinet::show(ui, &self.content, world),
+                crate::grand::leaders::step_down(ui, &self.content, world),
+            ] {
+                if let Some(crate::grand::Outcome::Order(action)) = found {
+                    actions.push(Some(Action::Strategy { action }));
+                }
+            }
+        } else {
+            actions.push(self.cabinet_panel.show(ui, &self.content, world));
+        }
 
         heading(ui, "Law & constitution");
         if self.content.legislation.is_some() {

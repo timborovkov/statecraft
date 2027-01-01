@@ -615,6 +615,7 @@ impl World {
                 a.add("Nuclear deterrent", -25);
             }
         }
+        self.leader_answers(from, other, Matter::Peace, &mut a);
         a
     }
     /// What the war so far buys at the table, in points of term prices. Losing, tired

@@ -79,7 +79,7 @@ impl MyParty {
         );
         for f in &x.factions {
             let chosen = self.wing == Some(f.wing);
-            if wing_row(ui, p, f, chosen).clicked() {
+            if wing_row(ui, &world.player, p, f, chosen).clicked() {
                 self.wing = (!chosen).then_some(f.wing);
             }
             if chosen {
@@ -152,7 +152,7 @@ fn head(ui: &mut Ui, content: &Content, world: &World, p: &Polity, x: &Party) {
     theme::card(ui, |ui| {
         ui.horizontal_top(|ui| {
             let (rect, _) = ui.allocate_exact_size(Vec2::splat(58.0), Sense::hover());
-            portrait(ui.painter(), rect, &x.chair, color);
+            faces::portrait(ui.painter(), rect, &x.chair, &me.0, color);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 1.0;
                 ui.add(
@@ -265,12 +265,12 @@ fn challenge(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
     });
     outcome
 }
-fn wing_row(ui: &mut Ui, p: &Polity, f: &Faction, chosen: bool) -> Response {
+fn wing_row(ui: &mut Ui, home: &CountryId, p: &Polity, f: &Faction, chosen: bool) -> Response {
     let name = wing_name(&p.regime, f.wing);
     let (rect, response) = row(ui, 58.0, name, chosen);
     let painter = ui.painter();
     let face = Rect::from_center_size(rect.left_center() + Vec2::new(28.0, 0.0), Vec2::splat(40.0));
-    portrait(painter, face, &f.leader, wing_color(f.wing));
+    faces::portrait(painter, face, &f.leader, &home.0, wing_color(f.wing));
     let left = rect.left() + 56.0;
     let number = painter.text(
         Pos2::new(rect.right() - 10.0, rect.top() + 16.0),

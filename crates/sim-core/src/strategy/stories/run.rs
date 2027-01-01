@@ -73,7 +73,7 @@ impl World {
                 self.end_story(id, &chain);
             } else if id != &self.player {
                 self.ai_story(content, id, &chain, &step);
-            } else if self.card_room() {
+            } else if self.story_room() {
                 self.open_story(content, &chain, &step);
             }
         }
@@ -97,7 +97,7 @@ impl World {
             || self.st().wars_of(id).any(|w| new(w.started))
     }
     /// Whether the player's desk has room for another card today.
-    pub(super) fn card_room(&self) -> bool {
+    pub(in crate::strategy) fn card_room(&self) -> bool {
         let today = self.day.units();
         let state = self.st();
         let (gap, most) = if self.story_pause(&self.player) {
@@ -111,6 +111,25 @@ impl World {
             && state.decisions.iter().all(|d| self.decision_can_wait(d))
             && shown.last().is_none_or(|d| today - d.units() >= gap)
             && shown.iter().filter(recent).count() < most
+    }
+    /// Whether the next place belongs to a story. In a quiet year the last one is kept for the
+    /// cabinet until somebody there has brought something.
+    fn story_room(&self) -> bool {
+        let today = self.day.units();
+        let shown = self.ledger(&self.player).map_or(&[][..], |l| &l.shown);
+        let recent = shown.iter().filter(|d| today - d.units() < YEAR).count();
+        self.card_room()
+            && (recent + 1 < STORY_YEARLY
+                || self.story_pause(&self.player)
+                || !self.cabinet_waits(YEAR))
+    }
+    /// Whether a card about something that happens anyway may still come: it does not keep
+    /// the distance of a story, but it takes one of the places of the year.
+    pub(in crate::strategy) fn urgent_room(&self) -> bool {
+        let today = self.day.units();
+        let shown = self.ledger(&self.player).map_or(&[][..], |l| &l.shown);
+        let recent = |d: &&CampaignDay| today - d.units() < YEAR;
+        self.st().decisions.is_empty() && shown.iter().filter(recent).count() < STORY_YEARLY
     }
     /// Every card the player is shown counts towards the pace, whoever wrote it.
     pub(in crate::strategy) fn note_card(&mut self) {
@@ -606,7 +625,7 @@ impl World {
         let waiting = self
             .ledger(&self.player)
             .is_some_and(|l| l.runs.iter().any(|r| r.due.units() <= soon));
-        if waiting || !self.card_room() || self.roll("event:chance", 100) >= OCCASION_CHANCE {
+        if waiting || !self.story_room() || self.roll("event:chance", 100) >= OCCASION_CHANCE {
             return None;
         }
         // Nothing happens without a reason, and the closer the reason, the likelier it is.

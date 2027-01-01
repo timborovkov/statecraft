@@ -261,6 +261,13 @@ impl Diplomacy {
         hero(ui, content, world, other, rank_of(&ranking, other));
         gauge(ui, content, world, other, relation.opinion);
         status_chips(ui, content, world, state, other, &relation);
+        if let Some(l) = world.leader_of(other) {
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+                ui.label(RichText::new(&l.name).font(bold(13.0)).color(MUTED));
+                leaders::trait_chips(ui, &l.traits);
+            });
+        }
         deal::relationship(ui, content, world, state, other);
 
         tabs(
@@ -277,6 +284,7 @@ impl Diplomacy {
         match self.desk {
             Desk::Treaties => {
                 theme::section(ui, "Treaties");
+                deal::signatories(ui, world, other);
                 outcome = deal::treaties(ui, content, world, state, other).or(outcome);
                 outcome = self.deal.show(ui, content, world, other).or(outcome);
                 outcome = offers(ui, content, world, state, other, &relation).or(outcome);
@@ -414,6 +422,7 @@ impl Diplomacy {
         casus::grounds(ui, content, world, other, self.goal);
         casus::alarm_forecast(ui, content, world, other, self.goal);
         let struck = casus::strikes(ui, content, world, other);
+        cabinet::voices(ui, &world.player.0, &world.war_advice(content, other));
         confirm_order_button(
             ui,
             content,
@@ -535,6 +544,12 @@ fn profile(
     let me = &world.player;
     let ranking = world.power_ranking(content);
     let mut outcome = None;
+    theme::section(ui, "Who leads");
+    leaders::leader_card(ui, content, world, other);
+    theme::section(ui, "What they remember of you");
+    leaders::remembered(ui, world, other);
+    theme::section(ui, "Who could come next");
+    leaders::who_next(ui, content, world, other);
     theme::section(ui, "What they want");
     council::interests(ui, content, world, other);
     theme::section(ui, "Balance of power");
