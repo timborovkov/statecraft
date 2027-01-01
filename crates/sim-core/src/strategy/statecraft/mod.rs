@@ -237,15 +237,6 @@ pub enum StatecraftOrder {
     },
 }
 
-/// Infamy each power starts with: how the others already regard its conduct.
-const OPENING_INFAMY: [(&str, i32); 6] = [
-    ("PRK", 32),
-    ("MMR", 20),
-    ("IRN", 18),
-    ("RUS", 14),
-    ("USA", 8),
-    ("CHN", 8),
-];
 /// Lasting effects owned by this system; anything else is left alone.
 const OWN_SOURCES: [&str; 17] = [
     UPKEEP_SOURCE,
@@ -882,7 +873,7 @@ impl World {
         let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         ((mixed >> 33) % u64::from(n.unsigned_abs().max(1))) as i32
     }
-    fn is_competitive(&self, content: &Content, id: &CountryId) -> bool {
+    pub(in crate::strategy) fn is_competitive(&self, content: &Content, id: &CountryId) -> bool {
         self.governing_regime(content, id)
             .is_ok_and(|r| r.competitive())
     }

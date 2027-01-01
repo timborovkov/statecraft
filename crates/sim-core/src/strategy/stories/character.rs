@@ -6,7 +6,7 @@ use super::prelude::*;
 
 pub(super) static CHAINS: &[Chain] = &[
     // ---- Poor countries ---------------------------------------------------------
-    chain("poor_rains", "The Rains Fail", System(ANY), &[Under(G::Wealth, 3_000), Under(G::Towns, 65), Not(&["EGY"])], &[
+    chain("poor_rains", "The Rains Fail", System(ANY), &[Under(G::Wealth, 3_000), Under(G::Towns, 65), RainFed], &[
         step("sky", "No Rain in the Growing Season", "drop",
             "The rains are six weeks late in the farming districts. Families are selling their cattle early, and grain traders have begun to hold back stocks. District officers ask what they may promise.",
             &[
@@ -278,7 +278,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]).echo(&[(Did("party_closed"), "Those who lost their jobs last year are in the hall as well.")]),
     ]).again(11),
     // ---- Faith -------------------------------------------------------------------
-    chain("faith_pilgrims", "The Pilgrim Season", System(ANY), &[Under(G::Wealth, 20_000), Faithful(Family::Islam, 60), Not(&["SAU"])], &[
+    chain("faith_pilgrims", "The Pilgrim Season", System(ANY), &[Under(G::Wealth, 20_000), Faithful(Family::Islam, 60), No(&Keeps(MECCA))], &[
         step("tickets", "Too Few Places for the Pilgrimage", "airplane",
             "This year three times as many citizens want to make the pilgrimage as there are places. Travel agents have sold tickets that do not exist. Elderly people have spent their savings and are waiting at the airport.",
             &[

@@ -228,6 +228,7 @@ fn every_consequence_names_something_that_exists() {
         }
         for fx in effects_of(c) {
             let ok = match fx {
+                Fx::Sellers(_, v) => v.abs() <= 30,
                 Fx::With(code, v) => {
                     (code == "all" && v.abs() <= 5) || (power(code) && v.abs() <= 30)
                 }
@@ -348,6 +349,7 @@ fn rough(fx: Fx) -> i32 {
         Fx::Now(_, v) | Fx::For(_, v, _) => v * 2,
         Fx::Votes(v) => v,
         Fx::With("all", v) => v * 6,
+        Fx::Sellers(_, v) => v * 4,
         Fx::With(_, v) | Fx::Trust(_, v) | Fx::Land(_, v, _) | Fx::Region(_, v) => v * 2,
         Fx::Legit(v) | Fx::Loyal(v) => v * 4,
         Fx::Mood(_, v) | Fx::People(_, v) | Fx::Heir(v) => v * 2,
@@ -535,12 +537,15 @@ fn stories_about_a_place_name_countries_of_this_world_and_reach_most_of_them() {
     let nations = &content.strategy.as_ref().unwrap().nations;
     let mut homes: BTreeMap<&str, usize> = BTreeMap::new();
     for chain in places::CHAINS {
-        let Some(If::Among(codes)) = chain.cause.first() else {
-            panic!("{}: no place", chain.id);
+        let codes = match chain.cause.first() {
+            Some(If::Among(codes)) => *codes,
+            // Measured in the running campaign.
+            Some(If::No(If::Port) | If::Output(..)) => continue,
+            _ => panic!("{}: no place", chain.id),
         };
         assert!(codes.len() >= 3, "{}", chain.id);
         assert!(codes.is_sorted(), "{}", chain.id);
-        for code in *codes {
+        for code in codes {
             let known = nations.iter().any(|n| n.country.0 == *code);
             assert!(known, "{}: {code}", chain.id);
             *homes.entry(code).or_default() += 1;
@@ -618,4 +623,80 @@ fn a_long_crisis_or_war_does_not_hold_stories_up() {
         assert!(world.story_trouble(&id));
         assert_eq!(world.story_pause(&id), paused, "after {days} days");
     }
+}
+/// Two stories do not fit every land. What keeps them away is measured, so it follows a
+/// change of borders; a list of names would not.
+#[test]
+fn rain_and_the_pilgrimage_are_matters_of_the_land_a_country_holds() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("JOR".into()), 7).unwrap();
+    let id = |c: &str| CountryId(c.into());
+    let fact = |w: &World, c: &str, f: If| w.story_fact(&content, &id(c), f);
+    assert!(!fact(&world, "EGY", If::RainFed), "the Nile feeds Egypt");
+    for rainy in ["IND", "ETH", "BGD", "COD"] {
+        assert!(fact(&world, rainy, If::RainFed), "{rainy}");
+    }
+    assert!(fact(&world, "SAU", If::Keeps(MECCA)));
+    assert!(!fact(&world, "JOR", If::Keeps(MECCA)));
+    // Jordan takes the province: from then on it is the host.
+    let places = &mut world.st_mut().provinces.provinces;
+    places.get_mut(MECCA).unwrap().holder = "JOR".into();
+    assert!(fact(&world, "JOR", If::Keeps(MECCA)));
+    assert!(!fact(&world, "SAU", If::Keeps(MECCA)));
+}
+#[test]
+fn a_supply_contract_is_made_with_whoever_sells_most() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("JPN".into()), 7).unwrap();
+    let id = |c: &str| CountryId(c.into());
+    let japan = id("JPN");
+    let two = vec![id("SAU"), id("RUS")];
+    assert_eq!(world.main_sellers(Good::Oil, &japan), two);
+    assert_eq!(world.main_sellers(Good::Oil, &two[0])[0], two[1]);
+    // Nigeria overtakes both.
+    let nations = &mut world.st_mut().industry.nations;
+    nations.get_mut(&id("NGA")).unwrap().exported[Good::Oil.index()] = 1_000_000;
+    let before = world.st().opinion(&japan, &id("NGA"));
+    world.apply_story(
+        &content,
+        &japan,
+        &[Fx::Sellers(Good::Oil, 4)],
+        "Contract",
+        false,
+    );
+    assert_eq!(world.st().opinion(&japan, &id("NGA")), before + 4);
+}
+#[test]
+fn stories_about_ports_and_coal_follow_borders_and_mines() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("ETH".into()), 7).unwrap();
+    let id = |c: &str| CountryId(c.into());
+    let begins = |w: &World, c: &str, chain: &str| {
+        let cause = find_chain(chain).unwrap().cause;
+        cause.iter().all(|f| w.story_fact(&content, &id(c), *f))
+    };
+    for inland in ["ETH", "BOL", "MNG", "SVK", "MDA"] {
+        assert!(begins(&world, inland, "place_transit"), "{inland}");
+    }
+    // Switzerland has no coast either, but no queues of lorries at its border.
+    for other in ["ERI", "PER", "CHE"] {
+        assert!(!begins(&world, other, "place_transit"), "{other}");
+    }
+    // Ethiopia takes a harbour, and Eritrea loses its last one.
+    let places = &mut world.st_mut().provinces.provinces;
+    for (_, p) in places.iter_mut().filter(|(_, p)| p.holder == "ERI") {
+        p.holder = "ETH".into();
+    }
+    assert!(!begins(&world, "ETH", "place_transit"));
+
+    for miner in ["GBR", "DEU", "POL", "CHN", "ZAF", "IND"] {
+        assert!(begins(&world, miner, "place_pit"), "{miner}");
+    }
+    assert!(!begins(&world, "ITA", "place_pit"));
+    // Britain closes its pits, and Italy opens some.
+    let nations = &mut world.st_mut().industry.nations;
+    nations.get_mut(&id("GBR")).unwrap().made[Good::Coal.index()] = 0;
+    nations.get_mut(&id("ITA")).unwrap().made[Good::Coal.index()] = 900;
+    assert!(!begins(&world, "GBR", "place_pit"));
+    assert!(begins(&world, "ITA", "place_pit"));
 }

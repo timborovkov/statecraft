@@ -99,6 +99,16 @@ impl Fx {
                 };
                 tag("handshake", v, format!("{} opinion with {whom}", signed(v)))
             }
+            Self::Sellers(good, v) => {
+                let names: Vec<String> = (world.main_sellers(good, id).iter())
+                    .map(|c| who(&c.0))
+                    .collect();
+                if names.is_empty() {
+                    return None;
+                }
+                let whom = names.join(" and ");
+                tag("handshake", v, format!("{} opinion with {whom}", signed(v)))
+            }
             Self::Trust(code, v) if code != id.0 => tag(
                 "handshake",
                 v,
@@ -211,6 +221,7 @@ impl Fx {
             Self::For(kind, v, days) => eye.effect(kind, v, Some(days)),
             Self::With("all", v) => v * 6 * (90 - eye.bold) / 80,
             Self::With(_, v) | Self::Trust(_, v) => v * (90 - eye.bold) / 60,
+            Self::Sellers(_, v) => 2 * v * (90 - eye.bold) / 60,
             Self::Region(_, v) => v * 3,
             Self::Land(_, share, calm) => share + calm / 3,
             Self::Mood(_, v) => v,
@@ -353,6 +364,12 @@ impl World {
                         if code != "all" {
                             self.remember(id, c, source, v);
                         }
+                    }
+                }
+                Fx::Sellers(good, v) => {
+                    for c in self.main_sellers(good, id) {
+                        self.st_mut().shift_opinion(id, &c, v);
+                        self.remember(id, &c, source, v);
                     }
                 }
                 Fx::Trust(code, v) => self.shift_trust(&CountryId(code.into()), id, v),

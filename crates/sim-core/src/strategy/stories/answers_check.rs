@@ -9,6 +9,8 @@ fn of_fx(fx: &Fx, rule: Rule) -> Vec<Part> {
         Fx::For(kind, v, days) => of_effect(kind, v, Some(days)),
         Fx::With("all", v) => part("Opinion", v, 60),
         Fx::With(code, v) | Fx::Trust(code, v) => part(format!("with {code}"), v, 10),
+        // Two countries at once.
+        Fx::Sellers(good, v) => part(format!("with the sellers of {good:?}"), 2 * v, 10),
         Fx::Region(region, v) => part(format!("region {region}"), v, 30),
         Fx::Land(code, share, calm) => part(format!("with {code}"), share + calm / 3, 10),
         Fx::Mood(group, v) => of_group(group, v),
@@ -47,10 +49,17 @@ fn may_hold(world: &World, content: &Content, id: &CountryId, rule: Rule, fact: 
     let now = || world.story_fact(content, id, fact);
     match fact {
         If::Ruled(wanted) => wanted & rule != 0,
-        If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne => now(),
+        If::Among(_)
+        | If::Faithful(..)
+        | If::Throne
+        | If::RainFed
+        | If::Port
+        | If::Keeps(_)
+        | If::No(
+            If::Among(_) | If::Faithful(..) | If::Throne | If::RainFed | If::Port | If::Keeps(_),
+        ) => now(),
         If::Over(Gauge::Wealth | Gauge::People | Gauge::Towns | Gauge::Peoples, _)
         | If::Under(Gauge::Wealth | Gauge::People | Gauge::Towns | Gauge::Peoples, _) => now(),
-        If::No(If::Among(_) | If::Not(_) | If::Faithful(..) | If::Throne) => now(),
         If::Either(list) => (list.iter()).any(|f| may_hold(world, content, id, rule, *f)),
         If::NoVote | If::Opening => rule & VOTE == 0,
         _ => true,

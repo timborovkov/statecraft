@@ -45,6 +45,8 @@ pub enum FocusReward {
     Law(Statute),
     /// The debt brake becomes law and binds every budget year.
     BudgetRule,
+    /// Write an article into the constitution.
+    Article(Provision),
     Claim(&'static str),
     Heat(FlashpointId, i32),
     Talks(FlashpointId, i32),
@@ -110,6 +112,7 @@ impl FocusReward {
             Self::Spirit(_) | Self::EndSpirit(_) => "flag_banner",
             Self::Law(_) => "gavel",
             Self::BudgetRule => "scales",
+            Self::Article(_) => "scroll",
             Self::Claim(_) => "map",
             Self::Heat(_, v) if *v > 0 => "fire",
             Self::Heat(..) | Self::Talks(..) => "dove",
@@ -282,6 +285,17 @@ impl World {
             }
             R::BudgetRule => {
                 "The debt brake becomes law: a yearly deficit above 3% of GDP costs trust".into()
+            }
+            R::Article(to) => {
+                let what = to.label().to_lowercase();
+                let article = to.article().label();
+                if self.basic_law(id).is_some_and(|b| b.has(*to)) {
+                    format!("{article}: {what} already, +10 influence instead")
+                } else if !to.suits(&self.st().politics.countries[id].regime) {
+                    format!("Constitution, {article}: {what}. Not possible under this system")
+                } else {
+                    format!("The constitution changes. {article}: {what}")
+                }
             }
             R::Claim(code) => format!(
                 "A public case against {}, ready for use in a demand or worse",
@@ -462,6 +476,15 @@ impl World {
             R::BudgetRule => {
                 self.set_budget_rule(id, BudgetRule::Brake);
                 self.event(id, true, format!("{source}: the debt brake becomes law."));
+            }
+            R::Article(to) => {
+                if self.charter(id).has(*to) {
+                    plain(self, EffectKind::Influence, 10, None);
+                } else if !to.suits(&self.st().politics.countries[id].regime) {
+                    return Later;
+                } else {
+                    self.settle_amendment(content, id, *to, AmendRoute::Regular);
+                }
             }
             R::Claim(code) => self.prepare_case(content, id, code),
             R::Heat(at, v) => self.focus_stir_flashpoint(*at, *v, 0),

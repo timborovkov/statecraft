@@ -79,7 +79,6 @@ impl World {
         self.event(id, own, format!("{kind}: {}.{detail}", f.name));
         self.nation_mut(id).last_deed = Some(self.day);
         self.focus_give(content, id, &f);
-        self.focus_sets_term(content, id, focus);
         // The other road is no longer taken, so its mark on the country fades.
         let plan = focus_plan(id).expect("plan");
         for rival in plan.rivals(focus).iter().filter_map(|r| plan.focus(r)) {

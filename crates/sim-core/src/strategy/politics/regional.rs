@@ -88,6 +88,7 @@ impl World {
                 regions: winners,
                 exit_poll: vec![],
                 winner,
+                electors: false,
                 decider: None,
                 trusted: true,
             },

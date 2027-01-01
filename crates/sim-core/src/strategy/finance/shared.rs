@@ -10,11 +10,8 @@ pub const TALKS_DAYS: u32 = 360;
 pub const EXIT_PREPARATION_DAYS: u32 = 360;
 const ANSWER_DAYS: u32 = 90;
 const MOST_FOUNDERS: usize = 12;
-/// Two countries of 2000 whose treaty lets them stay out of the euro (Treaty on European
-/// Union, 1992: the protocols on Denmark and on the United Kingdom).
-const EURO_OPT_OUTS: [&str; 2] = ["DNK", "GBR"];
 /// Share of the world's output above which strangers save in a shared currency, in percent.
-const TRUSTED_SHARE: i64 = 8;
+pub(super) const TRUSTED_SHARE: i64 = 8;
 
 simple_enum!(
     /// How the common bank weighs its members.
@@ -311,7 +308,7 @@ impl World {
                 "A large economy wants its own rate",
                 -((size * 300 / world.max(1)) as i32).min(25),
             );
-            if TRUSTED_ISSUERS.contains(&id.0.as_str()) {
+            if self.carries_savings(content, id) {
                 a.add("The world saves in its money", -60);
             }
             if self.currency_union_of(id).is_some() {
@@ -1170,7 +1167,7 @@ impl World {
             return;
         }
         if self.roll(&format!("shared-money:{}", id.0), 1600) >= 1
-            || self.currency_trusted(id)
+            || self.currency_trusted(content, id)
             || self.money_signed(id)
             || self.coin(id).joining.is_some()
         {

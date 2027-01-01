@@ -233,7 +233,7 @@ impl World {
             self.may_join_as_state(content, code, &ids)?;
         }
         let mut terms = UnionTerms::draft(UnionForm::Federation, seat, title);
-        if self.currency_can_unite(&ids) && !ids.iter().any(|m| self.keeps_own_money(m)) {
+        if self.currency_can_unite(&ids) && !ids.iter().any(|m| self.keeps_own_money(content, m)) {
             terms.powers.push(FederalPower::Currency);
         }
         let terms = terms.tidy();
@@ -267,8 +267,8 @@ impl World {
         }
     }
     /// A money the world saves in, outside the shared one, is not given up lightly.
-    fn keeps_own_money(&self, id: &CountryId) -> bool {
-        self.currency_trusted(id) && self.currency_union_of(id).is_none()
+    fn keeps_own_money(&self, content: &Content, id: &CountryId) -> bool {
+        self.currency_trusted(content, id) && self.currency_union_of(id).is_none()
     }
     pub(in crate::strategy) fn may_join_as_state(
         &self,

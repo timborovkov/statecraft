@@ -93,7 +93,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accelerate energy transition", "Invest heavily in electrified rail, grid efficiency, and non-fossil power generation.")
                     .pay(5, 28).does(&[Now(EnergyCapacity, 10), Mood(Of::Civic, 7), Science(40)]),
                 choose("Lock in long-term supply contracts", "Negotiate multi-decade bilateral supply agreements with major exporting nations.")
-                    .pay(20, 0).odds(60, Abroad, &[], &[Now(EnergyCapacity, 6), With("SAU", 5), With("RUS", 3)], &[Now(Prestige, -2)]),
+                    .pay(20, 0).odds(60, Abroad, &[], &[Now(EnergyCapacity, 6), Sellers(Good::Oil, 4)], &[Now(Prestige, -2)]),
                 choose("Expand domestic extraction", "Open new offshore and frontier exploration blocks despite environmental opposition.")
                     .pay(5, 14).does(&[Plant(Good::Oil, 1), Plant(Good::Gas, 1), Mood(Of::Civic, -7)]),
                 choose("Maintain current policy", "Allow energy markets to normalise without committing new public capital.")

@@ -167,15 +167,6 @@ pub const BASKET: &str = "basket";
 const BASKET_WEIGHTS: [(&str, i64); 4] = [("USD", 39), (EURO, 32), ("JPY", 18), ("GBP", 11)];
 /// Units for a dollar of January 2000, in millionths, of a shared currency founded later.
 const NEW_MONEY_UNITS: i64 = 1_000_000;
-/// The countries whose own money others tie theirs to.
-const ISSUERS: [(&str, &str); 6] = [
-    ("USD", "USA"),
-    ("JPY", "JPN"),
-    ("GBP", "GBR"),
-    ("ZAR", "ZAF"),
-    ("INR", "IND"),
-    ("SGD", "SGP"),
-];
 
 /// A rate that follows another currency.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -499,7 +490,7 @@ impl World {
         if let Some(u) = union {
             return Some(self.coin(u.members.first()?).quote);
         }
-        let issuer = ISSUERS.iter().find(|(c, _)| *c == code)?.1;
+        let issuer = CURRENCY_ISSUERS.iter().find(|(c, _)| *c == code)?.1;
         let id = CountryId(issuer.into());
         let known = self.fin().nations.contains_key(&id) && self.money_code(&id) == code;
         known.then(|| self.coin(&id).quote)
@@ -525,16 +516,16 @@ impl World {
         }
     }
     /// The currency a country would tie its own to: the one it is tied to or was in 2000, the
-    /// euro in and around Europe, the dollar elsewhere.
+    /// euro for close partners of its members, the dollar elsewhere.
     pub fn usual_anchor(&self, id: &CountryId) -> String {
         if let Some(t) = &self.coin(id).tie {
             return t.to.clone();
         }
         let own = self.money_code(id);
         let used = currency_use(&id.0).and_then(|u| u.anchor.clone());
-        let near = ["DEU", "FRA", "ITA"].iter().any(|c| {
-            let c = CountryId((*c).into());
-            *id != c && self.sc().orgs.close_pair(&id.0, &c.0)
+        let near = self.euro_union().is_some_and(|u| {
+            let mut members = u.members.iter();
+            members.any(|c| c != id && self.sc().orgs.close_pair(&id.0, &c.0))
         });
         let choice = used.unwrap_or_else(|| if near { EURO } else { "USD" }.into());
         if choice == own { BASKET.into() } else { choice }
@@ -548,7 +539,7 @@ impl World {
                 break;
             };
             depth += 1;
-            match ISSUERS.iter().find(|(c, _)| *c == t.to) {
+            match CURRENCY_ISSUERS.iter().find(|(c, _)| *c == t.to) {
                 Some((_, issuer))
                     if self
                         .fin()

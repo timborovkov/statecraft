@@ -105,6 +105,14 @@ fn of_reward(plan: &FocusPlan, reward: &FocusReward) -> Vec<Part> {
         R::Spirit(key) => spirit(key, 1),
         R::EndSpirit(key) => spirit(key, -1),
         R::Law(law) => of_law(law),
+        R::Article(to) => {
+            let groups = GroupKind::ALL.iter().zip(to.definition().stances);
+            (groups
+                .filter(|(_, v)| *v != 0)
+                .map(|(g, v)| of_group(*g, v * 3)))
+            .chain([part("Legitimacy", 5, 30)])
+            .collect()
+        }
         // Spending is watched from then on.
         R::BudgetRule => vec![of_effect(EffectKind::PublicMood, -1, None)],
         R::Heat(at, v) => vec![part(format!("dispute {at:?}"), -v, 4)],
@@ -146,6 +154,9 @@ fn of_focus(world: &World, id: &CountryId, plan: &FocusPlan, f: &NationalFocus) 
             .flat_map(|r| match r {
                 // A law in force already brings influence instead.
                 R::Law(law) if world.polity_of(id).law(law.category()) == law => {
+                    vec![of_effect(EffectKind::Influence, 10, None)]
+                }
+                R::Article(to) if world.basic_law(id).is_some_and(|b| b.has(to)) => {
                     vec![of_effect(EffectKind::Influence, 10, None)]
                 }
                 r => of_reward(plan, &r),

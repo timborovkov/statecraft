@@ -72,14 +72,21 @@ fn passed_over(limb: L) -> &'static [(G, &'static str)] {
     }
 }
 impl World {
-    /// How each group takes the law of a focus, unless it is in force already and the focus
-    /// brings something else.
+    /// How each group takes the law or the article of a focus, unless it is in force
+    /// already and the focus brings something else.
     fn focus_law(&self, id: &CountryId, r: &FocusReward) -> Option<&'static [i32; 8]> {
-        let FocusReward::Law(law) = r else {
-            return None;
+        let (new, stances) = match r {
+            FocusReward::Law(law) => (
+                self.polity_of(id).law(law.category()) != *law,
+                &law.definition().stances,
+            ),
+            FocusReward::Article(to) => (
+                !self.basic_law(id).is_some_and(|b| b.has(*to)),
+                &to.definition().stances,
+            ),
+            _ => return None,
         };
-        let new = self.polity_of(id).law(law.category()) != *law;
-        new.then_some(&law.definition().stances)
+        new.then_some(stances)
     }
     /// Whether the content itself says who pays. Money and influence are the price of the
     /// thing, not a loser.
@@ -91,7 +98,7 @@ impl World {
                     .iter()
                     .any(|(k, v)| *v < 0 && !matches!(k, E::Income | E::InfluenceGain))
             }),
-            FocusReward::Law(_) => {
+            FocusReward::Law(_) | FocusReward::Article(_) => {
                 (self.focus_law(id, r)).is_some_and(|s| s.iter().any(|v| *v < 0))
             }
             FocusReward::Rivalry(_) => true,

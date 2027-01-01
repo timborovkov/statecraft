@@ -112,6 +112,7 @@ impl World {
         if day.is_multiple_of(30) {
             self.review_achievements(content);
         }
+        self.drop_needless_pacts();
         Ok(())
     }
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
@@ -306,7 +307,7 @@ impl World {
         let conduct = self.conduct_levels();
         let disputes = self.flashpoint_tension();
         let state = self.st_mut();
-        for (r, conduct) in state.relations.iter_mut().zip(conduct) {
+        for (r, conduct) in state.relations.values_mut().zip(conduct) {
             let natural = rules
                 .relations
                 .binary_search_by(|p| (&p.a, &p.b).cmp(&(&r.a, &r.b)))
@@ -818,6 +819,7 @@ impl World {
             || rules.nations.iter().any(|n| !known(&n.country))
             || state.next_id == 0
             || state.ambition_won.is_some_and(|d| d.units() > day)
+            || !(state.ambition_subject.partners.iter()).all(known)
         {
             return fail("overview");
         }

@@ -154,6 +154,12 @@ impl Fx {
                 "think worse of you",
             ),
             Self::With(code, v) => effect_clause(EffectKind::Opinion, v > 0, &who(code)),
+            Self::Sellers(good, v) => {
+                let names: Vec<String> = (world.main_sellers(good, id).iter())
+                    .map(|c| who(&c.0))
+                    .collect();
+                effect_clause(EffectKind::Opinion, v > 0, &names.join(" and "))
+            }
             Self::Trust(code, v) => {
                 could(&who(code), v > 0, "learn to trust you", "stop trusting you")
             }

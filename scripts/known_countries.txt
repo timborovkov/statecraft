@@ -1,0 +1,27 @@
+# Places outside the catalogues of country_check.py that still name a country, one per line:
+#   kind | file | function or table | what it names
+# The list may only shrink. Do not add a place: look at the country's situation instead, or put
+# the fact in a shared catalogue (see "No hardcoded countries" in CONTRIBUTING.md).
+
+# Rules: they decide something during play by the name of a country.
+
+# Facts of the year 2000 written into the code of a system instead of a shared catalogue.
+fact | crates/sim-core/src/strategy/roster/world/words.rs | situation | ALB BGR BIH BRN CZE EST HRV HUN LTU LVA MKD MNG ROU SRB SVK SVN
+
+# Harmless: labels, looks, samples for developers and words that only look like a code.
+harmless | crates/desktop/src/grand/council.rs | short_name | ARE BIH CAF DOM GBR GNQ PNG SLB STP TTO
+harmless | crates/desktop/src/grand/elections.rs | house_color | BRA CAN DEU FRA GBR IND ITA KOR RUS TUR USA ZAF
+harmless | crates/desktop/src/map_canvas.rs | new | DZA FRA GBR RUS USA
+harmless | crates/desktop/src/map_canvas.rs | fronts | CUB IND MMR NPL USA
+harmless | crates/desktop/src/map_cities.rs | style | ALB BEL BGR BIH BLR CAN CYP CZE DNK ESP EST FIN GBR GRC HRV HUN IRL ISL ITA JPN KAZ KOR LTU LVA MDA MKD MLT NLD NOR POL PRT ROU RUS SRB SVK SWE UKR USA
+harmless | crates/desktop/src/map_city_art.rs | chapel | Russia
+harmless | crates/desktop/src/map_city_art.rs | sight | BritishIsles China Russia
+harmless | crates/desktop/src/map_city_looks.rs | - | BritishIsles China Japan Russia
+harmless | crates/desktop/src/map_city_looks.rs | BRITISH_ISLES | BRITISH_ISLES
+harmless | crates/desktop/src/map_city_looks.rs | RUSSIA | RUSSIA
+harmless | crates/desktop/src/map_city_looks.rs | CHINA | CHINA
+harmless | crates/desktop/src/map_city_looks.rs | JAPAN | JAPAN
+harmless | crates/desktop/src/map_provinces.rs | build | RUS USA
+harmless | crates/desktop/src/menu.rs | nation_strip | Saudi_Arabia South_Africa USA United_Kingdom United_States
+harmless | crates/desktop/src/pause_menu.rs | file_name | COM
+harmless | crates/headless/src/main.rs | run | GBR
