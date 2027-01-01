@@ -181,7 +181,9 @@ impl World {
         if pause {
             return self.card_room();
         }
-        self.st().decisions.is_empty() && quiet(STORYLINE_GAP)
+        // What waits in the tray takes no room on the desk.
+        let clear = (self.st().decisions.iter()).all(|d| self.decision_can_wait(d));
+        clear && quiet(STORYLINE_GAP)
     }
     /// A storyline that nobody has heard of yet is dropped when what it grew out of is gone.
     /// Once the first card is answered it is told to its end.

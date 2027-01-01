@@ -109,6 +109,11 @@ impl World {
             (7, 3, 2)
         }
     }
+    /// Whether the player still has to answer this government's offer of a visit.
+    fn letter_open(&self, from: &CountryId, to: &CountryId) -> bool {
+        let visit = StatecraftOfferKind::Embassy(EmbassyOffer::Visit);
+        to == &self.player && (self.sc().offers.iter()).any(|o| &o.from == from && o.kind == visit)
+    }
     fn visit_legal(
         &self,
         content: &Content,
@@ -134,7 +139,8 @@ impl World {
             .em()
             .link(guest, host)
             .and_then(|l| l.next_visit)
-            .filter(|d| *d > self.day)
+            // An open letter sets this pause for the next letter, not for its own answer.
+            .filter(|d| *d > self.day && !self.letter_open(guest, host))
         {
             return Err(format!(
                 "The last visit is too recent. Ask again after {}.",
