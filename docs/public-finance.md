@@ -133,13 +133,15 @@ In six sample runs of ten years with an idle player, average debt went from 57% 
 defaults, none to three rescues and two to six wealth funds. These are observations, not guarantees.
 
 Automatic borrowing keeps most idle players solvent, but it cannot replace a balanced budget. All
-24 countries of the smaller world were played for five years without orders, with seed 7. Before,
-nine of them defaulted and one more missed payments. Now one defaults, North Korea, and the
-others miss nothing. An idle Cuba, with a deficit of several percent of GDP, came through five
-years without a missed payment in five of six runs with 174 countries (seeds 7 to 12, approval
-57 to 60). In the sixth, lenders stayed away during a scare just before a large bond fell due,
-and it defaulted on day 1,500. Borrowing earlier or more did not help in trials: it lowered the
-rating sooner. A state in that position has to raise revenue, spend less or ask for a rescue.
+24 countries of the smaller world were played for five years without orders, with seed 7. Without
+it, six of them default and India misses payments; with it, every one pays all it owes. An idle
+Cuba, which spends several percent of GDP more than it takes in, shows the limit. Without
+automatic borrowing it defaulted in all six runs with 24 countries (seeds 7 to 12). With it, five
+of those six paid everything and ended with approval between 41 and 57. With 174 countries four of
+six did, and one was three days late once. With seed 9 it defaults on day 1,500 in both worlds: a
+large bond falls due when few lenders are left. Borrowing earlier or more did not help in trials:
+it lowered the rating sooner. A state in that position has to raise revenue, spend less or ask for
+a rescue.
 
 ## Where the opening figures come from
 
