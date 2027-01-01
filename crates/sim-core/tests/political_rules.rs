@@ -168,6 +168,130 @@ fn backing_a_government_again_and_again_wins_no_friends() {
     assert!(tried >= 3, "{tried}");
 }
 
+// ---- Campaigns for a new article ----------------------------------------------
+
+/// The change under way, if the country may make one by this road.
+fn propose(world: &mut World, content: &Content, route: AmendRoute) -> Option<Provision> {
+    let me = world.player.clone();
+    let to = *Provision::ALL
+        .iter()
+        .find(|to| world.amendment_bar(&me, **to, route).is_ok())?;
+    let order = CharterOrder::Amend { to, route };
+    issue(world, content, StrategyAction::Charter(order)).ok()?;
+    Some(to)
+}
+fn swayed(world: &World, country: &CountryId) -> bool {
+    let law = world.basic_law(country).unwrap();
+    let a = law.amendment.as_ref().unwrap();
+    world
+        .amendment_road(country, a.route)
+        .iter()
+        .skip(a.step.into())
+        .any(|s| {
+            use AmendStep as S;
+            matches!(s.step, S::Territories | S::Plebiscite | S::Delegates)
+        })
+}
+
+#[test]
+fn a_campaign_for_an_article_is_sold_only_where_a_vote_counts_it() {
+    let canvass = StrategyAction::Charter(CharterOrder::Canvass);
+    let (mut sold, mut refused) = (0, 0);
+    for code in [
+        "GBR", "TUR", "BRA", "CHN", "CUB", "SAU", "DEU", "IND", "USA",
+    ] {
+        for route in AmendRoute::ALL {
+            let (content, mut world) = campaign(code);
+            let me = id(code);
+            let Some(to) = propose(&mut world, &content, *route) else {
+                continue;
+            };
+            let counts = |w: &World| -> Vec<(String, i32)> {
+                let campaign = w
+                    .basic_law(&me)
+                    .unwrap()
+                    .amendment
+                    .as_ref()
+                    .unwrap()
+                    .campaign;
+                w.amendment_road(&me, *route)
+                    .iter()
+                    .map(|s| {
+                        let reasons = w.amendment_reasons(&me, to, s, campaign);
+                        (s.body.clone(), reasons.iter().map(|(_, v)| v).sum())
+                    })
+                    .collect()
+            };
+            if !swayed(&world, &me) {
+                let e = quote(&world, &content, &canvass).expect_err(code);
+                assert!(e.contains("swayed by a campaign"), "{code} {route:?}: {e}");
+                refused += 1;
+                continue;
+            }
+            for _ in 0..3 {
+                let q = quote(&world, &content, &canvass).unwrap();
+                let before = counts(&world);
+                ok(&mut world, &content, canvass.clone());
+                let gains: Vec<String> = before
+                    .iter()
+                    .zip(counts(&world))
+                    .filter(|(was, now)| now.1 != was.1)
+                    .map(|(was, now)| format!("{}: +{}", was.0, now.1 - was.1))
+                    .collect();
+                assert_eq!(q.lines.len(), gains.len(), "{code} {route:?}: {q:?}");
+                for (line, gain) in q.lines.iter().zip(&gains) {
+                    assert!(line.starts_with(gain), "{code} {route:?}: {line} {gain}");
+                }
+                sold += 1;
+            }
+        }
+    }
+    assert!(sold >= 6 && refused >= 6, "{sold} {refused}");
+}
+
+#[test]
+fn other_governments_do_not_buy_a_campaign_that_no_vote_counts() {
+    let (content, mut world) = campaign("FIN");
+    let road = [
+        ("GBR", AmendRoute::Regular),
+        ("TUR", AmendRoute::Regular),
+        ("CHN", AmendRoute::Regular),
+        ("SAU", AmendRoute::Decree),
+        ("USA", AmendRoute::Regular),
+        ("DEU", AmendRoute::Regular),
+        ("BRA", AmendRoute::Assembly),
+    ];
+    let far = CampaignDay::new(2000);
+    for (code, route) in road {
+        let to = *Provision::ALL
+            .iter()
+            .find(|to| world.amendment_bar(&id(code), **to, route).is_ok())
+            .unwrap();
+        let charters = &mut st_mut(&mut world).charters.countries;
+        charters.get_mut(&id(code)).unwrap().amendment = Some(Amendment {
+            to,
+            route,
+            started: CampaignDay::new(0),
+            step: 0,
+            next: far,
+            campaign: 0,
+            tallies: vec![],
+        });
+    }
+    days(&mut world, &content, 540);
+    let mut active = 0;
+    for (code, _) in road {
+        let law = world.basic_law(&id(code)).unwrap();
+        let Some(a) = &law.amendment else { continue };
+        if swayed(&world, &id(code)) {
+            active += i32::from(a.campaign > 0);
+        } else {
+            assert_eq!(a.campaign, 0, "{code}");
+        }
+    }
+    assert!(active > 0, "campaigns that count are still fought");
+}
+
 // ---- Organisations ------------------------------------------------------------
 
 #[test]
