@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 /// Reads and saves exactly like the list inside.
 #[derive(Clone, Debug, Default)]
 pub struct Relations {
-    list: Vec<Relation>,
+    list: crate::Shared<Vec<Relation>>,
     /// Both codes of every entry as one number in the same order, or nothing when a code
     /// does not have three letters.
     index: OnceLock<Option<Vec<u64>>>,
@@ -18,6 +18,10 @@ fn pair(a: &CountryId, b: &CountryId) -> Option<u64> {
     Some(u64::from(a.letters()?) << 32 | u64::from(b.letters()?))
 }
 impl Relations {
+    #[cfg(test)]
+    pub(crate) fn shares_its_list_with(&self, other: &Self) -> bool {
+        self.list.is_the_same_as(&other.list)
+    }
     fn index(&self) -> Option<&[u64]> {
         let built = || self.list.iter().map(|r| pair(&r.a, &r.b)).collect();
         self.index.get_or_init(built).as_deref()
@@ -54,23 +58,33 @@ impl Relations {
         });
         &mut self.list[place]
     }
-    /// The relations of one country, in the order of the list.
-    fn of<'a>(&'a self, id: &'a CountryId) -> Box<dyn Iterator<Item = &'a Relation> + 'a> {
-        match (self.index(), id.letters()) {
-            (Some(index), Some(me)) => Box::new(
-                (index.iter().zip(&self.list))
-                    .filter(move |(pair, _)| (**pair >> 32) as u32 == me || **pair as u32 == me)
-                    .map(|(_, r)| r),
-            ),
-            _ => Box::new((self.list.iter()).filter(move |r| &r.a == id || &r.b == id)),
-        }
-    }
+    /// In the order of the list.
     pub(super) fn partners(&self, id: &CountryId, pact: Pact) -> Vec<CountryId> {
-        self.of(id)
-            .filter(|r| r.pacts.contains(&pact))
-            .map(|r| if &r.a == id { &r.b } else { &r.a })
-            .cloned()
-            .collect()
+        let mut found = vec![];
+        let mut add = |r: &Relation| {
+            if r.pacts.contains(&pact) && (&r.a == id || &r.b == id) {
+                found.push(if &r.a == id { &r.b } else { &r.a }.clone());
+            }
+        };
+        let (Some(index), Some(me)) = (self.index(), id.letters()) else {
+            self.list.iter().for_each(add);
+            return found;
+        };
+        // Most groups hold no entry of the country, which one look at the numbers tells.
+        const GROUP: usize = 64;
+        for (pairs, group) in index.chunks(GROUP).zip(self.list.chunks(GROUP)) {
+            let named = |pair: &u64| (pair >> 32) as u32 == me || *pair as u32 == me;
+            if pairs.iter().fold(false, |any, pair| any | named(pair)) {
+                for (_, r) in pairs.iter().zip(group).filter(|(pair, _)| named(pair)) {
+                    add(r);
+                }
+            }
+        }
+        found
+    }
+    /// Every entry to change, except its two codes, so that the index stays.
+    pub(super) fn values_mut(&mut self) -> std::slice::IterMut<'_, Relation> {
+        self.list.iter_mut()
     }
     pub fn insert(&mut self, at: usize, relation: Relation) {
         let pair = pair(&relation.a, &relation.b);
@@ -93,7 +107,7 @@ impl Eq for Relations {}
 impl From<Vec<Relation>> for Relations {
     fn from(list: Vec<Relation>) -> Self {
         Self {
-            list,
+            list: list.into(),
             index: OnceLock::new(),
         }
     }
@@ -174,6 +188,44 @@ mod tests {
             let saved = serde_json::to_string(&all).unwrap();
             assert_eq!(saved, serde_json::to_string(&all[..]).unwrap());
             assert_eq!(serde_json::from_str::<Relations>(&saved).unwrap(), all);
+        }
+    }
+    /// Enough countries for several groups of the search, with partners in all of them.
+    #[test]
+    fn partners_are_found_in_a_long_list() {
+        let ids: Vec<CountryId> = (0..30u8)
+            .map(|n| {
+                let letter = |n: u8| char::from(b'A' + n);
+                id(&format!("{}{}X", letter(n / 26), letter(n % 26)))
+            })
+            .collect();
+        let mut all = Relations::default();
+        for (x, a) in ids.iter().enumerate() {
+            for (y, b) in ids.iter().enumerate().skip(x + 1) {
+                if (x + y) % 5 != 0 {
+                    all.between_mut(b, a).opinion = (x * y) as i32;
+                }
+            }
+        }
+        assert!(all.len() > 300);
+        assert!(all.index().is_some());
+        // The index stays while the entries change.
+        for r in all.values_mut().filter(|r| r.opinion % 3 == 0) {
+            r.pacts.push(Pact::Trade);
+        }
+        assert!(all.index.get().is_some());
+        for me in &ids {
+            let slowly: Vec<CountryId> = (all.iter())
+                .filter(|r| r.pacts.contains(&Pact::Trade))
+                .filter_map(|r| match (&r.a == me, &r.b == me) {
+                    (true, _) => Some(r.b.clone()),
+                    (_, true) => Some(r.a.clone()),
+                    _ => None,
+                })
+                .collect();
+            assert!(!slowly.is_empty());
+            assert_eq!(all.partners(me, Pact::Trade), slowly);
+            assert_eq!(all.partners(me, Pact::Alliance), []);
         }
     }
 }

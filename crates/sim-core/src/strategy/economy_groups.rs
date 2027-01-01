@@ -156,6 +156,7 @@ impl World {
     pub(super) fn show_groups(&mut self, economy: &mut EcoState) {
         let ids: Vec<CountryId> = self.countries.keys().cloned().collect();
         let (mut supply, mut demand, mut rest) = ([0; GOODS], [0; GOODS], [0; GOODS]);
+        let mut groups = BTreeMap::new();
         for code in economy.lands.keys() {
             let r = economy.groups_of(code);
             let power = economy.books.contains_key(code);
@@ -167,10 +168,13 @@ impl World {
                     rest[k] += r.exports[k];
                 }
             }
+            groups.insert(code.clone(), r);
         }
         for id in &ids {
-            let r = economy.groups_of(&id.0);
-            self.show_country(economy, id, &r);
+            // Showing a country only writes to its book, which no group is read from.
+            if let Some(r) = groups.get(&id.0) {
+                self.show_country(economy, id, r);
+            }
         }
         let world = economy.world.as_ref();
         let market = &mut self.st_mut().industry;

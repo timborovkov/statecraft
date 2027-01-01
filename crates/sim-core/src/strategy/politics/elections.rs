@@ -575,7 +575,16 @@ impl World {
         let Some(day) = self.countries[id].next_election else {
             return;
         };
-        let e = &mut self.polity_mut(id).elections;
+        // This runs every day for every country. Writing only what changed leaves
+        // the state shared with the copy that is kept for a rollback.
+        let e = &self.polity(id).elections;
+        if e.calendar.is_sorted_by_key(|c| (c.day, c.office))
+            && (e.calendar.iter().find(|c| c.office == office)).is_some_and(|c| c.day == day)
+            && (e.campaign.as_ref()).is_none_or(|c| c.day == day || !c.offices.contains(&office))
+        {
+            return;
+        }
+        let e = &mut *self.polity_mut(id).elections;
         match e.calendar.iter_mut().find(|c| c.office == office) {
             Some(c) => c.day = day,
             None => e.calendar.push(Contest { office, day }),
@@ -913,6 +922,8 @@ impl World {
             for (votes, n) in by_region.iter().zip(chambers::apportion(538, &weights)) {
                 let steep: Vec<(PartyId, i64)> = votes
                     .iter()
+                    // Independents and tiny parties together are not a candidate.
+                    .filter(|(p, _)| p != &others(id))
                     .map(|(p, v)| (p.clone(), (v / 100).pow(6)))
                     .collect();
                 for s in chambers::benches(n, &steep) {
