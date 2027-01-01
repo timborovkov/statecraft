@@ -135,12 +135,15 @@ fn overview(world: &World, content: &Content) -> Result<(), String> {
                 .map_or(String::new(), |o| format!(" · client of {}", o.0))
         );
     }
-    if let (Some(plan), Some(n)) = (focus_plan(&world.player), state.nations.get(&world.player)) {
+    if let (Some(plan), Some(n)) = (
+        world.focus_plan(&world.player),
+        state.nations.get(&world.player),
+    ) {
         println!("National plan: {}", plan.tree.motto);
         if let Some(a) = &n.agenda {
             println!(
                 "  Under way: {} until {}",
-                focus_title(content, &world.player, &a.id),
+                world.focus_title(content, &world.player, &a.id),
                 date(a.ready)
             );
         }

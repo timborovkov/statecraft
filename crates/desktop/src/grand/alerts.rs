@@ -289,7 +289,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             AlertTarget::Agendas,
         );
     }
-    if let Some(plan) = focus_plan(me) {
+    if let Some(plan) = world.focus_plan(me) {
         let open = |mission: bool| {
             plan.focuses.iter().find(|f| {
                 f.is_mission() == mission
@@ -302,6 +302,24 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 GOOD,
                 "A mission can be claimed".into(),
                 format!("{}: the world is as your plan wanted it.", f.name),
+                AlertTarget::Agendas,
+            );
+        }
+        // A mission whose time runs out within two months.
+        let late = plan.focuses.iter().find_map(|f| {
+            let left = world
+                .focus_term(me, f.id)?
+                .units()
+                .checked_sub(world.day.units())?;
+            (left <= 60 && world.focus_status(content, me, f.id) != FocusStatus::Open)
+                .then_some((f, left))
+        });
+        if let Some((f, left)) = late {
+            add(
+                "hourglass",
+                WARN,
+                "A mission runs out of time".into(),
+                format!("{}: {} left.", f.name, span(left)),
                 AlertTarget::Agendas,
             );
         }
@@ -650,7 +668,7 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
         }
         if let Some(run) = &nation.agenda {
             heading(ui, "National focus");
-            let (title, icon) = agendas::focus_label(content, me, &run.id);
+            let (title, icon) = agendas::focus_label(content, world, me, &run.id);
             show(
                 ui,
                 Entry {

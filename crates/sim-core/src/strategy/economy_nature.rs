@@ -160,6 +160,27 @@ fn eco_store_goal(economy: &EcoState, land: &str, group: Good, days: i32) -> i64
     economy.good_report(land, stored(group)).used() * i64::from(days) / 7
 }
 impl World {
+    /// Keep one good in store. Where the campaign has a reserve for its group, that one grows.
+    pub(super) fn keep_reserve(&mut self, id: &CountryId, good: &str, days: i32) {
+        let Some(at) = eco_table().good(good) else {
+            return;
+        };
+        let group = Good::ALL.iter().find(|g| g.storable() && stored(**g) == at);
+        if let Some(group) = group {
+            let step = RESERVE_DAYS.into_iter().find(|v| *v >= days);
+            if let Some(n) = self.st_mut().industry.nations.get_mut(id) {
+                let kept = &mut n.reserve_days[group.index()];
+                *kept = (*kept).max(step.unwrap_or(RESERVE_DAYS[RESERVE_DAYS.len() - 1]));
+            }
+            return;
+        }
+        let economy = &mut self.st_mut().economy;
+        let goal = economy.good_report(&id.0, at).used() * i64::from(days) / 7;
+        if let Some(l) = economy.lands.get_mut(&id.0) {
+            let store = l.stores.entry(at as u8).or_default();
+            store.goal = store.goal.max(goal);
+        }
+    }
     /// Millions at base prices that a reserve of so many days would hold.
     pub(super) fn reserve_goal(&self, id: &CountryId, group: Good, days: i32) -> i64 {
         eco_store_goal(&self.st().economy, &id.0, group, days) / ECO_MILLION

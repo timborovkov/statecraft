@@ -352,6 +352,9 @@ pub struct EcoLand {
     /// Weekly interest to lenders abroad in 2000, which the trade of that year already paid for.
     #[serde(default)]
     pub owed: i64,
+    /// Profits that owners abroad took home since the books were last brought up to date.
+    #[serde(default, skip_serializing_if = "is_nought")]
+    pub away: i64,
     /// More goods wait for merchants than they can carry.
     #[serde(default)]
     pub crowded: bool,

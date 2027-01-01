@@ -48,6 +48,15 @@ impl EcoKind {
         self.methods[0].iter().rposition(open).unwrap_or(0) as u8
     }
 }
+impl EcoBuilding {
+    /// Thousandths that private owners and the state would part with when people abroad want to
+    /// hold so many. Private owners sell first.
+    pub fn stake(&self, wanted: i64) -> (i64, i64) {
+        let more = (wanted.clamp(0, 1000) - self.abroad).max(0);
+        let private = more.min((1000 - self.state - self.abroad).max(0));
+        (private, (more - private).min(self.state))
+    }
+}
 impl EcoPlace {
     /// Measure land, coasts and deposits by what is in use at the opening.
     pub(super) fn open_limits(&mut self, coast: bool, known_for: &[usize]) {
@@ -380,6 +389,20 @@ impl EcoState {
             let paid = if to_state { price } else { -price };
             l.treasury -= paid;
             l.pool += paid;
+        }
+    }
+    /// People abroad take up to so many percent of every business of a kind.
+    pub fn sell_abroad(&mut self, land: &str, kind: usize, percent: i32) {
+        for p in self.places.iter_mut().filter(|p| p.land == land) {
+            for b in p
+                .buildings
+                .iter_mut()
+                .filter(|b| usize::from(b.kind) == kind)
+            {
+                let (private, state) = b.stake(i64::from(percent) * 10);
+                b.abroad += private + state;
+                b.state -= state;
+            }
         }
     }
     /// Now and then investors look for something that a province does not have yet. Returns the

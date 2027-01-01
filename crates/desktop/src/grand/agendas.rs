@@ -33,9 +33,10 @@ impl Agendas {
     }
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let me = &world.player;
-        let (Some(nation), Some(plan)) =
-            (state(world).and_then(|s| s.nations.get(me)), focus_plan(me))
-        else {
+        let (Some(nation), Some(plan)) = (
+            state(world).and_then(|s| s.nations.get(me)),
+            world.focus_plan(me),
+        ) else {
             empty(ui, "scroll", "This campaign has no national plan.");
             return None;
         };
@@ -224,16 +225,18 @@ pub(crate) fn ring(p: &Painter, center: Pos2, radius: f32, share: f32, color: Co
 /// Name and icon of a focus, or of work from an older plan.
 pub(crate) fn focus_label(
     content: &Content,
+    world: &World,
     id: &CountryId,
     focus: &str,
 ) -> (String, &'static str) {
-    let symbol = focus_plan(id)
+    let symbol = world
+        .focus_plan(id)
         .and_then(|p| p.focus(focus))
         .map_or("scroll", |f| f.icon);
-    (focus_title(content, id, focus), symbol)
+    (world.focus_title(content, id, focus), symbol)
 }
 fn current(ui: &mut Ui, content: &Content, world: &World, run: &ActiveAgenda) -> bool {
-    let (name, symbol) = focus_label(content, &world.player, &run.id);
+    let (name, symbol) = focus_label(content, world, &world.player, &run.id);
     let (rect, response) = row(ui, 44.0, &format!("Under way: {name}"), true);
     let total = run.ready.units().saturating_sub(run.started.units()).max(1);
     let left = days_left(world, run.ready);

@@ -69,6 +69,19 @@ pub enum FocusCondition {
     NoSanctions,
     Sanctioned,
     Finished(i64),
+    /// Its own works cover at least this percent of what the country uses of a good.
+    Makes(&'static str, i64),
+    /// A good makes up at least this percent of all that the country sells abroad.
+    Sells(&'static str, i64),
+    /// Imports cover at least this percent of what the country uses of a good.
+    Buys(&'static str, i64),
+    /// One other power provides at least this percent of what the country uses of a group of
+    /// goods.
+    Relies(Good, i64),
+    /// No other power provides so much of a group of goods.
+    ReliesBelow(Good, i64),
+    /// Buildings of a kind are at work, measured in thousands of people.
+    Runs(&'static str, i64),
     Any(&'static [FocusCondition]),
 }
 /// A condition as it stands today.
@@ -384,6 +397,52 @@ impl World {
                 "Sanctions against you".into(),
             ),
             C::Finished(n) => least(nation.completed.len() as i64, *n, "Finished focuses".into()),
+            C::Makes(good, n) => {
+                let r = self.focus_good(id, good);
+                let now = r.made() * 100 / r.used().max(1);
+                least(
+                    now,
+                    *n,
+                    format!("Made at home, % of the {} used", good_name(good)),
+                )
+            }
+            C::Buys(good, n) => {
+                let r = self.focus_good(id, good);
+                let now = r.imports * 100 / r.used().max(1);
+                least(
+                    now,
+                    *n,
+                    format!("Imported, % of the {} used", good_name(good)),
+                )
+            }
+            C::Sells(good, n) => {
+                let now = self.focus_export_share(id, good);
+                least(
+                    now,
+                    *n,
+                    format!("Share of {} in all exports, %", good_name(good)),
+                )
+            }
+            C::Relies(group, n) => {
+                let (share, seller) = self.focus_seller(content, id, *group);
+                least(share, *n, seller_text(content, *group, seller, false))
+            }
+            C::ReliesBelow(group, n) => {
+                let (share, seller) = self.focus_seller(content, id, *group);
+                most(share, *n, seller_text(content, *group, seller, true))
+            }
+            C::Runs(kind, n) => {
+                let at = eco_table().kind(kind);
+                let staff: i64 = (state.economy.places_of(&id.0))
+                    .filter_map(|p| p.building(at?))
+                    .map(|b| b.staff)
+                    .sum();
+                least(
+                    staff / 1000,
+                    *n,
+                    format!("Thousands at work in {}", kind_name(kind)),
+                )
+            }
             C::Any(list) => {
                 let checks: Vec<_> = list
                     .iter()
@@ -399,6 +458,74 @@ impl World {
                 )
             }
         }
+    }
+}
+/// The name of a good in the middle of a sentence.
+pub(super) fn good_name(good: &str) -> String {
+    let t = eco_table();
+    t.good(good)
+        .map_or_else(|| good.to_string(), |g| low(&t.goods[g].name))
+}
+/// The name of a kind of building in the middle of a sentence.
+pub(super) fn kind_name(kind: &str) -> String {
+    let t = eco_table();
+    t.kind(kind)
+        .map_or_else(|| kind.to_string(), |k| low(&t.kinds[k].name))
+}
+fn low(name: &str) -> String {
+    let mut letters = name.chars();
+    letters
+        .next()
+        .map_or_else(String::new, |f| f.to_lowercase().chain(letters).collect())
+}
+fn seller_text(content: &Content, group: Good, seller: Option<CountryId>, below: bool) -> String {
+    let least = if below { ", below" } else { "" };
+    match seller {
+        Some(s) => format!(
+            "Largest seller of {} is {}, % of use{least}",
+            group.lower(),
+            crate::strategy::views::with_articles(&name(content, &s))
+        ),
+        None => format!("Largest seller of {}, % of use{least}", group.lower()),
+    }
+}
+impl World {
+    fn focus_good(&self, id: &CountryId, good: &str) -> EcoGoodReport {
+        eco_table()
+            .good(good)
+            .map(|g| self.st().economy.good_report(&id.0, g))
+            .unwrap_or_default()
+    }
+    /// Percent of the value of all exports that one good makes up.
+    pub(super) fn focus_export_share(&self, id: &CountryId, good: &str) -> i64 {
+        let e = &self.st().economy;
+        let (Some(land), Some(g)) = (e.lands.get(&id.0), eco_table().good(good)) else {
+            return 0;
+        };
+        let all: i64 = land.exports.iter().sum();
+        land.exports[g] * 100 / all.max(1)
+    }
+    /// The power that provides most of a group of goods, and its percent of the use.
+    fn focus_seller(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        group: Good,
+    ) -> (i64, Option<CountryId>) {
+        let Some(n) = self.national_industry(id) else {
+            return (0, None);
+        };
+        let k = group.index();
+        let need = n.need[k].max(1);
+        let best = (self.suppliers(content, id, group).into_iter())
+            .filter_map(|s| match s.origin {
+                Origin::Power(seller) => {
+                    Some((i64::from(s.share) * n.imported[k].min(need) / need, seller))
+                }
+                _ => None,
+            })
+            .max_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1)));
+        best.map_or((0, None), |(share, seller)| (share / 10, Some(seller)))
     }
 }
 impl FocusCheck {

@@ -1,8 +1,6 @@
 //! Where every focus stands, why, and the way there.
 use super::*;
 
-pub use super::runtime::focus_title;
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FocusStatus {
     /// Finished, with the day where it is known.
@@ -45,7 +43,7 @@ impl World {
     }
     /// The finished or running choice that rules a focus out.
     pub fn focus_blocker(&self, id: &CountryId, focus: &str) -> Option<&'static NationalFocus> {
-        let plan = focus_plan(id)?;
+        let plan = self.focus_plan(id)?;
         let n = self.nation(id);
         let regime = &self.st().politics.countries[id].regime;
         plan.rivals(focus)
@@ -75,7 +73,7 @@ impl World {
                 a.ready.units() - a.started.units(),
             );
         }
-        let Some(plan) = focus_plan(id) else {
+        let Some(plan) = self.focus_plan(id) else {
             return FocusStatus::Closed("Not available in this campaign.".into());
         };
         let Some(f) = plan.focus(focus) else {
@@ -106,20 +104,20 @@ impl World {
                 rival.name
             ));
         }
+        if let Some(day) = record.and_then(|r| r.missed.get(focus)) {
+            return FocusStatus::Closed(format!("Missed on {}.", spelled(*day)));
+        }
+        // The second way on is not needed once the first was good enough.
+        if !f.lost.is_empty() && f.lost.iter().all(|k| n.completed.iter().any(|c| c == k)) {
+            let won: Vec<_> = (f.lost.iter())
+                .map(|k| plan.focus(k).map_or(*k, |f| f.name))
+                .collect();
+            return FocusStatus::Closed(format!("Not needed after {}.", won.join(" and ")));
+        }
         if let Some(p) = record.and_then(|r| r.paused.iter().find(|p| p.focus == focus)) {
             return FocusStatus::Paused(p.done, p.days);
         }
-        let done = |k: &&&'static str| n.completed.iter().any(|c| c == **k);
-        let title = |k: &&'static str| plan.focus(k).map_or(*k, |f| f.name);
-        let mut reasons = vec![];
-        let missing: Vec<_> = f.all.iter().filter(|k| !done(k)).map(title).collect();
-        if !missing.is_empty() {
-            reasons.push(format!("Complete {} first.", missing.join(" and ")));
-        }
-        if !f.any.is_empty() && !f.any.iter().any(|k| done(&k)) {
-            let any: Vec<_> = f.any.iter().map(title).collect();
-            reasons.push(format!("Complete {} first.", any.join(" or ")));
-        }
+        let mut reasons = self.focus_missing(id, plan, f);
         for c in f.needs {
             let c = self.focus_check(content, id, c);
             if !c.met {
@@ -131,6 +129,39 @@ impl World {
         } else {
             FocusStatus::Locked(reasons)
         }
+    }
+    /// The earlier steps that are still to be done, one sentence each.
+    pub(super) fn focus_missing(
+        &self,
+        id: &CountryId,
+        plan: &FocusPlan,
+        f: &NationalFocus,
+    ) -> Vec<String> {
+        let n = self.nation(id);
+        let done = |k: &&&'static str| n.completed.iter().any(|c| c == **k);
+        let title = |k: &&'static str| plan.focus(k).map_or(*k, |f| f.name);
+        let mut reasons = vec![];
+        let missing: Vec<_> = f.all.iter().filter(|k| !done(k)).map(title).collect();
+        if !missing.is_empty() {
+            reasons.push(format!("Complete {} first.", missing.join(" and ")));
+        }
+        if !f.any.is_empty() && !f.any.iter().any(|k| done(&k)) {
+            let any: Vec<_> = f.any.iter().map(title).collect();
+            reasons.push(format!("Complete {} first.", any.join(" or ")));
+        }
+        let missed = |k: &&'static str| {
+            self.focus_record(id)
+                .is_some_and(|r| r.missed.contains_key(*k))
+        };
+        if !f.lost.is_empty() && !f.lost.iter().any(missed) {
+            let lost: Vec<_> = f.lost.iter().map(title).collect();
+            reasons.push(format!("Opens only if {} is missed.", lost.join(" or ")));
+        }
+        reasons
+    }
+    /// The last day of a mission whose time runs.
+    pub fn focus_term(&self, id: &CountryId, focus: &str) -> Option<CampaignDay> {
+        self.focus_record(id)?.terms.get(focus).copied()
     }
     /// Every condition of a focus with its present state, for the side card.
     pub fn focus_checks(
@@ -148,7 +179,7 @@ impl World {
     /// The shortest set of unfinished focuses that leads to a goal, goal last. Empty when
     /// an earlier choice or the system of rule blocks every road.
     pub fn focus_path(&self, content: &Content, id: &CountryId, goal: &str) -> Vec<&'static str> {
-        let Some(plan) = focus_plan(id) else {
+        let Some(plan) = self.focus_plan(id) else {
             return vec![];
         };
         let mut memo = BTreeMap::new();
@@ -182,7 +213,12 @@ impl World {
             return None;
         }
         let mut way = BTreeSet::from([f.id]);
-        let mut blocked = false;
+        // Nobody plans to miss a mission.
+        let missed = |k: &&'static str| {
+            self.focus_record(id)
+                .is_some_and(|r| r.missed.contains_key(*k))
+        };
+        let mut blocked = !f.lost.is_empty() && !f.lost.iter().any(missed);
         for k in f.all {
             match self.focus_way(content, id, plan, k, memo, depth + 1) {
                 Some(more) => way.extend(more),
@@ -216,7 +252,7 @@ impl World {
     }
     /// National spirits in force, with the day each ends where that is fixed.
     pub fn focus_spirits(&self, id: &CountryId) -> Vec<(&'static FocusSpirit, &NationalSpirit)> {
-        let plan = focus_plan(id);
+        let plan = self.focus_plan(id);
         self.focus_record(id)
             .into_iter()
             .flat_map(|r| &r.spirits)
@@ -225,7 +261,7 @@ impl World {
     }
     /// Letters on the desk today.
     pub fn focus_desk(&self, id: &CountryId) -> Vec<(&'static FocusLetter, &PendingLetter)> {
-        let plan = focus_plan(id);
+        let plan = self.focus_plan(id);
         self.focus_record(id)
             .into_iter()
             .flat_map(|r| &r.letters)

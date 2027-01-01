@@ -64,7 +64,7 @@ impl World {
         self.nation(id).completed.len() as i32 * 100 > 300 + years * pace
     }
     pub(in crate::strategy) fn focus_ai(&mut self, content: &Content, id: &CountryId) {
-        let Some(plan) = focus_plan(id) else {
+        let Some(plan) = self.focus_plan(id) else {
             return;
         };
         let missions: Vec<&str> = plan

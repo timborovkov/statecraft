@@ -117,7 +117,8 @@ impl EcoState {
         l.issued -= abroad;
         // Aid and other income from abroad pays for imports, so the currency need not fall.
         // Interest that was paid abroad in 2000 is in the balance of the opening already.
-        l.aid += (l.owed - abroad - l.aid) / 13;
+        let away = std::mem::take(&mut l.away);
+        l.aid += (l.owed - abroad - away - l.aid) / 13;
         // What the state pays to firms is income like any other: it covers their costs, and what
         // is over goes to owners, to taxes and in part to new buildings.
         let trading = |b: &EcoBuilding| !b.info().public() && !b.is_informal() && b.cash >= 0;

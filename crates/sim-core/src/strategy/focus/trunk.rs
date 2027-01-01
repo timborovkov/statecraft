@@ -152,3 +152,6 @@ pub(super) fn localised(words: &[FocusTrunk; TRUNK]) -> Vec<NationalFocus> {
         })
         .collect()
 }
+pub(super) fn ids() -> impl Iterator<Item = &'static str> {
+    SHARED.iter().map(|f| f.id)
+}

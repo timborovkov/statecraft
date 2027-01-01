@@ -28,6 +28,9 @@ under way, what waits in line, letters, missions to claim and national spirits.
 - **All of, any of.** A solid line is required. Of dashed lines, one is enough.
 - **Missions** cost nothing and take no time. They name a condition in the world and
   can be claimed when it is met.
+- **A mission can run out.** Some missions count down once they are open. The card names the last
+  day and what happens then, and an alert comes 60 days before. A missed mission is over, and
+  another focus can open because of it. A dashed red line leads there.
 - **Show the way.** Pick a focus to see its price, every effect, what it closes, each
   condition with today's value, and the shortest open road to it.
 - **Letters** arrive months after some focuses, and the focus says that one will come. If
@@ -36,7 +39,9 @@ under way, what waits in line, letters, missions to claim and national spirits.
   years, a condition, another focus, or the next change of rule. They appear on the
   tree, on the desk and under Standing.
 
-Search looks in names and descriptions. Filters show what is open now, choices or missions.
+Search looks in names and descriptions; Enter jumps to the next match. Large parts of a tree spread
+over up to six columns, and distant icons grow while their names disappear, so a plan of 150 focuses
+stays readable. Filters show what is open now, choices or missions.
 
 ## When the country changes
 
@@ -53,12 +58,31 @@ Rewards go through the systems that already exist, with their own rules and vote
 - a claim, a hotter or calmer flashpoint, progress in talks
 - an offer of a pact or treaty, an embassy, an organisation, a rivalry
 - a factory, a production method, a great project, a technology or research help
+- a named building in the capital, the poorest, a restless, a coastal or the usual province, paid from
+  the construction budget
+- a named way of working in every building of one kind, once its technology is known
+- a licence, a tariff or an export duty on a single good, and a state reserve of it for so many days
+- shares of one kind of business for investors abroad, who take their part of the profits home
 - a doctrine, a commander, an intelligence branch, forces
 - support of a social group, party wing or party; legitimacy, unrest, loyalty, succession
 - a national spirit, a letter, and plain effects
 
 Others may refuse. What cannot happen on the day, such as a bill while another is before
 the house, is tried again for three years.
+
+Focuses and missions can also ask for facts of the [economy](economy.md): the share a good has in
+output, exports or imports, how far the country depends on its largest seller of a group of goods, and
+whether a certain building is running.
+
+## Plans made of parts
+
+A plan can be written as one tree or put together from parts, one for each of these: the situation, the
+region, one or two things the country lives on, its system of rule, and its largest trouble. Where two
+parts meet, further focuses can open. Texts name the country's own provinces, neighbours and goods.
+
+When the country changes, a part can be exchanged. What was finished stays in the record, work that no
+longer exists ends with the usual price, and the spirits of the old part go with it. The save keeps the
+parts of each country, the names used in its texts and what it finished in parts it no longer has.
 
 ## The 36 plans
 
@@ -185,3 +209,12 @@ The trees are Rust data in `crates/sim-core/src/strategy/focus/trees/`, one modu
 country. The later chapters of the first 24 are in `late.rs`; the others hold their own. Tests in `focus/checks.rs` and
 `tests/focus_trees.rs` cover links, loops, reachability, exclusions, every reward, changes
 of rule, saving and replay.
+
+Parts are `FocusModule` entries of `trees::MODULES`, meetings of two parts are `FocusCrossing` entries of
+`trees::CROSSINGS`. In their texts `{poorest}` or `{ore_name}` stands for one of the words in
+`FOCUS_WORDS`; in rewards and conditions `@mine` does the same. `World::focus_plan` returns the plan of
+today, `focus_plan` only the opening plan, and `World::focus_exchange` changes the parts. A mission gets a term
+with `.within(days)`, and `.lost(&["mission"])` opens a focus when it is missed. `focus/trial.rs` holds a
+small plan for tests that uses all of this.
+
+Waiting for later work: know-how and national specialities as rewards ([#87](https://github.com/timborovkov/statecraft/issues/87), [#88](https://github.com/timborovkov/statecraft/issues/88)).

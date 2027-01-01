@@ -740,7 +740,7 @@ impl World {
             "group_photo" => signed(Pact::Alliance) >= 5,
             "to_do_list" => n.completed.len() >= 5,
             "inbox_zero" => n.completed.len() >= 30,
-            "main_character" => focus_plan(id).is_some_and(|p| {
+            "main_character" => self.focus_plan(id).is_some_and(|p| {
                 let own = |f: &&String| p.focus(f).is_some_and(|f| !f.shared);
                 n.completed.iter().filter(own).count() >= 15
             }),
