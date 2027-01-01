@@ -46,6 +46,11 @@ fn every_save() -> Vec<SaveEntry> {
     found
 }
 
+/// The save that Continue opens.
+pub(crate) fn newest_save() -> Option<SaveEntry> {
+    every_save().into_iter().next()
+}
+
 fn is_campaign(path: &std::path::Path) -> bool {
     use std::io::Read;
     const OPENING: &[u8] = b"{\"schema\":";

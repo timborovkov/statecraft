@@ -8,20 +8,6 @@ pub fn fresh_seed() -> u64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(2000, |t| t.as_millis() as u64 % 1_000_000)
 }
-/// Keep the expanded roster's manual files separate from the preserved rules-8 baseline.
-pub fn default_save_path(content: &Content) -> String {
-    let suffix = if content.id == "initial-2000-bookmark-identities-v24" {
-        "-bookmark-identities"
-    } else if content.id == "initial-2000-observed-v8" {
-        "-observed"
-    } else {
-        ""
-    };
-    format!(
-        "saves/campaign{suffix}-v{}.json",
-        sim_core::persistence::snapshot_schema_for_rules(content.rules)
-    )
-}
 
 #[cfg(test)]
 mod tests {
@@ -105,7 +91,7 @@ mod tests {
                 let mut setup = Setup::new(&content, &CountryId("GBR".into()), 17, true).unwrap();
                 assert_eq!(setup.content.rules, 42);
                 assert!(setup.content.strategy.is_some());
-                assert_eq!(setup.save_path, "saves/campaign-v43.json");
+                assert!(setup.save_path.is_empty());
                 if scale == 1.4 {
                     setup.save_path = "saves/my-government.json".into();
                 }
@@ -233,7 +219,7 @@ mod tests {
                     if scale == 1.4 {
                         "saves/my-government.json".into()
                     } else {
-                        format!("saves/campaign-v{schema}.json")
+                        String::new()
                     }
                 );
                 let world = setup.prepare().unwrap();
@@ -260,11 +246,9 @@ mod tests {
         }
     }
     #[test]
-    fn optional_identity_pack_prepares_without_reusing_the_default_manual_save_path() {
-        let current = Content::recommended_bundled().unwrap();
+    fn optional_identity_pack_prepares() {
         let pack = Content::bookmark_identities_bundled().unwrap();
         let setup = Setup::new(&pack, &CountryId("GBR".into()), 17, false).unwrap();
-        assert_ne!(setup.save_path, default_save_path(&current));
         let world = setup.prepare().unwrap();
         assert_eq!(world.content_hash, pack.hash());
         assert_eq!(world.player.0, "GBR");
@@ -328,6 +312,7 @@ pub struct Setup {
     pub player: CountryId,
     pub seed: String,
     pub scenario: Scenario,
+    /// Empty for a file named after the country and seed.
     pub save_path: String,
     pub error: Option<String>,
     pack: Pack,
@@ -364,13 +349,12 @@ impl Setup {
         } else {
             content.countries[0].id.clone()
         };
-        let save_path = default_save_path(&content);
         Ok(Self {
             content,
             player: selected,
             seed: seed.to_string(),
             scenario: Scenario::Sandbox,
-            save_path,
+            save_path: String::new(),
             error: None,
             pack: if bundled_catalog {
                 Pack::Grand
@@ -385,8 +369,9 @@ impl Setup {
         Self::new(current, player, seed, false)
     }
     pub fn prepare(&self) -> Result<World, String> {
-        if self.save_path.trim().is_empty() {
-            return Err("Choose a save path for the new campaign.".into());
+        let save_path = self.save_path.trim();
+        if !save_path.is_empty() && std::path::Path::new(save_path).exists() {
+            return Err("That save file already exists. Choose another name.".into());
         }
         let seed = self
             .seed
@@ -456,7 +441,7 @@ impl Setup {
                 if self.scenario == Scenario::FiscalSupplyCrisis { ui.label("An invented hard start: short supplies, a weak administration, low taxes, high spending and little approval. People and economy stay as they were."); }
                 ui.label(format!("The country judges you on {}: energy and food at 90% or more, approval at 50% or more, no unpaid bills, and debt no larger than the economy. You play on afterwards.", theme::long_date(self.content.review_day().expect("validated content"))));
                 ui.collapsing("Save file and world seed", |ui| {
-                    field(ui, "Save file", |ui| { ui.add(egui::TextEdit::singleline(&mut self.save_path).desired_width(252.0)); });
+                    field(ui, "Save file", |ui| { ui.add(egui::TextEdit::singleline(&mut self.save_path).hint_text("Named for country and seed").desired_width(252.0)); });
                     field(ui, "World seed", |ui| { ui.add(egui::TextEdit::singleline(&mut self.seed).desired_width(252.0)); });
                     ui.label(egui::RichText::new("The same seed and the same orders give the same world.").color(theme::MUTED));
                 });
@@ -508,11 +493,9 @@ impl Setup {
                         ui.selectable_value(&mut self.pack, Pack::Classic, "Classic · fixed prices");
                     });
                     if self.pack != previous {
-                        let old_default = default_save_path(&self.content);
                         match match self.pack { Pack::Grand => Content::grand_strategy_world(), Pack::Diplomacy => Content::diplomacy_bundled(), Pack::PrivatePayroll => Content::private_payroll_bundled(), Pack::PrivateInvestment => Content::private_investment_bundled(), Pack::Production => Content::production_bundled(), Pack::BusinessCosts => Content::business_costs_bundled(), Pack::Consumption => Content::consumption_bundled(), Pack::Businesses => Content::businesses_bundled(), Pack::IndustrialTrade => Content::industrial_trade_bundled(), Pack::IndustryLifecycle => Content::industry_lifecycle_bundled(), Pack::IndustryInvestment => Content::industry_bundled(), Pack::GoverningInstitutions => Content::governing_institutions_bundled(), Pack::SocialMemberships => Content::social_memberships_bundled(), Pack::Demographics => Content::demographic_bundled(), Pack::StatisticalHistory => Content::statistical_history_bundled(), Pack::ExecutiveIdentities => Content::executive_identities_bundled(), Pack::Legislation => Content::legislation_bundled(), Pack::BookmarkIdentities => Content::bookmark_identities_bundled(), Pack::StableElections => Content::stable_elections_bundled(), Pack::ProgrammeEvents => Content::programme_events_bundled(), Pack::EventReferences => Content::event_reference_bundled(), Pack::Reserve => Content::reserve_bundled(), Pack::Party => Content::party_bundled(), Pack::Technology => Content::technology_bundled(), Pack::Interest => Content::interest_bundled(), Pack::Cash => Content::cash_bundled(), Pack::DatedDebt => Content::debt_bundled(), Pack::NationalFiscal => Content::national_fiscal_bundled(), Pack::Income => Content::income_bundled(), Pack::Fiscal => Content::fiscal_bundled(), Pack::Undertaking => Content::undertaking_bundled(), Pack::Territorial => Content::territorial_bundled(), Pack::Observed => Content::observed_bundled(), Pack::Electoral => Content::electoral_bundled(), Pack::Cabinet => Content::cabinet_bundled(), Pack::Classic => Content::classic_bundled(), Pack::Commitment => Content::commitment_bundled(), Pack::Constitution => Content::constitution_bundled(), Pack::Finance => Content::finance_bundled(), Pack::Market => Content::market_bundled(), _ => Content::recommended_bundled() } {
                             Ok(content) => {
                                 if content.country(&self.player).is_none() { self.player = content.countries[0].id.clone(); }
-                                if self.save_path == old_default { self.save_path = default_save_path(&content); }
                                 self.content = content;
                                 self.error = None;
                             }

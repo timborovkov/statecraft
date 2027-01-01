@@ -188,7 +188,6 @@ impl GameApp {
             ((content.start_day().expect("validated bookmark")).units() + 30).min(MAX_DAY),
         ));
         ctx.set_zoom_factor(preferences.active.ui_scale);
-        let save_path = new_game::default_save_path(&content);
         Self {
             content: content.into(),
             world: None,
@@ -203,7 +202,8 @@ impl GameApp {
             status: String::new(),
             speed: 0,
             last_tick: Instant::now(),
-            save_path,
+            // Every campaign gets a file of its own when it begins or is loaded.
+            save_path: String::new(),
             money: 1000,
             cash_management: cash_management::Panel::default(),
             funding_chart: charts::Chart::default(),
@@ -487,6 +487,7 @@ impl GameApp {
                 ));
                 self.guidance.comfort.keep(&w);
                 self.world = Some(w);
+                self.leave_autosave();
                 self.open_desk();
                 if self.content.strategy.is_some()
                     && let Some(home) = self.content.country(&self.selected)
@@ -513,6 +514,19 @@ impl GameApp {
                 self.status = e;
                 self.inspect_recovery();
             }
+        }
+    }
+    /// Saves go beside a loaded autosave and not into it: old autosaves are cleared.
+    fn leave_autosave(&mut self) {
+        let loaded = std::path::Path::new(&self.save_path);
+        let name = loaded.file_name().unwrap_or_default().to_string_lossy();
+        if let Some(world) = &self.world
+            && name.starts_with("autosave-")
+        {
+            let own = player_files::campaign_file(world, |path| {
+                path.exists() && !player_files::holds_campaign(path, world)
+            });
+            self.save_path = own.display().to_string();
         }
     }
     fn inspect_recovery(&mut self) {
@@ -583,7 +597,12 @@ impl GameApp {
         // The opening card offers the tour anew; the guide can still take it up again.
         self.guidance.saved.running = false;
         self.audio.campaign_opened();
-        self.save_path = setup.save_path.clone();
+        self.save_path = match (setup.save_path.trim(), &self.world) {
+            ("", Some(world)) => player_files::campaign_file(world, std::path::Path::exists)
+                .display()
+                .to_string(),
+            (chosen, _) => chosen.to_owned(),
+        };
         self.tab = Tab::Overview;
         self.speed = 0;
         self.last_tick = Instant::now();
@@ -852,7 +871,8 @@ impl GameApp {
             self.save();
         }
         if settings::shortcut(ctx, self.preferences.active.load, keyboard_owned) {
-            self.request_load(self.save_path.clone().into());
+            let newest = (self.world.is_none().then(menu::newest_save)).flatten();
+            self.request_load(newest.map_or_else(|| self.save_path.clone().into(), |s| s.path));
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F1)) {
             self.pause();
@@ -991,6 +1011,7 @@ impl GameApp {
                             (world.day.units() + 30).min(MAX_DAY),
                         ));
                         self.world = Some(world);
+                        self.leave_autosave();
                         self.open_desk();
                         self.recovery.clear();
                         self.status =
@@ -1449,7 +1470,8 @@ mod interface_tests {
             assert_eq!(world.hash(), 0xb1a34e0e7596b9a9);
             assert!(world.demographics.is_some());
             assert!(world.production.is_some());
-            assert_eq!(app.save_path, "saves/campaign-v39.json");
+            let own = format!("campaign-GBR-{:x}-v39.json", world.seed);
+            assert!(app.save_path.ends_with(&own), "{}", app.save_path);
             assert_eq!(app.speed, 0);
             assert!(app.pending.is_none());
         }
@@ -2494,6 +2516,81 @@ mod interface_tests {
         }
         assert_eq!(std::fs::read(&archive).unwrap(), archived_bytes);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
+    fn every_campaign_keeps_its_own_save_file() {
+        let content = Content::bundled().unwrap();
+        let ctx = egui::Context::default();
+        let mut app =
+            GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+        // Another country, the same country with another seed, and the very same start again.
+        let first = 9_000_000_000 + u64::from(std::process::id());
+        let mut kept = vec![];
+        for (country, seed) in [("CUB", 0), ("CHN", 0), ("CHN", 1), ("CHN", 1)] {
+            app.selected = CountryId(country.into());
+            app.seed = first + seed;
+            app.begin_from_menu();
+            let world = app.world.as_mut().unwrap();
+            let days = 2 + kept.len() as u32;
+            world
+                .advance(&content, sim_core::DaySpan::new(days))
+                .unwrap();
+            let hash = world.hash();
+            app.save();
+            assert!(app.status.starts_with("Saved"), "{}", app.status);
+            kept.push((PathBuf::from(&app.save_path), hash));
+        }
+        for (path, hash) in &kept {
+            let stored = persistence::load(path, &content).unwrap();
+            assert_eq!(stored.hash(), *hash, "{} was overwritten", path.display());
+        }
+        for (path, _) in kept {
+            std::fs::remove_file(path).unwrap();
+        }
+        let _ = std::fs::remove_dir("saves");
+    }
+    #[test]
+    fn old_saves_and_autosaves_load_without_being_written_by_another_campaign() {
+        let content = Content::bundled().unwrap();
+        let folder = std::env::temp_dir().join(format!("statecraft-old-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let world = World::new(&content, CountryId("FRA".into()), 77).unwrap();
+        let ctx = egui::Context::default();
+        let mut app =
+            GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+        // The one file all campaigns shared before stays listed and keeps its campaign.
+        let shared = folder.join("campaign-v43.json");
+        persistence::save(&shared, &world, &content).unwrap();
+        assert_eq!(menu::saves(&folder)[0].path, shared);
+        app.load_file(shared.clone());
+        assert_eq!(app.world.as_ref().unwrap().hash(), world.hash());
+        assert_eq!(app.save_path, shared.display().to_string());
+        app.seed = 78;
+        app.begin_from_menu();
+        assert_ne!(app.save_path, shared.display().to_string());
+        // Old autosaves are cleared, so a campaign loaded from one is saved elsewhere.
+        let auto = folder.join(persistence::autosave_path(&world).file_name().unwrap());
+        persistence::save(&auto, &world, &content).unwrap();
+        app.load_file(auto);
+        assert!(
+            app.save_path.contains("campaign-FRA-4d-v"),
+            "{}",
+            app.save_path
+        );
+        // The same campaign is known by its orders, not by its name.
+        assert!(player_files::holds_campaign(&shared, &world));
+        let other = World::new(&content, CountryId("FRA".into()), 78).unwrap();
+        assert!(!player_files::holds_campaign(&shared, &other));
+        let mut apart = [world.clone(), world.clone()];
+        for (rise, world) in [1, 2].into_iter().zip(&mut apart) {
+            let policy = "income_tax".into();
+            let value = world.player_country().tax + rise;
+            (world.issue(&content, Action::Enact { policy, value })).unwrap();
+        }
+        persistence::save(&shared, &apart[0], &content).unwrap();
+        assert!(player_files::holds_campaign(&shared, &world));
+        assert!(!player_files::holds_campaign(&shared, &apart[1]));
+        std::fs::remove_dir_all(folder).unwrap();
     }
     #[test]
     fn failed_save_and_invalid_new_setup_leave_the_active_campaign_unchanged() {
