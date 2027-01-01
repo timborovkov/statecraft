@@ -153,6 +153,10 @@ impl Agendas {
             theme::section(ui, "Mandate");
             houses(ui, world, &mandate);
         }
+        if let Some(u) = world.two_unions(me) {
+            theme::section(ui, "Two unions");
+            unions(ui, content, world, &u);
+        }
         if let Some(s) = world.street(me).filter(|s| s.pressure > 0) {
             theme::section(ui, "The street");
             outcome = outcome.or(street(ui, content, world, plan, s));
@@ -195,6 +199,29 @@ impl Agendas {
         }
         ui.add_space(4.0);
     }
+}
+/// Two scales that pull on each other.
+fn unions(ui: &mut Ui, content: &Content, world: &World, u: &sim_core::TwoUnions) {
+    let text = |ui: &mut Ui, text: String| {
+        ui.add(egui::Label::new(RichText::new(text).font(body(13.0)).color(MUTED)).wrap());
+    };
+    for (label, value) in [
+        ("Closeness to the customs union", u.abroad),
+        ("Unity at home", u.home),
+    ] {
+        ui.label(RichText::new(label).font(body(13.5)));
+        theme::meter(ui, value as f32 / 100.0, BRASS_BRIGHT, &format!("{value} of 100"));
+    }
+    let heading = match (u.heading() - u.home).signum() {
+        1 => format!("Unity rises towards {} at this closeness.", u.heading()),
+        -1 => format!("Unity falls towards {} at this closeness.", u.heading()),
+        _ => "Unity holds at this closeness.".into(),
+    };
+    text(ui, heading);
+    text(
+        ui,
+        format!("{}.", world.unions_text(content, &world.player, u)),
+    );
 }
 /// How much pressure reforms have built up, and what can be done about a crowd.
 fn street(

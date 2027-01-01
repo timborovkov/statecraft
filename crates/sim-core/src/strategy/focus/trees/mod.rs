@@ -119,6 +119,7 @@ pub(super) const LARGE: &[FocusLarge] = &[
     germany::LARGE,
     japan::LARGE,
     france::LARGE,
+    britain::LARGE,
 ];
 /// Parts that a plan can be made of, and what opens where two of them meet.
 pub(super) use parts::{CROSSINGS, MODULES, heading};

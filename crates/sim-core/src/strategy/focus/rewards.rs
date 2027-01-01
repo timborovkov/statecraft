@@ -84,6 +84,10 @@ pub enum FocusReward {
     Investors(&'static str, i32),
     /// The population clock stands still for so many months; a young country earns on it.
     Time(i32),
+    /// Closer to the customs union or further away. Without two unions, its cohesion feels it.
+    Closer(i32),
+    /// Unity of the peoples at home. Without two unions, legitimacy feels it.
+    United(i32),
     /// Pressure in the street; where nobody may gather, unrest feels it.
     Street(i32),
     /// Trust between parties that govern together; elsewhere the legislature feels it.
@@ -168,6 +172,8 @@ impl FocusReward {
             Self::Height(height, _) => height.icon(),
             Self::Trust(_) => "handshake",
             Self::Street(_) => "megaphone",
+            Self::Closer(_) => "arrows_merge",
+            Self::United(_) => "house",
             Self::Time(_) => "hourglass",
             Self::Skill(..) => "gear",
             Self::Project(_) => "hard_hat",
@@ -458,6 +464,14 @@ impl World {
             R::Height(height, to) => self.height_text(id, *height, *to),
             R::Time(months) => self.time_text(content, id, *months),
             R::Street(v) => self.street_text(id, *v),
+            R::Closer(v) if self.two_unions(id).is_some() => {
+                format!("{} closeness to the customs union", plus(*v))
+            }
+            R::Closer(v) => self.focus_reward_text(content, id, &R::Cohesion(v / 3)),
+            R::United(v) if self.two_unions(id).is_some() => {
+                format!("{} unity at home", plus(*v))
+            }
+            R::United(v) => self.focus_reward_text(content, id, &R::Legitimacy(v / 3)),
             R::Trust(v) if self.contract(id).is_some() => {
                 format!("{v:+} trust between the coalition partners").replace('-', "−")
             }
@@ -725,6 +739,16 @@ impl World {
             R::Time(months) => {
                 if !self.buy_time(id, *months) {
                     plain(self, EffectKind::Income, Self::spare_time(*months), None);
+                }
+            }
+            R::Closer(v) => {
+                if !self.unions_move(id, *v, 0) {
+                    return self.focus_deliver(content, id, source, &R::Cohesion(v / 3));
+                }
+            }
+            R::United(v) => {
+                if !self.unions_move(id, 0, *v) {
+                    return self.focus_deliver(content, id, source, &R::Legitimacy(v / 3));
                 }
             }
             R::Street(v) => {

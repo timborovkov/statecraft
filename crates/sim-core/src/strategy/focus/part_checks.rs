@@ -621,6 +621,8 @@ fn parts_of(plan: &FocusPlan, reward: &FocusReward) -> Vec<(String, i64)> {
             (format!("profits {kind}"), -i64::from(v) * 2),
         ],
         R::Time(v) => one("Time".into(), v, 12),
+        R::Closer(v) => one("Closer".into(), v, 3),
+        R::United(v) => one("United".into(), v, 3),
         R::Street(v) => one("Street".into(), v, 3),
         R::Trust(v) => one("LegislativeSupport".into(), v, 10),
         R::Height(height, to) => one(format!("height {height:?} {to:?}"), 1, 40),

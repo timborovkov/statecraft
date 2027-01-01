@@ -21,6 +21,7 @@ mod checks;
 mod choose;
 mod clock;
 mod street;
+mod unions;
 mod conditions;
 mod contract;
 mod direction;
@@ -48,6 +49,7 @@ mod trunk;
 mod views;
 pub use clock::*;
 pub use street::*;
+pub use unions::*;
 pub use conditions::*;
 pub use contract::*;
 pub use direction::*;
@@ -603,6 +605,9 @@ pub struct FocusRecord {
     /// What was agreed with the owners of a height: true while they stay close to the government.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub owners: BTreeMap<Height, bool>,
+    /// Closeness to a customs union and unity at home, where a country has to think of both.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unions: Option<TwoUnions>,
     /// Pressure of those who pay for reforms, and the crowd that came of it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub street: Option<Street>,

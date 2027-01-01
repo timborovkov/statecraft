@@ -91,6 +91,10 @@ pub enum FocusCondition {
     /// Retired know-how costs at least, or at most, so many percent of output.
     Lost(i64),
     LostBelow(i64),
+    /// Closeness to the customs union, and unity at home, of at least so much; or not closer.
+    Closer(i64),
+    CloserBelow(i64),
+    United(i64),
     /// Pressure in the street of at least so much.
     Street(i64),
     /// Trust between the parties in government.
@@ -228,6 +232,21 @@ impl World {
                 self.clock(id).map_or(0, |c| i64::from(c.lost)),
                 *n,
                 "% of output lost to the population clock".into(),
+            ),
+            C::Closer(n) => least(
+                self.two_unions(id).map_or(50, |u| i64::from(u.abroad)),
+                *n,
+                "Closeness to the customs union".into(),
+            ),
+            C::CloserBelow(n) => most(
+                self.two_unions(id).map_or(50, |u| i64::from(u.abroad)),
+                *n,
+                "Closeness to the customs union".into(),
+            ),
+            C::United(n) => least(
+                self.two_unions(id).map_or(60, |u| i64::from(u.home)),
+                *n,
+                "Unity at home".into(),
             ),
             C::Street(n) => least(
                 self.street(id).map_or(0, |s| i64::from(s.pressure)),

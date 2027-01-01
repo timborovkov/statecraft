@@ -30,6 +30,7 @@ impl World {
             if self.day.units() % 30 == 3 {
                 self.clock_month(id);
                 self.street_month(id);
+                self.unions_month(id);
             }
             if self.day.units() % 30 == 1 {
                 self.heights_follow(id);
@@ -610,6 +611,10 @@ impl World {
                     && r.paused.iter().all(|p| p.done < p.days && p.days <= 400),
             ),
             ("population clock", r.clock.iter().all(Self::clock_sound)),
+            (
+                "two unions",
+                r.unions.iter().all(Self::unions_sound),
+            ),
             (
                 "street",
                 r.street.iter().all(|s| self.street_sound(s)),
