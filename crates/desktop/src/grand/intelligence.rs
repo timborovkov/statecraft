@@ -169,6 +169,7 @@ pub fn dilemma_terms(
     d: &Dilemma,
 ) -> Option<Outcome> {
     note(ui, d.story(content, world));
+    decisions::why_now(ui, &world.why_dilemma(content, d));
     let answers = d.answers();
     let mut outcome = None;
     for (option, a) in answers.iter().enumerate() {

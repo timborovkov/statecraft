@@ -8,9 +8,9 @@ const fn part(key: &'static str, name: &'static str, focuses: &'static [National
 pub(super) const LIST: [FocusModule; 7] = [
     part("folk_young", "Children everywhere", &[
         focus("fy_spacing", SOC, "Talk About Family Size", "megaphone", 120, "Nurses visit wives and radio plays are written for husbands. Preachers answer on their own day.").all(&["social_contract"]).not(&["fy_classrooms"])
-            .gives(&[R::EndSpirit("fy_shifts"), R::Gain(E::Income, 7), R::Gain(E::PublicMood, 1), R::Group(G::Faith, -9)]).lean(4),
+            .gives(&[R::EndSpirit("fy_shifts"), R::Gain(E::Income, 4), R::Gain(E::PublicMood, 1), R::Group(G::Faith, -9)]).lean(4),
         focus("fy_classrooms", SOC, "A Classroom a Day", "graduation", 150, "Every working day a classroom opens somewhere. No other ministry gets what it asks for.").all(&["social_contract"]).not(&["fy_spacing"])
-            .gives(&[R::EndSpirit("fy_shifts"), R::Site("school", P::Poorest, 20), R::Gain(E::Research, 3), R::Gain(E::Cash, -25)]).lean(8),
+            .gives(&[R::EndSpirit("fy_shifts"), R::Site("school", P::Poorest, 20), R::Gain(E::Research, 4), R::Group(G::Professionals, 5), R::Gain(E::Cash, -20)]).lean(8),
         focus("fy_bench", ECO, "A Year at the Workbench", "wrench", 130, "School leavers get a year in a workshop and a small wage. Masters complain about ten thumbs each.").any(&["fy_spacing", "fy_classrooms"])
             .gives(&[R::Gain(E::Production, 2), R::Unrest(-4), R::Group(G::Business, -5)]).lean(8),
         focus("fy_square", STA, "Friday Evening on the Square", "music", 100, "The young may gather, sing and complain in {capital}. The police write down the songs.").all(&["open_government"])
