@@ -126,6 +126,11 @@ Partners leave when their own reasons run out. When the leading country wants to
 with a front of its own does not, the partner takes over the lead and fights on. Computer governments
 do not hand the lead to the player. The numbers are authored.
 
+A defender that is winning need not agree to end a war for nothing. So a computer government whose position is worse than
+even, which is tired of the war and which fewer than half of its people support, offers a price for a way out. If it began
+the war, is exhausted and finds no price that is accepted, it surrenders. This holds for every country; a country that was
+attacked never surrenders by this rule.
+
 ## Ceasefires
 
 A ceasefire stops the war for 120 days. Fronts freeze, exhaustion eases and terms are easier to agree.
