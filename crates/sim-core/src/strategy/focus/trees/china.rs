@@ -221,8 +221,8 @@ const CITY_VILLAGE_FAMILY: &[NationalFocus] = &[
         .gives(&[R::Law(S::OpenUniversities), R::Tech("open_universities"), R::Gain(E::Research, 5), R::Unrest(3), R::Gain(E::Cash, -15)]).lean(5),
     focus("chn_grandparents", SOC, "Elderly Care System", "hand_coins", 200, "One young couple, four parents, eight grandparents. The state has to be the ninth child.").any(&["chn_daughters", "chn_county_clinics"]).needs(&[C::Finished(20)])
         .gives(&[R::Law(S::SocialInsurance), R::Tech("care_robotics"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -45)]),
-    mission("chn_m_bowl", SOC, "The Rice Bowl in Our Hands", "grains", "Grow almost all the grain the country uses.").all(&["harvest_guarantee"])
-        .needs(&[C::Makes("grain", 97)]).gives(&[R::Group(G::Farmers, 6), R::Gain(E::Prestige, 3)]),
+    mission("chn_m_bowl", SOC, "The Rice Bowl in Our Hands", "grains", "Twelve focuses later the country still makes 97% of its grain.").all(&["harvest_guarantee"])
+        .needs(&[C::Makes("grain", 97), C::Finished(12)]).gives(&[R::Group(G::Farmers, 6), R::Gain(E::Prestige, 3)]),
     mission("chn_m_better", SOC, "A Moderately Good Life", "smiley", "Meet a target for the standard of living in a state plan.").all(&["social_contract"])
         .needs(&[C::Met(StateAim::Living, 1)]).gives(&[R::Gain(E::PublicMood, 2), R::Legitimacy(6)]),
 ];

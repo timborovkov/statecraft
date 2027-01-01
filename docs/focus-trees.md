@@ -139,7 +139,7 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 | France | 51 | National champions or a lighter state, the suburbs, a longer or a new republic, a European power or an independent one. |
 | Germany | 50 | Labour reform or solidarity, renewables or Baltic gas, deeper union or a tighter purse, civilian power or rearmament. |
 | Russia | 54 | Central rule or real federation, managed or honest courts, energy or a broader economy, Europe or the near abroad, pressure on Kyiv or none. |
-| China | 142 | The market or the plan, the coast or the west, joint ventures or open assembly, rights for migrants or the household register, village votes or discipline, a quiet or a proud rise. |
+| China | 145 | The market or the plan, the coast or the west, joint ventures or open assembly, rights for migrants or the household register, village votes or discipline, a quiet or a proud rise. |
 | India | 51 | Software or cotton, many faiths or the majority, coalitions or a strong centre, Washington or Moscow, talks or none. |
 | Japan | 53 | Reform or the old convoy, nuclear power or not, new neighbours or machines, the peace article or a normal army. |
 | Brazil | 55 | Hunger or order, land reform or agribusiness, forest or roads, the continent or the north. |
@@ -182,7 +182,7 @@ legitimacy, or under elections.
 
 ## Large plans
 
-China is the first country with a large plan: 142 focuses. Such a plan is divided into six arcs instead of the five parts
+China is the first country with a large plan: 145 focuses. Such a plan is divided into six arcs instead of the five parts
 of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question, how
 far the market may go, decides which half of the later work is there at all.
 

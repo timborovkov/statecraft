@@ -222,7 +222,7 @@ fn a_new_system_of_rule_redraws_the_tree() {
 
 #[test]
 fn missions_are_claimed_only_when_the_world_agrees() {
-    let mut claimed = 0;
+    let mut claimed = vec![];
     for tree in focus_trees() {
         let (content, world) = campaign(tree.country, 5);
         let plan = world.focus_plan(&world.player).unwrap();
@@ -240,7 +240,7 @@ fn missions_are_claimed_only_when_the_world_agrees() {
                         status(&world, &content, f.id),
                         FocusStatus::Done(Some(_))
                     ));
-                    claimed += 1;
+                    claimed.push(f.id);
                 }
                 FocusStatus::Locked(why) => {
                     assert!(why.iter().all(|w| w.len() > 8), "{why:?}");
@@ -252,7 +252,7 @@ fn missions_are_claimed_only_when_the_world_agrees() {
         }
     }
     // Hardly any mission is a gift on the first day.
-    assert!(claimed <= 8, "{claimed} missions are met at the start");
+    assert!(claimed.len() <= 8, "met at the start: {claimed:?}");
 }
 
 #[test]
