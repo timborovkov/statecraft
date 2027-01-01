@@ -1161,3 +1161,85 @@ fn a_policy_comes_before_a_situation() {
     assert_eq!(begun(&world, 110), None);
     assert_eq!(begun(&world, 140).as_deref(), Some(focus));
 }
+
+/// The card tells its past in one box and the present in the other, and never both twice.
+#[test]
+fn a_chapter_tells_its_past_once_and_says_why_it_comes_now() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("BRA".into());
+    let base = World::new(&content, id.clone(), 7).unwrap();
+    for chain in chains().filter(|c| c.storyline()) {
+        let mut world = base.clone();
+        world.begin(&content, &id, chain, 0, None);
+        let first = &chain.steps[0];
+        let run = world.ledger_mut(&id).runs.last_mut().unwrap();
+        run.step = chain.steps[1].id.into();
+        run.chapter = 1;
+        run.told.push(StoryBeat {
+            day: base.day,
+            step: first.id.into(),
+            option: 0,
+            won: None,
+            silent: false,
+        });
+        let why = world.why_chapter(&content, &id, chain, &chain.steps[1]);
+        assert!(
+            why.ends_with('.') && why.contains(char::is_numeric),
+            "{why}"
+        );
+        assert!(!why.contains(first.choices[0].label), "{}: {why}", chain.id);
+        assert!(!why.contains(['{', '}']), "{}: {why}", chain.id);
+    }
+}
+
+/// A light paper in the tray holds no chapter up. One that stops the clock does, for a while.
+#[test]
+fn a_paper_in_the_tray_leaves_room_for_a_chapter() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("BRA".into());
+    let mut world = World::new(&content, id.clone(), 7).unwrap();
+    world.day = CampaignDay::new(200);
+    let chain = chains().find(|c| c.storyline()).unwrap();
+    world.begin(&content, &id, chain, 0, None);
+    let mut room = |event: &str| {
+        let day = world.day;
+        world.st_mut().decisions = vec![PendingDecision {
+            id: 1,
+            event: event.into(),
+            day,
+            expires: day,
+            cause: None,
+        }];
+        world.story_room(chain.id)
+    };
+    assert!(room("concert"));
+    assert!(!room("strike_wave"));
+}
+
+/// A figure that the card already gives as its cause is not read out twice.
+#[test]
+fn the_figure_a_story_began_with_is_told_once() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("BRA".into());
+    let base = World::new(&content, id.clone(), 7).unwrap();
+    let mut told = 0;
+    for chain in chains().filter(|c| c.ties.is_some()) {
+        let mut world = base.clone();
+        world.begin(&content, &id, chain, 0, None);
+        let level = Some(world.story_gauge(&content, &id, chain.shown));
+        let day = world.day;
+        let run = world.ledger_mut(&id).runs.last_mut().unwrap();
+        run.cause = None;
+        let without = world.why_chapter(&content, &id, chain, &chain.steps[0]);
+        world.ledger_mut(&id).runs.last_mut().unwrap().cause = Some(StoryCause {
+            focus: String::new(),
+            day,
+            open: false,
+            level,
+        });
+        let with = world.why_chapter(&content, &id, chain, &chain.steps[0]);
+        assert!(!with.is_empty(), "{}", chain.id);
+        told += usize::from(with != without);
+    }
+    assert!(told > 0, "no story has a figure to leave out");
+}

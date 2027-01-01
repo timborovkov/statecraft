@@ -201,3 +201,29 @@ fn friends_are_less_stubborn_and_an_ally_is_never_threatened() {
     w.stand_firm(&c, &t);
     assert!(w.sc().crises.is_empty());
 }
+
+/// A light affair may wait in the tray. Once it has come back it stops the clock, and says
+/// since when nobody has let go of it.
+#[test]
+fn a_matter_that_came_back_does_not_wait_in_the_tray() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut w = start(&content, "IND", 1);
+    w.open_trouble(&content, K::Accident, &id("IND"), &id("RUS"));
+    let mut t = desk(&w)[0].clone();
+    assert!(w.trouble_can_wait(&content, &t));
+    let began = w.day;
+    w.day = CampaignDay::new(began.units() + 60);
+    let step = |day, title: &str| MatterStep {
+        day,
+        title: title.into(),
+        text: title.into(),
+    };
+    t.matter = Some(SmallMatter {
+        about: "the cyclist".into(),
+        steps: vec![step(began, "It began"), step(w.day, "It came back")],
+    });
+    assert!(!w.trouble_can_wait(&content, &t));
+    let why = w.why_trouble(&content, &t);
+    assert!(why.contains(&spelled(began)), "{why}");
+    assert!(!why.contains(&spelled(w.day)), "{why}");
+}

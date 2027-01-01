@@ -269,10 +269,11 @@ An occasional event needs a cause in the state of the world, and the card names 
 date. Without the cause it does not happen, and a cause close to the government makes it likelier.
 Examples: a strike wave needs unions whose mood is below 45 of 100, a border incident a neighbour you
 are at odds with, refugees a war or rebellion within 3,000 km, a defector a hostile government, a royal
-visit a friendly one you have close ties with. The first chapter of a story names the facts that
-set it off or the group its answers touch most. A later one quotes your earlier answer and its date.
-A first situation gives the reason that greeted you on the start screen. A card that lists how it came to
-this has given its reason and shows no second one.
+visit a friendly one you have close ties with.
+
+A card of a story can have two boxes. *How it came to this* is its past: the cause and every answer so far,
+with their dates. *Why now* is the present: the facts behind it as they stand today, and the groups its
+answers touch. On the first card of a first situation it gives the reason that greeted you on the start screen.
 
 The concert, the whales, the laureate, the space programme, the bridge, the harvest and the games in
 Athens wait in the [tray](statecraft.md#your-desk).

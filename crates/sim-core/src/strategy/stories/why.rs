@@ -1,8 +1,9 @@
 //! Why a decision is on the desk now: who is angry, about what, and since when.
 //!
-//! Every sentence is read from the simulated world. A story's later chapters refer to the
-//! answer that led to them; its first chapter names the facts that set it off and the
-//! people who feel it most. An occasional event needs a real cause to happen at all.
+//! Every sentence is read from the simulated world. A story names the facts behind it as
+//! they stand today and the people who feel it most; what it grew out of and the answers
+//! so far are told by the card itself. An occasional event needs a real cause to happen at
+//! all.
 use super::super::views::{name, signed};
 use super::*;
 
@@ -244,16 +245,12 @@ impl World {
     ) -> String {
         let run = (self.ledger(id)).and_then(|l| l.runs.iter().find(|r| r.chain == chain.id));
         let mut said: Vec<String> = vec![];
-        if let Some(r) = run.filter(|r| r.chapter > 0) {
-            said.push(match &r.last {
-                Some(last) => format!(
-                    "This follows from your answer of {}: “{}”.",
-                    spelled(last.day),
-                    last.label
-                ),
-                None => format!("The matter has been open since {}.", spelled(r.since)),
-            });
-        } else if openings::opens_the_campaign(chain.id) {
+        if let Some(r) = run.filter(|r| r.chapter > 0 && r.told.is_empty()) {
+            said.push(format!(
+                "The matter has been open since {}.",
+                spelled(r.since)
+            ));
+        } else if openings::opens_the_campaign(chain.id) && run.is_none_or(|r| r.chapter == 0) {
             // No event set this off: the country begins with it.
             let since = run.map_or(self.day, |r| r.since);
             return format!(
@@ -262,7 +259,15 @@ impl World {
                 spelled(since)
             );
         } else {
+            // The card lists the cause and the answers so far by itself, in `so_far`. A
+            // figure given there as the cause is not news on the first card.
+            let cause = run
+                .filter(|r| r.chapter == 0)
+                .and_then(|r| r.cause.as_ref());
+            let shown = cause.and_then(|x| x.level.map(|_| chain.shown));
+            let told = |f: &&If| matches!(f, If::Over(g, _) | If::Under(g, _) if Some(*g) == shown);
             let facts = chain.cause.iter().chain(chain.drive.iter().map(|(f, _)| f));
+            let facts = facts.filter(|f| !told(f));
             for words in facts.filter_map(|f| self.fact_words(content, id, *f)) {
                 if said.len() < 2 && !said.contains(&words) {
                     said.push(words);
@@ -272,8 +277,9 @@ impl World {
         if said.len() < 2 {
             said.extend(self.touched(id, step));
         }
-        if said.is_empty() {
-            // A story without parties at home concerns the governments its answers touch.
+        if !said.iter().any(|w| w.contains(char::is_numeric)) {
+            // A story without parties at home concerns the governments its answers touch. A
+            // fact without a figure, such as what a country produces, is thin on its own.
             let powers = step
                 .choices
                 .iter()

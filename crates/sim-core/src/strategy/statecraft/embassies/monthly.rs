@@ -386,8 +386,8 @@ impl World {
                     v => v,
                 } + if level == Ties::Mission { 5 } else { 0 };
                 let mut add = |kind: K, weight: i32| {
-                    // An incident needs a cause, and is not worth a card when everything it
-                    // could be was told in recent years.
+                    // It needs a reason, and it is not worth a card when everything it could
+                    // be was told in recent years.
                     if weight > 0
                         && self.trouble_cause(content, kind, owner, host).is_some()
                         && !self.fresh_tales(content, kind, owner, host).is_empty()
