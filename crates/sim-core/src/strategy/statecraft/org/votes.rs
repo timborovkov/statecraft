@@ -154,6 +154,9 @@ pub struct OrgMotion {
     /// The player's instructions.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ballot: Option<Ballot>,
+    /// What the player has said in public about it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stand: Option<bool>,
 }
 /// One member's position on a motion.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -689,6 +692,13 @@ impl World {
             .filter(|c| kind.subject() != Some(c) || matches!(kind, OrgMotionKind::Chair { .. }))
             .collect()
     }
+    pub(super) fn org_ballot_at(score: i32) -> Ballot {
+        match score {
+            v if v <= NO_AT => Ballot::No,
+            v if v >= YES_AT => Ballot::Yes,
+            _ => Ballot::Abstain,
+        }
+    }
     /// Count the members as they stand today.
     pub fn org_tally(&self, content: &Content, org: &Organisation, motion: &OrgMotion) -> OrgTally {
         let rule = org.rule_for(&motion.kind);
@@ -709,11 +719,7 @@ impl World {
             let ballot = if code == self.player.0 && motion.sponsor.as_deref() != Some(code) {
                 motion.ballot.unwrap_or(Ballot::Abstain)
             } else {
-                match reasons.score() {
-                    v if v <= NO_AT => Ballot::No,
-                    v if v >= YES_AT => Ballot::Yes,
-                    _ => Ballot::Abstain,
-                }
+                Self::org_ballot_at(reasons.score())
             };
             let weight = self.org_weight(content, code);
             all += weight;
@@ -931,6 +937,7 @@ impl World {
             pressure: BTreeMap::new(),
             lobbied: vec![],
             ballot: own.then_some(Ballot::Yes),
+            stand: None,
         });
         if votes && !own {
             self.event(

@@ -217,6 +217,20 @@ impl World {
                     .any(|a| o.binds(&id.0, *a) && o.binds(defender, *a))
         })
     }
+    /// A working organisation whose charter binds both governments to defend each other.
+    pub(in crate::strategy) fn defence_treaty_of(
+        &self,
+        a: &CountryId,
+        b: &CountryId,
+    ) -> Option<&Organisation> {
+        self.sc().orgs.list.iter().find(|o| {
+            o.in_force()
+                && o.cohesion >= 30
+                && [OrgArticle::DefenceClause, OrgArticle::CommonDefence]
+                    .iter()
+                    .any(|c| o.binds(&a.0, *c) && o.binds(&b.0, *c))
+        })
+    }
     /// The strongest power bound to fight for a smaller state against this attacker.
     pub fn org_guardian(&self, code: &str, attacker: &CountryId) -> Option<(CountryId, String)> {
         let state = self.strategy.as_ref()?;
