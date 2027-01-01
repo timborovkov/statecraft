@@ -156,4 +156,32 @@ mod tests {
             }
         }
     }
+    /// The page of a successor names a person, not an anonymous body.
+    #[test]
+    fn a_successor_is_named_with_their_government() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let mut world = World::new(&content, CountryId("JPN".into()), 17).unwrap();
+        let action = StrategyAction::Leader(LeaderOrder::Resign {
+            exit: WayOut::Succession,
+        });
+        world.issue(&content, Action::Strategy { action }).unwrap();
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let name = world.leader_of(&world.player).unwrap().name.clone();
+        let ctx = crate::screens::kit::test_context();
+        let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| show(ui, &content, &world));
+        });
+        let labels: Vec<_> = (output.shapes.iter())
+            .filter_map(|shape| match &shape.shape {
+                egui::Shape::Text(text) => Some(text.galley.text()),
+                _ => None,
+            })
+            .collect();
+        let labels = labels.join("\n");
+        assert!(
+            labels.contains(&format!("of {name} · in office")),
+            "{labels}"
+        );
+        assert!(!labels.contains("not on record"), "{labels}");
+    }
 }
