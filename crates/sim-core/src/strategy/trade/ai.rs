@@ -372,7 +372,11 @@ impl World {
         {
             return;
         }
-        if partner == self.player && !self.ai_chance(id, "deal-player", 40) {
+        if partner == self.player
+            && !(self.ai_chance(id, "deal-player", 40)
+                && self.heard(content, id)
+                && self.worth_a_letter(content, id, &draft))
+        {
             return;
         }
         self.ai_order(
