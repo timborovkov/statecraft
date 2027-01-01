@@ -207,8 +207,8 @@ fn friends_are_less_stubborn_and_an_ally_is_never_threatened() {
 #[test]
 fn a_matter_that_came_back_does_not_wait_in_the_tray() {
     let content = Content::grand_strategy_bundled().unwrap();
-    let mut w = start(&content, "KEN", 1);
-    w.open_trouble(&content, K::Accident, &id("KEN"), &id("RUS"));
+    let mut w = start(&content, "IND", 1);
+    w.open_trouble(&content, K::Accident, &id("IND"), &id("RUS"));
     let mut t = desk(&w)[0].clone();
     assert!(w.trouble_can_wait(&content, &t));
     let began = w.day;
