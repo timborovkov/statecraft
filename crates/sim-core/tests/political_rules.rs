@@ -292,6 +292,28 @@ fn other_governments_do_not_buy_a_campaign_that_no_vote_counts() {
     assert!(active > 0, "campaigns that count are still fought");
 }
 
+#[test]
+fn postponed_elections_move_back_by_two_years() {
+    for code in ["PAK", "MMR"] {
+        let (content, mut world) = campaign(code);
+        days(&mut world, &content, 60);
+        let me = id(code);
+        for answer in [InterimAnswer::Promise, InterimAnswer::Early] {
+            let mut world = world.clone();
+            let give = |answer| StrategyAction::Charter(CharterOrder::Interim { answer });
+            let date = |w: &World| {
+                let interim = w.basic_law(&me).unwrap().interim.unwrap();
+                interim.promised.unwrap().units()
+            };
+            ok(&mut world, &content, give(answer));
+            let first = date(&world);
+            days(&mut world, &content, 20);
+            ok(&mut world, &content, give(InterimAnswer::Delay));
+            assert_eq!(date(&world), first + 720, "{code} {answer:?}");
+        }
+    }
+}
+
 // ---- Organisations ------------------------------------------------------------
 
 #[test]
