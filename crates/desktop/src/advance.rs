@@ -36,7 +36,7 @@ impl AdvanceJob {
             return Err("Campaign content mismatch".into());
         }
         let start_day = world.day.units();
-        let mut watch = crate::guidance::comfort::Watch::new(stops.into(), &world);
+        let mut watch = crate::guidance::comfort::Watch::new(stops.into(), &content, &world);
         let (sender, receiver) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
         let completed = Arc::new(AtomicU32::new(0));
@@ -48,7 +48,7 @@ impl AdvanceJob {
             // day is checked again here before and after it is simulated.
             let mut proceed = |world: &World| {
                 progress.store(world.day.units() - start_day, Ordering::Relaxed);
-                stopped_for_event = watch.halts(world);
+                stopped_for_event = watch.halts(&content, world);
                 !stopped_for_event && !cancel.load(Ordering::Relaxed)
             };
             let error = content.pinned(|| {
