@@ -121,7 +121,7 @@ impl World {
             }
             previous = event.day;
         }
-        let mut expected: BTreeMap<_, _> = sequences.clone();
+        let mut expected: BTreeMap<_, _> = sequences.iter().map(|(id, n)| (id, *n)).collect();
         for event in self.events.iter().rev() {
             let next = expected
                 .get_mut(&event.country)
@@ -130,11 +130,8 @@ impl World {
                 .checked_sub(1)
                 .filter(|n| *n > 0)
                 .ok_or("Invalid retained event reference number")?;
-            if event.id.as_ref()
-                != Some(&EventId {
-                    country: event.country.clone(),
-                    sequence: *next,
-                })
+            if !(event.id.as_ref())
+                .is_some_and(|id| id.country == event.country && id.sequence == *next)
             {
                 return Err("Duplicate, missing or out-of-order event reference".into());
             }
@@ -193,6 +190,58 @@ impl World {
             *self = before;
         }
         result
+    }
+
+    /// Take `days` steps, asking after each one whether to go on. When one fails, the
+    /// campaign stands as the last complete day left it, as if every step had been a
+    /// transaction of its own.
+    ///
+    /// Copying a large world takes as long as many of its rules. So one copy covers a
+    /// month of steps; after a failure the complete days are taken again from there,
+    /// which the same campaign always answers in the same way. The caller has checked the
+    /// event references of the campaign it starts from.
+    pub(crate) fn step_days_for_content(
+        &mut self,
+        content: &Content,
+        content_hash: u64,
+        days: u32,
+        step: &dyn Fn(&mut Self) -> Result<(), String>,
+        proceed: &mut dyn FnMut(&Self) -> bool,
+    ) -> Result<(), String> {
+        const DAYS_PER_COPY: u32 = 30;
+        let checked = |world: &mut Self| {
+            step(world)?;
+            world.validate_event_references_for_content(content, content_hash)
+        };
+        let mut left = days;
+        while left > 0 {
+            let part = left.min(DAYS_PER_COPY);
+            left -= part;
+            // The journal only ever grows and closed contracts never change, so neither is
+            // copied.
+            let journal = std::mem::take(&mut self.journal);
+            let settled = self.set_aside_settled_contracts();
+            let mut before = self.clone();
+            let contracts = self.restore_settled_contracts(settled);
+            let entries = journal.len();
+            self.journal = journal;
+            for done in 0..part {
+                if let Err(reason) = checked(self) {
+                    before.journal = std::mem::take(&mut self.journal);
+                    before.journal.truncate(entries);
+                    before.recover_settled_contracts(self, contracts);
+                    *self = before;
+                    for _ in 0..done {
+                        checked(self)?;
+                    }
+                    return Err(reason);
+                }
+                if !proceed(self) {
+                    return Ok(());
+                }
+            }
+        }
+        Ok(())
     }
 
     /// A reference never grants access to another government's private event.
