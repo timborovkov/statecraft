@@ -75,7 +75,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 |---|---|---|---|
 | 14 | A | Link events into storylines: a cause in the campaign, two or three turns, a climax, an aftermath | A player can retell what happened and why |
 | 15 | A | Pick events by relevance: neighbours, allies, rivals, trade partners, own laws and earlier choices first | Britain hears from Paris, Washington and Dublin before Haiti. **Built** by [closeness](statecraft.md#your-desk): a sum of named ties decides who writes |
-| 16 | A | No card without a reason in its text: who is angry, about what, since when | Every card answers "why now?". **Built:** every letter, incident, vote, story and occasion has a [Why now](statecraft.md#your-desk), and every story opens with who is angry or pressing, about what, and since when. Disasters and epidemics tell their own cause |
+| 16 | A | No card without a reason in its text: who is angry, about what, since when | Every card answers "why now?". **Built:** every letter, incident, vote, story and occasion has a [Why now](statecraft.md#your-desk), and every story opens with who is angry or pressing, about what, and since when. Disasters and epidemics have one too: when it struck, and why the clock stops or runs on |
 | 17 | B | Many more embassy incidents, in versions by region and relationship, and none twice within some years | Two campaigns do not share a cyclist |
 | 18 | B | Fewer cards, larger weight. Small treaties and routine votes go to a tray or to a minister with standing instructions | The clock stops only for something worth stopping for. **Built** as a [tray](statecraft.md#your-desk) with one alert. You can also leave [small matters](statecraft.md#your-desk) to the foreign minister |
 | 19 | B | Small matters may grow: a jailed photographer can become a crisis if both sides stay stubborn | Some crises have a small, remembered beginning |
@@ -94,7 +94,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 25 | A | Ambitions that fit the country: hold the kingdom together, outlast the embargo, reunite Korea. The three general ones stay | The aim is a reason to pick a country |
+| 25 | A | Ambitions that fit the country: hold a state together, outlast an embargo, reunite a divided nation, live on more than one export, keep the regime alive. The three general ones stay | The aim is a reason to pick a country. **Built** for [every playable country](grand-strategy.md#ambitions), from its situation |
 | 26 | A | Steps on the way: aims for a month, a term and a generation, so that something is always about to finish. The campaign stays open-ended | There is a reason to play one more month |
 | 27 | B | End of term as an event: promises kept, what changed, what the papers say, what the rival says | The player pauses and looks back |
 | 28 | B | A history of your rule, written from your own turning points, to read and share | Players tell others about their campaign |
@@ -154,25 +154,30 @@ Not played for this review; taken from the documents and the [war screen](images
 ## Suggested order
 
 1. **Clean the first impression:** 50, 51, 15, 16, 22, 10, 18. Small changes to existing rules.
-2. **One country as a model:** build 1 to 4, 7, 14, 25, 40 and 41 for Britain only, and let people play it.
-3. **Screens around it:** 31 to 34, once it is known what the player needs most.
-4. **The rest of the world:** carry over what worked, first to countries with their own focus tree.
+2. **People, choices, stories, aims and openings:** 1 to 4, 7, 14, 25, 40 and 41, for every country.
+3. **Better focus trees** for every country, then the large ones.
+4. **Play it through:** play the first hour with steps 1 to 3 together, as several very different countries, record it
+   and fix what is dull, confusing or broken.
+5. **Screens around it:** 31 to 34, once it is known what the player needs most.
+6. **The rest of the list.**
 
-The second step is the real test. If Britain is not gripping with faces, storylines and hard choices,
-the plan is wrong, and it is better to learn that from one country than from 174.
+No rule or system belongs to one country. What a country gets follows from its data and its situation, and texts written
+for a country are data in a system that all of them use. An item is done when it works for every playable country.
 
 These limits stay: an open world without quick wins, a slow clock, no event tied to its real date,
 crises that good policy can prevent, and campaigns that differ.
 
 ## How to tell whether it works
 
-Let five people who do not know the game play for an hour, and watch without helping.
+Play the first hour in the real game with the first three steps together, as several very different countries: large and
+small, rich and poor, elected and not. Record it, and fix what is dull, confusing or broken. No outside playtesters are
+needed.
 
-- Do they make a decision they care about in the first five minutes?
-- Can they name two leaders and say what they want?
-- Can they tell what happened as a story?
-- How many cards do they click away unread?
-- Do they want to go on after the hour?
+- Is there a decision that matters in the first five minutes?
+- Can two leaders be named, with what they want?
+- Can what happened be told as a story?
+- How many cards ask to be clicked away unread?
+- Is there a reason to go on after the hour?
 
 ## What others learned
 

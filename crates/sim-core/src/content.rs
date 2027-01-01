@@ -6,9 +6,46 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Debug, Serialize, Deserialize, Eq)]
 #[serde(transparent)]
 pub struct CountryId(pub String);
+impl CountryId {
+    /// The three letters of an ordinary code as one number in the same order. Codes are
+    /// compared millions of times a day of the campaign.
+    #[inline]
+    pub(crate) fn letters(&self) -> Option<u32> {
+        match *self.0.as_bytes() {
+            [a, b, c] => Some(u32::from_be_bytes([0, a, b, c])),
+            _ => None,
+        }
+    }
+}
+/// The same answers as comparing the text.
+impl PartialEq for CountryId {
+    #[inline]
+    fn eq(&self, other: &Self) -> bool {
+        match (self.letters(), other.letters()) {
+            (Some(a), Some(b)) => a == b,
+            (None, None) => self.0 == other.0,
+            _ => false,
+        }
+    }
+}
+impl Ord for CountryId {
+    #[inline]
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        match (self.letters(), other.letters()) {
+            (Some(a), Some(b)) => a.cmp(&b),
+            _ => self.0.cmp(&other.0),
+        }
+    }
+}
+impl PartialOrd for CountryId {
+    #[inline]
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -589,13 +626,17 @@ impl Content {
         self.policies.iter().find(|p| &p.id == id)
     }
     pub fn hash(&self) -> u64 {
-        let known = PINNED.with_borrow(|pins| {
+        self.pinned_hash().unwrap_or_else(|| self.computed_hash())
+    }
+    /// The hash while [`Self::pinned`] work runs. It names the pack for results that depend
+    /// on nothing else and are worth keeping.
+    pub(crate) fn pinned_hash(&self) -> Option<u64> {
+        PINNED.with_borrow(|pins| {
             pins.iter()
                 .rev()
                 .find(|(address, _)| *address == std::ptr::from_ref(self).addr())
                 .map(|(_, hash)| *hash)
-        });
-        known.unwrap_or_else(|| self.computed_hash())
+        })
     }
     fn computed_hash(&self) -> u64 {
         crate::stable_hash(&serde_json::to_vec(self).expect("content serialization"))
@@ -858,6 +899,9 @@ impl Content {
         }
         let mut ids = BTreeSet::new();
         let mut party_ids = BTreeSet::new();
+        // The grand strategy counts money in single dollars; the older rules pay daily wages
+        // and taxes in whole millions, which a smaller economy could not.
+        let least_gdp = if self.strategy.is_some() { 50 } else { 1_000 };
         for c in &self.countries {
             if self.rules >= 22
                 && (c.id.0.len() > 128
@@ -873,7 +917,7 @@ impl Content {
                 || c.name.is_empty()
                 || c.population.0 < 1000
                 || c.population.0 > 2_000_000_000
-                || !(1_000..=100_000_000).contains(&c.gdp.units())
+                || !(least_gdp..=100_000_000).contains(&c.gdp.units())
                 || !(10..=45).contains(&c.tax.units())
                 || !(4..=18).contains(&c.services.units())
                 || !(0..=12).contains(&c.welfare.units())

@@ -104,7 +104,7 @@ impl Finance {
                     GOOD,
                 );
             }
-            if world.currency_trusted(me) {
+            if world.currency_trusted(content, me) {
                 note(
                     ui,
                     "This is a reserve currency: other countries keep their savings in it. In a world crisis it gains value, and you need few reserves of your own.",

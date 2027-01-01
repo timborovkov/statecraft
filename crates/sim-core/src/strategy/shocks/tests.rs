@@ -199,7 +199,7 @@ fn a_large_disaster_asks_for_an_answer_and_trust_follows() {
         .clone();
     let shown = base.shock_card(&content, &card.event).unwrap();
     // A free press leaves no way to hide it.
-    assert_eq!(shown.options.len(), 3, "{shown:?}");
+    assert_eq!(shown.options.len(), 4, "{shown:?}");
     assert!(base.shock_card_terms(&content, &card.event, 3).is_err());
     let try_out = |option: usize| {
         let mut w = base.clone();
@@ -217,7 +217,7 @@ fn a_large_disaster_asks_for_an_answer_and_trust_follows() {
     let (_, local) = try_out(0);
     let (full, helped) = try_out(1);
     assert!(local.dead > helped.dead);
-    assert!(full.repair_pace("JPN") > base.repair_pace("JPN"));
+    assert!(full.st().shocks.wound(&place).care > 0);
     let (mut abroad, _) = try_out(2);
     for _ in 0..15 {
         abroad.day = CampaignDay::new(abroad.day.units() + 1);
@@ -232,6 +232,286 @@ fn a_large_disaster_asks_for_an_answer_and_trust_follows() {
     );
     assert!(abroad.nation(&me).prestige < base.nation(&me).prestige);
     abroad.shocks_validate().unwrap();
+}
+/// A disaster of the player's own country with these figures, as the day's work reports it.
+fn report(w: &mut World, content: &Content, hazard: Hazard, size: u8, dead: i64, loss: i64) -> u64 {
+    let id = w.st_mut().allocate();
+    let (day, holder) = (w.day, w.player.0.clone());
+    let province = w.st().provinces_of(&holder).next().unwrap().0.to_string();
+    w.st_mut().shocks.disasters.push(Disaster {
+        id,
+        hazard,
+        day,
+        holder,
+        province,
+        places: 1,
+        also: vec![],
+        size,
+        dead,
+        homeless: 0,
+        loss,
+        ready: 500,
+        over: (hazard != Hazard::Drought).then_some(day),
+        answer: None,
+        appeal: None,
+        helpers: vec![],
+        hidden: false,
+    });
+    w.disaster_felt(content, id);
+    id
+}
+/// A card that stops the clock asks about it.
+fn asks(w: &World, id: u64) -> bool {
+    w.disaster_paper(id).is_some_and(|d| !d.waits())
+}
+/// A paper about it waits while the clock runs on.
+fn waits(w: &World, id: u64) -> bool {
+    w.disaster_paper(id).is_some_and(PendingDecision::waits)
+}
+#[test]
+fn deaths_count_against_the_size_of_the_country() {
+    for (code, asked) in [
+        ("CUB", true),
+        ("DEU", true),
+        ("BRA", false),
+        ("IND", false),
+        ("CHN", false),
+    ] {
+        let (content, mut w) = world(3, code);
+        let before = w.countries[&w.player].available_cash();
+        let id = report(&mut w, &content, Hazard::Flood, 3, 300, 0);
+        assert_eq!((asks(&w, id), waits(&w, id)), (asked, !asked), "{code}");
+        let d = w.st().shocks.disaster(id).unwrap();
+        // Nobody answers for the government, and nothing is paid unasked.
+        assert_eq!(d.answer, None, "{code}");
+        assert_eq!(w.countries[&w.player].available_cash(), before, "{code}");
+        let told = w.events.iter();
+        let told = told.filter(|e| e.text.contains("about 300 dead"));
+        assert_eq!(told.count(), 1, "{code}");
+        // The same share of the people stops the clock in a giant too.
+        let many = w.asked_from(&w.player);
+        let id = report(&mut w, &content, Hazard::Quake, 4, many, 0);
+        assert!(asks(&w, id), "{code}: {many}");
+        w.shocks_validate().unwrap();
+    }
+}
+/// Each answer has effects of its own, in the places that were hit and nowhere else.
+#[test]
+fn every_answer_has_its_own_effects_where_it_was_given() {
+    let (content, mut base) = world(3, "IND");
+    let me = base.player.clone();
+    let places: Vec<String> = (base.st().provinces_of("IND"))
+        .map(|p| p.0.to_string())
+        .collect();
+    let (hit, far) = (places[0].clone(), places[places.len() - 1].clone());
+    for place in [&hit, &far] {
+        base.harm_output(place, 300);
+        base.harm_people(place, 0, 200_000);
+    }
+    let run = |answer: Option<ReliefAnswer>| {
+        let mut w = base.clone();
+        let id = report(&mut w, &content, Hazard::Flood, 3, 1000, 2000);
+        let paper = w.disaster_paper(id).unwrap().id;
+        let approval = w.countries[&me].approval;
+        match answer {
+            Some(a) => {
+                let option = ReliefAnswer::ALL.iter().position(|x| *x == a).unwrap();
+                w.resolve_decision(&content, paper, option, false);
+            }
+            None => {
+                w.day = CampaignDay::new(w.day.units() + 30);
+                w.expire_offers(&content);
+            }
+        }
+        let trust = w.countries[&me].approval - approval;
+        let d = w.st().shocks.disaster(id).unwrap().clone();
+        let mood: i32 = (w.province_mood_parts(&hit, false).iter())
+            .filter(|p| p.0.ends_with("after a disaster"))
+            .map(|p| p.1)
+            .sum();
+        for _ in 0..12 {
+            w.wounds_monthly();
+        }
+        w.shocks_validate().unwrap();
+        let left = |place: &str| w.st().shocks.wound(place).wreck;
+        (d, trust, mood, left(&hit), left(&far))
+    };
+    let full = run(Some(ReliefAnswer::Full));
+    let local = run(Some(ReliefAnswer::Local));
+    let nothing = run(Some(ReliefAnswer::Nothing));
+    assert!(full.0.dead < local.0.dead && local.0.dead < nothing.0.dead);
+    assert!(full.1 > local.1 && local.1 > nothing.1, "trust");
+    assert!(full.2 > 0 && nothing.2 < local.2.min(0), "mood");
+    assert!(full.3 < local.3 && local.3 < nothing.3, "repairs");
+    // Help for one place does not repair another.
+    assert_eq!((full.4, local.4), (nothing.4, nothing.4));
+    // No answer is the same as doing nothing, never as help.
+    let silent = run(None);
+    assert_eq!(silent.0.answer, Some(ReliefAnswer::Nothing));
+    assert_eq!((silent.1, silent.3), (nothing.1, nothing.3));
+}
+/// Helping is always the player's own choice: whatever strikes, however hard, and whether the
+/// clock stops or not, silence does nothing.
+#[test]
+fn silence_never_helps_and_never_changes_the_rules() {
+    let only_silent = |card: &StoryCard| {
+        let mut silent = card.options.iter().filter(|o| o.silent);
+        let label = silent.next().expect("a default").label.clone();
+        assert!(silent.next().is_none(), "two defaults: {card:?}");
+        label
+    };
+    for code in ["CUB", "DEU", "IND", "CHN", "PRK"] {
+        let (content, mut base) = world(3, code);
+        let me = base.player.clone();
+        // Even an empty treasury leaves a choice, and every choice has its own result.
+        let cash = &mut base.countries.get_mut(&me).unwrap().accounts.treasury.0;
+        *cash = (*cash).min(0);
+        let choices = |w: &World| {
+            let paper = &w.st().decisions[0];
+            let why = w.why_decision(&content, paper).expect("a reason");
+            assert!(why.len() > 40 && why.ends_with('.'), "{why}");
+            let card = w.decision_card(&content, paper).unwrap();
+            let after: Vec<World> = (card.options.iter())
+                .filter_map(|o| {
+                    let mut w = w.clone();
+                    let action = StrategyAction::ResolveDecision {
+                        decision: paper.id,
+                        option: o.index,
+                    };
+                    w.issue(&content, Action::Strategy { action }).ok()?;
+                    Some(w)
+                })
+                .collect();
+            assert!(after.len() >= 2, "{code}: {} answers", after.len());
+            for (i, a) in after.iter().enumerate() {
+                for b in &after[i + 1..] {
+                    assert!(
+                        a.countries != b.countries || a.strategy != b.strategy,
+                        "{code}: two answers of {} end the same",
+                        paper.event
+                    );
+                }
+            }
+        };
+        let lapse = |w: &mut World| {
+            w.day = CampaignDay::new(w.day.units() + 30);
+            w.expire_offers(&content);
+            assert!(w.st().decisions.is_empty());
+        };
+        for size in 3..=5 {
+            for hazard in [Hazard::Quake, Hazard::Flood, Hazard::Drought] {
+                let mut w = base.clone();
+                w.st_mut().decisions.clear();
+                let id = report(&mut w, &content, hazard, size, 5000, 300);
+                let event = w.disaster_paper(id).unwrap().event.clone();
+                let card = w.shock_card(&content, &event).unwrap();
+                assert_eq!(only_silent(&card), "Do nothing", "{code} {size}");
+                choices(&w);
+                let cash = w.countries[&me].available_cash();
+                lapse(&mut w);
+                let d = w.st().shocks.disaster(id).unwrap();
+                assert_eq!(d.answer, Some(ReliefAnswer::Nothing), "{code} {size}");
+                assert_eq!(w.countries[&me].available_cash(), cash, "{code} {size}");
+            }
+        }
+        for curb in [Curb::None, Curb::Advice, Curb::Restrict, Curb::Lockdown] {
+            for stage in ["here", "full"] {
+                let mut w = base.clone();
+                w.st_mut().decisions.clear();
+                let home = w.st().provinces_of(code).next().unwrap().0.to_string();
+                fever(&mut w, &content, &home, 220, 5000);
+                let id = w.st().shocks.outbreaks.last().unwrap().id;
+                w.set_curb(&me, curb);
+                w.shock_calls(&content, &format!("fever:{id}:{stage}"), true);
+                let event = w.st().decisions[0].event.clone();
+                let card = w.shock_card(&content, &event).unwrap();
+                assert_eq!(only_silent(&card), "Do nothing", "{code} {curb:?} {stage}");
+                choices(&w);
+                lapse(&mut w);
+                assert_eq!(w.protection(&me).curb, curb, "{code} {stage}");
+                // Nor does a paper about an epidemic that is over.
+                w.shock_calls(&content, &event, true);
+                w.st_mut().shocks.outbreaks.clear();
+                lapse(&mut w);
+                assert_eq!(w.protection(&me).curb, curb, "{code} {stage}");
+            }
+        }
+    }
+}
+#[test]
+fn a_well_run_province_copes_better_alone() {
+    let (_, w) = world(3, "IND");
+    let ids =
+        |code: &str| -> Vec<i32> { (w.st().provinces_of(code)).map(|p| w.coping(p.0)).collect() };
+    let (rich, poor) = (ids("DEU"), ids("IND"));
+    assert!(rich.iter().min() > poor.iter().max(), "{rich:?} {poor:?}");
+    assert!(rich.iter().all(|v| *v >= super::relief::COPES), "{rich:?}");
+}
+#[test]
+fn nature_stops_the_clock_twice_a_year_and_always_for_a_catastrophe() {
+    let (content, mut w) = world(3, "CUB");
+    let shown = |w: &World| (w.st().stories.nations.get(&w.player)).map_or(0, |l| l.shown.len());
+    let stories = shown(&w);
+    let strike = |w: &mut World, size, dead| {
+        let id = report(w, &content, Hazard::Storm, size, dead, 0);
+        assert!(asks(w, id) || waits(w, id));
+        let asked = asks(w, id);
+        w.st_mut().decisions.clear();
+        asked
+    };
+    assert!(strike(&mut w, 3, 500) && strike(&mut w, 3, 500));
+    assert!(!strike(&mut w, 4, 5000), "a third card within the year");
+    assert!(
+        strike(&mut w, 5, 30_000),
+        "a catastrophe kept from the desk"
+    );
+    assert_eq!(shown(&w), stories, "nature took the room of stories");
+    w.day = CampaignDay::new(w.day.units() + 365);
+    assert!(strike(&mut w, 3, 500));
+    // First patients in a full year wait as well: nobody chooses the rules for the player.
+    assert!(strike(&mut w, 3, 500) && !w.call_room());
+    let home = w.st().provinces_of("CUB").next().unwrap().0.to_string();
+    fever(&mut w, &content, &home, 220, 5000);
+    let curb = w.protection(&w.player).curb;
+    weeks(&mut w, &content, 12);
+    let here = |d: &&PendingDecision| d.event.ends_with(":here");
+    assert!(w.st().decisions.iter().filter(here).all(|d| d.waits()));
+    assert_eq!(w.st().decisions.iter().filter(here).count(), 1);
+    assert_eq!(w.protection(&w.player).curb, curb);
+    w.shocks_validate().unwrap();
+}
+/// The checksum of a save is taken from the campaign as this version writes it, so what an
+/// older version did not know must not appear until it is used.
+#[test]
+fn a_campaign_without_new_damage_is_written_as_before() {
+    let (content, mut w) = world(3, "IND");
+    let place = w.st().provinces_of("IND").next().unwrap().0.to_string();
+    w.harm_output(&place, 50);
+    let mut before = w.clone();
+    let id = report(&mut before, &content, Hazard::Flood, 2, 20, 0);
+    before.answer_disaster(&content, &w.player.clone(), id, ReliefAnswer::Nothing);
+    let written = |w: &World| serde_json::to_string(&w.st().shocks).unwrap();
+    for word in ["care", "calls", "also"] {
+        assert!(!written(&w).contains(word), "{word}");
+    }
+    assert!(written(&before).contains("care"));
+}
+#[test]
+fn a_drought_that_gets_worse_becomes_urgent_until_it_is_answered() {
+    let (content, mut w) = world(3, "IND");
+    let id = report(&mut w, &content, Hazard::Drought, 3, 1100, 100);
+    assert!(waits(&w, id));
+    let list = &mut w.st_mut().shocks.disasters;
+    let d = list.iter_mut().find(|d| d.id == id).unwrap();
+    (d.size, d.loss) = (4, 280);
+    w.disaster_felt(&content, id);
+    assert!(asks(&w, id));
+    assert_eq!(w.st().decisions.len(), 1, "two papers about one drought");
+    // The government's own answer stands, however bad it gets.
+    w.resolve_shock(&content, &format!("shock:{id}"), 1, false);
+    w.st_mut().decisions.clear();
+    w.disaster_felt(&content, id);
+    assert!(w.disaster_paper(id).is_none());
 }
 #[test]
 fn a_secret_costs_more_when_it_comes_out() {
@@ -497,7 +777,7 @@ fn whole(seed: u64, code: &str) -> (Content, World) {
 #[test]
 fn every_country_of_the_world_has_risks_and_protection() {
     let (_, w) = whole(3, "BGD");
-    assert_eq!(w.st().nations.len(), 174);
+    assert_eq!(w.st().nations.len(), 175);
     // Every government is a full one: none falls back on the rules of smaller states.
     for id in w.st().provinces.provinces.keys() {
         let holder = w.st().province_holder(id).unwrap();

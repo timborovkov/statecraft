@@ -44,7 +44,7 @@ COUNTRIES = {
                "PPPPPPL", "death_abolished executive_short citizen_by_both secession_silent simple_majority", "",
                "https://www.legislation.gov.uk/ukpga/1998/46/contents",
                "No single document. Scotland Act 1998, Government of Wales Act 1998, Parliament Acts 1911 and 1949, British Nationality Act 1981. Courts could set aside laws only where European Community law applied."),
-    "USA": row("republic to_president popular_vote governing term_four two_terms equal_houses full_review federal_state secular",
+    "USA": row("republic to_president electors governing term_four two_terms equal_houses full_review federal_state secular",
                "PPPPPPP", "death_retained executive_short citizen_by_birth secession_barred two_thirds_regions", "",
                C + "United_States_of_America_1992", "The president is elected through state electors. Amendments need three quarters of the states."),
     "FRA": row("republic to_both popular_vote governing term_seven no_limit weak_upper partial_review unitary_state secular",
@@ -53,10 +53,10 @@ COUNTRIES = {
     "DEU": row("republic to_parliament chosen_by_assembly ceremonial term_four no_limit weak_upper full_review federal_state secular",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_both secession_barred two_thirds_regions", "form regions",
                C + "German_Federal_Republic_2014", "Article 79(3) protects the federal order and the principles of Articles 1 and 20. The new nationality act took effect on 1 January 2000."),
-    "RUS": row("republic to_both popular_vote governing term_four two_in_row weak_upper partial_review federal_state secular",
+    "RUS": row("republic president_leads popular_vote governing term_four two_in_row weak_upper partial_review federal_state secular",
                "LLLPLLL", "death_retained parliament_consents citizen_by_descent secession_barred two_thirds_regions",
                "form speech assembly belief equality property trial privacy amendment",
-               C + "Russia_2014", "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them. Article 125 lets the Constitutional Court strike down any federal law; limited review is entered because judges mostly deferred to those in power."),
+               C + "Russia_2014", "Chapters 1, 2 and 9 need a constitutional assembly. A court ruling of February 1999 suspended death sentences without abolishing them. Article 125 lets the Constitutional Court strike down any federal law; limited review is entered because judges mostly deferred to those in power. Article 83 lets the president accept the resignation of the government at any time and Article 117 lets the president dismiss it."),
     "CHN": row("party_state to_party chosen_by_party governing term_five two_in_row one_house no_review devolved_state religion_controlled",
                "DDLPLDD", "death_retained executive_free citizen_by_descent secession_barred two_thirds", "",
                C + "China_2004", "The text of 1982 names freedoms that no court enforced. The two-term limit applied to the presidency."),
@@ -76,9 +76,9 @@ COUNTRIES = {
     "SAU": row("ruling_crown to_crown hereditary unbound term_four no_limit no_house no_review unitary_state religious_law",
                "DDDDLDD", "death_retained executive_free citizen_by_descent secession_barred by_decree", "",
                C + "Saudi_Arabia_2005", "Basic Law of Governance of 1992. The Consultative Council advises and passes no laws."),
-    "IRN": row("religious_state to_clergy chosen_by_clergy governing term_four two_in_row one_house no_review unitary_state religious_law",
+    "IRN": row("religious_state clergy_and_president chosen_by_clergy governing term_four two_in_row one_house no_review unitary_state religious_law",
                "LLLDLDD", "death_retained parliament_consents citizen_by_descent secession_barred two_thirds_referendum", "form religion",
-               C + "Iran_1989", "The Guardian Council reviews laws for conformity with Islam, which is not review by courts. The term and its limit are those of the elected president; the Leader has neither. An amendment starts with the Leader, passes a council and needs a referendum."),
+               C + "Iran_1989", "The Guardian Council reviews laws for conformity with Islam, which is not review by courts. The term and its limit are those of the elected president; the Leader has neither. An amendment starts with the Leader, passes a council and needs a referendum. Voters elect the president from candidates the Guardian Council admits (Articles 99 and 114)."),
     "CUB": row("party_state to_party chosen_by_party governing term_five no_limit one_house no_review unitary_state secular",
                "DDLPDDD", "death_retained executive_free citizen_by_birth secession_barred two_thirds", "",
                "https://mjp.univ-perp.fr/constit/cu1992.htm", "Text of 1976 as amended in 1992. Changes to rights or to the powers of the assembly also needed a referendum."),
@@ -100,9 +100,9 @@ COUNTRIES = {
     "POL": row("republic to_both popular_vote arbiter term_five two_terms weak_upper full_review unitary_state secular",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_descent secession_barred two_thirds", "",
                C + "Poland_2009"),
-    "UKR": row("republic to_both popular_vote governing term_five two_in_row one_house partial_review devolved_state secular",
+    "UKR": row("republic president_leads popular_vote governing term_five two_in_row one_house partial_review devolved_state secular",
                "LLPPLLL", "death_abolished parliament_consents citizen_by_descent secession_barred two_thirds", "",
-               C + "Ukraine_2019", "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Article 150 lets that court strike down any law; limited review is entered because judges mostly deferred to lawmakers. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them."),
+               C + "Ukraine_2019", "The Constitutional Court ruled the death penalty unconstitutional at the end of December 1999. Article 150 lets that court strike down any law; limited review is entered because judges mostly deferred to lawmakers. Rights are entered as they were applied: registration of unions and state ownership of farmland limited them. As it stood in 2000, Article 106 let the president end the authority of the prime minister (https://hrlibrary.umn.edu/research/ukraine-constitution.html)."),
     "FIN": row("republic to_both popular_vote governing term_six two_in_row one_house no_review devolved_state established_church",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_descent secession_barred two_thirds", "",
                "https://www.servat.unibe.ch/icl/fi01000_.html", "Constitution Act of 1919. A new constitution was due in March 2000 and is not assumed here. Aaland is self-governing."),
@@ -140,9 +140,9 @@ COUNTRIES = {
     "TWN": row("republic to_both popular_vote governing term_four two_in_row one_house full_review unitary_state secular",
                "PPPPPPL", "death_retained parliament_consents citizen_by_descent secession_barred two_thirds", "",
                "https://en.wikisource.org/wiki/Additional_Articles_of_the_Constitution_of_the_Republic_of_China_(1999)", "Constitution of 1947 with the additional articles of 15 September 1999. The National Assembly amended the constitution, confirmed senior judges and could remove a president, but passed no laws, so only the Legislative Yuan is counted as a chamber. Amendments needed three quarters of the delegates present."),
-    "LKA": row("republic to_both popular_vote governing term_six two_terms one_house partial_review devolved_state established_church",
+    "LKA": row("republic president_leads popular_vote governing term_six two_terms one_house partial_review devolved_state established_church",
                "LLPLLLL", "death_retained parliament_consents citizen_by_descent secession_barred two_thirds", "form regions religion belief term_length amendment",
-               "https://www.constituteproject.org/constitution/Sri_Lanka_2015?lang=en", "Text of 1978, with terms of six years for president and parliament. Judges examine bills, not laws already passed. Buddhism has the foremost place. Provincial councils exist since 1987. A referendum is also needed to change the unitary state, the place of Buddhism, freedom of belief or the ban on torture, or to lengthen terms beyond six years."),
+               "https://www.constituteproject.org/constitution/Sri_Lanka_2015?lang=en", "Text of 1978, with terms of six years for president and parliament. Judges examine bills, not laws already passed. Buddhism has the foremost place. Provincial councils exist since 1987. A referendum is also needed to change the unitary state, the place of Buddhism, freedom of belief or the ban on torture, or to lengthen terms beyond six years. Until the nineteenth amendment of 2015, Article 47 let the president remove the prime minister in writing (https://www.ft.lk/Opinion-and-Issues/Tenure-of-Prime-Minister-s-office-pre-19th-Amendment/44-653312)."),
     "AUS": row("constitutional_crown to_parliament hereditary ceremonial term_three no_limit equal_houses full_review federal_state secular",
                "PPPPPPP", "death_abolished parliament_consents citizen_by_both secession_barred two_thirds_referendum", "",
                "https://www.servat.unibe.ch/icl/as00000_.html", "Text of 1901. An amendment needs a majority in parliament, then a majority of all voters and a majority in most states; the closest value is entered. Voters rejected a republic in November 1999. The Senate can refuse any law but cannot start or change tax bills."),
@@ -173,7 +173,7 @@ COUNTRIES = {
     "GHA": row("republic to_president popular_vote governing term_four two_terms one_house full_review unitary_state secular",
                "LPPLPLL", "death_retained parliament_consents citizen_by_descent secession_silent two_thirds", "form answers head_choice head_powers term_length term_limit houses review regions speech assembly belief equality property trial privacy death_penalty emergency amendment",
                "https://www.constituteproject.org/constitution/Ghana_1996?lang=en", "Much of the text, including the presidency and the rights, can change only by a referendum with 40 per cent taking part and three quarters in favour. Other articles need two thirds of parliament. Laws on libel still sent journalists to prison."),
-    "DZA": row("republic to_both popular_vote governing term_five two_terms equal_houses partial_review unitary_state established_church",
+    "DZA": row("republic president_leads popular_vote governing term_five two_terms equal_houses partial_review unitary_state established_church",
                "LLLLLLL", "death_retained executive_free citizen_by_descent secession_barred two_thirds_referendum", "form religion speech assembly belief equality property trial privacy secession",
                "https://mjp.univ-perp.fr/constit/dz1996.htm", "A state of emergency had been in force since 1992. The upper chamber can stop any law. The lower chamber can bring down the cabinet, but the president appoints and dismisses its head."),
     "MAR": row("ruling_crown to_crown hereditary governing term_five no_limit weak_upper partial_review unitary_state established_church",
@@ -466,7 +466,7 @@ PLAIN = {
     # ordinary crimes only. Greece kept it for treason in war until 2004.
     "death_penalty": {
         "death_abolished": "AGO AUT AZE BEL BGR CHE CPV CRI CZE DJI DNK DOM ECU EST GEO GNB HND HRV HTI HUN IRL ISL KHM LTU LUX "
-                           "MDA MKD MOZ MUS NAM NIC NLD NOR NZL PAN PRT PRY SLB STP SVK SVN SWE SYC TKM URY VUT",
+                           "MDA MKD MOZ MUS NAM NIC NLD NOR NZL PAN PRT PRY SLB STP SVK SVN SWE SYC TKM TLS URY VUT",
         "death_wartime": "BIH BOL CYP FJI GRC ISR LVA MLT SLV",
         # In the law, but unused for ten years or more.
         "death_retained": "ALB BFA BRN BTN CAF CIV COG GMB MDG MDV MLI NER PNG SEN SUR TGO TON WSM "
@@ -477,7 +477,7 @@ PLAIN = {
     # The chambers that sat. A council that only advises a ruler is no chamber. Two chambers
     # are equal where the upper one can stop any law.
     "houses": {
-        "no_house": "ARE BHR BRN CIV COM OMN QAT SOM",
+        "no_house": "ARE BHR BRN CIV COM OMN QAT SOM TLS",
         "one_house": "AGO ALB ARM AZE BDI BEN BGR BTN BWA CAF CMR COG CPV CRI CYP DJI DNK ECU ERI EST GEO GIN GMB GNB GNQ GRC GTM GUY "
                      "HND HUN ISL ISR KWT LAO LBN LBY LTU LUX LVA MDA MDG MDV MKD MLI MLT MNG MOZ MUS MWI NER NIC NOR NZL PAN PNG "
                      "PRT RWA SGP SLB SLE SLV STP SUR SVK SWE SYC SYR TCD TGO TJK TKM TON TUN VUT WSM ZMB ZWE",
@@ -497,11 +497,12 @@ PLAIN = {
         "established_church": "ARE BHR BOL BRN BTN COM CRI DJI DNK DOM GRC ISL JOR KHM KWT LBY MLT NOR QAT TUN",
         "religious_law": "MDV MRT OMN",
     },
-    # Only where the usual way of the system of rule is wrong.
+    # Only where the usual way of the system of rule is wrong. The administrator of East
+    # Timor was named by the United Nations: the game calls that "by force or decree".
     "head_choice": {
         "popular_vote": "AUT BGR BIH IRL ISL MKD SGP SVK SVN",
         "chosen_by_assembly": "MDV SRB SUR SYR",
-        "self_appointed": "COG LBY",
+        "self_appointed": "COG LBY TLS",
     },
     "head_powers": {"governing": "BWA"},
     # Years between votes for the president, or for parliament where it decides who governs.
@@ -525,6 +526,36 @@ PLAIN = {
 }
 # Personal rulers whose written term is that of a president, not of parliament.
 PRESIDENT_TERMS = "AZE BFA BLR CMR GAB GIN GMB GNQ IRQ KAZ LBR MDV MRT PER SRB SYR TCD TGO TUN UGA UZB"
+
+# Presidents whose party did not lead the government on 1 January 2000, by party of the game.
+PRESIDENTS = {
+    "FRA": ("FRA:rpr", "https://en.wikipedia.org/wiki/1997_French_legislative_election"),
+    "IRN": ("IRN:reform", "https://en.wikipedia.org/wiki/1997_Iranian_presidential_election"),
+    "MNG": ("MNG:mprp", "https://en.wikipedia.org/wiki/Natsagiin_Bagabandi"),
+    "POL": ("POL:sld", "https://en.wikipedia.org/wiki/Aleksander_Kwa%C5%9Bniewski"),
+    "STP": ("STP:ida", "https://en.wikipedia.org/wiki/Independent_Democratic_Action"),
+}
+# Electors where they are not one for each seat in parliament: 535 for the seats of
+# Congress and three for the capital under the 23rd Amendment.
+ELECTORS = {"USA": 538}
+
+# How votes become seats and the bar for lists in tenths of a percent, where no country file says it.
+# Bars of zero to three tenths stand for no legal bar. For Brazil and France the bar is a game value.
+W = "https://en.wikipedia.org/wiki/"
+VOTES = {
+    "USA": ("districts", 0, W + "1998_United_States_House_of_Representatives_elections"),
+    "GBR": ("districts", 0, W + "1997_United_Kingdom_general_election"),
+    "IND": ("districts", 0, W + "1999_Indian_general_election"),
+    "FRA": ("second_round", 50, W + "1997_French_legislative_election"),
+    "IRN": ("second_round", 0, "https://aceproject.org/electoral-advice/archive/questions/replies/981474880"),
+    "RUS": ("districts_and_lists", 50, W + "1999_Russian_legislative_election"),
+    "JPN": ("districts_and_lists", 0, W + "2000_Japanese_general_election"),
+    "DEU": ("balanced_lists", 50, W + "Mixed-member_proportional_representation"),
+    "NZL": ("balanced_lists", 50, W + "Mixed-member_proportional_representation"),
+    "BOL": ("balanced_lists", 30, W + "Mixed-member_proportional_representation"),
+    "BRA": ("party_lists", 15, "https://www.idea.int/node/127790"),
+    "ZAF": ("party_lists", 3, "https://www.brookings.edu/articles/can-brazils-electoral-system-learn-from-south-africas-mistakes/"),
+}
 
 
 def plain():
@@ -579,6 +610,9 @@ def build():
         "countries": COUNTRIES,
         "plain": plain(),
         "president_terms": PRESIDENT_TERMS.split(),
+        "presidents": {code: {"party": party, "source": source} for code, (party, source) in PRESIDENTS.items()},
+        "electors": ELECTORS,
+        "votes": {code: dict(zip(("seats", "bar", "source"), v, strict=True)) for code, v in VOTES.items()},
         "judged": {name: judged(rows) for name, rows in judgements.items()},
     }
 

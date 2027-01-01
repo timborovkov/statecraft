@@ -54,7 +54,7 @@ impl World {
             ("Stronger together".into(), 30),
             ("Common ground".into(), a.closeness(b) - 70),
         ];
-        if b.support < threshold(id) + 20
+        if b.support < self.threshold(id) + 20
             && self.ballot_system(id) != BallotSystem::FirstPastThePost
         {
             t.push(("They fear missing the bar".into(), 22));

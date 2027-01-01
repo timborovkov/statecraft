@@ -46,6 +46,8 @@ happen.
 
 **The tray.** These wait in the tray under one alert, *Papers that can wait*, and never stop the clock:
 
+- a [disaster](shocks.md#answering) that is ordinary for the country. Silence has a price here, so it leads the
+  tray, turns the alert into a warning and stands under "What now?";
 - an offer to visit or to raise an embassy;
 - a trade agreement or a treaty of small articles with a government whose economy is under a quarter of yours;
 - a non-aggression pact with a government you have no dispute with;
@@ -172,8 +174,8 @@ offered by net sellers of oil, gas and coal to net buyers. Debt relief is for st
 are rated as junk or that struggle to pay. The limits are authored.
 
 **Membership is the promise.** Two members of the same defence treaty, or of the European Union,
-cannot attack each other or sign a non-aggression pact with each other, and an older one between them lapses at the end
-of the month. Suspended members do not count.
+cannot attack each other or sign a non-aggression pact with each other, and an older one between them lapses on the day
+the shared promise begins. Suspended members do not count.
 
 ## Crises
 
@@ -213,8 +215,9 @@ An alliance has terms, a strength and a memory.
 | One-way guarantee | Only the government that gave it, when the other is attacked |
 
 **Strength** (0 to 100) is always the sum of its reasons: opinion, trust, a shared threat,
-the same side in open disputes, years together, bases, recent exercises, uneven military
-effort and strain. **Strain** is what is remembered of disappointments; it wears off by 1
+the same defence treaty, the same side in open disputes, years together, bases, recent
+exercises, uneven military effort and strain. A treaty organisation with mutual defence
+keeps its members allied without a common enemy; a member that leaves loses that support. **Strain** is what is remembered of disappointments; it wears off by 1
 a month unless a cause remains, such as one side disarming while the other pays. Allies
 also fall out over ordinary things, more often when the alliance is weak.
 

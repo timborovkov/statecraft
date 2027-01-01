@@ -1,5 +1,5 @@
 //! The pack that new campaigns are played on: its opening, and what one unattended world
-//! has done when `world_countries` is through with it. A world of 174 countries is slow to
+//! has done when `world_countries` is through with it. A world of 175 countries is slow to
 //! advance, so every check that needs a used world reads that one.
 use sim_core::*;
 use std::collections::BTreeSet;
@@ -204,15 +204,15 @@ pub fn a_saved_campaign_goes_on(content: &Content, w: &World) {
     assert_eq!(copy.hash(), original.hash());
 }
 
-/// Six years in three worlds. The bounds are what the years around 2000 make believable:
-/// between one and five wars between states in six years, most of them among neighbours.
+/// Six years in six worlds, because single worlds range from none to seven wars. The bounds
+/// are what the years around 2000 make believable: on average between one and five wars
+/// between states in six years, most of them among neighbours.
 /// Nightly: about ten minutes a world.
 #[test]
 fn six_years_hold_a_few_wars_and_none_against_a_sheltered_state() {
     let content = Content::grand_strategy_world().unwrap();
     let wars: Vec<usize> = std::thread::scope(|scope| {
-        let runs: Vec<_> = [2000, 2001, 2002]
-            .into_iter()
+        let runs: Vec<_> = (2000..2006)
             .map(|seed| {
                 let content = &content;
                 scope.spawn(move || {
@@ -234,7 +234,7 @@ fn six_years_hold_a_few_wars_and_none_against_a_sheltered_state() {
         runs.into_iter().map(|r| r.join().unwrap()).collect()
     });
     let all: usize = wars.iter().sum();
-    assert!((3..=15).contains(&all), "wars by world: {wars:?}");
+    assert!((6..=30).contains(&all), "wars by world: {wars:?}");
 }
 
 #[test]

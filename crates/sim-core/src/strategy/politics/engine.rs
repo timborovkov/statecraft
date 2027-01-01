@@ -59,9 +59,9 @@ pub(crate) fn invented_name(id: &CountryId, given: usize, family: usize) -> Stri
 }
 /// Family name first where that is the custom.
 pub(super) fn full_name(id: &CountryId, given: &str, family: &str) -> String {
-    if matches!(id.0.as_str(), "CHN" | "JPN" | "PRK") {
+    if family_first(&id.0) {
         format!("{family} {given}")
-    } else if id.0 == "MMR" {
+    } else if NO_FAMILY_NAMES.contains(&id.0.as_str()) {
         given.replace('-', " ") + " " + family.split('-').next().unwrap_or(family)
     } else {
         format!("{given} {family}")

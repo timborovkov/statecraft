@@ -29,7 +29,7 @@ fn size_color(size: u8) -> Color32 {
     }
 }
 /// A label on the left and its value on the right.
-fn fact(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Response {
+pub(super) fn fact(ui: &mut Ui, label: &str, value: &str, color: Color32) -> Response {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 19.0), Sense::hover());
     let p = ui.painter();
@@ -164,6 +164,7 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
     if homeless >= 1000 {
         fact(ui, "People without a home", &count_text(homeless), WARN);
     }
+    outcome = devastation::own_places(ui, content, world).or(outcome);
     let lost = world.protection(me).harvest;
     if lost >= 20 {
         fact(ui, "Harvest missing", &format!("{}%", lost / 10), BAD);
@@ -172,11 +173,21 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         ui.spacing_mut().item_spacing.y = 2.0;
         for d in &own {
             outcome = disaster_line(ui, content, world, d).or(outcome.take());
+            undecided(ui, content, world, d);
         }
     });
     if own.is_empty() {
         empty(ui, "leaf", "No disaster at home lately.");
     }
+    note(
+        ui,
+        format!(
+            "You decide about every serious disaster. From {} dead, or when much of the economy \
+             or harvest is lost, the clock stops, up to {CALLS_A_YEAR} times a year. A \
+             catastrophe always stops it. The others wait 30 days.",
+            count_text(world.asked_from(me))
+        ),
+    );
     // An epidemic at home cannot wait below the long table of protection.
     let ill = (s.outbreaks.iter())
         .any(|o| o.over.is_none() && o.lands.get(&me.0).is_some_and(|l| l.known));
@@ -208,6 +219,18 @@ pub(crate) fn page(ui: &mut Ui, content: &Content, world: &World) -> Option<Outc
         );
     }
     outcome
+}
+/// The button that opens the paper about a disaster still without an answer.
+fn undecided(ui: &mut Ui, content: &Content, world: &World, d: &Disaster) {
+    let Some(paper) = world.disaster_paper(d.id) else {
+        return;
+    };
+    let left = paper.expires.units().saturating_sub(world.day.units());
+    let label = format!("Decide what to do, {left} days left");
+    if theme::primary_button(ui, true, &label).clicked() {
+        decisions::reopen(ui.ctx());
+        decisions::open_tray(ui.ctx(), content, world);
+    }
 }
 /// The button for sending help, while it is wanted.
 fn help(ui: &mut Ui, content: &Content, world: &World, d: &Disaster) -> Option<Outcome> {

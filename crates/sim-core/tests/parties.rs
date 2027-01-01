@@ -5,7 +5,7 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str, seed: u64) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let world = World::new(&content, id(player), seed).unwrap();
     (content, world)
 }
@@ -839,4 +839,42 @@ fn parties_rise_split_and_fade_while_governments_alternate() {
     world.validate(&content).unwrap();
     assert!(changed.iter().filter(|c| **c).count() >= 4, "{changed:?}");
     assert!(cast.len() > born, "new parties appear");
+}
+
+/// Votes for independents and tiny parties are counted together, but nobody can swear them in.
+#[test]
+fn a_president_is_always_the_candidate_of_a_party() {
+    for player in ["USA", "FRA", "BRA"] {
+        let (content, mut world) = campaign(player, 7);
+        let vote = |w: &World| {
+            let calendar = &mine(w).elections.calendar;
+            let next = calendar
+                .iter()
+                .find(|c| c.office == ElectedOffice::Presidency);
+            next.unwrap().day
+        };
+        let day = vote(&world);
+        let wait = day.units() - world.day.units() - 1;
+        world.advance(&content, DaySpan::new(wait)).unwrap();
+        assert_eq!(vote(&world), day, "{player}");
+        // Most voters have turned away from every party.
+        for x in &mut polity(&mut world).parties {
+            (x.support, x.base) = (40, 40);
+        }
+        days(&mut world, &content, 2);
+        let p = mine(&world);
+        let result = p.elections.results.iter().rev();
+        let last = { result }
+            .find(|r| r.office == ElectedOffice::Presidency)
+            .unwrap();
+        assert_eq!(last.day, day, "{player}");
+        let president = p.elections.president.as_ref().unwrap();
+        assert!(
+            p.parties.iter().any(|x| x.id == *president),
+            "{president:?}"
+        );
+        world.validate(&content).unwrap();
+        world.advance(&content, DaySpan::new(60)).unwrap();
+        world.validate(&content).unwrap();
+    }
 }

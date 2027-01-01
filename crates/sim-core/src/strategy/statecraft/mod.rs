@@ -233,15 +233,6 @@ pub enum StatecraftOrder {
     },
 }
 
-/// Infamy each power starts with: how the others already regard its conduct.
-const OPENING_INFAMY: [(&str, i32); 6] = [
-    ("PRK", 32),
-    ("MMR", 20),
-    ("IRN", 18),
-    ("RUS", 14),
-    ("USA", 8),
-    ("CHN", 8),
-];
 /// Lasting effects owned by this system; anything else is left alone.
 const OWN_SOURCES: [&str; 17] = [
     UPKEEP_SOURCE,
@@ -263,6 +254,26 @@ const OWN_SOURCES: [&str; 17] = [
     "Allied soldiers stationed here",
     "Disputes you settled",
 ];
+fn own_source(source: &str) -> bool {
+    // Every effect of every country is asked after most orders; the length rules out most.
+    const LENGTHS: u64 = {
+        let (mut bits, mut i) = (0, 0);
+        while i < OWN_SOURCES.len() {
+            bits |= 1 << OWN_SOURCES[i].len();
+            i += 1;
+        }
+        bits
+    };
+    source.len() < 64 && LENGTHS >> source.len() & 1 == 1 && OWN_SOURCES.contains(&source)
+}
+/// What one country keeps abroad, counted for a round of effects.
+#[derive(Clone, Copy, Default)]
+struct StaffAbroad {
+    missions: i32,
+    regional: i32,
+    officers: i32,
+    networks: i32,
+}
 
 impl StatecraftState {
     pub(super) fn opening(content: &Content) -> Self {
@@ -323,11 +334,10 @@ impl StatecraftState {
         state
     }
     pub fn esteem(&self, observer: &CountryId, subject: &CountryId) -> Esteem {
-        self.esteem
-            .get(observer)
-            .and_then(|m| m.get(subject))
-            .cloned()
-            .unwrap_or_default()
+        (self.kept_esteem(observer, subject).cloned()).unwrap_or_default()
+    }
+    fn kept_esteem(&self, observer: &CountryId, subject: &CountryId) -> Option<&Esteem> {
+        self.esteem.get(observer)?.get(subject)
     }
     pub(super) fn esteem_mut(&mut self, observer: &CountryId, subject: &CountryId) -> &mut Esteem {
         self.esteem
@@ -337,7 +347,8 @@ impl StatecraftState {
             .or_default()
     }
     pub fn is_rival(&self, a: &CountryId, b: &CountryId) -> bool {
-        self.esteem(a, b).rival_since.is_some()
+        self.kept_esteem(a, b)
+            .is_some_and(|e| e.rival_since.is_some())
     }
     pub fn rivals<'a>(&'a self, id: &CountryId) -> Vec<&'a CountryId> {
         self.esteem.get(id).map_or(vec![], |m| {
@@ -483,46 +494,61 @@ impl World {
     /// Rebuild every lasting effect of treaties, organisations, resolutions and agencies.
     pub(in crate::strategy) fn refresh_statecraft(&mut self, content: &Content) {
         let ids: Vec<CountryId> = self.st().nations.keys().cloned().collect();
-        // Nothing below changes a membership or a mission, so both are counted once.
+        // Nothing below changes a membership, a mission or an agent, so all are counted once.
         let rounds = self.org_rounds(content);
-        let missions = self.em().missions_by_country();
-        let mut bound: BTreeMap<CountryId, Vec<usize>> = BTreeMap::new();
-        for (i, t) in self.sc().treaties.iter().enumerate() {
-            bound.entry(t.a.clone()).or_default().push(i);
-            if t.a != t.b {
-                bound.entry(t.b.clone()).or_default().push(i);
+        let soldiers = self.soldiers_abroad();
+        let mut staff = vec![StaffAbroad::default(); ids.len()];
+        let mut bound: Vec<Vec<usize>> = vec![vec![]; ids.len()];
+        let place = |id: &CountryId| ids.binary_search(id).ok();
+        for i in self.em().mission_sides().filter_map(place) {
+            staff[i].missions += 1;
+        }
+        for i in (self.em().regional.iter()).filter_map(|r| place(&r.owner)) {
+            staff[i].regional += 1;
+        }
+        let officers = self.esp().officers.iter();
+        for i in (officers.filter(|o| o.posting.is_some())).filter_map(|o| place(&o.owner)) {
+            staff[i].officers += 1;
+        }
+        for i in (self.sc().networks.iter()).filter_map(|n| place(&n.owner)) {
+            staff[i].networks += 1;
+        }
+        for (t, treaty) in self.sc().treaties.iter().enumerate() {
+            let sides = [&treaty.a, &treaty.b];
+            let both = if treaty.a == treaty.b { 1 } else { 2 };
+            for i in sides[..both].iter().filter_map(|id| place(id)) {
+                bound[i].push(t);
             }
         }
-        for id in ids {
+        for ((id, staff), treaties) in ids.iter().zip(staff).zip(&bound) {
             let mut wanted: Vec<(&'static str, EffectKind, i32)> = vec![];
-            let treaties = bound.get(&id).map_or(&[][..], Vec::as_slice);
-            self.treaty_effects(content, &id, treaties, &mut wanted);
-            self.org_effects(content, &id, &rounds, &mut wanted);
-            self.council_effects(&id, &mut wanted);
-            self.embassy_effects(&id, missions.get(&id).copied().unwrap_or(0), &mut wanted);
-            self.alliance_effects(&id, &mut wanted);
-            self.espionage_effects(&id, &mut wanted);
-            if let Some(c) = self.sc().containment(&id) {
+            self.treaty_effects(content, id, treaties, &mut wanted);
+            self.org_effects(content, id, &rounds, &mut wanted);
+            self.council_effects(id, &mut wanted);
+            self.embassy_effects(staff.missions, staff.regional, &mut wanted);
+            self.alliance_effects(
+                id,
+                soldiers.get(id).copied().unwrap_or_default(),
+                &mut wanted,
+            );
+            self.espionage_effects(id, staff.officers, &mut wanted);
+            if let Some(c) = self.sc().containment(id) {
                 wanted.push((
                     "Containment",
                     EffectKind::Income,
                     -(4 * c.members.len() as i32).min(24),
                 ));
             }
-            let service = 3 * self.sc().networks.iter().filter(|n| n.owner == id).count() as i32
-                + 4 * self.counter_intelligence(&id);
+            let service = 3 * staff.networks + 4 * self.counter_intelligence(id);
             wanted.push(("Intelligence service", EffectKind::InfluenceGain, -service));
             wanted.retain(|w| w.2 != 0);
-            let n = self.nation_mut(&id);
-            let current: Vec<(&str, EffectKind, i32)> = n
-                .modifiers
-                .iter()
-                .filter(|m| m.until.is_none() && OWN_SOURCES.contains(&m.source.as_str()))
-                .map(|m| (m.source.as_str(), m.kind, m.amount))
-                .collect();
-            if current != wanted {
-                n.modifiers
-                    .retain(|m| m.until.is_some() || !OWN_SOURCES.contains(&m.source.as_str()));
+            let own = |m: &Modifier| m.until.is_none() && own_source(&m.source);
+            let current = (self.nation(id).modifiers.iter())
+                .filter(|m| own(m))
+                .map(|m| (m.source.as_str(), m.kind, m.amount));
+            if !current.eq(wanted.iter().copied()) {
+                let n = self.nation_mut(id);
+                n.modifiers.retain(|m| !own(m));
                 for (source, kind, amount) in wanted {
                     n.set_modifier(source, kind, amount);
                 }
@@ -848,7 +874,7 @@ impl World {
         let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         ((mixed >> 33) % u64::from(n.unsigned_abs().max(1))) as i32
     }
-    fn is_competitive(&self, content: &Content, id: &CountryId) -> bool {
+    pub(in crate::strategy) fn is_competitive(&self, content: &Content, id: &CountryId) -> bool {
         self.governing_regime(content, id)
             .is_ok_and(|r| r.competitive())
     }

@@ -8,7 +8,7 @@ It belongs to the [grand-strategy campaign](grand-strategy.md) and builds on
 
 ## What is built so far
 
-The first two steps are in the game for all 174 countries of a new campaign:
+The first two steps are in the game for all 175 countries of a new campaign:
 
 - [Movements that existed on 1 January 2000](../data/README.md#movements-for-self-rule-in-2000), each with a people, a
   homeland, an aim and an opening support. Another people can found one when its support is high enough for long enough.
@@ -170,7 +170,7 @@ province. Facts carry a source. Will, organisation and the starting step are jud
 
 | Kind | Cases |
 |---|---|
-| Under international administration | Kosovo, East Timor |
+| Under international administration | Kosovo; East Timor is a country of its own |
 | Open war | Chechnya, Sri Lanka, southern Sudan |
 | De facto states without recognition | Abkhazia, South Ossetia, Transnistria, Nagorno-Karabakh, Somaliland, northern Cyprus |
 | Disputed status | Western Sahara, Palestine, Kashmir, Taiwan |

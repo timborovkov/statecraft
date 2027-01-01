@@ -3,7 +3,12 @@
 use super::*;
 
 impl World {
-    fn nuclear_order(&mut self, content: &Content, id: &CountryId, order: NuclearOrder) -> bool {
+    pub(super) fn nuclear_order(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        order: NuclearOrder,
+    ) -> bool {
         self.ai_order(content, id, StrategyAction::Nuclear(order))
     }
     /// Once a month for each government the player does not control.

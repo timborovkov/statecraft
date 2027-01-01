@@ -5,7 +5,7 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id(player), 2000).unwrap();
     fund(&mut world, player);
     (content, world)
@@ -59,6 +59,10 @@ fn ally(target: &str, action: AllianceMove) -> StatecraftOrder {
 fn flash(flashpoint: FlashpointId, action: FlashpointMove) -> StatecraftOrder {
     StatecraftOrder::Flashpoint { flashpoint, action }
 }
+/// The war a country fights in. The world opens with wars of others.
+fn war_of<'a>(world: &'a World, who: &str) -> &'a War {
+    st(world).wars_of(&id(who)).next().unwrap()
+}
 fn answer(world: &World, content: &Content, who: &str, leader: &str, foe: &str) -> CallAnswer {
     world
         .allied_answers(content, &id(leader), &id(foe), true)
@@ -77,7 +81,7 @@ fn strength_is_the_sum_of_reasons_shown_to_the_player() {
     let (content, world) = campaign("USA");
     // Eight among the first fifteen, the others brought by countries added later; every pact
     // has one bond with terms.
-    let later = |c: &CountryId| added_powers().any(|x| x == c.0);
+    let later = |c: &CountryId| added_powers().chain(world_powers()).any(|x| x == c.0);
     let bonds = &st(&world).statecraft.alliances;
     let first = bonds.iter().filter(|b| !later(&b.a) && !later(&b.b));
     assert_eq!(first.count(), 8);
@@ -91,7 +95,14 @@ fn strength_is_the_sum_of_reasons_shown_to_the_player() {
             .sum();
         let strength = world.alliance_strength(&content, &b.a, &b.b);
         assert_eq!(strength, sum.clamp(0, 100));
-        assert!(strength >= 30, "{}-{} opens at {strength}", b.a.0, b.b.0);
+        // Those written by hand open firm; the rest follow from shared organisations.
+        let firm = !world_powers().any(|x| x == b.a.0 || x == b.b.0);
+        assert!(
+            strength >= if firm { 30 } else { 1 },
+            "{}-{} opens at {strength}",
+            b.a.0,
+            b.b.0
+        );
     }
     let japan = st(&world).statecraft.bond(&id("USA"), &id("JPN")).unwrap();
     assert_eq!(japan.terms, AllianceTerms::Guarantee { by: id("USA") });
@@ -126,7 +137,7 @@ fn the_forecast_names_exactly_those_who_then_march() {
     world
         .issue(&content, Action::Strategy { action: order })
         .unwrap();
-    let mut came = st(&world).wars[0].defenders.clone();
+    let mut came = war_of(&world, "RUS").defenders.clone();
     came.retain(|c| c.0 != "JPN");
     came.sort();
     let mut expected = forecast.defender_allies;
@@ -329,7 +340,7 @@ fn joining_an_attack_puts_the_player_on_the_right_side() {
         },
     };
     world.issue(&content, respond(true)).unwrap();
-    assert_eq!(st(&world).wars[0].side(&id("GBR")), Some(true));
+    assert_eq!(war_of(&world, "USA").side(&id("GBR")), Some(true));
     refusing.issue(&content, respond(false)).unwrap();
     let s = st(&refusing);
     assert!(s.has_pact(&id("USA"), &id("GBR"), Pact::Alliance));
@@ -607,7 +618,44 @@ fn a_crisis_does_not_drag_the_whole_world_to_war() {
         action: CrisisMove::GoToWar,
     };
     ok(&mut world, &content, war);
-    let war = &st(&world).wars[0];
+    let war = war_of(&world, "USA");
     assert_eq!(war.attackers.len(), 3, "{:?}", war.attackers);
     round_trip(&world, &content);
+}
+
+/// A defence treaty with many members keeps them allied without a common enemy.
+#[test]
+fn members_of_a_defence_treaty_stay_allied_when_nothing_happens() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("GBR"), 2000).unwrap();
+    let bonds = |w: &World| st(w).statecraft.alliances.len();
+    let before = bonds(&world);
+    world
+        .advance_while(&content, DaySpan::new(270), |_| true)
+        .unwrap();
+    let after = bonds(&world);
+    assert!(
+        after * 20 >= before * 19,
+        "{before} alliances, {after} left"
+    );
+}
+/// The treaty is the reason: outside it the same two governments have less to hold them.
+#[test]
+fn leaving_the_defence_treaty_weakens_the_alliance() {
+    let (content, mut world) = campaign("GBR");
+    let (us, them) = (id("GBR"), id("FRA"));
+    let part = |w: &World| {
+        let parts = w.alliance_parts(&content, &us, &them);
+        parts
+            .iter()
+            .find(|p| p.0.starts_with("Both belong to"))
+            .map(|p| p.1)
+    };
+    assert_eq!(part(&world), Some(16));
+    for o in &mut state(&mut world).statecraft.orgs.list {
+        if o.key == "nato" {
+            o.members.retain(|m| m.code != "GBR");
+        }
+    }
+    assert_eq!(part(&world), None);
 }

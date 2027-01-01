@@ -293,7 +293,10 @@ fn the_minister_never_answers_for_the_player_after_a_disaster() {
     let (content, mut world) = ministry("IND", 1, Errand::ALL);
     let cards = |world: &World| -> Vec<PendingDecision> {
         (st(world).decisions.iter())
-            .filter(|d| d.event.starts_with("shock:") || d.event.starts_with("fever:"))
+            .filter(|d| {
+                let about = ["wait:", "shock:", "fever:"];
+                about.iter().any(|start| d.event.starts_with(start))
+            })
             .cloned()
             .collect()
     };

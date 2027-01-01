@@ -990,9 +990,20 @@ pub(super) fn hint(world: &World, code: &str) -> Option<String> {
     })
 }
 pub(super) fn map_notes(world: &World, province: &str) -> Vec<(&'static str, String, Color32)> {
-    claiming(world, province)
+    let claims = claiming(world, province);
+    // Who runs the place, while that is still so.
+    let outside = claims.iter().filter_map(|(m, _)| {
+        let area = sim_core::separate_area(&m.country, m.people)?;
+        let still = m.self_rule == SelfRuleStatus::Separate;
+        (still && area.provinces.iter().any(|p| p == province)).then(|| {
+            let text = format!("{}: run by {} since {}", area.name, area.run_by, area.since);
+            ("flag", text, WARN)
+        })
+    });
+    let outside: Vec<_> = outside.collect();
+    outside
         .into_iter()
-        .map(|(m, c)| {
+        .chain(claims.into_iter().map(|(m, c)| {
             (
                 aim_icon(m.aim),
                 format!(
@@ -1004,6 +1015,6 @@ pub(super) fn map_notes(world: &World, province: &str) -> Vec<(&'static str, Str
                 ),
                 aim_color(m.aim),
             )
-        })
+        }))
         .collect()
 }

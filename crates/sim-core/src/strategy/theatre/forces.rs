@@ -245,313 +245,20 @@ pub(in crate::strategy) struct Officers {
 }
 /// Invented combinations of ordinary names. They stand for nobody.
 pub(in crate::strategy) fn has_officers(code: &str) -> bool {
-    officers(code).family != officers("").family
+    officers(code).is_some()
 }
-fn officers(code: &str) -> Officers {
-    if let Some(kit) = power_kit(code) {
-        return kit.forces.officers;
-    }
-    let (given, family, family_first) = match code {
-        "GBR" => (
-            [
-                "Alastair", "Fiona", "Rupert", "Gareth", "Imogen", "Callum", "Hugh", "Nerys",
-            ],
-            [
-                "Thornbury",
-                "Penhallow",
-                "Ashdown-Reed",
-                "Macrae",
-                "Wetherby",
-                "Trevelyn",
-                "Oakes",
-                "Halloran",
-                "Pryce",
-                "Dunmore",
-                "Lockhart",
-                "Selby",
-            ],
-            false,
-        ),
-        "USA" => (
-            [
-                "Walter", "Denise", "Curtis", "Elena", "Raymond", "Marcus", "Joyce", "Travis",
-            ],
-            [
-                "Holloway",
-                "Brandt",
-                "Castellane",
-                "Whitlock",
-                "Odom",
-                "Verhoeven",
-                "Pruitt",
-                "Lindqvist",
-                "Tolliver",
-                "Marchetti",
-                "Kessler",
-                "Yarrow",
-            ],
-            false,
-        ),
-        "FRA" => (
-            [
-                "Etienne", "Solange", "Bastien", "Lucien", "Odile", "Gauthier", "Mathilde",
-                "Armand",
-            ],
-            [
-                "Delacourt",
-                "Vauquelin",
-                "Marchandeau",
-                "Rochebrune",
-                "Tessier",
-                "Lavigne",
-                "Castelnau",
-                "Perrault",
-                "Gontard",
-                "Beaumanoir",
-                "Sorel",
-                "Fauchard",
-            ],
-            false,
-        ),
-        "DEU" => (
-            [
-                "Konrad", "Annelie", "Jochen", "Matthias", "Ulrike", "Holger", "Dietmar", "Sabine",
-            ],
-            [
-                "Reuter",
-                "Hallbach",
-                "Steinmetz",
-                "Kruse",
-                "Lindenau",
-                "Vogt",
-                "Brockhaus",
-                "Ehlers",
-                "Marbach",
-                "Thiele",
-                "Wendland",
-                "Osterkamp",
-            ],
-            false,
-        ),
-        "RUS" => (
-            [
-                "Arkady", "Viktor", "Galina", "Leonid", "Pavel", "Yegor", "Tamara", "Stepan",
-            ],
-            [
-                "Voronin",
-                "Belyakov",
-                "Zimin",
-                "Okhotin",
-                "Ryabov",
-                "Lazarenko",
-                "Tikhonov",
-                "Gromyshev",
-                "Sorokin",
-                "Drozdov",
-                "Kalugin",
-                "Morozenko",
-            ],
-            false,
-        ),
-        "CHN" => (
-            [
-                "Guoliang", "Weimin", "Jianhua", "Lihong", "Zhiyuan", "Haifeng", "Shulan",
-                "Yongkang",
-            ],
-            [
-                "Qiao", "Shen", "Luo", "Fang", "Dong", "Meng", "Tang", "Xue", "Cheng", "Gu", "Pan",
-                "Yan",
-            ],
-            true,
-        ),
-        "IND" => (
-            [
-                "Arvind", "Meera", "Harish", "Vikrant", "Lakshmi", "Sanjay", "Rohit", "Devika",
-            ],
-            [
-                "Rathore",
-                "Menon",
-                "Kulkarni",
-                "Sandhu",
-                "Chatterji",
-                "Iyer",
-                "Bhandari",
-                "Deshmukh",
-                "Nair",
-                "Chauhan",
-                "Mistry",
-                "Gokhale",
-            ],
-            false,
-        ),
-        "JPN" => (
-            [
-                "Kenji", "Haruko", "Takumi", "Shinobu", "Noboru", "Masaru", "Emi", "Isamu",
-            ],
-            [
-                "Kurosaki",
-                "Hayashida",
-                "Morinaga",
-                "Shiraishi",
-                "Okabe",
-                "Tsukino",
-                "Arakawa",
-                "Minamoto",
-                "Ogata",
-                "Fujisawa",
-                "Narita",
-                "Kitagawa",
-            ],
-            true,
-        ),
-        "BRA" => (
-            [
-                "Renato", "Beatriz", "Otavio", "Helena", "Caio", "Murilo", "Lucia", "Anselmo",
-            ],
-            [
-                "Tavares",
-                "Figueira",
-                "Monteiro",
-                "Brandao",
-                "Sampaio",
-                "Valadares",
-                "Nogueira",
-                "Peixoto",
-                "Rezende",
-                "Quintela",
-                "Aguiar",
-                "Lacerda",
-            ],
-            false,
-        ),
-        "ZAF" => (
-            [
-                "Themba", "Pieter", "Nomsa", "Sipho", "Anneke", "Lwazi", "Johan", "Zanele",
-            ],
-            [
-                "Mokoena",
-                "Vermaak",
-                "Dlamini",
-                "Nkosi",
-                "Pretorius",
-                "Khumalo",
-                "Steyn",
-                "Mabaso",
-                "Radebe",
-                "Coetsee",
-                "Zwane",
-                "Hendricks",
-            ],
-            false,
-        ),
-        "SAU" => (
-            [
-                "Faisal", "Nasser", "Turki", "Khalid", "Majed", "Saad", "Yousef", "Badr",
-            ],
-            [
-                "Al-Rumaih",
-                "Al-Harthy",
-                "Al-Qasim",
-                "Al-Dossary",
-                "Al-Zahir",
-                "Al-Mutlaq",
-                "Al-Shammar",
-                "Al-Ghanem",
-                "Al-Bassam",
-                "Al-Najdi",
-                "Al-Fahad",
-                "Al-Subaie",
-            ],
-            false,
-        ),
-        "IRN" => (
-            [
-                "Dariush", "Behrouz", "Kaveh", "Mehran", "Siavash", "Farhad", "Rostam", "Arash",
-            ],
-            [
-                "Tehranchi",
-                "Golshan",
-                "Farrokhi",
-                "Zandpour",
-                "Kermani",
-                "Rostami",
-                "Sohrabi",
-                "Daneshvar",
-                "Moradi",
-                "Yazdani",
-                "Shirazi",
-                "Parsa",
-            ],
-            false,
-        ),
-        "CUB" => (
-            [
-                "Osvaldo", "Yadira", "Ramiro", "Leonel", "Mirta", "Evelio", "Nestor", "Caridad",
-            ],
-            [
-                "Batista-Leal",
-                "Quintana",
-                "Valdivia",
-                "Montero",
-                "Arencibia",
-                "Portal",
-                "Cabrales",
-                "Fonseca",
-                "Ledesma",
-                "Zayas",
-                "Pedroso",
-                "Varona",
-            ],
-            false,
-        ),
-        "PRK" => (
-            [
-                "Chol-su",
-                "Yong-ho",
-                "Myong-guk",
-                "Sun-hui",
-                "Kwang-il",
-                "Tae-song",
-                "Jong-min",
-                "Hye-ran",
-            ],
-            [
-                "Paek", "Ryang", "Ko", "Sim", "Rim", "Om", "Chae", "Hyon", "Tak", "Pyon", "So",
-                "Ma",
-            ],
-            true,
-        ),
-        _ => (
-            [
-                "Aung", "Khin", "Htun", "Soe", "Win", "Thida", "Zaw", "Myint",
-            ],
-            [
-                "Naing Oo",
-                "Thant Lin",
-                "Kyaw Hla",
-                "Maung Shein",
-                "Sandar Moe",
-                "Ye Htut",
-                "Nyunt Wai",
-                "Lwin Aye",
-                "Phone Tun",
-                "Hlaing Bo",
-                "Min Thu",
-                "Zeya Kyi",
-            ],
-            false,
-        ),
-    };
-    Officers {
-        given,
-        family,
-        family_first,
-    }
+/// Whether people of a country put the family name first.
+pub(in crate::strategy) fn family_first(code: &str) -> bool {
+    officers(code).is_some_and(|o| o.family_first)
+}
+fn officers(code: &str) -> Option<&'static Officers> {
+    let first = || OFFICERS.iter().find(|(c, _)| *c == code).map(|(_, o)| o);
+    power_kit(code).map(|k| &k.forces.officers).or_else(first)
 }
 impl Commander {
     /// The `number`th officer a country appoints. Later appointments start greener.
     pub(crate) fn appoint(country: &CountryId, number: u32, experience: i32) -> Self {
-        let pool = officers(&country.0);
+        let pool = officers(&country.0).expect("officers for every playable country");
         let draw = crate::stable_hash(format!("officer:{}:{number}", country.0).as_bytes());
         // Strides are coprime with the pool sizes, so names run out before they repeat.
         let family = pool.family[(number as usize * 5 + (country.0.len())) % 12];
@@ -570,55 +277,23 @@ impl Commander {
 impl HighCommand {
     /// Opening order of battle for 1 January 2000: authored, not historical.
     pub(super) fn opening(p: &NationProfile) -> Self {
-        use FormationKind as K;
         let code = p.country.0.as_str();
-        let kit = power_kit(code).map(|k| &k.forces);
-        let army: &[(K, i32)] = match code {
-            "USA" => &[
-                (K::Armoured, 35),
-                (K::Expeditionary, 30),
-                (K::Infantry, 25),
-                (K::Special, 10),
-            ],
-            "RUS" => &[
-                (K::Armoured, 35),
-                (K::Infantry, 35),
-                (K::Infantry, 22),
-                (K::Special, 8),
-            ],
-            "CHN" => &[
-                (K::Infantry, 36),
-                (K::Infantry, 30),
-                (K::Armoured, 24),
-                (K::Expeditionary, 10),
-            ],
-            "IND" => &[(K::Infantry, 40), (K::Armoured, 32), (K::Special, 28)],
-            "PRK" => &[(K::Infantry, 55), (K::Armoured, 25), (K::Special, 20)],
-            "GBR" => &[(K::Expeditionary, 55), (K::Armoured, 45)],
-            "FRA" => &[(K::Expeditionary, 50), (K::Armoured, 50)],
-            "DEU" => &[(K::Armoured, 60), (K::Infantry, 40)],
-            "IRN" => &[(K::Infantry, 65), (K::Special, 35)],
-            "SAU" => &[(K::Armoured, 100)],
-            "CUB" | "JPN" | "BRA" | "ZAF" | "MMR" => &[(K::Infantry, 100)],
-            _ => kit.map_or(&[(K::Infantry, 100)], |k| k.army),
+        let first = || {
+            let row = ORDERS_OF_BATTLE.iter().find(|o| o.0 == code)?;
+            Some((row.1, row.2, row.3))
         };
-        let navy: &[(K, i32)] = match code {
-            "USA" => &[(K::Carrier, 60), (K::Submarine, 40)],
-            "GBR" | "FRA" => &[(K::Carrier, 100)],
-            "RUS" => &[(K::Submarine, 60), (K::Escort, 40)],
-            "CHN" | "IND" | "JPN" => &[(K::Escort, 100)],
-            "PRK" | "IRN" | "DEU" => &[(K::Submarine, 100)],
-            _ => kit.map_or(&[(K::Escort, 100)], |k| k.navy),
+        let kit = |k: &PowerKit| {
+            let f = &k.forces;
+            ([f.army, f.navy, f.air], f.doctrine, f.steps)
         };
-        let air: &[(K, i32)] = match code {
-            "USA" | "RUS" | "CHN" => &[(K::Fighter, 50), (K::Strike, 50)],
-            "GBR" | "FRA" | "SAU" | "IND" => &[(K::Strike, 100)],
-            _ => kit.map_or(&[(K::Fighter, 100)], |k| k.air),
-        };
+        let (branches, doctrine, steps) = power_kit(code)
+            .map(kit)
+            .or_else(first)
+            .expect("an order of battle for every playable country");
         let mut formations = vec![];
         let mut counts = BTreeMap::new();
         let training = (30 + p.prestige / 3).min(60);
-        for (kind, weight) in army.iter().chain(navy).chain(air) {
+        for (kind, weight) in branches.into_iter().flatten() {
             let id = formations.len() as u32 + 1;
             let n = counts.entry(kind.branch()).or_insert(0);
             *n += 1;
@@ -634,15 +309,6 @@ impl HighCommand {
                 refit_until: None,
             });
         }
-        let (doctrine, steps) = match code {
-            "USA" => (Some(Doctrine::Manoeuvre), 2),
-            "GBR" | "DEU" => (Some(Doctrine::Manoeuvre), 1),
-            "RUS" => (Some(Doctrine::Firepower), 2),
-            "FRA" | "SAU" => (Some(Doctrine::Firepower), 1),
-            "PRK" => (Some(Doctrine::Depth), 2),
-            "CHN" | "IRN" | "CUB" => (Some(Doctrine::Depth), 1),
-            _ => kit.map_or((None, 0), |k| (k.doctrine, k.steps)),
-        };
         Self {
             officers: formations.len() as u32,
             formations,

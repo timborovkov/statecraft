@@ -107,175 +107,8 @@ pub(in crate::strategy) const fn house(
 }
 /// Houses of each country, lower house first. An empty list is a country without one.
 pub(super) fn houses(country: &str) -> &'static [House] {
-    use ChamberKind::*;
-    use ChamberPower::*;
-    macro_rules! houses {
-        ($($row:expr),* $(,)?) => {{ static H: &[House] = &[$($row),*]; H }};
-    }
-    if let Some(kit) = power_kit(country) {
-        return kit.houses;
-    }
-    match country {
-        "GBR" => houses![
-            house(Lower, "House of Commons", 659, Equal, 5, &[]),
-            house(
-                Upper,
-                "House of Lords",
-                670,
-                Delay,
-                30,
-                &[
-                    ("GBR:conservative", 35),
-                    ("GBR:labour", 27),
-                    ("GBR:libdem", 8)
-                ]
-            ),
-        ],
-        "USA" => houses![
-            house(Lower, "House of Representatives", 435, Equal, 0, &[]),
-            house(
-                Upper,
-                "Senate",
-                100,
-                Equal,
-                0,
-                &[("USA:republican", 55), ("USA:democratic", 45)]
-            ),
-        ],
-        "FRA" => houses![
-            house(Lower, "National Assembly", 577, Equal, 0, &[]),
-            house(
-                Upper,
-                "Senate",
-                321,
-                Delay,
-                20,
-                &[("FRA:rpr", 38), ("FRA:ps", 25), ("FRA:udf", 17)]
-            ),
-        ],
-        "DEU" => houses![
-            house(Lower, "Bundestag", 669, Equal, 5, &[]),
-            // Sixty-nine votes cast by the state governments, not elected members.
-            house(
-                Upper,
-                "Bundesrat",
-                69,
-                Delay,
-                0,
-                &[
-                    ("DEU:cdu", 48),
-                    ("DEU:spd", 45),
-                    ("DEU:greens", 4),
-                    ("DEU:fdp", 3)
-                ]
-            ),
-        ],
-        "RUS" => houses![
-            house(Lower, "State Duma", 450, Equal, 15, &[]),
-            house(
-                Upper,
-                "Federation Council",
-                178,
-                Delay,
-                45,
-                &[("RUS:unity", 25), ("RUS:fatherland", 18), ("RUS:cprf", 12)]
-            ),
-        ],
-        "CHN" => houses![
-            house(Lower, "National People's Congress", 2979, Equal, 28, &[]),
-            house(
-                Consultative,
-                "People's Political Consultative Conference",
-                2196,
-                Advisory,
-                60,
-                &[("CHN:cpc", 40)]
-            ),
-        ],
-        "IND" => houses![
-            house(Lower, "Lok Sabha", 545, Equal, 8, &[]),
-            house(
-                Upper,
-                "Rajya Sabha",
-                245,
-                Equal,
-                34,
-                &[("IND:bjp", 30), ("IND:inc", 28), ("IND:cpi", 8)]
-            ),
-        ],
-        "JPN" => houses![
-            house(Lower, "House of Representatives", 500, Equal, 6, &[]),
-            house(
-                Upper,
-                "House of Councillors",
-                252,
-                Delay,
-                20,
-                &[("JPN:ldp", 48), ("JPN:dpj", 22), ("JPN:jcp", 10)]
-            ),
-        ],
-        "BRA" => houses![
-            house(Lower, "Chamber of Deputies", 513, Equal, 14, &[]),
-            house(
-                Upper,
-                "Federal Senate",
-                81,
-                Equal,
-                20,
-                &[("BRA:psdb", 38), ("BRA:pmdb", 32), ("BRA:pt", 10)]
-            ),
-        ],
-        "ZAF" => houses![
-            house(Lower, "National Assembly", 400, Equal, 6, &[]),
-            house(
-                Upper,
-                "National Council of Provinces",
-                90,
-                Delay,
-                8,
-                &[("ZAF:anc", 66), ("ZAF:dp", 14), ("ZAF:ifp", 12)]
-            ),
-        ],
-        // Appointed by the crown; it reviews drafts and cannot refuse them.
-        "SAU" => houses![house(
-            Consultative,
-            "Consultative Assembly",
-            90,
-            Advisory,
-            0,
-            &[]
-        )],
-        "IRN" => houses![
-            house(Lower, "Islamic Consultative Assembly", 270, Equal, 10, &[]),
-            // Six clerics and six jurists who review every law and every candidate.
-            house(
-                Upper,
-                "Guardian Council",
-                12,
-                Equal,
-                0,
-                &[("IRN:clerical", 100)]
-            ),
-        ],
-        "CUB" => houses![house(
-            Lower,
-            "National Assembly of People's Power",
-            601,
-            Equal,
-            0,
-            &[]
-        )],
-        "PRK" => houses![house(
-            Lower,
-            "Supreme People's Assembly",
-            687,
-            Equal,
-            12,
-            &[]
-        )],
-        // The junta governs without an assembly.
-        _ => &[],
-    }
+    let first = || CHAMBERS.iter().find(|(code, _)| *code == country);
+    power_kit(country).map_or_else(|| first().map_or(&[][..], |h| h.1), |kit| kit.houses)
 }
 /// Opening houses, filled from the campaign's own party list.
 pub(super) fn opening_chambers(d: &CountryDefinition) -> Vec<Chamber> {
@@ -404,21 +237,23 @@ impl Polity {
             Provision::WeakUpper | Provision::EqualHouses
                 if self.chambers.iter().all(|c| c.kind != ChamberKind::Upper) =>
             {
-                let Some(lower) = self.chambers.first() else {
-                    return;
-                };
-                let shares: Vec<(PartyId, i64)> = lower
-                    .benches
-                    .iter()
-                    .map(|b| (b.party.clone(), i64::from(b.seats)))
-                    .collect();
-                self.chambers.push(Chamber {
-                    kind: ChamberKind::Upper,
-                    name: "Senate".into(),
-                    seats: 100,
-                    benches: benches(100, &shares),
-                    power: ChamberPower::Delay,
-                });
+                // An advisory council beside the lower house becomes the upper house.
+                let council = |c: &&mut Chamber| c.kind == ChamberKind::Consultative;
+                if self.chambers.len() > 1
+                    && let Some(c) = self.chambers.iter_mut().find(council)
+                {
+                    c.kind = ChamberKind::Upper;
+                } else if let Some(lower) = self.chambers.first() {
+                    let share = |b: &Bench| (b.party.clone(), i64::from(b.seats));
+                    let shares: Vec<(PartyId, i64)> = lower.benches.iter().map(share).collect();
+                    self.chambers.push(Chamber {
+                        kind: ChamberKind::Upper,
+                        name: "Senate".into(),
+                        seats: 100,
+                        benches: benches(100, &shares),
+                        power: ChamberPower::Delay,
+                    });
+                }
             }
             _ => {}
         }

@@ -8,10 +8,12 @@
 //! but never its capital. Smaller states can be occupied, made protectorates or annexed.
 mod actions;
 mod ai;
+mod ambitions;
 mod cheats;
 mod cities;
 mod constitution;
 mod definition;
+mod devastation;
 mod economy;
 mod economy_borders;
 mod economy_budget;
@@ -22,6 +24,7 @@ mod economy_orders;
 mod economy_research;
 mod economy_start;
 mod explain;
+mod facts;
 mod finance;
 mod focus;
 mod handover;
@@ -33,6 +36,7 @@ mod politics;
 mod population;
 mod provinces;
 mod rebellion;
+mod relations;
 mod roster;
 mod routes;
 mod runtime;
@@ -44,10 +48,12 @@ mod trade;
 mod unions;
 mod views;
 mod war;
+pub use ambitions::*;
 pub use cheats::*;
 pub use cities::*;
 pub use constitution::*;
 pub use definition::*;
+pub use devastation::*;
 pub use economy::*;
 pub use economy_borders::*;
 pub use economy_campaign::*;
@@ -55,6 +61,7 @@ pub use economy_orders::*;
 pub use economy_research::*;
 pub use economy_start::*;
 pub use explain::*;
+pub use facts::*;
 pub use finance::*;
 pub use focus::*;
 pub use handover::*;
@@ -66,6 +73,7 @@ pub use politics::*;
 pub use population::*;
 pub use provinces::*;
 pub use rebellion::*;
+pub use relations::*;
 pub use roster::*;
 pub use routes::*;
 pub use shocks::*;
@@ -155,10 +163,6 @@ macro_rules! simple_enum {
 /// Lets the system modules below declare their own labelled enumerations.
 pub(crate) use simple_enum;
 simple_enum!(Difficulty { Relaxed => "Relaxed", Standard => "Standard", Ruthless => "Ruthless" });
-simple_enum!(
-    /// A freely chosen long-term victory path.
-    Ambition { Prosperity => "Golden Age", Concert => "Concert of Nations", Hegemony => "First Among Powers" }
-);
 simple_enum!(Pact { Alliance => "Alliance", Trade => "Trade agreement", Nonaggression => "Non-aggression pact", Sanctions => "Sanctions" });
 simple_enum!(Branch { Army => "Army", Navy => "Navy", Air => "Air force" });
 simple_enum!(Mobilisation { Peacetime => "Peacetime", Heightened => "Heightened alert", Mobilised => "Full mobilisation" });
@@ -170,6 +174,9 @@ simple_enum!(PeaceTerms { Enforce => "Enforce war goal", White => "White peace",
 pub struct StrategyState {
     pub difficulty: Difficulty,
     pub ambition: Ambition,
+    /// What it is about in this country, as it stood when it was chosen.
+    #[serde(default, skip_serializing_if = "AmbitionSubject::is_empty")]
+    pub ambition_subject: AmbitionSubject,
     /// Days banked towards the ambition: one gained while every goal is met, one lost
     /// while any is not.
     pub ambition_days: u32,
@@ -178,7 +185,7 @@ pub struct StrategyState {
     pub next_id: u64,
     pub nations: BTreeMap<CountryId, Nation>,
     /// Sorted by (a, b) with a < b; absent pairs start neutral.
-    pub relations: Vec<Relation>,
+    pub relations: Relations,
     pub minors: BTreeMap<String, Minor>,
     pub wars: Vec<War>,
     pub concluded: Vec<ConcludedWar>,
@@ -236,6 +243,9 @@ pub struct StrategyState {
     /// Disasters, epidemics, protection against them and the climate.
     #[serde(default, skip_serializing_if = "ShockState::is_empty")]
     pub shocks: ShockState,
+    /// Lasting damage by province; only places that have some.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub devastation: BTreeMap<String, Devastation>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -611,7 +621,7 @@ impl StrategyState {
             })
             .collect();
         let focuses = FocusState::opening(&mut nations, start);
-        let relations = rules
+        let relations: Relations = rules
             .relations
             .iter()
             .map(|r| Relation {
@@ -648,6 +658,7 @@ impl StrategyState {
         let mut state = Self {
             difficulty: Difficulty::Standard,
             ambition: Ambition::Prosperity,
+            ambition_subject: AmbitionSubject::default(),
             ambition_days: 0,
             ambition_won: None,
             tension: 12,
@@ -684,6 +695,7 @@ impl StrategyState {
             cheats: CheatState::default(),
             routes: RouteState::default(),
             shocks: ShockState::default(),
+            devastation: BTreeMap::new(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {
@@ -698,10 +710,9 @@ impl StrategyState {
         Some(state)
     }
     fn opening_imposer(a: &CountryId, b: &CountryId) -> CountryId {
-        if b.0 == "USA" || (b.0 == "GBR" && a.0 != "USA") {
-            b.clone()
-        } else {
-            a.clone()
+        match sanctions_of_2000(&a.0, &b.0) {
+            Some(s) if s.by == b.0 => b.clone(),
+            _ => a.clone(),
         }
     }
     pub(crate) fn allocate(&mut self) -> u64 {
@@ -709,41 +720,12 @@ impl StrategyState {
         self.next_id += 1;
         id
     }
-    fn key<'a>(x: &'a CountryId, y: &'a CountryId) -> (&'a CountryId, &'a CountryId) {
-        if x < y { (x, y) } else { (y, x) }
-    }
     pub fn relation(&self, x: &CountryId, y: &CountryId) -> Option<&Relation> {
-        let (a, b) = Self::key(x, y);
-        self.relations
-            .binary_search_by(|r| (&r.a, &r.b).cmp(&(a, b)))
-            .ok()
-            .map(|i| &self.relations[i])
+        self.relations.between(x, y)
     }
     pub(crate) fn relation_mut(&mut self, x: &CountryId, y: &CountryId) -> &mut Relation {
         debug_assert_ne!(x, y, "a government has no relations with itself");
-        let (a, b) = Self::key(x, y);
-        let index = match self
-            .relations
-            .binary_search_by(|r| (&r.a, &r.b).cmp(&(a, b)))
-        {
-            Ok(i) => i,
-            Err(i) => {
-                self.relations.insert(
-                    i,
-                    Relation {
-                        a: a.clone(),
-                        b: b.clone(),
-                        opinion: 0,
-                        pacts: vec![],
-                        sanctioned_by: None,
-                        truce_until: None,
-                        cooldown_until: None,
-                    },
-                );
-                i
-            }
-        };
-        &mut self.relations[index]
+        self.relations.between_mut(x, y)
     }
     pub fn opinion(&self, x: &CountryId, y: &CountryId) -> i32 {
         self.relation(x, y).map_or(0, |r| r.opinion)
@@ -760,11 +742,7 @@ impl StrategyState {
         self.relation(x, y).is_some_and(|r| r.pacts.contains(&pact))
     }
     pub fn partners(&self, id: &CountryId, pact: Pact) -> Vec<CountryId> {
-        self.relations
-            .iter()
-            .filter(|r| r.pacts.contains(&pact) && (&r.a == id || &r.b == id))
-            .map(|r| if &r.a == id { r.b.clone() } else { r.a.clone() })
-            .collect()
+        self.relations.partners(id, pact)
     }
     pub fn war(&self, id: u64) -> Option<&War> {
         self.wars.iter().find(|w| w.id == id)

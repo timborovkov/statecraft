@@ -52,7 +52,7 @@ KEEP = [
     "capital", "capital_at", "regime", "regime_note", "head_of_state", "monarchy",
     "executive", "office", "power_holder", "currency", "houses", "ballot",
     "last_election", "next_election", "term_years", "turnout", "president_next",
-    "languages", "tension", "tension_note", "incoming", "unsure",
+    "languages", "tension", "tension_note", "incoming", "unsure", "circle", "minor",
 ]
 PARTY = ["name", "leader", "ideology", "economic", "social", "seats", "governing"]
 
@@ -161,9 +161,14 @@ def main():
     # M. O'Hanlon, Can China Conquer Taiwan?, Brookings, July 2000.
     own["soldiers"] = [240000, "published_observation", 2000]
     published["TWN"] = str(row["gdp_musd"] * 10**6)
+    # East Timor under the United Nations borrowed nothing. The fighters of Falintil in their
+    # camp at Aileu and power from diesel alone are rounded estimates.
+    values["TLS"]["debt_pct"] = [0, "estimated", 2000]
+    values["TLS"]["soldiers"] = [1500, "estimated", 2000]
+    power["TLS"] = [[0, 1000, 0, 0, 0, 0], "estimated", 2000]
     group = {c: income_group(v["gdp"][0], people[c]) for c, v in values.items()}
 
-    rows, missing = [], []
+    rows, missing = [], [["TLS", key, "set by hand"] for key in ("debt_pct", "soldiers")]
     for code in sorted(politics):
         state, p, stats = states[code], politics[code], dict(values[code])
         for key in SERIES:

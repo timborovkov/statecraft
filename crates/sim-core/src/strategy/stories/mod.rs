@@ -157,6 +157,8 @@ enum Fx {
     For(EffectKind, i32, u32),
     /// Opinion with one power, or with "all".
     With(&'static str, i32),
+    /// Opinion with the two countries that sell most of a good.
+    Sellers(Good, i32),
     /// How far one power trusts this government's word.
     Trust(&'static str, i32),
     /// Influence share across a region.
@@ -252,9 +254,14 @@ enum If {
     NoVote,
     /// At least this percent of the people belong to a family of faith.
     Faithful(Family, i32),
-    /// Any country but these, whose land or place in the world contradicts the story: no
-    /// rain feeds the fields of Egypt, and the pilgrims travel to Saudi Arabia.
-    Not(&'static [&'static str]),
+    /// Most fields need rain. Farms in a desert live on rivers and wells.
+    RainFed,
+    /// At least one province reaches the sea.
+    Port,
+    /// Output of a good, million dollars a year at the prices of 2000.
+    Output(Good, i64),
+    /// The country governs this province.
+    Keeps(&'static str),
     /// One of these countries: its land, neighbours or trade are what the story is about.
     Among(&'static [&'static str]),
     /// The opposite of another fact.
@@ -482,7 +489,8 @@ mod prelude {
     pub(super) use super::Scope::{Nation, System, World};
     pub(super) use super::{
         ANY, CLERGY, CLOSED, CROWN, Chain, Family, FlashpointId as At, Good, GroupKind as Of,
-        JUNTA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, VOTE, chain, choose, step,
+        JUNTA, MECCA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, VOTE, chain, choose,
+        step,
     };
 }
 fn chains() -> impl Iterator<Item = &'static Chain> {

@@ -230,7 +230,7 @@ impl World {
                 self.fever_found(content, id, &code);
             } else if code == self.player.0 {
                 self.fever_land(id, &code, |l| l.asked = true);
-                self.shock_calls(content, &format!("fever:{id}:full"));
+                self.shock_calls(content, &format!("fever:{id}:full"), true);
             }
         }
         for (name, dead, felt) in ended {
@@ -505,7 +505,8 @@ impl World {
                 target_name(content, code)
             );
             self.event(&land, false, text);
-            self.shock_calls(content, &format!("fever:{id}:here"));
+            let loud = self.call_room();
+            self.shock_calls(content, &format!("fever:{id}:here"), loud);
         }
     }
     fn fever_land(&mut self, id: u64, code: &str, change: impl FnOnce(&mut FeverLand)) {

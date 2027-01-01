@@ -66,25 +66,18 @@ pub struct BubbleRecord {
 impl BubbleRecord {
     /// Authored estimate of how far prices had run at the start.
     fn opening(id: &CountryId) -> Self {
-        let shares = match id.0.as_str() {
-            "USA" => 420,
-            "GBR" | "DEU" | "FRA" | "KOR" | "FIN" | "CAN" => 340,
-            "JPN" => 150,
-            _ => 100,
-        };
-        let homes = match id.0.as_str() {
-            "USA" | "GBR" => 200,
-            "JPN" => 50,
-            _ => 150,
+        let heat = |rows: &[(i32, &str)], usual| {
+            let row = rows.iter().find(|r| among(r.1, &id.0));
+            row.map_or(usual, |r| r.0)
         };
         let at = |heat| PriceBubble {
             heat,
             ..PriceBubble::default()
         };
         Self {
-            shares: at(shares),
-            homes: at(homes),
-            supervision: if id.0 == "USA" {
+            shares: at(heat(SHARE_PRICES, 100)),
+            homes: at(heat(HOME_PRICES, 150)),
+            supervision: if among(LIGHT_SUPERVISION, &id.0) {
                 BankSupervision::Light
             } else {
                 BankSupervision::Ordinary

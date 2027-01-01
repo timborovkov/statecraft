@@ -124,23 +124,51 @@ fn all_interests() -> impl Iterator<Item = &'static Interest> {
         .iter()
         .chain(power_kits().iter().flat_map(|k| k.interests))
 }
+/// States that divide one nation between them, each of which claims to speak for all of it.
+static DIVIDED: [[&str; 2]; 2] = [["KOR", "PRK"], ["CHN", "TWN"]];
+/// The other states of a divided nation; none for everybody else.
+pub fn other_halves(country: &CountryId) -> impl Iterator<Item = CountryId> + use<> {
+    let code = country.0.clone();
+    (DIVIDED.iter())
+        .filter(|pair| pair.iter().any(|c| **c == *code))
+        .flatten()
+        .filter(|c| c.as_bytes() != code.as_bytes())
+        .map(|c| CountryId((*c).into()))
+        .collect::<Vec<_>>()
+        .into_iter()
+}
+/// The interests of one power in the order of the list. They never change, so they are
+/// sorted by power once.
+fn listed_interests(power: &str) -> &'static [&'static Interest] {
+    static BY_POWER: std::sync::LazyLock<BTreeMap<&str, Vec<&Interest>>> =
+        std::sync::LazyLock::new(|| {
+            let mut map: BTreeMap<&str, Vec<&Interest>> = BTreeMap::new();
+            for i in all_interests() {
+                map.entry(i.power).or_default().push(i);
+            }
+            map
+        });
+    BY_POWER.get(power).map_or(&[], Vec::as_slice)
+}
 /// Everything one power cares about, vital things first.
 pub fn interests_of(power: &CountryId) -> Vec<&'static Interest> {
-    let mut list: Vec<_> = all_interests().filter(|i| i.power == power.0).collect();
+    let mut list = listed_interests(&power.0).to_vec();
     list.sort_by_key(|i| std::cmp::Reverse(i.weight));
     list
 }
 /// How much a power cares about a country, 0 through 3. Rivals do not count.
 pub fn interest_in(power: &CountryId, code: &str) -> i32 {
-    all_interests()
-        .filter(|i| i.power == power.0 && i.kind != R && i.places.contains(&code))
+    listed_interests(&power.0)
+        .iter()
+        .filter(|i| i.kind != R && i.places.contains(&code))
         .map(|i| i.weight)
         .max()
         .unwrap_or(0)
 }
 fn weight_of(power: &CountryId, kind: InterestKind, code: &str) -> i32 {
-    all_interests()
-        .filter(|i| i.power == power.0 && i.kind == kind && i.places.contains(&code))
+    listed_interests(&power.0)
+        .iter()
+        .filter(|i| i.kind == kind && i.places.contains(&code))
         .map(|i| i.weight)
         .max()
         .unwrap_or(0)
@@ -179,8 +207,9 @@ impl World {
     }
     /// How far `other` has settled into places `id` counts as its own security.
     pub(super) fn intrusion(&self, id: &CountryId, other: &CountryId) -> Option<(String, i32)> {
-        all_interests()
-            .filter(|i| i.power == id.0 && matches!(i.kind, Z | A) && i.weight >= 2)
+        listed_interests(&id.0)
+            .iter()
+            .filter(|i| matches!(i.kind, Z | A) && i.weight >= 2)
             .flat_map(|i| i.places.iter().map(move |p| (*p, i.weight)))
             .filter_map(|(code, weight)| {
                 let share = self.share_in(other, code);

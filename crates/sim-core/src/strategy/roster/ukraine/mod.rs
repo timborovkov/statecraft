@@ -166,11 +166,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::DefenceLaboratories, ResearchFocus::BorrowAndImprove],
         &["precision_farming", "unmanned_aircraft", "cloud_platforms"],
         &["power_spine", "great_port", "seed_vault"]),
-    habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: false, new_reactors: true },
     credit: credit_of("UKR", 59, CreditSource::GeneralGovernment, 65, 75, 320, 32, 2820, BankMandate::Independent),
     currency: currency_of("UKR", true, 350, CurrencySource::WorldBank),
     former_need: 3,
-    sells_energy: false,
 
     forces: KitForces {
         officers: Officers {
@@ -188,9 +186,8 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("RUS", Terrain::Plains, "The Donets front"),
             ("POL", Terrain::Plains, "The Bug front"),
         ],
-        winter: true,
     },
-    nuclear: KitNuclear { force: None, civil: 62, treaty: true, test_ban: AccordStage::Signed, sheltered: false },
+    nuclear: KitNuclear { force: None, civil: 62, sheltered: false },
 
     interests: &[
         interest("UKR", InterestKind::SecurityZone, 3, "Moldova and the northern border", "An unsettled conflict in Moldova and a long, wooded border with Belarus.", &["MDA", "BLR"]),

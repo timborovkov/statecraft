@@ -194,15 +194,8 @@ fn estimate_levels(code: &str) -> [u8; SAFEGUARDS] {
         };
         (rich + known - i32::from(rich == 0 && known > 0)).clamp(0, 3) as u8
     });
-    match code {
-        "NLD" => out[Safeguard::Dykes as usize] = 3,
-        "CUB" => {
-            out[Safeguard::Warning as usize] = 3;
-            out[Safeguard::Clinics as usize] = 3;
-        }
-        "IND" | "CHN" => out[Safeguard::Stores as usize] = 2,
-        "BGD" => out[Safeguard::Warning as usize] = 1,
-        _ => {}
+    for (_, what, level) in SAFEGUARDS_OF_2000.iter().filter(|r| among(r.0, code)) {
+        out[*what as usize] = *level;
     }
     out
 }

@@ -146,8 +146,6 @@ pub struct AllyCall {
     pub reasons: Acceptance,
 }
 
-/// Forces stationed abroad in January 2000 that shaped alliances for decades.
-const OPENING_BASES: [(&str, &str); 3] = [("USA", "DEU"), ("USA", "GBR"), ("USA", "JPN")];
 pub(super) fn opening_bonds(content: &Content) -> Vec<AllianceBond> {
     let (Some(rules), Ok(day)) = (&content.strategy, content.start_day()) else {
         return vec![];
@@ -158,15 +156,17 @@ pub(super) fn opening_bonds(content: &Content) -> Vec<AllianceBond> {
         .filter(|r| r.pacts.contains(&Pact::Alliance))
         .map(|r| {
             let mut bond = AllianceBond::new(&r.a, &r.b, day);
-            for (guest, host) in OPENING_BASES {
-                let guest = CountryId(guest.into());
-                if bond.joins(&guest) && bond.other(&guest).0 == host {
+            for (guest, host) in BASES_ABROAD {
+                let guest = CountryId((*guest).into());
+                if bond.joins(&guest) && among(host, &bond.other(&guest).0) {
                     bond.bases.push(guest);
                 }
             }
-            // The treaty of 1960 binds one side to fight for the other.
-            if bond.a.0 == "JPN" && bond.b.0 == "USA" {
-                bond.terms = AllianceTerms::Guarantee { by: bond.b.clone() };
+            for (by, guarded) in GUARANTEES {
+                let by = CountryId((*by).into());
+                if bond.joins(&by) && bond.other(&by).0 == *guarded {
+                    bond.terms = AllianceTerms::Guarantee { by };
+                }
             }
             bond
         })
@@ -267,20 +267,32 @@ impl World {
     pub(in crate::strategy) fn base_readiness(&self, id: &CountryId) -> i32 {
         2 * (self.sc().bases_of(id).count() as i32).min(3)
     }
+    /// Alliances that give each country bases abroad, and that bring foreign soldiers to it.
+    pub(super) fn soldiers_abroad(&self) -> BTreeMap<CountryId, (i32, i32)> {
+        let mut count: BTreeMap<CountryId, (i32, i32)> = BTreeMap::new();
+        for b in self.sc().alliances.iter().filter(|b| !b.bases.is_empty()) {
+            for (i, guest) in b.bases.iter().enumerate() {
+                if !b.bases[..i].contains(guest) {
+                    count.entry(guest.clone()).or_default().0 += 1;
+                }
+            }
+            for (i, side) in [&b.a, &b.b].into_iter().enumerate() {
+                if (i == 0 || b.a != b.b) && b.bases.iter().any(|g| g != side) {
+                    count.entry(side.clone()).or_default().1 += 1;
+                }
+            }
+        }
+        count
+    }
     pub(super) fn alliance_effects(
         &self,
         id: &CountryId,
+        (abroad, hosted): (i32, i32),
         wanted: &mut Vec<(&'static str, EffectKind, i32)>,
     ) {
-        let abroad = (self.sc().bases_of(id).count() as i32).min(3);
+        let abroad = abroad.min(3);
         wanted.push(("Bases abroad", EffectKind::Combat, abroad));
         wanted.push(("Bases abroad", EffectKind::InfluenceGain, 2 * abroad));
-        let hosted = self
-            .sc()
-            .alliances
-            .iter()
-            .filter(|b| b.joins(id) && b.bases.iter().any(|g| g != id))
-            .count() as i32;
         wanted.push((
             "Allied soldiers stationed here",
             EffectKind::PublicMood,
@@ -348,6 +360,10 @@ impl World {
             );
         } else {
             add("No common threat".into(), -14);
+        }
+        // A defence treaty with many members outlives the threat it was signed against.
+        if let Some(o) = self.defence_treaty_of(x, y) {
+            add(format!("Both belong to {}", o.name), 16);
         }
         let shared = self
             .sc()

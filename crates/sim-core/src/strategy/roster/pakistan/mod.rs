@@ -138,11 +138,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::DefenceLaboratories, ResearchFocus::BorrowAndImprove],
         &["drip_irrigation", "unmanned_aircraft", "cheap_solar"],
         &["great_port", "power_spine", "seed_vault"]),
-    habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: true, new_reactors: true },
     credit: credit_of("PAK", 61, CreditSource::CentralGovernment, 50, 95, 330, 36, 440, BankMandate::Controlled),
     currency: currency_of("PAK", true, 340, CurrencySource::WorldBank),
     former_need: 8,
-    sells_energy: false,
 
     forces: KitForces {
         officers: Officers {
@@ -161,9 +159,8 @@ pub(super) static KIT: PowerKit = PowerKit {
             ("CHN", Terrain::Mountains, "The Karakoram front"),
             ("IRN", Terrain::Desert, "The Makran front"),
         ],
-        winter: false,
     },
-    nuclear: KitNuclear { force: Some(([2, 0, 2], 8)), civil: 40, treaty: false, test_ban: AccordStage::Outside, sheltered: false },
+    nuclear: KitNuclear { force: Some(([2, 0, 2], 8)), civil: 40, sheltered: false },
 
     interests: &[
         interest("PAK", InterestKind::Rival, 3, "New Delhi", "Three wars, a disputed border in Kashmir and nuclear tests on both sides in 1998.", &["IND"]),
