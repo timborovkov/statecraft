@@ -574,7 +574,7 @@ impl World {
             ("fuel_home_goal", home("fuel")),
             ("meat_home_goal", home("meat")),
             ("machine_tools_home_goal", home("machine_tools")),
-            ("mine_goal", (miners + (miners / 4).max(1)).to_string()),
+            ("mine_goal", (miners + (miners / 8).max(1)).to_string()),
             ("debt_goal", (debt - (debt / 20).max(4)).max(40).to_string()),
             ("thaw_goal", (cold + 35).clamp(-30, 5).to_string()),
             ("idle_goal", folk(FocusFolk::Idle)),
