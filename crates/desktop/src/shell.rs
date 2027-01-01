@@ -1534,9 +1534,9 @@ impl GameApp {
             return None;
         }
         let chart = area.height() > 640.0 && self.map.has_miniature();
-        let history = if self.tab == Tab::Overview { 26.0 } else { 0.0 };
+        let dates = if self.map.statistical() { 29.0 } else { 0.0 };
         let height = 107.0
-            + history
+            + dates
             + if chart {
                 map::MINIATURE_HEIGHT + 5.0
             } else {
@@ -1562,11 +1562,17 @@ impl GameApp {
                         self.map.miniature(ui);
                     }
                     self.map_modes(ui);
-                    self.map_tools(ui);
-                    if history {
-                        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                            self.history_buttons(ui);
-                        });
+                    ui.horizontal(|ui| {
+                        self.map_tools(ui);
+                        if history {
+                            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                                self.history_buttons(ui);
+                            });
+                        }
+                    });
+                    if self.map.statistical() {
+                        let world = self.world.as_ref();
+                        self.map.release_picker(ui, &self.content, world);
                     }
                 },
             );
@@ -1844,6 +1850,29 @@ mod tests {
         (app, ctx)
     }
     const WIDE: Vec2 = vec2(1600.0, 1000.0);
+
+    #[test]
+    fn the_map_desk_fits_at_every_size() {
+        let (mut app, ctx) = desk("KEN", Tab::Overview);
+        let content = app.content.clone();
+        let world = app.world.as_mut().unwrap();
+        world.advance(&content, DaySpan::new(30)).unwrap();
+        // The second size is the window of the first at 140%.
+        for size in [WIDE, WIDE / 1.4, vec2(960.0, 600.0)] {
+            frame(&mut app, &ctx, size, vec![]);
+            let words = frame(&mut app, &ctx, size, vec![]);
+            let (desk, _) = app.desk_rect(&ctx).unwrap();
+            for label in ["Map", "Find", "Back", "Forward"] {
+                assert!(
+                    place(&words, label).is_some_and(|p| desk.contains(p)),
+                    "{label}"
+                );
+            }
+            for (text, rect) in words.iter().filter(|(_, rect)| desk.contains(rect.min)) {
+                assert!(desk.contains_rect(*rect), "{text} is cut at {size}");
+            }
+        }
+    }
 
     #[test]
     fn advancing_to_a_date_starts_from_today() {

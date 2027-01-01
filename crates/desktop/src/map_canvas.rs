@@ -68,7 +68,7 @@ pub(super) struct State {
     pub field: Arc<OnceLock<field::Field>>,
     palette: Option<(String, Arc<Vec<[f32; 3]>>)>,
     lines: Option<Arc<Vec<usize>>>,
-    water: Option<crate::hydrology::ReferenceMatch>,
+    pub water: Option<crate::hydrology::ReferenceMatch>,
     hovered: Option<u16>,
     provinces: super::provinces::Cache,
     /// Front lines traced from the atlas.
@@ -2191,12 +2191,6 @@ impl WorldMap {
             let mut alive = !self.canvas.asleep;
             for (icon, name, about, on) in [
                 (
-                    "buildings",
-                    "Cities",
-                    "Show settlements when zoomed in.",
-                    &mut self.cities,
-                ),
-                (
                     "swap",
                     "Trade streams",
                     "The largest trade of the selected power, in every map mode.",
@@ -2382,27 +2376,15 @@ impl WorldMap {
     }
 
     /// Search and layer menus, for placing beside [`WorldMap::mode_bar`].
-    pub fn tools(
-        &mut self,
-        ui: &mut Ui,
-        content: &Content,
-        world: Option<&World>,
-        selected: &mut CountryId,
-    ) {
-        let dates = if self.layer.statistical() {
-            let view = world.and_then(|w| w.project(content, Viewer::Observer).ok());
-            ReportTime::dates(view.as_ref())
-        } else {
-            vec![]
-        };
-        ui.horizontal_wrapped(|ui| {
+    pub fn tools(&mut self, ui: &mut Ui, content: &Content, selected: &mut CountryId) {
+        ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing = Vec2::new(3.0, 4.0);
             ui.spacing_mut().button_padding = Vec2::new(5.0, 2.0);
             ui.style_mut()
                 .text_styles
                 .insert(egui::TextStyle::Button, theme::body(12.5));
             let atlas = self.reference.clone();
-            crate::persistent_menu(ui, "Map", |ui| {
+            crate::persistent_menu(ui, "Map", |ui, _| {
                 if ui.button("Show the whole world").clicked() {
                     self.focus(0.0, 20.0, 1.0);
                     ui.close();
@@ -2430,92 +2412,20 @@ impl WorldMap {
                     "Modern geography. Regions, roads and railways are not checked against 2000.",
                 );
             });
-            if let Some(atlas) = &atlas {
-                crate::persistent_menu(ui, "Find place", |ui| {
-                    self.place_search(ui, content, atlas, selected);
-                });
-            }
-            if let Some(id) = self
-                .administrative
-                .picker(ui, content, &mut self.division_query)
-                && let Some(d) = self.administrative.division(&id)
-            {
-                *selected = d.country.clone();
-                let bounds = d.focus_bounds;
-                self.frame_bounds(bounds);
-                self.select_country(selected);
-                self.selected_division = Some(id);
-                self.divisions = true;
-                self.canvas.water = None;
-            }
-            if let Some(water) = self.hydrology.picker(ui, &mut self.water_query) {
-                self.frame_bounds(water.bounds);
-                match water.kind {
-                    crate::hydrology::WaterKind::Lake => self.lakes = true,
-                    crate::hydrology::WaterKind::River => self.rivers = true,
-                }
-                self.canvas.water = Some(water);
-            }
-            if self.layer.statistical() {
-                self.report_time.picker(ui, &dates);
-            }
+            crate::persistent_menu(ui, "Find", |ui, opened| {
+                self.place_search(ui, content, atlas.as_deref(), selected, opened);
+            });
         });
     }
-    pub(super) fn place_search(
-        &mut self,
-        ui: &mut Ui,
-        content: &Content,
-        atlas: &Atlas,
-        selected: &mut CountryId,
-    ) {
-        use crate::names_2000::answers_to;
-        ui.add(egui::TextEdit::singleline(&mut self.reference_query).hint_text("Country or city"));
-        let query = self.reference_query.trim().to_lowercase();
-        egui::ScrollArea::vertical()
-            .max_height(240.0)
-            .show(ui, |ui| {
-                ui.set_min_width(220.0);
-                let mut found: Vec<_> = atlas
-                    .countries
-                    .iter()
-                    .filter(|c| {
-                        answers_to(&c.name, &c.later, &query) || c.code.to_lowercase() == query
-                    })
-                    .collect();
-                found.sort_by(|a, b| a.name.cmp(&b.name));
-                for c in found.into_iter().take(20) {
-                    if ui.button(&c.name).clicked() {
-                        self.reference_selection = Some(ReferenceSelection::Country(c.id.clone()));
-                        self.focus_code(&c.code);
-                        let id = CountryId(c.code.clone());
-                        if content.country(&id).is_some() {
-                            *selected = id;
-                        }
-                        ui.close();
-                    }
-                }
-                if query.len() >= 2 {
-                    for city in atlas
-                        .cities
-                        .iter()
-                        .filter(|c| answers_to(&c.name, &c.later, &query))
-                        .take(30)
-                    {
-                        let country = atlas
-                            .countries
-                            .iter()
-                            .find(|c| c.id == city.country)
-                            .map_or("", |c| c.name.as_str());
-                        if ui.button(format!("{} · {}", city.name, country)).clicked() {
-                            self.reference_selection =
-                                Some(ReferenceSelection::City(city.id.clone()));
-                            self.focus(city.position[0], city.position[1], 10.0);
-                            self.cities = true;
-                            ui.close();
-                        }
-                    }
-                }
-            });
+    /// The map is coloured by published figures, which have dates to choose from.
+    pub fn statistical(&self) -> bool {
+        self.layer.statistical()
+    }
+    /// Chooses the date of the published figures on the map.
+    pub fn release_picker(&mut self, ui: &mut Ui, content: &Content, world: Option<&World>) {
+        let view = world.and_then(|w| w.project(content, Viewer::Observer).ok());
+        let dates = ReportTime::dates(view.as_ref());
+        self.report_time.picker(ui, &dates);
     }
 
     /// Reference details for a chosen city, division or water feature, or a place without a
@@ -3090,12 +3000,7 @@ impl eframe::App for Preview {
                         ui.set_max_width(560.0);
                         ui.vertical(|ui| {
                             self.map.mode_bar(ui, &self.content);
-                            self.map.tools(
-                                ui,
-                                &self.content,
-                                self.world.as_ref(),
-                                &mut self.selected,
-                            );
+                            self.map.tools(ui, &self.content, &mut self.selected);
                         });
                     });
             });

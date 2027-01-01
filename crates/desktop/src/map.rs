@@ -8,6 +8,8 @@ mod cities;
 mod disputed;
 #[path = "map_field.rs"]
 pub(crate) mod field;
+#[path = "map_find.rs"]
+mod find;
 #[path = "map_labels.rs"]
 pub(crate) mod labels;
 #[path = "map_life.rs"]
@@ -401,7 +403,7 @@ pub struct WorldMap {
     tile_keys: Vec<crate::reference_atlas::TileKey>,
     diagnostic: std::sync::Arc<std::sync::Mutex<Option<String>>>,
     gpu: bool,
-    reference_query: String,
+    finder: find::Finder,
     benchmark: Option<presentation::Benchmark>,
     land: Vec<(Vec<[f32; 2]>, Vec<usize>)>,
     atlas: crate::geometry::Atlas,
@@ -469,7 +471,7 @@ impl WorldMap {
             tile_keys: Vec::new(),
             diagnostic: Default::default(),
             gpu: false,
-            reference_query: String::new(),
+            finder: find::Finder::default(),
             benchmark: None,
             cities: true,
             infrastructure: false,

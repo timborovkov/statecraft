@@ -1091,16 +1091,18 @@ const SMALLEST_WINDOW: Vec2 = Vec2::new(960.0, 600.0);
 fn crowds(monitor: Vec2) -> bool {
     monitor.x < WINDOW.x + 40.0 || monitor.y < WINDOW.y + 100.0
 }
-fn persistent_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui)) {
+/// `content` learns whether the menu has just opened.
+fn persistent_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui, bool)) {
     let response = ui.button(label);
     // Opening a menu must not leave its trigger owning Enter while an editor
     // inside the popup claims and confirms input in the same following frame.
-    if response.clicked() {
+    let opened = response.clicked();
+    if opened {
         response.surrender_focus();
     }
     egui::Popup::from_toggle_button_response(&response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(content);
+        .show(|ui| content(ui, opened));
 }
 fn main() -> eframe::Result {
     let mut args = std::env::args().skip(1);
@@ -3660,7 +3662,7 @@ mod interface_tests {
             render(&mut app, vec![]);
             render(&mut app, vec![]);
             assert!(!app.navigation.can_back());
-            click(&mut app, "Find division");
+            click(&mut app, "Find");
             let key = |key, modifiers| egui::Event::Key {
                 key,
                 physical_key: None,
@@ -3770,7 +3772,7 @@ mod interface_tests {
                 .iter()
                 .find_map(|shape| {
                     if let egui::Shape::Text(text) = &shape.shape {
-                        (text.galley.text() == "Find division")
+                        (text.galley.text() == "Find")
                             .then_some(text.pos + text.galley.size() / 2.0)
                     } else {
                         None
@@ -3855,8 +3857,7 @@ mod interface_tests {
             .iter()
             .find_map(|s| {
                 if let egui::Shape::Text(t) = &s.shape {
-                    (t.galley.text() == "Find lake / river")
-                        .then_some(t.pos + t.galley.size() / 2.0)
+                    (t.galley.text() == "Find").then_some(t.pos + t.galley.size() / 2.0)
                 } else {
                     None
                 }
@@ -3919,7 +3920,7 @@ mod interface_tests {
                 })
                 .unwrap_or_else(|| panic!("missing {label}"))
         };
-        let p = point(&output, "Find lake / river");
+        let p = point(&output, "Find");
         for (time, pressed) in [(0.5, true), (0.6, false)] {
             render(
                 &mut app,
@@ -3935,28 +3936,6 @@ mod interface_tests {
                 ],
             );
         }
-        render(&mut app, 0.7, vec![egui::Event::Text("river peace".into())]);
-        // The list above the button moves down once it has fewer results.
-        let output = render(&mut app, 0.75, vec![]);
-        let p = point(&output, "Clear");
-        for (time, pressed) in [(0.8, true), (0.9, false)] {
-            render(
-                &mut app,
-                time,
-                vec![
-                    egui::Event::PointerMoved(p),
-                    egui::Event::PointerButton {
-                        pos: p,
-                        button: egui::PointerButton::Primary,
-                        pressed,
-                        modifiers: egui::Modifiers::NONE,
-                    },
-                ],
-            );
-        }
-        render(&mut app, 1.0, vec![]);
-        let output = render(&mut app, 1.1, vec![]);
-        point(&output, "Matches: 39");
         assert!(ctx.egui_wants_keyboard_input());
         let output = render(
             &mut app,
@@ -3971,7 +3950,7 @@ mod interface_tests {
                 key(egui::Key::Enter, false),
             ],
         );
-        point(&output, "No matching physical reference features.");
+        point(&output, "Nothing of that name.");
         assert!(app.pending.is_none());
         assert_eq!(app.speed, 0);
         assert_eq!(app.world.as_ref().unwrap().hash(), before);

@@ -81,8 +81,7 @@ impl GameApp {
         self.map.mode_bar(ui, &self.content);
     }
     pub(crate) fn map_tools(&mut self, ui: &mut egui::Ui) {
-        self.map
-            .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
+        self.map.tools(ui, &self.content, &mut self.selected);
     }
     /// Key for the current map mode, in the lower left corner of the map.
     fn map_legend(&self, ctx: &egui::Context, area: egui::Rect) {

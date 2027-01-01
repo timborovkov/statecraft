@@ -117,7 +117,7 @@ impl WorldMap {
                 }
                 ui.separator();ui.checkbox(&mut self.cities,"Cities");
                 ui.checkbox(&mut self.infrastructure,"Reference infrastructure").on_hover_text("Modern generalised roads, railways and urban areas. Not verified for 2000; no simulation effects.");
-                crate::persistent_menu(ui, "Map",|ui|{
+                crate::persistent_menu(ui, "Map",|ui,_|{
                     if ui.button("Fit world").clicked(){self.focus(0.0,20.0,1.0);ui.close();}
                     if ui.button(format!("Focus {}",selected.0)).clicked() {self.focus_code(&selected.0);ui.close();}
                     if ui.button("Zoom −").clicked(){self.zoom_by(1.0/1.4);}
@@ -130,8 +130,8 @@ impl WorldMap {
                     ui.separator();ui.label("Made with Natural Earth · public domain");
                     ui.small("Modern reference geography; historical borders and infrastructure are not verified for 2000. Grey statistical fill means unknown. Search includes countries absent at this scale.");
                 });
-                crate::persistent_menu(ui,"Find place",|ui|{
-                    self.place_search(ui,content,&atlas,selected);
+                crate::persistent_menu(ui,"Find",|ui,opened|{
+                    self.place_search(ui,content,Some(&atlas),selected,opened);
                 });
                 if statistical{self.report_time.picker(ui,&dates);}
             });
