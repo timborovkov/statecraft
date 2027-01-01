@@ -809,6 +809,8 @@ fn every_playable_country_has_several_fitting_storylines() {
             for text in words_of(chain) {
                 let text = world.cast_words(&content, &d.id, Some(&cast), text);
                 assert!(!text.contains(['{', '}']), "{}: {text}", d.id.0);
+                // "the United States", and no bare name within a sentence.
+                assert_eq!(with_articles(&text), text, "{} in {}", chain.id, d.id.0);
             }
             told.push(chain.id);
             let so = &world.ledger(&d.id).unwrap().situations;

@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 /// Reads and saves exactly like the list inside.
 #[derive(Clone, Debug, Default)]
 pub struct Relations {
-    list: Vec<Relation>,
+    list: crate::Shared<Vec<Relation>>,
     /// Both codes of every entry as one number in the same order, or nothing when a code
     /// does not have three letters.
     index: OnceLock<Option<Vec<u64>>>,
@@ -18,6 +18,10 @@ fn pair(a: &CountryId, b: &CountryId) -> Option<u64> {
     Some(u64::from(a.letters()?) << 32 | u64::from(b.letters()?))
 }
 impl Relations {
+    #[cfg(test)]
+    pub(crate) fn shares_its_list_with(&self, other: &Self) -> bool {
+        self.list.is_the_same_as(&other.list)
+    }
     fn index(&self) -> Option<&[u64]> {
         let built = || self.list.iter().map(|r| pair(&r.a, &r.b)).collect();
         self.index.get_or_init(built).as_deref()
@@ -103,7 +107,7 @@ impl Eq for Relations {}
 impl From<Vec<Relation>> for Relations {
     fn from(list: Vec<Relation>) -> Self {
         Self {
-            list,
+            list: list.into(),
             index: OnceLock::new(),
         }
     }

@@ -545,14 +545,14 @@ impl Trouble {
         if let Some(m) = &self.matter {
             let them = name(content, self.other(me));
             let text = self.second_story(me, m).replace("{them}", &them);
-            return crate::strategy::with_articles(&text);
+            return with_articles(&text);
         }
         let text = match self.tale.as_deref().and_then(find_tale) {
             Some(t) => t.text,
             None => plain_tale(self.kind, self.side(me)),
         };
         let them = name(content, self.other(me));
-        crate::strategy::with_articles(&text.replace("{them}", &them))
+        with_articles(&text.replace("{them}", &them))
     }
 }
 impl Outcome {
@@ -634,6 +634,7 @@ impl World {
             ));
         }
         q.lines.extend(more);
+        q.lines = (q.lines.iter().map(|l| with_articles(l))).collect();
         Ok(q)
     }
     /// `chosen` is false when nobody decided and the free answer applies.
