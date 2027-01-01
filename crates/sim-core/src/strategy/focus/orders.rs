@@ -8,6 +8,9 @@ impl World {
         id: &CountryId,
         order: &FocusOrder,
     ) -> Result<Quote, String> {
+        if let FocusOrder::Agree { focus, set } = order {
+            return self.contract_terms(content, id, focus, *set);
+        }
         if let FocusOrder::Aim { aim, set } = order {
             return self.state_target_terms(content, id, *aim, *set);
         }
@@ -55,6 +58,9 @@ impl World {
                     ));
                 }
                 if left.is_none() {
+                    if let Some(why) = self.contract_stops(id, f) {
+                        return Err(why);
+                    }
                     let (influence, cash) = self.focus_price(id, f);
                     q.influence = influence;
                     q.cash = Money(-self.share_in_cash(content, id, -cash));
@@ -62,6 +68,9 @@ impl World {
                 q.days = Some(left.unwrap_or(f.days));
                 if left.is_none() && f.is_great() {
                     q.lines.extend(self.mandate_lines(id));
+                }
+                if left.is_none() {
+                    q.lines.extend(self.contract_lines(id, f));
                 }
                 rewards(&mut q.lines, f);
             }
@@ -155,7 +164,7 @@ impl World {
                 }
                 rewards(&mut q.lines, f);
             }
-            FocusOrder::Aim { .. } => {}
+            FocusOrder::Aim { .. } | FocusOrder::Agree { .. } => {}
             FocusOrder::Answer { letter, answer } => {
                 let (l, _) = self
                     .focus_desk(id)
@@ -215,6 +224,7 @@ impl World {
             }
             FocusOrder::Claim { focus } => self.focus_complete(content, id, focus),
             FocusOrder::Aim { aim, set } => self.state_target_apply(id, *aim, *set),
+            FocusOrder::Agree { focus, set } => self.contract_agree(content, id, focus, *set),
             FocusOrder::Answer { letter, answer } => {
                 self.focus_answer(content, id, *letter, *answer);
             }

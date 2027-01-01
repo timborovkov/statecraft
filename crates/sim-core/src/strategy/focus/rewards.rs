@@ -82,6 +82,8 @@ pub enum FocusReward {
     /// Investors abroad buy this percent of a kind of business, and take their part of its
     /// profits home from then on.
     Investors(&'static str, i32),
+    /// Trust between parties that govern together; elsewhere the legislature feels it.
+    Trust(i32),
     /// One of the commanding heights passes to the state, to loyal owners or to free ones.
     Height(Height, Holder),
     // Know-how and specialities join this list when the economy has them (#87, #88).
@@ -160,6 +162,7 @@ impl FocusReward {
             Self::Reserve(..) => "package",
             Self::Investors(..) => "briefcase",
             Self::Height(height, _) => height.icon(),
+            Self::Trust(_) => "handshake",
             Self::Skill(..) => "gear",
             Self::Project(_) => "hard_hat",
             Self::Tech(_) | Self::Research(_) => "atom",
@@ -447,6 +450,10 @@ impl World {
                 good_name(good)
             ),
             R::Height(height, to) => self.height_text(id, *height, *to),
+            R::Trust(v) if self.contract(id).is_some() => {
+                format!("{v:+} trust between the coalition partners").replace('-', "−")
+            }
+            R::Trust(v) => effect(EffectKind::LegislativeSupport, v / 2, None),
             R::Investors(kind, share) => {
                 let sum = self.focus_stake(id, kind, *share).2 / ECO_MILLION;
                 if sum == 0 {
@@ -707,6 +714,11 @@ impl World {
                 }
             }
             R::Reserve(good, days) => self.keep_reserve(id, good, *days),
+            R::Trust(v) => {
+                if !self.trust_moves(id, *v) {
+                    plain(self, EffectKind::LegislativeSupport, v / 2, None);
+                }
+            }
             R::Height(height, to) => {
                 if !self.height_give(id, *height, *to) {
                     return Later;

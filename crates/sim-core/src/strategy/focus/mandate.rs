@@ -109,7 +109,7 @@ impl World {
         let (influence, cash) = f.price();
         let mandate = self.mandate(id).filter(|_| f.is_great());
         let change = mandate.map_or(0, |m| m.votes_price() - m.ease());
-        (influence + change, cash)
+        (self.contract_price(id, f, influence + change), cash)
     }
     /// Why great work costs more or less than usual today.
     pub fn mandate_lines(&self, id: &CountryId) -> Vec<String> {

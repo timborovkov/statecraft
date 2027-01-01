@@ -1279,6 +1279,20 @@ fn buttons(
                 note(ui, line);
             }
         }
+        for line in world.contract_lines(&world.player, f) {
+            note(ui, line);
+        }
+        if let Some(c) = (world.contract(&world.player)).filter(|c| world.day < c.talks_end()) {
+            let set = !c.points.iter().any(|p| p == f.id);
+            let (label, icon) = if set {
+                ("Write into the coalition contract", "handshake")
+            } else {
+                ("Strike out of the coalition contract", "minus")
+            };
+            let focus = f.id.into();
+            let order = focus_order(FocusOrder::Agree { focus, set });
+            outcome = outcome.or(order_button(ui, content, world, order, label, icon));
+        }
     }
     outcome
 }

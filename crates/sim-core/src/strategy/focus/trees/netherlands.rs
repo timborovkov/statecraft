@@ -61,7 +61,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("nld_districts", STA, "Elected Premier and Districts", "map_pin", 200, "Elect the premier directly and members of parliament by district.").all(&["nld_1"]).not(&["nld_referendum", "nld_consensus"]).open(&[C::Elected])
             .gives(&[R::Law(S::SemiPresidentialRule), R::Law(S::OpenBallot), R::Gain(E::Administration, 4), R::Wing(Wing::Reform, 6)]),
         focus("nld_consensus", STA, "Government by Consultation", "handshake", 130, "Keep proportional elections and seek agreement with councils and unions.").all(&["nld_1"]).not(&["nld_referendum", "nld_districts"]).open(&[C::Elected])
-            .gives(&[R::Gain(E::LegislativeSupport, 8), R::Gain(E::InfluenceGain, 5), R::Party(-6), R::Group(G::CivilService, 5)]).lean(6),
+            .gives(&[R::Trust(16), R::Gain(E::InfluenceGain, 5), R::Party(-6), R::Group(G::CivilService, 5)]).lean(6),
         focus("nld_mayors", STA, "Elected Mayors", "buildings", 150, "Let residents elect the mayors whom the crown appoints today.").any(&["nld_referendum", "nld_districts", "nld_consensus"]).open(&[C::Elected])
             .gives(&[R::Law(S::ElectedCouncils), R::Legitimacy(4), R::Group(G::CivilService, -4), R::Unrest(-3)]),
         focus("nld_islands", STA, "Status of the Antilles", "sailboat", 140, "Offer each Caribbean island its own tie to the Kingdom and debt relief.").all(&["civil_service"])
