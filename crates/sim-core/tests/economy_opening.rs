@@ -285,3 +285,20 @@ fn small_markets_keep_what_everybody_needs() {
         assert!(met >= 60, "{code}: {met}% of its cotton after a quarter");
     }
 }
+
+/// Growth, costs and limits of debt are counted from the first day. If it showed the published
+/// output and not what this economy makes, a week would look like years of boom or slump.
+#[test]
+fn the_first_day_shows_what_the_first_week_makes() {
+    let mut e = opening().clone();
+    e.look_ahead();
+    let first = e.clone();
+    e.run_week();
+    for (code, l) in &e.lands {
+        let then = &first.lands[code].flows;
+        for (now, then) in [(l.flows.real, then.real), (l.flows.gdp, then.gdp)] {
+            let change = (now - then) * 1000 / then;
+            assert!(change.abs() <= 10, "{code}: {then} then {now}");
+        }
+    }
+}

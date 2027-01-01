@@ -75,13 +75,13 @@ impl EcoState {
         trial.build_week();
         trial.run_week();
         for (code, l) in &mut self.lands {
-            let (gdp, real) = (l.flows.gdp, l.flows.real);
+            // Output as well: growth is measured from what this economy makes, and not from the
+            // published figure, which the first week meets only roughly.
             l.flows = trial.lands[code].flows;
-            (l.flows.gdp, l.flows.real) = (gdp, real);
             // The savings of others pay for just the trade that the first week has, so no currency
             // needs to move on the first day, and lenders have some weeks of them in hand.
             let lent = l.flows.imports - l.flows.exports - l.flows.near - l.sent_home;
-            l.lending = eco_part(lent, 1_000_000, gdp.max(1));
+            l.lending = eco_part(lent, 1_000_000, l.flows.gdp.max(1));
             l.pool = l.pool.max(-lent * ECO_POOL_WEEKS / 2);
             // The Treasury holds eight weeks of what the state spends in that week.
             l.treasury = l.flows.outlays * 8;
