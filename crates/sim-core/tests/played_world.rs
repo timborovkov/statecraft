@@ -204,8 +204,9 @@ pub fn a_saved_campaign_goes_on(content: &Content, w: &World) {
     assert_eq!(copy.hash(), original.hash());
 }
 
-/// Six years in six worlds, because single worlds range from none to seven wars. The bounds are what the years around 2000 make believable:
-/// between one and five wars between states in six years, most of them among neighbours.
+/// Six years in six worlds, because single worlds range from none to seven wars. The bounds
+/// are what the years around 2000 make believable: on average between one and five wars
+/// between states in six years, most of them among neighbours.
 /// Nightly: about ten minutes a world.
 #[test]
 fn six_years_hold_a_few_wars_and_none_against_a_sheltered_state() {
