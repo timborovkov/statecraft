@@ -209,8 +209,30 @@ impl World {
                 p.holder.clone_from(code);
             }
         }
+        // Hardly any order moves an industry, so the sums are compared first.
+        const NOTHING: [i32; GOODS] = [0; GOODS];
+        let mut placed: BTreeMap<&str, [i32; GOODS]> = BTreeMap::new();
+        for (key, p) in &provinces.provinces {
+            if p.levels != NOTHING && province_profile(key).is_some() {
+                let sums = placed.entry(&p.holder).or_insert(NOTHING);
+                for (sum, level) in sums.iter_mut().zip(&p.levels) {
+                    *sum += level;
+                }
+            }
+        }
+        let moved: std::collections::BTreeSet<&str> = (state.industry.nations.iter())
+            .filter(|(id, n)| *placed.get(id.0.as_str()).unwrap_or(&NOTHING) != n.levels)
+            .map(|(id, _)| id.0.as_str())
+            .collect();
+        if moved.is_empty() {
+            self.st_mut().provinces = provinces;
+            return;
+        }
         let mut owned: BTreeMap<String, Vec<(i32, &mut Province)>> = BTreeMap::new();
         for (key, p) in &mut provinces.provinces {
+            if !moved.contains(p.holder.as_str()) {
+                continue;
+            }
             if let Some(profile) = province_profile(key) {
                 let own = owned.entry(p.holder.clone()).or_default();
                 own.push((profile.economy, p));
