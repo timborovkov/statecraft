@@ -1076,8 +1076,10 @@ fn a_storyline_shows_how_it_came_to_this_and_stays_in_the_chronicle() {
             }
             let words: Vec<_> = words.into_iter().map(|(t, _)| t).collect();
             expect(&words, &["How it came to this", "Binding Budget Rules"]);
-            // One reason is enough.
-            assert!(!words.iter().any(|t| t == "Why now"), "{words:?}");
+            // The past in one box, today's facts in the other, and nothing in both.
+            expect(&words, &["Why now"]);
+            let why = world.why_decision(&content, &open).unwrap();
+            assert!(card.so_far.iter().all(|m| !why.contains(&m.text)), "{why}");
             expect(&words, &[act.label(), &card.title]);
             for m in &card.so_far {
                 expect(&words, &[&theme::told(&m.text)]);
