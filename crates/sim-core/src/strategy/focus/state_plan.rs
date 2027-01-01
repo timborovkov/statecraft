@@ -179,6 +179,27 @@ impl World {
             _ => false,
         }
     }
+    /// Whether a state plan from a save can be used.
+    pub(super) fn state_plan_sound(&self, id: &CountryId) -> bool {
+        let Some(p) = self.state_plan(id) else {
+            return true;
+        };
+        let once = |list: Vec<StateAim>| {
+            list.len() <= STATE_TARGETS && list.iter().collect::<BTreeSet<_>>().len() == list.len()
+        };
+        p.begins < p.ends
+            && p.ends.units() - p.begins.units() <= 5 * 366
+            && once(p.draft.clone())
+            && once(p.targets.iter().map(|t| t.aim).collect())
+            && p.targets.iter().all(|t| {
+                let about_good = matches!(t.aim, StateAim::Industry | StateAim::Supply);
+                let known = |g: &String| eco_table().good(g).is_some();
+                t.good.is_some() == about_good
+                    && t.good.as_ref().is_none_or(known)
+                    && 0 < t.from
+                    && t.from < t.goal
+            })
+    }
     pub fn state_plan(&self, id: &CountryId) -> Option<&StatePlan> {
         self.focus_record(id)?.plan.as_ref()
     }
@@ -677,6 +698,79 @@ mod tests {
                 println!("PLAN {} {:?}", id.0, p);
             }
         }
+    }
+    /// Every aim pays the wing that asked for it when it is met, and the other when it is not.
+    #[test]
+    fn a_plan_is_judged_by_its_targets() {
+        let (content, mut world) = opening("LAO");
+        let me = world.player.clone();
+        world.advance(&content, DaySpan::new(12)).unwrap();
+        let weight = |w: &World, wing: Wing| {
+            let party = &w.countries[&me].ruling_party;
+            let factions = &w.polity(&me).party(party).unwrap().factions;
+            factions.iter().find(|f| f.wing == wing).unwrap().weight
+        };
+        for aim in [StateAim::Trade, StateAim::Living] {
+            for met in [true, false] {
+                let mut w = world.clone();
+                let mut target = w.state_target(&me, aim).unwrap();
+                let ends = CampaignDay::new(w.day.units() + 1);
+                let now = target.from;
+                (target.from, target.goal) = if met { (1, 2) } else { (now, now * 9) };
+                let begins = w.day;
+                let plan = w.focus_record_mut(&me).plan.as_mut().unwrap();
+                (plan.begins, plan.ends) = (begins, ends);
+                plan.targets = vec![target];
+                w.validate(&content).unwrap();
+                let before = aim.wings();
+                let was = [weight(&w, before.0), weight(&w, before.1)];
+                w.state_plan_judged(&content, &me);
+                let is = [weight(&w, before.0), weight(&w, before.1)];
+                assert_eq!(is[0] > was[0], met, "{aim:?}");
+                assert_eq!(is[1] > was[1], !met, "{aim:?}");
+                let check = |c| w.focus_check(&content, &me, &c).met;
+                assert_eq!(check(FocusCondition::Met(aim, 1)), met);
+                assert_eq!(check(FocusCondition::Missed(aim)), !met);
+                // The next plan begins on the same day and runs five years.
+                w.advance(&content, DaySpan::new(1)).unwrap();
+                let plan = w.state_plan(&me).unwrap();
+                assert_eq!(plan.begins, ends);
+                assert!(!plan.targets.is_empty());
+            }
+        }
+    }
+    /// A country that frees its economy loses the plan, and one that plans again remembers.
+    #[test]
+    fn a_plan_ends_with_the_planned_economy() {
+        let (content, mut world) = opening("LAO");
+        let me = world.player.clone();
+        world.advance(&content, DaySpan::new(400)).unwrap();
+        let burden = |w: &World| {
+            let list = &w.nation(&me).modifiers;
+            list.iter().any(|m| m.source == BURDEN)
+        };
+        assert!(!world.state_plan(&me).unwrap().targets.is_empty());
+        assert!(burden(&world));
+        let plan = world.focus_record_mut(&me).plan.as_mut().unwrap();
+        plan.met.insert(StateAim::Trade, 1);
+        let free = Statute::FreeMarket;
+        world
+            .polity_mut(&me)
+            .laws
+            .insert(LawCategory::Economy, free);
+        world.advance(&content, DaySpan::new(10)).unwrap();
+        assert!(world.state_targets(&me).is_empty());
+        assert!(!burden(&world));
+        let met = FocusCondition::Met(StateAim::Trade, 1);
+        assert!(world.focus_check(&content, &me, &met).met);
+        let command = Statute::CommandEconomy;
+        world
+            .polity_mut(&me)
+            .laws
+            .insert(LawCategory::Economy, command);
+        world.advance(&content, DaySpan::new(10)).unwrap();
+        let plan = world.state_plan(&me).unwrap();
+        assert!(plan.begins > world.day && plan.met[&StateAim::Trade] == 1);
     }
     #[test]
     fn planned_economies_and_no_others_set_targets() {

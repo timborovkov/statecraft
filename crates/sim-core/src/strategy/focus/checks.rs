@@ -1055,6 +1055,7 @@ fn large_plans_fork_early_in_every_arc() {
             plan.focuses.len(),
             "{id:?}: a focus stands nowhere or twice"
         );
+        assert!((120..=150).contains(&placed), "{id:?} has {placed} focuses");
         let missions = plan.focuses.iter().filter(|f| f.is_mission()).count();
         assert!(missions >= 8, "{id:?} has {missions} missions");
         let mut crossings = 0;

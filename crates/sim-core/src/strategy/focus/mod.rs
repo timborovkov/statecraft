@@ -30,6 +30,8 @@ mod part_checks;
 #[cfg(test)]
 mod reach;
 mod rewards;
+#[cfg(test)]
+mod roads;
 mod runtime;
 mod state_plan;
 mod trees;

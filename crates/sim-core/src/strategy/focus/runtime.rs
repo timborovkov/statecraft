@@ -534,7 +534,7 @@ impl World {
         let fail = |id: &CountryId| Err(format!("Invalid national focus state: {}", id.0));
         for (id, r) in &state.focuses.nations {
             // Before anything reads the plan: a damaged brief makes none.
-            if !self.focus_brief_sound(content, id) {
+            if !self.focus_brief_sound(content, id) || !self.state_plan_sound(id) {
                 return fail(id);
             }
             let (Some(n), Some(plan)) = (state.nations.get(id), self.focus_plan(id)) else {

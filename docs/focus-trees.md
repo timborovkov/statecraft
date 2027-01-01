@@ -180,6 +180,35 @@ The twelve plans from Spain to Kazakhstan have no dates. Their last chapter open
 number of finished focuses, some of it only in peace, at a level of prestige, trust or
 legitimacy, or under elections.
 
+## Large plans
+
+China is the first country with a large plan: 142 focuses. Such a plan is divided into six arcs instead of the five parts
+of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question, how
+far the market may go, decides which half of the later work is there at all.
+
+A large plan is data like every other (`FocusLarge` in `focus/mod.rs`): arcs with a name, a symbol and their
+focuses. The seven other great powers can get theirs in the same form. No condition or reward belongs to it alone.
+Some of its focuses wait for what the campaign brings: chips that another power refuses to sell, a target of the
+state plan that was met or missed, full squares.
+
+## State plans
+
+A government that steers its economy sets targets for five years. This holds for every country under a command economy, and for
+every ruling party that guides the market. In 2000 these are Belarus, China, Cuba, Eritrea, Iraq, Laos, Libya, North
+Korea, Syria, Turkmenistan, Uzbekistan and Vietnam. A country that changes its law on the economy gets or loses its plan.
+
+- Plans end with the years that end in 5 and 0. In the last year of a plan the next one is written.
+- A plan holds up to three targets. The third costs more influence. Officials choose if the government does not.
+- There are six kinds: sales abroad, heavy industry, self-supply, poorer provinces, science, standard of living. What
+  each asks for starts from the country's own figures and names its own goods.
+- A target asks something of the country for as long as it stands. If it is met, the wing of the party that wanted it gains. If it
+  is missed, the country loses prestige and the other wing gains.
+- Focuses can wait for a target that was met or missed. North Korea, Cuba and Vietnam have a mission of this kind,
+  and every country with the part "One party or one faith in power" can get one.
+
+The rule is in `focus/state_plan.rs` and names no country. The years are modelled on the calendar of several planned
+economies; what is asked, given and lost is game design.
+
 ## Mission chains
 
 A mission is reached in the economy, not by waiting. One mission of every chain has a time limit; if it is
