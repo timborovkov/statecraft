@@ -84,8 +84,8 @@ pub(super) const LIST: [FocusModule; 12] = [
             .gives(&[R::Loyalty(6), R::Unrest(-4), R::Group(G::Faith, -5), R::Group(G::Civic, -3)]),
         focus("me_channel", WOR, "News for a Whole Region", "television", 150, "A news channel from {capital} says what others leave out. Ambassadors are called in.").any(&["me_host", "me_bases"])
             .gives(&[R::Gain(E::InfluenceGain, 15), R::Region("@region", 5), R::Toward("@next", -8), R::Letter("me_minister", 400)]),
-        mission("me_calm", WOR, "A Summer Without Crisis", "peace", "World tension stays below thirty, the country is at peace, and the people approve: forty-five of a hundred.").any(&["me_host", "me_bases"])
-            .needs(&[C::TensionBelow(30), C::Peace, C::Approval(45)]).within(1800).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
+        mission("me_calm", WOR, "A Summer Without Crisis", "peace", "World tension is below sixty-five, the country is at peace, and the people approve: forty-five of a hundred.").any(&["me_host", "me_bases"])
+            .needs(&[C::TensionBelow(65), C::Peace, C::Approval(45)]).within(1800).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
     ], &[letter("me_minister", "{next_name} Protests Against a Broadcast", "A report has angered the government next door. It asks for an apology and for the journalist.", &[
         ("Apologise", &[R::Toward("@next", 12), R::Gain(E::Prestige, -2), R::Group(G::Civic, -5)]),
         ("Stand by the report", &[R::Toward("@next", -10), R::Gain(E::Prestige, 4), R::Group(G::Civic, 5)]),
