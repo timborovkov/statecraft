@@ -287,12 +287,11 @@ impl std::ops::Deref for SharedContent {
     }
 }
 impl Content {
-    /// Preserved governing starter for existing callers and compatibility fixtures.
+    /// A small world of government rules alone, for tests. Players get `grand_strategy_world`.
     pub fn bundled() -> Result<Self, String> {
         Self::governing_institutions_bundled()
     }
-    /// Recommended new campaigns combine the tested government, population,
-    /// production, consumption and business-finance systems. Old saves retain their pack.
+    /// The same with production, consumption and business finance, also for tests.
     pub fn recommended_bundled() -> Result<Self, String> {
         Self::business_finance_bundled()
     }
@@ -367,137 +366,11 @@ impl Content {
             "../../../data/initial-2000-governing-institutions.json"
         ))
     }
-    /// Live reference identities and generated executives; historical terms do not force campaign outcomes.
-    pub fn executive_identities_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-executive-identities.json"
-        ))
-    }
-    /// Authored statutory workflow; this does not claim historical legal accuracy.
-    pub fn legislation_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-statutory-authority.json"
-        ))
-    }
-    /// Preserved rules-24 starter before combined opening references and archived reviews.
-    pub fn stable_elections_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-stable-elections.json"
-        ))
-    }
     /// Statistical retention with preserved recent reviews and older annual sample summaries.
     pub fn statistical_history_bundled() -> Result<Self, String> {
         Self::from_json(include_str!(
             "../../../data/initial-2000-statistical-history.json"
         ))
-    }
-    /// Optional opening-only identity crosswalk; historical tenure coverage is incomplete.
-    pub fn bookmark_identities_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-bookmark-identities.json"
-        ))
-    }
-    /// Preserved rules-23 roster before party-ID election ordering.
-    pub fn programme_events_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-project-events.json"
-        ))
-    }
-    /// Preserved rules-22 roster before typed programme outcome links.
-    pub fn event_reference_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-event-references.json"
-        ))
-    }
-    /// Preserved rules-21 roster before stable event references.
-    pub fn reserve_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-national-reserves.json"
-        ))
-    }
-    /// Preserved rules-20 roster before national reserve contracts.
-    pub fn party_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-party-preferences.json"
-        ))
-    }
-    /// Preserved rules-18 roster before economic party preferences.
-    pub fn technology_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-technology-eligibility.json"
-        ))
-    }
-    /// Preserved rules-17 roster before programme technology prerequisites.
-    pub fn interest_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-interest-accrual.json"
-        ))
-    }
-    /// Preserved rules-16 roster before fractional interest accrual.
-    pub fn cash_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-cash-management.json"
-        ))
-    }
-    /// Preserved rules-15 roster before temporary national cash retention.
-    pub fn debt_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-debt-maturities.json"
-        ))
-    }
-    /// Preserved rules-14 roster before newly issued loans gained dated principal.
-    pub fn national_fiscal_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-fiscal-ai.json"))
-    }
-    /// Preserved rules-13 roster before national-balance fiscal AI reviews.
-    pub fn income_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-income-bands.json"))
-    }
-    /// Preserved rules-12 roster before progressive private-income withholding.
-    pub fn fiscal_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-fiscal-plans.json"))
-    }
-    /// Preserved rules-11 roster before combined fiscal proposals/calendar execution.
-    pub fn undertaking_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-undertakings.json"))
-    }
-    /// Preserved rules-10 roster before domestic delivery undertakings.
-    pub fn territorial_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-territorial.json"))
-    }
-    /// Preserved rules-8 roster before authored territorial government.
-    pub fn observed_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-observed.json"))
-    }
-    /// Preserved rules-8 roster before expanded population/GDP observations.
-    pub fn electoral_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-elections.json"))
-    }
-    /// Preserved rules-7 pack for campaigns begun before independent electoral mandates.
-    pub fn cabinet_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-cabinet.json"))
-    }
-    /// Preserved rules-6 pack for campaigns begun before ministerial appointments.
-    pub fn commitment_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-commitments.json"))
-    }
-    /// Preserved rules-5 pack for campaigns begun before policy lifecycle controls.
-    pub fn constitution_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-constitutions.json"
-        ))
-    }
-    /// Preserved rules-4 pack for campaigns begun before constitutional changes.
-    pub fn finance_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-finance.json"))
-    }
-    /// Preserved rules-3 pack for campaigns begun before financing authority.
-    pub fn market_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000-markets.json"))
-    }
-    /// Original rules-2 data is retained verbatim for existing campaigns.
-    pub fn classic_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!("../../../data/initial-2000.json"))
     }
     pub fn diplomacy_bundled() -> Result<Self, String> {
         Self::from_json(include_str!(
@@ -511,32 +384,7 @@ impl Content {
             Self::grand_strategy_bundled,
             Self::bundled,
             Self::diplomacy_bundled,
-            Self::legislation_bundled,
-            Self::executive_identities_bundled,
             Self::statistical_history_bundled,
-            Self::bookmark_identities_bundled,
-            Self::stable_elections_bundled,
-            Self::programme_events_bundled,
-            Self::event_reference_bundled,
-            Self::reserve_bundled,
-            Self::party_bundled,
-            Self::technology_bundled,
-            Self::interest_bundled,
-            Self::cash_bundled,
-            Self::debt_bundled,
-            Self::national_fiscal_bundled,
-            Self::income_bundled,
-            Self::fiscal_bundled,
-            Self::undertaking_bundled,
-            Self::territorial_bundled,
-            Self::observed_bundled,
-            Self::electoral_bundled,
-            Self::cabinet_bundled,
-            Self::commitment_bundled,
-            Self::constitution_bundled,
-            Self::finance_bundled,
-            Self::market_bundled,
-            Self::classic_bundled,
             Self::demographic_bundled,
             Self::social_memberships_bundled,
             Self::production_bundled,

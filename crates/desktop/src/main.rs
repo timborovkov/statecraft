@@ -490,18 +490,7 @@ impl GameApp {
                     self.map
                         .focus(home.longitude as f32, home.latitude as f32, 2.4);
                 }
-                self.status = match self.content.rules {
-                    2 => "Classic fixed-price campaign loaded. Simulation paused.",
-                    3 => "Relative-price campaign loaded. Simulation paused.",
-                    4 => "Institutional-financing campaign loaded. Simulation paused.",
-                    5 => "Constitutional-transition campaign loaded. Simulation paused.",
-                    6 => "Policy-lifecycle campaign loaded. Simulation paused.",
-                    7 => "Ministerial-appointment campaign loaded. Simulation paused.",
-                    8 => "Electoral-authority campaign loaded. Simulation paused.",
-                    9 => "Subnational-mandate campaign loaded. Simulation paused.",
-                    _ => "Campaign loaded. Simulation paused.",
-                }
-                .into();
+                self.status = "Campaign loaded. Simulation paused.".into();
                 self.recovery.clear();
             }
             Err(e) => {
@@ -2457,24 +2446,24 @@ mod interface_tests {
 
     #[test]
     fn saving_before_a_new_campaign_archives_exact_active_state_outside_backup_rotation() {
-        let classic = Content::classic_bundled().unwrap();
-        let mut old = World::new(&classic, CountryId("GBR".into()), 17).unwrap();
+        let earlier = Content::bundled().unwrap();
+        let mut old = World::new(&earlier, CountryId("GBR".into()), 17).unwrap();
         old.issue(
-            &classic,
+            &earlier,
             Action::Enact {
                 policy: "energy".into(),
                 value: 1,
             },
         )
         .unwrap();
-        old.advance(&classic, sim_core::DaySpan::new(31)).unwrap();
+        old.advance(&earlier, sim_core::DaySpan::new(31)).unwrap();
         let expected_old = old.hash();
         let dir =
             std::env::temp_dir().join(format!("statecraft-new-campaign-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let active_path = dir.join("current.json");
         let ctx = egui::Context::default();
-        let mut app = GameApp::from_context(&ctx, classic, settings::Preferences::default());
+        let mut app = GameApp::from_context(&ctx, earlier, settings::Preferences::default());
         app.world = Some(old);
         app.save_path = active_path.display().to_string();
         app.bundled_catalog = true;
@@ -2806,21 +2795,18 @@ mod interface_tests {
         }
     }
     #[test]
-    fn bundled_loading_keeps_classic_rules_and_explicit_pack_selection_stays_pinned() {
+    fn a_save_opens_with_its_own_world_unless_a_world_was_given() {
         let current = Content::bundled().unwrap();
-        let classic = Content::classic_bundled().unwrap();
-        let mut old_world = World::new(&classic, CountryId("GBR".into()), 17).unwrap();
+        let earlier = Content::statistical_history_bundled().unwrap();
+        let mut old_world = World::new(&earlier, CountryId("GBR".into()), 17).unwrap();
         old_world
-            .advance(&classic, sim_core::DaySpan::new(31))
+            .advance(&earlier, sim_core::DaySpan::new(31))
             .unwrap();
-        let mut header: serde_json::Value =
-            serde_json::from_slice(&persistence::encode(&old_world, &classic).unwrap()).unwrap();
-        header["schema"] = 2.into();
-        let original = serde_json::to_vec_pretty(&header).unwrap();
+        let original = persistence::encode(&old_world, &earlier).unwrap();
         let dir =
-            std::env::temp_dir().join(format!("statecraft-ui-classic-{}", std::process::id()));
+            std::env::temp_dir().join(format!("statecraft-ui-earlier-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("classic.json");
+        let path = dir.join("earlier.json");
         std::fs::write(&path, &original).unwrap();
         let ctx = egui::Context::default();
         let new_world = World::new(&current, CountryId("GBR".into()), 17).unwrap();
@@ -2836,20 +2822,42 @@ mod interface_tests {
         assert_eq!(std::fs::read(&path).unwrap(), original);
         app.bundled_catalog = true;
         app.load();
-        assert_eq!(app.content.hash(), classic.hash());
+        assert_eq!(app.content.hash(), earlier.hash());
         assert_eq!(app.world.as_ref().unwrap().hash(), old_world.hash());
-        assert_eq!(app.world.as_ref().unwrap().rules, 2);
-        assert!(app.status.contains("Classic fixed-price"));
+        assert!(app.status.contains("Campaign loaded"));
         assert_eq!(std::fs::read(&path).unwrap(), original);
         app.save();
-        assert_eq!(
-            std::fs::read(dir.join("classic.json.format-v2-1")).unwrap(),
-            original
-        );
         assert_eq!(
             persistence::load_bundled(&path).unwrap().1.hash(),
             old_world.hash()
         );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
+    fn a_save_of_a_world_that_is_gone_leaves_the_campaign_and_says_why() {
+        let current = Content::grand_strategy_world().unwrap();
+        let playing = World::new(&current, CountryId("KEN".into()), 17).unwrap();
+        let mut gone = Content::bundled().unwrap();
+        gone.id = "initial-2000-elections-v8".into();
+        let old = World::new(&gone, CountryId("BRA".into()), 17).unwrap();
+        let dir = std::env::temp_dir().join(format!("statecraft-ui-gone-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("old.json");
+        persistence::save(&path, &old, &gone).unwrap();
+        let original = std::fs::read(&path).unwrap();
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, current, settings::Preferences::default());
+        app.bundled_catalog = true;
+        app.world = Some(playing.clone());
+        app.save_path = path.display().to_string();
+        app.load();
+        assert!(
+            app.status.contains("another version of the game"),
+            "{}",
+            app.status
+        );
+        assert_eq!(app.world.as_ref().unwrap().hash(), playing.hash());
+        assert_eq!(std::fs::read(&path).unwrap(), original);
         std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]
@@ -3060,7 +3068,7 @@ mod interface_tests {
     }
     #[test]
     fn normal_foreign_institutions_do_not_expose_live_executive_profiles() {
-        let content = Content::executive_identities_bundled().unwrap();
+        let content = Content::bundled().unwrap();
         let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         for scale in [1.0, 1.4] {
             let ctx = egui::Context::default();
@@ -3313,7 +3321,7 @@ mod interface_tests {
     #[test]
     fn reference_records_search_confirmation_clear_and_back_preserve_world_and_input_at_two_scales()
     {
-        let content = Content::bookmark_identities_bundled().unwrap();
+        let content = Content::bundled().unwrap();
         let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         world.advance(&content, DaySpan::new(61)).unwrap();
         let before = persistence::encode(&world, &content).unwrap();
@@ -4168,7 +4176,7 @@ mod industry_loading_tests {
         for scale in [1., 1.4] {
             for older in [
                 Content::production_bundled().unwrap(),
-                Content::classic_bundled().unwrap(),
+                Content::bundled().unwrap(),
             ] {
                 for (selection, value, expected) in [
                     ("industry_construction", 1, "energy"),

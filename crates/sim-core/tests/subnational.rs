@@ -443,28 +443,29 @@ fn ai_uses_shared_costed_offers_and_earlier_campaigns_keep_their_published_check
             .any(|entry| entry.ai && matches!(entry.command.action, Action::RegionalOrder { .. }))
     );
     check(&w, &c);
-    let earlier = Content::cabinet_bundled().unwrap();
-    let mut old = World::new(&earlier, CountryId("GBR".into()), 17).unwrap();
+    let earlier =
+        Content::from_json(include_str!("../../../data/synthetic-cabinet-test.json")).unwrap();
+    let mut old = World::new(&earlier, CountryId("AUR".into()), 17).unwrap();
     old.issue(
         &earlier,
         Action::Appoint {
-            office: OfficeId("portfolio:GBR:supply".into()),
-            person: PersonId("generated:GBR:supply:professional".into()),
+            office: OfficeId("portfolio:AUR:supply".into()),
+            person: PersonId("generated:AUR:supply:professional".into()),
         },
     )
     .unwrap();
-    assert_eq!(old.hash(), 0x27b6cdc4d32c00b3);
+    assert_eq!(old.hash(), 0xcbbd2f60a9522a1c);
     assert!(
         old.issue(
             &earlier,
             Action::RegionalOrder {
-                region: region("GBR", "province"),
+                region: region("AUR", "province"),
                 kind: grant()
             }
         )
         .is_err()
     );
-    assert_eq!(old.hash(), 0x27b6cdc4d32c00b3);
+    assert_eq!(old.hash(), 0xcbbd2f60a9522a1c);
     persistence::replay(&old, &earlier).unwrap();
 }
 

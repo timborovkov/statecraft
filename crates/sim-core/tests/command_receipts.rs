@@ -2,7 +2,7 @@ use sim_core::*;
 
 #[test]
 fn receipts_identify_owned_outcomes_without_changing_published_state() {
-    let content = Content::programme_events_bundled().unwrap();
+    let content = Content::bundled().unwrap();
     let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
     let mut ordinary = world.clone();
     let action = Action::Enact {
@@ -45,7 +45,7 @@ fn receipts_identify_owned_outcomes_without_changing_published_state() {
     }
     assert_eq!(persistence::encode(&world, &content).unwrap(), bytes);
     world.advance(&content, sim_core::DaySpan::new(60)).unwrap();
-    assert_eq!(world.hash(), 0x8bf8784e005cff53);
+    assert_eq!(world.hash(), 0x7b01f4d12f6a0a5a);
     assert_eq!(world, persistence::replay(&world, &content).unwrap());
 }
 
@@ -94,8 +94,8 @@ fn failed_envelopes_return_no_receipt_and_preserve_bytes_and_allocators() {
 
 #[test]
 fn receipts_keep_legacy_outcomes_unreferenced_and_current_general_events_addressable() {
-    let legacy = Content::classic_bundled().unwrap();
-    let mut older = World::new(&legacy, CountryId("GBR".into()), 17).unwrap();
+    let legacy = Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
+    let mut older = World::new(&legacy, CountryId("AUR".into()), 17).unwrap();
     let mut ordinary = older.clone();
     let action = Action::Borrow { amount: Money(100) };
     ordinary.issue(&legacy, action.clone()).unwrap();

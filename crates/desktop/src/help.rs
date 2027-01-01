@@ -315,7 +315,8 @@ mod tests {
     use super::*;
     #[test]
     fn party_and_identity_search_preserves_loaded_reference_dates_labels_and_missingness() {
-        let preserved = Content::stable_elections_bundled().unwrap();
+        let mut preserved = Content::bundled().unwrap();
+        preserved.identities = None;
         let parties = bookmark_entries(&preserved);
         assert_eq!(parties.len(), 34);
         let french = parties
@@ -391,7 +392,7 @@ mod tests {
     }
     #[test]
     fn reference_destinations_follow_stable_keys_after_definition_reordering_and_label_changes() {
-        let mut content = Content::bookmark_identities_bundled().unwrap();
+        let mut content = Content::bundled().unwrap();
         content.countries.reverse();
         let catalogue = content.identities.as_mut().unwrap();
         catalogue.people.reverse();

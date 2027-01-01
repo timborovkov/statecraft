@@ -1979,7 +1979,7 @@ mod tests {
         assert!(app.tab == Tab::Politics);
         assert!(app.rail_tab(app.tab) == Tab::Factions);
         // Older campaigns have no Politics page, so Government keeps its own row.
-        let old = sim_core::Content::classic_bundled().unwrap();
+        let old = sim_core::Content::bundled().unwrap();
         let app = GameApp::from_context(&ctx, old, crate::settings::Preferences::default());
         assert!(app.rail_tab(Tab::Politics) == Tab::Politics);
         assert!(app.paired_tab(Tab::Politics).is_none());

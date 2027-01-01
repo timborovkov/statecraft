@@ -239,7 +239,7 @@ mod tests {
         let pack = Content::bundled().unwrap();
         let mut setup = Setup::new(&pack, &CountryId("BRA".into()), 17, false).unwrap();
         let seen = words(&mut setup, 1.);
-        assert!(seen.iter().any(|text| *text == pack.name), "{seen:?}");
+        assert!(seen.contains(&pack.name), "{seen:?}");
         assert!(seen.iter().any(|text| text == "What this world models"));
         let world = setup.prepare().unwrap();
         assert_eq!(world.content_hash, pack.hash());

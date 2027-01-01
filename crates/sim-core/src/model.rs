@@ -3,8 +3,7 @@ use crate::*;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-/// Preserved governing-starter rules used by Content::bundled. New clients
-/// select Content::recommended_bundled; each campaign retains its explicit rules.
+/// The rules of `Content::bundled`, the small world for tests. Each campaign keeps its own.
 pub const RULES_VERSION: u32 = 28;
 pub const MAX_DAY: u32 = 36_525;
 /// Money is in millions of constant-2000 USD-equivalent game credits.

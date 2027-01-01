@@ -161,7 +161,7 @@ fn withdrawal_and_refusal_release_only_unspent_cash_and_retain_drafting_costs() 
     );
 }
 #[test]
-fn statutory_pack_preserves_the_preceding_default_and_old_pending_world_hashes() {
+fn a_world_from_before_laws_keeps_its_pending_order_and_hash() {
     // Published rules-25 goldens remain an explicit compatibility fixture.
     let default = Content::statistical_history_bundled().unwrap();
     assert_eq!(default.hash(), 0x0a0defa128f0a947);
@@ -179,13 +179,6 @@ fn statutory_pack_preserves_the_preceding_default_and_old_pending_world_hashes()
     assert_eq!(world.hash(), 0x476bea2742f65dcd);
     assert!(world.player_country().legislation.is_none());
     assert_eq!(persistence::snapshot_schema(&world), 26);
-    let new = Content::legislation_bundled().unwrap();
-    assert_eq!(new.rules, 26);
-    assert_eq!(new.countries, default.countries);
-    assert_eq!(
-        Content::bundled_for_hash(new.hash()).unwrap().hash(),
-        new.hash()
-    );
     assert_eq!(persistence::replay(&world, &default).unwrap(), world);
 }
 
