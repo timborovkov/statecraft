@@ -190,8 +190,14 @@ fn added_countries_live_through_unattended_years() {
                 let s = w.strategy.as_ref().unwrap();
                 for (who, c) in &w.countries {
                     let gdp = content.country(who).unwrap().gdp.units();
+                    // A government that has led its people through a year of war may be hated.
+                    let long_war = s
+                        .wars
+                        .iter()
+                        .any(|x| x.leads(who) && w.day.units() - x.started.units() > 360);
+                    let least = if long_war { 10 } else { 25 };
                     assert!(
-                        (25..=80).contains(&c.approval),
+                        (least..=80).contains(&c.approval),
                         "{code}: {who:?} {}",
                         c.approval
                     );
