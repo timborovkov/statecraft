@@ -64,7 +64,7 @@ pub(super) const BRA: FocusLate = FocusLate {
             .gives(&[R::Project("desalination_works"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -30)]),
         focus("bra_slim_state", ECO, "Public Sector Reduction", "scales", 170, "Merge ministries and cut subsidies, against resistance from public staff.").any(&["bra_open_shop", "bra_clean_hands"]).not(&["bra_strong_state"]).needs(&[C::DebtAbove(70)])
             .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 8), R::Group(G::CivilService, -7), R::Unrest(4)]),
-        focus("bra_strong_state", ECO, "State Investment Plan", "hand_heart", 170, "Fund industry and employment through higher public borrowing.").any(&["bra_champions", "bra_1"]).not(&["bra_slim_state"]).needs(&[C::Any(&[C::UnrestAbove(25), C::Street(35)])])
+        focus("bra_strong_state", ECO, "State Investment Plan", "hand_heart", 170, "Fund industry and employment through higher public borrowing.").any(&["bra_champions", "bra_1"]).not(&["bra_slim_state"]).needs(&[C::Any(&[C::UnrestAbove(25), C::Street(28)])])
             .gives(&[R::Site("machine_works", P::Usual, 25), R::Group(G::Labour, 7), R::Gain(E::Cash, -45), R::Party(8)]),
         focus("bra_pix", ECO, "Instant Payment System", "device_mobile", 160, "Create a public network for immediate, low-cost bank transfers.").any(&["bra_slim_state", "bra_strong_state"]).needs(&[C::Finished(23)])
             .gives(&[R::Tech("electronic_government"), R::Spirit("bra_quick_money"), R::Group(G::Business, 4)]),

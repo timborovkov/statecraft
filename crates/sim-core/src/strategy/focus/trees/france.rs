@@ -118,13 +118,13 @@ const WORK_AND_PENSIONS: &[NationalFocus] = &[
     // Whoever governs the street.
     focus("fra_cradle", SOC, "Family and Childcare Policy", "heart", 130, "Extend public childcare and health services for families.").all(&["social_contract"])
         .gives(&[R::Law(S::UniversalCare), R::Gain(E::PublicMood, 1), R::Gain(E::Income, -6)]),
-    focus("fra_night_talks", SOC, "The Night of Grenelle", "chats", 60, "Unions and ministers sit until the coffee is gone. At five in the morning wages rise and everybody claims to have won.").all(&["social_contract"]).needs(&[C::Street(35)])
+    focus("fra_night_talks", SOC, "The Night of Grenelle", "chats", 60, "Unions and ministers sit until the coffee is gone. At five in the morning wages rise and everybody claims to have won.").all(&["social_contract"]).needs(&[C::Street(28)])
         .gives(&[R::Street(-45), R::Group(G::Labour, 6), R::Gain(E::Income, -7)]),
-    focus("fra_minimum_service", SOC, "A Train All the Same", "train", 120, "On strike days one train in three must run. It is so full that the strikers wave.").all(&["social_contract"]).needs(&[C::Any(&[C::Street(25), C::Finished(11)])])
+    focus("fra_minimum_service", SOC, "A Train All the Same", "train", 120, "On strike days one train in three must run. It is so full that the strikers wave.").all(&["social_contract"]).needs(&[C::Any(&[C::Street(20), C::Finished(11)])])
         .gives(&[R::Gain(E::Approval, 5), R::Gain(E::Administration, 2), R::Group(G::Labour, -8)]),
-    focus("fra_roundabouts", SOC, "National Public Debate", "chats", 160, "Hold local meetings on fuel prices, services and the cost of living.").any(&["fra_first_job", "fra_pensions", "fra_cradle"]).not(&["fra_hold_line"]).needs(&[C::Any(&[C::UnrestAbove(25), C::Street(45)])])
+    focus("fra_roundabouts", SOC, "National Public Debate", "chats", 160, "Hold local meetings on fuel prices, services and the cost of living.").any(&["fra_first_job", "fra_pensions", "fra_cradle"]).not(&["fra_hold_line"]).needs(&[C::Any(&[C::UnrestAbove(25), C::Street(36)])])
         .gives(&[R::Unrest(-9), R::Legitimacy(6), R::Gain(E::Cash, -30), R::Group(G::Professionals, 3), R::Street(-30)]),
-    focus("fra_hold_line", SOC, "Protest Control Plan", "shield_warning", 130, "Clear blocked roads and city centres by force, despite public criticism.").any(&["fra_pensions", "fra_minimum_service"]).not(&["fra_roundabouts"]).needs(&[C::Any(&[C::UnrestAbove(25), C::Street(45)])])
+    focus("fra_hold_line", SOC, "Protest Control Plan", "shield_warning", 130, "Clear blocked roads and city centres by force, despite public criticism.").any(&["fra_pensions", "fra_minimum_service"]).not(&["fra_roundabouts"]).needs(&[C::Any(&[C::UnrestAbove(25), C::Street(36)])])
         .gives(&[R::Law(S::Gendarmerie), R::Group(G::Security, 7), R::Unrest(6), R::Gain(E::Approval, -4), R::Street(-20)]),
     mission("fra_m_calm", SOC, "A Winter without a Strike", "peace", "Unrest stays below ten, and half of the people approve.").all(&["fra_cradle"])
         .needs(&[C::UnrestBelow(10), C::Approval(52), C::Finished(8)]).within(3000).gives(&[R::Gain(E::Production, 1), R::Gain(E::Income, 6)]),
