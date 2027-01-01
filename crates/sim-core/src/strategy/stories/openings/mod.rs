@@ -242,6 +242,23 @@ mod tests {
                 with_articles(&format!("{} {since}", row.lead)),
                 "{code}"
             );
+            // "the Netherlands" within a sentence, on this card and on those that follow.
+            let options = card.options.iter().flat_map(|o| {
+                let tags = o.tags.iter().map(|t| &t.text);
+                [&o.label, &o.text].into_iter().chain(tags)
+            });
+            let shown = [&card.title, &card.caption, &card.text]
+                .into_iter()
+                .chain(options)
+                .cloned();
+            let later = chain.steps.iter().flat_map(|s| {
+                let answers = s.choices.iter().flat_map(|c| [c.label, c.text]);
+                [s.title, s.text].into_iter().chain(answers)
+            });
+            let later = later.map(|text| w.story_words(&WORLD, &country.id, None, text));
+            for text in shown.chain(later) {
+                assert_eq!(with_articles(&text), text, "{code}");
+            }
             assert!(texts.insert(card.text), "{code} reads like another country");
             assert!(leads.insert(&row.lead), "{code}");
             assert!(chain.steps[0].text.starts_with("{scene}"), "{code}");
