@@ -75,12 +75,13 @@ impl World {
         if !self.may_gather(id) {
             return 0;
         }
+        use FocusReward as R;
         let Some(p) = self.politics_of(id) else {
             return 0;
         };
         let clout = p.clout();
         let mut heat = 0;
-        for r in f.rewards {
+        for r in f.rewards() {
             heat += match r {
                 R::Group(k, v) if gathers(*k) => {
                     let all = -v * clout[*k as usize] / USUAL_WEIGHT;
@@ -323,11 +324,12 @@ mod tests {
         let mut talk = start.clone();
         crowd(&mut talk);
         assert_eq!(source(&talk, SOURCE, EffectKind::Production), -2);
-        let order = |answer| StrategyAction::Focus(FocusOrder::Street { answer });
+        let order = |answer| crate::Action::Strategy {
+            action: StrategyAction::Focus(FocusOrder::Street { answer }),
+        };
         talk.nation_mut(&id).influence = 100 * 100;
         let before = talk.nation(&id).influence;
-        talk.command(&content, &id, &order(StreetAnswer::Talk))
-            .unwrap();
+        talk.issue(&content, order(StreetAnswer::Talk)).unwrap();
         assert!(talk.street(&id).unwrap().crowd.is_none());
         assert_eq!(source(&talk, SOURCE, EffectKind::Production), 0);
         assert_eq!(source(&talk, PROMISE, EffectKind::Income), -TALK_INCOME);
@@ -335,9 +337,7 @@ mod tests {
 
         let mut force = start.clone();
         crowd(&mut force);
-        force
-            .command(&content, &id, &order(StreetAnswer::Force))
-            .unwrap();
+        force.issue(&content, order(StreetAnswer::Force)).unwrap();
         let s = force.street(&id).unwrap();
         assert!(s.crowd.is_none() && s.pressure == STREET_FILLS / 2 && s.forced == 1);
 
