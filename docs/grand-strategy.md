@@ -48,20 +48,20 @@ All goals must hold at once, for ten years in total.
 | Ambition | Opens for a country that | Countries on 1 January 2000 | It asks for |
 |---|---|---|---|
 | **An End to the War** | fights a war or an uprising | 19, such as DR Congo and Colombia | No wars or uprisings, calm, legitimacy, supplies |
-| **Outlast the Embargo** | is under sanctions | 4: Cuba, Iran, Myanmar, North Korea | Full shops, approval, new trade partners, growth |
+| **Outlast the Embargo** | is under sanctions | 9, such as Cuba, Iran and Iraq | Full shops, approval, new trade partners, growth |
 | **Across the Divide** | shares a nation with another state | 4: both Koreas, China and Taiwan | Diplomats, treaties and a far better opinion on the other side, or one state together |
 | **Hold the Country Together** | has a region where many want self-rule | 47, such as Turkey, Canada and Britain | Every region kept, no movement near a majority, fewer remembered wrongs |
-| **Out of Poverty** | earns under $5,000 a head (at 2021 prices) | 61, such as Mali and Vietnam | Twice the output, enough food and power, a working administration |
-| **More Than One Export** | gets half its export money from one group of goods | 42, such as Saudi Arabia and Zambia | Half as many other plants again, growth, no debt spree |
-| **Keep the System Alive** | has no free elections | 54, such as China and North Korea | Legitimacy, a loyal inner circle, a settled succession, calm |
-| **Open the System** | has no free elections | the same 54 | Free elections without a coup or a collapse |
+| **Out of Poverty** | earns under $5,000 a head (at 2021 prices) | 62, such as Mali and Vietnam | Twice the output, enough food and power, a working administration |
+| **More Than One Export** | gets half its export money from one group of goods | 45, such as Saudi Arabia and Zambia | Half as many other plants again, growth, no debt spree |
+| **Keep the System Alive** | has no free elections | 55, such as China and North Korea | Legitimacy, a loyal inner circle, a settled succession, calm |
+| **Open the System** | has no free elections | the same 55 | Free elections without a coup or a collapse |
 | **Settle the Old Quarrel** | is a main party to a long dispute | 27, such as India, Pakistan and Ethiopia | Peace, treaties and a good opinion on the other side, and a dispute that does not boil over |
 | **Bring Back the Old Industries** | industrialised long ago and has weak industrial regions | 25, such as Poland, Belgium and the United States | Industry and roads there, content workers, no debt spree |
-| **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
-| **Between Two Capitals** | needs two great powers that disagree | 71, such as South Korea, Japan and Jordan | Both like you, treaties and pacts with each, prestige |
+| **Small and Independent** | has fewer than 5 million people | 66, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
+| **Between Two Capitals** | needs two great powers that disagree | 89, such as South Korea, Japan and Jordan | Both like you, treaties and pacts with each, prestige |
 | **A Seat at the Table** | is a candidate of an organisation | 34, such as Estonia (EU) and Vietnam (WTO) | Full membership and a state ready for it |
 | **Join the Rich Countries** | earns between $5,000 and $15,000 a head | 56, such as Brazil and Ecuador | Growth, administration, roads and power |
-| **Out of Debt** | owes at least 90% of GDP | 8, such as Italy and Lebanon | Debt down by two fifths without unrest |
+| **Out of Debt** | owes at least 90% of GDP | 32, such as Italy, Lebanon and Mozambique | Debt down by two fifths without unrest |
 | **Feed and Power the Country** | makes less than 70% of its own food or energy | 17, such as Japan and Israel | Own supply above its needs |
 | **Reach Every Region** | has regions far poorer than the rest | 97, such as Peru and Egypt | Industry, roads and content farmers there |
 | **A Country Growing Old** | has at least 13% of its people above 65 | 30, such as Japan and Uruguay | A pension system that pays for itself, enough workers |
