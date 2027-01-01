@@ -22,8 +22,8 @@ struct PlainFacts {
 struct OpeningCountry {
     provisions: BTreeMap<String, Provision>,
     entrenched: Vec<String>,
+    #[cfg(test)]
     source: String,
-    note: String,
     estimates: Estimates,
 }
 #[derive(Deserialize)]
@@ -81,13 +81,6 @@ pub(in crate::strategy) fn written_article(
 /// keeps its own.
 pub(in crate::strategy) fn term_of_a_president(id: &CountryId) -> bool {
     file().president_terms.contains(&id.0)
-}
-/// Where the opening articles of a country come from: a link and a remark.
-pub fn constitution_source(id: &CountryId) -> Option<(&'static str, &'static str)> {
-    file()
-        .countries
-        .get(&id.0)
-        .map(|c| (c.source.as_str(), c.note.as_str()))
 }
 impl Provision {
     /// Whether this value can exist under a system of rule.

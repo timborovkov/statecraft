@@ -384,9 +384,6 @@ impl OrgState {
                     .collect()
             })
     }
-    pub fn free_trade(&self, a: &str, b: &str) -> bool {
-        self.both(a, b, OrgArticle::FreeTrade)
-    }
 }
 impl StatecraftState {
     pub fn share_org(&self, a: &CountryId, b: &CountryId) -> bool {

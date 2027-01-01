@@ -70,11 +70,8 @@ impl GameApp {
             .country(&self.selected)
             .expect("selection")
             .clone();
+        // Before a campaign starts the map and the menu show a country.
         if self.world.is_none() {
-            self.opening_dossier(ui, &d);
-            if self.selected == d.id {
-                self.sources_and_notes(ui, &d);
-            }
             return;
         }
         if self.foreign_report(ui) {
@@ -238,91 +235,6 @@ impl GameApp {
                 });
             });
         });
-    }
-
-    fn opening_dossier(&mut self, ui: &mut egui::Ui, d: &CountryDefinition) {
-        self.country_header(ui, d);
-        cells(ui, 4, 172.0, |ui, index| {
-            let (icon, label, value) = match index {
-                0 => ("people", "Population", people(d.population.0)),
-                1 if output_is_estimated(&d.id.0) => (
-                    "coins",
-                    "Opening GDP, estimated",
-                    theme::money(d.gdp.units()),
-                ),
-                1 => ("coins", "Opening GDP", theme::money(d.gdp.units())),
-                2 => (
-                    "lightning",
-                    "Energy / food",
-                    format!("{}% / {}%", d.energy, d.food),
-                ),
-                _ => ("bank", "Tax administration", format!("{}%", d.capacity)),
-            };
-            figure(ui, icon, &value, label, PARCHMENT);
-        });
-        heading(ui, "Your first mandate");
-        ui.line(format!(
-            "By {}, meet food and energy needs at 90%, hold approval at 50%, clear unpaid bills and keep debt below opening GDP{}. You play on as the country through every election and change of leader.",
-            theme::long_date(self.content.review_day().expect("validated bookmark")),
-            if self
-                .content
-                .finance
-                .as_ref()
-                .is_some_and(|rules| rules.maturity_days.is_some())
-            {
-                ", with no overdue loans"
-            } else {
-                ""
-            }
-        ));
-        ui.fine(format!(
-            "{} Every kind of government has to build and pay for its policies.",
-            decision_rules(&d.government)
-        ));
-        egui::ComboBox::from_label("Scenario")
-            .selected_text(match self.scenario {
-                Scenario::Sandbox => "Sandbox",
-                Scenario::FiscalSupplyCrisis => "Fiscal and supply crisis",
-            })
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "Sandbox");
-                ui.selectable_value(
-                    &mut self.scenario,
-                    Scenario::FiscalSupplyCrisis,
-                    "Fiscal and supply crisis (authored)",
-                );
-            });
-        if self.scenario == Scenario::FiscalSupplyCrisis {
-            callout(
-                ui,
-                WARN,
-                "You start in trouble: food and energy at 40%, tax 10%, services 18%, welfare 12%, administration 60% and approval 20%. These figures are invented for the scenario.",
-            );
-        }
-        ui.horizontal(|ui| {
-            ui.label("World seed");
-            ui.add(egui::DragValue::new(&mut self.seed));
-        });
-        if theme::primary_button(ui, true, &with_articles(&format!("Begin as {} >", d.name)))
-            .clicked()
-        {
-            match World::new_scenario(&self.content, d.id.clone(), self.seed, self.scenario) {
-                Ok(w) => {
-                    self.world = Some(w);
-                    self.money = (d.gdp.units() / 100).max(1);
-                    self.status =
-                        "Your mandate has begun. Advance a day for the first report.".into();
-                }
-                Err(e) => self.status = e,
-            }
-        }
-        self.map.show(
-            ui,
-            &self.content,
-            self.world.as_ref(),
-            &mut self.selected,
-            (ui.available_height() * 0.48).clamp(200.0, 420.0),
-        );
     }
 
     /// Provenance and reference records, out of the way at the foot of a page.

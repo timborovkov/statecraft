@@ -21,7 +21,7 @@ pub use articles::*;
 pub use capacity::*;
 pub use crown::*;
 pub use culture::*;
-pub use opening::*;
+pub(in crate::strategy) use opening::*;
 pub use orders::*;
 pub use overhaul::*;
 pub(in crate::strategy) use tenure::*;

@@ -1,6 +1,6 @@
 //! Read-only summaries of routes and power for clients.
 use super::*;
-use crate::strategy::views::{name, target_name};
+use crate::strategy::views::target_name;
 
 /// How one country stands towards one passage.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -265,22 +265,5 @@ impl World {
             out.push((worst.label().to_string(), at_sea));
         }
         out
-    }
-    /// Who holds a passage, in words.
-    pub fn strait_keeper_text(&self, content: &Content, strait: Strait) -> String {
-        let who = self.strait_keepers(strait);
-        if who.is_empty() {
-            let shores: Vec<String> = strait
-                .info()
-                .shores
-                .iter()
-                .map(|c| target_name(content, c))
-                .collect();
-            return shores.join(", ");
-        }
-        who.iter()
-            .map(|c| name(content, c))
-            .collect::<Vec<_>>()
-            .join(", ")
     }
 }

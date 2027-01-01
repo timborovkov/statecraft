@@ -73,7 +73,7 @@ impl GameApp {
             }
             map::MapClick::None
             | map::MapClick::Reference(_)
-            | map::MapClick::City(_)
+            | map::MapClick::City
             | map::MapClick::Ocean => {}
         }
     }

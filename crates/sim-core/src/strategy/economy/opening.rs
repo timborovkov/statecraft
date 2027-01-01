@@ -93,13 +93,6 @@ struct Plan {
     wage: f64,
     taxes: [f64; 5],
     spend_public: f64,
-    lift: [f64; 3],
-    need_of: [f64; 3],
-    cheap: [f64; 3],
-    /// Value added by sector, published and as planned.
-    fit: [[f64; 3]; 2],
-    /// What homes would buy, and businesses use, of each good if nothing were fitted.
-    base_homes: Vec<f64>,
 }
 #[derive(Clone)]
 struct KindPlan {
@@ -207,7 +200,6 @@ fn plan(seed: &EcoLandSeed) -> Plan {
     let mut need_of = [1.0_f64; 3];
     // Where farm goods are cheap, a dollar buys more than a dollar's worth of tonnes.
     let mut cheap = [1.0_f64; 3];
-    let mut fit = [[0.0; 3]; 2];
     let mut cost = 1.0;
     let mut wear = 0.0;
     let head = {
@@ -388,7 +380,6 @@ fn plan(seed: &EcoLandSeed) -> Plan {
         for k in &kinds {
             made[t.kinds[k.kind].sector()] += value(k);
         }
-        fit = [[sector_added[0], sector_added[1], sector_added[2]], made];
         for s in 0..3 {
             let by = (sector_added[s] / made[s].max(1.0)).clamp(0.6, 1.6);
             lift[s] = (lift[s] * (1.0 + (by - 1.0) * 0.4)).clamp(0.4, 2.5);
@@ -511,11 +502,6 @@ fn plan(seed: &EcoLandSeed) -> Plan {
         wage,
         taxes,
         spend_public: taxes_all,
-        lift,
-        need_of,
-        cheap,
-        fit,
-        base_homes,
     }
 }
 /// How much of a kind of work a province draws, against its size.
@@ -618,115 +604,6 @@ pub fn eco_level_seeds(seeds: &[EcoLandSeed]) -> Vec<EcoLandSeed> {
         eco_join_seeds(&mut out, market, &members, inside);
     }
     out
-}
-/// What the plan of a country looks like, for whoever checks it.
-pub fn eco_plan_report(seed: &EcoLandSeed) -> String {
-    use std::fmt::Write as _;
-    let (t, p) = (eco_table(), plan(seed));
-    let mut s = String::new();
-    let _ = writeln!(
-        s,
-        "lift {:.2?} need {:.2?} cheap {:.2?} fit {:?}",
-        p.lift,
-        p.need_of,
-        p.cheap,
-        p.fit.map(|r| r.map(|v| (v / 1e9) as i64))
-    );
-    let _ = writeln!(
-        s,
-        "wage {:.0} cost {:.3} wear {:.0}M points {:.0}M taxes {:.3?}",
-        p.wage,
-        p.cost,
-        p.wear / M,
-        p.points / M,
-        p.taxes
-    );
-    for k in &p.kinds {
-        let info = &t.kinds[k.kind];
-        let g = info.main;
-        let r = info.recipe(k.method);
-        let made: f64 = r.out.iter().map(|o| o.1).sum::<i64>() as f64;
-        let uses: f64 = r.uses.iter().map(|(g, v)| *v as f64 * p.usage[*g]).sum();
-        let _ = write!(
-            s,
-            "{:18} out {:>9.0}M added {:.2} hands {:>10.0} {:?}",
-            info.id,
-            k.out / M,
-            1.0 - uses / made,
-            k.workers,
-            k.method
-        );
-        if g < ECO_GOODS {
-            let _ = write!(
-                s,
-                " homes {:>8.0} exp {:>7.0} ({}) imp {:>7.0} usage {:.2} taste {:.2} base {:.0} published {:?}",
-                p.homes[g] / M,
-                p.exports[g] / M,
-                seed.exports[g],
-                p.imports[g] / M,
-                p.usage[g],
-                p.taste[g],
-                p.base_homes[g] / M,
-                seed.output.get(&g)
-            );
-        }
-        s.push('\n');
-    }
-    s
-}
-/// World totals by good: made, bought by homes with and without fitting, and the average factors.
-pub fn eco_world_report(seeds: &[EcoLandSeed]) -> String {
-    use std::fmt::Write as _;
-    let t = eco_table();
-    let seeds = eco_level_seeds(seeds);
-    let plans: Vec<(i64, i64, Plan)> = seeds
-        .iter()
-        .map(|s| {
-            let people: i64 = s.places.iter().map(|p| p.people).sum();
-            (s.gdp * 1_000_000 / people.max(1), s.gdp, plan(s))
-        })
-        .collect();
-    let mut s = String::new();
-    for g in 0..ECO_GOODS {
-        let _ = write!(s, "{:14}", t.goods[g].id);
-        for rich in [true, false] {
-            let (mut out, mut homes, mut base, mut b2b, mut raw) = (0.0, 0.0, 0.0, 0.0, 0.0);
-            for (_, _, p) in plans.iter().filter(|p| (p.0 > 8000) == rich) {
-                for k in p.kinds.iter().filter(|k| k.out > 0.0) {
-                    let (info, r) = (&t.kinds[k.kind], t.kinds[k.kind].recipe(k.method));
-                    if info.main == g {
-                        out += k.out;
-                    }
-                    let of = r.uses.iter().find(|u| u.0 == g).map_or(0.0, |u| u.1 as f64);
-                    let level = if info.public() {
-                        r.uses
-                            .iter()
-                            .map(|(g, v)| *v as f64 * p.usage[*g])
-                            .sum::<f64>()
-                            + r.pay as f64 * p.wage
-                    } else {
-                        r.out.iter().map(|o| o.1).sum::<i64>() as f64
-                    };
-                    raw += k.out / level * of;
-                    b2b += k.out / level * of * p.usage[g];
-                }
-                homes += p.homes[g];
-                base += p.base_homes[g];
-            }
-            let _ = write!(
-                s,
-                " | out {:>7.1} homes {:>7.1} of {:>7.1} b2b {:>7.1} of {:>7.1} ({:>5.2})",
-                out / 1e9,
-                homes / 1e9,
-                base / 1e9,
-                b2b / 1e9,
-                raw / 1e9,
-                b2b / raw.max(1.0)
-            );
-        }
-        s.push('\n');
-    }
-    s
 }
 /// Share of what a business makes that its goods may cost on the first day.
 const WORTH_WORKING: f64 = 0.97;

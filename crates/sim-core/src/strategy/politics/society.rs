@@ -342,13 +342,6 @@ impl Cause {
     pub fn of_law(law: Statute) -> Option<Self> {
         Self::ALL.iter().copied().find(|c| c.laws().contains(&law))
     }
-    /// Whether money can soften it.
-    pub fn about_money(self) -> bool {
-        matches!(
-            self,
-            Self::Wages | Self::Prices | Self::Land | Self::Care | Self::Schooling
-        )
-    }
 }
 impl Current {
     /// Grows for the first third of its life, then slowly fades.

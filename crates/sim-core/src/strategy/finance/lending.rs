@@ -1,7 +1,6 @@
 //! Loans between governments, and the strings attached.
 use super::*;
 
-pub const FRIENDLY_LOAN_YEARS: u32 = 10;
 /// A country can forgive the same debtor once in this many days.
 pub(super) const FORGIVE_DAYS: u32 = 365;
 /// Opinion that a loan earns: a point for every half percent of the debtor's output, up to 6.

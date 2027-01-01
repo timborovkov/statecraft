@@ -85,7 +85,6 @@ use provinces::portion;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const STRATEGY_RULES: u32 = 42;
 /// One influence point is stored as 100 centi-points.
 pub const INFLUENCE_CAP: i32 = 40_000;
 /// Influence a government can hold before unused goodwill starts to fade.

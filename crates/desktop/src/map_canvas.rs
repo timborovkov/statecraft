@@ -30,7 +30,8 @@ pub enum MapClick {
     Province(String),
     /// Atlas feature without a government in the current rules.
     Reference(String),
-    City(CityRef),
+    /// A city of the reference map, shown in the browser of places.
+    City,
     /// A named city of a province of a power.
     Town {
         province: String,
@@ -43,16 +44,6 @@ pub enum MapClick {
         tab: crate::Tab,
     },
 }
-#[derive(Clone, Debug, PartialEq)]
-#[allow(dead_code)]
-pub struct CityRef {
-    pub name: String,
-    /// Government code the settlement is shown with.
-    pub country: String,
-    pub capital: bool,
-    pub position: [f32; 2],
-}
-
 /// Transient presentation state; none of it is saved or part of navigation history.
 #[derive(Clone, Default)]
 pub(super) struct State {
@@ -731,7 +722,6 @@ impl WorldMap {
         self.canvas.provinces.selected = id;
     }
     /// Frame a country, regional state or territory by atlas code, or a province.
-    #[allow(dead_code)]
     pub fn focus_code(&mut self, code: &str) {
         if sim_core::province_profile(code).is_some() {
             if let Some(bounds) = provinces::province_bounds(code) {
@@ -1117,12 +1107,7 @@ impl WorldMap {
         let id = CountryId(owner.code.clone());
         if let Some(city) = city {
             self.reference_selection = Some(ReferenceSelection::City(city.id.clone()));
-            return MapClick::City(CityRef {
-                name: city.name.clone(),
-                country: owner.code.clone(),
-                capital: city.capital,
-                position: city.position,
-            });
+            return MapClick::City;
         }
         self.reference_selection = Some(ReferenceSelection::Country(owner.id.clone()));
         if let Some((_, map)) = lands

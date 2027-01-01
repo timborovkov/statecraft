@@ -264,10 +264,6 @@ impl World {
         let last = org.members.len().div_ceil(4).min(all.len());
         last.checked_sub(1).map_or(0, |i| all[i])
     }
-    /// The country pays more into the common purse than it gets out.
-    pub fn org_pays(&self, content: &Content, org: &Organisation, code: &str) -> bool {
-        self.org_mass(content, code) >= self.org_payer_line(content, org)
-    }
     pub(super) fn org_open_government(&self, content: &Content, code: &str) -> bool {
         let id = CountryId(code.into());
         if self.countries.contains_key(&id) {

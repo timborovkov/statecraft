@@ -29,10 +29,6 @@ pub const GOOD: Color32 = Color32::from_rgb(52, 211, 153);
 pub const BAD: Color32 = Color32::from_rgb(248, 113, 113);
 pub const WARN: Color32 = Color32::from_rgb(251, 191, 36);
 pub const INFO: Color32 = Color32::from_rgb(56, 189, 248);
-/// Lower end of the accent gradient, and the dark ink set on it.
-#[allow(dead_code)]
-pub const EMBER: Color32 = Color32::from_rgb(154, 118, 46);
-#[allow(dead_code)]
 pub const ON_ACCENT: Color32 = Color32::from_rgb(14, 12, 8);
 /// Fill behind a chosen row or option.
 pub const CHOSEN: Color32 = Color32::from_rgb(38, 48, 68);
@@ -528,13 +524,7 @@ fn shadow_style(strength: f32) -> egui::Shadow {
         color: Color32::from_black_alpha((255.0 * strength) as u8),
     }
 }
-/// Soft drop shadow under a floating surface.
-#[allow(dead_code)]
-pub fn shadow(painter: &egui::Painter, rect: Rect, radius: f32, strength: f32) {
-    painter.add(shadow_style(strength).as_shape(rect, radius));
-}
 /// Coloured light that fades out sideways and downwards from a rounded top edge.
-#[allow(dead_code)]
 pub fn glow(painter: &egui::Painter, rect: Rect, color: Color32, strength: f32) {
     let lit = color.gamma_multiply(strength);
     let mut mesh = Mesh::default();

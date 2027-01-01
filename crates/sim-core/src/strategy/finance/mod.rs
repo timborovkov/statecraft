@@ -31,7 +31,6 @@ pub use currency::*;
 pub use data::*;
 pub use fund::*;
 pub use issue::*;
-pub use lending::*;
 pub use market::*;
 pub use money_orders::*;
 pub use orders::*;
@@ -42,6 +41,7 @@ pub use views::*;
 
 use super::views::{bps, gdp, name};
 use super::*;
+use lending::*;
 
 simple_enum!(
     /// How long the state borrows for.
