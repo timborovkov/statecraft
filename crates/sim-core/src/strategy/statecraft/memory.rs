@@ -542,6 +542,7 @@ mod tests {
                     amount: left,
                     left,
                     about: None,
+                    choice: false,
                 });
             }
             for id in 0..n as u64 % 4 {
