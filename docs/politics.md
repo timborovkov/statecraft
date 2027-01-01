@@ -183,6 +183,21 @@ Doing nothing has a price. A month without a national focus under way and withou
 
 A month of work makes up for three months of standstill, and a new government starts afresh. The rule is the same for every country; computer-led governments nearly always have work in hand. The amounts are original design values.
 
+## One structure for every choice
+
+Every choice, whatever the country, is described by the same parts: **what it gives**, **who loses by it**, **what is at risk** and **which door it closes**. A choice needs at least one of the last three, or a bill that hurts, and none may be the best in every situation. No rule below looks at a country's name. What differs between countries comes from what the rule reads:
+
+| Rule | What it reads | Test over all 174 playable countries |
+| --- | --- | --- |
+| [Price of a focus, law or card](focus-trees.md#for-contributors) | System of rule, the weight and wishes of each interest group, the supporters of the other road, the circle around a ruler nobody elects | `somebody_minds_every_choice_of_every_country`, `no_choice_of_any_country_is_best_in_every_situation` |
+| [Binding budget rule](public-finance.md) | Deficit, GDP, debt and whether the country is at war | `the_rule_binds_every_playable_country` |
+| [Promises](#promises) | Open focuses, prices, debt and unrest, the wings of the party or circle, allies and the state of the forces | `every_playable_country_can_give_its_word_and_pays_for_breaking_it` |
+| [Adviser's estimate](stories.md) | The true chance, and whether voters, an assembly or an inner circle decide | `an_adviser_speaks_to_the_ruler_who_asks` |
+| [Standstill](#standstill) | Months without work, and whether people vote | `every_playable_country_feels_a_standstill_in_its_own_way` |
+| [Bargaining](statecraft.md) | Which articles are worth most to the partner and can lawfully be given, its public debt, places where both have influence, and its opinion of you | `partners_bargain_with_every_playable_country` |
+
+The focuses and stories themselves are written content and may belong to one country. They use these parts and pass the same checks. The adviser test reads every answer under every system of rule instead of playing each country.
+
 ## Movements and unrest
 
 Unhappy groups start movements for a law they want, or against a bill they fear. Support says how many follow; radicalism says how far they will go. In a healthy democracy nobody campaigns for a law that takes freedoms away; that changes when legitimacy falls below 45. You can take up the demand, open talks for 120 days, or break the movement up. Breaking it up costs more legitimacy where the press is free.
