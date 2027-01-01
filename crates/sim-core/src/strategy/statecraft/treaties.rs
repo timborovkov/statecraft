@@ -7,8 +7,6 @@ pub const MAX_TREATIES: usize = 8;
 pub const TREATIES_PER_PAIR: usize = 2;
 /// A treaty can be renewed in its final months.
 pub const RENEWAL_DAYS: u32 = 180;
-/// Powers with energy to sell in 2000; others qualify by building capacity.
-const ENERGY_EXPORTERS: [&str; 6] = ["GBR", "IRN", "MMR", "RUS", "SAU", "ZAF"];
 
 /// One promise in a treaty, made by the government on whose side it is listed.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -367,12 +365,9 @@ impl World {
             A::Trade(t) => self.trade_article_legal(content, giver, taker, t)?,
             A::Nuclear(x) => self.nuclear_article_legal(content, giver, taker, x)?,
             A::EnergySupply => {
-                if !ENERGY_EXPORTERS.contains(&giver.0.as_str())
-                    && !power_kit(&giver.0).is_some_and(|k| k.sells_energy)
-                    && self.countries[giver].energy_capacity < 130
-                {
+                if !self.has_fuel_to_spare(giver) && self.countries[giver].energy_capacity < 130 {
                     return Err(format!(
-                        "{who} has no energy to spare (130 capacity needed)."
+                        "{who} has no energy to spare: it has to sell more oil, gas or coal than it buys, or reach a capacity of 130."
                     ));
                 }
             }

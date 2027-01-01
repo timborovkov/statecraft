@@ -30,7 +30,8 @@ causes and without a date. The pack itself is unchanged; see
   point for every three focuses finished or stories concluded). The calendar plays no part. The rest is a seeded roll, so the same story comes at a
   different time in another campaign, or not at all.
 - **The kind of country.** A story belongs to one country, to a kind of place, to a kind of society or to
-  anybody. Places are coasts, mountains, deserts, crops and neighbourhoods; a list names the countries.
+  anybody. Places are coasts, mountains, deserts, crops and neighbourhoods. Whether a country has a port or digs
+  coal is read from the campaign; for the rest a list names the countries.
   Societies are poor or rich, small or large, mostly rural, oil producers, monarchies, one-party states and
   so on, as the country is today, so a reform or a boom closes some stories and opens others. National
   stories weigh 8, local ones 7, those of a society 5 and general ones 2. A new story weighs four times as

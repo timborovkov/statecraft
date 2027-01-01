@@ -118,7 +118,7 @@ impl World {
             self.money_order(content, id, MoneyOrder::MoneyControls { on: false });
         }
         let wanted = if held { 700 } else { 400 };
-        if !self.currency_trusted(id)
+        if !self.currency_trusted(content, id)
             && cover < wanted
             && cash > size * 7 / 100
             && self.ai_chance(id, "reserves", 30)

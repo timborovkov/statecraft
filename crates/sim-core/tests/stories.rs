@@ -54,7 +54,8 @@ fn settle(world: &mut World, content: &Content) -> Vec<PendingDecision> {
 fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     let content = Content::grand_strategy_bundled().unwrap();
     let mut world = World::new(&content, id("CUB"), 2000).unwrap();
-    let mut days: Vec<u32> = vec![];
+    // Day of each card, and whether it is about a disaster or an epidemic.
+    let mut days: Vec<(u32, bool)> = vec![];
     let mut last: BTreeMap<String, u32> = BTreeMap::new();
     let mut decades: [BTreeSet<String>; 3] = Default::default();
     let mut saved = false;
@@ -81,11 +82,14 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
         }
         for d in settle(&mut world, &content) {
             let day = d.day.units();
-            if nature(&d.event) {
+            if d.waits() {
                 decades[(day / 3650).min(2) as usize].insert(d.event);
                 continue;
             }
-            if let Some(gap) = days.last().map(|x| day - x) {
+            // Nature has its own limit and does not hold up a story.
+            let emergency = nature(&d.event);
+            let before = days.iter().rev().find(|x| !x.1 && !emergency);
+            if let Some(gap) = before.map(|x| day - x.0) {
                 // Dated occasions of the pack may fall close to another card.
                 assert!(
                     gap >= STORY_GAP || story(&d.event).is_none(),
@@ -93,7 +97,7 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
                     d.event
                 );
             }
-            days.push(day);
+            days.push((day, emergency));
             if let Some(before) = last.insert(d.event.clone(), day) {
                 assert!(
                     day - before >= 5 * 365,
@@ -107,12 +111,19 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     }
     world.validate(&content).unwrap();
     assert!(saved, "no story had a second chapter");
-    for (i, from) in days.iter().enumerate() {
-        let year = days[i..].iter().take_while(|d| **d < from + 365).count();
+    for (i, (from, _)) in days.iter().enumerate() {
+        let year = || days[i..].iter().take_while(|d| d.0 < from + 365);
+        let urgent = year().filter(|d| d.1).count();
+        let paced = year().count() - urgent;
         // Four, and a dated occasion of the first years on top.
         assert!(
-            year <= STORY_YEARLY + 1,
-            "{year} cards in the year after day {from}"
+            paced <= STORY_YEARLY + 1,
+            "{paced} cards in the year after day {from}"
+        );
+        // A disaster does not wait for its turn, but a year full of them would drown the rest.
+        assert!(
+            urgent <= 3,
+            "{urgent} emergencies in the year after day {from}"
         );
     }
     for (i, d) in decades.iter().enumerate() {

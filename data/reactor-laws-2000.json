@@ -1,0 +1,15 @@
+{
+  "id": "reactor-laws-2000-v1",
+  "as_of": "2000-01-01",
+  "note": "Countries whose law, referendum or stated policy barred new nuclear power stations on 1 January 2000. Germany is left out: its coalition had agreed in 1998 to end nuclear power, but no act or settled agreement barred new stations before 2000. The Netherlands is left out because no general bar was found. A country that is not listed was not found to have a bar; it may never have considered one.",
+  "barred": [
+    { "code": "AUS", "by": "Australian Radiation Protection and Nuclear Safety Act 1998, section 10, and earlier acts of Victoria and New South Wales", "source": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/australia" },
+    { "code": "AUT", "by": "Act of 1978 after the Zwentendorf referendum, raised to constitutional rank in August 1999", "source": "https://cms.oecd-nea.org/upload/docs/application/pdf/2020-03/2016.01.07_federal_constitutional_act_for_a_nonnuclear_austria.pdf" },
+    { "code": "CHE", "by": "Ten-year moratorium on new stations, accepted by referendum in September 1990", "source": "https://world-nuclear.org/information-library/country-profiles/countries-o-s/switzerland" },
+    { "code": "DNK", "by": "Resolution of parliament of 1985", "source": "https://world-nuclear.org/information-library/country-profiles/countries-a-f/denmark" },
+    { "code": "ESP", "by": "Moratorium of the government of 1984, confirmed in 1994", "source": "https://world-nuclear.org/information-library/country-profiles/countries-o-s/spain" },
+    { "code": "IRL", "by": "Electricity Regulation Act 1999, section 18(6)", "source": "https://www.irishstatutebook.ie/1999/en/act/pub/0023/sec0018.html" },
+    { "code": "ITA", "by": "Referendum of November 1987 and the energy plan of 1988", "source": "https://world-nuclear.org/information-library/country-profiles/countries-g-n/italy" },
+    { "code": "SWE", "by": "Referendum of 1980 and the decision of parliament that followed", "source": "https://world-nuclear.org/information-library/country-profiles/countries-o-s/sweden" }
+  ]
+}

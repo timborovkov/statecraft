@@ -50,8 +50,6 @@ impl AccordStanding {
 pub const ACCORD_NOTICE_DAYS: u32 = 90;
 /// Days a whole arsenal takes to be taken apart under inspection.
 pub const DISARMAMENT_DAYS: u32 = 1080;
-/// The five powers the non-proliferation treaty recognises.
-pub const RECOGNISED_POWERS: [&str; 5] = ["CHN", "FRA", "GBR", "RUS", "USA"];
 /// Highest missile defence a treaty limit allows.
 pub const SHIELD_LIMIT: i32 = 8;
 

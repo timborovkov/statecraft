@@ -912,7 +912,7 @@ impl Polls {
                 let rival = world.party_name(content, me, second);
                 note(
                     ui,
-                    if a + b == 1000 {
+                    if !r.electors && a + b == 1000 {
                         format!(
                             "Second round: {} against {} for {rival}.",
                             share(*a),
@@ -1071,8 +1071,10 @@ fn countdown(ui: &mut Ui, world: &World, p: &Polity) {
                 ui,
                 match world.ballot_system(me) {
                     BallotSystem::FirstPastThePost => "First past the post: the leader in each district takes the seat. Small leads become large majorities.".to_string(),
-                    BallotSystem::Proportional => format!("Proportional: seats follow votes above {}%. Expect to need partners.", threshold(me) as f32 / 10.0),
-                    BallotSystem::Mixed => format!("Mixed: districts and party lists, with a {}% bar.", threshold(me) as f32 / 10.0),
+                    BallotSystem::Proportional if world.threshold(me) == 0 => "Proportional: every party gets its share of the seats. Expect to need partners.".into(),
+                    BallotSystem::Proportional => format!("Proportional: seats follow votes above {}%. Expect to need partners.", world.threshold(me) as f32 / 10.0),
+                    BallotSystem::Mixed if world.provision(me, Article::Seats) == Provision::BalancedLists => format!("Districts and lists: the lists even out the districts, above {}%.", world.threshold(me) as f32 / 10.0),
+                    BallotSystem::Mixed => format!("Mixed: districts and party lists, with a {}% bar.", world.threshold(me) as f32 / 10.0),
                     BallotSystem::TwoRound => "Two rounds: second choices decide.".to_string(),
                 },
             );
@@ -1433,7 +1435,7 @@ fn gathering(ui: &mut Ui, content: &Content, world: &World, p: &Polity) -> Optio
         .find(|c| c.office != ElectedOffice::Circle);
     let Some(vote) = vote else { return outcome };
     theme::section(ui, &contest_name(p, vote.office));
-    if world.appointed_house(me) {
+    if world.appoints(me, vote.office) {
         note(
             ui,
             format!(
@@ -1638,7 +1640,7 @@ pub(super) fn notices(world: &World, p: &Polity) -> Vec<(&'static str, Color32, 
         && let Some(c) = e.calendar.first()
         && days_left(world, c.day) <= GATHERING_DAYS
         // Appointments to an assembly nobody votes for need no preparation.
-        && (c.office == ElectedOffice::Circle || !world.appointed_house(&world.player))
+        && !world.appoints(&world.player, c.office)
     {
         found.push((
             "users_four",

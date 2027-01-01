@@ -49,11 +49,11 @@ fn known(a: &str, b: &str) -> Option<i32> {
     KNOWN.iter().find(|x| same(x)).map(|x| x.2)
 }
 fn open(code: &str) -> bool {
-    !was_closed(code) && !["CHN", "PRK", "SAU", "IRN", "PAK", "MMR"].contains(&code)
+    !was_closed(code) && !among(CLOSED_POWERS, code)
 }
 /// Opinion and pacts with another country, or `None` when nothing sets the pair apart
 /// from any two states of the world.
-fn bond(land: &Land, other: &str) -> Option<(i32, Vec<Pact>)> {
+fn bond(land: &Land, other: &str) -> Option<Bond> {
     let mut warmth = 8;
     let mut pacts = vec![];
     for (org, more, promise) in CIRCLES {
@@ -81,12 +81,33 @@ fn bond(land: &Land, other: &str) -> Option<(i32, Vec<Pact>)> {
     if story.is_some_and(|v| v < 0) {
         pacts.clear();
     }
+    if sanctions_of_2000(land.code, other).is_some() {
+        pacts = vec![Pact::Sanctions];
+    }
+    let near = near || lean.is_some() || story.is_some() || !pacts.is_empty() || warmth >= 26;
     // Permanent members of the Security Council have a mission nearly everywhere.
-    let council = ["USA", "GBR", "CHN"].contains(&other);
-    let heard =
-        council || near || lean.is_some() || story.is_some() || !pacts.is_empty() || warmth >= 26;
+    let heard = near || PERMANENT_MEMBERS.contains(&other);
     pacts.sort_unstable();
-    heard.then(|| (story.unwrap_or(warmth).clamp(-90, 78), pacts))
+    heard.then(|| Bond {
+        opinion: story.unwrap_or(warmth).clamp(-90, 78),
+        pacts,
+        mission: !near,
+    })
+}
+/// What a country and another begin with.
+struct Bond {
+    opinion: i32,
+    pacts: Vec<Pact>,
+    /// Nothing but the mission of a permanent member ties the two.
+    mission: bool,
+}
+/// Pairs known to each other only through the mission of a permanent member that the first
+/// edition of the world did not count.
+pub(super) fn later_missions(lands: &[Land]) -> Vec<(&'static str, &'static str)> {
+    let pairs = lands.iter().flat_map(|l| LATER_MISSIONS.map(|m| (l, m)));
+    let only = pairs.filter(|(l, m)| bond(l, m).is_some_and(|b| b.mission));
+    only.map(|(l, m)| if l.code < m { (l.code, m) } else { (m, l.code) })
+        .collect()
 }
 /// Pairs with the powers and hand-made countries, and with rows before this one.
 pub(super) fn relations(
@@ -98,8 +119,8 @@ pub(super) fn relations(
     let first = FIRST_POWERS.into_iter().chain(by_hand);
     let list = first.chain(lands[..i].iter().map(|l| l.code));
     let rows = list.filter_map(|other| {
-        let (opinion, pacts) = bond(land, other)?;
-        Some((other, opinion, hold(pacts)))
+        let b = bond(land, other)?;
+        Some((other, b.opinion, hold(b.pacts)))
     });
     hold(rows.collect())
 }
@@ -377,19 +398,10 @@ pub(super) fn forces(land: &Land, names: ([&'static str; 8], [&'static str; 12])
     use FormationKind as K;
     let spent = land.gdp * land.stat("military_permille") / 1000;
     let field = match land.region {
-        "southeast_asia" | "oceania" | "caribbean" => Terrain::Jungle,
-        "middle_east" | "north_africa" => Terrain::Desert,
-        "eurasia" => Terrain::Steppe,
         "south_asia" => Terrain::Mountains,
-        _ => Terrain::Plains,
+        region => usual_ground(region, ""),
     };
-    let steep = |code: &str| {
-        [
-            "CHE", "AUT", "NPL", "BTN", "TJK", "KGZ", "AFG", "GEO", "ARM", "BOL", "CHL", "PER",
-            "ECU", "COL", "ALB", "LSO", "ETH", "ERI", "RWA", "MKD", "BIH",
-        ]
-        .contains(&code)
-    };
+    let steep = |code: &str| among(STEEP, code);
     KitForces {
         officers: land.officers(names),
         army: if spent > 2_000 {
@@ -414,31 +426,20 @@ pub(super) fn forces(land: &Land, names: ([&'static str; 8], [&'static str; 12])
                 })
                 .collect(),
         ),
-        winter: matches!(land.region, "europe" | "eurasia" | "east_asia") && land.code != "MLT",
     }
 }
-/// Countries with power reactors at work on 1 January 2000.
+/// Size of the civil nuclear industry of a country with reactors at work, or 0.
 pub(super) fn reactors(code: &str) -> i32 {
-    match code {
-        "SWE" | "BEL" | "CHE" | "ESP" => 60,
-        "CZE" | "SVK" | "HUN" | "BGR" | "LTU" | "TWN" => 45,
-        "NLD" | "ROU" | "SVN" | "ARG" | "MEX" | "ARM" => 32,
-        "AUS" | "ISR" | "KAZ" => 24,
-        _ => 0,
-    }
+    let row = |r: &&(i32, &str)| r.1.split(' ').any(|c| c == code);
+    REACTORS.iter().find(row).map_or(0, |r| r.0)
 }
 pub(super) fn nuclear(land: &Land) -> KitNuclear {
+    let force = UNCONFIRMED_FORCES.iter().find(|f| f.0 == land.code);
     KitNuclear {
         // Never confirmed by its government; widely assumed abroad.
-        force: (land.code == "ISR").then_some(([1, 0, 2], 20)),
+        force: force.map(|f| (f.1, f.2)),
         civil: reactors(land.code).max(2 + 3 * land.wealth as i32),
-        treaty: land.code != "ISR",
-        test_ban: if land.region == "europe" && land.wealth >= 2 {
-            AccordStage::Member
-        } else {
-            AccordStage::Signed
-        },
-        sheltered: member("nato", land.code) || land.code == "AUS",
+        sheltered: member("nato", land.code) || PACIFIC_ALLIES.contains(&land.code),
     }
 }
 pub(super) fn provinces(land: &Land) -> &'static [KitProvince] {
