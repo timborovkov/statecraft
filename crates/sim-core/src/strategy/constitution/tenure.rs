@@ -232,6 +232,43 @@ mod tests {
         world.validate(&content).unwrap();
     }
     #[test]
+    fn a_bill_goes_on_when_the_house_it_waits_for_is_abolished() {
+        for code in ["USA", "GBR", "DEU", "BRA"] {
+            let (content, mut world, me) = campaign(code);
+            let now = world.polity(&me).law(Statute::FreePress.category());
+            let mut laws = Statute::ALL.iter().copied();
+            let law = laws
+                .find(|l| l.category() == Statute::FreePress.category() && *l != now)
+                .unwrap();
+            let next = CampaignDay::new(world.day.units() + 30);
+            let mut bill = Bill::new(law, world.day, next);
+            bill.phase = world.bill_route(&me, &bill).len() as u8 - 1;
+            world.polity_mut(&me).bill = Some(bill);
+            world.validate(&content).unwrap();
+            world.settle_amendment(&content, &me, Provision::OneHouse, AmendRoute::Regular);
+            assert_eq!(world.polity(&me).chambers.len(), 1, "{code}");
+            world.validate(&content).unwrap();
+        }
+    }
+    #[test]
+    fn an_advisory_council_becomes_the_upper_house() {
+        let (content, mut world, me) = campaign("EGY");
+        let council = world.polity(&me).chambers[1].clone();
+        assert_eq!(council.kind, ChamberKind::Consultative);
+        world.settle_amendment(&content, &me, Provision::EqualHouses, AmendRoute::Regular);
+        world.validate(&content).unwrap();
+        let houses = &world.polity(&me).chambers;
+        assert_eq!(houses.len(), 2);
+        assert_eq!(
+            (houses[1].kind, houses[1].power),
+            (ChamberKind::Upper, ChamberPower::Equal)
+        );
+        assert_eq!(
+            (&houses[1].name, &houses[1].benches),
+            (&council.name, &council.benches)
+        );
+    }
+    #[test]
     fn a_shorter_term_counts_from_the_next_vote() {
         let (content, mut world, me) = campaign("FRA");
         let office = ElectedOffice::Presidency;
