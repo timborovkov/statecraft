@@ -425,6 +425,33 @@ fn a_government_taken_over_in_play_has_its_cabinet_at_once() {
     assert_eq!(w.cabinet_table().unwrap().ministers.len(), 7);
     w.validate(&content).unwrap();
 }
+/// Stories come every day and the cabinet once a month, and still both get their turn.
+#[test]
+fn every_cabinet_is_heard_within_two_years() {
+    for player in ["CHN", "IND", "ZAF", "SAU"] {
+        let (content, mut w) = campaign(player);
+        let (mut cabinet, mut others) = (0, 0);
+        for _ in 0..730 {
+            w.advance(&content, DaySpan::new(1)).unwrap();
+            while let Some(d) = w.st().decisions.first().cloned() {
+                if is_cabinet_card(&d.event) {
+                    cabinet += 1;
+                } else {
+                    others += 1;
+                }
+                let action = StrategyAction::ResolveDecision {
+                    decision: d.id,
+                    option: 0,
+                };
+                w.issue(&content, Action::Strategy { action }).unwrap();
+            }
+        }
+        assert!(
+            cabinet >= 1 && others >= 2,
+            "{player}: {cabinet} and {others}"
+        );
+    }
+}
 /// The cabinet shares the four cards of a year with everything else that wants an answer.
 #[test]
 fn a_full_desk_gets_no_more_cabinet_cards() {
