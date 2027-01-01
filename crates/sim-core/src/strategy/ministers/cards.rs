@@ -136,6 +136,12 @@ impl World {
         self.table_mut().heard.push(plan.key.into());
         self.table_card(content, format!("{CARD}plan:{}", plan.key));
     }
+    /// Whether the cabinet has put nothing on the desk for this many days.
+    pub(in crate::strategy) fn cabinet_waits(&self, days: u32) -> bool {
+        let today = self.day.units();
+        self.cabinet_table()
+            .is_some_and(|t| (t.cards.iter()).all(|(_, d)| d.units() + days <= today))
+    }
     pub(super) fn read_lately(&self, event: &str) -> bool {
         let today = self.day.units();
         self.cabinet_table().is_some_and(|t| {

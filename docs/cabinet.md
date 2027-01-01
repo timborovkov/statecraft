@@ -54,7 +54,8 @@ About every 75 days, at the earliest, one matter reaches your desk:
 Every card says why it has come now: the ambition or loyalty behind it, and for a plan the situation of
 the country that it fits.
 
-The cabinet and the [stories](stories.md) share one desk with room for four cards a year. A plan or a
+The cabinet and the [stories](stories.md) share one desk with room for four cards a year. In a year without
+trouble the last place is kept for the cabinet until it has brought something. A plan or a
 quarrel waits for its turn. Who leaks or leaves does not: with a full desk it simply happens.
 
 No card comes back within five years. When a second minister leaves the same post, or the cabinet
