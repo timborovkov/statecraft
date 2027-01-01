@@ -785,6 +785,7 @@ fn no_answer_to_an_embassy_affair_is_free_or_always_best() {
                 host: host.clone(),
                 since: CampaignDay::new(0),
                 expires: CampaignDay::new(TROUBLE_DAYS),
+                cause: None,
             };
             let results = |a: &Answer| match a.gamble {
                 Some((_, good, bad)) => vec![counts(a, &good), counts(a, &bad)],
