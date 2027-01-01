@@ -60,6 +60,7 @@ mod opening_percentages;
 mod outlook;
 mod party_preferences;
 mod party_starter;
+mod pinned_world;
 mod policy_funding_plan;
 mod population_estimates;
 mod population_units;
