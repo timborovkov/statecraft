@@ -135,7 +135,7 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 | Country | Focuses | Main choices |
 |---|---|---|
 | United States | 150 | The surplus back, towards the debt or into works; a free or a guarded internet; open doors or a tariff; insurance or work; leading the world or coming home; more forces or fewer. |
-| Britain | 53 | The City or the workshops, open or counted borders, one parliament or several, Europe, Washington or neither. |
+| Britain | 124 | A light hand on the City or a watchman; workshops or cheap land; public hands or contracts; shared power or one parliament; closer to Europe or further away; Washington or a voice of its own. |
 | France | 127 | State champions or free firms; new reactors or the sun; share the work or work more; the republic's school or its faiths; a core of Europe or grandeur; old friends in Africa or a closed door. |
 | Germany | 139 | Shorter benefits or a guarantee; the large car makers or the small workshops; wind or Russian gas, and the atom in or out; lights in a few eastern cities or a bus to every village; deeper union or a tighter purse; civilian power or rearmament. |
 | Russia | 150 | Who owns oil and metals: the state, loyal tycoons or whoever bids most; pipes to Europe or to Asia; works kept running or closed; central rule or real federation; Europe or the near abroad; a mass army or a small one. |
@@ -182,13 +182,13 @@ legitimacy, or under elections.
 
 ## Large plans
 
-China (145 focuses), the United States, Russia and India (150 each), Germany (139), Japan (142) and France (127) have a large plan. Such a plan is
+China (145 focuses), the United States, Russia and India (150 each), Germany (139), Japan (142), France (127) and the United Kingdom (124) have a large plan. Such a plan is
 divided into six arcs instead of the five parts of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question decides
 which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for, in Russia who owns the country, in India whether the capital or the states set the pace, in Germany what work is worth, in Japan who pays for the
-bubble, in France whether the state or the firms lead.
+bubble, in France whether the state or the firms lead, in the United Kingdom how free the City is.
 
 A large plan is data like every other (`FocusLarge` in `focus/mod.rs`): arcs with a name, a symbol and their
-focuses. The United Kingdom can get theirs in the same form. No condition or reward belongs to it alone.
+focuses. No condition or reward belongs to it alone.
 Some of its focuses wait for what the campaign brings: chips that another power refuses to sell, a target of the
 state plan that was met or missed, full squares, a crash of prices, a majority in both houses.
 
@@ -294,6 +294,23 @@ The plans of France and Brazil and a part about too little work move the pressur
 much it heats the street, and the page of the national plan shows the pressure and the two answers. Where nobody may gather, the same
 reward changes unrest. The rule is in `focus/street.rs`. The figures are game design.
 
+## Two unions
+
+A country can belong to a close customs union and have a people at home that asks for self-rule. Then closeness to the one and unity of
+the other pull on each other. This is one rule for every such country: in January 2000 Belgium, Denmark, Finland, France, Italy, Spain
+and the United Kingdom.
+
+- Both scales run from 0 to 100. Closeness begins at 50. Unity begins lower where more peoples ask for self-rule.
+- The further a country goes from the middle, towards the union or away from it, the lower unity at home settles. It moves by one a month.
+- While unity is below 35, closeness drifts back to the middle: who quarrels at home is not heard abroad.
+- A close country has more income and weaker envoys, a distant one the opposite. A united country gains influence, a divided one loses
+  influence and public mood.
+- Who leaves the customs union is far away, whatever was said before. Without a people that asks for self-rule the rule ends.
+
+The plans of the United Kingdom, France and Spain and the part "A region that wants to leave" move the scales. Elsewhere the same rewards
+change the cohesion of the country's organisations and its legitimacy. The page of the national plan shows both scales and where unity is
+heading. The rule is in `focus/unions.rs`. The figures are game design.
+
 ## State plans
 
 A government that steers its economy sets targets for five years. This holds for every country under a command economy, and for
@@ -369,7 +386,7 @@ is: none is reached on the first day, some are close, others take a new industry
 The shares that missions ask for were set against the trade the game computes for the opening day. They are design,
 not statistics.
 
-## Eighteen countries: facts and design
+## Nineteen countries: facts and design
 
 These facts about the opening are used in the plans and have a source. Everything else in
 them, including what each path costs and brings, is authored. Nothing after 1 January
@@ -390,6 +407,7 @@ them, including what each path costs and brings, is authored. Nothing after 1 Ja
 | Germany | The Social Democrats and the Greens signed a coalition agreement on 20 October 1998. It wanted to end nuclear power. The German air force flew its first combat missions since the Second World War over Yugoslavia from 24 March 1999. The Bundestag first met in the rebuilt Reichstag on 19 April 1999. At the end of 1999 the state and industry agreed on a fund of about 10 billion marks for people who had been made to work in the war. Unemployment in the east was about twice as high as in the west. | [WISE](https://wiseinternational.org/book/export/html/2136), [Bundeswehr](https://www.bundeswehr.de/de/organisation/luftwaffe/aktuelles/erster-kampfeinsatz-der-luftwaffe-5763270), [Bundestag](https://www.bundestag.de/dokumente/textarchiv/1999-04-19-reichstag-631994), [Federal Archives](https://bundesarchiv.de/zwangsarbeit/leistungen/direktleistungen/leistungsprogramm/index.html.en), [Employment plan 2000](https://edz.bib.uni-mannheim.de/edz/pdf/2000/napde_en.pdf) |
 | Japan | The state put about 7.46 trillion yen of public money into 15 large banks in March 1999, after the Long-Term Credit Bank was taken over on 23 October 1998. The census of 2000 counted 945,090 people of working age fewer than in 1995, the first fall since the census began. North Korea fired a rocket over Japan on 31 August 1998, and the cabinet then decided to build its own satellites. An accident at the fuel works in Tokaimura on 30 September 1999 killed two workers. The first mass-produced hybrid car went on sale on 10 December 1997. | [Japan Times](https://www.japantimes.co.jp/news/1999/03/12/national/frc-approves-7-46-trillion-yen-bank-infusion), [Prime Minister's Office](https://japan.kantei.go.jp/souri/981023thogin.html), [Statistics Bureau](https://www.stat.go.jp/english/data/kokusei/2000/kihon1/00/03.html), [Arms Control Association](https://www.armscontrol.org/act/1998_08-09/nk1as98), [GlobalSecurity](https://www.globalsecurity.org/space/world/japan/imint-1.htm), [Wikipedia](https://en.wikipedia.org/wiki/Tokaimura_nuclear_accidents), [IEEE](https://ethw.org/Milestones:Toyota_Prius,_the_World's_First_Mass-Produced_Hybrid_Vehicle,_1997) |
 | France | The second law on working time of 19 January 2000 brought the 35-hour week to firms with more than 20 employees from 1 February 2000. Nuclear power stations made about 75 percent of the country's electricity in 1999, the highest share in the world. At the end of December 1999 two storms, Lothar and Martin, tore down forests and left 3.4 million customers without electricity. | [Eurofound](https://www.eurofound.europa.eu/en/resources/article/2000/law-35-hour-week-force), [IAEA](https://iaea.org/newscenter/pressreleases/nuclear-power-status-1999), [Wikipedia](https://en.wikipedia.org/wiki/Late_December_1999_European_storms) |
+| United Kingdom | The Scottish Parliament and the National Assembly for Wales took up their powers on 1 July 1999, the Northern Ireland Assembly on 2 December 1999. On 27 October 1997 the Chancellor set five economic tests for joining the euro. The Bank of England has set interest rates since May 1997, and on 1 June 1998 the supervision of banks went to the Financial Services Authority. North Sea oil production reached 137 million tonnes in 1999. | [UK Parliament](https://www.parliament.uk/about/how/role/relations-with-other-institutions/devolved/), [Northern Ireland Assembly](https://education.niassembly.gov.uk/activities/timeline/index.html), [Hansard](https://api.parliament.uk/historic-hansard/commons/1997/oct/27/economic-and-monetary-union), [Bank of England](https://www.bankofengland.co.uk/quarterly-bulletin/1998/q2/the-bank-of-england-act), [Digest of Energy Statistics](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1007130/DUKES_2021_Annexes_E_to_J.pdf) |
 | Russia | On 17 August 1998 the government devalued the rouble, stopped payments on domestic debt and declared a moratorium on foreign debt. The president resigned on 31 December 1999, and the prime minister became acting president until an election in March. A new movement close to the Kremlin had come second in the election of the State Duma on 19 December. Russia and Turkey had agreed on 15 December 1997 to lay a gas pipe under the Black Sea. | [1998 crisis](https://en.wikipedia.org/wiki/1998_Russian_financial_crisis), [PBS](https://www.pbs.org/newshour/politics/europe-july-dec99-yeltsin_12-31), [Meduza](https://meduza.io/en/feature/2020/01/02/before-putin), [Blue Stream](https://en.wikipedia.org/wiki/Blue_Stream) |
 | Vietnam | The Law on Enterprises took effect on 1 January 2000. A trade agreement with the United States was agreed in principle in July 1999. The land border treaty with China dates from 30 December 1999 (31 December in Chinese sources). A decree on grassroots democracy dates from 1998. Farmers in Thai Binh protested in 1997 against corrupt officials and heavy charges. | [Law 13/1999](https://vbpl.moj.gov.vn/TW/Pages/vbpqen-toanvan.aspx?ItemID=929), [CRS](https://www.everycrsreport.com/files/20000720_RL30416_88ac2a6356cf09283ea2d0b663eaa5df7ec84595.html), [IBRU](https://durham.ac.uk/research/institutes-and-centres/ibru-borders-research/maps-and-publications/publications/publications-catalogue/the-china-vietnam-border-delimitation-treaty-of-30-december-1999.php), [World Bank](https://documents1.worldbank.org/curated/zh/457071468762927100/pdf/313610VN0case1study01WDR20050bkgd0paper1.pdf), [Human Rights Watch](https://www.hrw.org/legacy/reports/1997/vietnm/Vietn97d.htm) |
 | Ethiopia | War with Eritrea had begun in May 1998, with nearly 250,000 soldiers on each side. Eritrea accepted the arrangements of the Organisation of African Unity of August 1999, while Ethiopia found them deficient. Article 39 of the constitution gives each people a right to leave. Drought had killed much of the livestock in the south-east by December 1999. | [Technical arrangements](https://pax.peaceagreements.org/agreements/554), [The New Humanitarian](https://www.thenewhumanitarian.org/report/11552/eritrea-ethiopia-%E2%80%9Ctechnical-arrangements%E2%80%9D-still-unacceptable-ethiopia), [War](https://en.wikipedia.org/wiki/Eritrean%E2%80%93Ethiopian_War), [Constitution](https://en.wikipedia.org/wiki/1995_Constitution_of_Ethiopia), [United Nations field report](https://www.africa.upenn.edu/Hornet/som1299.html) |
