@@ -482,7 +482,7 @@ pub(crate) fn alerts_origin(ctx: &egui::Context, map: Rect) -> Pos2 {
 /// The clock hangs below the bar where the window is wide enough for it.
 fn clock_size(ctx: &egui::Context) -> Vec2 {
     if ctx.content_rect().width() < 1100.0 {
-        vec2(374.0, TOP - 3.0)
+        vec2(420.0, TOP - 3.0)
     } else {
         vec2(302.0, 70.0)
     }
@@ -777,7 +777,7 @@ impl GameApp {
         if response.clicked() {
             open = Some(Tab::Politics);
         }
-        if started {
+        if started && ui.available_width() > 90.0 {
             let needs = report.energy_coverage.min(report.food_coverage);
             let response = resource(
                 ui,
@@ -888,7 +888,8 @@ impl GameApp {
                 let (date, response) =
                     ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
                 let text = theme::long_date(day);
-                let font = grand::shrink(ui.painter(), &text, 18.0, date.width() - 2.0);
+                let room = date.width() - 2.0;
+                let font = grand::snug(ui.painter(), &text, theme::display(18.0), 13.0, room);
                 let anchor = if tall {
                     (date.left_center(), Align2::LEFT_CENTER)
                 } else {
@@ -1917,7 +1918,7 @@ mod tests {
     const WIDE: Vec2 = vec2(1600.0, 1000.0);
 
     #[test]
-    fn the_map_desk_fits_at_every_size() {
+    fn the_map_desk_fits_and_the_date_stays_clear_of_the_figures() {
         let (mut app, ctx) = desk("KEN", Tab::Overview);
         let content = app.content.clone();
         let world = app.world.as_mut().unwrap();
@@ -1935,6 +1936,16 @@ mod tests {
             }
             for (text, rect) in words.iter().filter(|(_, rect)| desk.contains(rect.min)) {
                 assert!(desk.contains_rect(*rect), "{text} is cut at {size}");
+            }
+            let date = theme::long_date(app.world.as_ref().unwrap().day);
+            let (_, date) = words.iter().find(|(text, _)| *text == date).unwrap();
+            let figures = (words.iter())
+                .filter(|(text, rect)| {
+                    rect.max.y < TOP && text.contains(|c: char| c.is_ascii_digit())
+                })
+                .filter(|(_, rect)| rect != date);
+            for (text, rect) in figures {
+                assert!(!rect.intersects(*date), "{text} lies on the date at {size}");
             }
         }
     }
@@ -1990,6 +2001,38 @@ mod tests {
         app.target_date = "2000-01-21".into();
         click(&mut app, &ctx, WIDE, "Advance to date");
         assert!(app.pending.is_none() && app.status.contains("after today"));
+    }
+
+    #[test]
+    fn enter_picks_the_country_that_was_searched_for() {
+        let content = sim_core::Content::grand_strategy_world().unwrap();
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, content, crate::settings::Preferences::default());
+        for (typed, code) in [("ukr", "UKR"), ("niger", "NER"), ("nigeri", "NGA")] {
+            app.shell.find = typed.into();
+            let words = frame(&mut app, &ctx, WIDE, vec![]);
+            let at = (words.iter().find(|(text, _)| text == typed)).unwrap().1;
+            let press = |key| egui::Event::Key {
+                key,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            };
+            let pos = at.center();
+            for pressed in [true, false] {
+                let button = egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                let events = vec![egui::Event::PointerMoved(pos), button];
+                frame(&mut app, &ctx, WIDE, events);
+            }
+            frame(&mut app, &ctx, WIDE, vec![press(egui::Key::Enter)]);
+            assert_eq!(app.selected.0, code, "{typed}");
+        }
     }
 
     #[test]

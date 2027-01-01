@@ -579,6 +579,7 @@ impl GameApp {
             None
         };
         self.seed = new_game::fresh_seed();
+        self.shell.find.clear();
         self.scenario = world.scenario;
         self.selected = world.player.clone();
         self.content = setup.content.clone().into();
