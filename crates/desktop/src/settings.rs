@@ -20,6 +20,8 @@ pub struct Settings {
     pub pause_on_focus_loss: bool,
     /// Sums in the money of the country in play, not in US dollars.
     pub own_money: bool,
+    /// Names beside the icons of the page list. Unset, the width of the window decides.
+    pub page_names: Option<bool>,
     pub map: Comfort,
     pub sound: audio::Settings,
 }
@@ -33,6 +35,7 @@ impl Default for Settings {
             ui_scale: 1.0,
             pause_on_focus_loss: true,
             own_money: true,
+            page_names: None,
             map: Comfort::default(),
             sound: audio::Settings::default(),
         }
@@ -99,7 +102,7 @@ impl Settings {
     fn json(&self) -> Value {
         let s = &self.sound;
         let sound = json!({"master":s.master,"interface":s.interface,"events":s.events,"ambience":s.ambience,"mute":s.mute,"mute_in_background":s.mute_in_background});
-        json!({"version":1,"sound":sound,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss,"own_money":self.own_money,"map":self.map.json()})
+        json!({"version":1,"sound":sound,"pause":self.pause.name(),"save":self.save.name(),"load":self.load.name(),"next_event":self.next_event.name(),"ui_scale":self.ui_scale,"pause_on_focus_loss":self.pause_on_focus_loss,"own_money":self.own_money,"page_names":self.page_names,"map":self.map.json()})
     }
     fn parse(value: &Value) -> Result<Self, String> {
         if value["version"].as_u64() != Some(1) {
@@ -122,6 +125,7 @@ impl Settings {
                 .ok_or("Missing focus preference")?,
             // Files from before the choice existed lack it.
             own_money: value["own_money"].as_bool().unwrap_or(true),
+            page_names: value["page_names"].as_bool(),
             map: Comfort::parse(&value["map"])?,
             sound: sound(&value["sound"]),
         };
@@ -277,6 +281,15 @@ impl Preferences {
             if self.scale.is_none() && scale != self.active.ui_scale {
                 self.active.ui_scale = scale;
                 ui.ctx().set_zoom_factor(scale);
+            }
+        });
+        row(ui, "Page names beside their icons", |ui| {
+            for (names, label) in [
+                (Some(false), "Never"),
+                (Some(true), "Always"),
+                (None, "In wide windows"),
+            ] {
+                ui.selectable_value(&mut self.active.page_names, names, label);
             }
         });
         row(ui, "Pause when you switch windows", |ui| {
@@ -443,8 +456,9 @@ mod tests {
             frame(vec![]);
         };
         click(&mut preferences, "US dollars");
+        click(&mut preferences, "Never");
         let chosen = preferences.active.clone();
-        assert!(!chosen.own_money);
+        assert!(!chosen.own_money && chosen.page_names == Some(false));
         assert_eq!(Settings::parse(&chosen.json()).unwrap(), chosen);
         click(&mut preferences, "Restore defaults");
         assert_eq!(preferences.active, Settings::default());

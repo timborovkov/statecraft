@@ -17,6 +17,8 @@ const OUTLINER_WIDTH: f32 = 270.0;
 const EMBLEM: Vec2 = vec2(98.0, 84.0);
 const RAIL: f32 = 48.0;
 const RAIL_NAMED: f32 = 158.0;
+/// From this width the rail shows names unless the player decided otherwise.
+const RAIL_ROOM: f32 = 1200.0;
 const DESK_WIDTH: f32 = 316.0;
 /// Title plate and margins around the outliner's list.
 pub(crate) const OUTLINER_TRIM: f32 = 42.0;
@@ -35,8 +37,6 @@ pub struct Shell {
     /// Speed restored when the clock is resumed.
     pub resume: u32,
     pub outliner: bool,
-    /// Ministry names beside the icons of the rail.
-    pub rail_names: bool,
     /// Height of the nation card in the main menu, from last frame.
     pub card_height: f32,
     /// What the player typed to find a country in the main menu.
@@ -88,7 +88,6 @@ impl Default for Shell {
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,
-            rail_names: false,
             card_height: 560.0,
             find: String::new(),
             marks: Vec::new(),
@@ -1040,10 +1039,14 @@ impl GameApp {
         });
     }
 
-    pub(crate) fn rail_width(&self, _ctx: &egui::Context) -> f32 {
+    /// Whether the rail shows names beside its icons.
+    fn rail_names(&self, ctx: &egui::Context) -> bool {
+        (self.preferences.active.page_names).unwrap_or(ctx.content_rect().width() >= RAIL_ROOM)
+    }
+    pub(crate) fn rail_width(&self, ctx: &egui::Context) -> f32 {
         if self.world.is_none() {
             0.0
-        } else if self.shell.rail_names {
+        } else if self.rail_names(ctx) {
             RAIL_NAMED
         } else {
             RAIL
@@ -1130,21 +1133,28 @@ impl GameApp {
         if self.world.is_none() {
             return;
         }
-        let areas: Vec<(Color32, Vec<Tab>)> = AREAS
+        let areas: Vec<(&str, Color32, Vec<Tab>)> = AREAS
             .iter()
-            .map(|(_, color, tabs)| {
-                let tabs = tabs.iter().copied().filter(|tab| self.tab_offered(*tab));
-                (*color, tabs.collect())
+            .map(|(name, color, tabs)| {
+                let tabs = (tabs.iter().copied()).filter(|tab| self.tab_offered(*tab));
+                (*name, *color, tabs.collect())
             })
+            .filter(|(_, _, tabs): &(_, _, Vec<_>)| !tabs.is_empty())
             .collect();
-        let rows: usize = areas.iter().map(|a| a.1.len()).sum();
+        let rows: usize = areas.iter().map(|a| a.2.len()).sum();
+        let named = self.rail_names(ctx);
         let area = self.free_rect(ctx);
         let rect = Rect::from_min_size(area.min, vec2(self.rail_width(ctx), area.height()));
         // Under the emblem, above the switch at the foot.
         let head = EMBLEM.y - TOP + 4.0;
         let foot = 28.0;
-        let gap = if area.height() < 620.0 { 5.0 } else { 11.0 };
-        let row = ((area.height() - head - foot - 5.0 * gap) / rows as f32).clamp(18.0, 40.0);
+        let gap = match named {
+            true => 18.0,
+            false if area.height() < 620.0 => 5.0,
+            false => 11.0,
+        };
+        let gaps = (areas.len() - 1) as f32 * gap;
+        let row = ((area.height() - head - foot - gaps) / rows as f32).clamp(18.0, 40.0);
         ground(ctx, "ministry_rail", rect, |ui| {
             let p = ui.painter();
             material::cast(p, rect);
@@ -1167,12 +1177,24 @@ impl GameApp {
             );
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 ui.spacing_mut().item_spacing = Vec2::ZERO;
-                for (index, (color, tabs)) in areas.into_iter().enumerate() {
+                for (index, (name, color, tabs)) in areas.into_iter().enumerate() {
                     if index > 0 {
                         let (space, _) =
                             ui.allocate_exact_size(vec2(ui.available_width(), gap), Sense::hover());
+                        let mut line = space.shrink2(vec2(9.0, 0.0));
+                        if named {
+                            // The name of the area, with the line running on from it.
+                            let words = ui.painter().text(
+                                space.left_center() + vec2(12.0, 0.0),
+                                Align2::LEFT_CENTER,
+                                name,
+                                theme::bold(11.5),
+                                color.lerp_to_gamma(MUTED, 0.3),
+                            );
+                            line.min.x = words.right() + 7.0;
+                        }
                         let y = space.center().y.round();
-                        let line = space.shrink2(vec2(9.0, 0.0)).x_range();
+                        let line = line.x_range();
                         ui.painter()
                             .hline(line, y - 0.5, Stroke::new(1.0_f32, material::SEAM));
                         ui.painter().hline(
@@ -1182,7 +1204,7 @@ impl GameApp {
                         );
                     }
                     for tab in tabs {
-                        if self.rail_row(ui, tab, row) {
+                        if self.rail_row(ui, tab, row, named) {
                             self.open_ministry(tab);
                         }
                     }
@@ -1192,28 +1214,39 @@ impl GameApp {
                 pos2(rect.left(), rect.bottom() - foot),
                 pos2(rect.right() - 3.0, rect.bottom()),
             );
-            let named = self.shell.rail_names;
             let response = ui.interact(switch, Id::unique("rail-names"), Sense::click());
             let hint = if named { "Icons only" } else { "Show names" };
             response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, hint));
             let hot = response.hovered() || response.has_focus();
+            let ink = if hot { BRASS_BRIGHT } else { MUTED };
+            let sign = pos2(rect.left() + RAIL / 2.0, switch.center().y);
             ui.painter().text(
-                switch.center(),
+                sign,
                 Align2::CENTER_CENTER,
                 theme::icon(if named { "caret_left" } else { "caret_right" }),
                 theme::icon_font(13.0),
-                if hot { BRASS_BRIGHT } else { MUTED },
+                ink,
             );
+            if named {
+                ui.painter().text(
+                    pos2(rect.left() + RAIL - 4.0, switch.center().y),
+                    Align2::LEFT_CENTER,
+                    hint,
+                    theme::body(12.5),
+                    ink,
+                );
+            }
             if response
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                 .on_hover_text(hint)
                 .clicked()
             {
-                self.shell.rail_names = !named;
+                self.preferences.active.page_names = Some(!named);
+                self.preferences.keep(self.audio.started());
             }
         });
     }
-    fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, height: f32) -> bool {
+    fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, height: f32, named: bool) -> bool {
         let (rect, response) =
             ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
         let label = tab_title(tab);
@@ -1264,7 +1297,7 @@ impl GameApp {
                 ink,
             );
         }
-        if self.shell.rail_names {
+        if named {
             p.text(
                 pos2(rect.left() + RAIL - 4.0, rect.center().y),
                 Align2::LEFT_CENTER,
@@ -1274,7 +1307,8 @@ impl GameApp {
             );
         }
         // A pennant marks a ministry that needs an answer.
-        if let Some((_, color)) = self.shell.marks.iter().find(|(t, _)| *t == tab) {
+        let marks = (self.shell.marks.iter()).filter(|(t, _)| *t == tab);
+        if let Some((_, color)) = marks.max_by_key(|(_, color)| *color == BAD) {
             let tip = pos2(at.x + 13.0, at.y - size * 0.5);
             p.add(Shape::convex_polygon(
                 vec![
@@ -1872,6 +1906,24 @@ mod tests {
                 assert!(desk.contains_rect(*rect), "{text} is cut at {size}");
             }
         }
+    }
+
+    #[test]
+    fn wide_windows_name_the_pages_and_the_choice_is_a_setting() {
+        let (mut app, ctx) = desk("CUB", Tab::Overview);
+        let words = frame(&mut app, &ctx, WIDE, vec![]);
+        for label in ["Home affairs", "Economy", "Abroad", "Treasury", "Politics"] {
+            assert!(place(&words, label).is_some(), "{label}");
+        }
+        let small = vec2(960.0, 600.0);
+        frame(&mut app, &ctx, small, vec![]);
+        let words = frame(&mut app, &ctx, small, vec![]);
+        assert!(place(&words, "Home affairs").is_none());
+        // The player's own choice holds at every size.
+        click(&mut app, &ctx, WIDE, "Icons only");
+        assert_eq!(app.preferences.active.page_names, Some(false));
+        let words = frame(&mut app, &ctx, WIDE, vec![]);
+        assert!(place(&words, "Home affairs").is_none());
     }
 
     #[test]
