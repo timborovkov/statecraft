@@ -683,10 +683,14 @@ fn loading_asks_only_when_progress_would_be_lost() {
 fn the_clock_stops_only_for_what_the_player_chose() {
     let mut world = later("DEU", 1);
     let mut watches: Vec<Watch> = [Stops::News, Stops::Danger, Stops::Answers, Stops::Never]
-        .map(|s| Watch::new(s, &world))
+        .map(|s| Watch::new(s, content(), &world))
         .into();
-    let mut halts =
-        |world: &World| -> Vec<bool> { watches.iter_mut().map(|w| w.halts(world)).collect() };
+    let mut halts = |world: &World| -> Vec<bool> {
+        watches
+            .iter_mut()
+            .map(|w| w.halts(content(), world))
+            .collect()
+    };
     world.events.clear();
     assert_eq!(halts(&world), [false; 4]);
     let me = world.player.clone();
@@ -700,6 +704,7 @@ fn the_clock_stops_only_for_what_the_player_chose() {
         event: "test".into(),
         day: world.day,
         expires: world.day,
+        cause: None,
     });
     assert_eq!(halts(&world), [false, true, true, false]);
     // A law passed is worth reading, not worth stopping for; the fall of the cabinet is both.
@@ -718,7 +723,7 @@ fn the_clock_stops_only_for_what_the_player_chose() {
         event.day = world.day;
         event.country = me.clone();
         event.important = true;
-        world.events = vec![event];
+        world.events = vec![event].into();
         assert_eq!(halts(&world), expected, "{text}");
     }
 }
@@ -764,12 +769,12 @@ fn every_map_mode_can_be_chosen_from_the_menu() {
 fn far_fewer_days_stop_the_clock_than_carry_important_news() {
     for code in ["GBR", "SAU"] {
         let mut world = World::new(content(), CountryId(code.into()), 3).unwrap();
-        let mut watches = [Stops::News, Stops::Danger].map(|s| Watch::new(s, &world));
+        let mut watches = [Stops::News, Stops::Danger].map(|s| Watch::new(s, content(), &world));
         let mut halts = [0, 0];
         for _ in 0..3 * 365 {
             world.advance(content(), DaySpan::new(1)).unwrap();
             for (n, w) in halts.iter_mut().zip(&mut watches) {
-                *n += i32::from(w.halts(&world));
+                *n += i32::from(w.halts(content(), &world));
             }
         }
         println!("{code}: {halts:?} stops in three years, all news and danger only");
