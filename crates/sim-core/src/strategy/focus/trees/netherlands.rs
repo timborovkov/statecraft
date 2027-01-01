@@ -81,8 +81,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Region("africa", 5), R::Region("southeast_asia", 3), R::Gain(E::Prestige, 5), R::Gain(E::Cash, -30)]).lean(4),
         focus("nld_surinam", WOR, "New Talks with Suriname", "chats", 130, "Resume cooperation with the former colony under agreed conditions.").any(&["nld_union", "nld_market_only"])
             .gives(&[R::Toward("SUR", 14), R::Region("caribbean", 3), R::Gain(E::Prestige, 2)]),
-        mission("nld_host", WOR, "Host of International Law", "scales", "Reach prestige of forty-five while world tension is below thirty-five.").all(&["nld_2"])
-            .needs(&[C::Prestige(45), C::TensionBelow(35)]).gives(&[R::Gain(E::InfluenceGain, 7), R::Gain(E::EnvoySlots, 1)]),
+        mission("nld_host", WOR, "Host of International Law", "scales", "Reach prestige of forty-five while world tension is below sixty-five.").all(&["nld_2"])
+            .needs(&[C::Prestige(45), C::TensionBelow(65)]).gives(&[R::Gain(E::InfluenceGain, 7), R::Gain(E::EnvoySlots, 1)]),
 
         focus("nld_inquiry", ARM, "Lessons of Srebrenica", "file_text", 140, "Give the inquiry every record and state who failed the people of the enclave.").all(&["force_review"])
             .gives(&[R::EndSpirit("nld_enclave"), R::Legitimacy(5), R::Toward("BIH", 8), R::Group(G::Security, -5)]).lean(10),

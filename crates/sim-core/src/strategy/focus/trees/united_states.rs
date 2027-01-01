@@ -292,7 +292,7 @@ const ALLIANCES_OR_HOME: &[NationalFocus] = &[
 const FORCES_AND_SPACE: &[NationalFocus] = &[
     focus("usa_3", ARM, "Full Spectrum Dominance", "airplane", 180, "Link land, sea, air and space forces in one command network.").all(&["force_review"]).not(&["usa_dividend"])
         .gives(&[R::Tech("networked_command"), R::Gain(E::Combat, 5), R::Group(G::Security, 7), R::Gain(E::Cash, -45), R::Infamy(3)]).lean(6),
-    focus("usa_dividend", ARM, "Peace Dividend", "dove", 120, "Close surplus bases and reduce the army while international tension is low.").all(&["force_review"]).not(&["usa_3"]).needs(&[C::TensionBelow(45)])
+    focus("usa_dividend", ARM, "Peace Dividend", "dove", 120, "Close surplus bases and reduce the army while the country is at war with nobody.").all(&["force_review"]).not(&["usa_3"]).needs(&[C::Peace])
         .gives(&[R::Gain(E::Procurement, 10), R::Gain(E::Income, 10), R::Gain(E::Tension, -2), R::Gain(E::Army, -10), R::Group(G::Security, -8)]),
     // More.
     focus("usa_shield", ARM, "National Missile Defence", "shield_chevron", 200, "Build a missile shield against limited attacks, over Russian and Chinese objections.").all(&["usa_3"]).needs(&[C::Finished(4)])
