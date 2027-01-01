@@ -81,10 +81,11 @@ impl World {
         // Officials who do not arrive spoil the best plan.
         let grip = self.protection_grip(id);
         match answer {
-            // A province that copes makes the government look less absent.
+            // A province that copes makes the government look less absent, but nobody thanks
+            // a government for staying away.
             ReliefAnswer::Local => {
                 let well = i32::from(self.coping(&d.province) >= COPES);
-                (well - size, 1 + well - size)
+                ((well - size).min(-1), (1 + well - size).min(0))
             }
             ReliefAnswer::Full => (
                 ((size - 1) * grip / 100).max(1),

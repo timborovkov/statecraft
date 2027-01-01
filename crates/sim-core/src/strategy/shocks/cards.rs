@@ -336,7 +336,9 @@ impl World {
             .map(|(index, (curb, hide))| {
                 let mut tags = vec![];
                 if index == KEEP {
-                    // Nothing changes, so nothing is gained or lost.
+                    // No rule changes; what it costs is the disease itself.
+                    let how = if curb == Curb::None { "freely" } else { "as before" };
+                    tags.push(tag("warning", -1, format!("The disease spreads {how}")));
                 } else if hide {
                     tags.push(tag("coins", 1, "Trade goes on".into()));
                     tags.push(tag("warning", -1, "Other countries are not warned".into()));
