@@ -209,7 +209,24 @@ impl World {
         ));
         Ok(q)
     }
-    pub(super) fn contract_apply(&mut self, id: &CountryId, focus: &str, set: bool) {
+    /// The government writes a focus in or strikes it out, and the country hears of it.
+    pub(super) fn contract_agree(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        focus: &str,
+        set: bool,
+    ) {
+        self.contract_apply(id, focus, set);
+        let title = self.focus_title(content, id, focus);
+        let done = if set { "Written into" } else { "Struck out of" };
+        self.event(
+            id,
+            false,
+            format!("{done} the coalition contract: {title}."),
+        );
+    }
+    fn contract_apply(&mut self, id: &CountryId, focus: &str, set: bool) {
         if let Some(c) = &mut self.focus_record_mut(id).contract {
             c.points.retain(|p| p != focus);
             if set {
@@ -305,7 +322,8 @@ mod tests {
     fn every_government_of_several_parties_writes_a_contract() {
         let (content, mut world) = start("NLD");
         let ids: Vec<_> = world.countries.keys().cloned().collect();
-        world.focus_daily(&content, &ids);
+        // On the first day already, before anything has happened.
+        assert_eq!(world.day.units(), 0);
         let mut with = vec![];
         for id in &ids {
             let several = world.partners(id).is_some();
@@ -335,6 +353,26 @@ mod tests {
         println!("{} coalitions: {}", with.len(), with.join(" "));
         assert!(with.len() >= 20 && with.len() < ids.len());
         world.validate(&content).unwrap();
+    }
+    #[test]
+    fn a_player_writes_the_contract_by_order() {
+        let (content, mut world) = start("DEU");
+        let me = world.player.clone();
+        let open =
+            |f: &&NationalFocus| world.focus_status(&content, &me, f.id) == FocusStatus::Open;
+        let plan = world.focus_plan(&me).unwrap();
+        let focus = plan.focuses.iter().find(open).unwrap().id.to_string();
+        for set in [true, false, true] {
+            let order = crate::strategy::FocusOrder::Agree {
+                focus: focus.clone(),
+                set,
+            };
+            let action = crate::strategy::StrategyAction::Focus(order);
+            world
+                .issue(&content, crate::Action::Strategy { action })
+                .unwrap();
+            assert_eq!(world.agreed(&me, &focus), set);
+        }
     }
     #[test]
     fn trust_is_used_up_and_earned_and_ends_with_the_government() {

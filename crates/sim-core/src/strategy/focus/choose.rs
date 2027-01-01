@@ -650,6 +650,8 @@ impl World {
         let ids: Vec<CountryId> = state.focuses.nations.keys().cloned().collect();
         for id in ids {
             self.focus_first_parts(content, &id);
+            // Partners can write their contract from the first day.
+            self.contract_daily(&id);
         }
     }
     fn focus_first_parts(&mut self, content: &Content, id: &CountryId) {
