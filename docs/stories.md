@@ -76,7 +76,8 @@ needed and the speed are authored.
 A story or recurring occasion comes only if fewer than four cards came in the last 365 days, and at
 least 80 days after the last card. In the first year of a war or crisis, and during an uprising, the limits are
 two cards and 170 days, and new stories begin a third as often. After that the ordinary
-pace returns, however long the trouble lasts. A national story
+pace returns, however long the trouble lasts. Cards about a disaster or an epidemic do not wait for
+room, but they count, so the next story comes later. A national story
 is told once per campaign. A shared one can begin again after nine years at the earliest.
 
 ## The stories
