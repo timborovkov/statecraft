@@ -121,7 +121,13 @@ impl World {
                 g.label(),
                 self.st().industry.prices[g.index()] / 100
             )),
-            If::Makes(g, _) => plain(format!("{} is one of your large industries.", g.label())),
+            If::Makes(g, at) if at >= 3 => {
+                plain(format!("{} is one of your large industries.", g.label()))
+            }
+            If::Makes(g, _) => plain(format!(
+                "Your country produces {}.",
+                g.label().to_lowercase()
+            )),
             If::Sanctioned => {
                 let c = (self.st().trade.sanctions.iter()).find(|c| &c.target == id)?;
                 plain(format!(

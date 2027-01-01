@@ -245,7 +245,7 @@ pub(super) static CHAINS: &[Chain] = &[
     ]).grows(&[("open_government", "You promised a state that answers to its citizens, and somebody asked it a question.")]).stirred(&[("free_press", "Your papers may ask whatever they like, and one of them asked the state.")]).under(VOTE).about(&[P::Town]),
 
     // ---- Openness from above ----------------------------------------------------------
-    chain("line_box", "The Red Letterbox", System(ANY), &[Makes(Good::Grain, 1)], &[
+    chain("line_box", "The Red Letterbox", System(ANY), &[Makes(Good::Grain, 12), Over(G::People, 1)], &[
         step("box", "The First Ten Thousand Letters", "envelope",
             "A red letterbox now hangs in every town, and anyone may write to you without a stamp. The first ten thousand letters are about roofs, buses and bribes. One from {town} has no sender. It says that the harvest figures you read out last year were invented, and by whom.",
             &[
