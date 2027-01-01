@@ -63,6 +63,7 @@ impl World {
                 }
             }
         }
+        self.drop_needless_pacts();
         let shortfall = self.org_oil_shortfall(content);
         self.st_mut().industry.oil_cut = shortfall;
     }
@@ -207,7 +208,6 @@ impl World {
     }
     pub(in super::super) fn org_monthly(&mut self, content: &Content) {
         self.org_follow_federations();
-        self.drop_needless_pacts();
         let mut fallen = vec![];
         for o in self.sc().orgs.list.clone() {
             // States that no longer exist lose their seat.
@@ -245,6 +245,7 @@ impl World {
         }
         self.org_tendencies(content);
         self.org_small_states(content);
+        self.drop_needless_pacts();
     }
     /// How fast entry talks move, in percent of an ordinary pace, with reasons.
     pub fn org_talk_pace(
@@ -701,6 +702,22 @@ pub(super) fn theme_year(day: CampaignDay) -> i32 {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_pact_lapses_on_the_day_both_are_members() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("USA".into()), 7).unwrap();
+        let [ireland, romania, india] = ["IRL", "ROU", "IND"].map(|c| CountryId(c.into()));
+        for partner in [&romania, &india] {
+            world.sign_pact(&ireland, partner, Pact::Nonaggression);
+            assert!(world.st().has_pact(&ireland, partner, Pact::Nonaggression));
+        }
+        let eu = world.sc().orgs.find("eu").unwrap().id;
+        world.org_enter(&content, eu, "ROU");
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let pact = |with| world.st().has_pact(&ireland, with, Pact::Nonaggression);
+        assert!(!pact(&romania));
+        assert!(pact(&india), "a pact with an outsider stays");
+    }
     #[test]
     fn a_willing_member_tied_to_the_common_money_adopts_it_soon() {
         let content = Content::grand_strategy_bundled().unwrap();
