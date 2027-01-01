@@ -1398,6 +1398,64 @@ mod tests {
         world.advance(&content, DaySpan::new(30)).unwrap();
     }
     #[test]
+    fn a_failure_in_the_middle_of_a_month_keeps_the_days_before_it() {
+        let content = Content::from_json(include_str!(
+            "../../../data/synthetic-industrial-trade-test.json"
+        ))
+        .unwrap();
+        let id = CountryId("AUR".into());
+        let hash = content.hash();
+        // In the second month, so that the first copy of the world is no longer in use,
+        // with one contract settled before the copy and one that settles after it.
+        const FAILS_AFTER: u32 = 45;
+        let mut world = World::new(&content, id.clone(), 17).unwrap();
+        for _ in 0..2 {
+            let order = Action::OrderIndustrialTrade {
+                good: GoodId("biomass".into()),
+                direction: IndustrialTradeDirection::Import,
+                quantity: ProductionQuantity(1),
+            };
+            world.issue(&content, order).unwrap();
+            world.advance(&content, DaySpan::new(60)).unwrap();
+        }
+        let last = world.day.units() + FAILS_AFTER;
+        let mut expected = world.clone();
+        for _ in 0..FAILS_AFTER {
+            expected.advance(&content, DaySpan::new(1)).unwrap();
+        }
+        let mut asked = 0;
+        let failed = world.step_days_for_content(
+            &content,
+            hash,
+            90,
+            &|world| {
+                let fails = world.day.units() == last;
+                world.advance_days(&content, DaySpan::new(1))?;
+                if fails {
+                    // Whatever the failed day did must be gone.
+                    let state = &mut **world.countries.get_mut(&id).unwrap();
+                    let orders = &mut state.industrial_trade.as_mut().unwrap().orders;
+                    let copy = orders[1].clone();
+                    orders.push(copy);
+                    world.ledger.clear();
+                    return Err("stopped on purpose".into());
+                }
+                Ok(())
+            },
+            &mut |_| {
+                asked += 1;
+                true
+            },
+        );
+        assert_eq!(failed, Err("stopped on purpose".into()));
+        assert_eq!(asked, FAILS_AFTER);
+        assert_eq!(world, expected);
+        assert_eq!(world.hash(), expected.hash());
+        world.advance(&content, DaySpan::new(30)).unwrap();
+        expected.advance(&content, DaySpan::new(30)).unwrap();
+        assert_eq!(world, expected);
+    }
+    #[test]
     fn finite_external_cash_clips_exports() {
         let content = Content::from_json(include_str!(
             "../../../data/synthetic-industrial-trade-test.json"
