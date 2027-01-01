@@ -101,11 +101,13 @@ fn a_choice_closes_the_other_road_and_says_so() {
 fn work_can_wait_in_line_rest_and_be_given_up() {
     let (content, mut world) = campaign("GBR", 9);
     fund(&mut world);
+    // The way to the growth compact is open.
+    finished(&mut world, &["gbr_light_touch"]);
     issue(&mut world, &content, start("open_government")).unwrap();
     // The line accepts what follows from work already under way.
     issue(&mut world, &content, queue("civil_service")).unwrap();
     assert!(issue(&mut world, &content, queue("civil_service")).is_err());
-    assert!(issue(&mut world, &content, queue("summit_circuit")).is_err());
+    assert!(issue(&mut world, &content, queue("joint_command")).is_err());
     issue(&mut world, &content, queue("growth_compact")).unwrap();
     issue(
         &mut world,

@@ -214,8 +214,8 @@ const EUROPE: &[NationalFocus] = &[
         .gives(&[R::Toward("USA", 8), R::Toward("FRA", 6), R::Toward("DEU", 6), R::Cohesion(5), R::Gain(E::Cash, -15)]).lean(12),
     focus("gbr_ever_closer", WOR, "A Footnote for London", "pen_nib", 130, "All members want an ever closer union, except for footnote nine. Footnote nine was the work of three nights.").all(&["foreign_service"]).needs(&[C::Closer(45)])
         .gives(&[R::United(8), R::Closer(-5), R::Cohesion(-4)]),
-    mission("gbr_m_door", WOR, "A Foot in Both Doors", "door_open", "The United States, Germany and France all think well of the country.").all(&["gbr_3"])
-        .needs(&[C::Friend("USA", 40), C::Friend("DEU", 25), C::Friend("FRA", 20)]).within(3600).gives(&[R::Gain(E::EnvoyEffect, 6), R::Gain(E::Income, 5)]),
+    mission("gbr_m_door", WOR, "A Foot in Both Doors", "door_open", "The United States, Germany and France all think highly of the country.").all(&["gbr_3"])
+        .needs(&[C::Friend("USA", 80), C::Friend("DEU", 65), C::Friend("FRA", 65)]).within(3600).gives(&[R::Gain(E::EnvoyEffect, 6), R::Gain(E::Income, 5)]),
     focus("gbr_narrow_sea", WOR, "Fog in the Channel", "waves", 110, "“Continent cut off,” said an old headline. The embassy in Paris frames it.").lost(&["gbr_m_door"])
         .gives(&[R::United(6), R::Gain(E::Navy, 4), R::Toward("FRA", -5), R::Toward("DEU", -5)]),
     focus("gbr_new_deal", WOR, "Strategic Settlement", "compass", 220, "Codify a durable post-Cold War foreign policy consensus backed by expanded diplomatic reach.").any(&["gbr_same_plug", "gbr_referendum_day"]).needs(&[C::Finished(23)])
@@ -244,7 +244,7 @@ const WASHINGTON_AND_THE_SEA: &[NationalFocus] = &[
         .gives(&[R::Gain(E::Prestige, 7), R::World(5), R::Toward("USA", -5), R::Group(G::Security, -7)]),
     focus("gbr_commonwealth", WOR, "Commonwealth Trade Network", "globe", 140, "Convert historical Commonwealth links into modern bilateral trade and investment agreements.").all(&["summit_circuit"])
         .gives(&[R::Offer("IND", Pact::Trade), R::Offer("ZAF", Pact::Trade), R::Region("south_asia", 3), R::Closer(-4)]),
-    mission("gbr_family", WOR, "Global Trade Web", "users_three", "Hold trade agreements with five powers simultaneously.").all(&["gbr_commonwealth"]) .needs(&[C::TradePartners(5)])
+    mission("gbr_family", WOR, "Global Trade Web", "users_three", "Hold trade agreements with twenty-five countries at the same time.").all(&["gbr_commonwealth"]) .needs(&[C::TradePartners(25)])
         .gives(&[R::Gain(E::Income, 6), R::Gain(E::Influence, 30)]),
     focus("gbr_debt_relief", WOR, "Multilateral Debt Relief", "hand_heart", 120, "Lead international debt cancellation and development aid initiatives across sub-Saharan Africa.").all(&["summit_circuit"])
         .gives(&[R::Region("africa", 5), R::Gain(E::Prestige, 4), R::Gain(E::Cash, -20)]).lean(5),
