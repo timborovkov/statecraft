@@ -32,7 +32,9 @@ Open it from the treasury, or press B.
 - **Old public loans.** Many poorer countries open with long loans from other states and
   development banks at a fraction of the market's rate. Holders renew them on the old terms as long
   as payments are met, and lenders count such a loan for less than its face, down to half when it is
-  almost free. After a missed payment only the market is left.
+  almost free. After a missed payment only the market is left. These loans are in foreign money, so a
+  falling currency makes them heavier without any new borrowing. In unattended campaigns this raises
+  the debt of several poor countries well above where it began.
 
 ## Rates
 
