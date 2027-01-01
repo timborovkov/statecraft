@@ -324,12 +324,12 @@ const ARMY_AND_ARMS: &[NationalFocus] = &[
     focus("rus_heavy_rocket", ARM, "A Launch Site in the East", "rocket_launch", 220, "A new pad in the taiga, so that the way to space no longer begins abroad.").all(&["rus_old_station"]).needs(&[C::Finished(16)])
         .gives(&[R::Tech("heavy_lift"), R::Project("space_station"), R::Gain(E::Prestige, 5), R::Gain(E::Cash, -65)]),
     // A chain about the forces.
-    mission("rus_m_fit", ARM, "Fit for Service", "shield", "Prestige reaches fifty-five while world tension stays below fifty-five.").any(&["rus_little_green", "rus_mass"])
-        .needs(&[C::Prestige(55), C::TensionBelow(55)]).within(2500).gives(&[R::Gain(E::Readiness, 8), R::Gain(E::Prestige, 4)]),
+    mission("rus_m_fit", ARM, "Fit for Service", "shield", "Prestige reaches sixty-two while world tension is below sixty-five.").any(&["rus_little_green", "rus_mass"])
+        .needs(&[C::Prestige(62), C::TensionBelow(65)]).within(2500).gives(&[R::Gain(E::Readiness, 8), R::Gain(E::Prestige, 4)]),
     focus("rus_parade", ARM, "A Parade Instead", "flag", 80, "What does not run is painted. From the stand it looks splendid.").lost(&["rus_m_fit"])
         .gives(&[R::Gain(E::Approval, 4), R::Group(G::Security, 5), R::Gain(E::Readiness, -5)]),
-    mission("rus_m_buyers", ARM, "Customers in Uniform", "briefcase", "Arms works grow to level nine, and no one holds sanctions against the country.").any(&["rus_m_fit", "rus_parade"]).all(&["rus_arms_bazaar"])
-        .needs(&[C::Industry(Good::Arms, 9), C::NoSanctions]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Procurement, 4)]),
+    mission("rus_m_buyers", ARM, "Customers in Uniform", "briefcase", "Arms works grow to level twelve, and no one holds sanctions against the country.").any(&["rus_m_fit", "rus_parade"]).all(&["rus_arms_bazaar"])
+        .needs(&[C::Industry(Good::Arms, 12), C::NoSanctions]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Procurement, 4)]),
 ];
 
 #[rustfmt::skip]
