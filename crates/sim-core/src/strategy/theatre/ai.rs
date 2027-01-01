@@ -741,6 +741,48 @@ mod tests {
         assert!(world.still_remembers_war(&id("CHN"), &id("JPN")));
     }
 
+    /// A defender that is winning refuses a peace for nothing. Without this rule an attacker
+    /// with nothing left to offer fought on while its own people turned away from it.
+    #[test]
+    fn a_worn_out_attacker_gives_in_when_its_people_no_longer_carry_the_war() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let id = |code: &str| CountryId(code.into());
+        // Who won after two months of talks, and whether the other side surrendered.
+        let talks = |attacker: &str, defender: &str, who: &str, approval: i32, tired: i32| {
+            let mut world = World::new(&content, id("BRA"), 1).unwrap();
+            world.start_war(&content, &id(attacker), &id(defender), WarGoal::Reparations);
+            let war = world.st().wars.last().unwrap().id;
+            let sign = if who == attacker { 1 } else { -1 };
+            for w in world.st_mut().wars.iter_mut().filter(|w| w.id == war) {
+                w.score = -20 * sign;
+                w.attacker_losses = 200_000;
+                w.defender_losses = 200_000;
+            }
+            world.countries.get_mut(&id(who)).unwrap().approval = approval;
+            world.nation_mut(&id(who)).exhaustion = tired;
+            let first = world.day.units();
+            for day in 0..60 {
+                world.day = CampaignDay::new(first + day);
+                world.ai_negotiate(&content, &id(who), war);
+            }
+            let end = (world.st().concluded.iter())
+                .find(|c| c.attacker == id(attacker) && c.defender == id(defender));
+            let winner = end.and_then(|c| c.winner.clone());
+            (winner, end.is_some_and(|c| c.outcome.contains("Surrender")))
+        };
+        for (attacker, defender) in [("PAK", "IRN"), ("CHN", "JPN"), ("IND", "PAK")] {
+            let why = format!("{attacker} against {defender}");
+            // It pays for a way out or gives in, but the war ends.
+            let (winner, _) = talks(attacker, defender, attacker, 40, 60);
+            assert_eq!(winner, Some(id(defender)), "{why}");
+            // A government with its people behind it, or one still fresh, does not surrender.
+            assert!(!talks(attacker, defender, attacker, 65, 60).1, "{why}");
+            assert!(!talks(attacker, defender, attacker, 40, 20).1, "{why}");
+            // Nobody who was attacked surrenders by this rule.
+            assert!(!talks(attacker, defender, defender, 40, 60).1, "{why}");
+        }
+    }
+
     /// One seed saw Iran attacked nine times in 25 years, by seven different powers.
     #[test]
     fn a_country_that_was_just_at_war_is_left_alone_by_everyone() {
