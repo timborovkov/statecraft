@@ -604,7 +604,7 @@ pub(crate) fn hero(
             center - Vec2::new(0.0, 2.0),
             Align2::CENTER_CENTER,
             ordinal(rank),
-            display(21.0),
+            snug(&p, &ordinal(rank), display(21.0), 13.0, 46.0),
             BRASS_BRIGHT,
         );
         p.text(

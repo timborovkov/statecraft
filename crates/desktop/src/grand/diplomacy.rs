@@ -378,6 +378,99 @@ fn offers(
     );
     outcome
 }
+/// Another country at a glance, for a click on the map: who they are, what they think of
+/// you and the common first moves.
+pub(super) fn greeting(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    other: &CountryId,
+) -> Option<Outcome> {
+    let state = state(world).filter(|s| s.nations.contains_key(other))?;
+    let me = &world.player;
+    let relation = state
+        .relation(me, other)
+        .cloned()
+        .unwrap_or_else(|| neutral(me, other));
+    let ranking = world.power_ranking(content);
+    hero(ui, content, world, other, rank_of(&ranking, other));
+    gauge(ui, content, world, other, relation.opinion);
+    status_chips(ui, content, world, state, other, &relation);
+    let mut outcome = None;
+    let open = |ui: &mut Ui| {
+        order_response(
+            ui,
+            "Open diplomacy",
+            "handshake",
+            &Ok(Quote::default()),
+            Tone::Prime,
+        )
+        .clicked()
+        .then(|| Outcome::OpenDiplomacy(other.clone()))
+    };
+    if state.at_war(me, other) {
+        ui.columns(2, |cells| {
+            outcome = open(&mut cells[0]);
+            let label = "Direct the war";
+            if order_response(
+                &mut cells[1],
+                label,
+                "sword",
+                &Ok(Quote::default()),
+                Tone::Plain,
+            )
+            .clicked()
+            {
+                outcome = Some(Outcome::Open(crate::Tab::Military));
+            }
+        });
+        return outcome;
+    }
+    let target = other.clone();
+    let mut moves = vec![(
+        StrategyAction::SendAid { target },
+        "Send aid (pauses offers)",
+        "heart",
+    )];
+    if !relation.pacts.contains(&Pact::Trade) {
+        let (target, pact) = (other.clone(), Pact::Trade);
+        moves.push((
+            StrategyAction::ProposePact { target, pact },
+            "Offer trade agreement",
+            pact_icon(pact).0,
+        ));
+    }
+    let target = other.0.clone();
+    let posted =
+        (state.nations.get(me)).is_some_and(|n| n.envoys.iter().any(|e| e.target == target));
+    moves.push(if posted {
+        (
+            StrategyAction::RecallEnvoy { target },
+            "Recall envoy",
+            "briefcase",
+        )
+    } else {
+        (
+            StrategyAction::AssignEnvoy { target },
+            "Post an envoy",
+            "briefcase",
+        )
+    });
+    let columns = action_columns(ui);
+    let cells: Vec<_> = std::iter::once(None)
+        .chain(moves.into_iter().map(Some))
+        .collect();
+    grid(ui, &cells, columns, |ui, cell| {
+        let pressed = match cell {
+            None => open(ui),
+            Some((action, label, icon)) => {
+                order_button(ui, content, world, action.clone(), label, icon)
+            }
+        };
+        outcome = pressed.or(outcome.take());
+    });
+    outcome
+}
 /// What kind of power this is: its aims, its strength and its friends.
 fn profile(
     ui: &mut Ui,

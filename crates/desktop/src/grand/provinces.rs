@@ -153,6 +153,13 @@ impl Provinces {
     ) -> Option<Outcome> {
         let own = p.holder == world.player.0;
         let occupier = world.occupied_provinces().remove(&profile.id);
+        // Abroad, who holds the land comes before what stands on it.
+        let met = (!own)
+            .then(|| diplomacy::greeting(ui, content, world, &id(&p.holder)))
+            .flatten();
+        if !own {
+            theme::section(ui, "The province");
+        }
         plate(ui, content, world, profile, p, occupier.as_ref());
         ui.add_space(3.0);
         let (jobs, business) = economy::weight(world, &profile.id);
@@ -247,26 +254,13 @@ impl Provinces {
             theme::section(ui, "Roads, ports and power");
             outcome = improve(ui, content, world, state, profile, p).or(outcome);
         } else {
-            let holder = name_of(content, &p.holder);
             theme::section(ui, "Build abroad");
             outcome = abroad(ui, content, world, &profile.id, &mut self.work).or(outcome);
-            if p.holder != profile.id
-                && order_response(
-                    ui,
-                    &format!("Diplomacy with {holder}"),
-                    "handshake",
-                    &Ok(Quote::default()),
-                    Tone::Plain,
-                )
-                .clicked()
-            {
-                outcome = Some(Outcome::OpenDiplomacy(id(&p.holder)));
-            }
         }
         if order_response(ui, "Show on map", "map", &Ok(Quote::default()), Tone::Plain).clicked() {
             outcome = Some(Outcome::FocusMap(profile.id.clone()));
         }
-        outcome
+        met.or(outcome)
     }
     fn list(
         &mut self,
