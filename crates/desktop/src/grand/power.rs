@@ -552,7 +552,7 @@ pub(crate) fn hero(
             note(ui, profile.quality());
             for effect in &profile.trait_effects {
                 ui.label(
-                    RichText::new(world.effect_text(content, id, effect))
+                    RichText::new(theme::told(&world.effect_text(content, id, effect)))
                         .color(effect_color(effect)),
                 );
             }
