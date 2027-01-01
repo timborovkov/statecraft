@@ -60,7 +60,8 @@ At full devastation a province loses 40% of its output, 30% of its births and up
 living, so people move away. Lower levels cost in proportion. The state loses the taxes on that output.
 
 **Healing.** Nothing heals under fire or occupation. After that, 0.2 to 0.5 points come back each month: more in rich
-countries and where roads are good. The [answer to a disaster](shocks.md#answering) adds up to 0.2 more, or slows it down.
+countries and where roads are good. The [answer to a disaster](shocks.md#answering) adds up to 0.2 more. Where
+nobody came, or a province left to itself cannot cope, 0.1 less comes back.
 **Pay to rebuild**, on the page of the province, adds a full point a month and costs 0.6% of the
 province's yearly output each month. A month that the Treasury cannot pay is skipped, and whoever loses the province
 stops paying. Other governments rebuild their worst places too, two at a time, when they have money to spare.

@@ -74,6 +74,23 @@ fn damage_costs_output_and_tax_and_heals_faster_when_paid_for() {
         );
     }
 }
+/// Help after a disaster speeds up the healing, and a place left alone heals slower than one
+/// that no disaster struck.
+#[test]
+fn what_the_government_did_decides_how_fast_a_place_heals() {
+    for code in VARIED {
+        let (_, mut w) = world(code);
+        let place = first(&w, code);
+        let mut pace = |care: i32| {
+            let wound = w.st_mut().shocks.wounds.entry(place.clone()).or_default();
+            wound.care = care;
+            w.devastation_repair(&place)
+        };
+        let (nothing, untouched, helped) = (pace(-15), pace(0), pace(45));
+        assert!(nothing < untouched && untouched < helped, "{code}");
+        assert!(nothing > 0, "{code}");
+    }
+}
 #[test]
 fn it_goes_away_and_leaves_no_trace() {
     let (content, mut w) = world("JPN");

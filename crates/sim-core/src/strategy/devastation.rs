@@ -136,14 +136,14 @@ impl World {
         out
     }
     /// Repairs in a month without a programme: richer countries, good roads and help after
-    /// a disaster speed them up.
+    /// a disaster speed them up, and being left alone slows them down.
     pub fn devastation_repair(&self, province: &str) -> i32 {
         let state = self.st();
         let holder = state.province_holder(province).unwrap_or(province);
         let rich = (1000 - poverty_of(holder)) as i32;
         let roads = state.province(province).map_or(0, |p| p.infrastructure);
         let care = relief_care(state, province);
-        (2 + rich * 2 / 1000 + i32::from(roads >= 50) + care / 25).max(1)
+        (2 + rich * 2 / 1000 + i32::from(roads >= 50) + care.div_euclid(25)).max(1)
     }
     /// Output of a province as basis points of its holder's.
     fn devastation_worth(&self, content: &Content, province: &str, holder: &CountryId) -> i64 {
