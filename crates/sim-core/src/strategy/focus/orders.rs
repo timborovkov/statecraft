@@ -11,6 +11,9 @@ impl World {
         if let FocusOrder::Agree { focus, set } = order {
             return self.contract_terms(content, id, focus, *set);
         }
+        if let FocusOrder::Street { answer } = order {
+            return self.street_terms(content, id, *answer);
+        }
         if let FocusOrder::Aim { aim, set } = order {
             return self.state_target_terms(content, id, *aim, *set);
         }
@@ -71,6 +74,7 @@ impl World {
                 }
                 if left.is_none() {
                     q.lines.extend(self.contract_lines(id, f));
+                    q.lines.extend(self.street_line(id, f));
                 }
                 rewards(&mut q.lines, f);
             }
@@ -164,7 +168,7 @@ impl World {
                 }
                 rewards(&mut q.lines, f);
             }
-            FocusOrder::Aim { .. } | FocusOrder::Agree { .. } => {}
+            FocusOrder::Aim { .. } | FocusOrder::Agree { .. } | FocusOrder::Street { .. } => {}
             FocusOrder::Answer { letter, answer } => {
                 let (l, _) = self
                     .focus_desk(id)
@@ -224,6 +228,7 @@ impl World {
             }
             FocusOrder::Claim { focus } => self.focus_complete(content, id, focus),
             FocusOrder::Aim { aim, set } => self.state_target_apply(id, *aim, *set),
+            FocusOrder::Street { answer } => self.street_apply(id, *answer),
             FocusOrder::Agree { focus, set } => self.contract_apply(id, focus, *set),
             FocusOrder::Answer { letter, answer } => {
                 self.focus_answer(content, id, *letter, *answer);

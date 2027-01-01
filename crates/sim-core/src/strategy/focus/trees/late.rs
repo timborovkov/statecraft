@@ -39,27 +39,8 @@ pub(super) const GBR: FocusLate = FocusLate {
 };
 #[rustfmt::skip]
 pub(super) const FRA: FocusLate = FocusLate {
-    focuses: &[
-        focus("fra_roundabouts", SOC, "National Public Debate", "chats", 160, "Hold local meetings on fuel prices, services and the cost of living.").any(&["fra_pensions", "fra_suburbs"]).not(&["fra_hold_line"]).needs(&[C::UnrestAbove(25)])
-            .gives(&[R::Unrest(-9), R::Legitimacy(6), R::Gain(E::Cash, -30), R::Group(G::Professionals, 3)]),
-        focus("fra_hold_line", SOC, "Protest Control Plan", "shield_warning", 130, "Clear blocked roads and city centres by force, despite public criticism.").any(&["fra_pensions", "fra_firm_hand"]).not(&["fra_roundabouts"]).needs(&[C::UnrestAbove(25)])
-            .gives(&[R::Law(S::Gendarmerie), R::Group(G::Security, 7), R::Unrest(6), R::Gain(E::Approval, -4)]),
-        focus("fra_village_doctor", SOC, "Rural Health Centres", "first_aid", 180, "Fund clinics and remote consultations in areas without a local doctor.").any(&["fra_roundabouts", "fra_hold_line"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("telemedicine"), R::Gain(E::Approval, 5), R::Group(G::Farmers, 5), R::Gain(E::Cash, -25)]),
-        focus("fra_hydrogen", ECO, "Low-Emission Steel", "leaf", 200, "Replace coal with hydrogen in major steel plants.").any(&["fra_new_reactors", "fra_sun"]).needs(&[C::Finished(23)])
-            .gives(&[R::Tech("green_hydrogen"), R::Skill(Good::Steel, 2), R::Group(G::Labour, 4)]),
-        focus("fra_wine", ECO, "Vineyard Adaptation", "plant", 170, "Help wine growers adapt harvests and irrigation to a warmer climate.").all(&["harvest_guarantee"]).needs(&[C::Finished(15)])
-            .gives(&[R::Tech("drip_irrigation"), R::Group(G::Farmers, 7), R::Spirit("fra_terroir")]),
-        focus("fra_brussels_core", WOR, "Core Group in Europe", "gauge", 190, "Let willing European states integrate faster than the rest.").any(&["fra_euro_army", "fra_middle_sea"]).not(&["fra_nations"]).needs(&[C::Finished(24)])
-            .gives(&[R::Toward("DEU", 8), R::Cohesion(8), R::Region("europe", 4), R::Group(G::Farmers, -3)]).lean(3),
-        focus("fra_nations", WOR, "Europe of Nations", "flag", 170, "Favour cooperation between governments over deeper integration.").any(&["fra_gaullist", "fra_mediator"]).not(&["fra_brussels_core"]).needs(&[C::Finished(24)])
-            .gives(&[R::Party(14), R::Toward("GBR", 5), R::Toward("DEU", -6), R::Cohesion(-6), R::Gain(E::Prestige, 4)]),
-        focus("fra_cathedral", STA, "Historic Monuments Plan", "church", 210, "Restore cathedrals and other monuments with traditional crafts.").any(&["fra_brussels_core", "fra_nations"]).needs(&[C::Finished(24)])
-            .gives(&[R::Gain(E::Prestige, 8), R::Gain(E::Approval, 5), R::Group(G::Faith, 6), R::Legitimacy(5)]),
-    ],
-    spirits: &[
-        spirit("fra_terroir", "Resilient Wine Regions", "plant", "New methods protect vineyards and rural income in a warmer climate.", &[(E::Income, 7), (E::PublicMood, 1)], End::Years(15)),
-    ],
+    focuses: &[],
+    spirits: &[],
     letters: &[],
 };
 #[rustfmt::skip]
@@ -102,7 +83,7 @@ pub(super) const BRA: FocusLate = FocusLate {
             .gives(&[R::Project("desalination_works"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -30)]),
         focus("bra_slim_state", ECO, "Public Sector Reduction", "scales", 170, "Merge ministries and cut subsidies, against resistance from public staff.").any(&["bra_open_shop", "bra_clean_hands"]).not(&["bra_strong_state"]).needs(&[C::DebtAbove(70)])
             .gives(&[R::Law(S::FreeMarket), R::Gain(E::Income, 8), R::Group(G::CivilService, -7), R::Unrest(4)]),
-        focus("bra_strong_state", ECO, "State Investment Plan", "hand_heart", 170, "Fund industry and employment through higher public borrowing.").any(&["bra_champions", "bra_1"]).not(&["bra_slim_state"]).needs(&[C::UnrestAbove(25)])
+        focus("bra_strong_state", ECO, "State Investment Plan", "hand_heart", 170, "Fund industry and employment through higher public borrowing.").any(&["bra_champions", "bra_1"]).not(&["bra_slim_state"]).needs(&[C::Any(&[C::UnrestAbove(25), C::Street(35)])])
             .gives(&[R::Site("machine_works", P::Usual, 25), R::Group(G::Labour, 7), R::Gain(E::Cash, -45), R::Party(8)]),
         focus("bra_pix", ECO, "Instant Payment System", "device_mobile", 160, "Create a public network for immediate, low-cost bank transfers.").any(&["bra_slim_state", "bra_strong_state"]).needs(&[C::Finished(23)])
             .gives(&[R::Tech("electronic_government"), R::Spirit("bra_quick_money"), R::Group(G::Business, 4)]),

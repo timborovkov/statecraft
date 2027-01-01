@@ -66,6 +66,7 @@ impl World {
     pub(in crate::strategy) fn focus_ai(&mut self, content: &Content, id: &CountryId) {
         self.state_plan_ai(content, id);
         self.contract_ai(content, id);
+        self.street_ai(content, id);
         let Some(plan) = self.focus_plan(id) else {
             return;
         };

@@ -20,6 +20,7 @@ mod ai;
 mod checks;
 mod choose;
 mod clock;
+mod street;
 mod conditions;
 mod contract;
 mod direction;
@@ -46,6 +47,7 @@ mod trial;
 mod trunk;
 mod views;
 pub use clock::*;
+pub use street::*;
 pub use conditions::*;
 pub use contract::*;
 pub use direction::*;
@@ -601,6 +603,9 @@ pub struct FocusRecord {
     /// What was agreed with the owners of a height: true while they stay close to the government.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub owners: BTreeMap<Height, bool>,
+    /// Pressure of those who pay for reforms, and the crowd that came of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub street: Option<Street>,
     /// What the country loses as its workers retire.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clock: Option<Clock>,
@@ -674,6 +679,10 @@ pub enum FocusOrder {
     Answer {
         letter: u64,
         answer: usize,
+    },
+    /// Answer a crowd in the street.
+    Street {
+        answer: StreetAnswer,
     },
     /// Write a focus into the coalition contract, or strike it out.
     Agree {

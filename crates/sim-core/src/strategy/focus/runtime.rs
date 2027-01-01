@@ -29,6 +29,7 @@ impl World {
             self.contract_daily(id);
             if self.day.units() % 30 == 3 {
                 self.clock_month(id);
+                self.street_month(id);
             }
             if self.day.units() % 30 == 1 {
                 self.heights_follow(id);
@@ -93,6 +94,7 @@ impl World {
         self.event(id, own, format!("{kind}: {}.{detail}", f.name));
         self.focus_give(content, id, &f);
         self.contract_done(id, focus);
+        self.street_done(id, focus);
         self.focus_sets_term(content, id, focus);
         // The other road is no longer taken, so its mark on the country fades.
         let plan = self.focus_plan(id).expect("plan");
@@ -608,6 +610,10 @@ impl World {
                     && r.paused.iter().all(|p| p.done < p.days && p.days <= 400),
             ),
             ("population clock", r.clock.iter().all(Self::clock_sound)),
+            (
+                "street",
+                r.street.iter().all(|s| self.street_sound(s)),
+            ),
             (
                 "contract",
                 (r.contract.iter()).all(|c| self.contract_sound(id, c)),

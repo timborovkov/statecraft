@@ -91,6 +91,8 @@ pub enum FocusCondition {
     /// Retired know-how costs at least, or at most, so many percent of output.
     Lost(i64),
     LostBelow(i64),
+    /// Pressure in the street of at least so much.
+    Street(i64),
     /// Trust between the parties in government.
     Trust(i64),
     /// Who holds one of the commanding heights.
@@ -226,6 +228,11 @@ impl World {
                 self.clock(id).map_or(0, |c| i64::from(c.lost)),
                 *n,
                 "% of output lost to the population clock".into(),
+            ),
+            C::Street(n) => least(
+                self.street(id).map_or(0, |s| i64::from(s.pressure)),
+                *n,
+                "Pressure in the street".into(),
             ),
             C::Trust(n) => least(
                 self.contract(id).map_or(0, |c| i64::from(c.trust)),

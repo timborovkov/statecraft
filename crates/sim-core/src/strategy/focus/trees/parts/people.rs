@@ -52,7 +52,7 @@ pub(super) const LIST: [FocusModule; 7] = [
         focus("fi_shovels", ECO, "Brooms and Shovels", "hammer", 120, "Whoever asks gets a tool, a vest and a small wage. The roads have seldom been so clean.").all(&["growth_compact"]).not(&["fi_doors"])
             .gives(&[R::EndSpirit("fi_corner"), R::Unrest(-8), R::Gain(E::Approval, 4), R::Gain(E::Cash, -30)]).lean(6),
         focus("fi_doors", ECO, "Easy to Hire, Easy to Dismiss", "door_open", 110, "A dismissal needs one page instead of a judge. Owners hire, and unions march.").all(&["growth_compact"]).not(&["fi_shovels"])
-            .gives(&[R::EndSpirit("fi_corner"), R::Gain(E::Production, 3), R::Group(G::Business, 5), R::Group(G::Labour, -10)]).lean(6),
+            .gives(&[R::EndSpirit("fi_corner"), R::Gain(E::Production, 3), R::Group(G::Business, 5), R::Group(G::Labour, -10), R::Street(9)]).lean(6),
         focus("fi_loans", ECO, "A First Loan", "hand_coins", 120, "Small loans buy a stall, a van or a sewing machine. A third of the money will not come back.").any(&["fi_shovels", "fi_doors"])
             .gives(&[R::Gain(E::Production, 1), R::Gain(E::Income, 5), R::Gain(E::Cash, -20)]).lean(8),
         focus("fi_desk", STA, "A Desk That Knows the Vacancies", "magnifying_glass_plus", 110, "Every firm has to report free posts. Cousins lose their advantage.").all(&["civil_service"])

@@ -153,6 +153,10 @@ impl Agendas {
             theme::section(ui, "Mandate");
             houses(ui, world, &mandate);
         }
+        if let Some(s) = world.street(me).filter(|s| s.pressure > 0) {
+            theme::section(ui, "The street");
+            outcome = outcome.or(street(ui, content, world, plan, s));
+        }
         if let Some(c) = world.clock(me) {
             theme::section(ui, "Population clock");
             clock(ui, world, c);
@@ -191,6 +195,39 @@ impl Agendas {
         }
         ui.add_space(4.0);
     }
+}
+/// How much pressure reforms have built up, and what can be done about a crowd.
+fn street(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    plan: &FocusPlan,
+    s: &sim_core::Street,
+) -> Option<Outcome> {
+    let text = |ui: &mut Ui, text: String| {
+        ui.add(egui::Label::new(RichText::new(text).font(body(13.0)).color(MUTED)).wrap());
+    };
+    let fills = sim_core::STREET_FILLS;
+    text(
+        ui,
+        format!("Pressure {} of 100. At {fills} a crowd gathers.", s.pressure),
+    );
+    let crowd = s.crowd.as_ref()?;
+    let name = plan.focus(&crowd.focus).map_or("the government", |f| f.name);
+    let since = crate::theme::long_date(crowd.since);
+    text(
+        ui,
+        format!("Crowds have been out against “{name}” since {since}: −2% industrial output and −1 public mood. Left alone, they tire where approval is 45 or more, and grow where it is lower."),
+    );
+    let mut outcome = None;
+    for (answer, icon) in [
+        (sim_core::StreetAnswer::Talk, "chats"),
+        (sim_core::StreetAnswer::Force, "shield_warning"),
+    ] {
+        let order = focus_order(FocusOrder::Street { answer });
+        outcome = outcome.or(order_button(ui, content, world, order, answer.label(), icon));
+    }
+    outcome
 }
 /// Who will stop working and who will begin, and what the country loses with them.
 fn clock(ui: &mut Ui, world: &World, c: &sim_core::Clock) {

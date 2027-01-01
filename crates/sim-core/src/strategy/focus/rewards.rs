@@ -84,6 +84,8 @@ pub enum FocusReward {
     Investors(&'static str, i32),
     /// The population clock stands still for so many months; a young country earns on it.
     Time(i32),
+    /// Pressure in the street; where nobody may gather, unrest feels it.
+    Street(i32),
     /// Trust between parties that govern together; elsewhere the legislature feels it.
     Trust(i32),
     /// One of the commanding heights passes to the state, to loyal owners or to free ones.
@@ -165,6 +167,7 @@ impl FocusReward {
             Self::Investors(..) => "briefcase",
             Self::Height(height, _) => height.icon(),
             Self::Trust(_) => "handshake",
+            Self::Street(_) => "megaphone",
             Self::Time(_) => "hourglass",
             Self::Skill(..) => "gear",
             Self::Project(_) => "hard_hat",
@@ -454,6 +457,7 @@ impl World {
             ),
             R::Height(height, to) => self.height_text(id, *height, *to),
             R::Time(months) => self.time_text(content, id, *months),
+            R::Street(v) => self.street_text(id, *v),
             R::Trust(v) if self.contract(id).is_some() => {
                 format!("{v:+} trust between the coalition partners").replace('-', "−")
             }
@@ -721,6 +725,11 @@ impl World {
             R::Time(months) => {
                 if !self.buy_time(id, *months) {
                     plain(self, EffectKind::Income, Self::spare_time(*months), None);
+                }
+            }
+            R::Street(v) => {
+                if !self.street_moves(id, *v, None) {
+                    self.group_remember(id, MemoryTopic::Unrest, v / 3, 365, source);
                 }
             }
             R::Trust(v) => {
