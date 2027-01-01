@@ -96,7 +96,7 @@ The numbers are authored. A government that follows no plan at all therefore mee
 | Fiscal review | The public debt | The Last Shift | A works asks for a loan that nobody has planned for | Elected governments |
 | Fiscal review | Slow offices, the public debt | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
 | Open budget | A free press | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
-| Open budget | A silent press | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems that grow grain |
+| Open budget | A silent press | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems where farming is a large part of the economy, at least a million people |
 | Foreign service | A treaty, the last quarrel abroad | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
 | Energy security | Too little power | Lights from Next Door | Cheap power over the border, and who holds the switch | Land border |
 | Energy security, export offensive | The public debt, a poor country | The Black Creek | More oil turns the water behind the wells black | Oil producers that are not rich |
@@ -110,7 +110,7 @@ The numbers are authored. A government that follows no plan at all therefore mee
 | Open budget, civil service | More than one language | Two Names for a town | A second name appears on a station sign | Several languages |
 | Open budget, social contract | Anger in the streets, a government in doubt | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy, at least a million people |
 | Force review, budget review | A government in doubt, the last quarrel abroad | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule, at least four million people |
-| Joint command | A silent press, the last quarrel abroad | The Nephew's Regiment | A family asks who should command | Closed systems, at least a million people |
+| Joint command | A silent press, the last quarrel abroad | The Nephew's Regiment | A family asks who should command | Closed systems |
 | Joint command | The last quarrel abroad, a treaty | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends, at least three million people |
 | Listening posts | The last quarrel abroad, a cold border | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
 | Foreign service, export offensive | A poor country, the public debt | A Harbour for a Friend | A gift with an appendix | Poor countries with a port and a friend |
