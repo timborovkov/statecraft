@@ -529,11 +529,9 @@ impl World {
             }
         }
         // Guard whatever was last hit.
-        let hit = self
-            .sc()
-            .incidents
-            .iter()
-            .any(|i| &i.target == id && i.text.starts_with("Agents") && i.left <= -8);
+        let hit = self.sc().incidents.iter().any(|i| {
+            &i.target == id && i.text.starts_with("Agents") && i.left <= -8 && i.recent(self.day)
+        });
         if influence >= 80 && hit && self.ai_chance(id, "sweep", 6) {
             self.ai_order(content, id, intel(I::Sweep));
         }

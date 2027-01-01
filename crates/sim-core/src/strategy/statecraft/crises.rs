@@ -529,6 +529,10 @@ impl World {
         let (friend, foe) = (c.leader(claimant).clone(), c.leader(!claimant).clone());
         self.incident(id, &friend, "Stood by them in a crisis", 15);
         self.incident(id, &foe, "Took the other side in a crisis", -15);
+        for (x, other) in [(&friend, &foe), (&foe, &friend)] {
+            let crisis = format!("in our crisis with {}", name(content, other));
+            self.about(id, x, &crisis);
+        }
         let (who, whom) = (name(content, id), name(content, &friend));
         self.crisis_log(crisis, id, format!("{who} stands with {whom}."), 5);
         let text = format!("{who} takes the side of {whom}.");

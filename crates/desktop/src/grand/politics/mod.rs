@@ -22,7 +22,6 @@ mod society;
 mod tests;
 pub use alerts::alerts;
 pub(super) use constitution::{freedom_hint, freedom_legend, freedom_shade};
-pub(super) use draw::portrait;
 use draw::*;
 pub(super) use elections::party_color;
 pub(super) use lenses::{hint, legend, shade};
@@ -192,6 +191,7 @@ impl Politics {
             self.gauges(ui, world, p, true);
         }
         ui.add_space(4.0);
+        outcome = leaders::struggle(ui, content, world).or(outcome);
         outcome = self.urgent(ui, content, world, p).or(outcome);
         ui.add_space(4.0);
         let mut place = None;

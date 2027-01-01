@@ -135,7 +135,7 @@ pub(super) fn group_row(
     let p = ui.painter();
     let color = mood_color(g.mood);
     let face = Rect::from_center_size(rect.left_center() + Vec2::new(28.0, 0.0), Vec2::splat(38.0));
-    portrait(p, face, &g.leader.name, color);
+    faces::portrait(p, face, &g.leader.name, &world.player.0, color);
     let badge = face.right_bottom() - Vec2::new(5.0, 5.0);
     p.circle_filled(badge, 9.0, INK);
     glyph(p, badge, group_icon(g.kind), 11.0, BRASS_BRIGHT);

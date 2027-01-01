@@ -623,6 +623,23 @@ fn a_crisis_does_not_drag_the_whole_world_to_war() {
     round_trip(&world, &content);
 }
 
+/// Words about a deed name the war, and stay in the letters of the one let down.
+#[test]
+fn an_ally_left_alone_says_so_in_the_next_letter() {
+    let (content, mut world) = campaign("GBR");
+    let war = called(&mut world, "RUS", "DEU", "DEU");
+    let action = StrategyAction::Respond {
+        proposal: war + 1,
+        accept: false,
+    };
+    world.issue(&content, Action::Strategy { action }).unwrap();
+    let line = world.letter_line(&id("DEU"), &id("GBR")).unwrap();
+    assert!(
+        line.starts_with("You left us to fight alone in the war against Russia."),
+        "{line}"
+    );
+    round_trip(&world, &content);
+}
 /// A defence treaty with many members keeps them allied without a common enemy.
 #[test]
 fn members_of_a_defence_treaty_stay_allied_when_nothing_happens() {
