@@ -26,12 +26,21 @@ pub struct FlashpointStake {
     pub side: Option<usize>,
     /// 1 watches, 2 is involved, 3 is a party to the dispute.
     pub weight: i32,
+    /// The side is this country itself, not a friend it backs.
+    pub own: bool,
+}
+/// A power that is a side of the dispute itself.
+const fn party(power: &'static str, side: usize, weight: i32) -> FlashpointStake {
+    let mut stake = on(power, side, weight);
+    stake.own = true;
+    stake
 }
 const fn on(power: &'static str, side: usize, weight: i32) -> FlashpointStake {
     FlashpointStake {
         power,
         side: Some(side),
         weight,
+        own: false,
     }
 }
 const fn between(power: &'static str, weight: i32) -> FlashpointStake {
@@ -39,6 +48,7 @@ const fn between(power: &'static str, weight: i32) -> FlashpointStake {
         power,
         side: None,
         weight,
+        own: false,
     }
 }
 #[derive(Debug, PartialEq, Eq)]
@@ -65,7 +75,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         sides: ["Seoul", "Pyongyang"],
         places: &[("KOR", Some(0))],
         powers: &[
-            on("PRK", 1, 3),
+            party("PRK", 1, 3),
             on("USA", 0, 3),
             on("JPN", 0, 2),
             on("CHN", 1, 2),
@@ -81,7 +91,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         text: "Beijing claims the island. The authorities in Taipei govern it. Who may speak for it is disputed, and both shores hold exercises.",
         sides: ["Taipei", "Beijing"],
         places: &[("TWN", Some(0))],
-        powers: &[on("CHN", 1, 3), on("USA", 0, 2), on("JPN", 0, 1)],
+        powers: &[party("CHN", 1, 3), on("USA", 0, 2), on("JPN", 0, 1)],
         base: 38,
         opening: 46,
     },
@@ -93,7 +103,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
         sides: ["New Delhi", "Islamabad"],
         places: &[("PAK", Some(1))],
         powers: &[
-            on("IND", 0, 3),
+            party("IND", 0, 3),
             on("CHN", 1, 2),
             on("RUS", 0, 1),
             on("SAU", 1, 1),
@@ -117,8 +127,8 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
             ("IRQ", None),
         ],
         powers: &[
-            on("SAU", 0, 3),
-            on("IRN", 1, 3),
+            party("SAU", 0, 3),
+            party("IRN", 1, 3),
             on("USA", 0, 3),
             on("GBR", 0, 2),
             on("FRA", 0, 1),
@@ -210,7 +220,7 @@ static FLASHPOINTS: [FlashpointDefinition; 11] = [
             ("BRN", Some(0)),
         ],
         powers: &[
-            on("CHN", 1, 3),
+            party("CHN", 1, 3),
             on("USA", 0, 2),
             on("JPN", 0, 2),
             between("GBR", 1),
@@ -281,7 +291,18 @@ impl FlashpointId {
             .expect("every flashpoint is defined")
     }
 }
+/// A disputed area inside a sentence; only Kashmir goes without an article.
+pub(super) fn disputed(area: &str) -> String {
+    match area {
+        "Kashmir" => area.into(),
+        _ => format!("the {area}"),
+    }
+}
 impl FlashpointDefinition {
+    /// The name inside a sentence: "the Levant", "Kashmir".
+    pub fn place(&self) -> String {
+        disputed(self.name)
+    }
     pub fn stake(&self, power: &CountryId) -> Option<&'static FlashpointStake> {
         self.powers
             .iter()
@@ -290,15 +311,34 @@ impl FlashpointDefinition {
     }
     /// Stakes that countries added later bring with them.
     fn kit_stakes(&self) -> impl Iterator<Item = &'static FlashpointStake> {
-        let id = self.id;
-        power_kits()
-            .iter()
-            .flat_map(|k| k.stakes)
-            .filter(move |s| s.0 == id)
-            .map(|s| &s.1)
+        // They never change, so they are sorted by dispute once.
+        static BY_DISPUTE: std::sync::LazyLock<BTreeMap<FlashpointId, Vec<&FlashpointStake>>> =
+            std::sync::LazyLock::new(|| {
+                let mut map: BTreeMap<_, Vec<_>> = BTreeMap::new();
+                for (id, stake) in power_kits().iter().flat_map(|k| k.stakes) {
+                    map.entry(*id).or_default().push(stake);
+                }
+                map
+            });
+        BY_DISPUTE.get(&self.id).into_iter().flatten().copied()
     }
     pub fn covers(&self, code: &str) -> bool {
         self.places.iter().any(|(p, _)| *p == code)
+    }
+    /// The side a country is itself, rather than a friend of: its land is disputed, or the
+    /// catalogue marks it as a party. Such a country arms itself, not somebody else.
+    pub fn own_side(&self, code: &str) -> Option<usize> {
+        let power = self.powers.iter().find(|s| s.own && s.power == code);
+        let place = || self.places.iter().find(|p| p.0 == code).and_then(|p| p.1);
+        power.and_then(|s| s.side).or_else(place)
+    }
+    /// The name of a side as it reads inside a sentence.
+    pub fn side_name(&self, side: usize) -> String {
+        let name = self.sides[side.min(1)];
+        match name.split_once(' ') {
+            Some((first @ ("The" | "Its"), rest)) => format!("{} {rest}", first.to_lowercase()),
+            _ => name.into(),
+        }
     }
 }
 
@@ -646,7 +686,7 @@ impl World {
             if let Some(p) = self.patron(d, side).filter(|p| p != id) {
                 let v = (self.st().opinion(id, &p) + self.trust(&p, id)) / 12;
                 add(
-                    &format!("The friends of {}", d.sides[side]),
+                    &format!("The friends of {}", d.side_name(side)),
                     v.clamp(-12, 12),
                 );
             }
@@ -693,7 +733,7 @@ impl World {
         let side_of = |side: usize| {
             d.sides
                 .get(side)
-                .copied()
+                .map(|_| d.side_name(side))
                 .ok_or("Choose one of the two sides.")
         };
         if f.is_settled() && action != M::PressClaim {
@@ -736,7 +776,14 @@ impl World {
                 q.influence = 15;
                 q.cash = Money(self.bps(content, actor, 3).max(1));
                 q.lines = vec![
-                    format!("Weapons for {whom}: heat rises by about 8 over the coming months"),
+                    format!(
+                        "{}: heat rises by about 8 over the coming months",
+                        if d.own_side(&actor.0) == Some(side) {
+                            "More of your own weapons there".into()
+                        } else {
+                            format!("Weapons for {whom}")
+                        }
+                    ),
                     "The talks lose 12 points".into(),
                     "+2 infamy".into(),
                 ];
@@ -801,9 +848,13 @@ impl World {
                 q.influence = 20;
                 q.cash = Money(self.bps(content, actor, 2).max(1));
                 q.lines = vec![
-                    format!(
-                        "For a year, no other government invades on the side of {whom} unless it is far stronger than you"
-                    ),
+                    if d.own_side(&actor.0) == Some(side) {
+                        "For a year, no other government invades the disputed land on your side unless it is far stronger than you".into()
+                    } else {
+                        format!(
+                            "For a year, no other government invades on the side of {whom} unless it is far stronger than you"
+                        )
+                    },
                     "Heat settles 6 points lower meanwhile".into(),
                     "If shots are fired anyway: −3 prestige".into(),
                 ];
@@ -958,7 +1009,11 @@ impl World {
                     self.incident(actor, &p, &format!("Arms sent into a dispute: {place}"), -8);
                 }
                 self.add_infamy(actor, 2, &format!("Armed one side of a dispute: {place}"));
-                let text = format!("{place}: {me} sends arms to {}.", d.sides[side]);
+                let text = if d.own_side(&actor.0) == Some(side) {
+                    format!("{place}: {me} moves more weapons and troops into the area.")
+                } else {
+                    format!("{place}: {me} sends arms to {}.", d.side_name(side))
+                };
                 self.flash_news(id, actor, &text);
             }
             M::SendObservers => {
@@ -982,10 +1037,14 @@ impl World {
                 for p in self.across(d, side) {
                     self.incident(actor, &p, &format!("A public warning: {place}"), -5);
                 }
-                let text = format!(
-                    "{place}: {me} warns that it will not watch an attack on {}.",
-                    d.sides[side]
-                );
+                let text = if d.own_side(&actor.0) == Some(side) {
+                    format!("{place}: {me} warns that it will answer any attack.")
+                } else {
+                    format!(
+                        "{place}: {me} warns that it will not watch an attack on {}.",
+                        d.side_name(side)
+                    )
+                };
                 self.flash_news(id, actor, &text);
             }
             M::PressClaim => {

@@ -10,6 +10,7 @@ mod entry;
 mod home;
 mod life;
 mod orders;
+mod outlook;
 mod tendencies;
 mod union;
 mod views;
@@ -20,6 +21,7 @@ pub use data::{OrgEmblem, org_opening_status};
 pub(in crate::strategy) use data::{founding_members, was_closed};
 pub use home::*;
 pub use orders::*;
+pub use outlook::*;
 pub use union::*;
 pub use views::*;
 pub use votes::*;
@@ -244,6 +246,13 @@ impl Organisation {
                 .member(code)
                 .is_some_and(|m| m.active() && !m.opt_outs.contains(&article))
     }
+    /// Why its members can neither fight each other nor sign a pact about it.
+    pub(in crate::strategy) fn pledge_text(&self, them: &str) -> String {
+        format!(
+            "You and {them} already promised not to fight each other as members of the {}.",
+            self.name
+        )
+    }
     pub fn rule(&self, matter: OrgMatter) -> OrgRule {
         self.rules
             .get(&matter)
@@ -302,6 +311,27 @@ impl Organisation {
         }
     }
 }
+/// The active seats of every country: which organisation, whether it is a close one, and
+/// whether a close one is in force. Sorted by organisation.
+pub(in super::super) struct Seating<'a>(BTreeMap<&'a str, Vec<(usize, bool, bool)>>);
+impl Seating<'_> {
+    /// The same as `loose_ties` and `close_pair`.
+    pub(in super::super) fn shared(&self, a: &str, b: &str) -> (i32, bool) {
+        let (mut loose, mut together) = (0, false);
+        let (Some(x), Some(y)) = (self.0.get(a), self.0.get(b)) else {
+            return (0, false);
+        };
+        let mut y = y.iter().peekable();
+        for (org, close, bound) in x {
+            while y.next_if(|s| s.0 < *org).is_some() {}
+            if y.peek().is_some_and(|s| s.0 == *org) {
+                loose += i32::from(!close);
+                together |= bound;
+            }
+        }
+        (loose, together)
+    }
+}
 impl OrgState {
     pub(super) fn opening(content: &Content) -> Self {
         Self {
@@ -328,11 +358,36 @@ impl OrgState {
             .iter()
             .any(|o| o.in_force() && o.close() && o.active(a) && o.active(b))
     }
+    /// The organisation whose members have already promised not to fight each other: a
+    /// defence treaty, or the European Union. A non-aggression pact would add nothing.
+    pub fn pledged(&self, a: &str, b: &str) -> Option<&Organisation> {
+        let clause = OrgArticle::DefenceClause;
+        self.list.iter().find(|o| {
+            o.in_force()
+                && (o.binds(a, clause) && o.binds(b, clause)
+                    || o.key == "eu" && o.active(a) && o.active(b))
+        })
+    }
     pub fn loose_ties(&self, a: &str, b: &str) -> i32 {
         self.list
             .iter()
             .filter(|o| !o.close() && o.active(a) && o.active(b))
             .count() as i32
+    }
+    /// Who sits where, for a caller that asks about every pair of countries.
+    pub(in super::super) fn seating(&self) -> Seating<'_> {
+        let mut seats: BTreeMap<&str, Vec<(usize, bool, bool)>> = BTreeMap::new();
+        for (i, o) in self.list.iter().enumerate() {
+            let (close, bound) = (o.close(), o.in_force() && o.close());
+            let mut seen = std::collections::BTreeSet::new();
+            for m in &o.members {
+                // The first entry of a member is the one that counts.
+                if seen.insert(m.code.as_str()) && m.active() {
+                    seats.entry(&m.code).or_default().push((i, close, bound));
+                }
+            }
+        }
+        Seating(seats)
     }
     /// Both take part in this article of one organisation.
     pub fn both(&self, a: &str, b: &str, article: OrgArticle) -> bool {

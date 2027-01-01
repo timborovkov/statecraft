@@ -286,6 +286,7 @@ impl GameApp {
             && !self.shell.browse_saves
             && !self.welcome_waits()
         {
+            grand::decisions::close_empty_tray(ctx, &self.content, world);
             if grand::decisions::blocking(ctx, &self.content, world) {
                 self.speed = 0;
             }
@@ -431,6 +432,11 @@ impl GameApp {
             AlertTarget::Nation => self.tab = Tab::Standing,
             AlertTarget::Agendas => self.tab = Tab::Agendas,
             AlertTarget::Decisions => grand::decisions::reopen(ctx),
+            AlertTarget::Tray => {
+                if let Some(world) = &self.world {
+                    grand::decisions::open_tray(ctx, &self.content, world);
+                }
+            }
             AlertTarget::Envoys => {
                 self.shell.minor = None;
                 self.tab = Tab::Influence;
@@ -487,6 +493,10 @@ impl GameApp {
                 self.tab = Tab::Diplomacy;
             }
             AlertTarget::Council => self.tab = Tab::Council,
+            AlertTarget::Alliances => {
+                self.shell.council.open_alliances();
+                self.tab = Tab::Council;
+            }
             AlertTarget::Organisation(org, votes) => {
                 self.shell.council.open_organisation(org, votes);
                 self.tab = Tab::Council;
@@ -524,7 +534,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
     Some(match target {
         AlertTarget::Nation => Tab::Standing,
         AlertTarget::Agendas => Tab::Agendas,
-        AlertTarget::Decisions => return None,
+        AlertTarget::Decisions | AlertTarget::Tray => return None,
         AlertTarget::Envoys | AlertTarget::Minor(_) => Tab::Influence,
         AlertTarget::Military | AlertTarget::Nuclear => Tab::Military,
         AlertTarget::Treasury => Tab::Treasury,
@@ -538,9 +548,10 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
         AlertTarget::Diplomacy(_) | AlertTarget::Statehood => Tab::Diplomacy,
-        AlertTarget::Council | AlertTarget::Organisation(..) | AlertTarget::Intelligence(_) => {
-            Tab::Council
-        }
+        AlertTarget::Council
+        | AlertTarget::Alliances
+        | AlertTarget::Organisation(..)
+        | AlertTarget::Intelligence(_) => Tab::Council,
     })
 }
 
