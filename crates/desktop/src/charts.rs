@@ -397,7 +397,11 @@ impl Chart {
         }
         ui.horizontal_wrapped(|ui| {
             for (index, s) in series.iter().enumerate() {
-                ui.colored_label(colors[index % colors.len()], format!("■ {}", s.label));
+                let color = colors[index % colors.len()];
+                // Drawn, as the fonts of the game have no square to write.
+                let (r, _) = ui.allocate_exact_size(Vec2::new(10.0, 10.0), Sense::hover());
+                ui.painter().rect_filled(r, 1.0, color);
+                ui.colored_label(color, &s.label);
             }
         });
         ui.fine(if population { "Census estimates with their rounding range. Click the chart, then use Left and Right to read off values." } else if forecast { "A forecast. Below zero means you cannot pay. Click the chart, then use Left and Right to step through days." } else { "Monthly published figures. Older years are kept as yearly averages of those samples. Click the chart, then use Left and Right to read off values." });

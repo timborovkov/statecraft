@@ -145,6 +145,65 @@ impl WorldMap {
     }
 }
 
+/// Opt-in repeatable presentation-only route. Timings include frame scheduling;
+/// software Vulkan measurements are not a hardware 60 FPS certification.
+#[derive(Default)]
+pub(super) struct Benchmark {
+    frame: u32,
+    last: Option<std::time::Instant>,
+    samples: Vec<f64>,
+    /// Time spent describing the map on the processor, without the graphics driver.
+    canvas: Vec<f64>,
+}
+impl Benchmark {
+    pub(super) fn painted(&mut self, since: std::time::Instant) {
+        if (60..420).contains(&self.frame) {
+            self.canvas.push(since.elapsed().as_secs_f64() * 1000.0);
+        }
+    }
+    pub(super) fn advance(&mut self, ctx: &egui::Context, camera: &mut Camera) {
+        if self.frame >= 420 {
+            return;
+        }
+        let now = std::time::Instant::now();
+        if let Some(last) = self.last
+            && self.frame >= 60
+        {
+            self.samples
+                .push(now.duration_since(last).as_secs_f64() * 1000.0);
+        }
+        self.last = Some(now);
+        let route = self.frame.saturating_sub(60);
+        let scene = (route / 90).min(3) as usize;
+        let fraction = (route % 90) as f32 / 90.0;
+        let (lon, lat) = [(8.0, 48.0), (116.0, 34.0), (-98.0, 38.0), (178.0, -18.0)][scene];
+        *camera = Camera {
+            longitude: (lon + 2.0 * fraction).min(180.0),
+            latitude: lat,
+            zoom: 3.0 + fraction * 3.0,
+        };
+        self.frame += 1;
+        if self.frame == 420 {
+            self.samples.sort_by(f64::total_cmp);
+            eprintln!(
+                "MAP_BENCHMARK frames={} p50_ms={:.2} p95_ms={:.2} max_ms={:.2}",
+                self.samples.len(),
+                self.samples[self.samples.len() / 2],
+                self.samples[self.samples.len() * 95 / 100],
+                self.samples.last().unwrap()
+            );
+            self.canvas.sort_by(f64::total_cmp);
+            eprintln!(
+                "MAP_CANVAS frames={} p50_ms={:.2} p95_ms={:.2}",
+                self.canvas.len(),
+                self.canvas[self.canvas.len() / 2],
+                self.canvas[self.canvas.len() * 95 / 100],
+            );
+        } else {
+            ctx.request_repaint();
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -331,65 +390,5 @@ mod tests {
             sim_core::persistence::encode(&world, &content).unwrap(),
             before
         );
-    }
-}
-
-/// Opt-in repeatable presentation-only route. Timings include frame scheduling;
-/// software Vulkan measurements are not a hardware 60 FPS certification.
-#[derive(Default)]
-pub(super) struct Benchmark {
-    frame: u32,
-    last: Option<std::time::Instant>,
-    samples: Vec<f64>,
-    /// Time spent describing the map on the processor, without the graphics driver.
-    canvas: Vec<f64>,
-}
-impl Benchmark {
-    pub(super) fn painted(&mut self, since: std::time::Instant) {
-        if (60..420).contains(&self.frame) {
-            self.canvas.push(since.elapsed().as_secs_f64() * 1000.0);
-        }
-    }
-    pub(super) fn advance(&mut self, ctx: &egui::Context, camera: &mut Camera) {
-        if self.frame >= 420 {
-            return;
-        }
-        let now = std::time::Instant::now();
-        if let Some(last) = self.last
-            && self.frame >= 60
-        {
-            self.samples
-                .push(now.duration_since(last).as_secs_f64() * 1000.0);
-        }
-        self.last = Some(now);
-        let route = self.frame.saturating_sub(60);
-        let scene = (route / 90).min(3) as usize;
-        let fraction = (route % 90) as f32 / 90.0;
-        let (lon, lat) = [(8.0, 48.0), (116.0, 34.0), (-98.0, 38.0), (178.0, -18.0)][scene];
-        *camera = Camera {
-            longitude: (lon + 2.0 * fraction).min(180.0),
-            latitude: lat,
-            zoom: 3.0 + fraction * 3.0,
-        };
-        self.frame += 1;
-        if self.frame == 420 {
-            self.samples.sort_by(f64::total_cmp);
-            eprintln!(
-                "MAP_BENCHMARK frames={} p50_ms={:.2} p95_ms={:.2} max_ms={:.2}",
-                self.samples.len(),
-                self.samples[self.samples.len() / 2],
-                self.samples[self.samples.len() * 95 / 100],
-                self.samples.last().unwrap()
-            );
-            self.canvas.sort_by(f64::total_cmp);
-            eprintln!(
-                "MAP_CANVAS frames={} p50_ms={:.2} p95_ms={:.2}",
-                self.canvas.len(),
-                self.canvas[self.canvas.len() / 2],
-                self.canvas[self.canvas.len() * 95 / 100],
-            );
-        } else {
-            ctx.request_repaint();
-        }
     }
 }
