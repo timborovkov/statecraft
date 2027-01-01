@@ -610,10 +610,7 @@ impl World {
                     && r.paused.iter().all(|p| p.done < p.days && p.days <= 400),
             ),
             ("population clock", r.clock.iter().all(Self::clock_sound)),
-            (
-                "street",
-                r.street.iter().all(|s| self.street_sound(s)),
-            ),
+            ("street", r.street.iter().all(|s| self.street_sound(s))),
             (
                 "contract",
                 (r.contract.iter()).all(|c| self.contract_sound(id, c)),

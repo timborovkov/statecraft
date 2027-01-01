@@ -42,7 +42,7 @@ const NATIONAL_CHAMPIONS: &[NationalFocus] = &[
         .needs(&[C::Tech("industrial_robotics"), C::Tech("low_cost_aviation")]).gives(&[R::Gain(E::Production, 2), R::Gain(E::Income, 6)]),
     focus("fra_museum_hangar", ECO, "The Hangar Becomes a Museum", "airplane", 130, "The big one found no buyers. Children climb its stairs on Sundays, and the engineers look for work.").lost(&["fra_m_twin"])
         .gives(&[R::Gain(E::Prestige, 3), R::Gain(E::Income, 4), R::Group(G::Labour, -5)]),
-    focus("fra_luxury_row", ECO, "Nine Hundred Stitches", "suitcase", 140, "One bag takes one woman eighteen hours. In Tokyo they queue for it in the rain.").all(&["export_offensive"])
+    focus("fra_luxury_row", ECO, "Nine Hundred Stitches", "suitcase", 140, "One bag takes one woman eighteen hours. In Tokyo they queue for it in the rain.").all(&["export_offensive", "fra_loosen"])
         .gives(&[R::Site("luxury_works", P::Usual, 35), R::Gain(E::Income, 7), R::Group(G::Civic, -4)]),
 ];
 
@@ -77,7 +77,7 @@ const ATOM_AND_ENERGY: &[NationalFocus] = &[
     // Whoever needs light.
     focus("fra_star", ECO, "Fusion Research in Provence", "atom", 220, "Host an international fusion experiment and the scientists who will run it.").any(&["fra_same_drawing", "fra_old_first"]).needs(&[C::Finished(15)])
         .gives(&[R::Project("fusion_experiment"), R::Gain(E::Research, 4), R::Gain(E::Cash, -40)]),
-    focus("fra_hydrogen", ECO, "Low-Emission Steel", "leaf", 200, "Replace coal with hydrogen in major steel plants.").any(&["fra_deep_clay", "fra_thick_walls"]).needs(&[C::Finished(23)])
+    focus("fra_hydrogen", ECO, "Low-Emission Steel", "leaf", 200, "Replace coal with hydrogen in major steel plants.").all(&["fra_champions"]).any(&["fra_deep_clay", "fra_thick_walls"]).needs(&[C::Finished(23)])
         .gives(&[R::Tech("green_hydrogen"), R::Skill(Good::Steel, 2), R::Group(G::Labour, 4), R::Gain(E::Cash, -30)]),
     focus("fra_fuel_tax", ECO, "Three Cents More for Diesel", "gas_pump", 120, "It is meant for the climate. In the country the next bus leaves on Tuesday.").all(&["energy_security"])
         .gives(&[R::Gain(E::Income, 10), R::World(3), R::Group(G::Farmers, -7), R::Street(12)]),
@@ -175,13 +175,13 @@ const SUBURBS_AND_THE_REPUBLIC: &[NationalFocus] = &[
         .gives(&[R::Spirit("fra_order"), R::Unrest(-7), R::World(-5), R::Group(G::Civic, -8)]),
     focus("fra_barricades", STA, "Recall of the Assembly", "bank", 110, "Reconvene parliament and restore constitutional government.").all(&["fra_salvation"]).open(&[C::Unelected]) 
         .gives(&[R::Law(S::SemiPresidentialRule), R::Gain(E::Approval, 7), R::World(4)]).lean(14),
-    focus("fra_village_doctor", SOC, "Rural Health Centres", "first_aid", 180, "Fund clinics and remote consultations in areas without a local doctor.").any(&["fra_tower_falls", "fra_boarding"]).needs(&[C::Finished(20)])
+    focus("fra_village_doctor", SOC, "Rural Health Centres", "first_aid", 180, "Fund clinics and remote consultations in areas without a local doctor.").any(&["fra_tower_falls", "fra_boarding", "fra_night_talks"]).needs(&[C::Finished(20)])
         .gives(&[R::Tech("telemedicine"), R::Gain(E::Approval, 5), R::Group(G::Farmers, 5), R::Gain(E::Cash, -25)]),
     focus("fra_wine", ECO, "Vineyard Adaptation", "plant", 170, "Help wine growers adapt harvests and irrigation to a warmer climate.").all(&["harvest_guarantee"]).needs(&[C::Finished(15)])
         .gives(&[R::Tech("drip_irrigation"), R::Group(G::Farmers, 7), R::Spirit("fra_terroir"), R::Gain(E::Cash, -20)]),
     focus("fra_tractor_row", ECO, "Tractors before the Prefecture", "tractor", 90, "They unload a ton of manure on the steps and then ask for the minister. The minister comes, in boots.").all(&["harvest_guarantee"]).needs(&[C::Any(&[C::Street(20), C::UnrestAbove(18)])])
         .gives(&[R::Group(G::Farmers, 9), R::Street(-15), R::Gain(E::Income, -7)]),
-    focus("fra_cathedral", STA, "Historic Monuments Plan", "church", 210, "Restore cathedrals and other monuments with traditional crafts.").any(&["fra_old_money", "fra_corsica"]).needs(&[C::Finished(24)])
+    focus("fra_cathedral", STA, "Historic Monuments Plan", "church", 210, "Restore cathedrals and other monuments with traditional crafts.").any(&["fra_old_money", "fra_corsica", "fra_luxury_row"]).needs(&[C::Finished(24)])
         .gives(&[R::Gain(E::Prestige, 8), R::Gain(E::Approval, 5), R::Group(G::Faith, 6), R::Legitimacy(5), R::Gain(E::Cash, -35)]),
 ];
 
@@ -249,9 +249,9 @@ const AFRICA_AND_THE_FORCES: &[NationalFocus] = &[
     focus("fra_middle_sea", WOR, "Mediterranean Union", "waves", 160, "Create a permanent forum for states around the Mediterranean.").any(&["fra_3", "fra_end_afrique"])
         .gives(&[R::Region("north_africa", 6), R::Talks(F::Levant, 10), R::Foothold("LBN", 12), R::Gain(E::Cash, -20)]),
     mission("fra_sahel", WOR, "Sahel Partnership", "drop", "Hold four African states in the sphere.").any(&["fra_desert_base", "fra_own_money"])
-        .gives(&[R::Gain(E::EnvoyEffect, 8), R::Heat(F::GreatLakes, -10), R::Gain(E::Prestige, 4)]),
+        .needs(&[C::Region("africa", 4)]).gives(&[R::Gain(E::EnvoyEffect, 8), R::Heat(F::GreatLakes, -10), R::Gain(E::Prestige, 4)]),
     mission("fra_mediator", WOR, "Levant Mediation", "dove", "See the Levant quiet, or settled.").all(&["fra_middle_sea"])
-        .gives(&[R::Gain(E::Prestige, 8), R::Gain(E::Influence, 30)]),
+        .needs(&[C::Quiet(F::Levant, 30)]).gives(&[R::Gain(E::Prestige, 8), R::Gain(E::Influence, 30)]),
     // The forces.
     focus("fra_bomb_doctrine", ARM, "Minimum Deterrent", "shield_star", 130, "Rely on a small, survivable submarine deterrent.").all(&["force_review"]).not(&["fra_euro_army"])
         .gives(&[R::Tech("silent_submarines"), R::Gain(E::Prestige, 3), R::Doctrine(Doctrine::Depth), R::Group(G::Civic, -5), R::Gain(E::Army, -3)]),
@@ -265,7 +265,7 @@ const AFRICA_AND_THE_FORCES: &[NationalFocus] = &[
         .gives(&[R::Gain(E::Army, 7), R::Site("tank_works", P::Usual, 30), R::Gain(E::Cash, -35)]),
     focus("fra_eu_command", ARM, "A Headquarters in Brussels", "flag", 160, "Sixty thousand soldiers stand ready on paper for sixty days. In the canteen nine languages agree about the coffee.").all(&["fra_common_tank"]).needs(&[C::Finished(13)])
         .gives(&[R::Cohesion(7), R::Gain(E::Procurement, 6), R::Toward("USA", -5), R::Group(G::Security, -5)]),
-    focus("fra_rafale", ARM, "The Salesman Comes by Jet", "airplane", 140, "The fighter has been praised everywhere and bought nowhere. The president takes the model along on holiday.").any(&["fra_four_boats", "fra_common_tank"]).needs(&[C::Any(&[C::TensionAbove(50), C::Finished(12)])])
+    focus("fra_rafale", ARM, "The Salesman Comes by Jet", "airplane", 140, "The fighter has been praised everywhere and bought nowhere. The president takes the model along on holiday.").all(&["fra_champions"]).any(&["fra_four_boats", "fra_common_tank"]).needs(&[C::Any(&[C::TensionAbove(50), C::Finished(12)])])
         .gives(&[R::Site("aircraft_works", P::Usual, 35), R::Gain(E::Air, 6), R::Toward("IND", 5), R::Group(G::Civic, -6)]),
     focus("fra_legion", ARM, "Rapid Reaction Force", "parachute", 140, "Keep the Foreign Legion and airborne units ready to deploy at short notice.").all(&["joint_command"])
         .gives(&[R::Commander, R::Gain(E::Army, 5), R::Gain(E::Readiness, 10), R::Infamy(2), R::Gain(E::Cash, -20)]),
