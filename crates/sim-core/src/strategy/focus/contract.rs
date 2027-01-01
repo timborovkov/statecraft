@@ -305,7 +305,8 @@ mod tests {
     fn every_government_of_several_parties_writes_a_contract() {
         let (content, mut world) = start("NLD");
         let ids: Vec<_> = world.countries.keys().cloned().collect();
-        world.focus_daily(&content, &ids);
+        // On the first day already, before anything has happened.
+        assert_eq!(world.day.units(), 0);
         let mut with = vec![];
         for id in &ids {
             let several = world.partners(id).is_some();
