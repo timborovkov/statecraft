@@ -224,10 +224,23 @@ impl World {
         if dismissed > 0 {
             list.push(("You threw out a minister".into(), 3 * dismissed as i32));
         }
-        if list.iter().all(|x| x.1 <= 0) {
-            list.push(("A month without mistakes".into(), -2));
-        }
         list
+    }
+    /// Where a rival's standing rests when nothing happens: the people who follow them anyway.
+    /// It stays below 60, so that nobody becomes dangerous without your mistakes.
+    fn following(&self, r: &HomeRival) -> i32 {
+        let of_party = |id: &PartyId| self.polity(&self.player).party(id);
+        let base = match &r.camp {
+            Camp::Opposition(id) => of_party(id).map_or(25, |p| p.support / 10),
+            Camp::Wing(wing) => (self.own_party(&self.player))
+                .and_then(|p| p.factions.iter().find(|f| f.wing == *wing))
+                .map_or(25, |f| 10 + f.weight / 2 + (100 - f.mood) / 10),
+            Camp::Minister(post) => (self.cabinet_table())
+                .and_then(|t| t.ministers.iter().find(|m| m.post == *post))
+                .map_or(25, |m| m.ambition / 2),
+            Camp::Outcast(_) => 25,
+        };
+        base.clamp(15, 50)
     }
     /// Once a month rivals take stock of you.
     pub(crate) fn rivals_daily(&mut self, content: &Content) {
@@ -261,6 +274,17 @@ impl World {
                     .any(|t| matches!(t, LeaderTrait::Bold | LeaderTrait::Proud));
                 let by = by + i32::from(eager && *by > 0);
                 self.move_rival(&r.name, by, why);
+            }
+            // A calm month takes them back to where they stand without your help.
+            let calm = (slips.as_ref()).is_some_and(|s| s.iter().all(|x| x.1 <= 0));
+            let now = (self.book_mut().people.get(&r.name)).map_or(r.standing, |s| s.points);
+            let rest = self.following(r);
+            if calm && now > rest {
+                let by = (rest - now).max(-2);
+                self.move_rival(&r.name, by, "A month without mistakes");
+            } else if calm && now < rest {
+                let by = (rest - now).min(3);
+                self.move_rival(&r.name, by, "Their own people stand by them");
             }
         }
         let known: Vec<String> = list.iter().map(|r| r.name.clone()).collect();
@@ -525,11 +549,27 @@ mod tests {
                 .sum::<i32>()
         };
         let start = strongest(&w);
+        // Loud rivals lose their hold in quiet months, but nobody is forgotten.
+        for r in w.home_rivals(&content) {
+            w.move_rival(&r.name, 20, "A great speech");
+        }
+        let loud = strongest(&w);
+        assert!(loud > start);
         month(&mut w, &content, 2);
+        assert!(strongest(&w) < loud);
+        for r in w.home_rivals(&content) {
+            w.move_rival(&r.name, -100, "Forgotten");
+        }
+        for n in 3..23 {
+            month(&mut w, &content, n);
+        }
+        for r in w.home_rivals(&content) {
+            assert!((15..60).contains(&r.standing), "{r:?}");
+            assert_eq!(r.standing, w.following(&r));
+        }
         let quiet = strongest(&w);
-        assert!(quiet < start);
         w.countries.get_mut(&me).unwrap().approval -= 8;
-        month(&mut w, &content, 3);
+        month(&mut w, &content, 23);
         assert!(strongest(&w) > quiet + 20);
         let r = &w.home_rivals(&content)[0];
         assert!(r.notes[0].text.starts_with("Your approval fell"), "{r:?}");
