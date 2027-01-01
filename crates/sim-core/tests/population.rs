@@ -705,3 +705,35 @@ fn a_barred_country_bars_back_until_the_door_opens_again() {
         assert!(months < 60, "Brazil never opens again");
     }
 }
+/// What a country thinks of a visa rule goes when the rule goes: switching earns nothing.
+#[test]
+fn switching_visa_rules_back_and_forth_earns_no_goodwill() {
+    for (me, them) in [("USA", "BRA"), ("POL", "UKR"), ("BRA", "FRA")] {
+        let (content, mut world) = campaign(me);
+        for r in &mut world.strategy.as_mut().unwrap().relations {
+            r.opinion = 0;
+        }
+        let opinion = |w: &World| state(w).opinion(&id(me), &id(them));
+        for _ in 0..3 {
+            for (rule, by, said) in [
+                (VisaRule::Easy, 5, "+5 opinion"),
+                (VisaRule::Barred, -17, "−17 opinion"),
+                (VisaRule::Usual, 12, "+12 opinion"),
+                (VisaRule::Easy, 5, "+5 opinion"),
+                (VisaRule::Usual, -5, "−5 opinion"),
+            ] {
+                let order_ = PopulationOrder::Visa {
+                    country: them.into(),
+                    rule,
+                };
+                let action = StrategyAction::Population(order_.clone());
+                let quote = world.strategy_quote(&content, &id(me), &action).unwrap();
+                assert!(quote.lines[0].ends_with(said), "{:?}", quote.lines);
+                let before = opinion(&world);
+                order(&content, &mut world, order_).unwrap();
+                assert_eq!(opinion(&world) - before, by, "{me} {them} {rule:?}");
+            }
+            assert_eq!(opinion(&world), 0);
+        }
+    }
+}
