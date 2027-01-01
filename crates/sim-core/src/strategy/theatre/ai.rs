@@ -600,18 +600,20 @@ impl World {
         // Losing slowly: buy a way out while it is still for sale. So does a government that
         // fewer than half still stand behind, when nobody gives it peace for nothing.
         let alone = score < 0 && weary >= 22 && self.countries[id].approval < 50;
+        let gives_in = alone && tired >= 45 && w.leads(id) && w.side(id) == Some(true);
         if (score <= -30 || alone)
             && weary >= 10
-            && self.ai_chance(id, "sue", 40)
+            && (gives_in || self.ai_chance(id, "sue", 40))
             && let Some(concessions) = self.lightest_concessions(content, &w, id)
             && !concessions.is_empty()
-            && concessions
-                .iter()
-                .map(|d| self.demand_price(content, d))
-                .sum::<i32>()
-                <= 20 - score
-        {
-            return self.order(
+            // Surrender costs no less than any deal, so a deal comes first.
+            && (gives_in
+                || concessions
+                    .iter()
+                    .map(|d| self.demand_price(content, d))
+                    .sum::<i32>()
+                    <= 20 - score)
+            && self.order(
                 content,
                 id,
                 TheatreOrder::OfferSettlement {
@@ -619,10 +621,13 @@ impl World {
                     demands: vec![],
                     concessions,
                 },
-            );
+            )
+        {
+            return true;
         }
         // Whoever began a war that it does not win and its own people no longer carry gives in.
-        if alone && tired >= 45 && w.leads(id) && w.side(id) == Some(true) {
+        // While a letter with terms lies on the player's desk, it waits for the answer.
+        if gives_in && !self.th().offers.iter().any(|o| o.war == war) {
             let terms = PeaceTerms::Concede;
             return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }

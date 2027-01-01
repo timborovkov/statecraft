@@ -508,6 +508,10 @@ impl World {
                     q.lines
                         .push("The war ends with no gains on either side".into());
                 }
+                let loser = self.settlement_loser(content, w, actor, demands, concessions);
+                if loser == Some(actor) {
+                    q.lines.extend(self.defeat_lines(w, actor));
+                }
                 q.lines
                     .push(format!("A {}-year truce follows", TRUCE_DAYS / 365));
                 let unpaid: Vec<String> = w
@@ -584,6 +588,13 @@ impl World {
                             "You give: {}",
                             self.demand_name(content, d).to_lowercase()
                         ));
+                    }
+                    if let Some(w) = state.war(o.war) {
+                        let (asked, given) = (&o.demands, &o.concessions);
+                        let loser = self.settlement_loser(content, w, &o.from, asked, given);
+                        if loser == Some(actor) {
+                            q.lines.extend(self.defeat_lines(w, actor));
+                        }
                     }
                     q.lines.push("The war ends today".into());
                 } else {

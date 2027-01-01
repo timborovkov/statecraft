@@ -21,6 +21,7 @@ mod opening_wars;
 mod orders;
 mod peace;
 mod skirmishes;
+mod surrender;
 mod will;
 
 use super::*;

@@ -5,6 +5,18 @@ use GroupKind::*;
 use MemoryTopic::{Group, Legitimacy, Loyalty, Unrest};
 
 const LOST_WAR: &str = "The lost war";
+
+/// Points that a lost war takes from a government, or adds to unrest.
+pub(in crate::strategy) struct Defeat {
+    legitimacy: i32,
+    security: i32,
+    loyalty: i32,
+    unrest: i32,
+    approval: i32,
+    chamber: i32,
+    /// The house votes on the government at once.
+    vote: bool,
+}
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Setting {
     Any,
@@ -323,13 +335,83 @@ impl World {
         );
         self.world_politics(id, &format!("{place}: {}. {}", storm.title, storm.text));
     }
+    /// What a lost war does to the government that leads it. Whoever began the war answers for
+    /// it, and the more so the worse it stood.
+    pub(in crate::strategy) fn defeat_at_home(&self, war: &War, loser: &CountryId) -> Defeat {
+        let blame = if &war.attacker == loser {
+            4 + (-war.score_for(loser)).clamp(0, 100) / 10
+        } else {
+            0
+        };
+        let p = self.polity(loser);
+        let busy = p.elections.formation.is_some() || p.elections.campaign.is_some();
+        Defeat {
+            legitimacy: 14 + blame,
+            security: 16 + blame / 2,
+            loyalty: 10 + blame,
+            unrest: 14 + blame / 2,
+            approval: blame,
+            chamber: if p.regime.competitive() { 2 * blame } else { 0 },
+            vote: blame > 0
+                && p.regime == Regime::Parliamentary
+                && !busy
+                && !p.cooldowns.contains_key("confidence"),
+        }
+    }
+    /// The same in words, for whoever is about to sign.
+    pub fn defeat_lines(&self, war: &War, loser: &CountryId) -> Vec<String> {
+        let d = self.defeat_at_home(war, loser);
+        let p = self.polity(loser);
+        let open = p.regime.competitive();
+        let mut first = format!("At home: −{} legitimacy", d.legitimacy);
+        if d.approval > 0 {
+            first += &format!(", −{} approval", d.approval);
+        }
+        if d.chamber > 0 {
+            first += &format!(", −{} support in the chamber", d.chamber);
+        }
+        if !open {
+            first += &format!(", −{} loyalty of the ruling circle", d.loyalty);
+        }
+        let mut lines = vec![
+            first,
+            format!(
+                "More unrest, and −{} mood of the security services",
+                d.security
+            ),
+        ];
+        if d.vote {
+            lines.push(format!(
+                "The house votes on the government at once: {}% to survive",
+                self.confidence_after(loser, d.chamber)
+            ));
+        } else if d.approval > 0 && open {
+            lines.push("You began this war, and voters will remember it".into());
+        } else if d.approval > 0 {
+            lines.push("You began this war. Officers may turn against you".into());
+        }
+        lines
+    }
     /// A victory parade on one side, an inquest on the other.
-    pub(in crate::strategy) fn war_comes_home(&mut self, winner: &CountryId, loser: &CountryId) {
+    pub(in crate::strategy) fn war_comes_home(
+        &mut self,
+        war: &War,
+        winner: &CountryId,
+        loser: &CountryId,
+    ) {
         self.group_remember(winner, Legitimacy, 8, 540, "A war won");
-        self.group_remember(loser, Legitimacy, -14, 720, LOST_WAR);
-        self.group_remember(loser, Group(Security), -16, 720, LOST_WAR);
-        self.group_remember(loser, Loyalty, -10, 720, LOST_WAR);
-        self.group_remember(loser, Unrest, 14, 540, LOST_WAR);
+        let d = self.defeat_at_home(war, loser);
+        // One memory for each topic, so the blame is part of the defeat and not a second one.
+        self.group_remember(loser, Legitimacy, -d.legitimacy, 720, LOST_WAR);
+        self.group_remember(loser, Group(Security), -d.security, 720, LOST_WAR);
+        self.group_remember(loser, Loyalty, -d.loyalty, 720, LOST_WAR);
+        self.group_remember(loser, Unrest, d.unrest, 540, LOST_WAR);
+        self.shift_approval(loser, -d.approval);
+        let c = &mut **self.countries.get_mut(loser).expect("country");
+        c.legislative_support = (c.legislative_support - d.chamber).max(0);
+        if d.vote {
+            self.confidence_vote(loser);
+        }
     }
     /// Roughly one incident a year for a settled country, two for a troubled one.
     pub(super) fn political_incident(&mut self, id: &CountryId) {

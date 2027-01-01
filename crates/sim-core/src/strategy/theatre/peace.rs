@@ -8,6 +8,10 @@ use super::*;
 pub const MAX_TERMS: usize = 5;
 /// Provinces of a power that one treaty can move.
 pub const MAX_CEDED: usize = 2;
+/// Things on offer that are weighed against each other for a way out of a war.
+const OFFERS: usize = 12;
+/// Points by which a government would rather give small things than one that hurts for years.
+const RELUCTANCE: i32 = 15;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -633,6 +637,11 @@ impl World {
             - defeat)
             .max(0)
     }
+    /// A government has a share of its own in a regional state.
+    pub(super) fn matters_to(&self, id: &CountryId, place: &str) -> bool {
+        let share = (self.st().minors.get(place)).and_then(|m| m.influence.get(id));
+        share.is_some_and(|v| *v > 0)
+    }
     /// The cheapest set of concessions that would end the war today, if any would.
     pub fn lightest_concessions(
         &self,
@@ -655,35 +664,80 @@ impl World {
             .possible_peace_demands(content, other, from)
             .into_iter()
             .filter(|d| *d != Demand::Goal(WarGoal::Client))
-            // Nobody offers land that the enemy never lost.
+            // Nor an arsenal it already has; the victor does not ask for one either.
+            .filter(|d| *d != Demand::NuclearDisarmament || !self.nuclear_nation(from).armed())
+            // Nobody offers land that the enemy never lost, or its own capital.
             .filter(|d| {
                 !matches!(d, Demand::CedeProvince { province }
-                    if !self.province_claimed(province, other))
+                    if !self.province_claimed(province, other)
+                        || seat_province(from) == Some(province.as_str()))
             })
+            // Or a place in which the enemy has no part.
+            .filter(|d| !matches!(d, Demand::Withdraw { state } if !self.matters_to(other, state)))
             .collect();
-        if let Some(one) = offers.iter().find(|d| enough(std::slice::from_ref(d))) {
-            return Some(vec![one.clone()]);
+        // Prices add up, so the cheapest set is a matter of arithmetic.
+        let need = -self
+            .settlement_acceptance(content, war, from, &[], &[])
+            .score();
+        let price = |d: &Demand| self.term_price(content, war, other, d);
+        let (goals, mut rest): (Vec<Demand>, Vec<Demand>) =
+            (offers.into_iter()).partition(|d| matches!(d, Demand::Goal(_)));
+        rest.sort_by_key(|d| (price(d), d.clone()));
+        if rest.len() > OFFERS {
+            // Small change and the dearest things make every sum that matters.
+            rest.drain(OFFERS / 2..rest.len() - OFFERS / 2);
         }
-        let mut list: Vec<Demand> = vec![];
-        for d in offers.iter().rev() {
-            // One humiliation is enough for any treaty.
-            if matches!(d, Demand::Goal(_)) && list.iter().any(|x| matches!(x, Demand::Goal(_))) {
-                continue;
-            }
-            list.push(d.clone());
-            if self
-                .settlement_legal(content, from, other, &[], &list)
-                .is_err()
-            {
-                list.pop();
-            } else if enough(&list) {
-                return Some(list);
-            }
-            if list.len() >= MAX_TERMS {
-                break;
+        let costs: Vec<i32> = rest.iter().map(price).collect();
+        // Small things go first: disarming, paying for years or losing land is a last resort.
+        let dear = |d: &Demand| {
+            let small = matches!(
+                d,
+                Demand::Withdraw { .. }
+                    | Demand::Realign
+                    | Demand::ReleaseClient { .. }
+                    | Demand::RecogniseOccupation { .. }
+                    | Demand::DemilitarisedZone
+                    | Demand::HandsOff { .. }
+                    | Demand::Prisoners
+                    | Demand::Recognition
+                    | Demand::Spoils { .. }
+                    | Demand::LiftSanctions
+                    | Demand::Goal(WarGoal::Humiliate)
+            );
+            // A short treaty is better than a long list.
+            if small { 3 } else { RELUCTANCE }
+        };
+        let hard: Vec<i32> = rest.iter().map(dear).collect();
+        let picked = |set: u32, of: &[i32]| -> i32 {
+            (of.iter().enumerate())
+                .filter(|(i, _)| set >> i & 1 == 1)
+                .map(|(_, c)| c)
+                .sum()
+        };
+        let mut sums: Vec<(i32, u32, usize)> = vec![];
+        for set in (0_u32..1 << rest.len()).filter(|s| s.count_ones() < MAX_TERMS as u32) {
+            let (sum, felt) = (picked(set, &costs), picked(set, &hard));
+            // One war aim is enough for any treaty.
+            for g in 0..=goals.len() {
+                let all = sum + goals.get(g).map_or(0, price);
+                if all >= need {
+                    let felt = felt + goals.get(g).map_or(0, dear);
+                    sums.push((all + felt, set, g));
+                }
             }
         }
-        None
+        sums.sort_unstable();
+        sums.into_iter().find_map(|(_, set, g)| {
+            let list: Vec<Demand> = (goals.get(g).into_iter())
+                .chain(
+                    (0..rest.len())
+                        .filter(|i| set >> i & 1 == 1)
+                        .map(|i| &rest[i]),
+                )
+                .cloned()
+                .collect();
+            enough(&list).then_some(list)
+        })
     }
     /// The most the other side would sign: your own terms with the hardest ones struck out.
     pub fn counter_offer(
@@ -709,8 +763,13 @@ impl World {
         }
         None
     }
-    /// Terms a victorious government asks for, up to what its position buys.
-    pub fn fitting_demands(&self, content: &Content, war: &War, from: &CountryId) -> Vec<Demand> {
+    /// What a victorious government would like, dearest to its heart first.
+    pub(super) fn peace_wishes(
+        &self,
+        content: &Content,
+        war: &War,
+        from: &CountryId,
+    ) -> Vec<Demand> {
         let other = if &war.attacker == from {
             &war.defender
         } else {
@@ -759,8 +818,13 @@ impl World {
         if !wishes.contains(&Demand::Goal(WarGoal::Reparations)) {
             wishes.push(Demand::Tribute);
         }
+        wishes
+    }
+    /// Terms a victorious government asks for, up to what its position buys.
+    pub fn fitting_demands(&self, content: &Content, war: &War, from: &CountryId) -> Vec<Demand> {
+        let other = war.opponent(from);
         let mut chosen: Vec<Demand> = vec![];
-        for wish in wishes {
+        for wish in self.peace_wishes(content, war, from) {
             if chosen.len() >= 4 {
                 break;
             }
@@ -815,6 +879,18 @@ impl World {
             },
             terms,
         }
+    }
+    /// Who loses the war by a settlement, if anybody does.
+    pub fn settlement_loser<'a>(
+        &self,
+        content: &Content,
+        war: &'a War,
+        from: &CountryId,
+        demands: &[Demand],
+        concessions: &[Demand],
+    ) -> Option<&'a CountryId> {
+        let signed = self.verdict(content, war, from, demands, concessions);
+        signed.winner.map(|w| war.opponent(&w))
     }
     /// Carry out one term other than a classic war goal, and say what happened.
     pub(crate) fn fulfil(

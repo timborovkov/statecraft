@@ -524,15 +524,7 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
                 terms: *terms,
             };
             let pressed = if *terms == PeaceTerms::Concede {
-                confirm_order_button(
-                    ui,
-                    content,
-                    world,
-                    action,
-                    label,
-                    icon,
-                    "The enemy will get what they fought for.",
-                )
+                theatre::give_up(ui, content, world, war)
             } else {
                 order_button(ui, content, world, action, label, icon)
             };
