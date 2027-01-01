@@ -129,6 +129,45 @@ fn changing_nuclear_secrecy_back_and_forth_earns_no_trust() {
     }
 }
 
+// ---- Rebellions ---------------------------------------------------------------
+
+#[test]
+fn backing_a_government_again_and_again_wins_no_friends() {
+    let mut tried = 0;
+    for code in ["JPN", "BRA", "FRA", "EGY"] {
+        let (content, mut world) = campaign(code);
+        days(&mut world, &content, 30);
+        let risings: Vec<(u64, CountryId)> = st(&world)
+            .rebels
+            .risings
+            .iter()
+            .filter(|r| r.country != code && world.countries.contains_key(&id(&r.country)))
+            .map(|r| (r.id, id(&r.country)))
+            .collect();
+        for (rising, them) in risings {
+            let side = RebelSide::Government;
+            let back = StrategyAction::Rebellion(RebelOrder::Back { rising, side });
+            let stop = StrategyAction::Rebellion(RebelOrder::StopBacking { rising });
+            let opinion = |w: &World| st(w).opinion(&id(code), &them);
+            let before = opinion(&world);
+            if before > 90 || issue(&mut world, &content, back.clone()).is_err() {
+                continue;
+            }
+            tried += 1;
+            assert_eq!(opinion(&world), before + 8, "{code} helps {}", them.0);
+            let q = quote(&world, &content, &stop).unwrap();
+            assert!(q.lines.iter().any(|l| l.contains("−8 opinion")), "{q:?}");
+            ok(&mut world, &content, stop.clone());
+            for _ in 0..3 {
+                ok(&mut world, &content, back.clone());
+                ok(&mut world, &content, stop.clone());
+            }
+            assert_eq!(opinion(&world), before, "{code} helps {}", them.0);
+        }
+    }
+    assert!(tried >= 3, "{tried}");
+}
+
 // ---- Organisations ------------------------------------------------------------
 
 #[test]
