@@ -750,11 +750,11 @@ Prices are kept every four weeks for four years. On the first day there is no pa
 | Stage | State |
 |---|---|
 | A design | Done |
-| B core loop | Part of every campaign with a population: 182 countries take a step each week, the 174 that can be played with full accounts, and follow borders and the number of people. It adds 6.6 MB to a save |
+| B core loop | Part of every campaign with a population: 182 countries take a step each week, the 175 that can be played with full accounts, and follow borders and the number of people. It adds 6.6 MB to a save |
 | C pops' spending | Stand-in people spend; the population layer is not joined |
 | D world market | Done: trade, exchange rates, lending, customs unions, tariffs, free trade, sanctions, embargoes, blockades and market access. Tariffs on a group of goods count for each good that has no duty of its own |
 | E construction and investment | Done: orders for sites, methods, owners, subsidies and duties, computer governments that use them, limits of land and deposits, research. Roads, ports and grids ordered for a province widen market access, trade centres and power stations |
-| F state budget | The Treasury of the 174 countries that can be played and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. |
+| F state budget | The Treasury of the 175 countries that can be played and the economy are one purse: taxes, services, transfers, interest and every payment of other systems. The older daily accounts no longer run. Costs, debts and power follow the output published each year. |
 | G opening of 2000 | Done for all countries: output, trade, employment, owners, incomes. The gaps are named below |
 | H screens | Done, described below. The older goods layer is gone |
 | I long runs | Ten-year runs are used for tuning; table below |
