@@ -15,6 +15,7 @@ mod bubbles;
 mod effects;
 mod run;
 mod view;
+mod why;
 
 mod americas;
 mod answers;
@@ -115,6 +116,14 @@ pub struct StoryRun {
     /// Where in the world it happens, for stories that have a place.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub region: Option<String>,
+    /// The last answer given, which the next chapter refers to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last: Option<StoryAnswer>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct StoryAnswer {
+    pub day: CampaignDay,
+    pub label: String,
 }
 
 // ---- The language chains are written in --------------------------------------------
