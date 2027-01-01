@@ -857,7 +857,9 @@ impl GameApp {
             .show(ui, |ui| {
                 demographics::show(ui, &self.content, w, &self.selected, Viewer::Observer);
                 social_memberships::show_public(ui, &self.content, w, &self.selected);
-                production::show_public(ui, &self.content, w, &self.selected);
+                if !crate::grand::economy::runs(w) {
+                    production::show_public(ui, &self.content, w, &self.selected);
+                }
             });
         true
     }
@@ -917,8 +919,10 @@ impl GameApp {
                 self.policy_card(ui, id, moved);
             }
         }
+        // An economy builds its own workshops, so these programmes would do nothing there.
+        let economy = self.world.as_ref().is_some_and(crate::grand::economy::runs);
         let industry: Vec<_> = ids.iter().filter(|id| group(id) == 2).collect();
-        if !industry.is_empty() {
+        if !economy && !industry.is_empty() {
             let inside = group(&self.policy) == 2;
             Drawer::new("State industry")
                 .icon("factory")
@@ -1664,7 +1668,11 @@ impl GameApp {
             }
             None => None,
         };
-        let reserve_action = reserves::show(ui, &self.content, w);
+        let reserve_action = if older {
+            reserves::show(ui, &self.content, w)
+        } else {
+            None
+        };
         let budget_action = if self.content.fiscal_plans.is_some() {
             Drawer::new("Annual & supplementary budget")
                 .icon("scroll")
@@ -1688,41 +1696,43 @@ impl GameApp {
             .show(ui, |ui| {
                 fiscal_period(ui, &self.content, w, c, &d);
             });
-        Drawer::new("Food and energy stocks").icon("package").show(ui, |ui| {
-            for (icon, name, rows) in [
-                (
-                    "lightning",
-                    "Energy",
-                    [
-                        ("Produced", c.report.energy_produced.units(), GOOD),
-                        ("Imported", c.report.energy_imported.units(), INFO),
-                        ("Used", -c.report.energy_used.units(), WARN),
-                        ("Lost", 0, MUTED),
-                        ("In stock", c.energy_stock.units(), PARCHMENT),
-                    ],
-                ),
-                (
-                    "grains",
-                    "Food",
-                    [
-                        ("Produced", c.report.food_produced.units(), GOOD),
-                        ("Imported", c.report.food_imported.units(), INFO),
-                        ("Eaten", -c.report.food_consumed.units(), WARN),
-                        ("Spoiled", -c.report.food_lost.units(), BAD),
-                        ("In stock", c.food_stock.units(), PARCHMENT),
-                    ],
-                ),
-            ] {
-                ui.horizontal(|ui| {
-                    ui.label(theme::icon_text(icon, 16.0, BRASS));
-                    ui.lead(name);
-                });
-                for (label, value, color) in rows.into_iter().filter(|(l, v, _)| *l != "Lost" || *v != 0) {
-                    entry(ui, label, count(value), color);
+        if older {
+            Drawer::new("Food and energy stocks").icon("package").show(ui, |ui| {
+                for (icon, name, rows) in [
+                    (
+                        "lightning",
+                        "Energy",
+                        [
+                            ("Produced", c.report.energy_produced.units(), GOOD),
+                            ("Imported", c.report.energy_imported.units(), INFO),
+                            ("Used", -c.report.energy_used.units(), WARN),
+                            ("Lost", 0, MUTED),
+                            ("In stock", c.energy_stock.units(), PARCHMENT),
+                        ],
+                    ),
+                    (
+                        "grains",
+                        "Food",
+                        [
+                            ("Produced", c.report.food_produced.units(), GOOD),
+                            ("Imported", c.report.food_imported.units(), INFO),
+                            ("Eaten", -c.report.food_consumed.units(), WARN),
+                            ("Spoiled", -c.report.food_lost.units(), BAD),
+                            ("In stock", c.food_stock.units(), PARCHMENT),
+                        ],
+                    ),
+                ] {
+                    ui.horizontal(|ui| {
+                        ui.label(theme::icon_text(icon, 16.0, BRASS));
+                        ui.lead(name);
+                    });
+                    for (label, value, color) in rows.into_iter().filter(|(l, v, _)| *l != "Lost" || *v != 0) {
+                        entry(ui, label, count(value), color);
+                    }
                 }
-            }
-            ui.fine("Last day, in game units. Stock also carries over from the day before. Imports cover at most 25% of energy and 35% of food needs, and businesses must pay for them.");
-        });
+                ui.fine("Last day, in game units. Stock also carries over from the day before. Imports cover at most 25% of energy and 35% of food needs, and businesses must pay for them.");
+            });
+        }
         let ledger = Drawer::new("Recent ledger")
             .icon("book")
             .default_open(self.show_ledger)
@@ -1753,17 +1763,18 @@ impl GameApp {
             });
         self.show_ledger = ledger.body_returned.is_some();
 
-        heading(ui, "Businesses, industry & markets");
-        private_payroll::show(ui, &self.content, w, &self.selected);
-        private_investment::show(ui, &self.content, w, &self.selected);
-        business_costs::show(ui, &self.content, w, &self.selected);
-        business_statement::show(ui, &self.content, w, &self.selected);
-        let industrial_trade_action = industrial_trade::show(ui, &self.content, w, &self.selected);
-        production::show(ui, &self.content, w, &self.selected);
-        self.cashflows.show(ui, &self.content, w, &self.selected);
-        markets::show(ui, &self.content, w, &self.selected);
-        if let Some(action) = industrial_trade_action {
-            self.issue(action);
+        // The accounts of firms and markets stand still once the economy keeps its own.
+        if older {
+            heading(ui, "Businesses, industry & markets");
+            private_payroll::show(ui, &self.content, w, &self.selected);
+            private_investment::show(ui, &self.content, w, &self.selected);
+            business_costs::show(ui, &self.content, w, &self.selected);
+            business_statement::show(ui, &self.content, w, &self.selected);
+            let trade = industrial_trade::show(ui, &self.content, w, &self.selected);
+            production::show(ui, &self.content, w, &self.selected);
+            self.cashflows.show(ui, &self.content, w, &self.selected);
+            markets::show(ui, &self.content, w, &self.selected);
+            finance_action = trade.or(finance_action);
         }
         if let Some(action) = finance_action {
             self.issue(action);

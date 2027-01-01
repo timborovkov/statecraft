@@ -112,13 +112,22 @@ fn entries(content: &Content) -> Vec<Entry> {
     if content.rules >= 22 {
         entries.push(Entry {title:"Stable chronicle references".into(),body:"Your retained chronicle entries have campaign-scoped references such as AUR#12. Accepted command receipts identify their immediate outcome entries. Copy a reference or find it in Chronicle. Command acceptance records an order; consent and delivery may still be pending. Lookup never grants access to foreign private events. The history retains up to 400 entries across the world; expired references are not reused or reconstructed as known records. Existing campaigns retain their original rules.".into(),destination:Destination{tab:Tab::Chronicle,country:None,policy:None}});
     }
-    if content.reserves.is_some() {
+    if content.reserves.is_some() && content.strategy.is_none() {
         entries.push(Entry { title:"National reserves and supply resilience".into(), body:"Costed food and energy import contracts reserve real national purchase cash. Institutional consent and spare import capacity are required; civilian physical needs go first. Fixed quantities and prices are explicit scenario conventions. National stocks automatically cover post-import physical shortfalls, with food storage loss and continued household-affordability limits. Cancel or expire unfilled contracts to release unspent money; this does not refund delivered goods or administration.".into(), destination:Destination{tab:Tab::Treasury,country:None,policy:None}});
     }
     if content.party_preferences.is_some() {
         entries.push(Entry { title: "Party preferences and operating policy".into(), body: "Explicit party fiscal ranges and relative importance are separate from ideology labels. Once tax, public-service or welfare settings operate, policy distance can lower the backing target at monthly political reviews. Legislatures weight governing coalition seats; party leadership uses the ruling party. Council and executive routes keep their independent backing rules. Unknown positions remain unknown and create no modelled pressure. Review positions and operating alignment in Institutions, compare programme/budget previews, or pay for an ordinary governing-support agreement.".into(), destination: Destination { tab: Tab::Politics, country: None, policy: None } });
     }
-    entries.extend(content.policies.iter().map(|policy| Entry {
+    // Nothing in a strategy campaign carries out the industry programmes.
+    let idle = |id: &PolicyId| {
+        let industry = content
+            .industry
+            .as_ref()
+            .filter(|_| content.strategy.is_some());
+        industry.is_some_and(|rules| rules.effect(id).is_some())
+    };
+    let policies = content.policies.iter().filter(|policy| !idle(&policy.id));
+    entries.extend(policies.map(|policy| Entry {
         title: format!("Policy · {}", policy.name),
         body: format!("{} {} Affected groups: {}. Allowed values {}–{}; base implementation {} days; capital cost {} basis points of opening GDP. Authority and administration may add delay: use the live preview before committing.", policy.id, policy.description, policy.groups, policy.min, policy.max, policy.days, policy.cost_bps.units_i64()),
         destination: Destination { tab: Tab::Policies, country: None, policy: Some(policy.id.clone()) },

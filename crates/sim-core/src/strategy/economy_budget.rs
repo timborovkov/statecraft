@@ -27,6 +27,17 @@ impl World {
             .as_ref()
             .is_some_and(|s| !s.economy.is_empty())
     }
+    /// Refuse an order that only the older daily accounts could carry out.
+    pub(crate) fn needs_daily_accounts(&self) -> Result<(), String> {
+        #[cfg(test)]
+        if tests::BEFORE.get() {
+            return Ok(());
+        }
+        if self.has_economy() {
+            return Err("The economy of this campaign does this by itself: the order would cost money and change nothing".into());
+        }
+        Ok(())
+    }
     /// Join the Treasuries of the powers with the economy on its first day.
     pub(super) fn open_books(&mut self, economy: &mut EcoState, homes: &CampaignHomes) {
         let ids: Vec<CountryId> = self.countries.keys().cloned().collect();
@@ -246,4 +257,84 @@ impl World {
 /// Markets always have a few orders open; only more than that is a shortage.
 fn eased(met: i32) -> i32 {
     (met + 5).clamp(0, 100)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    thread_local! {
+        /// Accept orders as the game did before it refused those that the economy has replaced.
+        pub(super) static BEFORE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    }
+    /// Large and small, rich and poor, market and planned economies.
+    const COUNTRIES: [&str; 8] = ["KEN", "CUB", "CHN", "BRA", "UKR", "SAU", "FJI", "VNM"];
+
+    fn id(code: &str) -> CountryId {
+        CountryId(code.into())
+    }
+    fn supplies(content: &Content, country: &CountryId) -> Vec<Action> {
+        let production = content.production.as_ref().unwrap();
+        let quantity = ProductionQuantity(production.countries[country].construction_unit.0);
+        let goods = content.industrial_trade.as_ref().unwrap().goods.keys();
+        let days = NeedDays::new(1);
+        goods
+            .map(|good| Action::OrderIndustrialTrade {
+                good: good.clone(),
+                direction: IndustrialTradeDirection::Import,
+                quantity,
+            })
+            .chain(
+                [GoodKind::Food, GoodKind::Energy]
+                    .map(|good| Action::ProcureReserve { good, days }),
+            )
+            .collect()
+    }
+    #[test]
+    fn a_campaign_with_orders_from_before_goes_on() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut w = World::new(&content, id(COUNTRIES[0]), 7).unwrap();
+        w.advance(&content, DaySpan::new(1)).unwrap();
+        let mut programmes = 0;
+        let mut contracts = 0;
+        BEFORE.set(true);
+        for code in COUNTRIES {
+            // Only the player gives orders, so each country is played for a moment. A programme
+            // needs money and backing, which an opening government may lack.
+            w.player = id(code);
+            let c = w.countries.get_mut(&id(code)).unwrap();
+            (c.legislative_support, c.elite_support, c.council_support) = (90, 90, 90);
+            let (policy, value) = ("industry_services".into(), 1);
+            let programme = Action::Enact { policy, value };
+            programmes += usize::from(w.issue(&content, programme).is_ok());
+            for action in supplies(&content, &id(code)) {
+                contracts += usize::from(w.issue(&content, action).is_ok());
+            }
+        }
+        BEFORE.set(false);
+        assert!(programmes >= 6, "{programmes} programmes were ordered");
+        assert!(contracts >= 6, "{contracts} contracts were ordered");
+        w.player = id(COUNTRIES[0]);
+        // One player remains; the rest gave their orders as governments of the computer.
+        for entry in w.journal.iter_mut() {
+            entry.ai = entry.command.issuer != w.player;
+        }
+        for _ in 0..8 {
+            w.advance(&content, DaySpan::new(30)).unwrap();
+        }
+        let bytes = persistence::encode(&w, &content).unwrap();
+        assert_eq!(persistence::decode(&bytes, &content).unwrap(), w);
+        let built = COUNTRIES.iter().filter(|code| {
+            let state = w.countries[&id(code)].industry.as_ref().unwrap();
+            state.level_count() == 1
+        });
+        assert!(built.count() >= 3, "few programmes were finished");
+        for code in COUNTRIES {
+            // The contracts run out and give their money back.
+            let c = &w.countries[&id(code)];
+            let stores = c.reserves.as_ref().unwrap();
+            assert!(stores.orders.iter().all(|o| !o.status.open()), "{code}");
+            let trade = c.industrial_trade.as_ref().unwrap();
+            assert!(trade.orders.iter().all(|o| !o.status.open()), "{code}");
+        }
+    }
 }

@@ -52,6 +52,7 @@ impl World {
         self.check_policy_technologies(content, country, policy)?;
         self.check_policy_laws(content, country, policy, value)?;
         if let Some((sector, delta)) = content.industry.as_ref().and_then(|d| d.effect(policy)) {
+            self.needs_daily_accounts()?;
             let definition = content.industry.as_ref().expect("industry definition");
             let state = c.industry.as_ref().ok_or("Missing industrial capacity")?;
             if delta > 0 && state.levels[sector] >= definition.maximum_levels {

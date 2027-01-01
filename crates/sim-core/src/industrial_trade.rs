@@ -325,6 +325,7 @@ impl World {
         if self.content_hash != content.hash() {
             return Err("Industrial trade requires the campaign's exact content".into());
         }
+        self.needs_daily_accounts()?;
         let definition = content
             .industrial_trade
             .as_ref()

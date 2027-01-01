@@ -75,6 +75,7 @@ mod public_fiscal_delivery;
 mod random_streams;
 mod recorded_chronology;
 mod recovery;
+mod replaced_orders;
 mod replay_traces;
 mod reserve_starter;
 mod reserves;
