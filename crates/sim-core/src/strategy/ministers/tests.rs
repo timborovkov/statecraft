@@ -238,10 +238,11 @@ fn every_cabinet_card_says_why_now() {
         w.table_card(&content, event.clone());
         let d = &w.st().decisions[0];
         let why = w.why_decision(&content, d).unwrap();
-        assert!(
-            why.contains("of 100") && why.ends_with('.'),
-            "{event}: {why}"
-        );
+        // A plan names the situation it belongs to, everything else the numbers behind it.
+        let key = event.strip_prefix("cabinet:plan:");
+        let plan = key.and_then(|k| proposals::PLANS.iter().find(|p| p.key == k));
+        let reason = plan.map_or("of 100", |p| p.fits.reason());
+        assert!(why.contains(reason) && why.ends_with('.'), "{event}: {why}");
         assert!(!w.decision_can_wait(d));
     }
 }
