@@ -314,6 +314,46 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
         );
     }
 
+    // Influence kept above what a government can hold fades day by day.
+    let stored = nation.influence / 100;
+    let wasted = stored >= sim_core::INFLUENCE_COMFORT * 6 / 5;
+    if wasted {
+        let (_, parts) = world.influence_rate(content, me);
+        let lost = parts
+            .iter()
+            .find(|(label, _)| label == sim_core::INFLUENCE_FADES);
+        let (best, go) = if let Some((law, odds)) =
+            suggest::law(content, world).filter(|(_, odds)| *odds >= 40)
+        {
+            let text = format!("\"{}\" has a {odds}% chance to become law.", law.label());
+            (text, Go::Law(law))
+        } else if let Some((other, _)) = suggest::partner(content, world, sim_core::Pact::Trade) {
+            let them = grand::name_of(content, &other.0);
+            let text = format!("{them} would sign a trade agreement today.");
+            (sim_core::with_articles(&text), Go::Country(other))
+        } else {
+            let text = "Spend it on a treaty, a law or work abroad.".to_owned();
+            (text, Go::Open(Tab::Diplomacy))
+        };
+        add(
+            // The more is held, the more is lost.
+            if stored >= 2 * sim_core::INFLUENCE_COMFORT {
+                75
+            } else {
+                66
+            },
+            grand::INFLUENCE_ICON,
+            theme::SCIENCE,
+            "Use your influence before it fades".into(),
+            format!(
+                "You hold {stored}. Above {}, some is lost: {:.1} a day now. {best}",
+                sim_core::INFLUENCE_COMFORT,
+                lost.map_or(0, |(_, v)| -v) as f32 / 100.0
+            ),
+            go,
+        );
+    }
+
     // Trouble the other panels already warn of, unless it is covered above.
     for alert in grand::alerts::alerts(content, world) {
         let covered = matches!(
@@ -341,6 +381,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
 
     // Chances, when nothing presses.
     if nation.influence > 6_000
+        && !wasted
         && let Some((law, odds)) = suggest::law(content, world)
         && odds >= 40
     {
