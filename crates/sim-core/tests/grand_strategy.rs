@@ -783,8 +783,16 @@ fn five_unattended_years_stay_lively_and_stable() {
                         validate(&world, &content);
                         let s = world.strategy.as_ref().unwrap();
                         assert!(s.decisions.len() <= 2);
+                        // No clock ends a war, but one that has gone on for three years is
+                        // undecided, and somebody in it still has the strength to go on.
                         for w in &s.wars {
-                            assert!(world.day.units() - w.started.units() <= 1100);
+                            let old = world.day.units() - w.started.units() > 1100;
+                            let spent = |id| s.nations[id].exhaustion >= 85;
+                            assert!(
+                                !old || w.score.abs() < 85
+                                    && !(spent(&w.attacker) && spent(&w.defender)),
+                                "{w:?}"
+                            );
                         }
                     }
                     let s = world.strategy.as_ref().unwrap();
