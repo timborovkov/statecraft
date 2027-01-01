@@ -96,7 +96,7 @@ The numbers are authored. A government that follows no plan at all therefore mee
 | Fiscal review | The public debt | The Last Shift | A works asks for a loan that nobody has planned for | Elected governments |
 | Fiscal review | Slow offices, the public debt | Wages in Coupons | A works has had no cash for wages, and keeps two sets of books | Closed systems |
 | Open budget | A free press | The Blue Folder | A reporter asks for a warning that ministers ignored | Elected governments |
-| Open budget | A silent press | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems that grow grain |
+| Open budget | A silent press | The Red Letterbox | Somebody writes that the harvest figures were invented, and could count | Closed systems where farming is a large part of the economy, at least a million people |
 | Foreign service | A treaty, the last quarrel abroad | The Airfield | A stronger friend asks what your friendship is worth | Anywhere with a stronger friend |
 | Energy security | Too little power | Lights from Next Door | Cheap power over the border, and who holds the switch | Land border |
 | Energy security, export offensive | The public debt, a poor country | The Black Creek | More oil turns the water behind the wells black | Oil producers that are not rich |
