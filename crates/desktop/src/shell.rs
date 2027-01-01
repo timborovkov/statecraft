@@ -1067,6 +1067,26 @@ impl GameApp {
         (self.content.strategy.is_some() || !strategic_only(tab))
             && (tab != Tab::Society || !self.follows_pops())
     }
+    /// The page that stands for `tab` on the rail. Two pairs of pages share one row, and
+    /// the header of each page leads to the other.
+    fn rail_tab(&self, tab: Tab) -> Tab {
+        match tab {
+            Tab::Finance => Tab::Treasury,
+            Tab::Politics if self.tab_offered(Tab::Factions) => Tab::Factions,
+            tab => tab,
+        }
+    }
+    /// The other page of a pair.
+    fn paired_tab(&self, tab: Tab) -> Option<Tab> {
+        let other = match tab {
+            Tab::Treasury => Tab::Finance,
+            Tab::Finance => Tab::Treasury,
+            Tab::Factions => Tab::Politics,
+            Tab::Politics => Tab::Factions,
+            _ => return None,
+        };
+        (self.world.is_some() && self.tab_offered(other)).then_some(other)
+    }
     /// The key as printed in tooltips; nothing if the player uses it for something else.
     fn tab_letter(&self, tab: Tab) -> Option<egui::Key> {
         let keys = &self.preferences.active;
@@ -1136,7 +1156,8 @@ impl GameApp {
         let areas: Vec<(&str, Color32, Vec<Tab>)> = AREAS
             .iter()
             .map(|(name, color, tabs)| {
-                let tabs = (tabs.iter().copied()).filter(|tab| self.tab_offered(*tab));
+                let tabs = (tabs.iter().copied())
+                    .filter(|tab| self.tab_offered(*tab) && self.rail_tab(*tab) == *tab);
                 (*name, *color, tabs.collect())
             })
             .filter(|(_, _, tabs): &(_, _, Vec<_>)| !tabs.is_empty())
@@ -1205,7 +1226,9 @@ impl GameApp {
                     }
                     for tab in tabs {
                         if self.rail_row(ui, tab, row, named) {
-                            self.open_ministry(tab);
+                            // The row of an open page closes it, whichever of a pair it is.
+                            let open = self.rail_tab(self.tab) == tab;
+                            self.open_ministry(if open { self.tab } else { tab });
                         }
                     }
                 }
@@ -1250,7 +1273,7 @@ impl GameApp {
         let (rect, response) =
             ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
         let label = tab_title(tab);
-        let selected = self.tab == tab;
+        let selected = self.rail_tab(self.tab) == tab;
         response
             .widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
         guidance::mark(&response, || guidance::Spot::Ministry(tab));
@@ -1307,7 +1330,7 @@ impl GameApp {
             );
         }
         // A pennant marks a ministry that needs an answer.
-        let marks = (self.shell.marks.iter()).filter(|(t, _)| *t == tab);
+        let marks = (self.shell.marks.iter()).filter(|(t, _)| self.rail_tab(*t) == tab);
         if let Some((_, color)) = marks.max_by_key(|(_, color)| *color == BAD) {
             let tip = pos2(at.x + 13.0, at.y - size * 0.5);
             p.add(Shape::convex_polygon(
@@ -1459,6 +1482,14 @@ impl GameApp {
                                     .font(theme::display(25.0))
                                     .color(BRASS_BRIGHT),
                             );
+                            if let Some(other) = self.paired_tab(self.tab) {
+                                ui.add_space(4.0);
+                                let about = tab_about(other);
+                                let link = material::text_button(ui, true, tab_title(other), 14.0);
+                                if link.on_hover_text(about).clicked() {
+                                    self.tab = other;
+                                }
+                            }
                         });
                     });
                 },
@@ -1915,6 +1946,10 @@ mod tests {
         for label in ["Home affairs", "Economy", "Abroad", "Treasury", "Politics"] {
             assert!(place(&words, label).is_some(), "{label}");
         }
+        assert!(
+            place(&words, "Public finance").is_none() && place(&words, "Government").is_none(),
+            "a pair of pages has one row"
+        );
         let small = vec2(960.0, 600.0);
         frame(&mut app, &ctx, small, vec![]);
         let words = frame(&mut app, &ctx, small, vec![]);
@@ -1924,6 +1959,23 @@ mod tests {
         assert_eq!(app.preferences.active.page_names, Some(false));
         let words = frame(&mut app, &ctx, WIDE, vec![]);
         assert!(place(&words, "Home affairs").is_none());
+    }
+
+    #[test]
+    fn a_pair_of_pages_shares_a_row_and_each_leads_to_the_other() {
+        let (mut app, ctx) = desk("BRA", Tab::Treasury);
+        click(&mut app, &ctx, WIDE, "Public finance");
+        assert!(app.tab == Tab::Finance);
+        click(&mut app, &ctx, WIDE, "Politics");
+        assert!(app.tab == Tab::Factions);
+        click(&mut app, &ctx, WIDE, "Government");
+        assert!(app.tab == Tab::Politics);
+        assert!(app.rail_tab(app.tab) == Tab::Factions);
+        // Older campaigns have no Politics page, so Government keeps its own row.
+        let old = sim_core::Content::classic_bundled().unwrap();
+        let app = GameApp::from_context(&ctx, old, crate::settings::Preferences::default());
+        assert!(app.rail_tab(Tab::Politics) == Tab::Politics);
+        assert!(app.paired_tab(Tab::Politics).is_none());
     }
 
     #[test]

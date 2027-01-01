@@ -66,7 +66,8 @@ handler as the player. World decisions are deterministic and replayable.
 Click a power to open diplomacy, or a smaller state to open influence. The rail on
 the left opens the ministries; point at a row for its letter key. Wide windows show the
 names and areas, narrow ones only icons; the arrow at the foot of the rail switches, and the
-game remembers your choice. **Find** beside the small map looks
+game remembers your choice. Treasury and Public finance share a row, and so do Politics and
+Government: the header of each page leads to the other. **Find** beside the small map looks
 for countries, cities, regions, lakes and rivers. Pennants under the top bar are alerts
 and open the screen that resolves them. The panel at the top right tracks what is under
 way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape

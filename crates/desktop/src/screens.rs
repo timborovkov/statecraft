@@ -1536,11 +1536,10 @@ impl GameApp {
                 exact(ceiling)
             )
         });
-        let mut open_finance = false;
         let mut review_support = false;
         let mut lending_action = None;
         if w.strategy.is_some() {
-            open_finance = crate::grand::finance::doorway(ui, w);
+            crate::grand::finance::chips(ui, w);
         } else {
             review_support = funding::blocked(ui, &self.content, w);
             lending_action = financing::show(ui, &self.content, w, &mut self.money);
@@ -1767,9 +1766,6 @@ impl GameApp {
         }
         if let Some(action) = finance_action {
             self.issue(action);
-        }
-        if open_finance {
-            self.tab = Tab::Finance;
         }
         if std::mem::take(&mut review_support) {
             self.draft_support_talks();
@@ -2040,12 +2036,7 @@ impl GameApp {
         ui.fine(format!("{wait} Backing is checked when you propose and again before work starts. Three weak months in the legislature can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65."));
 
         // Campaigns with parties of their own keep the real chambers in Politics.
-        let mut factions = false;
-        if world.politics_of(&self.selected).is_some() {
-            heading(ui, "Parties and elections");
-            ui.line("Chambers, parties, polls and laws have a panel of their own.");
-            factions = material::text_button(ui, true, "Open politics", 14.0).clicked();
-        } else {
+        if world.politics_of(&self.selected).is_none() {
             heading(
                 ui,
                 if legislature {
@@ -2162,9 +2153,6 @@ impl GameApp {
         }
         for action in actions.into_iter().flatten() {
             self.issue(action);
-        }
-        if factions {
-            self.tab = Tab::Factions;
         }
         if talks {
             self.draft_support_talks();
