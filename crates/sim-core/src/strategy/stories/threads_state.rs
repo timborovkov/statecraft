@@ -133,7 +133,7 @@ pub(super) static CHAINS: &[Chain] = &[
         ]).stirred(&[("doubted", "When a government is in doubt it counts its soldiers, and you had yours counted."), ("shaken", "After your last quarrel abroad you wanted to know how many soldiers you really had.")]).about(&[P::Town]),
 
     // ---- An heir in uniform -----------------------------------------------------------
-    chain("line_nephew", "The Nephew's Regiment", System(ANY), &[Over(G::People, 1)], &[
+    chain("line_nephew", "The Nephew's Regiment", System(ANY), &[], &[
         step("post", "A Young Commander", "crown",
             "A new joint staff needs a chief. {circle} has a candidate: a nephew of thirty-one, charming, fluent in three languages, who once crashed an aeroplane and walked away laughing. The staff officers have a candidate as well. That one has won an exercise, and has no uncle.",
             &[

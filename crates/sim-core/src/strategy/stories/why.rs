@@ -121,7 +121,13 @@ impl World {
                 g.label(),
                 self.st().industry.prices[g.index()] / 100
             )),
-            If::Makes(g, _) => plain(format!("{} is one of your large industries.", g.label())),
+            If::Makes(g, at) if at >= 3 => {
+                plain(format!("{} is one of your large industries.", g.label()))
+            }
+            If::Makes(g, _) => plain(format!(
+                "Your country produces {}.",
+                g.label().to_lowercase()
+            )),
             If::Sanctioned => {
                 let c = (self.st().trade.sanctions.iter()).find(|c| &c.target == id)?;
                 plain(format!(
@@ -293,10 +299,15 @@ impl World {
                 .find(|c| self.countries.contains_key(c));
             said.push(standing.map_or_else(
                 || {
+                    let approval = self.countries[id].approval;
+                    // The box above may already count from the day it took office.
+                    let dated = run.and_then(|r| r.cause.as_ref());
+                    if dated.is_some_and(|x| x.focus.is_empty() && x.level.is_none()) {
+                        return format!("{approval}% of the people approve of your government.");
+                    }
                     format!(
-                        "Your government has been in office since {}, and {}% of the people approve of it.",
-                        spelled(self.polity_of(id).office_since),
-                        self.countries[id].approval
+                        "Your government has been in office since {}, and {approval}% of the people approve of it.",
+                        spelled(self.polity_of(id).office_since)
                     )
                 },
                 |c| self.relation_words(content, id, &c),

@@ -1242,3 +1242,24 @@ fn the_figure_a_story_began_with_is_told_once() {
     }
     assert!(told > 0, "no story has a figure to leave out");
 }
+
+/// A story that dates from the day the government took office names that day once.
+#[test]
+fn the_day_a_government_took_office_is_named_once() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("JPN".into());
+    let base = World::new(&content, id.clone(), 7).unwrap();
+    let mut seen = 0;
+    for chain in chains().filter(|c| c.ties.is_some_and(<[_]>::is_empty)) {
+        let mut world = base.clone();
+        world.begin(&content, &id, chain, 0, None);
+        let cause = world.ledger(&id).unwrap().runs.last().unwrap();
+        assert!(cause.cause.is_some(), "{}", chain.id);
+        for step in chain.steps {
+            let why = world.why_chapter(&content, &id, chain, step);
+            assert!(!why.contains("has been in office since"), "{why}");
+            seen += usize::from(why.contains("approve of your government"));
+        }
+    }
+    assert!(seen > 0, "no story speaks of approval");
+}

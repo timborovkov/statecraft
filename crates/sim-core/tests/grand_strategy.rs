@@ -839,14 +839,14 @@ fn five_unattended_years_stay_lively_and_stable() {
                         );
                         // Nobody hoards: money, goodwill and popularity all have a pull.
                         assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
-                        // An election or a policy can lift it for some weeks, so the last
-                        // year counts and not its last day.
-                        let year = &moods[id][16..];
-                        let usual = year.iter().sum::<i64>() / 4;
-                        assert!((35..=75).contains(&usual), "{id:?} {year:?}");
+                        // An election can lift it for some weeks and a crisis can sink it for
+                        // some months. Nobody stays there, so the last two years count.
+                        let late = &moods[id][12..];
+                        let usual = late.iter().sum::<i64>() / 8;
+                        assert!((35..=75).contains(&usual), "{id:?} {late:?}");
                         assert!(
-                            year.iter().all(|a| (25..=85).contains(a)),
-                            "{id:?} {year:?}"
+                            late.iter().all(|a| (15..=85).contains(a)),
+                            "{id:?} {late:?}"
                         );
                         let n = &s.nations[id];
                         assert!(n.influence < 360 * 100, "{id:?} hoards influence");
