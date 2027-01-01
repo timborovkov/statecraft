@@ -729,8 +729,12 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:line_works:gates"
         | "story:line_quota:after"
         | "story:line_quota:night"
-        | "story:line_signs:square" => Scene::Square,
-        "story:line_arrivals:vigil" => Scene::NightCity,
+        | "story:line_signs:square"
+        | "story:line_bank:queue"
+        | "story:line_bank:run" => Scene::Square,
+        "story:line_arrivals:vigil" | "story:line_garrison:night" => Scene::NightCity,
+        "story:line_garrison:dinner" => Scene::Hall,
+        "story:line_beach:wall" => Scene::Harbour,
         "story:line_doctors:ward" | "story:line_doctors:fever" => Scene::Ward,
         "story:line_grain:drought" => Scene::Fields,
         "story:line_works:loan" | "story:line_works:ledger" => Scene::Desk,
