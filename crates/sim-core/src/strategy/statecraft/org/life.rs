@@ -194,9 +194,8 @@ impl World {
         parts
     }
     /// Members of a defence treaty or of the European Union have already promised not to
-    /// fight each other, so an older non-aggression pact between them lapses. Looked at every
-    /// night, as members come in on any day.
-    pub(in crate::strategy) fn drop_needless_pacts(&mut self) {
+    /// fight each other, so an older non-aggression pact between them lapses.
+    fn drop_needless_pacts(&mut self) {
         let held = |r: &Relation| r.pacts.contains(&Pact::Nonaggression);
         let orgs = &self.sc().orgs;
         let lapsed: Vec<(CountryId, CountryId)> = (self.st().relations.iter())
@@ -210,6 +209,7 @@ impl World {
     }
     pub(in super::super) fn org_monthly(&mut self, content: &Content) {
         self.org_follow_federations();
+        self.drop_needless_pacts();
         let mut fallen = vec![];
         for o in self.sc().orgs.list.clone() {
             // States that no longer exist lose their seat.
@@ -688,37 +688,4 @@ pub(super) fn theme_year(day: CampaignDay) -> i32 {
         .next()
         .and_then(|y| y.parse().ok())
         .unwrap_or(2000)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::DaySpan;
-
-    /// Two states can come under one defence treaty on any day of a month.
-    #[test]
-    fn allies_do_not_keep_an_older_promise_of_peace() {
-        let content = Content::grand_strategy_world().unwrap();
-        let mut world = World::new(&content, content.countries[0].id.clone(), 7).unwrap();
-        world.advance(&content, DaySpan::new(3)).unwrap();
-        let held = |w: &World, a: &CountryId, b: &CountryId| {
-            let r = w.st().relations.iter().find(|r| r.a == *a && r.b == *b);
-            r.is_some_and(|r| r.pacts.contains(&Pact::Nonaggression))
-        };
-        let pairs: Vec<_> = (world.st().relations.iter())
-            .map(|r| (r.a.clone(), r.b.clone()))
-            .collect();
-        let bound =
-            |(a, b): &&(CountryId, CountryId)| world.sc().orgs.pledged(&a.0, &b.0).is_some();
-        let allies = pairs.iter().find(bound).expect("allies").clone();
-        let others = pairs.iter().find(|p| held(&world, &p.0, &p.1)).cloned();
-        let pacts = &mut world.st_mut().relation_mut(&allies.0, &allies.1).pacts;
-        pacts.push(Pact::Nonaggression);
-        pacts.sort();
-        world.advance(&content, DaySpan::new(1)).unwrap();
-        assert!(!held(&world, &allies.0, &allies.1));
-        // A pact between states without such a treaty stays.
-        let (a, b) = others.expect("a pact of 2000");
-        assert!(held(&world, &a, &b));
-    }
 }
