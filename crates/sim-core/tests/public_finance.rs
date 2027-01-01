@@ -117,7 +117,7 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
     let rating = |c: &str| world.public_finance(&id(c)).unwrap().rating;
     assert!(rating("USA") >= 16 && rating("DEU") >= 16);
     assert!(rating("PRK") < SAFE_GRADE && rating("CUB") < SAFE_GRADE);
-    // The funds known to have existed among the countries of this content.
+    // The funds known to have existed: `data/wealth-funds-2000.json`.
     let funds: Vec<_> = world
         .finance_state()
         .unwrap()
@@ -126,7 +126,12 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
         .filter(|(_, p)| p.fund.is_some())
         .map(|(c, _)| c.0.as_str())
         .collect();
-    assert_eq!(funds, ["SAU"]);
+    assert_eq!(
+        funds,
+        [
+            "AZE", "BRN", "BWA", "KWT", "MYS", "NOR", "OMN", "SAU", "SGP"
+        ]
+    );
 }
 #[test]
 fn rate_and_rating_are_the_sum_of_their_reasons() {
