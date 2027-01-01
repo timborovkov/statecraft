@@ -173,10 +173,13 @@ impl World {
         let f = plan.focus(focus).ok_or("Unknown focus.")?;
         let inside = self.agreed(id, focus);
         if !set {
-            return if inside {
-                Ok(Quote::default())
-            } else {
-                Err("It is not in the contract.".into())
+            // What was begun at the partners' price keeps its place.
+            return match self.focus_status(content, id, focus) {
+                _ if !inside => Err("It is not in the contract.".into()),
+                FocusStatus::Done(_) | FocusStatus::Running(..) | FocusStatus::Paused(..) => {
+                    Err("It was begun under the contract and stays in it.".into())
+                }
+                _ => Ok(Quote::default()),
             };
         }
         if inside {
@@ -373,6 +376,15 @@ mod tests {
                 .unwrap();
             assert_eq!(world.agreed(&me, &focus), set);
         }
+        // Begun at the partners' price, it cannot make room for another one.
+        let begin = crate::strategy::FocusOrder::Start {
+            focus: focus.clone(),
+        };
+        let action = crate::strategy::StrategyAction::Focus(begin);
+        world
+            .issue(&content, crate::Action::Strategy { action })
+            .unwrap();
+        assert!(world.contract_terms(&content, &me, &focus, false).is_err());
     }
     #[test]
     fn trust_is_used_up_and_earned_and_ends_with_the_government() {
