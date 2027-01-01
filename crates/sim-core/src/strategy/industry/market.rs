@@ -22,6 +22,27 @@ pub(in crate::strategy) fn tie_weight(opinion: i32, pacts: &[Pact], war: bool) -
 }
 /// Share of all smaller states' output of a good made in one region, in millionths.
 pub fn region_share(content: &Content, region: &str, good: Good) -> i64 {
+    type Shares = BTreeMap<String, [Option<i64>; GOODS]>;
+    thread_local! {
+        // The pack alone decides the shares, so those of the pack in use are kept.
+        static KEPT: std::cell::RefCell<(u64, Shares)> = const { std::cell::RefCell::new((0, BTreeMap::new())) };
+    }
+    let Some(pack) = content.pinned_hash() else {
+        return summed_region_share(content, region, good);
+    };
+    KEPT.with_borrow_mut(|(of, shares)| {
+        if *of != pack {
+            (*of, *shares) = (pack, BTreeMap::new());
+        }
+        if let Some(share) = shares.get(region).and_then(|s| s[good.index()]) {
+            return share;
+        }
+        let share = summed_region_share(content, region, good);
+        shares.entry(region.into()).or_default()[good.index()] = Some(share);
+        share
+    })
+}
+fn summed_region_share(content: &Content, region: &str, good: Good) -> i64 {
     content.strategy.as_ref().map_or(0, |rules| {
         rules
             .minors
