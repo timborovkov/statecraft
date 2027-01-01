@@ -361,6 +361,10 @@ impl World {
         } else {
             add("No common threat".into(), -14);
         }
+        // A defence treaty with many members outlives the threat it was signed against.
+        if let Some(o) = self.defence_treaty_of(x, y) {
+            add(format!("Both belong to {}", o.name), 16);
+        }
         let shared = self
             .sc()
             .flashpoints
@@ -1522,7 +1526,7 @@ impl World {
                 target: ally.clone(),
                 action,
             };
-            let quiet = ally != self.player || self.sc().offers.is_empty();
+            let quiet = ally != self.player || self.room_for_letters(content);
             // An ally left out of a losing war is asked once more.
             let losing = self
                 .st()

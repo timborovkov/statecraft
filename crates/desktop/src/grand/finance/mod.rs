@@ -673,7 +673,10 @@ pub(super) fn alerts(content: &Content, world: &World) -> Vec<Alert> {
         );
     }
     money::money_alerts(content, world, &mut add);
-    if let Some(r) = world.finance_state().and_then(|f| f.requests.first()) {
+    if let Some(r) = world
+        .finance_state()
+        .and_then(|f| f.requests.iter().find(|r| !world.loan_can_wait(content, r)))
+    {
         add(
             "envelope",
             BRASS_BRIGHT,
@@ -717,6 +720,7 @@ pub(super) fn request_terms(
             credit_word(p.rating).to_lowercase()
         ),
     );
+    super::decisions::why_now(ui, &world.why_loan(content, r));
     let answer = |accept| {
         finance(FinanceOrder::AnswerLoan {
             request: r.id,
@@ -734,6 +738,7 @@ pub(super) fn rescue_terms(
     o: &RescueOffer,
 ) -> Option<Outcome> {
     let me = &world.player;
+    super::decisions::why_now(ui, &world.why_rescue(content));
     fact(ui, "Loan in four parts", &money(o.amount.0), GOOD);
     fact(ui, "Rate", &rate_text(o.rate), PARCHMENT);
     fact(
