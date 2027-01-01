@@ -30,7 +30,7 @@ province's people and industry, so chance alone never ruins a country.
 ## What it does
 
 An event has a *force*, the part of the province that is hit hard. Deaths depend on force, hazard,
-income a head and protection. The rest builds up and heals slowly:
+income a head and protection. Each blow also leaves lasting [devastation](provinces.md#devastation). The rest builds up and heals slowly:
 
 - people: the dead leave the [population](population-design.md) at the end of the month, by province and
   age. Homeless people return over months, sooner with relief. Each month one in fifty of those still
@@ -68,11 +68,45 @@ stay unpaid.
 
 ## Answering
 
-A large disaster brings a card: help with what is at hand, spend on full relief, ask other countries
-for help, or play the damage down. Asking costs some prestige and brings money from governments that
-think well of the country, and from rich ones. Playing it down is offered only where the press is not
-free. It avoids the loss of trust at first, delays help and costs lives; if the truth comes out, trust
-falls further. When another country is hit, the player can send help, which its government remembers.
+**Every serious disaster is the player's decision.** Nothing is answered or paid for automatically. A
+disaster of the third size or more is news and puts a paper on the desk, with 30 days to answer. How it
+arrives depends on whether it is exceptional *for the country*:
+
+- **Exceptional: the clock stops.** At least two dead for each million people, 0.6% of a year's output, or
+  16% of the harvest. In a country of up to sixty million people that is nearly every one of them; in India
+  or China it takes about two thousand dead. At most two such cards come within 365 days, counting disasters
+  and first patients of an epidemic. A catastrophe, the highest size, and full hospitals always stop the
+  clock, and count.
+- **Ordinary: the paper waits** in the [tray](statecraft.md#your-desk). No window opens and the clock runs
+  on. It stands under "What now?", leads the alert of the tray and is on the page of disasters. Exceptional
+  ones and first patients beyond the two cards wait as well. A drought that gets worse while its paper waits
+  becomes urgent.
+
+Cards of nature are counted apart from [stories](stories.md#pace) and do not push them back. Computer-run
+governments answer theirs themselves.
+
+**Each answer has its own effects,** in the provinces that were hit and nowhere else:
+
+| Answer | Price | Repairs there | Deaths afterwards | Trust |
+|---|---|---|---|---|
+| Leave it to the provinces | None | Slow to fair: roads and power, income and honest officials decide | 12 to 28% more | Falls, less where the province copes |
+| Full national relief | About 12% of the damage | Fastest, less where officials do not deliver | 4% more | Rises |
+| Ask other countries for help | About 8% of the damage, 1 prestige | Fast, faster with every helper | 4% more | Rises a little |
+| Play the damage down | About 2% of the damage | Slow | 35% more | None now, a large loss if it comes out |
+| Do nothing | None | Slowest | 35% more | Falls twice as far |
+
+Letting the 30 days pass is the same as doing nothing, for an epidemic too: its rules stay as they are. Where nobody came, the mood of the province falls
+while the damage lasts, and people without a home leave sooner. Playing it down is offered only where the
+press is not free. Asking brings money from governments that think well of the country, and from rich ones.
+When another country is hit, the player can send help, which its government remembers.
+
+**Why India and China have so many.** They do not have more disasters than others: in thirty years of nature
+alone (seed 7) India has 259 recorded ones, the United States 212, Japan 355. But a province there holds
+tens of millions of people, so the same flood kills more, and a fixed number of dead made more than a third
+of theirs *serious*. For comparison, the [UN
+counts](https://www.undrr.org/publication/human-cost-disasters-overview-last-20-years-2000-2019) 321
+disaster events in India, 577 in China and 467 in the United States for 2000 to 2019, by a broader
+definition.
 
 ## Epidemics
 
@@ -106,9 +140,9 @@ weather makes a movement for clean air more likely. The player sees these reason
 
 ## On the screen
 
-Provinces, **Disasters** shows what happened, the six kinds of protection, epidemics and rules, climate
+Provinces, **Disasters** shows what happened, what still waits for a decision, the six kinds of protection, epidemics and rules, climate
 policy, large disasters abroad and the risks of the own provinces. The map modes **Natural hazards**
-and **Epidemics** colour every province. Large events at home bring a card; small ones stay in the
+and **Epidemics** colour every province. Exceptional events at home bring a card; the rest stay in the
 chronicle, and foreign ones reach the news only when thousands die or the damage is very large.
 
 ## How often

@@ -19,6 +19,9 @@ pub struct Disaster {
     /// The province hit hardest, and how many were hit in all.
     pub province: String,
     pub places: u8,
+    /// The other provinces hit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub also: Vec<String>,
     /// 1 minor to 5 catastrophic.
     pub size: u8,
     pub dead: i64,
@@ -49,6 +52,10 @@ impl Disaster {
     }
 }
 impl Disaster {
+    /// Every province hit, the worst first.
+    pub fn hit(&self) -> impl Iterator<Item = &String> {
+        std::iter::once(&self.province).chain(&self.also)
+    }
     /// Large enough for newspapers on the other side of the world.
     pub fn newsworthy(&self) -> bool {
         if self.hazard == Hazard::Drought {
@@ -343,6 +350,9 @@ impl World {
             let wreck = force * b.wreck / 100 * damage / 1000 * (600 + poor * 4 / 10) / 1000;
             self.harm_people(province, killed, lost);
             self.harm_output(province, (wreck / 10) as i32);
+            // At first the lasting damage costs as much output as what stands still.
+            let lasting = (wreck / 4).min(700) as i32;
+            self.devastate(content, province, lasting, Ruin::Disaster);
             self.harm_roads(province, (wreck / 90) as i32);
             self.harm_cities(province, (wreck / 45) as i32);
             dead += killed;
@@ -366,6 +376,7 @@ impl World {
             holder: holder.into(),
             province: places[0].0.clone(),
             places: places.len().min(200) as u8,
+            also: places[1..].iter().map(|p| p.0.clone()).collect(),
             size,
             dead,
             homeless,
@@ -487,6 +498,7 @@ impl World {
                     holder: holder.into(),
                     province: worst.into(),
                     places,
+                    also: vec![],
                     size: drought_size(felt.into(), hungry),
                     dead: hungry,
                     homeless: 0,

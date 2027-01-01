@@ -21,6 +21,7 @@ mod relief;
 mod risk;
 mod strike;
 mod views;
+pub use cards::CALLS_A_YEAR;
 pub(in crate::strategy) use cards::is_shock_card;
 pub use climate::*;
 pub use fever::*;
@@ -56,6 +57,15 @@ pub struct Wound {
     /// Part of a normal harvest missing this month.
     #[serde(default, skip_serializing_if = "still")]
     pub dry: i32,
+    /// What the government's last answer here adds to the monthly repairs, or takes away.
+    #[serde(default, skip_serializing_if = "still")]
+    pub care: i32,
+}
+impl Wound {
+    /// Nothing is left to repair. How it was done no longer matters.
+    fn healed(&self) -> bool {
+        Self { care: 0, ..*self } == Self::default()
+    }
 }
 fn none(v: &i64) -> bool {
     *v == 0
@@ -63,6 +73,8 @@ fn none(v: &i64) -> bool {
 fn still(v: &i32) -> bool {
     *v == 0
 }
+/// Most that help adds to the monthly repairs of a place, in thousandths.
+const MOST_CARE: i32 = 65;
 /// Most of a province's industry that disasters can stop together.
 pub const MOST_WRECK: i32 = 400;
 
@@ -77,6 +89,9 @@ pub struct ShockState {
     /// Droughts still running, and what happened lately; oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub disasters: Vec<Disaster>,
+    /// Days on which nature put a card on the player's desk within the last year.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub calls: Vec<CampaignDay>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub outbreaks: Vec<Outbreak>,
     /// Warming since 1 January 2000 in millionths of a degree.
@@ -126,6 +141,14 @@ impl Dice {
     fn about(&mut self, v: i64, from: i64, to: i64) -> i64 {
         v * (from + self.next((to - from + 1) as u64) as i64) / 100
     }
+}
+/// Thousandths of poverty of a country, from its income in 2000.
+pub(super) fn poverty_of(holder: &str) -> i64 {
+    poverty(income_of(holder))
+}
+/// What the last answer to a disaster adds to repairs in a province.
+pub(super) fn relief_care(state: &StrategyState, province: &str) -> i32 {
+    state.shocks.wound(province).care
 }
 impl World {
     fn dice(&self, key: &str) -> Dice {
@@ -183,6 +206,7 @@ impl World {
                 || !(0..=MOST_WRECK).contains(&w.wreck)
                 || !(0..=100).contains(&w.roads)
                 || !share(w.dry)
+                || !(-20..=MOST_CARE).contains(&w.care)
             {
                 return fail(&format!("damage in {id}"));
             }
@@ -194,7 +218,7 @@ impl World {
                 || d.homeless < 0
                 || d.loss < 0
                 || !(1..=5).contains(&d.size)
-                || !place(&d.province)
+                || !d.hit().all(place)
         }) {
             return fail("disasters");
         }
@@ -207,6 +231,9 @@ impl World {
                 || !share(o.vaccine)
         }) {
             return fail("outbreaks");
+        }
+        if s.calls.len() > 100 || s.calls.iter().any(|d| *d > self.day) {
+            return fail("cards");
         }
         if s.warming < 0 || s.toll.values().flatten().any(|v| *v < 0) {
             return fail("totals");

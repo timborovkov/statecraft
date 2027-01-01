@@ -64,6 +64,7 @@ impl World {
             self.independence_monthly(content, &ids);
             self.routes_monthly(content);
             self.shocks_monthly(content, &ids);
+            self.devastation_monthly(content);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -802,6 +803,7 @@ impl World {
         self.economy_validate()?;
         self.shocks_validate()?;
         self.record_validate()?;
+        self.devastation_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.independence_valid()?;

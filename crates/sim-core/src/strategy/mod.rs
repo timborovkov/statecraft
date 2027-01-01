@@ -13,6 +13,7 @@ mod cheats;
 mod cities;
 mod constitution;
 mod definition;
+mod devastation;
 mod economy;
 mod economy_borders;
 mod economy_budget;
@@ -54,6 +55,7 @@ pub use cheats::*;
 pub use cities::*;
 pub use constitution::*;
 pub use definition::*;
+pub use devastation::*;
 pub use economy::*;
 pub use economy_borders::*;
 pub use economy_campaign::*;
@@ -250,6 +252,9 @@ pub struct StrategyState {
     /// The player's years in office, their turning points and the reviews of each term.
     #[serde(default, skip_serializing_if = "RuleRecord::is_empty")]
     pub record: RuleRecord,
+    /// Lasting damage by province; only places that have some.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub devastation: BTreeMap<String, Devastation>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -700,6 +705,7 @@ impl StrategyState {
             routes: RouteState::default(),
             shocks: ShockState::default(),
             record: RuleRecord::default(),
+            devastation: BTreeMap::new(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

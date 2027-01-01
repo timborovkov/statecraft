@@ -108,6 +108,35 @@ fn unattended_years_stay_valid_and_a_save_carries_everything() {
     loaded.advance(&content, DaySpan::new(60)).unwrap();
     assert_eq!(loaded.hash(), world.hash());
 }
+/// Papers about disasters wait while the clock runs. Answered or left alone, two years as
+/// India come out the same from a save and from the list of orders.
+#[test]
+fn answers_to_disasters_survive_a_save_and_a_replay() {
+    let (content, world) = campaign("IND", 2000);
+    // An untouched campaign: a replay starts from the same opening.
+    let mut world = World::new(&content, world.player, 2000).unwrap();
+    let mut given = 0;
+    while world.day.units() < 730 {
+        world.advance(&content, DaySpan::new(10)).unwrap();
+        let open = world.strategy.as_ref().unwrap().decisions.clone();
+        for d in open.iter().filter(|d| d.waits() && d.id % 2 == 0) {
+            let action = StrategyAction::ResolveDecision {
+                decision: d.id,
+                option: 0,
+            };
+            world.issue(&content, Action::Strategy { action }).unwrap();
+            given += 1;
+        }
+    }
+    let shocks = &world.strategy.as_ref().unwrap().shocks;
+    let left = (shocks.disasters.iter())
+        .filter(|d| d.holder == "IND" && d.answer == Some(ReliefAnswer::Nothing))
+        .count();
+    assert!(given > 0 && left > 0, "{given} {left}");
+    let bytes = persistence::encode(&world, &content).unwrap();
+    assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+    assert_eq!(persistence::replay(&world, &content).unwrap(), world);
+}
 #[test]
 fn a_save_from_before_disasters_still_opens() {
     let (content, world) = campaign("FRA", 3);
@@ -136,6 +165,7 @@ fn a_province_that_broke_away_can_ask_the_world_for_help() {
             day,
             holder: free.clone(),
             province: free,
+            also: vec![],
             places: 1,
             size: 4,
             dead: 3000 + n as i64,
