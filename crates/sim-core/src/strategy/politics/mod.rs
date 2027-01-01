@@ -198,8 +198,8 @@ pub struct Polity {
     pub society: Society,
     /// Lower house first; empty where no assembly sits.
     pub chambers: Vec<Chamber>,
-    pub parties: Vec<Party>,
-    pub elections: ElectionState,
+    pub parties: crate::Shared<Vec<Party>>,
+    pub elections: crate::Shared<ElectionState>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InterestGroup {
@@ -423,10 +423,10 @@ impl Polity {
             records: vec![],
             society: Society::opening(d, day, o),
             chambers: chambers::opening_chambers(d),
-            parties: vec![],
-            elections: ElectionState::opening(d, commission, day),
+            parties: vec![].into(),
+            elections: ElectionState::opening(d, commission, day).into(),
         };
-        polity.parties = parties::opening_parties(d, &polity, day);
+        polity.parties = parties::opening_parties(d, &polity, day).into();
         polity.elections.regions_held = regional::opening_regions(&d.id, &polity);
         // Groups open where today's laws and seats at the table would leave them.
         for kind in GroupKind::ALL {

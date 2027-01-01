@@ -396,7 +396,7 @@ impl World {
             self.roll(&format!("mood:e:{}", id.0), 5) - 2,
             self.roll(&format!("mood:s:{}", id.0), 5) - 2,
         );
-        let e = &mut self.polity_mut(id).elections;
+        let e = &mut *self.polity_mut(id).elections;
         for (now, party, noise) in [
             (&mut e.mood_economy, economy, a),
             (&mut e.mood_society, society, b),
