@@ -224,7 +224,7 @@ impl World {
             }
             FocusOrder::Claim { focus } => self.focus_complete(content, id, focus),
             FocusOrder::Aim { aim, set } => self.state_target_apply(id, *aim, *set),
-            FocusOrder::Agree { focus, set } => self.contract_apply(id, focus, *set),
+            FocusOrder::Agree { focus, set } => self.contract_agree(content, id, focus, *set),
             FocusOrder::Answer { letter, answer } => {
                 self.focus_answer(content, id, *letter, *answer);
             }
