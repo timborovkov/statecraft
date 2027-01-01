@@ -382,8 +382,27 @@ fn popups_show_the_story_and_can_be_set_aside() {
     run(press(later, true));
     run(press(later, false));
     let next = texts(&run(vec![]));
-    assert!(next.iter().any(|(t, _)| t == "Whales in the Exercise Area"));
-    assert!(decisions::blocking(&ctx, &content, &world));
+    let whales = |list: &[(String, egui::Rect)]| {
+        list.iter().any(|(t, _)| t == "Whales in the Exercise Area")
+    };
+    // A curiosity waits in the tray, with an alert, until the player opens it.
+    assert!(!whales(&next));
+    let mut calm = world.clone();
+    calm.strategy.as_mut().unwrap().proposals.clear();
+    assert!(!decisions::blocking(&ctx, &content, &calm));
+    let papers = decisions::tray(&content, &calm);
+    assert_eq!(papers.len(), 1);
+    assert_eq!(papers[0].title, "Whales in the Exercise Area");
+    assert!(
+        alerts::alerts(&content, &calm)
+            .iter()
+            .any(|a| a.target == alerts::AlertTarget::Tray)
+    );
+    decisions::open_tray(&ctx, &content, &calm);
+    assert!(decisions::blocking(&ctx, &content, &calm));
+    let opened = texts(&run(vec![]));
+    assert!(whales(&opened));
+    assert!(opened.iter().any(|(t, _)| t == "Why now"));
     decisions::reopen(&ctx);
     let again = texts(&run(vec![]));
     assert!(

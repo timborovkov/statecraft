@@ -44,6 +44,7 @@ fn busy(content: &Content, player: &str) -> World {
         host: id("RUS"),
         since: day,
         expires: CampaignDay::new(day.units() + 12),
+        cause: None,
     }];
     e.reports.insert(
         id("CHN"),
