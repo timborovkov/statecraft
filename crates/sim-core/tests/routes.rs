@@ -582,3 +582,29 @@ fn a_power_station_is_lost_with_its_province() {
         );
     }
 }
+#[test]
+fn a_shut_valve_leaves_a_small_share_of_influence() {
+    for share in 1..=3 {
+        let (content, mut world) = campaign("UKR");
+        let me = id("UKR");
+        state(&mut world).nations.get_mut(&me).unwrap().influence = 30_000;
+        let mut touched = 0;
+        for m in state(&mut world).minors.values_mut() {
+            m.influence.insert(me.clone(), share);
+            touched += 1;
+            let sum: i32 = m.influence.values().sum();
+            if sum > 100 {
+                let big = m.influence.values_mut().max().unwrap();
+                *big -= sum - 100;
+            }
+        }
+        assert!(touched > 0);
+        world.validate(&content).unwrap();
+        let shut = RouteOrder::Valve {
+            line: "druzhba_south".into(),
+            setting: PipelineValve::Shut,
+        };
+        give(&content, &mut world, shut);
+        world.validate(&content).unwrap();
+    }
+}
