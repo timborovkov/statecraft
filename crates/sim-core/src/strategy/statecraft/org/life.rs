@@ -65,6 +65,7 @@ impl World {
         }
         let shortfall = self.org_oil_shortfall(content);
         self.st_mut().industry.oil_cut = shortfall;
+        self.drop_needless_pacts();
     }
     /// Rotating chairs pass on in alphabetical order, elected ones to the best placed.
     fn org_next_chair(&mut self, content: &Content, o: &Organisation) {
@@ -194,7 +195,8 @@ impl World {
         parts
     }
     /// Members of a defence treaty or of the European Union have already promised not to
-    /// fight each other, so an older non-aggression pact between them lapses.
+    /// fight each other, so an older non-aggression pact between them lapses the day it is
+    /// no longer needed.
     fn drop_needless_pacts(&mut self) {
         let held = |r: &Relation| r.pacts.contains(&Pact::Nonaggression);
         let orgs = &self.sc().orgs;
@@ -209,7 +211,6 @@ impl World {
     }
     pub(in super::super) fn org_monthly(&mut self, content: &Content) {
         self.org_follow_federations();
-        self.drop_needless_pacts();
         let mut fallen = vec![];
         for o in self.sc().orgs.list.clone() {
             // States that no longer exist lose their seat.

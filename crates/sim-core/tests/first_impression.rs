@@ -113,7 +113,26 @@ fn members_of_nato_and_the_union_sign_no_pacts_against_fighting_each_other() {
     );
     assert!(!said.iter().any(|t| t.contains("signed with Finland")));
 
-    // A save from before this rule may hold such a pact; it lapses with the month.
+    // A country that joins in the middle of a month keeps no older pact with a member.
+    let (gbr, ukr) = (id("GBR"), id("UKR"));
+    let mut joined = world.clone();
+    advance(&mut joined, &content, 9);
+    let state = joined.strategy.as_mut().unwrap();
+    let between = |r: &&mut Relation| r.a == gbr && r.b == ukr;
+    let r = state.relations.iter_mut().find(between).unwrap();
+    r.pacts = vec![Pact::Nonaggression];
+    let nato = (state.statecraft.orgs.list.iter_mut()).find(|o| o.key == "nato");
+    let members = &mut nato.unwrap().members;
+    let mut seat = members.iter().find(|m| m.code == "GBR").unwrap().clone();
+    seat.code = "UKR".into();
+    members.push(seat);
+    members.sort_by(|a, b| a.code.cmp(&b.code));
+    assert!(pledged(&joined, "GBR", "UKR").is_some());
+    advance(&mut joined, &content, 1);
+    assert!(!st(&joined).has_pact(&gbr, &ukr, Pact::Nonaggression));
+    joined.validate(&content).unwrap();
+
+    // A save from before this rule may hold such a pact; it lapses as well.
     let state = world.strategy.as_mut().unwrap();
     for r in &mut state.relations {
         if r.a == id("CAN") && r.b == id("FRA") {
