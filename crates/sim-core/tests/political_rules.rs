@@ -527,3 +527,40 @@ fn the_old_governments_instructions_do_not_bind_the_next_one() {
         ok(&mut world, &content, statecraft(yes));
     }
 }
+
+// ---- The council --------------------------------------------------------------
+
+#[test]
+fn a_ceasefire_can_come_before_the_council_again_after_nine_months() {
+    for code in ["FRA", "CHN", "RUS"] {
+        let (content, mut world) = campaign(code);
+        days(&mut world, &content, 300);
+        let war = (world.countries.keys())
+            .map(|c| StrategyAction::DeclareWar {
+                target: c.clone(),
+                goal: WarGoal::Humiliate,
+            })
+            .find(|war| quote(&world, &content, war).is_ok())
+            .unwrap();
+        ok(&mut world, &content, war);
+        let war = st(&world).wars.last().unwrap().id;
+        let motion = Motion::Ceasefire { war };
+        let today = world.day.units();
+        st_mut(&mut world).statecraft.votes.push(VoteRecord {
+            motion: motion.clone(),
+            sponsor: None,
+            day: CampaignDay::new(today - 269),
+            ballots: Default::default(),
+            yes: 0,
+            no: 1,
+            abstain: 0,
+            vetoes: vec![],
+            passed: false,
+        });
+        let table = StrategyAction::Statecraft(StatecraftOrder::TableMotion { motion });
+        let e = quote(&world, &content, &table).unwrap_err();
+        assert!(e.contains("nine months"), "{code}: {e}");
+        st_mut(&mut world).statecraft.votes.last_mut().unwrap().day = CampaignDay::new(today - 270);
+        quote(&world, &content, &table).unwrap_or_else(|e| panic!("{code}: {e}"));
+    }
+}

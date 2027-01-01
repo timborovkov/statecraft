@@ -599,9 +599,11 @@ impl World {
         if s.docket.iter().any(|m| &m.motion == motion) {
             return Err("This is already on the agenda.".into());
         }
-        if s.votes
-            .iter()
-            .any(|v| &v.motion == motion && v.day.units() + 360 > self.day.units())
+        // A war can come back sooner; its own rule stands below.
+        if !matches!(motion, Motion::Ceasefire { .. })
+            && s.votes
+                .iter()
+                .any(|v| &v.motion == motion && v.day.units() + 360 > self.day.units())
         {
             return Err("The council voted on this within the last year.".into());
         }
