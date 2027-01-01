@@ -68,7 +68,32 @@ impl ProvincePeople {
         0
     }
 }
+/// Dollars a year that one person abroad sends home at the start. In 2000 some 175 million people
+/// lived outside the country of their birth (United Nations) and sent home some 120 billion dollars
+/// (World Bank).
+const SENT_A_HEAD: i64 = 700;
+/// The living standard of an ordinary migrant, in points. Authored.
+const LIVING_ABROAD: i64 = 60;
+
 impl PopulationState {
+    /// The opening tables list only the larger communities abroad. Where these are too few for the
+    /// money that a country gets, the rest comes from people who are not listed. Without them the
+    /// first few thousand who leave would look like twice as many senders, or a hundred times.
+    pub(super) fn count_unlisted(&mut self, eco: &EcoState) {
+        let listed = super::abroad::money_home(self);
+        for (code, book) in &mut self.countries {
+            let Some(land) = eco.lands.get(code) else {
+                continue;
+            };
+            let published = land_facts(code).map_or(0, |f| i64::from(f.remitted));
+            let week = land
+                .sent_home
+                .max(eco_part(land.flows.gdp, published, ECO_ONE));
+            let senders = week * ECO_WEEKS / SENT_A_HEAD;
+            let known = listed.get(code).copied().unwrap_or(0);
+            book.unlisted = (senders * LIVING_ABROAD - known).max(0);
+        }
+    }
     /// Tell the economy once a month where support is needed and how much money comes from
     /// people abroad. Both only steer payments; no money is made here.
     pub(in crate::strategy) fn follow_support(&mut self, eco: &mut EcoState) {

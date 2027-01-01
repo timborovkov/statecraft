@@ -575,7 +575,7 @@ impl World {
         self.pension_month(pop);
         for (code, sent) in abroad::money_home(pop) {
             if let Some(book) = pop.countries.get_mut(&code) {
-                book.sent = sent;
+                book.sent = sent + book.unlisted;
             }
         }
         let grief = self.lawful_grief(pop);
