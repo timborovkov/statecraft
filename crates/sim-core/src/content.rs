@@ -13,7 +13,7 @@ impl CountryId {
     /// The three letters of an ordinary code as one number in the same order. Codes are
     /// compared millions of times a day of the campaign.
     #[inline]
-    fn letters(&self) -> Option<u32> {
+    pub(crate) fn letters(&self) -> Option<u32> {
         match *self.0.as_bytes() {
             [a, b, c] => Some(u32::from_be_bytes([0, a, b, c])),
             _ => None,
@@ -626,13 +626,17 @@ impl Content {
         self.policies.iter().find(|p| &p.id == id)
     }
     pub fn hash(&self) -> u64 {
-        let known = PINNED.with_borrow(|pins| {
+        self.pinned_hash().unwrap_or_else(|| self.computed_hash())
+    }
+    /// The hash while [`Self::pinned`] work runs. It names the pack for results that depend
+    /// on nothing else and are worth keeping.
+    pub(crate) fn pinned_hash(&self) -> Option<u64> {
+        PINNED.with_borrow(|pins| {
             pins.iter()
                 .rev()
                 .find(|(address, _)| *address == std::ptr::from_ref(self).addr())
                 .map(|(_, hash)| *hash)
-        });
-        known.unwrap_or_else(|| self.computed_hash())
+        })
     }
     fn computed_hash(&self) -> u64 {
         crate::stable_hash(&serde_json::to_vec(self).expect("content serialization"))
