@@ -24,6 +24,7 @@ mod direction;
 mod folk;
 mod further;
 mod ground;
+mod mandate;
 mod modules;
 mod orders;
 #[cfg(test)]
@@ -43,6 +44,7 @@ mod views;
 pub use conditions::*;
 pub use direction::*;
 pub use folk::*;
+pub use mandate::*;
 pub use modules::*;
 pub use rewards::*;
 pub use state_plan::*;

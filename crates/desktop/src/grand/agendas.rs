@@ -149,6 +149,10 @@ impl Agendas {
             theme::section(ui, "State plan");
             state_plan(ui, content, world, plan, &mut keep);
         }
+        if let Some(mandate) = world.mandate(me) {
+            theme::section(ui, "Mandate");
+            houses(ui, world, &mandate);
+        }
         theme::section(ui, "National spirits");
         spirits(ui, content, world, me);
         outcome
@@ -171,6 +175,64 @@ impl Agendas {
             self.table.show_at(None);
         }
         ui.add_space(4.0);
+    }
+}
+/// The houses that must agree to great work, and what that means for its price.
+fn houses(ui: &mut Ui, world: &World, mandate: &sim_core::Mandate) {
+    for h in &mandate.houses {
+        let (rect, _) = row(ui, 40.0, &h.name, false);
+        let p = ui.painter();
+        let color = if h.short() == 0 { GOOD } else { BAD };
+        glyph(
+            p,
+            rect.left_center() + Vec2::new(18.0, 0.0),
+            "bank",
+            17.0,
+            color,
+        );
+        let end = line(
+            p,
+            rect.right_top() + Vec2::new(-10.0, 6.0),
+            Align2::RIGHT_TOP,
+            &format!("{} of {} needed", h.ours, h.need),
+            body(13.0),
+            color,
+            140.0,
+        );
+        let left = rect.left() + 36.0;
+        line(
+            p,
+            Pos2::new(left, rect.top() + 5.0),
+            Align2::LEFT_TOP,
+            &h.name,
+            bold(14.0),
+            PARCHMENT,
+            end.left() - left - 8.0,
+        );
+        let track = Rect::from_min_max(
+            Pos2::new(left, rect.bottom() - 10.0),
+            Pos2::new(rect.right() - 10.0, rect.bottom() - 6.0),
+        );
+        p.rect_filled(track, 1.0, INK);
+        let share = |seats: i32| track.width() * seats as f32 / h.seats.max(1) as f32;
+        let mut ours = track;
+        ours.set_width(share(h.ours));
+        p.rect_filled(ours, 1.0, color);
+        let mark = track.left() + share(h.need);
+        let mark = Rect::from_x_y_ranges(
+            mark - 1.0..=mark + 1.0,
+            track.top() - 3.0..=track.bottom() + 3.0,
+        );
+        p.rect_filled(mark, 0.0, BRASS);
+    }
+    let mut lines = world.mandate_lines(&world.player);
+    if lines.is_empty() {
+        lines.push("Great focuses, those of more than 140 days, cost what they usually do.".into());
+    } else {
+        lines.insert(0, "Great focuses, those of more than 140 days:".into());
+    }
+    for text in lines {
+        ui.add(egui::Label::new(RichText::new(text).font(body(13.0)).color(MUTED)).wrap());
     }
 }
 /// The targets that run, and in the last year of a plan the choice of the next ones.

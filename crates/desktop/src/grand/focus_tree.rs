@@ -1264,7 +1264,7 @@ fn buttons(
         }
     }
     if !f.is_mission() && !matches!(status, FocusStatus::Done(_)) {
-        let (influence, share) = f.price();
+        let (influence, share) = world.focus_price(&world.player, f);
         note(
             ui,
             format!(
@@ -1274,6 +1274,11 @@ fn buttons(
                 share % 100
             ),
         );
+        if f.is_great() {
+            for line in world.mandate_lines(&world.player) {
+                note(ui, line);
+            }
+        }
     }
     outcome
 }
