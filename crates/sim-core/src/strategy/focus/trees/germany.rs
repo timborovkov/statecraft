@@ -46,7 +46,7 @@ const LABOUR_AND_WELFARE: &[NationalFocus] = &[
     focus("deu_crisis_cars", ECO, "A Premium for the Old Car", "car", 60, "Whoever scraps an old car gets money for a new one. The queues reach the scrapyard.").all(&["growth_compact"]).needs(&[C::PriceCrash])
         .gives(&[R::Site("car_works", P::Usual, 20), R::Unrest(-5), R::Group(G::Labour, 6), R::Gain(E::Cash, -45)]),
     focus("deu_grey", SOC, "Ageing Workforce Plan", "heart", 190, "Support older workers and invest in care technology as the workforce shrinks.").any(&["deu_late_pension", "deu_care_fund", "deu_schools"]).needs(&[C::Finished(19)])
-        .gives(&[R::Tech("care_robotics"), R::Gain(E::Income, 6), R::Gain(E::PublicMood, 1), R::Gain(E::Cash, -25)]),
+        .gives(&[R::Tech("care_robotics"), R::Gain(E::Income, 6), R::Gain(E::PublicMood, 1), R::Gain(E::Cash, -25), R::Time(12)]),
 ];
 
 #[rustfmt::skip]

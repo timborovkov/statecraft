@@ -19,6 +19,7 @@ mod ai;
 #[cfg(test)]
 mod checks;
 mod choose;
+mod clock;
 mod conditions;
 mod contract;
 mod direction;
@@ -44,6 +45,7 @@ mod trees;
 mod trial;
 mod trunk;
 mod views;
+pub use clock::*;
 pub use conditions::*;
 pub use contract::*;
 pub use direction::*;
@@ -599,6 +601,9 @@ pub struct FocusRecord {
     /// What was agreed with the owners of a height: true while they stay close to the government.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub owners: BTreeMap<Height, bool>,
+    /// What the country loses as its workers retire.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clock: Option<Clock>,
     /// What parties that govern together have agreed on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub contract: Option<Contract>,

@@ -91,27 +91,8 @@ pub(super) const IND: FocusLate = FocusLate {
 };
 #[rustfmt::skip]
 pub(super) const JPN: FocusLate = FocusLate {
-    focuses: &[
-        focus("jpn_go_home", SOC, "Working Time Limits", "clock", 150, "Enforce shorter office hours to protect health and family life.").any(&["jpn_women", "jpn_family"]).not(&["jpn_overtime"]).needs(&[C::Finished(16)])
-            .gives(&[R::Group(G::Labour, 8), R::Group(G::Business, -4), R::Spirit("jpn_evenings")]),
-        focus("jpn_overtime", SOC, "Longer Working Hours", "suitcase", 140, "Relax overtime limits to increase output, at the expense of workers.").any(&["jpn_women", "jpn_family"]).not(&["jpn_go_home"]).needs(&[C::Finished(16)])
-            .gives(&[R::Gain(E::Production, 3), R::Group(G::Business, 7), R::Group(G::Labour, -7), R::Gain(E::Approval, -3)]),
-        focus("jpn_guests", ECO, "Tourism Expansion", "map_trifold", 170, "Increase visitor numbers and invest in transport at crowded historic sites.").any(&["jpn_reform", "jpn_convoy"]).needs(&[C::Finished(18)])
-            .gives(&[R::Gain(E::Income, 9), R::Toward("CHN", 4), R::World(2), R::Group(G::Civic, -3)]),
-        focus("jpn_robot_farm", ECO, "Automated Rice Farming", "tractor", 180, "Use robots and sensors to support an ageing farm workforce.").all(&["harvest_guarantee"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("precision_farming"), R::Gain(E::FoodCapacity, 4), R::Group(G::Farmers, 4)]),
-        focus("jpn_next_chips", ECO, "Advanced Chip Factory", "cpu", 200, "Subsidise a new semiconductor plant and the training of its workforce.").any(&["jpn_robots", "jpn_network"]).needs(&[C::Finished(23)])
-            .gives(&[R::Factory(Good::Electronics), R::Tech("many_core_processors"), R::Gain(E::Cash, -45)]),
-        focus("jpn_counterstrike", ARM, "Counterstrike Capability", "target", 190, "Buy long-range weapons able to strike missile bases, changing post-war defence policy.").any(&["jpn_article", "jpn_shield"]).not(&["jpn_still_shield"]).needs(&[C::TensionAbove(35)])
-            .gives(&[R::Gain(E::Navy, 7), R::Gain(E::Air, 6), R::Toward("CHN", -6), R::Toward("USA", 6), R::Group(G::Civic, -6)]),
-        focus("jpn_still_shield", ARM, "Defensive Forces Only", "peace", 160, "Limit the armed forces to missile defence and protection of national territory.").any(&["jpn_shield", "jpn_blue_helmets"]).not(&["jpn_counterstrike"]).needs(&[C::Finished(24)])
-            .gives(&[R::World(5), R::Group(G::Civic, 7), R::Infamy(-6), R::Tech("missile_defence")]),
-        focus("jpn_fewer", STA, "Smaller Population Plan", "smiley", 210, "Adapt housing, care and public services to long-term population decline.").any(&["jpn_empty_villages", "jpn_next_chips"]).needs(&[C::Finished(24)])
-            .gives(&[R::Tech("care_robotics"), R::Gain(E::Approval, 6), R::Legitimacy(6), R::Gain(E::Prestige, 4)]),
-    ],
-    spirits: &[
-        spirit("jpn_evenings", "Shorter Working Day", "house", "Reduced overtime gives families more time, with a small loss of output.", &[(E::PublicMood, 2), (E::Production, -1)], End::Years(12)),
-    ],
+    focuses: &[],
+    spirits: &[],
     letters: &[],
 };
 #[rustfmt::skip]

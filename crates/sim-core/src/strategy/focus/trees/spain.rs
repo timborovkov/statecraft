@@ -49,7 +49,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("esp_strait", SOC, "Strait Border Controls", "barricade", 120, "Add radar, patrol boats and quicker returns on the southern coast.").all(&["social_contract"]).not(&["esp_permits"])
             .gives(&[R::Law(S::SkilledEntry), R::Party(6), R::Toward("MAR", -5), R::Service(B::Signals, 6)]),
         focus("esp_families", SOC, "Nurseries and Parental Leave", "heart", 150, "Pay for nursery places so that parents can stay in work.").any(&["esp_permits", "esp_strait"])
-            .gives(&[R::Law(S::FamilyLeave), R::Gain(E::PublicMood, 1), R::Gain(E::Production, 1), R::Gain(E::Cash, -20)]).lean(4),
+            .gives(&[R::Law(S::FamilyLeave), R::Gain(E::PublicMood, 1), R::Gain(E::Production, 1), R::Gain(E::Cash, -20), R::Time(12)]).lean(4),
 
         focus("esp_1", STA, "Funding of the Regions", "scales", 130, "Agree with the regions on a stable share of taxes in return for open accounts.").all(&["open_government"])
             .gives(&[R::Gain(E::Administration, 4), R::Unrest(-4), R::Legitimacy(3)]).lean(12),

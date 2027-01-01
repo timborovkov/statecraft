@@ -620,6 +620,7 @@ fn parts_of(plan: &FocusPlan, reward: &FocusReward) -> Vec<(String, i64)> {
             ("treasury".into(), i64::from(v) * 3),
             (format!("profits {kind}"), -i64::from(v) * 2),
         ],
+        R::Time(v) => one("Time".into(), v, 12),
         R::Trust(v) => one("LegislativeSupport".into(), v, 10),
         R::Height(height, to) => one(format!("height {height:?} {to:?}"), 1, 40),
         R::Tech(k) => one(format!("technology {k}"), 1, 60),

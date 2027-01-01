@@ -1076,6 +1076,16 @@ fn every_frame_fits_its_tree_and_brings_a_chain_of_missions() {
     }
 }
 
+/// A mission is met and not worked on, so one that asks for nothing would be a gift.
+#[test]
+fn every_mission_asks_for_something() {
+    for (id, plan) in own_plans() {
+        for f in plan.focuses.iter().filter(|f| f.is_mission()) {
+            assert!(!f.needs.is_empty(), "{id:?}: {} asks for nothing", f.id);
+        }
+    }
+}
+
 /// What a large plan promises: six arcs that fork near their root, chains of missions, answers
 /// to the campaign, and no column that stands apart from the others.
 #[test]
