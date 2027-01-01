@@ -345,8 +345,8 @@ fn a_policy_sets_off_a_storyline_that_can_be_told_from_cause_to_aftermath() {
     let campaigns = [
         ("GBR", "growth_compact", 0),
         ("ZAF", "growth_compact", 2),
-        ("CUB", "growth_compact", 1),
-        ("SAU", "open_government", 0),
+        ("SAU", "growth_compact", 1),
+        ("CUB", "open_government", 0),
         ("IND", "open_government", 1),
         ("POL", "foreign_service", 2),
     ];
