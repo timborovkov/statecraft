@@ -164,7 +164,11 @@ impl World {
                 .map_or(String::new(), |(t, _)| t.clone());
             out.push(RouteAlert {
                 kind: RouteAlertKind::Passage,
-                title: format!("{} {}", strait.label(), v.level.label().to_lowercase()),
+                // An open strait is listed for what may happen to it.
+                title: match v.level {
+                    StraitLevel::Open => format!("{} at risk", strait.label()),
+                    level => format!("{} {}", strait.label(), level.label().to_lowercase()),
+                },
                 text: format!("{why}. {}% of your trade passes here.", f1(v.reliance)),
                 grave: v.own_grip >= STRAIT_CLOSED,
                 strait: Some(*strait),
