@@ -269,8 +269,9 @@ impl World {
         if said.len() < 2 {
             said.extend(self.touched(id, step));
         }
-        if said.is_empty() {
-            // A story without parties at home concerns the governments its answers touch.
+        if !said.iter().any(|w| w.contains(char::is_numeric)) {
+            // A story without parties at home concerns the governments its answers touch. A
+            // fact without a figure, such as what a country produces, is thin on its own.
             let powers = step
                 .choices
                 .iter()
