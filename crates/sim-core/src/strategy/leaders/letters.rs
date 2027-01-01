@@ -358,6 +358,8 @@ impl World {
             return;
         };
         let (me, them) = (self.player.clone(), views::name(content, &who));
+        // The letter has to be named before the answer changes what it is about.
+        let title = self.deed_card(content, event).map(|c| c.title);
         let t = self.deed_answer(content, &who, &deed, option);
         if t.favour {
             self.owe_favour(&me, &who);
@@ -400,6 +402,10 @@ impl World {
             (false, 0) => format!("You tell {them} that it was wrong."),
             (false, 1) => format!("You pay {them} for the harm you did."),
             (false, _) => format!("You stand by what you did to {them}."),
+        };
+        let text = match title.filter(|_| lapsed) {
+            Some(title) => format!("{title}: no answer came. {text}"),
+            None => text,
         };
         self.event(&me, lapsed, text);
     }
@@ -484,6 +490,17 @@ mod tests {
         assert!(answer(wronged, 1).1 >= sorry);
         let (before, stood, _) = answer(wronged, 2);
         assert_eq!(before, stood);
+    }
+    #[test]
+    fn a_letter_nobody_answers_is_told_as_silence() {
+        for deed in [("Came when called", 15), ("Refused a call to arms", -20)] {
+            let (content, mut w) = years_after("TUR", "JPN", deed, 2);
+            let d = letter(&content, &mut w).expect("a letter");
+            let title = w.decision_card(&content, &d).unwrap().title;
+            w.resolve_deed(&content, &d.event, 0, true);
+            let text = &w.events.last().unwrap().text;
+            assert!(text.starts_with(&format!("{title}: no answer came. ")));
+        }
     }
     #[test]
     fn a_letter_goes_when_its_writer_is_out_of_office() {
