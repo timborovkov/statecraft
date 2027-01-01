@@ -109,6 +109,7 @@ impl World {
         if day.is_multiple_of(30) {
             self.review_achievements(content);
         }
+        self.drop_needless_pacts();
         Ok(())
     }
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
