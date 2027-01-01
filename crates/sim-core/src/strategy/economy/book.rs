@@ -64,6 +64,13 @@ pub struct EcoBook {
     pub first_pay: i64,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub past: Vec<EcoPast>,
+    /// What investors paid the state for businesses since the last week, in dollars. Their purse
+    /// only follows at the end of the week.
+    #[serde(default, skip_serializing_if = "none_sold")]
+    pub sold: i64,
+}
+fn none_sold(dollars: &i64) -> bool {
+    *dollars == 0
 }
 impl EcoState {
     /// Show from the first day what everybody will buy, sell and pay in the first week, and

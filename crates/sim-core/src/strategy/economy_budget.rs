@@ -82,9 +82,11 @@ impl World {
     /// Before the week: payments that others made since the last one, and new settings.
     pub(super) fn bring_books(&mut self, economy: &mut EcoState, pops: &mut CampaignHomes) {
         for (id, c) in &self.countries {
-            let Some(book) = economy.books.get(&id.0) else {
+            let Some(book) = economy.books.get_mut(&id.0) else {
                 continue;
             };
+            // What investors paid leaves their purse with the other payments below.
+            book.sold = 0;
             let a = &c.accounts;
             let moved = |now: i64, then: i64| (now - then) * ECO_MILLION;
             let (firms, homes, abroad) = (
