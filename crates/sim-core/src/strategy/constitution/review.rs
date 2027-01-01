@@ -28,7 +28,7 @@ impl Provision {
             Self::ReligionControlled => law == S::FaithSchools,
             Self::FederalState => matches!(law, S::CentralRule | S::AppointedGovernors),
             Self::DevolvedState => law == S::CentralRule,
-            Self::ToParliament | Self::ToPresident | Self::ToBoth => {
+            Self::ToParliament | Self::ToPresident | Self::ToBoth | Self::PresidentLeads => {
                 matches!(law, S::NoBallot | S::ApprovedLists)
             }
             _ => false,

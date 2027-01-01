@@ -133,6 +133,37 @@ fn members_of_nato_and_the_union_sign_no_pacts_against_fighting_each_other() {
         );
     }
 }
+/// Who can promise energy follows from what a country sells, not from its name.
+#[test]
+fn whoever_has_fuel_to_spare_can_promise_energy() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("JPN"), 7).unwrap();
+    let can = |w: &World, giver: &str| {
+        w.article_legal(
+            &content,
+            &id(giver),
+            &id("JPN"),
+            &TreatyArticle::EnergySupply,
+        )
+        .is_ok()
+    };
+    // Britain and Myanmar buy oil but have gas to spare, and South Africa has coal.
+    for seller in [
+        "RUS", "SAU", "IRN", "GBR", "MMR", "ZAF", "NGA", "NOR", "VEN",
+    ] {
+        assert!(can(&world, seller), "{seller}");
+    }
+    for buyer in ["ITA", "PRK", "BGD", "CHE"] {
+        assert!(!can(&world, buyer), "{buyer}");
+    }
+    // Nigeria's wells run dry, and Italy strikes oil.
+    let state = world.strategy.as_mut().unwrap();
+    let nations = &mut state.industry.nations;
+    nations.get_mut(&id("NGA")).unwrap().exported = [0; GOODS];
+    nations.get_mut(&id("ITA")).unwrap().exported[Good::Oil.index()] = 1_000_000;
+    assert!(!can(&world, "NGA"));
+    assert!(can(&world, "ITA"));
+}
 #[test]
 fn only_makers_sell_arms_and_only_to_those_who_need_them() {
     use TreatyArticle as A;

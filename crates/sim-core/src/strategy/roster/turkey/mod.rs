@@ -164,11 +164,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::BorrowAndImprove, ResearchFocus::DefenceLaboratories],
         &["unmanned_aircraft", "industrial_robotics", "wind_farms"],
         &["motorway_ring", "great_port", "desalination_works"]),
-    habits: ResearchHabits { carriers: false, fast_trains: true, engineered_crops: false, new_reactors: true },
     credit: credit_of("TUR", 39, CreditSource::CentralGovernment, 45, 60, 520, 40, 5490, BankMandate::Controlled),
     currency: currency_of("TUR", false, 950, CurrencySource::WorldBank),
     former_need: 17,
-    sells_energy: false,
 
     forces: KitForces {
         officers: Officers {
@@ -183,9 +181,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Firepower), steps: 1,
         borders: &["GRC", "BGR", "GEO", "ARM", "AZE", "IRQ", "SYR"],
         fronts: &[("IRN", Terrain::Mountains, "The Zagros front")],
-        winter: false,
     },
-    nuclear: KitNuclear { force: None, civil: 12, treaty: true, test_ban: AccordStage::Signed, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 12, sheltered: true },
 
     interests: &[
         interest("TUR", InterestKind::SecurityZone, 3, "The southern border", "Armed groups, smugglers and refugees cross the mountains from Syria and Iraq.", &["SYR", "IRQ"]),

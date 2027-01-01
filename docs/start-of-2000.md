@@ -50,7 +50,7 @@ the election. An earlier term counts only if it ran on into this one.
 
 The Organisation of African Unity can become the African Union: its members had already asked for one in
 the [Sirte Declaration of 9 September 1999](https://en.wikipedia.org/wiki/Sirte_Declaration). It needs a
-cohesion of 36 or more. The Shanghai Five can widen their work when China and Russia get on well, and the
+cohesion of 36 or more. The Shanghai Five can widen their work when their two largest members get on well, and the
 neighbour that thinks best of both asks to join. Three or more large states outside the military alliances
 that are on good terms can found a forum. Names, odds and conditions are authored, no year is a condition
 beyond the first, and the player is never signed up without asking.

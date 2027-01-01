@@ -17,40 +17,6 @@ pub(super) const LONGEST_CAMPAIGN: u32 = 540;
 pub const PROTECTORATE_DAYS: u32 = 180;
 pub const PROTECTORATE_RESISTANCE: i32 = 50;
 pub const INTEGRATION_RESISTANCE: i32 = 40;
-/// Real land borders between the powers and regional states.
-const LAND_BORDERS: [(&str, &[&str]); 13] = [
-    ("USA", &["CAN", "MEX"]),
-    ("GBR", &["IRL"]),
-    ("FRA", &["ESP", "BEL", "LUX", "CHE", "ITA"]),
-    (
-        "DEU",
-        &["POL", "CZE", "AUT", "CHE", "LUX", "BEL", "NLD", "DNK"],
-    ),
-    (
-        "RUS",
-        &[
-            "NOR", "FIN", "EST", "LVA", "LTU", "POL", "BLR", "UKR", "GEO", "AZE", "KAZ", "MNG",
-        ],
-    ),
-    (
-        "CHN",
-        &[
-            "MNG", "KAZ", "KGZ", "TJK", "AFG", "PAK", "NPL", "BTN", "LAO", "VNM",
-        ],
-    ),
-    ("IND", &["PAK", "NPL", "BTN", "BGD"]),
-    (
-        "BRA",
-        &[
-            "URY", "ARG", "PRY", "BOL", "PER", "COL", "VEN", "GUY", "SUR",
-        ],
-    ),
-    ("ZAF", &["NAM", "BWA", "ZWE", "MOZ", "SWZ", "LSO"]),
-    ("SAU", &["JOR", "IRQ", "KWT", "QAT", "ARE", "OMN", "YEM"]),
-    ("IRN", &["IRQ", "TUR", "ARM", "AZE", "TKM", "AFG", "PAK"]),
-    ("PRK", &["KOR"]),
-    ("MMR", &["BGD", "THA", "LAO"]),
-];
 /// True when a power can march into a regional state.
 pub fn by_land(power: &CountryId, code: &str) -> bool {
     LAND_BORDERS

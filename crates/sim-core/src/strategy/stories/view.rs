@@ -272,7 +272,14 @@ impl World {
             If::Closing => self.overhaul_direction(id) < 0,
             If::Throne => self.crown(id).is_some(),
             If::Among(codes) => codes.contains(&id.0.as_str()),
-            If::Not(codes) => !codes.contains(&id.0.as_str()),
+            If::RainFed => self.rain_fed(&id.0),
+            If::Port => (state.provinces_of(&id.0))
+                .any(|(p, _)| province_profile(p).is_some_and(|p| p.port)),
+            If::Output(good, least) => state.industry.nations[id].made[good.index()] >= least,
+            If::Keeps(place) => {
+                let places = &state.provinces.provinces;
+                places.get(place).is_some_and(|p| p.holder == id.0)
+            }
             If::No(other) => !self.story_fact(content, id, *other),
             If::Either(facts) => facts.iter().any(|f| self.story_fact(content, id, *f)),
             If::Faithful(family, percent) => {

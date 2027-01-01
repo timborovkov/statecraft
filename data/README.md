@@ -293,11 +293,19 @@ The optional [private payroll campaign](initial-2000-private-payroll.json) and [
 
 The desktop bundles country flags from flag-icons and Phosphor icons (both MIT), and the Archivo font (SIL Open Font License). Licence texts sit beside them in `crates/desktop/assets`. `scripts/draw_flags_of_2000.py` redraws the flags of DR Congo, the Comoros, Lesotho and Iraq as they were on 1 January 2000.
 
+### Wealth funds
+
+[wealth-funds-2000.json](wealth-funds-2000.json) lists the national wealth funds that are known to have existed on 1 January 2000, with founding year and source. `value` is there only where a figure for 1999 was found. The file is written by hand.
+
 ### Constitutions, political culture and state capacity
 
 [constitutions-2000.json](constitutions-2000.json) holds the constitution in force on 1 January 2000 for the 24 full countries and 31 of the largest further ones, and opening values of political culture and state capacity for 179 countries. For the other 120 countries `plain` lists facts by article with their source: death penalty, chambers, regions, official religion, choice of the head of state, length and number of terms. The weight of religion is judged for 196 countries. `python3 scripts/build_constitution_data.py` writes the file, and `--check` compares it with the script.
 
 **Articles** follow the constitutions and basic laws named for each country. The [comparison with the texts](../docs/constitution-sources.md) lists what was checked.
+
+`presidents` names the party of a president who did not lead the government that day, with a source, and `electors` the size of an electoral college where it is not the number of seats in parliament.
+
+`votes` says how votes became seats and the bar for lists, in tenths of a percent, with a source, for twelve countries. Other countries take both from their country file. China, Saudi Arabia, North Korea, Myanmar and the Democratic Republic of the Congo have no entry and open with party lists: the first two and the last held no national vote of that kind, and for the others no source was found. The bars of Brazil and France, and the 3 percent used where a country file names no figure, are game values, not laws.
 
 **Culture and capacity are authored game values.** The habit of elections, the habit of free speech, the weight of religion, the reach of the state, the strength of courts and the honesty of offices are judged in five steps from 1 to 5. Every step gives a reason in one sentence, for one country or for a group. The judgements come from general knowledge of the countries. They follow no index, and no figures of an index are stored. Attachment to a crown, self-rule of regions and obedience to authority are estimates as well.
 
@@ -307,6 +315,10 @@ Limits:
 - Each article reduces a long text to one of a few values. Where practice and text differ, the note of the country says which one was entered.
 - The weight of religion says how far religion shapes public life. The shares of believers in [peoples-2000.json](peoples-2000.json) only say who belongs to a faith, so they are not used as this value. The script checks that religion never weighs more than the share of believers.
 - Culture describes what a population has lived with. It is never derived from ethnicity.
+
+## Reactor laws in 2000
+
+[reactor-laws-2000.json](reactor-laws-2000.json) lists the countries whose law, referendum or stated policy barred new nuclear power stations on 1 January 2000, with the decision and a source for each. Its note names the countries left out because the sources do not settle the question.
 
 ## People in 2000
 

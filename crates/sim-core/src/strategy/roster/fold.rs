@@ -69,8 +69,8 @@ fn with_kits(kits: &[&PowerKit]) -> Result<Value, String> {
 /// Sources: `docs/start-of-2000.md`.
 fn as_of_2000(pack: &mut Value) -> Option<()> {
     // The Republican candidate was chosen during 2000; the Speaker led the party in office.
-    let (later, then) = ("George W. Bush", "Dennis Hastert");
-    let usa = (list(pack, "/countries")?.iter_mut()).find(|c| c["id"] == "USA")?;
+    let (country, later, then) = LEADER_OF_1999;
+    let usa = (list(pack, "/countries")?.iter_mut()).find(|c| c["id"] == country)?;
     let party = (usa["parties"].as_array_mut()?.iter_mut()).find(|p| p["leader"] == later)?;
     party["leader"] = json!(then);
     let people = list(pack, "/identities/people")?;
@@ -91,6 +91,21 @@ fn as_of_2000(pack: &mut Value) -> Option<()> {
     }
     Some(())
 }
+/// Takes the relations back to the first edition of the world.
+fn first_relations(pack: &mut Value) -> Option<()> {
+    let later = &world::world_countries(HAND, Edition::Raised).later_missions;
+    let relations = list(pack, "/strategy/relations")?;
+    relations.retain(|r| !later.iter().any(|(a, b)| r["a"] == *a && r["b"] == *b));
+    for r in relations {
+        if LATER_SANCTIONS
+            .iter()
+            .any(|(a, b)| r["a"] == *a && r["b"] == *b)
+        {
+            r["pacts"] = json!([]);
+        }
+    }
+    Some(())
+}
 
 impl Content {
     /// The campaign the game opens with: every country of the world a full nation.
@@ -106,14 +121,23 @@ impl Content {
         static PACK: OnceLock<Result<Content, String>> = OnceLock::new();
         PACK.get_or_init(|| Self::opening_pack(HAND)).clone()
     }
-    /// The whole world of an earlier edition of the tables.
-    fn earlier_world(edition: Edition) -> Result<Self, String> {
-        let world = &world::world_countries(HAND, edition).kits;
-        Self::opening_pack(&[HAND, world].concat())
-    }
     fn opening_pack(kits: &[&PowerKit]) -> Result<Self, String> {
         let mut pack = with_kits(kits)?;
         as_of_2000(&mut pack).ok_or("The newest content pack has another shape")?;
+        Self::from_json(&pack.to_string())
+    }
+    /// The whole world of the editions before the smallest economies stood as published; the
+    /// first of them also came before relations were corrected.
+    fn raised_world(first: bool) -> Result<Self, String> {
+        let world = &world::world_countries(HAND, Edition::Raised).kits;
+        let mut pack = with_kits(&[HAND, world].concat())?;
+        let fits = as_of_2000(&mut pack);
+        let fits = if first {
+            fits.and_then(|()| first_relations(&mut pack))
+        } else {
+            fits
+        };
+        fits.ok_or("The newest content pack has another shape")?;
         Self::from_json(&pack.to_string())
     }
     /// The newest pack with only the first `count` added countries, as it was before
@@ -125,8 +149,8 @@ impl Content {
         let kits = &power_kits()[..count.min(power_kits().len())];
         Self::from_json(&with_kits(kits)?.to_string())
     }
-    /// The pack of a save begun with fewer countries, before `as_of_2000`, or before the
-    /// smallest economies stood as published.
+    /// The pack of a save begun with fewer countries, before `as_of_2000`, or with an earlier
+    /// edition of the world.
     pub(crate) fn earlier_roster(hash: u64) -> Option<Self> {
         let whole = [Self::grand_strategy_world, Self::grand_strategy_bundled];
         let known = whole.iter().filter_map(|pack| pack().ok());
@@ -135,10 +159,8 @@ impl Content {
             .into_iter()
             .find(|c| c.hash() == hash)
             .or_else(|| {
-                let editions = [Edition::Published, Edition::Raised];
-                let mut worlds = editions
-                    .into_iter()
-                    .filter_map(|e| Self::earlier_world(e).ok());
+                let editions = [false, true].into_iter();
+                let mut worlds = editions.filter_map(|first| Self::raised_world(first).ok());
                 worlds.find(|c| c.hash() == hash)
             })
             .or_else(|| earlier.find(|c| c.hash() == hash))
@@ -587,18 +609,15 @@ fn strategy(pack: &mut Value, kit: &PowerKit) -> Option<()> {
 mod tests {
     use super::*;
 
-    /// Content hash of the world as published before the smallest economies stood at their
-    /// real size. It names the pack in every save begun until then, so it never changes.
-    const RAISED: u64 = 17_184_110_232_088_843_128;
+    /// Content hashes of the earlier editions of the world. They name the pack in every save
+    /// begun with it, so they never change. The first had fewer relations.
+    const FIRST: u64 = 17_184_110_232_088_843_128;
+    const RAISED: u64 = 1_882_525_012_802_137_910;
 
     #[test]
-    fn a_save_from_before_real_output_finds_its_pack_and_goes_on() {
+    fn saves_from_earlier_editions_of_the_world_find_their_pack_and_go_on() {
         let now = Content::grand_strategy_world().unwrap();
-        assert_ne!(now.hash(), RAISED);
-        let old = Content::earlier_roster(RAISED).expect("the pack of earlier saves");
-        assert_eq!(old.hash(), RAISED);
         let smallest = |c: &Content| c.countries.iter().map(|c| c.gdp.units()).min();
-        assert_eq!(smallest(&old), Some(LEAST_GDP));
         assert!(smallest(&now) < Some(LEAST_GDP));
         // The wording of the source follows the figure.
         let raised = |c: &Content| {
@@ -607,34 +626,31 @@ mod tests {
                 .filter(|f| f.transformation.starts_with("Raised"))
                 .count()
         };
-        assert!(raised(&old) > 20 && raised(&now) == 0);
-        // The older pack counted half of what poor countries owed.
-        let mali = CountryId("MLI".into());
-        assert!(debt_is_estimated(&old, &mali) && !debt_is_estimated(&now, &mali));
-        let mut world = World::new(&old, old.countries[0].id.clone(), 7).unwrap();
-        world.advance(&old, DaySpan::new(35)).unwrap();
-        world.validate(&old).unwrap();
-    }
-
-    /// Content hash of the world of 174 countries with every economy as published, before
-    /// the rows with an entry of their own among the smaller states joined.
-    const PUBLISHED_OUTPUT: u64 = 10_837_717_534_967_904_701;
-
-    #[test]
-    fn a_save_from_before_a_country_joined_finds_its_pack() {
-        let now = Content::grand_strategy_world().unwrap();
-        let old = Content::earlier_roster(PUBLISHED_OUTPUT).expect("the pack of earlier saves");
-        assert_eq!(old.hash(), PUBLISHED_OUTPUT);
+        assert_eq!(raised(&now), 0);
         let codes = |c: &Content| -> std::collections::BTreeSet<_> {
             c.countries.iter().map(|c| c.id.clone()).collect()
         };
-        let joined: Vec<_> = codes(&now).difference(&codes(&old)).cloned().collect();
-        assert_eq!(now.countries.len(), old.countries.len() + joined.len());
-        assert!(!joined.is_empty());
-        for id in joined {
-            assert!(world::own_minor(&id.0).is_some(), "{id:?}");
-            let known = |c: &Content| c.strategy.as_ref().unwrap().minor(&id.0).is_some();
-            assert!(known(&now) && !known(&old), "{id:?}");
+        for hash in [FIRST, RAISED] {
+            assert_ne!(now.hash(), hash);
+            let old = Content::bundled_for_hash(hash).expect("the pack of earlier saves");
+            assert_eq!(old.hash(), hash);
+            assert_eq!(smallest(&old), Some(LEAST_GDP));
+            assert!(raised(&old) > 20);
+            // The older packs counted half of what poor countries owed.
+            let mali = CountryId("MLI".into());
+            assert!(debt_is_estimated(&old, &mali) && !debt_is_estimated(&now, &mali));
+            // Countries that joined later bring their entry among the smaller states along.
+            let joined: Vec<_> = codes(&now).difference(&codes(&old)).cloned().collect();
+            assert_eq!(now.countries.len(), old.countries.len() + joined.len());
+            assert!(!joined.is_empty());
+            for id in joined {
+                assert!(world::own_minor(&id.0).is_some(), "{id:?}");
+                let known = |c: &Content| c.strategy.as_ref().unwrap().minor(&id.0).is_some();
+                assert!(known(&now) && !known(&old), "{id:?}");
+            }
+            let mut world = World::new(&old, old.countries[0].id.clone(), 7).unwrap();
+            world.advance(&old, DaySpan::new(35)).unwrap();
+            world.validate(&old).unwrap();
         }
     }
 }

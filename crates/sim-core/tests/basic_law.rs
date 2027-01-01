@@ -36,7 +36,7 @@ fn opening_articles_describe_the_countries_of_2000() {
         ("JPN", Article::HeadChoice, Provision::Hereditary),
         ("USA", Article::Amending, Provision::TwoThirdsRegions),
         ("SAU", Article::Form, Provision::RulingCrown),
-        ("IRN", Article::Answers, Provision::ToClergy),
+        ("IRN", Article::Answers, Provision::ClergyAndPresident),
         ("CHN", Article::Form, Provision::PartyState),
         ("PAK", Article::Houses, Provision::NoHouse),
         ("DEU", Article::Death, Provision::DeathAbolished),

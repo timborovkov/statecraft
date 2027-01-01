@@ -101,24 +101,6 @@ pub(in crate::strategy) const fn credit_of(
 }
 use BankMandate as M;
 use CreditSource as S;
-#[rustfmt::skip]
-pub const CREDIT_OPENINGS: [CreditOpening; 15] = [
-    credit_of("BRA", 65, S::CentralGovernment, 45, 60, 300, 48, 700, M::Guided),
-    credit_of("CHN", 22, S::WorldEconomicOutlook, 15, 50, 290, 66, 30, M::Controlled),
-    credit_of("CUB", 45, S::Authored, 70, 100, 230, 26, 300, M::Controlled),
-    credit_of("DEU", 60, S::GeneralGovernment, 35, 0, 270, 88, 140, M::Independent),
-    credit_of("FRA", 61, S::GeneralGovernment, 30, 0, 275, 86, 170, M::Independent),
-    credit_of("GBR", 40, S::GeneralGovernment, 20, 0, 290, 84, 120, M::Independent),
-    credit_of("IND", 71, S::GeneralGovernment, 15, 90, 260, 56, 400, M::Guided),
-    credit_of("IRN", 22, S::WorldEconomicOutlook, 35, 100, 330, 44, 1450, M::Controlled),
-    credit_of("JPN", 81, S::CentralGovernment, 8, 0, 130, 92, -70, M::Independent),
-    credit_of("MMR", 90, S::Authored, 55, 100, 120, 38, -10, M::Controlled),
-    credit_of("PRK", 40, S::Authored, 80, 100, 130, 24, 400, M::Controlled),
-    credit_of("RUS", 62, S::WorldBank, 70, 85, 260, 65, 2080, M::Guided),
-    credit_of("SAU", 95, S::Authored, 5, 0, 170, 76, -110, M::Guided),
-    credit_of("USA", 59, S::GeneralGovernment, 30, 0, 285, 92, 340, M::Independent),
-    credit_of("ZAF", 41, S::CentralGovernment, 20, 25, 380, 58, 530, M::Independent),
-];
 /// Every opening debt, those of later countries last.
 pub fn credit_openings() -> impl Iterator<Item = &'static CreditOpening> {
     static FIRST: &[CreditOpening] = &CREDIT_OPENINGS;

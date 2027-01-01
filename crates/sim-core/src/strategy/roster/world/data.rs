@@ -8,8 +8,6 @@ pub(in crate::strategy::roster) enum Edition {
     /// Without the rows that joined later, and with economies below [`LEAST_GDP`] raised
     /// to it.
     Raised,
-    /// Output and debt as published, without the rows that joined later.
-    Published,
     /// Every row of the tables.
     Current,
 }
@@ -258,7 +256,7 @@ impl Land {
                 .unwrap_or_else(|| panic!("{code}: no population"))
                 .people,
             gdp: match edition {
-                Edition::Current | Edition::Published => row.stats["gdp"].0,
+                Edition::Current => row.stats["gdp"].0,
                 Edition::Raised => row.stats["gdp"].0.max(LEAST_GDP),
             },
             wealth: match row.income.as_str() {
@@ -281,7 +279,7 @@ impl Land {
     /// Public debt in percent of output, as this edition of the pack counted it.
     pub fn debt_pct(&self) -> i64 {
         match self.edition {
-            Edition::Current | Edition::Published => self.debt.debt_pct,
+            Edition::Current => self.debt.debt_pct,
             Edition::Raised => self.stat("debt_pct"),
         }
     }

@@ -57,7 +57,16 @@ master costs less, and less again when a partner holds it, so leaders can be cau
 Technologies open building methods and better tools, which every building must still pay for before it
 makes more ([how](economy-design.md)). They also save fuel, reach new deposits, cut
 freight costs, add a research team, and strengthen each branch of the forces or the state.
-Other governments use the same orders, each with its own favourite branches and projects.
+Other governments use the same orders, each with its own favourite branches and projects. Where two
+technologies exclude each other, they choose by what the country is like, not by a list of names:
+
+- **Carrier groups:** a coast, an economy of at least $400 billion, and either nuclear weapons or readiness to use force.
+- **High-speed rail:** at least 5 million people, most of them within a day trip of the largest region or 150 million near it,
+  and wealth. A government that directs the economy starts at a lower income.
+- **Engineered crops:** no strict law on the land (*Clean air and water* or *Green transition*), and either a grain surplus or at least 50 million people.
+- **Advanced reactors:** a law that allows new reactors, a civil nuclear industry, and no *Green transition*.
+
+A country that changes its laws, its size or its arsenal changes its choice.
 
 ## Map modes
 

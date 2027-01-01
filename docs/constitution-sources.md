@@ -15,6 +15,13 @@ Compared were: form of state, whom the government answers to, choice and powers 
 | South Korea | Emergency rule | Government alone for some weeks | Parliament consents | Article 76: emergency orders lapse at once without the assembly's approval. Article 77: the president must lift martial law when a majority of the assembly asks. The text sets no period in which the government may act alone. |
 | Egypt | Length of terms | Five years | Six years | Article 77: the president serves six years. In this regime the president decides who governs; the five years were those of the assembly (Article 92). |
 | Egypt | Emergency rule | Government alone, without limit | Parliament consents | Article 148: a state of emergency goes to the assembly within fifteen days for a decision, has a fixed length and is extended only with the assembly's approval. |
+| Russia, Ukraine | Government answers to | President and parliament | President above parliament | Russia, Articles 83 and 117, and [Ukraine in 1996](https://hrlibrary.umn.edu/research/ukraine-constitution.html), Article 106: the president can end the term of the government. The game always counted the presidential vote as decisive here |
+| Sri Lanka | Government answers to | President and parliament | President above parliament | [Article 47 before 2015](https://www.ft.lk/Opinion-and-Issues/Tenure-of-Prime-Minister-s-office-pre-19th-Amendment/44-653312): the president could remove the prime minister in writing |
+| Algeria | Government answers to | President and parliament | President above parliament | [Text of 1996](https://mjp.univ-perp.fr/constit/dz1996.htm): the president appoints and dismisses the head of government |
+| Iran | Government answers to | Religious authorities | Clergy, beside an elected president | Articles 99 and 114: voters elect a president. The game always held this vote |
+| United States | Choice of the head of state | Popular vote | Electoral college | Article II and the 12th and 23rd Amendments. The game always counted electors |
+
+The other semi-presidential countries share power in the game. Some of their presidents could also dismiss a cabinet in 2000; Taiwan, Armenia, Senegal and others were not checked against their texts, so they keep the usual value.
 
 ## Sources and remaining doubts
 

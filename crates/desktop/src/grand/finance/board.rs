@@ -31,21 +31,11 @@ fn rows(content: &Content, world: &World) -> Vec<CountryId> {
     };
     let all: Vec<&CountryId> = world.countries.keys().collect();
     for code in MAIN {
-        // The issuer stands for its money: a dollar row shows the flag of the United States.
-        let issuer = match code {
-            "USD" => Some("USA"),
-            "JPY" => Some("JPN"),
-            "GBP" => Some("GBR"),
-            _ => Some("DEU"),
-        }
-        .map(id)
-        .filter(|c| world.countries.contains_key(c) && world.money_code(c) == code);
-        let user = || {
-            let mut users = all.iter().filter(|c| world.money_code(c) == code);
-            users.next().map(|c| (*c).clone())
-        };
-        if let Some(c) = issuer.or_else(user) {
-            add(&c);
+        // The largest economy that uses a money stands for it: a dollar row shows the flag
+        // of the United States.
+        let users = all.iter().filter(|c| world.money_code(c) == code);
+        if let Some(c) = users.max_by_key(|c| world.gdp(content, c)) {
+            add(c);
         }
     }
     if let Some(rules) = &content.strategy {

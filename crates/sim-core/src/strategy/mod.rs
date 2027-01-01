@@ -22,6 +22,7 @@ mod economy_orders;
 mod economy_research;
 mod economy_start;
 mod explain;
+mod facts;
 mod finance;
 mod focus;
 mod handover;
@@ -56,6 +57,7 @@ pub use economy_orders::*;
 pub use economy_research::*;
 pub use economy_start::*;
 pub use explain::*;
+pub use facts::*;
 pub use finance::*;
 pub use focus::*;
 pub use handover::*;
@@ -700,10 +702,9 @@ impl StrategyState {
         Some(state)
     }
     fn opening_imposer(a: &CountryId, b: &CountryId) -> CountryId {
-        if b.0 == "USA" || (b.0 == "GBR" && a.0 != "USA") {
-            b.clone()
-        } else {
-            a.clone()
+        match sanctions_of_2000(&a.0, &b.0) {
+            Some(s) if s.by == b.0 => b.clone(),
+            _ => a.clone(),
         }
     }
     pub(crate) fn allocate(&mut self) -> u64 {

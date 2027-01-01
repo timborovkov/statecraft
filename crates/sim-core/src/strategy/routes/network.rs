@@ -167,55 +167,7 @@ pub fn route_ways() -> &'static [[RouteWay; BASINS]; BASINS] {
     })
 }
 
-type Coasts = &'static [(RouteBasin, i64)];
-/// Waters a country ships through, in percent. A landlocked country uses its neighbour's.
-#[rustfmt::skip]
-static COASTS: &[(&str, Coasts)] = &[
-    ("USA", &[(B::WestAtlantic, 65), (B::EastPacific, 35)]),
-    ("CAN", &[(B::WestAtlantic, 60), (B::EastPacific, 40)]),
-    ("MEX", &[(B::WestAtlantic, 70), (B::EastPacific, 30)]),
-    ("COL", &[(B::WestAtlantic, 80), (B::EastPacific, 20)]),
-    ("CHL", &[(B::EastPacific, 100)]), ("PER", &[(B::EastPacific, 100)]),
-    ("ECU", &[(B::EastPacific, 100)]), ("BOL", &[(B::EastPacific, 100)]),
-    ("VEN", &[(B::WestAtlantic, 100)]), ("GUY", &[(B::WestAtlantic, 100)]), ("SUR", &[(B::WestAtlantic, 100)]),
-    ("RUS", &[(B::BlackSea, 42), (B::Baltic, 34), (B::EastAsia, 14), (B::NorthSea, 10)]),
-    ("CHN", &[(B::EastAsia, 70), (B::SouthChinaSea, 30)]),
-    ("SAU", &[(B::Gulf, 85), (B::RedSea, 15)]),
-    ("IRN", &[(B::Gulf, 95), (B::IndianOcean, 5)]),
-    ("ARE", &[(B::Gulf, 92), (B::IndianOcean, 8)]),
-    ("OMN", &[(B::IndianOcean, 100)]), ("AFG", &[(B::IndianOcean, 100)]),
-    ("YEM", &[(B::IndianOcean, 70), (B::RedSea, 30)]), ("JOR", &[(B::RedSea, 100)]),
-    ("ISR", &[(B::Mediterranean, 90), (B::RedSea, 10)]),
-    ("LBN", &[(B::Mediterranean, 100)]), ("SYR", &[(B::Mediterranean, 100)]),
-    ("TUR", &[(B::Mediterranean, 85), (B::BlackSea, 15)]),
-    ("EGY", &[(B::Mediterranean, 70), (B::RedSea, 30)]),
-    ("MAR", &[(B::NorthSea, 55), (B::Mediterranean, 45)]), ("SDN", &[(B::RedSea, 100)]),
-    ("MRT", &[(B::SouthAtlantic, 100)]), ("ERI", &[(B::RedSea, 100)]),
-    ("FRA", &[(B::NorthSea, 55), (B::Mediterranean, 45)]),
-    ("DEU", &[(B::NorthSea, 75), (B::Mediterranean, 13), (B::Baltic, 12)]),
-    ("ESP", &[(B::Mediterranean, 55), (B::NorthSea, 45)]),
-    ("ITA", &[(B::Mediterranean, 100)]), ("GRC", &[(B::Mediterranean, 100)]),
-    ("MLT", &[(B::Mediterranean, 100)]), ("CYP", &[(B::Mediterranean, 100)]),
-    ("ALB", &[(B::Mediterranean, 100)]), ("HRV", &[(B::Mediterranean, 100)]),
-    ("SVN", &[(B::Mediterranean, 100)]), ("BIH", &[(B::Mediterranean, 100)]),
-    ("SRB", &[(B::Mediterranean, 100)]), ("MKD", &[(B::Mediterranean, 100)]),
-    ("AUT", &[(B::Mediterranean, 60), (B::NorthSea, 40)]), ("HUN", &[(B::Mediterranean, 100)]),
-    ("CHE", &[(B::NorthSea, 60), (B::Mediterranean, 40)]),
-    ("BGR", &[(B::BlackSea, 100)]), ("ROU", &[(B::BlackSea, 100)]),
-    ("DNK", &[(B::NorthSea, 55), (B::Baltic, 45)]), ("SWE", &[(B::Baltic, 55), (B::NorthSea, 45)]),
-    ("FIN", &[(B::Baltic, 100)]), ("EST", &[(B::Baltic, 100)]), ("LVA", &[(B::Baltic, 100)]),
-    ("LTU", &[(B::Baltic, 100)]), ("POL", &[(B::Baltic, 100)]), ("BLR", &[(B::Baltic, 100)]),
-    ("MNG", &[(B::EastAsia, 100)]), ("KOR", &[(B::EastAsia, 100)]), ("PRK", &[(B::EastAsia, 100)]),
-    ("JPN", &[(B::EastAsia, 100)]), ("TWN", &[(B::EastAsia, 50), (B::SouthChinaSea, 50)]),
-    ("IDN", &[(B::SouthChinaSea, 80), (B::IndianOcean, 20)]),
-    ("MYS", &[(B::SouthChinaSea, 70), (B::IndianOcean, 30)]),
-    ("MMR", &[(B::IndianOcean, 100)]), ("IND", &[(B::IndianOcean, 100)]), ("PAK", &[(B::IndianOcean, 100)]),
-    ("ZAF", &[(B::SouthAtlantic, 50), (B::IndianOcean, 50)]),
-    ("BRA", &[(B::SouthAtlantic, 100)]),
-];
-/// African states whose trade reaches the Indian Ocean rather than the Atlantic.
-#[rustfmt::skip]
-const EAST_AFRICA: [&str; 17] = ["BDI", "COM", "DJI", "ETH", "KEN", "MDG", "MOZ", "MUS", "MWI", "RWA", "SOM", "SWZ", "SYC", "TZA", "UGA", "ZMB", "ZWE"];
+pub(in crate::strategy) type Coasts = &'static [(RouteBasin, i64)];
 /// Waters of any country, known or not: by code first, then by the region it lies in.
 pub fn route_coasts(content: &Content, code: &str) -> Coasts {
     if let Some((_, row)) = COASTS.iter().find(|(c, _)| *c == code) {
@@ -228,7 +180,7 @@ pub fn route_coasts(content: &Content, code: &str) -> Coasts {
         .map_or_else(|| home_region(code), |m| m.region.as_str());
     match region {
         "middle_east" => &[(B::Gulf, 100)],
-        "africa" if EAST_AFRICA.contains(&code) => &[(B::IndianOcean, 100)],
+        "africa" if EAST_COAST_OF_AFRICA.contains(&code) => &[(B::IndianOcean, 100)],
         "africa" | "latin_america" => &[(B::SouthAtlantic, 100)],
         "eurasia" => &[(B::BlackSea, 100)],
         "south_asia" => &[(B::IndianOcean, 100)],
@@ -243,38 +195,15 @@ pub fn route_coasts(content: &Content, code: &str) -> Coasts {
 }
 /// Percent of trade in coal, ore, grain and goods that crosses a land border.
 fn land_trade(content: &Content, code: &str) -> i64 {
-    match code {
-        "JPN" | "KOR" | "TWN" | "AUS" | "NZL" | "ISR" | "CUB" | "GBR" | "IRL" => 0,
-        "CAN" => 72,
-        "MEX" => 70,
-        "USA" => 30,
-        "DEU" => 58,
-        "FRA" => 55,
-        "ITA" | "ESP" => 50,
-        "POL" => 70,
-        "FIN" => 25,
-        "UKR" => 50,
-        "RUS" => 45,
-        "TUR" => 22,
-        "PRK" => 60,
-        "MMR" => 35,
-        "BRA" | "ZAF" | "IRN" => 14,
-        "CHN" | "SAU" | "EGY" | "PAK" => 7,
-        "IND" => 3,
-        _ => {
-            let region = content.strategy.as_ref().and_then(|s| s.minor(code));
-            match region.map_or_else(|| home_region(code), |m| m.region.as_str()) {
-                "europe" | "eurasia" => 50,
-                _ => 10,
-            }
-        }
+    if let Some((share, _)) = LAND_TRADE.iter().find(|r| among(r.1, code)) {
+        return *share;
+    }
+    let region = content.strategy.as_ref().and_then(|s| s.minor(code));
+    match region.map_or_else(|| home_region(code), |m| m.region.as_str()) {
+        "europe" | "eurasia" => 50,
+        _ => 10,
     }
 }
-/// Countries that ship liquefied gas, with an authored weight in the order of their
-/// sales around 2000. Everyone else sells through pipelines.
-#[rustfmt::skip]
-const LNG: [(&str, i64); 11] = [("IDN", 26), ("DZA", 20), ("MYS", 15), ("QAT", 10), ("AUS", 8),
-    ("BRN", 7), ("ARE", 5), ("NGA", 4), ("OMN", 3), ("TTO", 3), ("USA", 1)];
 
 /// What one country can bring in and send out, passage by passage.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
