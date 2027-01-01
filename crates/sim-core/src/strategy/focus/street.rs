@@ -125,12 +125,14 @@ impl World {
         s.pressure = (s.pressure + by).clamp(0, 100);
         let mut told = None;
         if s.pressure >= STREET_FILLS && s.crowd.is_none() {
-            if let Some(focus) = focus.filter(|_| by > 0) {
+            // Without a reform of its own, the anger turns against the latest one.
+            let latest = self.nation(id).completed.last().map(String::as_str);
+            if let Some(focus) = focus.or(latest).filter(|_| by > 0) {
+                told = Some(focus.to_owned());
                 s.crowd = Some(Crowd {
                     focus: focus.into(),
                     since: day,
                 });
-                told = Some(focus.to_owned());
             }
         } else if s.pressure < GOES_HOME {
             s.crowd = None;
@@ -355,6 +357,15 @@ mod tests {
         let s = force.street(&id).unwrap();
         assert!(s.crowd.is_none() && s.pressure == STREET_FILLS / 2 && s.forced == 1);
 
+        // Pressure that comes from elsewhere turns against the latest reform.
+        let mut other = start.clone();
+        other.nation_mut(&id).completed.push(focus.into());
+        other.street_moves(&id, STREET_FILLS, None);
+        assert_eq!(
+            other.street(&id).unwrap().crowd.as_ref().unwrap().focus,
+            focus
+        );
+
         // Left alone, it ends one day.
         let mut wait = start.clone();
         crowd(&mut wait);
@@ -363,7 +374,7 @@ mod tests {
             wait.street_month(&id);
         }
         assert!(wait.street(&id).is_none_or(|s| s.crowd.is_none()));
-        for w in [talk, force, wait] {
+        for w in [talk, force, other, wait] {
             w.focus_validate(&content).unwrap();
         }
     }
