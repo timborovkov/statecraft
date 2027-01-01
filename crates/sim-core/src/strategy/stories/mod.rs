@@ -151,14 +151,6 @@ pub struct StoryRun {
     /// The answers given so far.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub told: Vec<StoryBeat>,
-    /// The last answer given, which the next chapter refers to.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last: Option<StoryAnswer>,
-}
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub struct StoryAnswer {
-    pub day: CampaignDay,
-    pub label: String,
 }
 
 // ---- The language chains are written in --------------------------------------------

@@ -218,7 +218,6 @@ impl World {
             cause,
             cast: None,
             told: vec![],
-            last: None,
         });
     }
     pub(super) fn start_story(&mut self, content: &Content, id: &CountryId) {
@@ -522,11 +521,6 @@ impl World {
                 r.step = step.into();
                 r.chapter = r.chapter.saturating_add(1);
                 r.due = CampaignDay::new(day.units() + wait);
-                // Only the player reads it back.
-                r.last = own.then(|| StoryAnswer {
-                    day,
-                    label: c.label.into(),
-                });
             } else {
                 let run = l.runs.remove(at);
                 l.ended.insert(chain.id.into(), day);

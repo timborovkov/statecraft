@@ -420,7 +420,6 @@ fn on_the_desk(content: &Content, base: &World, chain: &Chain, step: &Step) -> W
         cast,
         cause: None,
         told: vec![],
-        last: None,
     });
     w.st_mut().decisions.clear();
     w.open_story(content, chain.id, step.id);
