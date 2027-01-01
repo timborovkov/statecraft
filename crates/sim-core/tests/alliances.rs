@@ -622,3 +622,40 @@ fn a_crisis_does_not_drag_the_whole_world_to_war() {
     assert_eq!(war.attackers.len(), 3, "{:?}", war.attackers);
     round_trip(&world, &content);
 }
+
+/// A defence treaty with many members keeps them allied without a common enemy.
+#[test]
+fn members_of_a_defence_treaty_stay_allied_when_nothing_happens() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("GBR"), 2000).unwrap();
+    let bonds = |w: &World| st(w).statecraft.alliances.len();
+    let before = bonds(&world);
+    world
+        .advance_while(&content, DaySpan::new(270), |_| true)
+        .unwrap();
+    let after = bonds(&world);
+    assert!(
+        after * 20 >= before * 19,
+        "{before} alliances, {after} left"
+    );
+}
+/// The treaty is the reason: outside it the same two governments have less to hold them.
+#[test]
+fn leaving_the_defence_treaty_weakens_the_alliance() {
+    let (content, mut world) = campaign("GBR");
+    let (us, them) = (id("GBR"), id("FRA"));
+    let part = |w: &World| {
+        let parts = w.alliance_parts(&content, &us, &them);
+        parts
+            .iter()
+            .find(|p| p.0.starts_with("Both belong to"))
+            .map(|p| p.1)
+    };
+    assert_eq!(part(&world), Some(16));
+    for o in &mut state(&mut world).statecraft.orgs.list {
+        if o.key == "nato" {
+            o.members.retain(|m| m.code != "GBR");
+        }
+    }
+    assert_eq!(part(&world), None);
+}

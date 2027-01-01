@@ -651,6 +651,7 @@ pub fn trouble_terms(
     t: &Trouble,
 ) -> Option<Outcome> {
     note(ui, t.story(content, &world.player));
+    decisions::why_now(ui, &world.why_trouble(content, t));
     let answers = t.answers(&world.player);
     let mut outcome = None;
     for (option, answer) in answers.iter().enumerate() {
@@ -689,7 +690,11 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
     };
     let e = &state.statecraft.embassies;
     let me = &world.player;
-    if let Some(t) = e.troubles.iter().min_by_key(|t| (t.expires, t.id)) {
+    let pressing = e.troubles.iter();
+    if let Some(t) = pressing
+        .filter(|t| !world.trouble_can_wait(content, t))
+        .min_by_key(|t| (t.expires, t.id))
+    {
         found.push(Alert {
             icon: trouble_icon(t.kind),
             color: WARN,
