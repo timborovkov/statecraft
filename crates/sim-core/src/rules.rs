@@ -276,7 +276,13 @@ impl World {
             .and_then(|sequences| sequences.get(&outcome_country))
             .copied();
         match &command.action {
-            Action::Strategy { action } => self.apply_strategy(content, &id, action)?,
+            Action::Strategy { action } => {
+                self.apply_strategy(content, &id, action)?;
+                // The orders of other governments fall within a day, which ends with this.
+                if !ai {
+                    self.drop_needless_pacts();
+                }
+            }
             Action::Diplomacy { action } => {
                 self.apply_treaty_action(content, &id, command.id, action)?
             }
