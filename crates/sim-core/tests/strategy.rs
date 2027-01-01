@@ -9,6 +9,7 @@ mod casus;
 mod cheats;
 mod cities;
 mod currencies;
+mod desk;
 mod economy;
 mod economy_budget;
 mod economy_groups;
