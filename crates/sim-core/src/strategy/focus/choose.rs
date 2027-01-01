@@ -538,10 +538,11 @@ impl World {
             let share = self.focus_export_share(id, good).clamp(0, 97);
             (share + (1 + share / 8).min(4)).min(99).to_string()
         };
-        // Or for an eighth more of its own than it makes now, measured by what it uses.
+        // Or for an eighth more of its own than it makes now, measured by what it uses. Who sells
+        // most of it abroad makes many times what it uses.
         let home = |good: &str| {
             let now = self.focus_home_share(id, good).clamp(0, 5000);
-            (now + (now / 8).clamp(5, 20)).to_string()
+            (now + (now / 8).clamp(5, 20).max(now / 25)).to_string()
         };
         let miners = self.focus_staff(id, &mine);
         let debt = self.focus_debt(content, id);
@@ -594,7 +595,7 @@ impl World {
             "debt_goal" => !came("trouble_debt") && !came("oil"),
             "idle_goal" => !came("folk_idle") && !came("folk_young"),
             "fields_goal" => !came("folk_fields"),
-            "taught_goal" => !came("folk_school"),
+            "taught_goal" => !came("folk_school") && !came("folk_fields"),
             _ => false,
         };
         (fresh.into_iter())

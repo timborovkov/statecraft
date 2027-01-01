@@ -565,7 +565,7 @@ impl World {
         (event.options.iter().enumerate())
             .filter(|(_, o)| {
                 o.effects.iter().all(|e| match e.kind {
-                    EffectKind::Cash => -self.bps(content, id, e.amount) <= cash.max(0),
+                    EffectKind::Cash => -self.share_in_cash(content, id, e.amount) <= cash.max(0),
                     EffectKind::Influence => -e.amount <= influence,
                     _ => true,
                 })

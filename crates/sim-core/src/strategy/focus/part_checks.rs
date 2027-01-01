@@ -156,7 +156,7 @@ fn a_mission_asks_for_a_little_more_than_today() {
                     FocusCondition::Sells(g, n) => (world.focus_export_share(&id, g), n, 1..=4),
                     FocusCondition::Makes(g, n) => {
                         let now = world.focus_home_share(&id, g);
-                        (now, n, 5..=(now / 8).clamp(5, 20))
+                        (now, n, 5..=(now / 8).clamp(5, 20).max(now / 25))
                     }
                     FocusCondition::Runs(k, n) => {
                         let now = world.focus_staff(&id, k);
@@ -216,6 +216,44 @@ fn a_raised_goal_is_said_and_stays() {
             .count();
     }
     assert!(raised > 50, "{raised} missions");
+}
+
+/// Money is a share of output. In a small state too it is more than a zero on a card, and what
+/// is promised for every year is what arrives.
+#[test]
+fn money_means_something_in_every_country() {
+    let (content, world) = opening();
+    let mut world = world.clone();
+    let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
+    for id in &ids {
+        for kind in [EffectKind::Income, EffectKind::Cash] {
+            for amount in [-20, -4, 7] {
+                let effect = Effect {
+                    kind,
+                    amount,
+                    days: None,
+                    target: None,
+                };
+                let text = world.effect_text(content, id, &effect);
+                let gift = kind == EffectKind::Cash && amount > 0;
+                assert!(gift || !text.contains("$0"), "{id:?}: {text}");
+            }
+        }
+        // Twenty gifts of a small share each are worth what one of the whole is.
+        let before = world.strategy_income(content, id).0;
+        for n in 0..20 {
+            let source = format!("Gift {n}");
+            world
+                .nation_mut(id)
+                .set_modifier(&source, EffectKind::Income, 1);
+        }
+        let more = world.strategy_income(content, id).0 - before;
+        let whole = world.bps(content, id, 20);
+        assert!(
+            (whole - 1..=whole + 1).contains(&more),
+            "{id:?}: {more} {whole}"
+        );
+    }
 }
 
 /// Nothing asks for a building or a good that the country cannot have.
