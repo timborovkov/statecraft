@@ -801,7 +801,7 @@ for 2000 say.
 The first week makes within 10% of the published GDP in 157 of 182 countries and within 25% in 21 more. Four make more than
 that: Palestine, Equatorial Guinea, Lesotho and Timor-Leste, the last two thirds more. The books of a campaign open with what the
 first week makes, because growth, costs and limits of debt are counted from there. Before, they opened with the published figure, and
-Finland seemed to lose 3% of its output in a week in which nothing else changed.
+Vietnam seemed to gain 11% and São Tomé 17% in a week in which nothing else changed.
 
 Growth of ten years in a whole campaign, 2001 to 2010, with 174 countries that govern themselves and an idle player in New Zealand, in
 per cent a year. Real growth is the World Bank's for 2000 to 2010 and never an input. Three campaigns that differ only by their seed
