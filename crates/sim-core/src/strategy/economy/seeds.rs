@@ -250,7 +250,7 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
             .macros
             .get("wear")
             .map_or(600, |w| w * 1000 / investment)
-            .clamp(500, 950),
+            .clamp(400, 950),
         military: get("mil", 6),
         health,
         free_health: (ghe * 1000 / health.max(1)).clamp(0, 950),

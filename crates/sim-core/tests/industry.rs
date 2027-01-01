@@ -478,6 +478,12 @@ fn the_technology_tree_is_sound() {
 fn other_governments_build_and_research_and_everything_replays() {
     let (content, mut world) = campaign("GBR");
     let start = market(&world).clone();
+    let plant = |w: &World, id: &CountryId| -> i64 {
+        let places = w.strategy.as_ref().unwrap().economy.places_of(&id.0);
+        let works = places.flat_map(|p| &p.buildings);
+        works.filter(|b| !b.is_informal()).map(|b| b.size).sum()
+    };
+    let opening = world.clone();
     let site = StrategyAction::Economy(EcoOrder::Build {
         place: "GBR.wales".into(),
         kind: "steelworks".into(),
@@ -503,9 +509,10 @@ fn other_governments_build_and_research_and_everything_replays() {
         .iter()
         .filter(|(id, _)| **id != world.player)
     {
-        built += i32::from(n.levels != start.nations[id].levels);
+        // The levels shown for a group of goods are too coarse to see a year of building.
+        built += i32::from(plant(&world, id) > plant(&opening, id));
         learned += i32::from(n.research.known.len() > start.nations[id].research.known.len());
     }
-    assert!(built >= 10, "only {built} governments built");
+    assert!(built >= 20, "only {built} of 23 countries built");
     assert!(learned >= 7, "only {learned} governments learned anything");
 }

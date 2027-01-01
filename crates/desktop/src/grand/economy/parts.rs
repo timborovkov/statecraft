@@ -24,7 +24,9 @@ pub(super) fn price_color(v: i64) -> Color32 {
 pub(super) fn levels(v: i64) -> String {
     match v {
         ..=0 => "0".into(),
-        1..=994 => format!("{}.{}", (v + 5) / 100, (v + 5) % 100 / 10),
+        // A small business, or the first step of a site: "0.0" would say that nothing is there.
+        1..=9 => format!("0.0{v}"),
+        10..=994 => format!("{}.{}", (v + 5) / 100, (v + 5) % 100 / 10),
         _ => grouped((v + 50) / 100),
     }
 }
@@ -139,7 +141,8 @@ pub(super) fn brake_text(b: &EcoBrake) -> String {
         EcoBrake::Losses => "loses money".into(),
     }
 }
-/// A table line: icon, name with a line below it, and up to three values from the right.
+/// A table line: icon, name and values from the right, and below them a line of words that has
+/// the whole width, so that it is not cut off.
 pub(super) struct Entry<'a> {
     pub icon: (&'a str, Color32),
     pub name: &'a str,
@@ -162,11 +165,12 @@ pub(super) fn entry(ui: &mut Ui, e: &Entry) -> Response {
         17.0,
         e.icon.1,
     );
+    let middle = if e.below.is_empty() { 18.0 } else { 11.0 };
     let mut right = rect.right() - 8.0;
     for (value, color, width) in e.values.iter().rev() {
         line(
             p,
-            Pos2::new(right, rect.center().y),
+            Pos2::new(right, rect.top() + middle),
             Align2::RIGHT_CENTER,
             value,
             bold(13.5),
@@ -177,7 +181,6 @@ pub(super) fn entry(ui: &mut Ui, e: &Entry) -> Response {
     }
     let left = rect.left() + 34.0;
     let width = right - left - 4.0;
-    let middle = if e.below.is_empty() { 18.0 } else { 11.0 };
     line(
         p,
         Pos2::new(left, rect.top() + middle),
@@ -194,9 +197,21 @@ pub(super) fn entry(ui: &mut Ui, e: &Entry) -> Response {
         &e.below,
         body(12.0),
         e.below_color,
-        width,
+        rect.right() - left - 8.0,
     );
     response
+}
+/// Whether a panel is too narrow for every column of a table.
+pub(super) fn narrow(ui: &Ui) -> bool {
+    ui.available_width() < 480.0
+}
+/// The columns of a table that a panel has room for: all of them, or in a narrow one only the
+/// `main` ones, so that names stay readable.
+pub(super) fn fitting<T: Clone>(ui: &Ui, main: &[usize], all: &[T]) -> Vec<T> {
+    if !narrow(ui) {
+        return all.to_vec();
+    }
+    main.iter().map(|i| all[*i].clone()).collect()
 }
 /// Names of the columns above a table, with the widths of its lines.
 pub(super) fn columns(ui: &mut Ui, first: &str, rest: &[(&str, f32)]) {
