@@ -227,7 +227,7 @@ pub(super) const TALES: &[Tale] = &[
     tale("car_ham", K::Accident, Home, ANYWHERE, Any, "eleven paintings and a ham",
         "Customs opened a diplomatic bag of {them} because it was dripping. Inside were eleven stolen paintings and a ham. The diplomat who carried it claims only the ham. The papers want a trial."),
     tale("car_parking", K::Accident, Home, EUROPE, Warm, "the blocked fire engine",
-        "The embassy of {them} owes your capital for nine thousand parking tickets. Yesterday the car of one of its diplomats blocked a fire engine, and a house burned down. The papers want a trial."),
+        "The embassy of {them} owes your capital for nine thousand parking tickets. Now the car of one of its diplomats has blocked a fire engine, and a house burned down. The papers want a trial."),
     tale("car_night_race", K::Accident, Home, ANYWHERE, Any, "the race at night",
         "Two young diplomats of {them} raced each other through your capital at night. A nurse on her way home did not see them in time. The papers want a trial."),
     tale("car_landlady", K::Accident, Home, ANYWHERE, Any, "the landlady",
