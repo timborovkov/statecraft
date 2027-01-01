@@ -50,7 +50,7 @@ All goals must hold at once, for ten years in total.
 | **An End to the War** | fights a war or an uprising | 19, such as DR Congo and Colombia | No wars or uprisings, calm, legitimacy, supplies |
 | **Outlast the Embargo** | is under sanctions | 4: Cuba, Iran, Myanmar, North Korea | Full shops, approval, new trade partners, growth |
 | **Across the Divide** | shares a nation with another state | 4: both Koreas, China and Taiwan | Diplomats, treaties and a far better opinion on the other side, or one state together |
-| **Hold the Country Together** | has a region where many want self-rule | 47, such as Turkey, Canada and Britain | Every region kept, less support for leaving, fewer remembered wrongs |
+| **Hold the Country Together** | has a region where many want self-rule | 47, such as Turkey, Canada and Britain | Every region kept, no movement near a majority, fewer remembered wrongs |
 | **Out of Poverty** | earns under $5,000 a head (at 2021 prices) | 61, such as Mali and Vietnam | Twice the output, enough food and power, a working administration |
 | **More Than One Export** | gets half its export money from one group of goods | 42, such as Saudi Arabia and Zambia | Half as many other plants again, growth, no debt spree |
 | **Keep the System Alive** | has no free elections | 54, such as China and North Korea | Legitimacy, a loyal inner circle, a settled succession, calm |
