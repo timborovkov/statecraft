@@ -58,7 +58,7 @@ const WORKSHOPS_AND_REGIONS: &[NationalFocus] = &[
     focus("gbr_rolls", ECO, "A Blade from Derby", "airplane", 140, "One blade is grown from a single crystal and costs as much as a car. A woman from Derby listens to it with a small hammer.").all(&["gbr_works"])
         .gives(&[R::Site("aircraft_works", P::Usual, 35), R::Skill(Good::Machinery, 4), R::Gain(E::Cash, -30)]),
     focus("gbr_red_mill", ECO, "The Furnace at Port Talbot", "fire", 140, "The furnace has burned since before the mayor was born. It loses a million a day, and the town has one of it.").all(&["gbr_works"])
-        .gives(&[R::Method("steelworks", "Electric arc furnaces"), R::Group(G::Labour, 7), R::United(4), R::Gain(E::Income, -7)]),
+        .gives(&[R::Method("steelworks", "Electric arc furnaces"), R::Group(G::Labour, 7), R::United(4), R::Gain(E::Income, -7), R::Gain(E::Cash, -25)]),
     focus("gbr_technical", ECO, "A Certificate as Good as a Degree", "wrench", 130, "The plumber earns more than the lecturer. Now her certificate has a seal as well.").all(&["gbr_rolls"])
         .gives(&[R::Site("school", P::Poorest, 30), R::Gain(E::Production, 2), R::Group(G::Professionals, -5)]),
     focus("gbr_mayors", ECO, "A Mayor for Manchester", "user", 150, "The city gets its own buses, its own hospital and somebody to blame. The ministry keeps the word 'guidance'.").any(&["gbr_red_mill", "gbr_technical"]).all(&["gbr_works"]).needs(&[C::Finished(9)])
@@ -82,7 +82,7 @@ const WORKSHOPS_AND_REGIONS: &[NationalFocus] = &[
     focus("gbr_old_pit", ECO, "The Last Cage Comes Up", "hard_hat", 130, "Forty men walk out behind a brass band. The seam below them would have lasted three hundred years.").all(&["gbr_offshore_wind"])
         .gives(&[R::World(4), R::Group(G::Civic, 7), R::Group(G::Labour, -6), R::Gain(E::EnergyCapacity, -2)]),
     focus("gbr_gas_week", ECO, "Gas for Nine Days", "gas_pump", 90, "The store under the sea was closed because it cost money. In the cold week it would have been cheap.").all(&["energy_security"]).needs(&[C::Any(&[C::Refused(Good::Gas), C::EnergyBelow(97), C::TensionAbove(55)])])
-        .gives(&[R::Reserve("gas", 60), R::Gain(E::Readiness, 3), R::Gain(E::Income, -5)]),
+        .gives(&[R::Reserve("gas", 60), R::Gain(E::Readiness, 3), R::Gain(E::Income, -5), R::Gain(E::Cash, -20)]),
     focus("gbr_northern", ECO, "Northern Rail Corridor", "train", 200, "Build high-capacity rail links connecting northern industrial cities to London and major ports.").any(&["gbr_works", "gbr_enterprise"]).needs(&[C::Finished(13), C::DebtBelow(110)])
         .gives(&[R::Project("rail_network"), R::Gain(E::Production, 2), R::EndSpirit("gbr_towns"), R::Unrest(-4), R::Gain(E::Cash, -40)]), // Towns and services
     focus("gbr_battery", ECO, "Battery Manufacturing", "engine", 200, "Build a large battery and vehicle plant in a former coalfield.").all(&["gbr_offshore_wind", "gbr_patient_money"]).needs(&[C::Finished(20)])
@@ -147,7 +147,7 @@ const FOUR_NATIONS: &[NationalFocus] = &[
         .gives(&[R::Site("administration", P::Poorest, 30), R::United(7), R::Gain(E::Cash, -40)]),
     focus("gbr_welsh_signs", STA, "Araf Means Slow", "map_pin", 110, "Every road sign says it twice. English drivers say that they slow down to read.").all(&["gbr_devolution"])
         .gives(&[R::United(6), R::Gain(E::Prestige, 2), R::Gain(E::Administration, -2)]),
-    focus("gbr_own_tax", STA, "A Tax of Their Own", "coins", 160, "Edinburgh sets a penny more or a penny less. So far it has chosen neither and debated both.").any(&["gbr_holyrood", "gbr_welsh_signs"]).all(&["gbr_devolution"]).needs(&[C::Finished(10)])
+    focus("gbr_own_tax", STA, "A Tax of Their Own", "coins", 160, "Edinburgh sets a penny more or a penny less. So far it has chosen neither and debated both.").any(&["gbr_holyrood", "gbr_welsh_signs"]).all(&["gbr_devolution"]).needs(&[C::Any(&[C::Finished(10), C::UnrestAbove(25)])])
         .gives(&[R::Law(S::FederalStates), R::Legitimacy(5), R::Gain(E::Income, -7)]),
     // Hold it.
     focus("gbr_one_flag", STA, "One Flag at Every Town Hall", "flag_banner", 110, "It is raised at nine and lowered at dusk. In Glasgow somebody has hung a second one beside it.").all(&["gbr_strong_centre"])
@@ -219,7 +219,7 @@ const EUROPE: &[NationalFocus] = &[
     focus("gbr_narrow_sea", WOR, "Fog in the Channel", "waves", 110, "“Continent cut off,” said an old headline. The embassy in Paris frames it.").lost(&["gbr_m_door"])
         .gives(&[R::United(6), R::Gain(E::Navy, 4), R::Toward("FRA", -5), R::Toward("DEU", -5)]),
     focus("gbr_new_deal", WOR, "Strategic Settlement", "compass", 220, "Codify a durable post-Cold War foreign policy consensus backed by expanded diplomatic reach.").any(&["gbr_same_plug", "gbr_referendum_day"]).needs(&[C::Finished(23)])
-        .gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::EnvoySlots, 1), R::World(4), R::Gain(E::Income, -8)]), // Forces
+        .gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::EnvoySlots, 1), R::World(4), R::Gain(E::Income, -8), R::Gain(E::Cash, -30)]), // Forces
 ];
 
 #[rustfmt::skip]
@@ -234,10 +234,10 @@ const WASHINGTON_AND_THE_SEA: &[NationalFocus] = &[
     focus("gbr_shoulder", ARM, "Shoulder to Shoulder", "strategy", 130, "He promises it on a lawn in Texas. A million people walk through London to ask him what he promised.").all(&["gbr_ocean"]).needs(&[C::TensionAbove(50)])
         .gives(&[R::Gain(E::Combat, 4), R::Toward("USA", 12), R::Street(15), R::Infamy(5), R::Gain(E::Approval, -5)]),
     focus("gbr_rented_missile", ARM, "A Missile on Loan", "rocket", 160, "The boat is British and so is the warhead. The missile goes back to Georgia for servicing.").any(&["gbr_shared_ears", "gbr_shoulder"]).all(&["gbr_ocean"]).needs(&[C::Finished(11)])
-        .gives(&[R::Gain(E::Navy, 7), R::Gain(E::Procurement, 5), R::Gain(E::Prestige, 2), R::Gain(E::Income, -8)]),
+        .gives(&[R::Gain(E::Navy, 7), R::Gain(E::Procurement, 5), R::Gain(E::Prestige, 2), R::Gain(E::Income, -8), R::Gain(E::Cash, -30)]),
     // On its own.
     focus("gbr_ethical", WOR, "No Trainers for That Regime", "prohibit", 120, "Exports of jets need a second signature. In Lancashire the assembly line reads the minister's speech.").all(&["gbr_own_voice"])
-        .gives(&[R::World(5), R::Infamy(-6), R::Gain(E::Prestige, 4), R::Gain(E::Income, -6)]),
+        .gives(&[R::World(5), R::Infamy(-6), R::Gain(E::Prestige, 4), R::Gain(E::Income, -6), R::Group(G::Business, -5)]),
     focus("gbr_world_service", WOR, "This Is London", "broadcast", 130, "Somebody in Kandahar knows the time by it. It has forty-three languages and no advertisements.").all(&["gbr_own_voice"])
         .gives(&[R::Gain(E::EnvoyEffect, 6), R::Region("africa", 4), R::Region("south_asia", 4), R::Gain(E::Cash, -35)]),
     focus("gbr_court_hague", WOR, "A Chair in The Hague", "scales", 150, "A court for the crimes of rulers opens in a former telephone office. Three large countries send only observers.").any(&["gbr_ethical", "gbr_world_service"]).all(&["gbr_own_voice"]).needs(&[C::Finished(11)])
@@ -255,7 +255,7 @@ const WASHINGTON_AND_THE_SEA: &[NationalFocus] = &[
         .gives(&[R::Gain(E::Navy, 12), R::Tech("carrier_groups"), R::Gain(E::Procurement, -3), R::Gain(E::Cash, -50)]),
     focus("gbr_peacekeepers", ARM, "Stabilisation Forces", "dove", 120, "Focus defence doctrine on peacekeeping, reconstruction, and rapid humanitarian intervention.").all(&["force_review"]).not(&["gbr_carriers"])
         .gives(&[R::Talks(F::Balkans, 12), R::Heat(F::Balkans, -12), R::Gain(E::Procurement, 5), R::Gain(E::Prestige, 3), R::Gain(E::Navy, -4)]).lean(4),
-    focus("gbr_short_boots", ARM, "Boots That Melt", "warning", 110, "In the desert the soles come off. A mother sends her son a better pair and the minister the receipt.").any(&["gbr_carriers", "gbr_peacekeepers"])
+    focus("gbr_short_boots", ARM, "Boots That Melt", "warning", 110, "In the desert the soles come off. A mother sends her son a better pair and the minister the receipt.").any(&["gbr_carriers", "gbr_peacekeepers"]).needs(&[C::TensionAbove(40)])
         .gives(&[R::Gain(E::Army, 6), R::Gain(E::Readiness, 5), R::Gain(E::Cash, -40)]),
     focus("gbr_lean_yard", ARM, "Steel Cut on the Clyde", "boat", 150, "Two thousand welders in Glasgow build a ship for the King's navy. In the referendum this is mentioned, by both sides.").all(&["gbr_carriers"]).needs(&[C::Finished(12)])
         .gives(&[R::Site("shipyard", P::Coast, 40), R::Gain(E::Navy, 6), R::United(6), R::Gain(E::Income, -7)]),

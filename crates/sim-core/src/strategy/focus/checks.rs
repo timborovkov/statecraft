@@ -1131,6 +1131,10 @@ fn large_plans_fork_early_in_every_arc() {
                         | C::UnrestAbove(_)
                         | C::PriceCrash
                         | C::TensionAbove(_)
+                        | C::Street(_)
+                        | C::Lost(_)
+                        | C::Closer(_)
+                        | C::CloserBelow(_)
                 )
             })
             .count();

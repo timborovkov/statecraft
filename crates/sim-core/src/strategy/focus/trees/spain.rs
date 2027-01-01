@@ -71,7 +71,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("esp_2", WOR, "Bridge to Latin America", "globe", 150, "Speak in Europe for Latin American trade, debt relief and visas.").all(&["foreign_service"])
             .gives(&[R::Region("latin_america", 5), R::Toward("MEX", 6), R::Toward("ARG", 6), R::Gain(E::InfluenceGain, 5)]).lean(12),
         focus("esp_core", WOR, "Closer Union with Partners", "users_three", 160, "Work with Paris and Berlin on common taxes, police and foreign policy.").all(&["esp_2"]).not(&["esp_atlantic"])
-            .gives(&[R::Toward("FRA", 8), R::Toward("DEU", 8), R::Cohesion(5), R::Toward("USA", -3), R::Gain(E::Income, 5)]).lean(4),
+            .gives(&[R::Toward("FRA", 8), R::Toward("DEU", 8), R::Closer(9), R::Cohesion(2), R::Toward("USA", -3), R::Gain(E::Income, 5)]).lean(4),
         focus("esp_atlantic", WOR, "Atlantic Partnership", "anchor", 140, "Give Washington wider use of the bases in return for arms and trade.").all(&["esp_2"]).not(&["esp_core"])
             .gives(&[R::Toward("USA", 11), R::Toward("GBR", 5), R::Treaty("USA", D::Basing, D::Arms), R::Toward("FRA", -5), R::Group(G::Civic, -5)]),
         focus("esp_rabat", WOR, "Agreement with Morocco", "handshake", 140, "Settle fishing, farm imports and returns in one agreement with Rabat.").all(&["summit_circuit"])

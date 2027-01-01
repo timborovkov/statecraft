@@ -195,12 +195,12 @@ const EUROPE: &[NationalFocus] = &[
     focus("fra_rhine_breakfast", WOR, "Breakfast by the Rhine", "handshake", 110, "The two heads of government meet every six weeks, without a list. Smaller members ask what was for breakfast.").all(&["fra_2"])
         .gives(&[R::Toward("DEU", 10), R::Cohesion(3), R::Region("europe", -3)]),
     focus("fra_one_budget", WOR, "One Purse for the Currency", "vault", 140, "A currency without a treasury is a car without a driver. Germany asks who will have the key.").all(&["fra_2"])
-        .gives(&[R::Cohesion(7), R::Gain(E::Income, 5), R::Toward("DEU", -5), R::Party(-5)]),
+        .gives(&[R::Closer(8), R::Cohesion(4), R::Gain(E::Income, 5), R::Toward("DEU", -5), R::Party(-5)]),
     focus("fra_polish_plumber", WOR, "The Polish Plumber", "wrench", 130, "He works for half and arrives on time. Half of the country has met him, and the other half has read about him.").all(&["fra_rhine_breakfast"])
         .gives(&[R::Site("construction", P::Usual, 30), R::Region("europe", 6), R::Group(G::Labour, -8)]),
     focus("fra_constitution", WOR, "A Constitution of Four Hundred Pages", "scroll", 160, "It is sent to every household. A schoolteacher reads all of it and begins a website.").any(&["fra_one_budget", "fra_polish_plumber"]).all(&["fra_2"]).needs(&[C::Finished(10)])
-        .gives(&[R::Cohesion(9), R::Gain(E::Influence, 25), R::Group(G::Labour, -5), R::Gain(E::Approval, -4)]),
-    focus("fra_united_states", WOR, "A Chair for Europe", "star", 210, "One voice speaks for the continent, with a slight French accent. In the National Assembly the front row is empty.").all(&["fra_constitution", "fra_one_budget"]).needs(&[C::Finished(18)])
+        .gives(&[R::Closer(9), R::Cohesion(5), R::Gain(E::Influence, 25), R::Group(G::Labour, -5), R::Gain(E::Approval, -4)]),
+    focus("fra_united_states", WOR, "A Chair for Europe", "star", 210, "One voice speaks for the continent, with a slight French accent. In the National Assembly the front row is empty.").all(&["fra_constitution", "fra_one_budget"]).needs(&[C::Closer(50), C::Finished(18)])
         .gives(&[R::Cohesion(12), R::Gain(E::InfluenceGain, 6), R::Region("europe", 5), R::Legitimacy(-6)]),
     // Alone among the great.
     focus("fra_empty_chair", WOR, "The Empty Chair", "x_circle", 110, "For half a year nobody from Paris comes to Brussels. Then the others remember what they promised the farmers.").all(&["fra_gaullist"])
@@ -211,15 +211,15 @@ const EUROPE: &[NationalFocus] = &[
         .gives(&[R::World(8), R::Gain(E::Prestige, 7), R::Toward("USA", -12)]),
     focus("fra_own_tribunal", WOR, "Our Law Comes First", "gavel", 150, "Judges in Luxembourg may advise. The Council of State reads the advice with interest and a pencil.").any(&["fra_moscow_axis", "fra_no_to_war"]).all(&["fra_gaullist"]).needs(&[C::Finished(10)])
         .gives(&[R::Legitimacy(7), R::Party(8), R::Cohesion(-8), R::Group(G::Business, -5)]),
-    focus("fra_grandeur", WOR, "Grandeur", "crown", 210, "A country of sixty million speaks as if it were three hundred. It is surprising how often that works.").all(&["fra_own_tribunal", "fra_moscow_axis"]).needs(&[C::Finished(18)])
-        .gives(&[R::Gain(E::Prestige, 9), R::Gain(E::InfluenceGain, 6), R::Toward("USA", -6), R::Cohesion(-6), R::Gain(E::Income, -7)]),
+    focus("fra_grandeur", WOR, "Grandeur", "crown", 210, "A country of sixty million speaks as if it were three hundred. It is surprising how often that works.").all(&["fra_own_tribunal", "fra_moscow_axis"]).needs(&[C::CloserBelow(65), C::Finished(18)])
+        .gives(&[R::Gain(E::Prestige, 9), R::Gain(E::InfluenceGain, 6), R::Toward("USA", -6), R::Closer(-9), R::Cohesion(-3), R::Gain(E::Income, -7)]),
     // Whoever sits at the table.
     focus("fra_euro", ECO, "Adopt the Euro", "coins", 110, "Bring the common currency into daily use and remove exchange costs with partner countries.").all(&["foreign_service"]).open(&[C::Org(OrgField::Economic)])
         .gives(&[R::Spirit("fra_common_coin"), R::Cohesion(5), R::Group(G::Farmers, -4)]).lean(10),
     focus("fra_brussels_core", WOR, "Core Group in Europe", "gauge", 190, "Let willing European states integrate faster than the rest.").any(&["fra_constitution", "fra_euro"]).not(&["fra_nations"]).needs(&[C::Finished(24)])
-        .gives(&[R::Toward("DEU", 8), R::Cohesion(8), R::Region("europe", 4), R::Group(G::Farmers, -3)]).lean(3),
+        .gives(&[R::Toward("DEU", 8), R::Closer(8), R::Cohesion(4), R::Region("europe", 4), R::Group(G::Farmers, -3)]).lean(3),
     focus("fra_nations", WOR, "Europe of Nations", "flag", 170, "Favour cooperation between governments over deeper integration.").any(&["fra_own_tribunal", "fra_empty_chair"]).not(&["fra_brussels_core"]).needs(&[C::Finished(24)])
-        .gives(&[R::Party(14), R::Toward("GBR", 5), R::Toward("DEU", -6), R::Cohesion(-6), R::Gain(E::Prestige, 4)]),
+        .gives(&[R::Party(14), R::Toward("GBR", 5), R::Toward("DEU", -6), R::Closer(-9), R::Cohesion(-3), R::Gain(E::Prestige, 4)]),
     mission("fra_m_circle", WOR, "Friends on Every Border", "users_four", "Two European states in the sphere, and two allies.").all(&["foreign_service"])
         .needs(&[C::Region("europe", 2), C::Allies(2)]).within(4200).gives(&[R::Gain(E::InfluenceGain, 3), R::Gain(E::Income, 5)]),
     focus("fra_quiet_border", WOR, "A Language Course on the Border", "book", 120, "The great plans found no takers. Children of two countries now share a school bus, and that remains.").lost(&["fra_m_circle"])

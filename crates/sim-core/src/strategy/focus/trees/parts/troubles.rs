@@ -25,17 +25,17 @@ pub(super) const LIST: [FocusModule; 6] = [
     ])]),
     part("trouble_leave", "A region that wants to leave", &[
         focus("tl_home_rule", STA, "Home Rule for {restive}", "flag", 150, "{restive} elects its own assembly, with its own police and flag. Others ask why only there.").all(&["open_government"]).not(&["tl_one_law"])
-            .gives(&[R::EndSpirit("tl_grievance"), R::Unrest(-9), R::Legitimacy(4), R::Loyalty(-7)]).lean(6),
+            .gives(&[R::EndSpirit("tl_grievance"), R::Unrest(-9), R::Legitimacy(4), R::Loyalty(-7), R::United(9)]).lean(6),
         focus("tl_one_law", STA, "One Law for Everybody", "gavel", 120, "No region has special rights. Soldiers explain it to {restive}.").all(&["open_government"]).not(&["tl_home_rule"])
-            .gives(&[R::EndSpirit("tl_grievance"), R::Gain(E::Administration, 5), R::Loyalty(7), R::Unrest(9), R::World(-2)]).lean(4),
+            .gives(&[R::EndSpirit("tl_grievance"), R::Gain(E::Administration, 5), R::Loyalty(7), R::Unrest(9), R::World(-2), R::United(-9)]).lean(4),
         focus("tl_language", SOC, "Their Language in School", "book", 130, "Children in {restive} learn to read in the language of their parents.").all(&["social_contract"])
             .gives(&[R::Unrest(-6), R::Group(G::Civic, 4), R::Gain(E::Administration, -3)]).lean(6),
         focus("tl_road", ECO, "Work for {restive}", "path", 160, "Railway yards and a depot bring the first large employer. {second} had been promised them.").any(&["tl_home_rule", "tl_one_law"])
             .gives(&[R::Site("haulage", P::Restive, 25), R::Unrest(-4), R::Gain(E::Approval, -3)]).lean(8),
         focus("tl_watch", ARM, "Listening in the Hills", "ear", 110, "Informers in every valley. Some of them work for both sides.").all(&["listening_posts"])
             .gives(&[R::Service(B::CounterIntelligence, 8), R::Gain(E::Covert, 5), R::Group(G::Civic, -6), R::Letter("tl_arrest", 400)]),
-        mission("tl_quiet", STA, "{restive} Votes to Stay", "check_circle", "Unrest below thirty and legitimacy of fifty.").all(&["tl_road"])
-            .needs(&[C::Legitimacy(50), C::UnrestBelow(30)]).within(2200).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
+        mission("tl_quiet", STA, "{restive} Votes to Stay", "check_circle", "Unrest below thirty, legitimacy of fifty and peoples who get on with each other.").all(&["tl_road"])
+            .needs(&[C::United(45), C::Legitimacy(50), C::UnrestBelow(30)]).within(2200).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
         focus("tl_federal", STA, "A Looser Union", "tree_structure", 160, "Quiet did not come. The constitution gives every region the right to go its own way in most things.").lost(&["tl_quiet"])
             .gives(&[R::Law(S::FederalStates), R::States("tl_own_way"), R::Unrest(-10), R::Gain(E::Administration, -5)]).lean(12),
     ], &[spirit("tl_grievance", "An Old Grievance", "fist", "One region feels ruled by strangers.", &[(E::PublicMood, -1), (E::InfluenceGain, -6)], End::Open).opening(),
