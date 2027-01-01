@@ -146,8 +146,6 @@ pub struct AllyCall {
     pub reasons: Acceptance,
 }
 
-/// Forces stationed abroad in January 2000 that shaped alliances for decades.
-const OPENING_BASES: [(&str, &str); 3] = [("USA", "DEU"), ("USA", "GBR"), ("USA", "JPN")];
 pub(super) fn opening_bonds(content: &Content) -> Vec<AllianceBond> {
     let (Some(rules), Ok(day)) = (&content.strategy, content.start_day()) else {
         return vec![];
@@ -158,15 +156,17 @@ pub(super) fn opening_bonds(content: &Content) -> Vec<AllianceBond> {
         .filter(|r| r.pacts.contains(&Pact::Alliance))
         .map(|r| {
             let mut bond = AllianceBond::new(&r.a, &r.b, day);
-            for (guest, host) in OPENING_BASES {
-                let guest = CountryId(guest.into());
-                if bond.joins(&guest) && bond.other(&guest).0 == host {
+            for (guest, host) in BASES_ABROAD {
+                let guest = CountryId((*guest).into());
+                if bond.joins(&guest) && among(host, &bond.other(&guest).0) {
                     bond.bases.push(guest);
                 }
             }
-            // The treaty of 1960 binds one side to fight for the other.
-            if bond.a.0 == "JPN" && bond.b.0 == "USA" {
-                bond.terms = AllianceTerms::Guarantee { by: bond.b.clone() };
+            for (by, guarded) in GUARANTEES {
+                let by = CountryId((*by).into());
+                if bond.joins(&by) && bond.other(&by).0 == *guarded {
+                    bond.terms = AllianceTerms::Guarantee { by };
+                }
             }
             bond
         })

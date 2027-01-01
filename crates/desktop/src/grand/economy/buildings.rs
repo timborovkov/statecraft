@@ -2,6 +2,17 @@
 //! more level would bring.
 use super::*;
 
+/// Head and width of the column that says how many posts are filled.
+fn filled_posts(ui: &Ui) -> (&'static str, f32) {
+    if narrow(ui) {
+        ("Filled", 50.0)
+    } else {
+        ("Posts filled", 78.0)
+    }
+}
+/// What a narrow table of provinces keeps: posts filled and profit.
+const STANDING: [usize; 2] = [1, 2];
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Group {
     #[default]
@@ -76,16 +87,14 @@ impl Buildings {
         reports.sort_by_key(|r| (-(r.sales + r.wages), r.kind));
         let state = self.group == Group::State;
         let third = if state { "Pay a year" } else { "Profit a year" };
-        columns(
-            ui,
-            "Building",
-            &[
-                ("Levels", 58.0),
-                ("Staff", 52.0),
-                (third, 96.0),
-                ("Return", 58.0),
-            ],
-        );
+        const MAIN: [usize; 2] = [1, 3];
+        let heads = [
+            ("Levels", 58.0),
+            filled_posts(ui),
+            (third, 96.0),
+            ("Return", 58.0),
+        ];
+        columns(ui, "Building", &fitting(ui, &MAIN, &heads));
         for r in &reports {
             let k = &kinds[r.kind];
             let filled = r.staff * 100 / r.posts.max(1);
@@ -100,7 +109,7 @@ impl Buildings {
                         format!("{filled}%")
                     },
                     theme::grade(filled as i32, 60, 85),
-                    52.0,
+                    filled_posts(ui).1,
                 ),
                 (
                     if informal {
@@ -130,7 +139,7 @@ impl Buildings {
                 name: &k.name,
                 below: format!("{} people in {places}", count_text(r.staff)),
                 below_color: MUTED,
-                values: &values,
+                values: &fitting(ui, &MAIN, &values),
                 marked: false,
             };
             if entry(ui, &line)
@@ -236,11 +245,8 @@ impl Buildings {
         }
         if let Some(r) = report {
             theme::section(ui, "Where they stand");
-            columns(
-                ui,
-                "Province",
-                &[("Levels", 58.0), ("Staff", 52.0), ("Profit a year", 96.0)],
-            );
+            let heads = [("Levels", 58.0), filled_posts(ui), ("Profit a year", 96.0)];
+            columns(ui, "Province", &fitting(ui, &STANDING, &heads));
             let mut places: Vec<(&EcoPlace, &EcoBuilding)> = e
                 .places_of(me)
                 .filter_map(|p| Some((p, p.building(kind)?)))
@@ -282,7 +288,7 @@ impl Buildings {
                     format!("{}%", b.staff * 100 / b.posts().max(1))
                 },
                 PARCHMENT,
-                52.0,
+                filled_posts(ui).1,
             ),
             (
                 if k.public() || informal {
@@ -306,7 +312,7 @@ impl Buildings {
                 }
             },
             below_color: if brakes.is_empty() { MUTED } else { WARN },
-            values: &values,
+            values: &fitting(ui, &STANDING, &values),
             marked: open,
         };
         if entry(ui, &line).clicked() {

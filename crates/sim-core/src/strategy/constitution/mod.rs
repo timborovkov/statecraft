@@ -35,6 +35,13 @@ const BREACHES: usize = 12;
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CharterState {
     pub countries: BTreeMap<CountryId, BasicLaw>,
+    /// Which set of values the articles were written with; 0 in older saves.
+    #[serde(default, skip_serializing_if = "is_first_edition")]
+    pub edition: u8,
+}
+const CHARTER_EDITION: u8 = 2;
+fn is_first_edition(edition: &u8) -> bool {
+    *edition == 0
 }
 /// The constitution of one country and what stands behind it.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -97,6 +104,7 @@ impl CharterState {
                 .iter()
                 .map(|d| (d.id.clone(), BasicLaw::opening(&d.id, &d.regime)))
                 .collect(),
+            edition: CHARTER_EDITION,
         }
     }
 }
@@ -127,7 +135,10 @@ impl BasicLaw {
         ];
         let sum: i32 = rights.iter().map(|a| score(self.provision(*a))).sum();
         let vote = match self.provision(Article::Answers) {
-            Provision::ToParliament | Provision::ToPresident | Provision::ToBoth => 40,
+            Provision::ToParliament
+            | Provision::ToPresident
+            | Provision::ToBoth
+            | Provision::PresidentLeads => 40,
             _ => 0,
         };
         vote + sum * 5
@@ -215,6 +226,47 @@ impl World {
         b.annals.push(PoliticalRecord { day, text });
         let extra = b.annals.len().saturating_sub(ANNALS);
         b.annals.drain(..extra);
+    }
+    /// Saves written before an article had its present values: a country that still lives
+    /// under its opening article takes the value that now describes it.
+    pub(crate) fn renew_charters(&mut self) {
+        let Some(s) = self.strategy.as_mut() else {
+            return;
+        };
+        let s: &mut StrategyState = s;
+        if s.charters.edition >= CHARTER_EDITION {
+            return;
+        }
+        let before = std::mem::replace(&mut s.charters.edition, CHARTER_EDITION);
+        let mut moved = vec![];
+        for (id, b) in &mut s.charters.countries {
+            // Edition 2 added the articles on elections.
+            for article in [Article::Seats, Article::Bar] {
+                let value = opening_ballot(id, article).expect("an article on elections");
+                b.provisions.entry(article).or_insert(value);
+            }
+            if before > 0 {
+                continue;
+            }
+            let regime = s.politics.countries[id].regime.clone();
+            for (old, article) in [
+                (Provision::ToBoth, Article::Answers),
+                (Provision::ToClergy, Article::Answers),
+                (Provision::PopularVote, Article::HeadChoice),
+            ] {
+                let now = written_article(id, article, &regime);
+                if let Some(now) = now.filter(|p| *p != old && b.has(old)) {
+                    b.provisions.insert(article, now);
+                    moved.push((id.clone(), now));
+                }
+            }
+        }
+        for (id, _) in moved
+            .iter()
+            .filter(|(_, p)| p.article() == Article::Answers)
+        {
+            self.follow_answers(id);
+        }
     }
     /// Saves from before this layer existed receive one.
     pub(in crate::strategy) fn ensure_charters(&mut self) {

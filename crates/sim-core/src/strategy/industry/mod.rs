@@ -196,7 +196,7 @@ fn opening_discoveries(rules: &StrategyDefinition) -> BTreeMap<String, CountryId
     let mut found: BTreeMap<String, CountryId> = TECHS
         .iter()
         .filter(|t| t.era == 0)
-        .map(|t| (t.key.to_string(), CountryId("USA".into())))
+        .map(|t| (t.key.to_string(), CountryId(EARLY_DISCOVERER.into())))
         .collect();
     // An older campaign has no place for countries that were added later.
     let plays = |id: &str| rules.nation(&CountryId(id.into())).is_some();

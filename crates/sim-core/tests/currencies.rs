@@ -489,7 +489,10 @@ fn hyperinflation_takes_a_chain_of_bad_choices() {
     assert!(top > 5000, "{top}");
     // Once the presses stand still, new money ends it.
     purse(&mut long, "CHN").printed = 0;
-    long.countries.get_mut(&id("CHN")).unwrap().elite_support = 100;
+    // This is about money, so whoever decides by then agrees: the leadership, or a parliament
+    // if the bad years brought free elections.
+    let c = long.countries.get_mut(&id("CHN")).unwrap();
+    (c.elite_support, c.legislative_support) = (100, 100);
     ok(&mut long, &content, coin(MoneyOrder::ReformCurrency));
     assert_eq!(mine(&long).money.reforms, 1);
     run(&mut long, &content, 900);

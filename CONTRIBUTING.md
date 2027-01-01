@@ -36,6 +36,8 @@ The test profile compiles `sim-core` at optimization level 3 because the long ca
 
 The files in `crates/sim-core/tests/` are modules of two test programs, `strategy.rs` and `foundation.rs`, because building each file as its own program took most of an hour. The `sim-tests` package builds them, so that the tests themselves are not optimised, which took longer than building the simulation. List a new test file in one of the two programs; the validator fails when one is missing. Run one topic with `cargo test -p sim-tests --test strategy provinces::`.
 
+The validator also fails when code outside the tests names a country, by its three-letter code, in a party or province key, or in the name of a type or function (`scripts/country_check.py`). A rule looks at a country's situation, constitution or laws. Facts, names and texts by country belong in one of the catalogues that the script lists, where only comparing with a country is an error. `scripts/known_countries.txt` holds the places that were there before the check, sorted into rules, facts and harmless ones; it may only shrink, so take a line off when you replace what it describes.
+
 Use `cargo fmt --all` to apply formatting. Add meaningful behavioral tests as game systems are implemented. A passing empty test harness only verifies the initial workspace compiles. GitHub Actions runs the quick checks on Linux for pull requests, and the full validation on macOS, Linux and Windows nightly; platform checks are only confirmed after those jobs run. CPU UI rendering tests cover the current screens without a GPU. Native interaction checks require a display; [packages](docs/packaging.md) are built and started by their own workflow, and installers remain future work.
 
 Dependencies are checked by [cargo-deny](https://embarkstudios.github.io/cargo-deny/) for known vulnerabilities, licences and sources, using `deny.toml`. It runs when dependencies change and weekly. Run it locally with `cargo install cargo-deny --locked` and `cargo deny check`. Dependabot proposes monthly updates to Cargo dependencies and GitHub Actions. Actions are pinned to commit hashes, with the version in a comment.
@@ -61,7 +63,22 @@ The game is a sandbox, not a game about one country. Hardcoding a country is nev
 - **Everybody gets it.** A feature is done when it works for every playable country, at comparable depth and under every kind of regime. Trying it on one country first is fine; stopping there is not.
 - **Tests show it.** Cover all playable countries where that is practical, and otherwise a varied set instead of the same country each time.
 
-Older code still names countries in rules. Do not add to it, and move what you touch into shared data.
+Every area follows the same structure: the situation in the campaign selects, a vocabulary shared by all countries acts, and what belongs to one country is data. Paths are below `crates/sim-core/src/strategy/`; a pull request number marks what is not on `main` yet.
+
+| Area | What selects | What acts, the same for all | Where flavour lives as data | Test over all playable countries |
+| --- | --- | --- | --- | --- |
+| Focus trees | Exports, work, system of rule, revolt, debt and neighbours choose the parts of a plan (`focus/choose.rs`, #138) | The conditions and rewards in `focus/conditions.rs` and `focus/rewards.rs` | `focus/trees/`: whole plans, and parts any fitting country can get | `every_country_gets_parts_that_suit_it` (#138) |
+| Stories and openings | Conditions of a story on the state of the world; for an opening, one of 27 situations that has to hold on the first day (#160) | The effects of `stories/` | Story catalogues in `stories/`, `data/first-situations-2000.json` (#160) | `every_playable_country_has_several_fitting_storylines` (#126), `every_country_opens_with_a_situation_that_is_measured_in_it` (#160) |
+| Ambitions | Sanctions, regions that want self-rule, one main export, elections, debt, disputes (#111) | The goals in `ambitions/` | Names of a country's own regions, partners and goods, read from the campaign | `every_playable_country_has_ambitions_that_fit_it` (#111) |
+| Leaders and ministers | System of rule, wealth, size, coast, neighbours (#146) | Temperaments, plans and deeds in `leaders/` and `ministers/` | Names and faces of real people | `no_playable_country_is_left_without_people` (#146) |
+| Choices and laws | The constitution, the statutes in force and the measured state, such as the deficit | `laws/`, `constitution/` | Opening rows in `constitution/opening.rs` and the `facts/` catalogue | `plain_facts_hold_for_every_country_without_a_full_row`, `the_rule_binds_every_playable_country` (#151) |
+| Economy | Buildings, workers, prices, schooling and trade | `economy/` | Published figures in `data/`; `facts/economy.rs` | `the_figures_by_group_are_those_of_the_buildings` |
+| Disasters | Climate, ground, people and protection of a province; how grave a disaster is for the size of the country (#107) | `shocks/` | Risks in the shared tables of `shocks/` | `every_country_of_the_world_has_risks_and_protection` |
+| Debt | Bills, bonds that fall due, rating and lenders | `finance/` | Published opening debts; `facts/economy.rs` | `every_country_opens_with_its_own_debt_rate_and_rating` |
+
+`facts/` holds what was true on 1 January 2000, with the source beside each table. A table covers every country its source settles, and says what is missing. It describes the opening only: a rule must not ask it what a country is later.
+
+`scripts/country_check.py` fails when code outside the catalogues names a country. `scripts/known_countries.txt` lists the older places that still do; it may only get shorter.
 
 ## Native launch check
 
@@ -120,7 +137,7 @@ The **CI** check covers the same ground as `validate.py --quick` on Linux, and r
 | Anything else, such as `crates/desktop` or `scripts` | Also data checks, formatting, Clippy, client tests and Rust docs |
 | `crates/sim-core`, `crates/sim-tests`, `data`, the Cargo files, the toolchain or the CI workflow | Also the simulation tests, in parallel jobs |
 
-Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. The three longest simulation tests, `NIGHTLY` in `scripts/simulation_tests.py`, run only in the nightly full validation and when CI is started by hand. The parts of the others are balanced by `scripts/simulation_test_seconds.json`; when they drift apart, save their logs and run `python3 scripts/simulation_tests.py learn LOG...`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
+Code that already passed is not tested again: each passing run is remembered by a hash of the files it covered, so a documentation commit on a pull request that already passed takes about a minute. A pull request sees its own passes and those of `main`. The longest simulation tests, `NIGHTLY` in `scripts/simulation_tests.py`, run only in the nightly full validation and when CI is started by hand. The parts of the others are balanced by `scripts/simulation_test_seconds.json`; when they drift apart, save their logs and run `python3 scripts/simulation_tests.py learn LOG...`. Start **Rust CI** by hand from the Actions tab to run everything regardless.
 
 The **Full validation** workflow adds release builds, long replay and recovery checks, and native launch checks on Linux, macOS and Windows. It runs nightly when `main` has new commits, and does not block merging into `main`. Start it by hand from the Actions tab before merging changes to simulation rules, saves, replay or platform code.
 

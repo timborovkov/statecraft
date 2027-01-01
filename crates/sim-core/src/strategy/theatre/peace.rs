@@ -858,7 +858,7 @@ impl World {
                 self.lift_sanctions(content, giver, taker);
                 self.lift_sanctions(content, taker, giver);
                 let state = self.st_mut();
-                for r in &mut state.relations {
+                for r in state.relations.values_mut() {
                     let other = if &r.a == giver {
                         &r.b
                     } else if &r.b == giver {

@@ -9,6 +9,10 @@ pub const ECO_YEAR: u32 = 52;
 /// Weeks of spending that a Treasury likes to have in hand.
 pub const ECO_TREASURY_WEEKS: i64 = 8;
 
+/// Thousandths of trade kept away from which merchants cannot bring more by paying for it. Dearer
+/// freight keeps some away as well, but ships still sail. AUTHORED.
+const BLOCKADE: i64 = 100;
+
 impl EcoState {
     pub(super) fn after_week(&mut self, pops: &mut dyn EcoPops) {
         for p in &mut self.places {
@@ -24,6 +28,7 @@ impl EcoState {
         self.lend_week();
         self.build_week();
         self.count_centres();
+        self.lands.values_mut().for_each(|l| l.growth.week());
         if self.week.is_multiple_of(ECO_MONTH) {
             self.close_month();
             self.price_month();
@@ -38,11 +43,13 @@ impl EcoState {
         for l in self.lands.values_mut() {
             l.centres = 0;
             l.at_work = 0;
+            l.hired = 0;
         }
         for p in &self.places {
             let l = self.lands.get_mut(&p.land).expect("a country");
             for b in &p.buildings {
                 l.at_work += b.staff;
+                l.hired += if b.is_informal() { 0 } else { b.staff };
                 if b.info().main == ECO_TRADE {
                     l.centres += b.staff;
                 }
@@ -132,6 +139,12 @@ impl EcoState {
                 let unsold = home.sells[g] - home.buys[g];
                 if selling > 500 && !waiting && l.market == *code && l.exports[g] > 0 {
                     l.exports[g] += unsold.max(0) / 4;
+                }
+                // Nor does a works wait years for a good that nobody at home makes: what is missing is
+                // fetched where it costs clearly less, unless a blockade is what keeps it away.
+                let open = l.border.blocked < BLOCKADE && l.market == *code;
+                if buying > 500 && open && l.imports[g] < home.buys[g] {
+                    l.imports[g] = (l.imports[g] - unsold.min(0) / 4).min(home.buys[g]);
                 }
                 pays[g] = [buying > 1000, selling > 1000];
                 // Nobody sells more abroad than the market has. A twentieth stays, unless people at
@@ -250,9 +263,10 @@ impl EcoState {
         for l in self.lands.values_mut().filter(|l| l.auto_taxes) {
             let aim = l.flows.outlays * ECO_TREASURY_WEEKS;
             let income = l.flows.revenue();
-            let gap = l.flows.outlays - income + (aim - l.treasury) / 104;
+            let spent = l.flows.outlays + eco_part(l.flows.gdp, l.pledged, ECO_ONE);
+            let gap = spent - income + (aim - l.treasury) / 52;
             // A state in need moves faster than one with money to give away.
-            let by = eco_part(gap, ECO_ONE, l.flows.taxes.max(1)).clamp(-200, 600) / 2;
+            let by = eco_part(gap, ECO_ONE, l.flows.taxes.max(1)).clamp(-400, 600) / 2;
             for rate in [
                 &mut l.taxes.wages,
                 &mut l.taxes.goods,
@@ -272,7 +286,7 @@ impl EcoState {
             let by = match l.treasury {
                 _ if !l.auto_taxes => continue,
                 t if t < -aim / 2 => -15,
-                t if t > aim * 3 / 2 => 4,
+                t if t > aim * 3 / 2 => 8,
                 _ => continue,
             };
             for b in p.buildings.iter_mut().filter(|b| b.info().public()) {

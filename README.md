@@ -18,13 +18,13 @@ The builds are not signed, so Windows and macOS warn before the first start. [Ho
 
 ## Play from source
 
-Install [Rust](https://rustup.rs/) and your platform's C linker ([details](CONTRIBUTING.md#rust-development)), then run:
+Install [Rust](https://rustup.rs/) and your platform's C linker ([details](CONTRIBUTING.md#rust-development)). Debian and Ubuntu also need `sudo apt install pkg-config libasound2-dev libxkbcommon-x11-0`. Then run:
 
 ```sh
 cargo run -p desktop --release --locked
 ```
 
-Pick a power and an ambition, click **Begin**, and press Space to start the clock. F1 lists the controls, and the [grand-strategy guide](docs/grand-strategy.md) explains every system. There is also a [terminal version](docs/gameplay-reference.md).
+Pick a power and an ambition (most depend on the situation of your country), click **Begin**, and press Space to start the clock. F1 lists the controls, and the [grand-strategy guide](docs/grand-strategy.md) explains every system. There is also a [terminal version](docs/gameplay-reference.md).
 
 ## Status
 

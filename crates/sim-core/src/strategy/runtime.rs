@@ -64,6 +64,7 @@ impl World {
             self.independence_monthly(content, &ids);
             self.routes_monthly(content);
             self.shocks_monthly(content, &ids);
+            self.devastation_monthly(content);
         }
         if day % 30 == 12 {
             for id in &ids {
@@ -111,6 +112,7 @@ impl World {
         if day.is_multiple_of(30) {
             self.review_achievements(content);
         }
+        self.drop_needless_pacts();
         Ok(())
     }
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
@@ -304,7 +306,7 @@ impl World {
         let conduct = self.conduct_levels();
         let disputes = self.flashpoint_tension();
         let state = self.st_mut();
-        for (r, conduct) in state.relations.iter_mut().zip(conduct) {
+        for (r, conduct) in state.relations.values_mut().zip(conduct) {
             let natural = rules
                 .relations
                 .binary_search_by(|p| (&p.a, &p.b).cmp(&(&r.a, &r.b)))
@@ -801,6 +803,7 @@ impl World {
         self.routes_validate()?;
         self.economy_validate()?;
         self.shocks_validate()?;
+        self.devastation_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.independence_valid()?;
@@ -815,6 +818,7 @@ impl World {
             || rules.nations.iter().any(|n| !known(&n.country))
             || state.next_id == 0
             || state.ambition_won.is_some_and(|d| d.units() > day)
+            || !(state.ambition_subject.partners.iter()).all(known)
         {
             return fail("overview");
         }

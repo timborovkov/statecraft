@@ -60,6 +60,21 @@ fn the_treasury_of_both_sides_is_the_same() {
     }
 }
 #[test]
+fn a_campaign_opens_with_eight_weeks_of_spending_in_the_treasury() {
+    let world = World::new(content(), id("POL"), 2000).unwrap();
+    for (code, c) in &world.countries {
+        let l = &economy(&world).lands[&code.0];
+        assert_eq!(
+            c.accounts.treasury.0,
+            l.treasury / ECO_MILLION,
+            "{}",
+            code.0
+        );
+        let weeks = l.treasury * 10 / l.flows.outlays.max(1);
+        assert!((35..=125).contains(&weeks), "{} {weeks}", code.0);
+    }
+}
+#[test]
 fn a_higher_tax_brings_what_the_forecast_said() {
     let normal = campaign(63, |_| ());
     let dear = campaign(63, |w| w.countries.get_mut(&id("POL")).unwrap().tax += 4);

@@ -168,18 +168,43 @@ fn a_campaign_with_all_countries_finds_its_pack_again() {
 fn the_world_lives_through_two_unattended_years() {
     let content = content();
     let mut w = World::new(&content, id("NZL"), 2000).unwrap();
+    let sent = |w: &World| -> std::collections::BTreeMap<String, i64> {
+        let lands = &w.strategy.as_ref().unwrap().economy.lands;
+        (lands.iter().map(|(code, l)| (code.clone(), l.sent_home))).collect()
+    };
+    let mut before = std::collections::BTreeMap::new();
+    let mut tension = vec![];
     for quarter in 1..=8 {
         w.advance(&content, DaySpan::new(91)).unwrap();
         w.validate(&content).unwrap();
+        if quarter > 4 {
+            tension.push(w.strategy.as_ref().unwrap().tension);
+        }
+        if quarter == 1 {
+            before = sent(&w);
+        }
         if quarter == 4 {
             crate::played_world::governments_govern(&content, &w);
             crate::played_world::a_saved_campaign_goes_on(&content, &w);
         }
     }
     crate::played_world::governments_govern(&content, &w);
+    // What people abroad send home follows how many they are. In two years a wave of emigrants can
+    // more than double it in a poor country, but not in the world, and nowhere does it explode
+    // because the opening tables name no community abroad.
+    for (code, now) in sent(&w) {
+        let then = before[&code];
+        assert!(now <= then * 3, "{code}: {then} sent home, now {now}");
+    }
+    let all = |sent: &std::collections::BTreeMap<String, i64>| sent.values().sum::<i64>();
+    let (then, now) = (all(&before), all(&sent(&w)));
+    assert!(now <= then * 5 / 4, "{then} sent home, now {now}");
     let s = w.strategy.as_ref().unwrap();
     assert!(s.wars.len() <= 6, "{} wars at once", s.wars.len());
-    assert!((5..=75).contains(&s.tension), "tension {}", s.tension);
+    // One shock, such as a war that ends in a nuclear standoff, may frighten the world for some
+    // weeks. It must not live on edge all year.
+    let usual = tension.iter().sum::<i32>() / tension.len() as i32;
+    assert!((5..=75).contains(&usual), "tension {tension:?}");
     let (mut quiet, mut desperate, mut broke) = (vec![], vec![], vec![]);
     for code in world_powers() {
         let c = &w.countries[&id(code)];

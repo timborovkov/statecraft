@@ -18,6 +18,9 @@ const WARMING_MONTH: i64 = 1667;
 /// Will to act at which a government begins to consider it.
 const CARBON_WILL: i32 = 8;
 
+/// Least rain that ripens a crop without irrigation, about 250 mm a year, in hundredths of a
+/// millimetre a day.
+const RAIN_FED: i32 = 68;
 impl World {
     /// Warming since the start in thousandths of a degree.
     pub fn warming_permille(&self) -> i64 {
@@ -92,6 +95,21 @@ impl World {
 
     // ---- Why governments act ---------------------------------------------------------
 
+    /// Whether most people of a country live where rain feeds the fields. Elsewhere farms live
+    /// on rivers and wells, as in Egypt.
+    pub(in crate::strategy) fn rain_fed(&self, holder: &str) -> bool {
+        let (mut wet, mut all) = (0, 0);
+        for (id, _) in self.st().provinces_of(holder) {
+            let people = province_profile(id).map_or(0, |p| i64::from(p.people));
+            all += people;
+            wet += if exposure_of(id).rain < RAIN_FED {
+                0
+            } else {
+                people
+            };
+        }
+        wet * 2 > all
+    }
     /// How hard storms, floods, droughts, heat and fires of the last three years hit a
     /// country, 0 to 24.
     pub(in crate::strategy) fn weather_harm(&self, id: &CountryId) -> i32 {

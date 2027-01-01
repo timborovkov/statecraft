@@ -22,6 +22,27 @@ pub(in crate::strategy) fn tie_weight(opinion: i32, pacts: &[Pact], war: bool) -
 }
 /// Share of all smaller states' output of a good made in one region, in millionths.
 pub fn region_share(content: &Content, region: &str, good: Good) -> i64 {
+    type Shares = BTreeMap<String, [Option<i64>; GOODS]>;
+    thread_local! {
+        // The pack alone decides the shares, so those of the pack in use are kept.
+        static KEPT: std::cell::RefCell<(u64, Shares)> = const { std::cell::RefCell::new((0, BTreeMap::new())) };
+    }
+    let Some(pack) = content.pinned_hash() else {
+        return summed_region_share(content, region, good);
+    };
+    KEPT.with_borrow_mut(|(of, shares)| {
+        if *of != pack {
+            (*of, *shares) = (pack, BTreeMap::new());
+        }
+        if let Some(share) = shares.get(region).and_then(|s| s[good.index()]) {
+            return share;
+        }
+        let share = summed_region_share(content, region, good);
+        shares.entry(region.into()).or_default()[good.index()] = Some(share);
+        share
+    })
+}
+fn summed_region_share(content: &Content, region: &str, good: Good) -> i64 {
     content.strategy.as_ref().map_or(0, |rules| {
         rules
             .minors
@@ -71,9 +92,32 @@ impl IndustryState {
         points.clamp(-4, 2) as i32
     }
 }
+/// Million dollars a year below which a surplus of fuel is only trade passing through.
+const SPARE_FUEL: i64 = 50;
 impl World {
     pub fn national_industry(&self, id: &CountryId) -> Option<&NationIndustry> {
         self.strategy.as_ref()?.industry.nations.get(id)
+    }
+    /// Whether a country sells clearly more oil, gas or coal than it buys. One that has gas to spare
+    /// can deliver it even if it needs foreign oil.
+    pub fn has_fuel_to_spare(&self, id: &CountryId) -> bool {
+        self.national_industry(id).is_some_and(|n| {
+            let fuels = [Good::Oil, Good::Gas, Good::Coal].map(Good::index);
+            fuels
+                .iter()
+                .any(|g| n.exported[*g] - n.imported[*g] >= SPARE_FUEL)
+        })
+    }
+    /// The two other countries that sell most of a good abroad.
+    pub(in crate::strategy) fn main_sellers(&self, good: Good, but: &CountryId) -> Vec<CountryId> {
+        let nations = self.st().industry.nations.iter();
+        let mut sellers: Vec<(i64, &CountryId)> = nations
+            .map(|(c, n)| (n.exported[good.index()], c))
+            .filter(|(sold, c)| *sold > 0 && *c != but)
+            .collect();
+        sellers.sort_by_key(|(sold, c)| (std::cmp::Reverse(*sold), *c));
+        sellers.truncate(2);
+        sellers.into_iter().map(|(_, c)| c.clone()).collect()
     }
     /// Profit in thousandths of the sales of those who make a group of goods.
     pub fn industry_margin(&self, id: &CountryId, good: Good) -> i64 {

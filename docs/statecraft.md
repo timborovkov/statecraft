@@ -46,6 +46,8 @@ happen.
 
 **The tray.** These wait in the tray under one alert, *Papers that can wait*, and never stop the clock:
 
+- a [disaster](shocks.md#answering) that is ordinary for the country. Silence has a price here, so it leads the
+  tray, turns the alert into a warning and stands under "What now?";
 - an offer to visit or to raise an embassy;
 - a trade agreement or a treaty of small articles with a government whose economy is under a quarter of yours;
 - a non-aggression pact with a government you have no dispute with;
@@ -152,8 +154,8 @@ offered by net sellers of oil, gas and coal to net buyers. Debt relief is for st
 are rated as junk or that struggle to pay. The limits are authored.
 
 **Membership is the promise.** Two members of the same defence treaty, or of the European Union,
-cannot attack each other or sign a non-aggression pact with each other, and an older one between them lapses at the end
-of the month. Suspended members do not count.
+cannot attack each other or sign a non-aggression pact with each other, and an older one between them lapses on the day
+the shared promise begins. Suspended members do not count.
 
 ## Crises
 

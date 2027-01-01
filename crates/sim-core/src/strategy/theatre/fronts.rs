@@ -218,50 +218,17 @@ fn month(day: CampaignDay) -> u32 {
     (of_year * 12 / 366 + 1).min(12)
 }
 fn border(a: &str, b: &str) -> (Terrain, &'static str) {
-    let key = if a < b { (a, b) } else { (b, a) };
-    match key {
-        ("DEU", "FRA") => (Terrain::Plains, "The Rhine front"),
-        ("CHN", "RUS") => (Terrain::Steppe, "The Amur front"),
-        ("CHN", "IND") => (Terrain::Mountains, "The Himalayan front"),
-        ("CHN", "PRK") => (Terrain::Mountains, "The Yalu front"),
-        ("CHN", "MMR") => (Terrain::Jungle, "The Yunnan front"),
-        ("IND", "MMR") => (Terrain::Jungle, "The Naga Hills front"),
-        ("ERI", "ETH") => (Terrain::Mountains, "The Mereb front"),
-        ("COD", "RWA") | ("BDI", "COD") => (Terrain::Jungle, "The Kivu front"),
-        ("COD", "UGA") => (Terrain::Jungle, "The Ituri front"),
-        ("PRK", "RUS") => (Terrain::Mountains, "The Tumen front"),
-        _ => power_kits()
-            .iter()
-            .flat_map(|k| k.forces.fronts.iter().map(move |f| (k.code, f)))
-            .find(|(code, f)| (*code, f.0) == (a, b) || (*code, f.0) == (b, a))
-            .map_or((Terrain::Plains, "The border front"), |(_, f)| (f.1, f.2)),
+    let same = |x: &str, y: &str| (x, y) == (a, b) || (x, y) == (b, a);
+    if let Some((_, _, ground, name)) = FRONTS.iter().find(|f| same(f.0, f.1)) {
+        return (*ground, name);
     }
+    power_kits()
+        .iter()
+        .flat_map(|k| k.forces.fronts.iter().map(move |f| (k.code, f)))
+        .find(|(code, f)| same(code, f.0))
+        .map_or((Terrain::Plains, "The border front"), |(_, f)| (f.1, f.2))
 }
 impl Front {
-    /// Weather that hampers whoever attacks.
-    pub fn season(&self, day: CampaignDay) -> Option<&'static str> {
-        let m = month(day);
-        let cold = |c: &CountryId| {
-            ["RUS", "PRK", "DEU", "FRA", "CHN", "JPN", "GBR", "USA"].contains(&c.0.as_str())
-                || power_kit(&c.0).is_some_and(|k| k.forces.winter)
-        };
-        // It rains all year in the Congo basin.
-        if self.place != "COD" && self.terrain == Terrain::Jungle
-            || self.place == "IND"
-            || self.place == "MMR"
-        {
-            (6..=9).contains(&m).then_some("Monsoon")
-        } else {
-            (matches!(m, 12 | 1 | 2)
-                && self.kind != FrontKind::Proxy
-                && self
-                    .sides
-                    .iter()
-                    .all(|c| cold(c) || self.kind == FrontKind::Landing)
-                && cold(&self.sides[1]))
-            .then_some("Winter")
-        }
-    }
     pub fn side_of(&self, war: &War, id: &CountryId) -> Option<usize> {
         war.side(id).map(|attacking| usize::from(!attacking))
     }
@@ -295,7 +262,36 @@ pub(crate) struct Muster {
     science: i64,
 }
 
+/// Hundredths of a millimetre of rain a day in the wettest month that turn roads to mud.
+const MUD: i32 = 700;
+/// Tenths of a degree from the equator at which winter stops an army.
+const COLD: i32 = 370;
+/// The season that hampers an attack over this ground: the wettest months where it rains
+/// hard, and the months furthest from the warmest one away from the equator.
+fn season_at(ground: &Exposure, month: i32) -> Option<&'static str> {
+    let from = |peak: i32| {
+        let d = (month - peak).rem_euclid(12);
+        d.min(12 - d)
+    };
+    if ground.wet >= MUD && from(ground.wet_month) <= 1 {
+        Some("Heavy rains")
+    } else {
+        (ground.at[1].abs() >= COLD && from(ground.warm_month) >= 5).then_some("Winter")
+    }
+}
 impl World {
+    /// Weather that hampers whoever attacks, at the place where the fighting is.
+    pub fn front_season(&self, front: &Front) -> Option<&'static str> {
+        let aim = self.th().axes.get(&front.id);
+        let province = aim
+            .and_then(|a| a.target.iter().flatten().next().cloned())
+            .or_else(|| {
+                let mut all = self.st().provinces_of(&front.place);
+                all.next().map(|(id, _)| id.to_owned())
+            });
+        let ground = exposure_of(province.as_deref().unwrap_or(&front.place));
+        season_at(&ground, month(self.day) as i32)
+    }
     /// Orders a side is following on a front today.
     pub fn front_order(&self, war: &War, front: &Front, side: usize) -> FrontOrder {
         let leader = [&war.attacker, &war.defender][side];
@@ -465,7 +461,7 @@ impl World {
             add("Bad roads ahead", roads);
             add("Partisans behind the lines", partisans);
         }
-        if front.season(self.day).is_some() {
+        if self.front_season(front).is_some() {
             add("Weather", -6);
         }
         if let Some((_, control)) = self.blockaded_in(war, id) {
@@ -632,7 +628,7 @@ impl World {
         } else {
             (100 * (a - d) / (a + d)) as i32
         };
-        let season = front.season(self.day);
+        let season = self.front_season(front);
         let near = |side: usize| {
             front.kind == FrontKind::Proxy && by_land(&front.sides[side], &front.place)
         };
@@ -875,5 +871,41 @@ impl World {
             f.post = post;
             f.pinned &= post.is_some();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_season_follows_the_ground_and_not_the_flag() {
+        let at = |province: &str, month| {
+            let known = province_profiles().iter().any(|p| p.id == province);
+            assert!(known, "{province}");
+            season_at(&exposure_of(province), month)
+        };
+        let all = |country: &str, month: i32| -> Vec<Option<&str>> {
+            let mine = province_profiles()
+                .iter()
+                .filter(|p| p.country.0 == country);
+            mine.map(|p| season_at(&exposure_of(&p.id), month))
+                .collect()
+        };
+        assert_eq!(at("GBR.scotland", 1), Some("Winter"));
+        assert_eq!(at("GBR.scotland", 7), None);
+        for code in ["RUS", "FIN", "POL", "DEU"] {
+            assert!(all(code, 1).iter().all(|s| *s == Some("Winter")), "{code}");
+        }
+        // Rain comes when it comes there: in June to September in India, never at Cairo.
+        assert!(all("IND", 7).contains(&Some("Heavy rains")));
+        assert!(all("IND", 1).iter().all(|s| *s != Some("Heavy rains")));
+        assert!((1..=12).all(|m| all("EGY", m).iter().all(Option::is_none)));
+        // South of the equator winter falls in July.
+        let south = |m| {
+            let cold = |at: [i32; 2]| season_at(&exposure_at(at, false), m) == Some("Winter");
+            cold([-700, -500])
+        };
+        assert!(south(7) && !south(1));
     }
 }
