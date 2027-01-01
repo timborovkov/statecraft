@@ -212,7 +212,7 @@ impl World {
         text: &str,
     ) -> String {
         if !text.contains('{') {
-            return text.into();
+            return with_articles(text);
         }
         let none = StoryCast::default();
         let cast = cast.unwrap_or(&none);
@@ -257,7 +257,7 @@ impl World {
                 out = sentence_case(&out.replace(key, &format!("{MARK}{word}")));
             }
         }
-        out
+        with_articles(&out)
     }
 }
 impl StoryRun {
