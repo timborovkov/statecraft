@@ -127,9 +127,10 @@ pub const NUCLEAR_RECORD: &[NuclearRecord] = &[
 ];
 /// The five powers the non-proliferation treaty recognises.
 pub const RECOGNISED_POWERS: [&str; 5] = ["CHN", "FRA", "GBR", "RUS", "USA"];
-/// Countries outside the non-proliferation treaty. Everybody else had joined.
+/// Countries outside the non-proliferation treaty. Everybody else had joined. East Timor was
+/// not yet a state and joined in 2003.
 /// <https://en.wikipedia.org/wiki/List_of_parties_to_the_Treaty_on_the_Non-Proliferation_of_Nuclear_Weapons>
-pub(in crate::strategy) const OUTSIDE_NPT: [&str; 4] = ["CUB", "IND", "ISR", "PAK"];
+pub(in crate::strategy) const OUTSIDE_NPT: [&str; 5] = ["CUB", "IND", "ISR", "PAK", "TLS"];
 /// The 51 states that had ratified the test ban.
 /// <https://en.wikipedia.org/wiki/List_of_parties_to_the_Comprehensive_Nuclear-Test-Ban_Treaty>
 #[rustfmt::skip]

@@ -2,6 +2,16 @@ use crate::{screens::kit::*, theme};
 use eframe::egui;
 use sim_core::*;
 
+/// The day the holder took office. A term that began before the campaign is in the table of
+/// opening terms, if its holder is.
+fn since(country: &CountryId, view: &ExecutiveIdentityView) -> String {
+    if view.holder_since.units() > 0 {
+        return theme::long_date(view.holder_since);
+    }
+    crate::terms_2000::since(&country.0, &view.name)
+        .map_or_else(|| "before the campaign began".into(), theme::long_date_of)
+}
+
 /// Called only after the owning-country privacy guard in the Institutions screen.
 pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
     let view = match world.executive_identity_view(content, &world.player) {
@@ -25,12 +35,7 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
     ui.label(
         egui::RichText::new(format!(
             "{kind} · in office since {}",
-            // The opening records do not say when an earlier term began.
-            if view.holder_since.units() == 0 {
-                "before the campaign began".into()
-            } else {
-                theme::long_date(view.holder_since)
-            }
+            since(&world.player, &view)
         ))
         .color(theme::MUTED),
     )

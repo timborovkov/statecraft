@@ -63,7 +63,6 @@ const NOT_CAPITAL: &[(&str, &str)] = &[
     ("MNE", "Podgorica"),
     ("PLW", "Melekeok"),
     ("SOL", "Hargeisa"),
-    ("TLS", "Dili"),
 ];
 const CAPITAL: &[(&str, &str)] = &[("MMR", "Yangon"), ("PLW", "Koror")];
 

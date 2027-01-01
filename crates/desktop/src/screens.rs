@@ -245,7 +245,7 @@ impl GameApp {
         cells(ui, 4, 172.0, |ui, index| {
             let (icon, label, value) = match index {
                 0 => ("people", "Population", people(d.population.0)),
-                1 if output_is_estimated(&d.id.0) => (
+                1 if output_is_estimated(d) => (
                     "coins",
                     "Opening GDP, estimated",
                     theme::money(d.gdp.units()),

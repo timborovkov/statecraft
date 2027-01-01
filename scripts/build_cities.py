@@ -56,7 +56,7 @@ IN_2000 = {
     "Semey": "Semipalatinsk", "Kyzylorda": "Kyzylorda", "Türkmenabat": "Turkmenabat",
     "Khujand": "Khujand", "Bokhtar": "Kurgan-Tyube", "Qurghonteppa": "Kurgan-Tyube",
     "Xiangyang": "Xiangfan", "Pu'er": "Simao", "Saint-Denis, Réunion": "Saint-Denis",
-    "St. Petersburg": "Saint Petersburg", "Malabo": "Malabo", "Ferizaj": "Uroševac", "Pejë": "Peć", "Gjakovë": "Đakovica", "Kryvyi Rih": "Kryvyi Rih", "Odessa": "Odesa",
+    "St. Petersburg": "Saint Petersburg", "Malabo": "Malabo", "Ferizaj": "Uroševac", "Pejë": "Peć", "Gjakovë": "Đakovica", "Kryvyi Rih": "Kryvyi Rih", "Likisá": "Liquiçá", "Baukau": "Baucau", "Odessa": "Odesa",
 }
 # Better known than what the rules would pick. Each must lie in its province.
 # "" leaves a place out, "district" makes the port a quarter of the main city.
@@ -164,6 +164,7 @@ SMALL_TOWNS = {
     "MUS.rodrigues": [(1545752, "Port Mathurin", 63.41667, -19.68333, 8.4)],
     "SLB.malaita_and_the_east": [(2109701, "Auki", 160.69778, -8.76778, 7.0)],
     "SLB.the_western_islands": [(2108857, "Gizo", 156.84186, -8.10303, 7.2), (2104863, "Noro", 157.19978, -8.22274, 7.2)],
+    "TLS.oecusse": [(1632533, "Pante Macassar", 124.38333, -9.2, 4.7)],
 }
 KINDS = ("main", "port", "works", "town")
 
@@ -341,7 +342,9 @@ def regions():
     people = {c["id"]: c["population"] / 1000 for c in pack["countries"]}
     world = DATA / "world-2000.json"
     states = json.loads((DATA / "cities-states.json").read_text(encoding="utf-8"))["people"]
+    newer = []
     if world.exists():
+        newer = [c["minor"] for c in json.loads(world.read_text(encoding="utf-8"))["countries"] if "minor" in c]
         lands = json.loads((DATA / "population-2000.json").read_text(encoding="utf-8"))["countries"]
         for c in json.loads(world.read_text(encoding="utf-8"))["countries"]:
             people[c["code"], "world"] = lands[c["code"]]["people"] / 1000
@@ -373,9 +376,13 @@ def regions():
     look = {c: k for k, v in LOOKS.items() for c in v}
     text_ = (ROSTER.parent / "provinces/table.rs").read_text(encoding="utf-8")
     inland = set(re.findall(r'"([A-Z]{3})"', re.search(r"const INLAND.*?;\n", text_, re.S)[0] + re.search(r"const INLAND.*?\];", text_, re.S)[0]))
+    regions = {m["code"]: m["region"] for m in pack["strategy"]["minors"]}
+    # A country that joined after the pack was published says itself where it lies.
+    regions.update((c["code"], c["region"]) for c in newer)
+    for code, region in regions.items():
+        look.setdefault(code, {"caribbean": "latin_america", "north_africa": "middle_east"}.get(region, region))
     for m in pack["strategy"]["minors"]:
         rows.append((m["code"], m["code"], people.get(m["code"], states.get(m["code"], 0)), m["code"] not in inland, [], None))
-        look.setdefault(m["code"], {"caribbean": "latin_america", "north_africa": "middle_east"}.get(m["region"], m["region"]))
     return rows, look
 
 

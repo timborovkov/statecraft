@@ -17,7 +17,7 @@ impl GameApp {
                 .flatten(),
         );
         if let Some(code) = self.shell.focus.take() {
-            self.map.focus_code(&code);
+            self.map.focus_code(&self.content, &code);
         }
         self.map.set_comfort(self.preferences.active.map);
         if self.world.is_some() && self.new_setup.is_none() {
