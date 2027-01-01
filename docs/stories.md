@@ -110,7 +110,7 @@ The numbers are authored. A government that follows no plan at all therefore mee
 | Open budget, civil service | More than one language | Two Names for a town | A second name appears on a station sign | Several languages |
 | Open budget, social contract | Anger in the streets, a government in doubt | The One Who Came Back | An exile takes you at your word | Unrest or low legitimacy, at least a million people |
 | Force review, budget review | A government in doubt, the last quarrel abroad | The Garrison | You counted the army, and it noticed | Poor countries, military and personal rule, at least four million people |
-| Joint command | A silent press, the last quarrel abroad | The Nephew's Regiment | A family asks who should command | Closed systems, at least a million people |
+| Joint command | A silent press, the last quarrel abroad | The Nephew's Regiment | A family asks who should command | Closed systems |
 | Joint command | The last quarrel abroad, a treaty | Forty Helicopters | An order, a commission and a copper roof | Elected governments with two friends, at least three million people |
 | Listening posts | The last quarrel abroad, a cold border | The Sentence on Tape | You overhear a friend talking about you | Anywhere with a friend |
 | Foreign service, export offensive | A poor country, the public debt | A Harbour for a Friend | A gift with an appendix | Poor countries with a port and a friend |
