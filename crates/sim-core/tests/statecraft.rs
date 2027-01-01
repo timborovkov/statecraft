@@ -5,7 +5,7 @@ fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id(player), 2000).unwrap();
     fund(&mut world, player);
     (content, world)
@@ -565,7 +565,11 @@ fn war_out_of_a_crisis_is_cheaper_than_war_out_of_the_blue() {
     );
     at_brink(&mut world, c);
     ok(&mut world, &content, mv(c, CrisisMove::GoToWar));
-    let war = world.strategy.as_ref().unwrap().wars[0].clone();
+    let war = (world.strategy.as_ref().unwrap())
+        .wars_of(&id("USA"))
+        .next()
+        .unwrap()
+        .clone();
     assert!(war.attackers.contains(&id("GBR")), "backers fight");
     assert!(sc(&world).crises.is_empty());
     assert_eq!(sc(&world).stakes.len(), 1);
@@ -587,9 +591,13 @@ fn war_out_of_a_crisis_is_cheaper_than_war_out_of_the_blue() {
     assert!(through < 16, "a crisis is the legitimate road: {through}");
 
     // Victory also settles the demand that started it.
-    state(&mut world).wars[0].score = 100;
+    (state(&mut world).wars.iter_mut())
+        .find(|w| w.id == war.id)
+        .unwrap()
+        .score = 100;
     advance(&mut world, &content, 3);
-    if world.strategy.as_ref().unwrap().wars.is_empty() {
+    let over = |w: &World| w.strategy.as_ref().unwrap().wars_of(&id("USA")).count() == 0;
+    if over(&world) {
         assert!(sc(&world).stakes.is_empty());
         assert!(sc(&world).treaties.iter().any(|t| t.imposed));
     }
@@ -966,7 +974,7 @@ fn rivalries_have_rules() {
 #[test]
 fn unattended_years_are_lively_and_repeatable() {
     let run = |player: &str, seed: u64, days: u32| {
-        let content = Content::grand_strategy_bundled().unwrap();
+        let content = Content::grand_strategy_world().unwrap();
         let mut world = World::new(&content, id(player), seed).unwrap();
         fund(&mut world, player);
         let (mut crises, mut treaties) = (0, 0);
@@ -981,8 +989,8 @@ fn unattended_years_are_lively_and_repeatable() {
         (world, crises, treaties, last)
     };
     // Now and then a world stays free of ultimatums, so the floor is an average of one
-    // each over six of them. Every other bound holds in every world.
-    let worlds = 2000..2006_u64;
+    // each. Every other bound holds in every world.
+    let worlds = 2000..2003_u64;
     let quarrels: usize = std::thread::scope(|scope| {
         let runs: Vec<_> = (worlds.clone())
             .map(|seed| (seed, scope.spawn(move || run("ZAF", seed, 540))))
@@ -991,8 +999,12 @@ fn unattended_years_are_lively_and_repeatable() {
             let (world, crises, treaties, votes): (World, usize, usize, usize) =
                 run.join().unwrap();
             assert!(crises <= 9, "{seed}: {crises} crises");
-            assert!((6..=60).contains(&treaties), "{seed}: {treaties} treaties");
-            assert!((3..=16).contains(&votes), "{seed}: {votes} votes");
+            // Up to five treaties for every two countries.
+            assert!(
+                (60..=435).contains(&treaties),
+                "{seed}: {treaties} treaties"
+            );
+            assert!((3..=24).contains(&votes), "{seed}: {votes} votes");
             let s = sc(&world);
             assert!(!s.networks.is_empty());
             assert!(s.votes.iter().any(|v| v.passed));

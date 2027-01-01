@@ -119,7 +119,7 @@ impl WorldMap {
                 ui.checkbox(&mut self.infrastructure,"Reference infrastructure").on_hover_text("Modern generalised roads, railways and urban areas. Not verified for 2000; no simulation effects.");
                 crate::persistent_menu(ui, "Map",|ui|{
                     if ui.button("Fit world").clicked(){self.focus(0.0,20.0,1.0);ui.close();}
-                    if ui.button(format!("Focus {}",selected.0)).clicked() {self.focus_code(&selected.0);ui.close();}
+                    if ui.button(format!("Focus {}",selected.0)).clicked() {self.focus_code(content, &selected.0);ui.close();}
                     if ui.button("Zoom −").clicked(){self.zoom_by(1.0/1.4);}
                     if ui.button("Zoom +").clicked(){self.zoom_by(1.4);}
                     ui.checkbox(&mut self.lakes,"Lakes");ui.checkbox(&mut self.rivers,"Rivers");

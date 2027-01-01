@@ -1,11 +1,12 @@
 //! Bonds, rates, ratings, the central bank, debt trouble, rescues, loans and wealth funds.
 use sim_core::*;
+use std::collections::BTreeMap;
 
 fn id(code: &str) -> CountryId {
     CountryId(code.into())
 }
 fn campaign(player: &str) -> (Content, World) {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id(player), 2000).unwrap();
     refill(&mut world);
     (content, world)
@@ -100,7 +101,10 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
     for o in credit_openings().filter(here) {
         let who = id(o.country);
         let share = world.debt_share(&content, &who);
-        assert!((share - o.debt * 100).abs() <= 2, "{}: {share}", o.country);
+        // Debt is kept in whole millions, which are more of a small economy.
+        let million = 10_000 / gdp(&content, o.country);
+        let off = (share - o.debt * 100).abs();
+        assert!(off <= 2 + million, "{}: {share}", o.country);
         assert_eq!(o.source.url().is_none(), o.source == CreditSource::Authored);
         // The ladder adds up, and nothing is left without a due day.
         let years: i64 = world.bond_calendar(&who).iter().map(|y| y.principal).sum();
@@ -113,7 +117,7 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
     let rating = |c: &str| world.public_finance(&id(c)).unwrap().rating;
     assert!(rating("USA") >= 16 && rating("DEU") >= 16);
     assert!(rating("PRK") < SAFE_GRADE && rating("CUB") < SAFE_GRADE);
-    // The funds known to have existed among the countries of this content.
+    // The funds known to have existed: `data/wealth-funds-2000.json`.
     let funds: Vec<_> = world
         .finance_state()
         .unwrap()
@@ -122,7 +126,12 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
         .filter(|(_, p)| p.fund.is_some())
         .map(|(c, _)| c.0.as_str())
         .collect();
-    assert_eq!(funds, ["SAU"]);
+    assert_eq!(
+        funds,
+        [
+            "AZE", "BRN", "BWA", "KWT", "MYS", "NOR", "OMN", "SAU", "SGP"
+        ]
+    );
 }
 #[test]
 fn rate_and_rating_are_the_sum_of_their_reasons() {
@@ -688,7 +697,7 @@ fn sanctions_freeze_what_a_fund_keeps_abroad() {
 }
 #[test]
 fn every_system_of_rule_has_its_own_road_to_a_decision() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut roads = std::collections::BTreeSet::new();
     for n in &content.strategy.as_ref().unwrap().nations {
         let world = World::new(&content, n.country.clone(), 5).unwrap();
@@ -766,7 +775,7 @@ fn damaged_records_are_refused() {
 }
 #[test]
 fn a_busy_campaign_replays_to_the_same_world() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id("USA"), 9).unwrap();
     let issue = |world: &mut World, order| {
         let action = action(order);
@@ -807,22 +816,33 @@ fn earlier_packs_know_nothing_of_it() {
 }
 #[test]
 fn governments_look_after_their_money_for_three_years() {
-    let content = Content::grand_strategy_bundled().unwrap();
+    let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id("GBR"), 21).unwrap();
     let opening = world.clone();
-    run(&mut world, &content, 1095);
+    // The largest output each country reached: the figures appear once a year.
+    let mut largest = BTreeMap::new();
+    for days in [1, 364, 365, 365] {
+        run(&mut world, &content, days);
+        for who in world.countries.keys() {
+            let size = largest.entry(who.clone()).or_insert(0);
+            *size = world.gdp(&content, who).max(*size);
+        }
+    }
     let mut acted = 0;
     for (who, p) in &world.finance_state().unwrap().nations {
-        let share = world.debt_share(&content, who);
-        // Nobody sinks. Whoever began above a year's output, as Italy did, ends no worse;
-        // Myanmar begins at 90 % and passes 100 % in some campaigns, with fifteen powers too.
-        let began = opening.debt_share(&content, who);
-        let limit = if began > 10_000 {
-            began
-        } else {
-            (began + 1_500).max(10_000)
-        };
-        assert!(share <= limit, "{}: {share}", who.0);
+        // Nobody borrows more than it can carry. A falling currency makes loans in foreign
+        // money heavier, and a war or a crisis shrinks the output they are measured by,
+        // without anybody borrowing. Both are left out here: such loans count at their
+        // opening value, and against the largest output the country had on the way.
+        let c = &world.countries[who];
+        let abroad: i64 = (c.financing.iter().flat_map(|f| &f.instruments))
+            .filter(|b| b.bond_terms().is_some_and(|(_, _, foreign, _)| foreign))
+            .map(|b| b.outstanding.0)
+            .sum();
+        let owed = c.debt.0 - abroad + abroad * i64::from(p.currency_mark) / 10_000;
+        let share = owed * 10_000 / largest[who];
+        let limit = (opening.debt_share(&content, who) + 1_500).max(10_000);
+        assert!(share <= limit, "{}: {share}, at most {limit}", who.0);
         let old = opening.public_finance(who).unwrap();
         if who != &world.player && (p.office != old.office || p.fund != old.fund) {
             acted += 1;

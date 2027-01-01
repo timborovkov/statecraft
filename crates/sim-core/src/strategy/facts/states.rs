@@ -11,9 +11,6 @@ pub(in crate::strategy) const FEDERAL: &str =
 /// Countries whose state had lost most of its territory or services to war.
 pub(in crate::strategy) const COLLAPSED: &str = "AFG AGO COD SLE SOM";
 
-/// Countries held by armed factions, none of which governed.
-pub(in crate::strategy) const FACTIONS: &str = "SOM";
-
 /// States that kept a command economy, a secret police and a party army without being ruled
 /// by a single communist party.
 pub(in crate::strategy) const STATE_SOCIALISM: &str = "BLR IRQ LBY SYR TKM UZB";

@@ -50,7 +50,7 @@ fn short_name(code: &str, name: &str) -> String {
         "DOM" => "Dominican Rep.",
         "PNG" => "Papua New Guinea",
         "MKD" => "Macedonia",
-        "TLS" => "East Timor (UN)",
+        "TLS" => "East Timor",
         "CZE" => "Czechia",
         "VAT" | "BRI" | "CNM" | "KAS" | "SPI" | "BRT" | "PGA" | "BJN" | "SER" | "SCR" => "",
         _ => name,

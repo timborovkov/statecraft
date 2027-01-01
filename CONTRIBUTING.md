@@ -46,7 +46,7 @@ Keep the simulation independent of graphics, databases, networking and wall-cloc
 
 ## Speed of a long campaign
 
-The `campaign_speed` example times each year of an unattended world with all 174 countries. It also prints a hash of the complete state every month:
+The `campaign_speed` example times each year of an unattended world with all 175 countries. It also prints a hash of the complete state every month:
 
 ```sh
 cargo run --release --locked -p sim-core --example campaign_speed -- 3 7 30 FRA ETH

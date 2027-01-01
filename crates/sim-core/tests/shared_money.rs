@@ -1,4 +1,4 @@
-//! Shared currencies that governments found, join and leave, on the pack of 174 countries.
+//! Shared currencies that governments found, join and leave, on the pack of 175 countries.
 use sim_core::*;
 use std::sync::OnceLock;
 

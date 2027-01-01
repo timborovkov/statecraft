@@ -745,6 +745,11 @@
  {"name":"The Caspian Coast","people":9,"economy":29,"restive":0,"peoples":{"Turkmens":82,"Kazakhs":5,"Russians":6},"divisions":["Balkan"]},
  {"name":"Mary","people":25,"economy":15,"restive":1,"peoples":{"Turkmens":90,"Baloch":3},"divisions":["Mary"]},
  {"name":"Dashoguz and Lebap","people":38,"economy":20,"restive":1,"peoples":{"Turkmens":79,"Uzbeks":17},"divisions":["*"]}],
+"TLS":[
+ {"name":"Dili and the Centre","people":38,"economy":54,"restive":2,"peoples":{"Mambai":56,"Tetum":24},"divisions":["Dili","Aileu","Ainaro","Manufahi","Manatuto"]},
+ {"name":"The Western Districts","people":32,"economy":24,"restive":6,"peoples":{"Tetum":38,"Mambai":30,"Kemak and Bunak":26},"divisions":["Liquica","Ermera","Bobonaro","Cova Lima"]},
+ {"name":"The Eastern Districts","people":24,"economy":18,"restive":4,"peoples":{"Makasae and Fataluku":58,"Tetum":34},"divisions":["Baucau","Viqueque","Lautém"]},
+ {"name":"Oecusse","people":6,"economy":4,"restive":8,"peoples":{"Atoni":95},"divisions":["Ambeno"]}],
 "TON":[
  {"name":"Tongatapu and the Islands","people":100,"economy":100,"restive":1,"peoples":{"Tongans":98},"divisions":["*"]}],
 "TTO":[

@@ -82,7 +82,7 @@ impl World {
             _ => self.pay(id, Account::Treasury, Account::External, amount, reason),
         }
     }
-    fn bonds(&self, id: &CountryId) -> &[DebtInstrument] {
+    pub(super) fn bonds(&self, id: &CountryId) -> &[DebtInstrument] {
         self.countries[id]
             .financing
             .as_ref()
@@ -123,6 +123,7 @@ impl World {
                 Some(match holder {
                     _ if stopped => 0,
                     CreditHolder::Domestic | CreditHolder::Foreign => {
+                        let (share, _) = self.holders_refinance(id, b, share);
                         b.outstanding.0 - b.outstanding.0 * share / 100
                     }
                     _ => b.outstanding.0,
@@ -298,24 +299,28 @@ impl World {
     /// Swap what falls due for new bonds, pay the rest in cash, and record what is missed.
     pub(crate) fn settle_public_bonds(&mut self, content: &Content, id: &CountryId) {
         let day = self.day;
+        let share = i64::from(self.refinancing_share(id));
         if id == &self.player {
-            let soon: i64 = self
+            let (soon, renewed) = self
                 .bonds(id)
                 .iter()
                 .filter(|b| {
                     b.maturity_day
                         .is_some_and(|d| d.units() == day.units() + 30)
                 })
-                .map(|b| b.outstanding.0)
-                .sum();
+                .fold((0, 0), |(all, renewed), b| {
+                    let (share, _) = self.holders_refinance(id, b, share);
+                    let open = b.outstanding.0;
+                    (all + open, renewed + open * share)
+                });
             if soon > 0 {
-                let share = self.refinancing_share(id);
+                let share = renewed / soon;
                 // Only worth stopping for when lenders will not roll all of it over.
                 self.event(id, share < 100, format!(
                     "Bonds worth {} fall due on {}. Lenders would refinance about {share}%; the treasury must find {}.",
                     money_text(soon),
                     spelled(CampaignDay::new(day.units() + 30)),
-                    money_text(soon - soon * i64::from(share) / 100),
+                    money_text(soon - renewed / 100),
                 ));
             }
         }
@@ -332,6 +337,7 @@ impl World {
                         fm,
                         b.outstanding.0,
                         b.maturity_day.unwrap_or(day),
+                        self.holders_refinance(id, b, share),
                     )
                 })
             })
@@ -339,10 +345,9 @@ impl World {
         if due.is_empty() {
             return;
         }
-        let share = i64::from(self.refinancing_share(id));
-        let term = self.purse(id).office.term;
+        let usual_term = self.purse(id).office.term;
         let (mut swapped, mut paid, mut missed) = (0, 0, 0);
-        for (bond, holder, foreign_money, open, since) in due {
+        for (bond, holder, foreign_money, open, since, (share, old_rate)) in due {
             let mut left = open;
             let asked = (day.units() - since.units()).is_multiple_of(30);
             if asked
@@ -350,7 +355,10 @@ impl World {
                 && matches!(holder, CreditHolder::Domestic | CreditHolder::Foreign)
             {
                 let part = open * share / 100;
-                let rate = self.borrowing_rate(content, id, term, foreign_money);
+                // States and development banks renew an old loan on its old terms.
+                let term = old_rate.map_or(usual_term, |_| BondTerm::Long);
+                let rate = old_rate
+                    .unwrap_or_else(|| self.borrowing_rate(content, id, term, foreign_money));
                 let c = &mut **self.countries.get_mut(id).expect("country");
                 c.debt.0 -= part;
                 if let Some(b) = c
@@ -380,7 +388,7 @@ impl World {
             missed += left;
         }
         if swapped + paid > 0 {
-            let rate = rate_text(self.borrowing_rate(content, id, term, false));
+            let rate = rate_text(self.borrowing_rate(content, id, usual_term, false));
             let rest = if missed > 0 {
                 format!(" {} could not be paid.", money_text(missed))
             } else {
@@ -388,7 +396,7 @@ impl World {
             };
             self.event(id, missed > 0, format!(
                 "Bonds fell due: {} refinanced for {} at about {rate}, {} repaid in cash.{rest}",
-                money_text(swapped), term.label(), money_text(paid),
+                money_text(swapped), usual_term.label(), money_text(paid),
             ));
         }
     }

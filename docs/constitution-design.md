@@ -197,7 +197,7 @@ impl World {
 
 Orders go through `StrategyAction::Charter(CharterOrder)` and are quoted like every other order.
 
-A country added later needs no code: the opening file gives judged values for 174 countries, and articles
+A country added later needs no code: the opening file gives judged values for 175 countries, and articles
 follow from its regime until someone writes them down.
 
 ## Budget of size and speed
@@ -226,6 +226,6 @@ P08-08, P08-09, P08-10, P08-11, P11-09, P11-14, P12-09, P13-09 and P29-06.
 Still missing: courts and judges as people, regional governments with budgets of their own, power struggles
 inside a royal house, a trial or truth commission after a transition, and written articles for the smaller
 countries. These start with the usual articles of their system of rule and with
-[plain facts from public lists](constitution-sources.md#plain-facts-of-the-other-119-countries): death penalty, chambers, regions,
+[plain facts from public lists](constitution-sources.md#plain-facts-of-the-other-120-countries): death penalty, chambers, regions,
 religion and terms. The [list of sources](constitution-sources.md)
 shows which 55 countries have articles of their own.
