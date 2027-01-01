@@ -83,8 +83,8 @@ impl EcoState {
             let lent = l.flows.imports - l.flows.exports - l.flows.near - l.sent_home;
             l.lending = eco_part(lent, 1_000_000, l.flows.gdp.max(1));
             l.pool = l.pool.max(-lent * ECO_POOL_WEEKS / 2);
-            // The Treasury holds eight weeks of what the state spends in that week.
-            l.treasury = l.flows.outlays * 8;
+            // The Treasury holds its reserve, counted in what the state spends in that week.
+            l.treasury = l.flows.outlays * ECO_TREASURY_WEEKS;
         }
         for (m, t) in self.markets.iter_mut().zip(&trial.markets) {
             (m.buys, m.sells) = (t.buys.clone(), t.sells.clone());

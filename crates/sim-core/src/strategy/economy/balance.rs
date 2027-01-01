@@ -12,6 +12,7 @@ pub const ECO_TREASURY_WEEKS: i64 = 8;
 /// Thousandths of trade kept away from which merchants cannot bring more by paying for it. Dearer
 /// freight keeps some away as well, but ships still sail. AUTHORED.
 const BLOCKADE: i64 = 100;
+
 impl EcoState {
     pub(super) fn after_week(&mut self, pops: &mut dyn EcoPops) {
         for p in &mut self.places {

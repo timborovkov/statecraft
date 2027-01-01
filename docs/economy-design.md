@@ -794,10 +794,14 @@ Not in the model yet: land tax and dividends to foreign owners.
 The published use of a good can cost a business more than it earns, as crude oil did in half of the refineries. The opening
 then has it use no more than 95%† of what it makes pays for. Refineries run almost by themselves, so they open with a third† of the
 people that other works of the same sales have, and where freight and duties still eat up the margin they use a little less crude oil.
-What a country keeps of its crude oil is refined there, whether the list of refinery output names it or not. REFINERIES
+What a country keeps of its crude oil is refined there, whether the list of refinery output names it or not.
+Of 225 refinery businesses four open at a loss, with 0.02% of all sales, and the world trades 96% of the crude oil that the figures
+for 2000 say.
 
-The first week makes within 10% of the published GDP in 165 of 182 countries and within 25% in 13 more. Four make more than
-that: Palestine, Equatorial Guinea, Lesotho and Timor-Leste, the last almost twice as much.
+The first week makes within 10% of the published GDP in 157 of 182 countries and within 25% in 21 more. Four make more than
+that: Palestine, Equatorial Guinea, Lesotho and Timor-Leste, the last two thirds more. The books of a campaign open with what the
+first week makes, because growth, costs and limits of debt are counted from there. Before, they opened with the published figure, and
+Finland seemed to lose 3% of its output in a week in which nothing else changed.
 
 Growth of ten years in a whole campaign, 2001 to 2010, with 174 countries that govern themselves and an idle player in New Zealand, in
 per cent a year. Real growth is the World Bank's for 2000 to 2010 and never an input. Three campaigns that differ only by their seed
@@ -805,49 +809,48 @@ per cent a year. Real growth is the World Bank's for 2000 to 2010 and never an i
 
 | GDP a head in 2000 | Countries | Game, median in three campaigns | Real, median | Game, lowest and highest |
 |---|---|---|---|---|
-| under $800 | 58 | 5.8 to 6.3 | 5.2 | −1.3 and 12.4 |
-| $800 to 3,000 | 50 | 5.4 to 5.8 | 4.6 | −10.8 and 9.1 |
-| $3,000 to 10,000 | 30 | 3.2 to 3.6 | 3.7 | −1.2 and 8.5 |
-| over $10,000 | 40 | 1.8 | 2.0 | −1.2 and 7.3 |
+| under $800 | 58 | 5.7 to 6.0 | 5.2 | 0.2 and 12.1 |
+| $800 to 3,000 | 50 | 5.6 to 6.0 | 4.6 | −2.3 and 11.2 |
+| $3,000 to 10,000 | 30 | 3.3 to 3.5 | 3.7 | 0.2 and 10.1 |
+| over $10,000 | 40 | 1.7 to 2.0 | 2.0 | −1.3 and 7.7 |
 
-Half of all countries lie within 1.9 points of their real growth, half further away. The order from poor to rich holds, but which
-country in a group grows fast is mostly the game's own: the correlation with the real figures is 0.16. Between the three campaigns the
-same country differs by 0.7 points at the median.
+Half of all countries lie within 2.0 points of their real growth, half further away. Before these rules it was 1.7, because the two
+poorer groups grew too slowly then and grow half a point to a point and a half too fast now. Which countries grow fast is closer to what happened: the
+correlation with the real figures is 0.32 and was 0.09. Between the three campaigns the same country differs by 0.8 points at the median.
 
 What growth came from, in points of per cent. The parts are means of yearly accounts and need not add up exactly to the yearly growth
 between two dates:
 
 | Country | Growth, three campaigns | Real | People | Buildings | Tools and methods | Use |
 |---|---|---|---|---|---|---|
-| United States | 0.9 to 1.2 | 1.8 | 0.7 | −0.2 | 1.2 | −0.5 |
-| Germany | 0.6 to 1.0 | 0.9 | 0.3 | 0.1 | 1.0 | −0.5 |
-| Japan | −0.8 to 0.2 | 0.6 | −0.4 | 0.6 | 0.9 | −0.7 |
-| Britain | 1.0 to 1.3 | 1.5 | 0.5 | −0.1 | 1.1 | −0.4 |
-| Finland | 1.8 to 1.9 | 1.8 | 0.7 | −0.2 | 1.6 | −0.3 |
-| Korea | 3.6 to 4.3 | 4.7 | 0.5 | 0.2 | 3.2 | 0.4 |
-| China | 5.4 to 6.1 | 10.6 | 1.1 | 0.6 | 4.3 | −0.2 |
-| India | 7.7 | 6.8 | 2.5 | 0.7 | 4.8 | 0.0 |
-| Brazil | 1.5 to 2.3 | 3.7 | 2.0 | −1.1 | 1.8 | −0.9 |
-| Russia | 2.0 to 2.5 | 4.9 | 0.5 | −0.1 | 2.6 | −1.0 |
-| Ukraine | 1.5 to 1.7 | 4.5 | 0.4 | −0.0 | 1.6 | −0.6 |
-| Poland | 2.9 to 3.4 | 3.8 | 0.8 | −0.1 | 2.4 | 0.1 |
-| Saudi Arabia | 4.8 to 5.0 | 3.9 | 1.8 | −0.0 | 2.6 | 0.8 |
-| Nigeria | 7.0 to 7.4 | 8.0 | 3.0 | −0.2 | 4.9 | −0.7 |
-| Indonesia | 7.7 to 8.1 | 5.2 | 2.1 | 1.4 | 6.5 | −1.1 |
-| Vietnam | 11.1 to 11.7 | 6.6 | 2.3 | 3.0 | 6.6 | 0.4 |
-| Turkey | 2.2 to 2.6 | 4.3 | 1.5 | −0.6 | 1.6 | −0.0 |
-| South Africa | 3.1 to 3.8 | 3.5 | 2.9 | −1.7 | 1.9 | 0.2 |
-| São Tomé and Príncipe | 3.6 to 8.7 | 4.8 | 2.5 | −1.5 | 12.6 | −4.0 |
-| Serbia | 0.5 to 1.2 | 4.6 | −0.8 | 1.1 | 2.1 | −1.7 |
+| United States | 1.1 to 1.2 | 1.8 | 0.7 | −0.2 | 1.5 | −0.7 |
+| Germany | 1.2 to 1.3 | 0.9 | 0.2 | 0.1 | 1.5 | −0.6 |
+| Japan | 0.0 to 0.4 | 0.6 | −0.2 | 0.2 | 0.9 | −0.3 |
+| Britain | 1.3 to 1.5 | 1.5 | 0.6 | −0.2 | 1.4 | −0.5 |
+| Finland | 1.8 to 1.9 | 1.8 | 0.8 | −0.4 | 1.8 | −0.3 |
+| Korea | 4.2 to 5.2 | 4.7 | 0.6 | 0.1 | 4.0 | 0.4 |
+| China | 6.6 to 7.2 | 10.6 | 1.2 | 1.1 | 5.4 | −0.2 |
+| India | 6.7 to 7.2 | 6.8 | 2.6 | 0.9 | 3.3 | −0.0 |
+| Brazil | 2.2 to 3.0 | 3.7 | 2.0 | −1.5 | 2.2 | −0.2 |
+| Russia | 2.0 to 3.8 | 4.9 | 0.7 | −0.4 | 3.0 | −0.6 |
+| Ukraine | 1.1 to 1.8 | 4.5 | 0.2 | −0.2 | 2.4 | −0.8 |
+| Poland | 3.5 to 3.6 | 3.8 | 0.9 | −0.2 | 2.8 | 0.1 |
+| Saudi Arabia | 4.8 to 5.3 | 3.9 | 1.7 | 0.0 | 2.7 | 0.9 |
+| Nigeria | 4.5 to 5.5 | 8.0 | 3.1 | −1.5 | 3.5 | −0.4 |
+| Indonesia | 6.7 to 7.0 | 5.2 | 2.2 | 1.5 | 5.0 | −1.0 |
+| Vietnam | 8.9 to 9.4 | 6.6 | 2.3 | 3.1 | 3.5 | 0.7 |
+| Turkey | 2.9 to 3.3 | 4.3 | 1.5 | −0.6 | 2.5 | −0.3 |
+| South Africa | 2.8 to 3.2 | 3.5 | 2.8 | −2.2 | 1.9 | 0.4 |
+| São Tomé and Príncipe | 5.7 to 8.9 | 4.8 | 2.7 | −1.2 | 6.6 | −0.3 |
+| Serbia | 1.0 to 1.8 | 4.6 | −0.8 | 1.1 | 3.0 | −1.9 |
 
 Both tables come from `cargo run --release -p headless --example growth_table -- NZL SEED 11`, one file for each seed, and
 `python3 scripts/growth_table.py FILES`.
 
-One campaign of thirty years (seed 1, 31 instead of 11 in the command above) took the output of the world from 100 to 121 after ten years,
-152 after twenty and 184 after thirty (155 before these changes), and lost 0.1% in the worst year. Before the last small change to the opening the same seed lost 7% in
-year 26: for a quarter of a year the United States made a third less, with every post filled and inputs missing, and had it back within nine
-months. The code before these changes lost 11% in the same year. Such a shortage of inputs can still happen. Japan is the weak spot: its
-output is a quarter lower after thirty years.
+Three campaigns of thirty years (seeds 1, 2 and 3, 31 instead of 11 in the command above) took the output of the world from 100 to
+125 or 126 after ten years, 164 after twenty and 203 to 209 after thirty. The worst year of the three lost 0.3%. Before these changes seed 1
+reached 155 and lost 11% in its worst year. Japan is the weak spot: its output is 2% to 8% lower after thirty years. Single countries still jump: Iran
+lost a third to more than half of its output in one late year of two of the three campaigns and had most of it back a year later. Only 7% to 21% of its orders for shipping were met then, so its sea trade seems to have been cut off; which event did that has not been traced.
 
 Prices follow the plain rule of Victoria 3. A rule three times as steep left 0.9% of the orders without goods after ten years, the plain
 one 1.8%, with no price at the edge of its band. That is no failure, so the plain rule stays; with the later changes to wages and lending about 3% go without. Oil and gas are the
@@ -855,21 +858,23 @@ exception: a quarter more orders than offers takes them to the end of the band, 
 
 Known faults:
 
-- One refinery business in ten opens with a loss.
-- São Tomé and Príncipe jumps: it loses 11% to 15% in the second year, regains it within two more, and later moves by up
-  to a third in a single year. An economy of its size hangs on a few buildings.
-- China grows by 6% where it really grew by 10.6%. It puts a third of output into building, but its buildings earn 6% to 10% a year
-  against 11% to 21% in Vietnam and Indonesia, so each adds less. Play matters more for loss than for gain: over six years of one campaign (seed 1)
-  China grew by 5.2% a year under the computer, by 3.9% under a player who gave no orders, by 5.4% with good orders each quarter and by 1.7%
-  when state building was doubled until the Treasury was empty. With no state building and 100% duties it shrank by 5.2% a year.
-- Vietnam grows twice as fast as it did: its buildings earn about 15% a year, a third of output goes into building, and people keep coming
-  from small plots, so wages do not follow. Indonesia, Lesotho, Togo, Niger and Burkina Faso are too fast as well.
-- Equatorial Guinea shrinks, and Serbia, Qatar, Armenia, Tajikistan, Georgia and Cuba grow far too slowly.
-- Private building jumps in the first year, in Finland from 3% to 14% of output, and is back at 4% to 6% in the second.
+- Refineries earn little: within a year crude oil costs up to a tenth more and fuel a little less, and then businesses with about two
+  fifths of all sales lose 1% to 4% of what they sell. A rule that let every business make less as soon as it loses money brought
+  that to under a third, but made the price of crude oil swing twice as much, so it is not in the game.
+- São Tomé and Príncipe jumps: it loses 1% to 10% in the second year and made half as much again in a single year of one
+  campaign. An economy of its size hangs on a few buildings.
+- China grows by 7% where it really grew by 10.6%. It puts a third of output into building, but its buildings earn 6% to 8% a year
+  against 14% to 20% in Vietnam and Indonesia, so each adds less. Settings that speed China up further speed up the poorest countries as much, and they
+  are too fast already. Play matters more for loss than for gain: over six years of one campaign (seed 1)
+  China grew by 7.0% a year under the computer, by 5.5% under a player who gave no orders, by 6.4% with good orders each quarter and by 2.7%
+  when state building was doubled until the Treasury was empty. With no state building and 100% duties it shrank by 6.1% a year.
+- Vietnam grows by 9% where it really grew by 6.6%: its buildings earn about 15% a year, a third of output goes into building, and people keep coming
+  from small plots, so wages do not follow. Lesotho, Eritrea, Botswana, Jamaica, Haiti and Togo are far too fast as well.
+- Equatorial Guinea, Qatar, Azerbaijan, Tajikistan, Armenia, Kazakhstan, Serbia and Cuba grow far too slowly.
+- Building rises in the first year, in Finland from 21% to 25% of output, and is back at 23% in the second.
 - Countries that live from one mine are fragile: a strike of eight weeks in the one industry that exports costs Botswana 15% of a
   year's output, since strikes stop a whole group of goods in a whole country.
-- Buildings are used less in the first ten years ("use" above). Measured: the campaign opens with every post manned and everything sold;
-  within a year about 4% of posts stand empty and 2% to 5% of the goods find no buyer. After that it goes on only where everyone already
-  has work: the USA has 11% more posts after ten years but 1% more people in them, so 9% are empty. In China and India, where people
-  still come from work on their own account, 98% stay manned.
-- Over thirty years a government left to itself can take too much: Brazil's reaches almost half of output.
+- Buildings are used less in the first ten years ("use" above), by half a point a year in many rich countries, though 97% to 100% of posts stay
+  manned in the USA, China and India.
+- Over thirty years a government left to itself can take too much: in Hungary, Latvia, Lithuania, Croatia and Serbia it spends over half of output in
+  some campaigns.

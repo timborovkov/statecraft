@@ -50,25 +50,24 @@ def main() -> int:
         return 2
     runs = [read(path) for path in sys.argv[1:]]
     last = min(10, *(max(next(iter(run.values()))) for run in runs))
-    first = 0
     facts = json.loads((ROOT / "data/economy-2000.json").read_text())["countries"]
     real = {code: v["check"]["growth0010"] / 100 for code, v in facts.items()
             if "growth0010" in v.get("check", {})}
-    grew = {code: [yearly(run[code], first, last) for run in runs] for code in runs[0]}
+    grew = {code: [yearly(run[code], 0, last) for run in runs] for code in runs[0]}
     print(f"{len(runs)} campaigns, {last} years; growth in % a year\n")
     print("| Country | Game | Real | " + " | ".join(p.capitalize() for p in PARTS) + " |")
     print("|---|---|---|" + "---|" * len(PARTS))
     for code in (c for c in SHOWN if c in grew):
         parts = [
             statistics.mean(run[code][y]["account"][i] / 100
-                            for run in runs for y in range(first + 2, last + 1))
+                            for run in runs for y in range(2, last + 1))
             for i in range(1, 5)
         ]
         print(f"| {code} | {span(grew[code])} | {real.get(code, float('nan')):.1f} | "
               + " | ".join(f"{p:.1f}" for p in parts) + " |")
     print("\n| GDP a head | Countries | Game, median | Real, median | Lowest | Highest |\n|---|---|---|---|---|---|")
     known = [c for c in grew if c in real]
-    head = {c: runs[0][c][0]["gdp"] * 52 / 1 / max(runs[0][c][0]["people"], 1) for c in known}
+    head = {c: runs[0][c][0]["gdp"] * 52 / max(runs[0][c][0]["people"], 1) for c in known}
     for name, low, high in GROUPS:
         codes = [c for c in known if low <= head[c] < high]
         if not codes:
@@ -87,9 +86,12 @@ def main() -> int:
     show = lambda codes: ", ".join(f"{c} {mean[c]:.1f} ({real[c]:.1f})" for c in codes)
     print("Too slow:", show(worst[:12]))
     print("Too fast:", show(worst[::-1][:12]))
-    years = range(max(next(iter(runs[0].values()))) + 1)
-    world = [sum(run[y]["real"] for run in runs[0].values()) for y in years]
-    print("World output, % of the opening:", " ".join(f"{100 * w / world[0]:.0f}" for w in world))
+    for path, run in zip(sys.argv[1:], runs):
+        years = range(min(max(rows) for rows in run.values()) + 1)
+        world = [sum(rows[y]["real"] for rows in run.values()) for y in years]
+        worst_year = min(100 * b / a - 100 for a, b in zip(world, world[1:]))
+        print(f"World output in {path}, % of the opening:", " ".join(f"{100 * w / world[0]:.0f}" for w in world),
+              f"(worst year {worst_year:+.1f}%)")
     return 0
 
 
