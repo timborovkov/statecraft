@@ -73,7 +73,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 14 | A | Link events into storylines: a cause in the campaign, two or three turns, a climax, an aftermath | A player can retell what happened and why |
+| 14 | A | Link events into storylines: a cause in the campaign, two or three turns, a climax, an aftermath | A player can retell what happened and why. **Built** as [storylines](stories.md#storylines), which a policy or a lasting situation sets off in every country. Whether players do retell them is for a playtest |
 | 15 | A | Pick events by relevance: neighbours, allies, rivals, trade partners, own laws and earlier choices first | Britain hears from Paris, Washington and Dublin before Haiti. **Built** by [closeness](statecraft.md#your-desk): a sum of named ties decides who writes |
 | 16 | A | No card without a reason in its text: who is angry, about what, since when | Every card answers "why now?". **Built:** every letter, incident, vote, story and occasion has a [Why now](statecraft.md#your-desk). Disasters and epidemics tell their own cause |
 | 17 | B | Many more embassy incidents, in versions by region and relationship, and none twice within some years | Two campaigns do not share a cyclist |
