@@ -401,7 +401,7 @@ fn effect_text_at(content: &Content, country: &CountryId, effect: &Effect, grown
         // still counts, together with everything else.
         E::Income if effect.amount != 0 && share(effect.amount) == 0 => {
             let sign = if effect.amount < 0 { "−" } else { "+" };
-            format!("{sign}less than {} a year", money_text(1))
+            format!("{sign}{} a year at most", money_text(1))
         }
         E::Income => format!("{} a year", money(share(effect.amount))),
         E::PublicMood => format!("{v} lasting approval"),
