@@ -1,5 +1,6 @@
 //! Bonds, rates, ratings, the central bank, debt trouble, rescues, loans and wealth funds.
 use sim_core::*;
+use std::collections::BTreeMap;
 
 fn id(code: &str) -> CountryId {
     CountryId(code.into())
@@ -813,21 +814,28 @@ fn governments_look_after_their_money_for_three_years() {
     let content = Content::grand_strategy_world().unwrap();
     let mut world = World::new(&content, id("GBR"), 21).unwrap();
     let opening = world.clone();
-    run(&mut world, &content, 1095);
+    // The largest output each country reached: the figures appear once a year.
+    let mut largest = BTreeMap::new();
+    for days in [1, 364, 365, 365] {
+        run(&mut world, &content, days);
+        for who in world.countries.keys() {
+            let size = largest.entry(who.clone()).or_insert(0);
+            *size = world.gdp(&content, who).max(*size);
+        }
+    }
     let mut acted = 0;
     for (who, p) in &world.finance_state().unwrap().nations {
         // Nobody borrows more than it can carry. A falling currency makes loans in foreign
-        // money heavier, and a war shrinks the output they are measured by, without anybody
-        // borrowing. Both are left out here: such loans count at their opening value, and
-        // against the opening output where that was larger.
+        // money heavier, and a war or a crisis shrinks the output they are measured by,
+        // without anybody borrowing. Both are left out here: such loans count at their
+        // opening value, and against the largest output the country had on the way.
         let c = &world.countries[who];
         let abroad: i64 = (c.financing.iter().flat_map(|f| &f.instruments))
             .filter(|b| b.bond_terms().is_some_and(|(_, _, foreign, _)| foreign))
             .map(|b| b.outstanding.0)
             .sum();
         let owed = c.debt.0 - abroad + abroad * i64::from(p.currency_mark) / 10_000;
-        let size = world.gdp(&content, who).max(opening.gdp(&content, who));
-        let share = owed * 10_000 / size;
+        let share = owed * 10_000 / largest[who];
         let limit = (opening.debt_share(&content, who) + 1_500).max(10_000);
         assert!(share <= limit, "{}: {share}, at most {limit}", who.0);
         let old = opening.public_finance(who).unwrap();
