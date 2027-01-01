@@ -209,3 +209,43 @@ fn a_vote_against_an_admission_is_held_against_a_country_once() {
         }
     }
 }
+
+#[test]
+fn the_old_governments_instructions_do_not_bind_the_next_one() {
+    for (code, stand) in [("FRA", false), ("BRA", true), ("IND", false)] {
+        let (content, mut world) = campaign(code);
+        let (org, motion, them) = admission(&mut world, 40);
+        let order = if stand {
+            OrgOrder::Stand {
+                org,
+                motion,
+                support: false,
+            }
+        } else {
+            OrgOrder::Vote {
+                org,
+                motion,
+                ballot: Ballot::No,
+            }
+        };
+        ok(&mut world, &content, statecraft(order));
+        let o = st(&world).statecraft.orgs.get(org).unwrap();
+        let heir = world
+            .countries
+            .keys()
+            .find(|c| c.0 != code && **c != them && o.member(&c.0).is_some_and(OrgMember::full))
+            .unwrap()
+            .clone();
+        let take = StrategyAction::TakeOver { country: heir };
+        ok(&mut world, &content, take);
+        let o = st(&world).statecraft.orgs.get(org).unwrap();
+        let m = o.motion(motion).unwrap();
+        assert_eq!((m.ballot, m.stand), (None, None), "{code}");
+        let yes = OrgOrder::Vote {
+            org,
+            motion,
+            ballot: Ballot::Yes,
+        };
+        ok(&mut world, &content, statecraft(yes));
+    }
+}

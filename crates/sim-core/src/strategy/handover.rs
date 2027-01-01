@@ -112,6 +112,10 @@ impl World {
         (state.theatre.skirmishes.iter_mut()).for_each(|c| c.expires = day);
         state.theatre.offers.clear();
         (state.statecraft.offers.iter_mut()).for_each(|o| o.expires = day);
+        // Instructions to a delegation and words in public were this government's own.
+        for m in (state.statecraft.orgs.list.iter_mut()).flat_map(|o| &mut o.motions) {
+            (m.ballot, m.stand) = (None, None);
+        }
         self.expire_offers(content);
         self.expire_nuclear_matters(content);
         self.lapse_union_matters(content);
