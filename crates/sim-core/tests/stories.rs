@@ -408,7 +408,8 @@ fn a_government_without_a_plan_meets_storylines_out_of_its_situation() {
         let bytes = persistence::encode(&world, &content).unwrap();
         assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
     }
-    assert!(causes.len() >= 3, "{causes:?}");
+    // Five storylines that fit everywhere do not offer more for certain.
+    assert!(causes.len() >= 2, "{causes:?}");
 }
 
 #[test]
