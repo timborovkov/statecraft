@@ -57,7 +57,7 @@ impl World {
                 if left.is_none() {
                     let (influence, cash) = f.price();
                     q.influence = influence;
-                    q.cash = Money(self.bps(content, id, cash));
+                    q.cash = Money(-self.share_in_cash(content, id, -cash));
                 }
                 q.days = Some(left.unwrap_or(f.days));
                 rewards(&mut q.lines, f);
@@ -103,7 +103,7 @@ impl World {
                     .push("Starts by itself as soon as its turn comes".into());
                 q.lines.push(format!(
                     "Paid on that day: {influence} influence and {}",
-                    money_text(self.bps(content, id, cash))
+                    money_text(-self.share_in_cash(content, id, -cash))
                 ));
             }
             FocusOrder::Unqueue { focus } => {

@@ -237,7 +237,21 @@ pub fn money_text(amount: i64) -> String {
         format!("{sign}${v}M")
     }
 }
-fn signed(v: i64) -> String {
+/// A small gain or loss, given in thousands: `+$970K`, `−$2.4M`.
+fn thousands_text(amount: i64) -> String {
+    let sign = if amount < 0 { "−" } else { "+" };
+    let v = amount.unsigned_abs();
+    if v < 1000 {
+        format!("{sign}${v}K")
+    } else {
+        let tenths = (v + 50) / 100;
+        match tenths % 10 {
+            0 => format!("{sign}${}M", tenths / 10),
+            rest => format!("{sign}${}.{rest}M", tenths / 10),
+        }
+    }
+}
+pub(super) fn signed(v: i64) -> String {
     if v < 0 {
         format!("−{}", v.unsigned_abs())
     } else {
@@ -260,6 +274,10 @@ fn span_text(days: u32) -> String {
 pub(super) fn gdp(content: &Content, id: &CountryId) -> i64 {
     content.country(id).map_or(1, |d| d.gdp.units().max(1))
 }
+/// At least a million for whatever costs something.
+fn paid(sum: i64, amount: i32) -> i64 {
+    if amount < 0 { sum.min(-1) } else { sum }
+}
 pub(super) fn bps(content: &Content, id: &CountryId, amount: i32) -> i64 {
     gdp(content, id) * i64::from(amount) / 10_000
 }
@@ -281,6 +299,10 @@ impl World {
     }
     pub(super) fn bps(&self, content: &Content, id: &CountryId, amount: i32) -> i64 {
         self.gdp(content, id) * i64::from(amount) / 10_000
+    }
+    /// Cash for a share of output: what is given up is never nothing, however small the state.
+    pub(super) fn share_in_cash(&self, content: &Content, id: &CountryId, amount: i32) -> i64 {
+        paid(self.bps(content, id, amount), amount)
     }
     /// Economic scale of a government: the integer root of output in millions.
     pub(super) fn scale(&self, content: &Content, id: &CountryId) -> i64 {
@@ -382,7 +404,7 @@ fn effect_text_at(content: &Content, country: &CountryId, effect: &Effect, grown
         E::Administration => format!("{v} administration"),
         E::EnergyCapacity => format!("{v} energy capacity"),
         E::FoodCapacity => format!("{v} food capacity"),
-        E::Cash => money(share(effect.amount)),
+        E::Cash => money(paid(share(effect.amount), effect.amount)),
         E::Influence => format!("{v} influence"),
         E::Prestige => format!("{v} prestige"),
         E::Tension => format!("{v} world tension"),
@@ -397,7 +419,18 @@ fn effect_text_at(content: &Content, country: &CountryId, effect: &Effect, grown
             let a = effect.amount.unsigned_abs();
             format!("{sign}{}.{:02} influence a day", a / 100, a % 100)
         }
-        E::Income => format!("{} a year", money(share(effect.amount))),
+        E::Income => {
+            let sum = share(effect.amount);
+            // Below a few millions a whole number would say nothing, or the wrong thing.
+            let text = if sum.abs() < 10 {
+                let thousands =
+                    gdp(content, country) * i64::from(effect.amount) * grown / ECO_ONE / 10;
+                thousands_text(thousands)
+            } else {
+                money(sum)
+            };
+            format!("{text} a year")
+        }
         E::PublicMood => format!("{v} lasting approval"),
         E::Combat => format!("{v}% combat strength"),
         E::Procurement => {
@@ -880,6 +913,11 @@ impl World {
                     if *pact == Pact::Nonaggression && state.has_pact(actor, target, Pact::Alliance)
                     {
                         return Err(format!("{them} is already your ally."));
+                    }
+                    if *pact == Pact::Nonaggression
+                        && let Some(o) = self.sc().orgs.pledged(&actor.0, &target.0)
+                    {
+                        return Err(o.pledge_text(&them));
                     }
                     if *pact == Pact::Alliance
                         && (nation.overlord.is_some() || state.nations[target].overlord.is_some())
@@ -1398,6 +1436,9 @@ impl World {
         if state.has_pact(actor, target, Pact::Nonaggression) {
             return Err(format!("A non-aggression pact with {them} is in force."));
         }
+        if let Some(o) = state.statecraft.orgs.pledged(&actor.0, &target.0) {
+            return Err(o.pledge_text(&them));
+        }
         if let Some(until) = state
             .relation(actor, target)
             .and_then(|r| r.truce_until)
@@ -1828,8 +1869,15 @@ impl World {
                 .map(|p| self.trade_value(content, id, p))
                 .sum(),
         );
+        // Each is a share of output. Small states would lose every part below a million, so what
+        // is left over from one goes into the next, and the sum is right.
+        let output = self.gdp(content, id);
+        let whole = |sum: i64| (sum + 5_000).div_euclid(10_000);
+        let mut sum = 0;
         for m in n.modifiers.iter().filter(|m| m.kind == EffectKind::Income) {
-            push(&m.source, self.bps(content, id, m.amount));
+            let before = whole(sum);
+            sum += output * i64::from(m.amount);
+            push(&m.source, whole(sum) - before);
         }
         push(
             "Client tribute",

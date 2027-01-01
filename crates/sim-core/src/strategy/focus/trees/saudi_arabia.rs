@@ -76,8 +76,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Toward("IRN", 14), R::Heat(F::Gulf, -14), R::Talks(F::Gulf, 14), R::Embassy("IRN")]).lean(2),
         focus("sau_gulf_rival", WOR, "Containment of Iran", "shield", 120, "Support regional allies against Iranian influence, raising tension in the Gulf.").all(&["summit_circuit"]).not(&["sau_gulf_calm"])
             .gives(&[R::Rivalry("IRN"), R::Heat(F::Gulf, 10), R::Foothold("BHR", 14), R::Foothold("YEM", 10), R::Toward("USA", 8)]),
-        mission("sau_peninsula", WOR, "Arabian Leadership", "map", "Hold five Middle Eastern states in the sphere.").all(&["sau_2"])
-            .needs(&[C::Region("middle_east", 5)]).gives(&[R::Gain(E::Income, 6), R::Gain(E::InfluenceGain, 5), R::Region("middle_east", 4)]),
+        mission("sau_peninsula", WOR, "Arabian Leadership", "map", "Hold two Middle Eastern states in the sphere.").all(&["sau_2"])
+            .needs(&[C::Region("middle_east", 2)]).gives(&[R::Gain(E::Income, 6), R::Gain(E::InfluenceGain, 5), R::Region("middle_east", 4)]),
         focus("sau_look_east", WOR, "Asian Energy Partnerships", "globe", 160, "Build long-term oil and investment ties with China and India.").any(&["sau_high_price", "sau_gulf_calm", "sau_quiet_friend"]).needs(&[C::Finished(8)])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Treaty("CHN", D::Energy, D::Technology), R::Offer("IND", Pact::Trade), R::Toward("USA", -4)]),
         focus("sau_3", ARM, "Air Defence Procurement", "airplane", 160, "Buy advanced aircraft, training and support from the United States.").all(&["force_review"])

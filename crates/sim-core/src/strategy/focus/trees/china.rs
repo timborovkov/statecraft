@@ -329,10 +329,10 @@ const STRAIT_AND_WORLD: &[NationalFocus] = &[
         .needs(&[C::TradePartners(6)]).within(3000).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 4)]),
     focus("chn_poor_friends", WOR, "Friends among the Poor", "globe", 110, "The powers kept their distance. Doctors and railway workers go to those who ask.").lost(&["chn_m_partners"])
         .gives(&[R::Region("africa", 7), R::Gain(E::InfluenceGain, 5), R::Gain(E::Cash, -20)]),
-    mission("chn_m_circle", WOR, "Four Close Neighbours", "map", "Hold four smaller states in the sphere.").any(&["chn_m_partners", "chn_poor_friends"])
-        .needs(&[C::Sphere(4)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 3)]),
-    mission("chn_silk_friends", WOR, "Trade Route Partners", "map", "Hold eight smaller states in the sphere and finish the great routes.").all(&["chn_m_circle", "chn_silk_road"])
-        .needs(&[C::Sphere(8)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 6)]),
+    mission("chn_m_circle", WOR, "Two Close Neighbours", "map", "Hold two smaller states in the sphere.").any(&["chn_m_partners", "chn_poor_friends"])
+        .needs(&[C::Sphere(2)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 3)]),
+    mission("chn_silk_friends", WOR, "Trade Route Partners", "map", "Hold three smaller states in the sphere, or seven trade agreements.").all(&["chn_m_circle", "chn_silk_road"])
+        .needs(&[C::Any(&[C::Sphere(3), C::TradePartners(7)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::InfluenceGain, 6)]),
 ];
 
 #[rustfmt::skip]

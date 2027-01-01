@@ -68,6 +68,7 @@ impl World {
         if day % 30 == 12 {
             for id in &ids {
                 if id != &self.player && !self.cabinet_rests(content, id) {
+                    self.ai_call_player(content, id);
                     self.ai_strategy_turn(content, id);
                     self.politics_ai(content, id);
                     self.industry_ai(content, id);
@@ -108,6 +109,7 @@ impl World {
         if day.is_multiple_of(30) {
             self.review_achievements(content);
         }
+        self.drop_needless_pacts();
         Ok(())
     }
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
@@ -253,6 +255,7 @@ impl World {
     }
     pub(super) fn open_decision(&mut self, content: &Content, event: &StrategyEvent) {
         let day = self.day;
+        let cause = self.occasion_reason(content, &event.id);
         let state = self.st_mut();
         let id = state.allocate();
         state.decisions.push(PendingDecision {
@@ -260,6 +263,7 @@ impl World {
             event: event.id.clone(),
             day,
             expires: CampaignDay::new(day.units() + DECISION_DAYS),
+            cause,
         });
         state.event_history.insert(event.id.clone(), day);
         self.note_card();

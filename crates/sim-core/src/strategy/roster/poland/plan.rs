@@ -41,8 +41,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Project("motorway_ring"), R::Tech("container_logistics"), R::Gain(E::Income, 5), R::Gain(E::Cash, -30)]).lean(8),
         focus("pol_aircraft", ECO, "Aviation Valley", "airplane", 170, "Support aircraft and component makers in the south-east.").any(&["pol_zones", "pol_motorway"])
             .gives(&[R::Site("aircraft_works", P::Usual, 25), R::Site("electronics_works", P::Usual, 25), R::Tech("computer_aided_design")]),
-        mission("pol_sofa", ECO, "Furniture Export Drive", "house", "Sell more consumer goods than you buy, with an industry level of twenty-six.").all(&["export_offensive"])
-            .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 26)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
+        mission("pol_sofa", ECO, "Furniture Export Drive", "house", "Sell more consumer goods than you buy, with an industry level of twenty-five.").all(&["export_offensive"])
+            .needs(&[C::Exports(Good::Consumer), C::Industry(Good::Consumer, 25)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 3)]),
 
         focus("pol_jobs", SOC, "Reduce Unemployment", "briefcase", 150, "Fund job programmes while one worker in seven is without work.").all(&["social_contract"])
             .gives(&[R::EndSpirit("pol_queue"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -22), R::Unrest(-4)]).lean(12),
@@ -90,8 +90,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("BLR", 14), R::Toward("RUS", -6), R::Gain(E::Covert, 6)]),
         focus("pol_advocate", WOR, "Support Ukraine in Europe", "gavel", 140, "Argue in Brussels for closer ties between Ukraine and the European Union.").any(&["pol_full_speed", "pol_hard_bargain", "pol_radio_minsk"])
             .gives(&[R::Toward("UKR", 10), R::Offer("UKR", Pact::Trade), R::Toward("RUS", -4), R::Gain(E::InfluenceGain, 4)]).lean(6),
-        mission("pol_four_crowns", WOR, "Leader of Central Europe", "crown_simple", "Hold three states of Europe in the sphere.").all(&["summit_circuit"])
-            .needs(&[C::Region("europe", 3)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 5), R::Region("europe", 3)]),
+        mission("pol_four_crowns", WOR, "Leader of Central Europe", "crown_simple", "Hold two states of Europe in the sphere, or four trade agreements.").all(&["summit_circuit"])
+            .needs(&[C::Any(&[C::Region("europe", 2), C::TradePartners(4)])]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Prestige, 5), R::Region("europe", 3)]),
 
         focus("pol_professionals", ARM, "End Conscription", "t_shirt", 150, "Replace compulsory service with a smaller force of professional soldiers.").all(&["force_review"]).not(&["pol_reserve"])
             .gives(&[R::Law(S::VolunteerArmy), R::Gain(E::Combat, 4), R::Gain(E::Army, -4), R::Gain(E::Approval, 3)]).lean(5),
@@ -127,7 +127,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::Law(S::IndependentCourts), R::Legitimacy(7), R::Toward("DEU", 4), R::Party(-5)]).lean(6),
         focus("pol_robes_bend", STA, "Replace Senior Judges", "gavel", 90, "Retire independent judges early and appoint loyal ones, against European criticism.").any(&["pol_warsaw_hand", "pol_pulpit"]).not(&["pol_robes_stand"]).needs(&[C::Finished(19)])
             .gives(&[R::Law(S::LoyalCourts), R::Gain(E::Administration, 4), R::Legitimacy(-7), R::Toward("DEU", -6), R::Toward("FRA", -6), R::Cohesion(-6)]).lean(-14),
-        focus("pol_flank", ARM, "Defend the Eastern Flank", "shield_chevron", 180, "Strengthen forces along the narrow land link between Poland and Lithuania.").any(&["pol_fighters", "pol_battalion"]).needs(&[C::TensionAbove(30)])
+        focus("pol_flank", ARM, "Defend the Eastern Flank", "shield_chevron", 180, "Strengthen forces along the narrow land link between Poland and Lithuania.").any(&["pol_fighters", "pol_battalion"]).needs(&[C::Any(&[C::TensionAbove(30), C::Hot(F::Balkans, 60)])])
             .gives(&[R::Gain(E::Army, 9), R::Tech("early_warning_radar"), R::Foothold("LTU", 8), R::Foothold("EST", 5), R::Gain(E::Cash, -30)]).lean(8),
         focus("pol_chimneys", ECO, "Clean Air Programme", "wind", 160, "Replace old coal stoves and build wind farms to reduce winter smog.").any(&["pol_retrain", "pol_clinic"]).needs(&[C::Finished(20)])
             .gives(&[R::Law(S::CleanAir), R::Tech("wind_farms"), R::Gain(E::PublicMood, 1), R::Group(G::Labour, -4)]),

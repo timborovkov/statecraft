@@ -681,6 +681,15 @@ fn trial_brief(government: &str) -> FocusBrief {
         ("fuel_goal", "1"),
         ("meat_goal", "1"),
         ("machine_tools_goal", "1"),
+        ("fuel_home_goal", "10"),
+        ("meat_home_goal", "90"),
+        ("machine_tools_home_goal", "10"),
+        ("mine_goal", "40"),
+        ("debt_goal", "60"),
+        ("thaw_goal", "5"),
+        ("idle_goal", "10"),
+        ("fields_goal", "50"),
+        ("taught_goal", "40"),
     ];
     let words = words.map(|(k, w)| (k.to_string(), w.to_string()));
     FocusBrief::new(vec![government.into(), "trial_mines".into()], words.into())
@@ -887,6 +896,47 @@ fn skeleton(plan: &FocusPlan) -> Vec<String> {
     marks
 }
 
+/// One vocabulary for all 174 countries: a kind of condition or reward that only one of them
+/// could ever use would be a rule for that country in disguise.
+#[test]
+fn every_kind_of_condition_and_reward_serves_several_countries() {
+    fn kinds(c: &FocusCondition, out: &mut BTreeSet<String>) {
+        out.insert(kind(c));
+        if let FocusCondition::Any(list) = c {
+            list.iter().for_each(|c| kinds(c, out));
+        }
+    }
+    fn kind(x: &impl std::fmt::Debug) -> String {
+        let text = format!("{x:?}");
+        let end = text.find(['(', ' ']).unwrap_or(text.len());
+        text[..end].to_string()
+    }
+    let mut users: BTreeMap<String, BTreeSet<CountryId>> = BTreeMap::new();
+    let mut countries = BTreeSet::new();
+    for (id, plan) in own_plans().chain(part_plans()) {
+        let mut used = BTreeSet::new();
+        for f in &plan.focuses {
+            f.open
+                .iter()
+                .chain(f.needs)
+                .for_each(|c| kinds(c, &mut used));
+        }
+        for s in plan.tree.all_spirits() {
+            if let FocusSpiritEnd::While(c) = &s.end {
+                kinds(c, &mut used);
+            }
+        }
+        used.extend(every_reward(plan).iter().map(|(_, r)| kind(r)));
+        for k in used {
+            users.entry(k).or_default().insert(id.clone());
+        }
+        countries.insert(id);
+    }
+    assert_eq!(countries.len(), 174);
+    let alone: Vec<_> = users.iter().filter(|(_, l)| l.len() < 2).collect();
+    assert!(alone.is_empty(), "written for one country only: {alone:?}");
+}
+
 #[test]
 fn no_two_plans_have_the_same_skeleton() {
     let mut shapes: BTreeMap<Vec<String>, CountryId> = BTreeMap::new();
@@ -951,6 +1001,10 @@ fn every_frame_fits_its_tree_and_brings_a_chain_of_missions() {
             .chain
             .iter()
             .flat_map(|f| f.needs)
+            .flat_map(|c| match c {
+                FocusCondition::Any(ways) => ways.iter(),
+                one => std::slice::from_ref(one).iter(),
+            })
             .filter(|c| matches!(c, FocusCondition::Sells(..) | FocusCondition::Makes(..)));
         assert!(goods.count() >= 2, "{id:?}");
         for f in frame.chain.iter().filter(|f| f.is_mission()) {

@@ -47,7 +47,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Site("metal_mine", P::Usual, 25), R::Treaty("CHN", D::Energy, D::Investment), R::Gain(E::Income, 6)]),
         focus("prk_field_house", ECO, "Family Farming Plots", "plant", 140, "Let farm families keep part of the harvest to encourage production.").any(&["prk_grandmothers", "prk_zone"])
             .gives(&[R::Gain(E::FoodCapacity, 6), R::Group(G::Farmers, 10), R::Wing(Wing::Reform, 7)]),
-        focus("prk_electric_night", ECO, "Power Station Repairs", "lightning", 170, "Repair the grid and build new capacity to reduce blackouts.").all(&["energy_security"])
+        focus("prk_electric_night", ECO, "Power Station Repairs", "lightning", 170, "Repair the grid and build new capacity to reduce blackouts.").all(&["energy_security"]).needs(&[C::Any(&[C::EnergyBelow(85), C::Finished(8)])])
             .gives(&[R::Gain(E::EnergyCapacity, 7), R::Tech("combined_cycle"), R::Gain(E::PublicMood, 1)]),
         focus("prk_special_provinces", ECO, "Special Economic Zones", "map", 200, "Offer foreign companies tax relief in selected coastal and border areas.").any(&["prk_zone", "prk_field_house"]).needs(&[C::Finished(16)])
             .gives(&[R::Site("textile_mill", P::Usual, 25), R::Site("port", P::Coast, 15), R::Offer("CHN", Pact::Trade), R::Offer("RUS", Pact::Trade)]),
@@ -73,8 +73,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Toward("JPN", 16), R::Infamy(-6), R::Group(G::Security, -6), R::Embassy("JPN")]),
         focus("prk_singapore", WOR, "Summit with Washington", "chats", 170, "Hold direct leader-level talks with the United States on security and relations.").any(&["prk_2", "prk_brink"]).needs(&[C::Friend("USA", -50)])
             .gives(&[R::Toward("USA", 22), R::Talks(F::Korea, 18), R::Gain(E::Prestige, 8), R::Embassy("USA")]),
-        mission("prk_peace_treaty", WOR, "Korean Peace Settlement", "dove", "See the Korean dispute cool below twenty-five, or settled.").any(&["prk_2", "prk_singapore"])
-            .needs(&[C::Quiet(F::Korea, 25)]).gives(&[R::Gain(E::Procurement, 12), R::Gain(E::PublicMood, 2), R::Gain(E::Prestige, 10)]),
+        mission("prk_peace_treaty", WOR, "Korean Peace Settlement", "dove", "See the Korean dispute cool below thirty, or settled.").any(&["prk_2", "prk_singapore"])
+            .needs(&[C::Quiet(F::Korea, 30)]).gives(&[R::Gain(E::Procurement, 12), R::Gain(E::PublicMood, 2), R::Gain(E::Prestige, 10)]),
         mission("prk_no_embargo", WOR, "End of Sanctions", "boat", "Live without sanctions from any power.").any(&["prk_singapore", "prk_abducted"])
             .needs(&[C::NoSanctions]).gives(&[R::Gain(E::Income, 12), R::Site("textile_mill", P::Usual, 25), R::Gain(E::Approval, 5)]),
         focus("prk_railway", WOR, "Inter-Korean Railway", "train", 190, "Reconnect railways across the demilitarised zone and open transit to Russia.").all(&["prk_2"]).needs(&[C::Friend("KOR", -30)])

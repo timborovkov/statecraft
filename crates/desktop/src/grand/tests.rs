@@ -382,8 +382,27 @@ fn popups_show_the_story_and_can_be_set_aside() {
     run(press(later, true));
     run(press(later, false));
     let next = texts(&run(vec![]));
-    assert!(next.iter().any(|(t, _)| t == "Whales in the Exercise Area"));
-    assert!(decisions::blocking(&ctx, &content, &world));
+    let whales = |list: &[(String, egui::Rect)]| {
+        list.iter().any(|(t, _)| t == "Whales in the Exercise Area")
+    };
+    // A curiosity waits in the tray, with an alert, until the player opens it.
+    assert!(!whales(&next));
+    let mut calm = world.clone();
+    calm.strategy.as_mut().unwrap().proposals.clear();
+    assert!(!decisions::blocking(&ctx, &content, &calm));
+    let papers = decisions::tray(&content, &calm);
+    assert_eq!(papers.len(), 1);
+    assert_eq!(papers[0].title, "Whales in the Exercise Area");
+    assert!(
+        alerts::alerts(&content, &calm)
+            .iter()
+            .any(|a| a.target == alerts::AlertTarget::Tray)
+    );
+    decisions::open_tray(&ctx, &content, &calm);
+    assert!(decisions::blocking(&ctx, &content, &calm));
+    let opened = texts(&run(vec![]));
+    assert!(whales(&opened));
+    assert!(opened.iter().any(|(t, _)| t == "Why now"));
     decisions::reopen(&ctx);
     let again = texts(&run(vec![]));
     assert!(
@@ -747,7 +766,7 @@ fn tidy(plan: &FocusPlan) -> focus_tree::Layout {
     }
     table
 }
-/// A tree of a hundred and fifty focuses, from the focuses of three countries.
+/// A tree of a hundred and fifty focuses, from the focuses of four countries.
 fn large_plan() -> FocusPlan {
     let small = |t: &&FocusTree| !focus_plan(&id(t.country)).unwrap().is_large();
     let trees: Vec<_> = focus_trees().iter().filter(small).take(4).collect();
@@ -869,6 +888,38 @@ fn the_focus_tree_fits_every_screen_and_takes_orders() {
         }
         assert_eq!(world.hash(), before);
     }
+}
+#[test]
+fn a_focus_promises_money_in_the_currency_it_is_paid_in() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = World::new(&content, id("GBR"), 1).unwrap();
+    let plan = focus_plan(&world.player).unwrap();
+    let ctx = context();
+    let mut table = focus_tree::FocusTable::default();
+    theme::count_in(Some(world.money_unit(&world.player)));
+    let (mut pounds, mut dollars) = (0, vec![]);
+    for f in &plan.focuses {
+        table.show_at(Some(f.id));
+        for _ in 0..2 {
+            let shown = crate::testing::frame(&ctx, input(1600.0, 1400.0, vec![]), |_ui| {
+                table.show(&ctx, &content, &world);
+            });
+            let words = texts(&shown);
+            pounds += words
+                .iter()
+                .filter(|(t, _)| t.contains('£') && t.contains("a year"))
+                .count();
+            dollars.extend(
+                words
+                    .into_iter()
+                    .map(|w| w.0)
+                    .filter(|t| left_in_dollars(t)),
+            );
+        }
+    }
+    theme::count_in(None);
+    assert!(dollars.is_empty(), "{dollars:?}");
+    assert!(pounds > 0, "no focus of Britain promises money");
 }
 #[test]
 fn a_letter_shows_both_answers_and_what_they_do() {

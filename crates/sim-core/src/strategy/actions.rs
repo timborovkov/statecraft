@@ -95,7 +95,7 @@ impl World {
                     self.nation_mut(id).capacity_changes.push(change);
                 }
                 E::Cash => {
-                    let amount = self.bps(content, id, v);
+                    let amount = self.share_in_cash(content, id, v);
                     if amount >= 0 {
                         self.strategy_receive(id, amount, source);
                     } else {
@@ -167,6 +167,9 @@ impl World {
         }
     }
     pub(super) fn sign_pact(&mut self, x: &CountryId, y: &CountryId, pact: Pact) {
+        if pact == Pact::Nonaggression && self.sc().orgs.pledged(&x.0, &y.0).is_some() {
+            return;
+        }
         let r = self.st_mut().relation_mut(x, y);
         if !r.pacts.contains(&pact) {
             r.pacts.push(pact);
@@ -637,6 +640,8 @@ impl World {
                 let state = self.st();
                 if state.at_war(&id, &p.from)
                     || state.has_pact(&id, &p.from, Pact::Sanctions)
+                    || pact == Pact::Nonaggression
+                        && state.statecraft.orgs.pledged(&id.0, &p.from.0).is_some()
                     || pact == Pact::Alliance
                         && (state.nations[&id].overlord.is_some()
                             || state.nations[&p.from].overlord.is_some())

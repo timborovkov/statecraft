@@ -120,7 +120,11 @@ pub(super) fn base_tree(id: &super::CountryId) -> Option<&'static FocusTree> {
     let own = |code: &str| focus_trees().iter().any(|t| t.country == code);
     let plans = || world_plans().iter().filter(|p| !own(p.code));
     let trees = TREES.get_or_init(|| plans().map(common::base).collect());
-    trees.iter().find(|t| t.country == id.0)
+    let known = trees.iter().find(|t| t.country == id.0);
+    known.or_else(|| {
+        static NEWBORN: std::sync::OnceLock<FocusTree> = std::sync::OnceLock::new();
+        Some(NEWBORN.get_or_init(common::newborn))
+    })
 }
 /// The shared plan that campaigns from before the parts still play, as it reads in each country
 /// built from the tables that has none of its own.

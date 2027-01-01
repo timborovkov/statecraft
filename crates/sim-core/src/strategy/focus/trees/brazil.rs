@@ -48,8 +48,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::OpenTrade), R::Gain(E::Income, 12), R::Group(G::Labour, -7), R::Group(G::Business, 6)]),
         focus("bra_salt_fund", ECO, "Oil Education Fund", "vault", 170, "Save offshore oil income for schools and research.").all(&["bra_3"]).needs(&[C::Finished(13)])
             .gives(&[R::Spirit("bra_salt"), R::Gain(E::Research, 3)]),
-        mission("bra_breadbasket", ECO, "Grain and Oil Exports", "package", "Sell more grain and oil than you buy.").any(&["bra_agribusiness", "bra_land", "bra_3"])
-            .needs(&[C::Exports(Good::Grain), C::Exports(Good::Oil)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 4)]),
+        mission("bra_breadbasket", ECO, "Grain and Oil Exports", "package", "Sell more grain than you buy, and pump seven tenths of the oil the country uses.").any(&["bra_agribusiness", "bra_land", "bra_3"])
+            .needs(&[C::Exports(Good::Grain), C::Makes("oil", 70)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 4)]),
         focus("bra_forest", ECO, "Amazon Protection", "tree", 160, "Enforce limits on clearing with satellites and rangers, over farmers' objections.").all(&["listening_posts"]).not(&["bra_frontier"])
             .gives(&[R::Law(S::CleanAir), R::World(5), R::Gain(E::Prestige, 6), R::Group(G::Farmers, -5), R::Spirit("bra_green_giant")]).lean(5),
         focus("bra_frontier", ECO, "Amazon Roads and Mining", "truck", 140, "Open the forest to roads and mines, raising income and deforestation.").all(&["listening_posts"]).not(&["bra_forest"])

@@ -84,8 +84,8 @@ pub(super) const LIST: [FocusModule; 12] = [
             .gives(&[R::Loyalty(6), R::Unrest(-4), R::Group(G::Faith, -5), R::Group(G::Civic, -3)]),
         focus("me_channel", WOR, "News for a Whole Region", "television", 150, "A news channel from {capital} says what others leave out. Ambassadors are called in.").any(&["me_host", "me_bases"])
             .gives(&[R::Gain(E::InfluenceGain, 15), R::Region("@region", 5), R::Toward("@next", -8), R::Letter("me_minister", 400)]),
-        mission("me_calm", WOR, "A Summer Without Crisis", "peace", "World tension stays below thirty and the country is at peace.").any(&["me_host", "me_bases"])
-            .needs(&[C::TensionBelow(30), C::Peace]).within(1800).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
+        mission("me_calm", WOR, "A Summer Without Crisis", "peace", "World tension stays below thirty, the country is at peace, and the people approve: forty-five of a hundred.").any(&["me_host", "me_bases"])
+            .needs(&[C::TensionBelow(30), C::Peace, C::Approval(45)]).within(1800).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
     ], &[letter("me_minister", "{next_name} Protests Against a Broadcast", "A report has angered the government next door. It asks for an apology and for the journalist.", &[
         ("Apologise", &[R::Toward("@next", 12), R::Gain(E::Prestige, -2), R::Group(G::Civic, -5)]),
         ("Stand by the report", &[R::Toward("@next", -10), R::Gain(E::Prestige, 4), R::Group(G::Civic, 5)]),
@@ -118,8 +118,8 @@ pub(super) const LIST: [FocusModule; 12] = [
             .gives(&[R::Toward("@near", 8), R::Unrest(-5), R::Region("europe", 3), R::Gain(E::Approval, -4)]).lean(4),
         focus("ee_seasonal", SOC, "Those Who Left for Work", "envelope", 120, "Offices abroad help citizens with contracts. Whole villages follow.").any(&["ee_west", "ee_between"])
             .gives(&[R::Gain(E::Income, 8), R::Gain(E::Approval, 3), R::Group(G::Professionals, -7)]),
-        mission("ee_anchor", WOR, "Firm Ground", "anchor", "Four trade agreements, and {near_name} is a friend.").all(&["ee_corridor"])
-            .needs(&[C::TradePartners(4), C::Friend("@near", 35)]).within(2500).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),
+        mission("ee_anchor", WOR, "Firm Ground", "anchor", "Four trade agreements. {near_name} is a friend, or no single power sells more than half of the gas.").all(&["ee_corridor"])
+            .needs(&[C::TradePartners(4), C::Any(&[C::Friend("@near", 35), C::ReliesBelow(Good::Gas, 50)])]).within(2500).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),
         focus("ee_waiting", STA, "The Waiting Room", "hourglass", 110, "The doors stay half open. A smaller programme for own strength replaces the great promise.").lost(&["ee_anchor"])
             .gives(&[R::Gain(E::Administration, 4), R::Gain(E::Income, 5), R::Legitimacy(-3)]).lean(8),
     ], &[]),

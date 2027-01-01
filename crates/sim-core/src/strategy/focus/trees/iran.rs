@@ -40,7 +40,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::OpenBallot), R::Legitimacy(10), R::Toward("USA", 14), R::Toward("GBR", 8), R::Spirit("irn_open_garden")]).lean(14),
         focus("irn_peacock", STA, "Secular Strongman Rule", "siren", 80, "Remove clerics from government and schools while keeping power in unelected hands.").open(&[C::Rule(&[Regime::Military, Regime::Personalist, Regime::AbsoluteMonarchy, Regime::SingleParty])])
             .gives(&[R::Law(S::NationalSchools), R::Group(G::Faith, -12), R::Loyalty(8), R::Unrest(4)]),
-        focus("irn_2", ECO, "Resistance Economy", "factory", 150, "Replace imports with domestic machinery and medicines to withstand sanctions.").all(&["growth_compact"]).not(&["irn_foreign_money"])
+        focus("irn_2", ECO, "Resistance Economy", "factory", 150, "Replace imports with domestic machinery and medicines to withstand sanctions.").all(&["growth_compact"]).not(&["irn_foreign_money"]).needs(&[C::Any(&[C::Sanctioned, C::TensionAbove(35), C::Finished(12)])])
             .gives(&[R::Spirit("irn_resist"), R::Law(S::SelfReliance), R::Site("machine_works", P::Usual, 25), R::Site("medicine_works", P::Usual, 25)]).lean(4),
         focus("irn_foreign_money", ECO, "Foreign Energy Contracts", "signature", 140, "Invite European companies to invest under negotiated contracts, despite hardline objections.").all(&["growth_compact"]).not(&["irn_2"])
             .gives(&[R::Law(S::ManagedTrade), R::Offer("DEU", Pact::Trade), R::Offer("FRA", Pact::Trade), R::Gain(E::Income, 8), R::Loyalty(-4)]),
@@ -76,8 +76,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Toward("SAU", 16), R::Talks(F::Gulf, 16), R::Heat(F::Gulf, -8), R::Embassy("SAU")]),
         focus("irn_look_east", WOR, "Look East Policy", "globe", 160, "Expand trade and arms ties with China, Russia and India.").any(&["irn_3", "irn_2"])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Treaty("RUS", D::Trade, D::Arms), R::Toward("IND", 6)]).lean(4),
-        mission("irn_crescent", WOR, "Regional Influence Network", "map", "Hold three Middle Eastern states in the sphere.").any(&["irn_3", "irn_riyadh"])
-            .needs(&[C::Region("middle_east", 3)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Covert, 8)]),
+        mission("irn_crescent", WOR, "Regional Influence Network", "map", "Hold two Middle Eastern states in the sphere.").any(&["irn_3", "irn_riyadh"])
+            .needs(&[C::Region("middle_east", 2)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Covert, 8)]),
         focus("irn_missiles", ARM, "Ballistic Missile Force", "rocket", 150, "Build missiles to compensate for an ageing air force.").all(&["force_review"])
             .gives(&[R::Gain(E::Combat, 4), R::Site("missile_works", P::Usual, 25), R::Heat(F::Gulf, 6), R::Doctrine(Doctrine::Firepower)]).lean(8),
         focus("irn_small_boats", ARM, "Fast Attack Boats", "boat", 130, "Use small armed boats to threaten shipping in the Strait of Hormuz.").all(&["irn_missiles"]).not(&["irn_regulars"])

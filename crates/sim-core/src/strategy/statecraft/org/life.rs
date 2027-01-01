@@ -193,6 +193,23 @@ impl World {
         parts.retain(|p| p.1 != 0);
         parts
     }
+    /// Members of a defence treaty or of the European Union have already promised not to
+    /// fight each other, so an older non-aggression pact between them lapses. A pair comes
+    /// to share such a promise in many ways: a country joins, an organisation comes into
+    /// force or gains the clause, a suspension or an exception ends. So this runs after
+    /// every day and after every order of the player instead of in each of those places.
+    pub(crate) fn drop_needless_pacts(&mut self) {
+        let held = |r: &Relation| r.pacts.contains(&Pact::Nonaggression);
+        let orgs = &self.sc().orgs;
+        let lapsed: Vec<(CountryId, CountryId)> = (self.st().relations.iter())
+            .filter(|r| held(r) && orgs.pledged(&r.a.0, &r.b.0).is_some())
+            .map(|r| (r.a.clone(), r.b.clone()))
+            .collect();
+        for (a, b) in lapsed {
+            let r = self.st_mut().relation_mut(&a, &b);
+            r.pacts.retain(|p| *p != Pact::Nonaggression);
+        }
+    }
     pub(in super::super) fn org_monthly(&mut self, content: &Content) {
         self.org_follow_federations();
         let mut fallen = vec![];

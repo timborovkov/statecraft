@@ -20,6 +20,9 @@ mod ai;
 mod checks;
 mod choose;
 mod conditions;
+mod folk;
+mod further;
+mod ground;
 mod modules;
 mod orders;
 #[cfg(test)]
@@ -35,6 +38,7 @@ mod trial;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use folk::*;
 pub use modules::*;
 pub use rewards::*;
 pub use state_plan::*;

@@ -90,6 +90,9 @@ pub enum FocusCondition {
     Missed(StateAim),
     /// Another power refuses to sell a group of goods here.
     Refused(Good),
+    /// A figure about the people at or above, or at or below, so many percent.
+    Folk(FocusFolk, i64),
+    FolkBelow(FocusFolk, i64),
     Any(&'static [FocusCondition]),
 }
 /// A condition as it stands today.
@@ -316,7 +319,7 @@ impl World {
             C::UnrestAbove(n) => least(politics.unrest.into(), *n, "Unrest".into()),
             C::Prestige(n) => least(nation.prestige.into(), *n, "Prestige".into()),
             C::DebtBelow(n) => most(
-                self.countries[id].debt.0 * 100 / self.gdp(content, id).max(1),
+                self.focus_debt(content, id),
                 *n,
                 "Public debt, % of GDP, below".into(),
             ),
@@ -405,15 +408,11 @@ impl World {
                 "Sanctions against you".into(),
             ),
             C::Finished(n) => least(nation.completed.len() as i64, *n, "Finished focuses".into()),
-            C::Makes(good, n) => {
-                let r = self.focus_good(id, good);
-                let now = r.made() * 100 / r.used().max(1);
-                least(
-                    now,
-                    *n,
-                    format!("Made at home, % of the {} used", good_name(good)),
-                )
-            }
+            C::Makes(good, n) => least(
+                self.focus_home_share(id, good),
+                *n,
+                format!("Made at home, % of the {} used", good_name(good)),
+            ),
             C::Buys(good, n) => {
                 let r = self.focus_good(id, good);
                 let now = r.imports * 100 / r.used().max(1);
@@ -431,6 +430,15 @@ impl World {
                     format!("Share of {} in all exports, %", good_name(good)),
                 )
             }
+            C::Folk(what, n) => least(self.focus_folk_share(id, *what), *n, what.label().into()),
+            C::FolkBelow(what, n) => {
+                let now = self.focus_folk_share(id, *what);
+                FocusCheck {
+                    text: format!("{}, at most", what.label()),
+                    met: now <= *n,
+                    progress: Some((now, *n)),
+                }
+            }
             C::Relies(group, n) => {
                 let (share, seller) = self.focus_seller(content, id, *group);
                 least(share, *n, seller_text(content, *group, seller, false))
@@ -438,18 +446,6 @@ impl World {
             C::ReliesBelow(group, n) => {
                 let (share, seller) = self.focus_seller(content, id, *group);
                 most(share, *n, seller_text(content, *group, seller, true))
-            }
-            C::Runs(kind, n) => {
-                let at = eco_table().kind(kind);
-                let staff: i64 = (state.economy.places_of(&id.0))
-                    .filter_map(|p| p.building(at?))
-                    .map(|b| b.staff)
-                    .sum();
-                least(
-                    staff / 1000,
-                    *n,
-                    format!("Thousands at work in {}", kind_name(kind)),
-                )
             }
             C::PlansEconomy => yes(self.plans_economy(id), "The state plans the economy".into()),
             C::Met(aim, n) => {
@@ -478,6 +474,11 @@ impl World {
                     format!("{who} refuses to sell you {}", good.lower()),
                 )
             }
+            C::Runs(kind, n) => least(
+                self.focus_staff(id, kind),
+                *n,
+                format!("Thousands at work in {}", kind_name(kind)),
+            ),
             C::Any(list) => {
                 let checks: Vec<_> = list
                     .iter()
@@ -530,6 +531,24 @@ impl World {
             .good(good)
             .map(|g| self.st().economy.good_report(&id.0, g))
             .unwrap_or_default()
+    }
+    /// Public debt in percent of a year's output.
+    pub(super) fn focus_debt(&self, content: &Content, id: &CountryId) -> i64 {
+        self.countries[id].debt.0 * 100 / self.gdp(content, id).max(1)
+    }
+    /// What a country makes of a good, in percent of what it uses.
+    pub(super) fn focus_home_share(&self, id: &CountryId, good: &str) -> i64 {
+        let r = self.focus_good(id, good);
+        r.made() * 100 / r.used().max(1)
+    }
+    /// Thousands of people at work in a kind of building.
+    pub(super) fn focus_staff(&self, id: &CountryId, kind: &str) -> i64 {
+        let at = eco_table().kind(kind);
+        (self.st().economy.places_of(&id.0))
+            .filter_map(|p| p.building(at?))
+            .map(|b| b.staff)
+            .sum::<i64>()
+            / 1000
     }
     /// Percent of the value of all exports that one good makes up.
     pub(super) fn focus_export_share(&self, id: &CountryId, good: &str) -> i64 {

@@ -3,7 +3,10 @@
 //! `REACH_PLAY=1 cargo test --release -p sim-core --lib how_far -- --ignored --nocapture`
 //!
 //! plays every country towards its missions for fifteen years at once and prints one line for
-//! each condition that was never met. Without `REACH_PLAY` governments do as they please.
+//! each condition: how far it was from its goal at first and at best, and one for each tree:
+//! how much of it was finished. Without `REACH_PLAY` governments do as they please.
+//! `REACH_SAVE=file` keeps the campaign, which the game can open; `REACH_PLAYER`, `REACH_SEED`
+//! and `REACH_YEARS` change it.
 use super::*;
 use std::collections::BTreeMap;
 
@@ -27,15 +30,34 @@ fn site_for(e: &EcoState, land: &str, good: usize) -> Option<(String, String)> {
     }
     best.map(|(_, p, k)| (p, k))
 }
-/// The goods that the missions of a plan still ask for.
-fn wanted(content: &Content, world: &World, id: &CountryId, plan: &FocusPlan) -> Vec<usize> {
+/// What the missions of a plan still ask for; every way counts where there are several.
+fn open_needs(
+    content: &Content,
+    world: &World,
+    id: &CountryId,
+    plan: &'static FocusPlan,
+) -> Vec<&'static FocusCondition> {
     let done = &world.nation(id).completed;
     let open = plan.focuses.iter().filter(|f| f.is_mission());
-    let mut goods: Vec<usize> = (open.filter(|f| !done.iter().any(|c| c == f.id)))
+    (open.filter(|f| !done.iter().any(|c| c == f.id)))
         .flat_map(|f| f.needs)
         .filter(|c| !world.focus_check(content, id, c).met)
+        .flat_map(|c| match c {
+            FocusCondition::Any(list) => list.iter(),
+            one => std::slice::from_ref(one).iter(),
+        })
+        .collect()
+}
+/// The goods that the missions of a plan still ask for.
+fn wanted(needs: &[&'static FocusCondition]) -> Vec<usize> {
+    let mut goods: Vec<usize> = (needs.iter())
         .filter_map(|c| match c {
             FocusCondition::Sells(g, _) | FocusCondition::Makes(g, _) => eco_table().good(g),
+            FocusCondition::Runs(k, _) => eco_table().kind(k).map(|k| eco_table().kinds[k].main),
+            // Workshops give those work who have none, or only a field.
+            FocusCondition::FolkBelow(FocusFolk::Fields | FocusFolk::Idle, _) => {
+                eco_table().good("clothes")
+            }
             _ => None,
         })
         .collect();
@@ -43,26 +65,58 @@ fn wanted(content: &Content, world: &World, id: &CountryId, plan: &FocusPlan) ->
     goods.dedup();
     goods
 }
+/// An order on the way it takes in the game: that of the player or that of another government.
+fn give(content: &Content, world: &mut World, id: &CountryId, action: StrategyAction) -> bool {
+    if *id != world.player {
+        return world.ai_order(content, id, action);
+    }
+    world.strategy_quote(content, id, &action).is_ok()
+        && (world.issue(content, crate::Action::Strategy { action })).is_ok()
+}
 /// A month of a government that works towards its missions.
 fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
     let Some(plan) = world.focus_plan(id) else {
         return;
     };
+    // A focus that waits for influence goes before new friends.
+    let mut waits = false;
     if world.nation(id).agenda.is_none() {
         let roads = (plan.focuses.iter().filter(|f| f.is_mission()))
             .map(|f| world.focus_path(content, id, f.id))
             .filter(|p| p.len() > 1);
-        if let Some(road) = roads.min_by_key(Vec::len) {
-            for focus in road.iter().map(|f| f.to_string()) {
-                let order = StrategyAction::Focus(FocusOrder::Start { focus });
-                if world.ai_order(content, id, order) {
-                    break;
-                }
+        let road = roads.min_by_key(Vec::len).unwrap_or_default();
+        // Then whatever else the tree still offers, so that it is played to its end.
+        let open =
+            |f: &&NationalFocus| matches!(world.focus_status(content, id, f.id), FocusStatus::Open);
+        let rest = plan.focuses.iter().filter(open);
+        let all: Vec<String> = (road.iter().copied())
+            .chain(rest.map(|f| f.id))
+            .map(String::from)
+            .collect();
+        waits = !all.is_empty();
+        for focus in all {
+            let order = StrategyAction::Focus(FocusOrder::Start { focus });
+            if give(content, world, id, order) {
+                waits = false;
+                break;
             }
         }
     }
-    seek_friends(content, world, id, plan, month);
-    let goods = wanted(content, world, id, plan);
+    let needs = open_needs(content, world, id, plan);
+    if !waits {
+        seek_friends(content, world, id, &needs, month);
+    }
+    let goods = wanted(&needs);
+    // Whoever wants less debt pays it back and does not build on credit.
+    let saves = (needs.iter()).any(|c| matches!(c, FocusCondition::DebtBelow(_)));
+    if saves {
+        let order = FinanceOrder::Instruct {
+            refinance: true,
+            term: BondTerm::Medium,
+            paydown: 300,
+        };
+        give(content, world, id, StrategyAction::Finance(order));
+    }
     let e = &world.st().economy;
     let (Some(l), Some(b)) = (e.lands.get(&id.0), e.books.get(&id.0)) else {
         return;
@@ -79,9 +133,9 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
         let there = e.places_of(&id.0).filter_map(|p| p.building(k));
         (there.map(|b| b.size).sum::<i64>() / 2000).clamp(1, 20) as i32
     });
-    if weeks > 8 && now < 200 {
+    if weeks > 8 && now < 200 && !saves {
         let order = EcoOrder::Works { percent: now + 10 };
-        world.ai_order(content, id, StrategyAction::Economy(order));
+        give(content, world, id, StrategyAction::Economy(order));
     }
     if let Some((place, kind)) = site.filter(|_| ordered < 8) {
         for levels in [levels, 1] {
@@ -91,36 +145,36 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
                 kind,
                 levels,
             };
-            if world.ai_order(content, id, StrategyAction::Economy(order)) {
+            if give(content, world, id, StrategyAction::Economy(order)) {
                 break;
             }
         }
     }
+}
+/// An envoy and some money for one power.
+fn court(code: &str) -> [StrategyAction; 2] {
+    let target = CountryId(code.into());
+    [
+        StrategyAction::AssignEnvoy {
+            target: code.into(),
+        },
+        StrategyAction::SendAid { target },
+    ]
 }
 /// Envoys, aid and agreements for the missions that ask for friends.
 fn seek_friends(
     content: &Content,
     world: &mut World,
     id: &CountryId,
-    plan: &FocusPlan,
+    needs: &[&'static FocusCondition],
     month: usize,
 ) {
     use FocusCondition as C;
-    let done = &world.nation(id).completed;
-    let open = plan.focuses.iter().filter(|f| f.is_mission());
-    let open: Vec<_> = (open.filter(|f| !done.iter().any(|c| c == f.id)))
-        .flat_map(|f| f.needs)
-        .filter(|c| !world.focus_check(content, id, c).met)
-        .collect();
     let mut orders = vec![];
-    for c in open {
+    for c in needs {
         match c {
             C::Friend(code, _) => {
-                let target = CountryId((*code).into());
-                orders.push(StrategyAction::AssignEnvoy {
-                    target: (*code).into(),
-                });
-                orders.push(StrategyAction::SendAid { target });
+                orders.extend(court(code));
             }
             C::TradePartners(_) => {
                 let mut near: Vec<_> = (world.st().nations.keys())
@@ -128,9 +182,12 @@ fn seek_friends(
                     .map(|o| (world.st().opinion(o, id), o.clone()))
                     .collect();
                 near.sort_by(|a, b| b.cmp(a));
-                if let Some((_, target)) = near.into_iter().nth(month % 5) {
+                if let Some((_, target)) = near.into_iter().nth(month / 8 % 4) {
                     orders.push(StrategyAction::AssignEnvoy {
                         target: target.0.clone(),
+                    });
+                    orders.push(StrategyAction::SendAid {
+                        target: target.clone(),
                     });
                     let pact = Pact::Trade;
                     orders.push(StrategyAction::ProposePact { target, pact });
@@ -149,18 +206,44 @@ fn seek_friends(
                     })
                     .collect();
                 all.sort_by(|a, b| b.cmp(a));
-                if let Some((_, target)) = all.into_iter().nth(month % 6) {
+                // Two at a time, those that already listen first.
+                for (_, target) in all.into_iter().take(2) {
                     orders.push(StrategyAction::AssignEnvoy {
                         target: target.clone(),
                     });
                     orders.push(StrategyAction::Develop { target });
                 }
             }
+            C::Quiet(flashpoint, _) => {
+                use FlashpointMove as M;
+                let place = flashpoint.info();
+                let stake = place.stake(id);
+                let mut moves = vec![M::Mediate, M::SendObservers];
+                if let Some(side) = stake.and_then(|s| s.side) {
+                    moves.push(M::Deter { side });
+                }
+                // The most useful step first; the others follow after a rest.
+                moves.rotate_left(month / 6 % 3 % stake.map_or(2, |_| 3));
+                for action in moves {
+                    let flashpoint = *flashpoint;
+                    let order = StatecraftOrder::Flashpoint { flashpoint, action };
+                    orders.push(StrategyAction::Statecraft(order));
+                }
+                let across = (place.powers.iter())
+                    .filter(|s| stake.is_some_and(|m| m.side.is_some() && s.side != m.side));
+                for power in across.filter(|s| s.side.is_some()).map(|s| s.power) {
+                    orders.extend(court(power));
+                }
+            }
+            C::NoSanctions => {
+                let by = world.st().trade.against(id).map(|c| c.by.0.clone());
+                orders.extend(by.flat_map(|c| court(&c)));
+            }
             _ => {}
         }
     }
     for order in orders {
-        world.ai_order(content, id, order);
+        give(content, world, id, order);
     }
 }
 
@@ -175,8 +258,9 @@ fn how_far_the_missions_are() {
     let play = number("REACH_PLAY", 0) == 1;
     let mut world = World::new(&content, CountryId(player), seed).unwrap();
     let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
-    // Country, mission and condition: first, best and wanted, and whether it was met.
-    type Seen = BTreeMap<(String, &'static str, usize), (i64, i64, i64, bool, String)>;
+    // Country, mission and condition: first, best and wanted, whether it was met, and for how
+    // many months the plan asked for it.
+    type Seen = BTreeMap<(String, &'static str, usize), (i64, i64, i64, bool, String, u32)>;
     let mut seen: Seen = BTreeMap::new();
     let mut whole: BTreeMap<(String, &'static str), bool> = BTreeMap::new();
     for month in 0..number("REACH_YEARS", 15) as usize * 12 {
@@ -189,7 +273,10 @@ fn how_far_the_missions_are() {
                     let r = world.focus_check(&content, id, c);
                     let (now, goal) = r.progress.unwrap_or((r.met.into(), 1));
                     let key = (id.0.clone(), f.id, i);
-                    let s = seen.entry(key).or_insert((now, now, goal, false, r.text));
+                    let s = seen
+                        .entry(key)
+                        .or_insert((now, now, goal, false, r.text, 0));
+                    s.5 += 1;
                     // Some conditions want little of something.
                     let closer = (now - goal).abs() < (s.1 - goal).abs() || r.met && !s.3;
                     if closer {
@@ -212,13 +299,36 @@ fn how_far_the_missions_are() {
             eprintln!("year {}", month / 12 + 1);
         }
     }
-    for ((id, f, i), (first, best, goal, met, text)) in &seen {
+    for id in &ids {
+        let Some(plan) = world.focus_plan(id) else {
+            continue;
+        };
+        let [mut done, mut open, mut locked, mut closed] = [0; 4];
+        for f in plan.focuses.iter() {
+            *match world.focus_status(&content, id, f.id) {
+                FocusStatus::Done(_) => &mut done,
+                FocusStatus::Closed(_) => &mut closed,
+                FocusStatus::Locked(_) => &mut locked,
+                _ => &mut open,
+            } += 1;
+        }
+        println!(
+            "TREE\t{}\t{done} done\t{open} open\t{locked} locked\t{closed} closed",
+            id.0
+        );
+    }
+    for ((id, f, i), (first, best, goal, met, text, months)) in &seen {
         let done = world
             .nation(&CountryId(id.clone()))
             .completed
             .iter()
             .any(|c| c == f);
         let whole = whole[&(id.clone(), *f)];
-        println!("REACH\t{id}\t{f}\t{i}\t{first}\t{best}\t{goal}\t{met}\t{whole}\t{done}\t{text}");
+        println!(
+            "REACH\t{id}\t{f}\t{i}\t{first}\t{best}\t{goal}\t{met}\t{whole}\t{done}\t{months}\t{text}"
+        );
+    }
+    if let Ok(to) = std::env::var("REACH_SAVE") {
+        crate::persistence::save(to.as_ref(), &world, &content).unwrap();
     }
 }

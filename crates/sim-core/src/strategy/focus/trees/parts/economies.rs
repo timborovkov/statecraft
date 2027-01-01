@@ -9,16 +9,16 @@ pub(super) const LIST: [FocusModule; 11] = [
     part("lives_oil", "Oil and gas", &[
         focus("lo_partners", ECO, "Open the Fields to Foreign Firms", "signature", 110, "Foreign companies drill, pay up front and take their part of the profits home.").all(&["energy_security"]).not(&["lo_national"])
             .gives(&[R::Law(S::Concessions), R::Investors("oil_field", 35), R::Site("oil_field", P::Usual, 25), R::Group(G::Labour, -5)]).lean(6),
-        focus("lo_national", ECO, "The National Oil Company", "factory", 140, "Wells, prices and jobs stay in the hands of the state, together with the losses.").all(&["energy_security"]).not(&["lo_partners"])
-            .gives(&[R::Law(S::StateMonopoly), R::Gain(E::Income, 9), R::Loyalty(5), R::Group(G::Business, -7)]).lean(4),
+        focus("lo_national", ECO, "The National Oil Company", "factory", 140, "Wells, prices and jobs stay in the hands of the state, together with the losses. Foreign companies sue for their contracts.").all(&["energy_security"]).not(&["lo_partners"])
+            .gives(&[R::Law(S::StateMonopoly), R::Gain(E::Income, 7), R::Loyalty(5), R::World(-4), R::Group(G::Business, -7)]).lean(4),
         focus("lo_injection", ECO, "New Life for Old Wells", "drop", 150, "Water and gas are pressed into the fields to bring up what is left.").any(&["lo_partners", "lo_national"])
             .gives(&[R::Method("oil_field", "Water and gas injection"), R::Gain(E::Income, 5), R::Gain(E::Cash, -20)]).lean(6),
         focus("lo_flares", ECO, "Put Out the Flares", "fire", 130, "Gas that was burnt off is piped to power stations.").any(&["lo_partners", "lo_national"])
             .gives(&[R::Method("oil_field", "Gas is collected"), R::Gain(E::EnergyCapacity, 7), R::World(2), R::Group(G::Business, -4)]).lean(4),
         focus("lo_refinery", ECO, "Our Own Petrol", "gas_pump", 170, "A new refinery, so that a country with oil no longer imports petrol.").all(&["lo_injection"])
             .gives(&[R::Site("refinery", P::Usual, 40), R::Duty("oil", 0, 5), R::Group(G::Labour, 4)]).lean(6),
-        mission("lo_cover", ECO, "Sold as Petrol", "flag_banner", "Oil leaves the country as fuel and not only as crude: at least {fuel_goal} percent of all exports.").all(&["lo_refinery"])
-            .needs(&[C::Sells("fuel", 0)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),
+        mission("lo_cover", ECO, "Sold as Petrol", "flag_banner", "Oil is burned as petrol and not only sold as crude: fuel is {fuel_goal} percent of all exports, or refineries make {fuel_home_goal} percent of what the country uses.").all(&["lo_refinery"])
+            .needs(&[C::Any(&[C::Sells("fuel", GOAL), C::Makes("fuel", GOAL)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),
     ], &[], &[]),
     part("lives_mines", "Mining", &[
         focus("lm_contracts", ECO, "New Contracts for {ore_name}", "signature", 120, "Mining firms must publish what they pay. Some threaten to leave.").all(&["growth_compact"])
@@ -31,8 +31,8 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Method("@mine", "Mechanised mining"), R::Skill(Good::Metals, 4), R::Group(G::Labour, -7)]).lean(6),
         focus("lm_town", SOC, "The Company Town", "house", 130, "Clinics, clean water and a school for the families at the pits.").all(&["lm_contracts"])
             .gives(&[R::Site("hospital", P::Usual, 12), R::Group(G::Labour, 7), R::Unrest(-4), R::Gain(E::Income, -3), R::Letter("lm_dust", 600)]).lean(6),
-        mission("lm_backbone", ECO, "Carried by {ore_name}", "flag_banner", "At least {ore_goal} percent of all exports is {ore_name}, and unrest stays below forty.").all(&["lm_machines"])
-            .needs(&[C::Sells("@ore", 0), C::UnrestBelow(40)]).within(1800).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
+        mission("lm_backbone", ECO, "Carried by {ore_name}", "flag_banner", "{ore_name} is {ore_goal} percent of all exports, or {mine_goal} thousand people work in its mines. Unrest stays below forty.").all(&["lm_machines"])
+            .needs(&[C::Any(&[C::Sells("@ore", GOAL), C::Runs("@mine", GOAL)]), C::UnrestBelow(40)]).within(1800).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 4)]),
         focus("lm_after", ECO, "Life After the Mine", "leaf", 150, "The country cannot live on {ore_name} alone. Pits are closed with care and miners learn other trades.").lost(&["lm_backbone"])
             .gives(&[R::Site("@maker", P::Usual, 25), R::Gain(E::PublicMood, 1), R::Group(G::Business, -4)]).lean(10),
     ], &[], &[letter("lm_dust", "Dust at the Pits", "Doctors at the new clinic find the same illness in one miner after another. The mining firms ask them to wait.", &[
@@ -66,8 +66,8 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Gain(E::Income, 5), R::Gain(E::FoodCapacity, 4), R::Group(G::Farmers, -5), R::Letter("lh_fever", 700)]).lean(6),
         focus("lh_pasture", STA, "Rules for the Pasture", "map", 120, "Who may graze where, and when, is written down. Old customs become fines.").any(&["lh_large", "lh_small"])
             .gives(&[R::Unrest(-6), R::Gain(E::Administration, 3), R::Group(G::Farmers, -4)]),
-        mission("lh_bread", ECO, "Meat for Foreign Tables", "grains", "Buyers abroad trust the herds: at least {meat_goal} percent of all exports is meat.").all(&["lh_silos"])
-            .needs(&[C::Sells("meat", 0)]).gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Income, 6)]),
+        mission("lh_bread", ECO, "Meat for Foreign Tables", "grains", "The herds are trusted: meat is {meat_goal} percent of all exports, or ranches cover {meat_home_goal} percent of what the country eats.").all(&["lh_silos"])
+            .needs(&[C::Any(&[C::Sells("meat", GOAL), C::Makes("meat", GOAL)])]).gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Income, 6)]),
     ], &[], &[letter("lh_fever", "Fever in the Herds", "A cattle disease has crossed the border. Buyers abroad want proof that the herds are healthy.", &[
         ("Kill and pay the owners", &[R::Gain(E::Cash, -20), R::World(3), R::Gain(E::Income, 3)]),
         ("Close the markets for a season", &[R::Group(G::Farmers, -8), R::Gain(E::FoodCapacity, -3), R::Gain(E::Administration, 2)]),
@@ -114,8 +114,10 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Method("@maker", "Assembly lines"), R::Gain(E::Income, 5), R::Group(G::Labour, -5)]).lean(6),
         focus("lw_lab", ECO, "From Copy to Design", "flask", 180, "Engineers draw their own products. Many designs fail.").all(&["lw_apprentices"]).needs(&[C::Finished(14)])
             .gives(&[R::Gain(E::Research, 6), R::Skill(Good::Electronics, 4), R::Gain(E::Cash, -25)]).lean(8),
-        mission("lw_order", ECO, "The Order Books Are Full", "package", "Six trade agreements, and machine tools are at least {machine_tools_goal} percent of all exports.").all(&["lw_lines"])
-            .needs(&[C::TradePartners(6), C::Sells("machine_tools", 0)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
+        focus("lw_refused", ECO, "Parts That Do Not Arrive", "x_circle", 120, "A foreign government stops the delivery of chips and circuits. Engineers take old ones apart to see how they are made.").any(&["lw_foreign", "lw_own"]).needs(&[C::Refused(Good::Electronics)])
+            .gives(&[R::Research(60), R::Skill(Good::Electronics, 3), R::Gain(E::Income, -4), R::Gain(E::Cash, -15)]).lean(14),
+        mission("lw_order", ECO, "The Order Books Are Full", "package", "Four trade agreements. Machinery is {machine_tools_goal} percent of all exports, or covers {machine_tools_home_goal} percent of what the country uses.").all(&["lw_lines"])
+            .needs(&[C::TradePartners(4), C::Any(&[C::Sells("machine_tools", GOAL), C::Makes("machine_tools", GOAL)])]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
     ], &[], &[]),
     part("lives_tourism", "Tourism", &[
         focus("lt_resorts", ECO, "All Inclusive", "suitcase", 120, "Large hotels behind fences bring many guests. Little of the money leaves the gate.").all(&["export_offensive"]).not(&["lt_guesthouses"])
@@ -129,7 +131,7 @@ pub(super) const LIST: [FocusModule; 11] = [
         focus("lt_limits", SOC, "The Beach Belongs to Everybody", "waves", 130, "Free access to the best places and a limit on new hotels.").all(&["lt_airport"])
             .gives(&[R::Unrest(-5), R::Gain(E::Approval, 5), R::Group(G::Business, -8)]),
         mission("lt_calm", ECO, "The Place Everybody Talks About", "star", "Guests like calm: peace, unrest below twenty-five and prestige of fifteen.").all(&["lt_airport"])
-            .needs(&[C::Peace, C::UnrestBelow(25), C::Prestige(15)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::Prestige, 4)]),
+            .needs(&[C::Peace, C::Prestige(15), C::UnrestBelow(25)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::Prestige, 4)]),
     ], &[], &[letter("lt_season", "An Empty Season", "Bookings have halved after bad news from a country nearby. Hotels ask for help until the guests return.", &[
         ("Pay the wages for a season", &[R::Gain(E::Cash, -22), R::Group(G::Labour, 6), R::Gain(E::Approval, 2)]),
         ("Let the weak ones close", &[R::Gain(E::Income, 3), R::Group(G::Business, -5), R::Unrest(4)]),
@@ -145,8 +147,8 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Method("port", "Container port"), R::Gain(E::Production, 1), R::Group(G::Labour, -6)]).lean(8),
         focus("lp_free", ECO, "The Free Zone", "storefront", 120, "Goods are sorted, packed and resold without duty. Customs officers look the other way.").all(&["lp_quays"])
             .gives(&[R::Site("trade_centre", P::Coast, 20), R::Gain(E::Income, 7), R::Legitimacy(-4), R::Letter("lp_crate", 500)]).lean(6),
-        mission("lp_hub", WOR, "Where the Routes Cross", "globe", "Five trade agreements, and {near_name} is a friend.").all(&["lp_boxes"])
-            .needs(&[C::TradePartners(5), C::Friend("@near", 30)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::InfluenceGain, 10)]),
+        mission("lp_hub", WOR, "Where the Routes Cross", "globe", "Four trade agreements, and {near_name} is a friend.").all(&["lp_boxes"])
+            .needs(&[C::TradePartners(4), C::Friend("@near", 30)]).gives(&[R::Gain(E::Income, 11), R::Gain(E::InfluenceGain, 10)]),
     ], &[], &[letter("lp_crate", "A Container Without Papers", "Customs has opened a box bound for a war zone. It is full of rifles. The owner knows people in {capital}.", &[
         ("Seize it and say so", &[R::World(4), R::Legitimacy(3), R::Loyalty(-5)]),
         ("Send it back", &[R::Loyalty(3), R::World(-3), R::Gain(E::Income, 2)]),
@@ -179,7 +181,7 @@ pub(super) const LIST: [FocusModule; 11] = [
             .gives(&[R::Site("school", P::Poorest, 15), R::Unrest(-3), R::Gain(E::Cash, -12)]).lean(8),
         focus("lr_vote", STA, "A Vote From Far Away", "flag", 110, "Citizens abroad get their own seats in the assembly. They owe the government nothing.").all(&["lr_projects"])
             .gives(&[R::Legitimacy(6), R::World(3), R::Loyalty(-6)]),
-        mission("lr_own", ECO, "Work at Home", "star", "Approval of fifty-five and four trade agreements.").all(&["lr_projects"])
-            .needs(&[C::Approval(55), C::TradePartners(4)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5)]),
+        mission("lr_own", ECO, "Work at Home", "star", "Approval of fifty and four trade agreements.").all(&["lr_projects"])
+            .needs(&[C::Approval(50), C::TradePartners(4)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::Prestige, 5)]),
     ], &[], &[]),
 ];
