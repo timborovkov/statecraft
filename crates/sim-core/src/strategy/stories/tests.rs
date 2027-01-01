@@ -424,6 +424,26 @@ fn rich(w: &mut World, id: &CountryId) {
     w.nation_mut(id).influence = 20_000;
 }
 
+/// A card gives reasons of its own story. What a group holds against the government for
+/// something else is not one of them.
+#[test]
+fn a_card_does_not_borrow_the_grievance_of_another() {
+    let content = Content::grand_strategy_world().unwrap();
+    for code in ["GBR", "NGA", "CHN", "SAU"] {
+        let me = CountryId(code.into());
+        let world = World::new(&content, me.clone(), 1).unwrap();
+        for chain in chains() {
+            for step in chain.steps {
+                let why = world.why_chapter(&content, &me, chain, step);
+                assert!(!why.is_empty(), "{} {}", chain.id, step.id);
+                assert!(!why.contains("Shut out"), "{} {}: {why}", chain.id, step.id);
+            }
+        }
+        // Tension is explained by a war, a quarrel or a dispute.
+        let words = world.tension_words(&content);
+        assert!(words.matches('.').count() > 1, "{words}");
+    }
+}
 #[test]
 fn every_answer_of_every_card_can_be_given_and_leads_on() {
     let content = Content::grand_strategy_bundled().unwrap();
@@ -467,7 +487,13 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                         1,
                         "{here}"
                     );
-                    let words = std::iter::once(&card.text)
+                    let why = desk.why_decision(&content, &pending).unwrap();
+                    assert!(
+                        why.ends_with('.') && why.contains(char::is_numeric),
+                        "{here}: {why}"
+                    );
+                    let words = [&card.text, &why]
+                        .into_iter()
                         .chain(card.options.iter().map(|o| &o.text))
                         .chain(
                             card.options
@@ -775,6 +801,7 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
         event,
         day,
         expires: CampaignDay::new(day.units() + 60),
+        cause: None,
     };
     w.st_mut().decisions = vec![letter("another".into())];
     assert!(w.story_room(chain.id));
@@ -898,4 +925,58 @@ fn a_policy_comes_before_a_situation() {
     world.focus_complete(&content, &id, focus);
     assert_eq!(begun(&world, 110), None);
     assert_eq!(begun(&world, 140).as_deref(), Some(focus));
+}
+
+/// The card tells its past in one box and the present in the other, and never both twice.
+#[test]
+fn a_chapter_tells_its_past_once_and_says_why_it_comes_now() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("BRA".into());
+    let base = World::new(&content, id.clone(), 7).unwrap();
+    for chain in chains().filter(|c| c.storyline()) {
+        let mut world = base.clone();
+        world.begin(&id, chain, 0, None);
+        let first = &chain.steps[0];
+        let run = world.ledger_mut(&id).runs.last_mut().unwrap();
+        run.step = chain.steps[1].id.into();
+        run.chapter = 1;
+        run.told.push(StoryBeat {
+            day: base.day,
+            step: first.id.into(),
+            option: 0,
+            won: None,
+            silent: false,
+        });
+        let why = world.why_chapter(&content, &id, chain, &chain.steps[1]);
+        assert!(
+            why.ends_with('.') && why.contains(char::is_numeric),
+            "{why}"
+        );
+        assert!(!why.contains(first.choices[0].label), "{}: {why}", chain.id);
+        assert!(!why.contains(['{', '}']), "{}: {why}", chain.id);
+    }
+}
+
+/// A light paper in the tray holds no chapter up. One that stops the clock does, for a while.
+#[test]
+fn a_paper_in_the_tray_leaves_room_for_a_chapter() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let id = CountryId("BRA".into());
+    let mut world = World::new(&content, id.clone(), 7).unwrap();
+    world.day = CampaignDay::new(200);
+    let chain = chains().find(|c| c.storyline()).unwrap();
+    world.begin(&id, chain, 0, None);
+    let mut room = |event: &str| {
+        let day = world.day;
+        world.st_mut().decisions = vec![PendingDecision {
+            id: 1,
+            event: event.into(),
+            day,
+            expires: day,
+            cause: None,
+        }];
+        world.story_room(chain.id)
+    };
+    assert!(room("concert"));
+    assert!(!room("strike_wave"));
 }

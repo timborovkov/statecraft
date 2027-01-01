@@ -83,6 +83,12 @@ pub enum OrgOrder {
         org: u64,
         article: OrgArticle,
     },
+    /// Say in public what the country thinks of a motion, whatever its vote can do.
+    Stand {
+        org: u64,
+        motion: u64,
+        support: bool,
+    },
 }
 
 impl World {
@@ -103,7 +109,11 @@ impl World {
             .ok_or(format!("You are not a member of the {}.", o.short))?;
         Ok((o, m))
     }
-    fn org_full_seat(&self, actor: &CountryId, org: u64) -> Result<&Organisation, String> {
+    pub(super) fn org_full_seat(
+        &self,
+        actor: &CountryId,
+        org: u64,
+    ) -> Result<&Organisation, String> {
         let (o, m) = self.org_my_seat(actor, org)?;
         match m.standing {
             OrgStanding::Full => Ok(o),
@@ -398,6 +408,14 @@ impl World {
                 {
                     return Err("Nobody votes on its own case.".into());
                 }
+                if let Some(support) = m.stand
+                    && *ballot != Self::ballot_for(support)
+                {
+                    return Err(format!(
+                        "You have spoken {} it in public, and your delegation votes as you spoke.",
+                        if support { "for" } else { "against" }
+                    ));
+                }
                 if m.ballot == Some(*ballot) {
                     return Err("Your delegation already has these instructions.".into());
                 }
@@ -626,6 +644,11 @@ impl World {
                     );
                 }
             }
+            OrgOrder::Stand {
+                org,
+                motion,
+                support,
+            } => self.org_stand_terms(content, actor, (*org, *motion), *support, &mut q)?,
             OrgOrder::OptIn { org, article } => {
                 let o = self.org_full_seat(actor, *org)?;
                 if !o
@@ -656,6 +679,7 @@ impl World {
             pressure: BTreeMap::new(),
             lobbied: vec![],
             ballot: None,
+            stand: None,
         }
     }
     /// How a motion would go if it were tabled today.
@@ -1149,6 +1173,11 @@ impl World {
                 }
                 self.event(id, false, "Your government takes its case to the country.");
             }
+            OrgOrder::Stand {
+                org,
+                motion,
+                support,
+            } => self.org_take_stand(content, id, (*org, *motion), *support),
             OrgOrder::OptIn { org, article } => {
                 let mut title = String::new();
                 if let Some(o) = self.sc_mut().orgs.get_mut(*org) {

@@ -111,7 +111,7 @@ impl World {
         let shown = self.ledger(&self.player).map_or(&[][..], |l| &l.shown);
         let recent = |d: &&CampaignDay| today - d.units() < YEAR;
         today >= 45
-            && state.decisions.is_empty()
+            && state.decisions.iter().all(|d| self.decision_can_wait(d))
             && shown.last().is_none_or(|d| today - d.units() >= gap)
             && shown.iter().filter(recent).count() < most
     }
@@ -135,6 +135,7 @@ impl World {
             event: card_key(chain, step),
             day,
             expires: CampaignDay::new(day.units() + DECISION_DAYS),
+            cause: None,
         });
         self.note_card();
         self.event(&player, true, format!("Decision needed: {title}."));
@@ -641,16 +642,23 @@ impl World {
         if waiting || !self.card_room() || self.roll("event:chance", 100) >= OCCASION_CHANCE {
             return None;
         }
-        let list = self.occasions(content, &self.player, &self.st().event_history);
+        // Nothing happens without a reason, and the closer the reason, the likelier it is.
+        let list: Vec<(&StrategyEvent, i32)> = self
+            .occasions(content, &self.player, &self.st().event_history)
+            .into_iter()
+            .filter_map(|e| Some((e, self.occasion_cause(content, &e.id)?.weight)))
+            .collect();
         // Something new comes before something seen.
         let fresh: Vec<_> = (list.iter())
-            .filter(|e| !self.st().event_history.contains_key(&e.id))
+            .filter(|(e, _)| !self.st().event_history.contains_key(&e.id))
             .copied()
             .collect();
         let list = if fresh.is_empty() { list } else { fresh };
         // What this kind of country is told in its own words comes before what fits anybody.
-        let weights = list.iter().map(|e| {
-            self.occasion_closeness(content, &self.player, &e.id) * self.taste(&self.player, &e.id)
+        let weights = list.iter().map(|(e, cause)| {
+            cause
+                * self.occasion_closeness(content, &self.player, &e.id)
+                * self.taste(&self.player, &e.id)
         });
         let weights: Vec<i32> = weights.collect();
         let mut at = self.roll("event:pick", weights.iter().sum());
@@ -658,7 +666,7 @@ impl World {
             at -= w;
             at < 0
         });
-        found.map(|(e, _)| (*e).clone())
+        found.map(|((e, _), _)| (*e).clone())
     }
     fn ai_occasion(&mut self, content: &Content, id: &CountryId) {
         let key = format!("event:{}", id.0);

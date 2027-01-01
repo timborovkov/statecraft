@@ -228,6 +228,7 @@ fn campaigns_without_the_strategy_layer_have_no_stories() {
         event: "story:gbr_rail:cracks".into(),
         day: world.day,
         expires: world.day,
+        cause: None,
     };
     assert!(world.decision_card(&content, &card).is_none());
 }
