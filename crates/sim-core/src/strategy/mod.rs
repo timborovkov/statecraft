@@ -33,6 +33,7 @@ mod politics;
 mod population;
 mod provinces;
 mod rebellion;
+mod record;
 mod roster;
 mod routes;
 mod runtime;
@@ -66,6 +67,7 @@ pub use politics::*;
 pub use population::*;
 pub use provinces::*;
 pub use rebellion::*;
+pub use record::*;
 pub use roster::*;
 pub use routes::*;
 pub use shocks::*;
@@ -236,6 +238,9 @@ pub struct StrategyState {
     /// Disasters, epidemics, protection against them and the climate.
     #[serde(default, skip_serializing_if = "ShockState::is_empty")]
     pub shocks: ShockState,
+    /// The player's years in office, their turning points and the reviews of each term.
+    #[serde(default, skip_serializing_if = "RuleRecord::is_empty")]
+    pub record: RuleRecord,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ScoreRecord {
@@ -684,6 +689,7 @@ impl StrategyState {
             cheats: CheatState::default(),
             routes: RouteState::default(),
             shocks: ShockState::default(),
+            record: RuleRecord::default(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
         if let Some(t) = state.nuclear.opening_treaty(state.next_id, start) {

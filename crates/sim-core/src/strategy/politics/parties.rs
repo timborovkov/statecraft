@@ -560,10 +560,14 @@ impl World {
         x.support = (x.support + 12 * kept.len() as i32 - 18 * broken.len() as i32).clamp(2, 900);
         for g in &kept {
             self.group_remember(id, MemoryTopic::Legitimacy, 5, 540, "A promise kept");
+            let text = format!("You keep a promise: {}.", lower(g.law.label()));
+            self.note_turning(id, TurningKind::Kept, 38, text);
             self.record_politics(id, true, format!("Promise kept: {}.", lower(g.law.label())));
         }
         for g in &broken {
             self.group_remember(id, MemoryTopic::Legitimacy, -7, 720, "A broken promise");
+            let text = format!("You break a promise: {}.", lower(g.law.label()));
+            self.note_turning(id, TurningKind::Broken, 42, text);
             self.record_politics(
                 id,
                 true,

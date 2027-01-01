@@ -46,14 +46,29 @@ pub(crate) fn ambition_icon(ambition: Ambition) -> (&'static str, &'static str) 
 pub struct Nation {
     /// Extra country drawn on the score chart.
     compare: Option<CountryId>,
+    /// Whether the page of the player's own rule is open.
+    past: bool,
+    record: record::Record,
 }
 impl Nation {
+    /// The latest review of a term, on the page "Your rule".
+    pub fn open_record(&mut self) {
+        self.past = true;
+        self.record.open_latest();
+    }
     /// The player's own standing.
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let Some(state) = state(world) else {
             empty(ui, "globe", "This campaign has no grand-strategy layer.");
             return None;
         };
+        let leaves = [(false, "Standing"), (true, "Your rule")];
+        tabs(ui, &mut self.past, &leaves);
+        ui.add_space(6.0);
+        if self.past {
+            self.record.show(ui, content, world);
+            return None;
+        }
         let player = &world.player;
         let nation = state.nations.get(player)?;
         let ranking = world.power_ranking(content);

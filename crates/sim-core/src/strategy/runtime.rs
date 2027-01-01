@@ -109,6 +109,7 @@ impl World {
         if day.is_multiple_of(30) {
             self.review_achievements(content);
         }
+        self.record_daily(content);
         Ok(())
     }
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
@@ -799,6 +800,7 @@ impl World {
         self.routes_validate()?;
         self.economy_validate()?;
         self.shocks_validate()?;
+        self.record_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.independence_valid()?;

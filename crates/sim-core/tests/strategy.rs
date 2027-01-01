@@ -39,6 +39,7 @@ mod population;
 mod province_war;
 mod provinces;
 mod rebellion;
+mod record;
 mod research;
 mod routes;
 mod shared_money;

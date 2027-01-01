@@ -322,7 +322,7 @@ fn tab_about(tab: Tab) -> &'static str {
     match tab {
         Tab::Overview => "Close the open panel and look at the map.",
         Tab::Country => "Your country at a glance, and what needs doing.",
-        Tab::Standing => "World ranking, your ambition and achievements.",
+        Tab::Standing => "World ranking, your ambition and the history of your rule.",
         Tab::Agendas => "The national plan: choices, missions and letters.",
         Tab::Policies => "Spending, services and public programmes.",
         Tab::Treasury => "Cash, taxes, budgets and debt.",

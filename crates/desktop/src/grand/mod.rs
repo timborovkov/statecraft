@@ -26,6 +26,7 @@ pub mod population;
 pub mod power;
 pub mod provinces;
 pub mod rebellion;
+pub mod record;
 pub mod regional;
 pub mod research;
 #[cfg(test)]

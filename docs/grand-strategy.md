@@ -131,6 +131,35 @@ the selected power as streams; a button beside the modes shows them everywhere.
 In the terminal, load the pack with `--content data/initial-2000-grand-strategy.json`,
 then use `strategy`, `rank`, `quote JSON` and `order JSON`.
 
+## Your rule
+
+The page "Your rule" under Standing keeps a history of the government you lead.
+
+- **Yearly look.** On taking office and every 1 January the game notes output per person, people out
+  of work, living standard, prices, public debt, approval, legitimacy, place among the powers,
+  provinces and allies. Four of these are drawn as lines.
+- **Turning points.** Dated lines for wars and how they end, provinces gained or lost, elections,
+  changes of government, constitution or system of rule, coups and revolts, promises kept or broken,
+  default, currency crises and a new currency, organisations, unions and client states, strong
+  disasters, deadly epidemics, long national focuses, missions and your ambition. The game compares
+  each day's state with the day before; it does not read its own news. At most 80 are kept, and the
+  least important go first.
+- **Review of a term.** A term ends with the vote that decides who governs, with the congress that
+  confirms a closed leadership, or on an anniversary where nobody votes on the ruler: after the term
+  the constitution names, otherwise after five years. A term below half a year has no review. The
+  review shows three to five figures that moved most, always with the worst, the main turning points
+  and promises. A free press weighs both sides, a licensed press hints, and a state press praises
+  while the page adds what people say at home. A rival answers with the worst figure.
+- **News.** A line beside the map says that the review is ready and opens it. The clock does not
+  stop, and a review gives no reward.
+- **Taking over another country** closes the record with a last review and starts a new one. Earlier
+  governments stay on the page.
+- **Copy as text** puts the whole history on the clipboard.
+
+Limits: all sentences come from one authored table, so reviews repeat their wording after a few
+terms. The papers report figures and events; they do not know why a figure moved. Aims you set
+yourself other than promises are not reviewed.
+
 ## Rebuilding
 
 `python3 scripts/build_grand_strategy_world.py --check` verifies the generated pack.

@@ -96,8 +96,8 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 |---|---|---|---|
 | 25 | A | Ambitions that fit the country: hold the kingdom together, outlast the embargo, reunite Korea. The three general ones stay | The aim is a reason to pick a country |
 | 26 | A | Steps on the way: aims for a month, a term and a generation, so that something is always about to finish. The campaign stays open-ended | There is a reason to play one more month |
-| 27 | B | End of term as an event: promises kept, what changed, what the papers say, what the rival says | The player pauses and looks back |
-| 28 | B | A history of your rule, written from your own turning points, to read and share | Players tell others about their campaign |
+| 27 | B | End of term as an event: promises kept, what changed, what the papers say, what the rival says | The player pauses and looks back. **Built** as a [review of each term](grand-strategy.md#your-rule), for elected and closed systems; its sentences repeat after some terms |
+| 28 | B | A history of your rule, written from your own turning points, to read and share | Players tell others about their campaign. **Built** as the page [Your rule](grand-strategy.md#your-rule), shared as plain text, without pictures |
 | 29 | B | Visible results: a finished bridge, a grown city, a changed skyline or border, shown by a short flight of the map | Big projects end in a sight, not a line of text |
 | 30 | C | Achievements for strange and difficult campaigns, less for "sign five of these" | Achievements suggest a new way to play |
 

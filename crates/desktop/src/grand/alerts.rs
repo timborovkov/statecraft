@@ -6,6 +6,8 @@ use super::*;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AlertTarget {
     Nation,
+    /// The history of the player's rule, at the latest review.
+    Record,
     Agendas,
     /// Go through the papers that can wait, with [`decisions::open_tray`].
     Tray,
