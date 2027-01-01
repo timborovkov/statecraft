@@ -71,15 +71,20 @@ impl IndustryState {
         points.clamp(-4, 2) as i32
     }
 }
+/// Million dollars a year below which a surplus of fuel is only trade passing through.
+const SPARE_FUEL: i64 = 50;
 impl World {
     pub fn national_industry(&self, id: &CountryId) -> Option<&NationIndustry> {
         self.strategy.as_ref()?.industry.nations.get(id)
     }
-    /// Fuel a country sells abroad less what it buys there.
-    pub fn fuel_balance(&self, id: &CountryId) -> i64 {
-        self.national_industry(id).map_or(0, |n| {
-            let fuel = [Good::Oil, Good::Gas, Good::Coal].map(Good::index);
-            fuel.iter().map(|g| n.exported[*g] - n.imported[*g]).sum()
+    /// Whether a country sells clearly more oil, gas or coal than it buys. One that has gas to spare
+    /// can deliver it even if it needs foreign oil.
+    pub fn has_fuel_to_spare(&self, id: &CountryId) -> bool {
+        self.national_industry(id).is_some_and(|n| {
+            let fuels = [Good::Oil, Good::Gas, Good::Coal].map(Good::index);
+            fuels
+                .iter()
+                .any(|g| n.exported[*g] - n.imported[*g] >= SPARE_FUEL)
         })
     }
     /// The two other countries that sell most of a good abroad.

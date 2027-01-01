@@ -364,9 +364,9 @@ impl World {
             A::Trade(t) => self.trade_article_legal(content, giver, taker, t)?,
             A::Nuclear(x) => self.nuclear_article_legal(content, giver, taker, x)?,
             A::EnergySupply => {
-                if self.fuel_balance(giver) <= 0 && self.countries[giver].energy_capacity < 130 {
+                if !self.has_fuel_to_spare(giver) && self.countries[giver].energy_capacity < 130 {
                     return Err(format!(
-                        "{who} has no energy to spare: it has to sell more fuel than it buys, or reach a capacity of 130."
+                        "{who} has no energy to spare: it has to sell more oil, gas or coal than it buys, or reach a capacity of 130."
                     ));
                 }
             }
