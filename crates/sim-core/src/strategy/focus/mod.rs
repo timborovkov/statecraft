@@ -328,7 +328,8 @@ pub struct FocusArc {
 #[derive(Clone, Copy, Debug)]
 pub struct FocusLarge {
     pub country: &'static str,
-    /// Shared focuses it does without, and what later work follows instead.
+    /// Focuses of the plan before that it does without, and what later work follows instead.
+    /// A focus that left goes here and never out of the tree, or old campaigns cannot be read.
     pub without: &'static [(&'static str, &'static str)],
     pub arcs: &'static [FocusArc],
 }

@@ -961,6 +961,27 @@ fn no_two_plans_have_the_same_skeleton() {
 }
 
 #[test]
+fn a_large_plan_still_knows_what_it_replaced() {
+    let content = Content::grand_strategy_world().unwrap();
+    for large in trees::LARGE {
+        let id = CountryId(large.country.into());
+        let mut world = World::new(&content, id.clone(), 2000).unwrap();
+        for (old, new) in large.without {
+            let plan = focus_plan(&id).unwrap();
+            assert!(plan.is_retired(old) && !plan.is_retired(new), "{old}");
+            assert!(plan.focuses.iter().any(|f| f.id == *new), "{new}");
+            assert!(matches!(
+                world.focus_status(&content, &id, old),
+                FocusStatus::Closed(_)
+            ));
+            world.nation_mut(&id).completed.push((*old).into());
+        }
+        // A campaign that finished them before can still be read.
+        world.validate(&content).unwrap();
+    }
+}
+
+#[test]
 fn every_frame_fits_its_tree_and_brings_a_chain_of_missions() {
     let content = Content::grand_strategy_world().unwrap();
     let world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();

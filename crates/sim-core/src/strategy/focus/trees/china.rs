@@ -339,7 +339,7 @@ const STRAIT_AND_WORLD: &[NationalFocus] = &[
 pub(super) const LARGE: FocusLarge = FocusLarge {
     country: "CHN",
     // Listening and joint command go into the forces and the foreign service.
-    without: &[("listening_posts", "foreign_service"), ("joint_command", "force_review")],
+    without: &[("listening_posts", "foreign_service"), ("joint_command", "force_review"), ("chn_workshop", "chn_m_half")],
     arcs: &[
         FocusArc { name: "State and Market", icon: "scales", limb: ECO, focuses: STATE_AND_MARKET, shared: &[
             at("growth_compact", ECO, &[], &["chn_market_first", "chn_plan_first"]),
@@ -383,7 +383,11 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     late: super::late::CHN,
     // Everything of its own stands in the arcs.
-    own: &[],
+    // Only for campaigns from before the large plan: see `without`.
+    own: &[
+        mission("chn_workshop", ECO, "Global Manufacturing Leader", "globe", "Sell more electronics, consumer goods and machines than you buy.").all(&["chn_1"])
+            .needs(&[C::Exports(Good::Electronics), C::Exports(Good::Consumer), C::Exports(Good::Machinery)]).gives(&[R::Gain(E::Income, 10), R::Gain(E::Prestige, 5)]),
+    ],
     spirits: &[
         spirit("chn_layoffs", "State Sector Layoffs", "suitcase", "Millions of workers have lost jobs and benefits as state factories close.", &[(E::PublicMood, -1)], End::Years(4)).opening(),
         spirit("chn_open_road", "The Open Road", "door_open", "Shops, looms and lorries belong to whoever starts them. So do the losses.", &[(E::Income, 9), (E::PublicMood, -1)], End::Years(12)).pulls(&[(Pull::Light, 120), (Pull::Homes, 120)]),
