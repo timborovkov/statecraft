@@ -113,7 +113,7 @@ fn every_country_opens_with_its_own_debt_rate_and_rating() {
     let rating = |c: &str| world.public_finance(&id(c)).unwrap().rating;
     assert!(rating("USA") >= 16 && rating("DEU") >= 16);
     assert!(rating("PRK") < SAFE_GRADE && rating("CUB") < SAFE_GRADE);
-    // One fund is known to have existed; its size is authored.
+    // The funds known to have existed among the countries of this content.
     let funds: Vec<_> = world
         .finance_state()
         .unwrap()

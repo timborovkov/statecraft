@@ -57,17 +57,6 @@ pub struct EcoPlaceSeed {
     pub coast: bool,
     pub infrastructure: i64,
 }
-/// Customs unions of 1 January 2000, by the key of their organisation, with the thousandths of the
-/// members' trade that stays among them. From the WTO's *International Trade
-/// Statistics 2001*, table I.9: exports to members as a share of all exports of the members in 2000.
-pub const ECO_UNIONS: [(&str, &str, i64); 2] = [
-    (
-        "eu",
-        "AUT BEL DEU DNK ESP FIN FRA GBR GRC IRL ITA LUX NLD PRT SWE",
-        618,
-    ),
-    ("mercosur", "ARG BRA PRY URY", 209),
-];
 const YEAR: f64 = 52.0;
 const M: f64 = 1_000_000.0;
 /// Part of value added that pays for work, before the state.

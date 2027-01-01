@@ -477,6 +477,7 @@ fn every_reward_changes_the_world_it_promises_to_change() {
                         matches!(
                             reward,
                             FocusReward::Law(_)
+                                | FocusReward::Article(_)
                                 | FocusReward::Project(_)
                                 | FocusReward::Offer(..)
                                 | FocusReward::Treaty(..)

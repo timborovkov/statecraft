@@ -15,7 +15,6 @@ const AWAITED: [(&str, u32); 3] = [
 ];
 const AWAITED_CALM: i32 = 45;
 const AWAITED_TENSE: i32 = 65;
-const GAMES_HOST: &str = "GRC";
 
 impl World {
     /// Whether what the occasion is about still exists.

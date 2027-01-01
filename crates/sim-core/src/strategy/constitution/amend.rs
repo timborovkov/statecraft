@@ -118,6 +118,13 @@ impl World {
         if article == Article::Form || !to.suits(&p.regime) {
             return Err("This changes who governs. Prepare a transformation instead.".into());
         }
+        if article == Article::Seats
+            && self.law_in_force(id, LawCategory::Ballot) == Statute::ProportionalBallot
+        {
+            return Err(
+                "The election law demands proportional elections. Change that law first.".into(),
+            );
+        }
         if article == Article::HeadChoice && b.crowned() {
             return Err("The crown is inherited. Change the form of state first.".into());
         }
@@ -555,8 +562,18 @@ impl World {
             let d = content.country(id).expect("country");
             self.polity_mut(id).rebuild_houses(d, to);
         }
+        if to.article() == Article::Answers {
+            self.follow_answers(id);
+        }
         self.fit_laws(id);
         self.refresh_crown(id);
+        // A bill waiting for a body that is gone goes on to the last one left.
+        if let Some(bill) = &self.polity(id).bill {
+            let last = self.bill_route(id, bill).len() - 1;
+            let phase = usize::from(bill.phase).min(last) as u8;
+            let bill = self.polity_mut(id).bill.as_mut();
+            bill.expect("bill under way").phase = phase;
+        }
     }
     /// Replace laws an article no longer allows by the nearest one that fits.
     pub(in crate::strategy) fn fit_laws(&mut self, id: &CountryId) {

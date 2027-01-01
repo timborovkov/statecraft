@@ -111,15 +111,6 @@ pub(super) const PEOPLE: [StatuteDefinition; 10] = [
 /// How a country answered the three questions on 1 January 2000.
 pub(super) fn people_laws(code: &str) -> [Statute; 3] {
     use Statute::*;
-    match code {
-        // Passports by application, household registration, re-education through labour.
-        "CHN" => [ExitPermits, ResidencePermits, PrisonLabour],
-        "PRK" => [NoDeparture, FixedResidence, PrisonLabour],
-        // The exit card, and permits to settle in the capital since 1997.
-        "CUB" => [ExitPermits, ResidencePermits, FreeLabour],
-        // An inquiry of the International Labour Organization found villagers made to
-        // work for the army and the state in 1998.
-        "MMR" => [ExitPermits, FreeResidence, PrisonLabour],
-        _ => [FreeDeparture, FreeResidence, FreeLabour],
-    }
+    let row = PEOPLE_LAWS.iter().find(|r| r.0 == code);
+    row.map_or([FreeDeparture, FreeResidence, FreeLabour], |r| r.1)
 }

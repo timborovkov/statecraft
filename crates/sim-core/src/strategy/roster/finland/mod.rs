@@ -183,11 +183,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::Universities, ResearchFocus::StartupTowns],
         &["mobile_computing", "broadband_networks", "open_networks", "circular_materials"],
         &["science_city", "supercomputer", "rail_network"]),
-    habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: false, new_reactors: true },
     credit: credit_of("FIN", 44, CreditSource::GeneralGovernment, 50, 10, 275, 86, 300, BankMandate::Independent),
     currency: currency_of("FIN", false, 642, CurrencySource::WorldBank),
     former_need: 7,
-    sells_energy: false,
 
     forces: KitForces {
         officers: Officers {
@@ -202,9 +200,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Depth), steps: 2,
         borders: &["SWE", "NOR"],
         fronts: &[("RUS", Terrain::Plains, "The lakes and forest front")],
-        winter: true,
     },
-    nuclear: KitNuclear { force: None, civil: 24, treaty: true, test_ban: AccordStage::Member, sheltered: false },
+    nuclear: KitNuclear { force: None, civil: 24, sheltered: false },
 
     interests: &[
         interest("FIN", InterestKind::SecurityZone, 3, "The southern shore", "Estonia lies eighty kilometres away and shares close language and trade ties.", &["EST"]),

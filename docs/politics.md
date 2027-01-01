@@ -86,7 +86,7 @@ The main public concern (shown on the Laws page) changes every few years and tip
 
 ## The constitution
 
-Every country has a constitution of 22 basic articles, shown under Politics, Constitution. They set the form of state, the powers of the head of state, how that person is chosen, the length and number of terms, chambers, courts, regions, religion, seven rights, the death penalty, emergency rule, citizenship, secession and the way to amend the text. The 24 full countries open with their own articles. Smaller states receive a set that fits their system of rule, and judged values of culture and state capacity.
+Every country has a constitution of 24 basic articles, shown under Politics, Constitution. They set the form of state, the powers of the head of state, how that person is chosen, the length and number of terms, chambers, how votes become seats, the bar for small parties, courts, regions, religion, seven rights, the death penalty, emergency rule, citizenship, secession and the way to amend the text. The 24 full countries open with their own articles. Smaller states receive a set that fits their system of rule, and judged values of culture and state capacity.
 
 An article can forbid a law. The government can still pass such a law, but the breach is recorded: courts that are strong enough may strike the law down, and civic movements, professionals and officials turn against the government. In countries with weak courts the breach stays.
 
@@ -197,11 +197,30 @@ The Politics panel has two views for this. **Elections** (called **Leadership** 
 | System | What decides who governs | Also voted on |
 | --- | --- | --- |
 | Parliamentary | The lower house; talks follow a hung result | The upper house where it is elected |
-| Presidential | The presidency: electoral college in the United States, two rounds elsewhere | Both houses, including midterms |
-| Semi-presidential | The lower house, except in Russia, where the presidency decides | The presidency, so a president can face a rival cabinet |
-| Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or in Iran a vetted one. Where the law knows no national ballot, the ruler appoints the assembly and nobody votes |
+| Presidential | The presidency: by an electoral college where the constitution has one, otherwise in two rounds | Both houses, including midterms |
+| Semi-presidential | The lower house; the presidency where the constitution puts the president above parliament | The presidency, so a president can face a rival cabinet |
+| Closed | A congress, family council, clerical council, rotation or review | An arranged vote, or a vetted one in a theocracy that admits rival parties. Where the law knows no national ballot, the ruler appoints the assembly and nobody votes |
 
-Votes become seats by first past the post, proportional count with a bar, a mix of the two, or two rounds. Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
+**How votes become seats** is an article of the constitution, and so is the **bar for small parties**. Every country can amend both:
+
+| Votes into seats | Effect |
+|---|---|
+| First past the post | The leader in each district takes the seat |
+| Districts in two rounds | Second choices decide |
+| Districts and lists side by side | Three seats in five come from districts; lists fill the rest on their own |
+| Lists even out the districts | The lists make the whole house proportional, as in Germany, New Zealand and Bolivia in 2000 |
+| Party lists | Every party above the bar gets its share |
+
+The bar opens at the figure of 2000. After an amendment it is 0, 3, 5 or 10 percent. A law on proportional elections overrides the first article until it is changed. A new way of counting applies from the next vote.
+
+Houses are renewed whole or in part. Losing never ends the campaign: you go on through the new government, which arrives with its own promises, party and supporters. A fifth of your influence leaves with the old ministers.
+
+**Choosing the president.** No country is treated apart. Two articles of the constitution decide, and any country whose system allows it can amend them:
+
+- *Choice of the head of state*. With an **electoral college** each region sends electors and the leader in a region takes most of them, so the winner may have fewer votes. A republic with an elected president can adopt or drop it. A country has one elector for each seat in parliament; the United States opens with 538, as three more sit for the capital.
+- *Government answers to*. A **president above parliament** can dismiss the cabinet, so the presidential vote decides who governs. Russia, Ukraine, Algeria and Sri Lanka open this way. Where the president only shares power, the lower house decides. In a theocracy the clergy can rule **beside an elected president**, as in Iran in 2000, or without one, as in Afghanistan. After a change a new presidency is filled by a vote a year later.
+
+France, Poland, Iran, Mongolia and São Tomé and Príncipe open with a president from another party than the one that leads the government. The parties and their sources are in [constitutions-2000.json](../data/constitutions-2000.json).
 
 **Term limits.** Six heads of government face a limit, as the constitutions in force in 2000 had it. Two terms and no more: the United States ([22nd Amendment](https://constitution.congress.gov/constitution/amendment-22/)), Brazil (article 14, amended in 1997), Russia (article 81), South Africa (section 88) and Ukraine (article 103 of 1996). One term of five years: South Korea ([constitution of 1987](https://en.wikipedia.org/wiki/Constitution_of_South_Korea)). Years served before 2000 count, so a new person leads the United States after the vote of November 2000 whoever wins. If the same party wins, an invented successor takes over and your government, promises and partners stay. The limit and the length of a term are articles of the constitution and can be amended. A longer term also postpones the next vote, which costs an elected government 10 legitimacy for four years and makes the amendment harder to pass. A shorter term counts from the next vote. The article covers the president where one is elected, otherwise parliament.
 
@@ -242,13 +261,13 @@ The decisive meeting confirms or replaces the leadership. The odds follow loyalt
 
 Parties other than the ruling one are licensed or banned. You can license a loyal party, which adds legitimacy and costs loyalty. Where legitimacy is low or unrest high, an illegal party may form in secret. It costs legitimacy as it grows. Send the police, or give it a licence. If the country starts to hold open elections, it stands in them. Under the crown no party can be licensed.
 
-In Iran you decide how strictly candidates are vetted; a strict list costs turnout, legitimacy and calm.
+In a theocracy whose parties compete, such as Iran, you decide how strictly candidates are vetted; a strict list costs turnout, legitimacy and calm.
 
 ### Modelled, authored and left out
 
 - **Modelled**: support, polls, regional counts, seats, coalitions, promises, party splits, fraud and its exposure all follow the rules above. Governments of other countries use the same orders at the same price.
 - **Authored**: vote regions, their weights and leanings, party positions, natural strength, polling houses, chairs, wing leaders and new parties are invented for play. Regions are broad groupings, not electoral districts. Opening dates of votes follow the historical calendar where the campaign has one; regional dates for Germany, Russia and India are authored because their regions vote at different times; the other countries' regional dates are approximate and have not been checked against a source; every result is fictional and says nothing about a real election.
-- **Left out**: individual candidates and legislators, real district maps, the powers and budgets of regional governments, primaries, spending limits, and postal or overseas votes. The United States' electoral college is shared out by region, not by state.
+- **Left out**: individual candidates and legislators, real district maps, the powers and budgets of regional governments, primaries, spending limits, and postal or overseas votes. An electoral college is shared out by the game's regions, so by region and not by state in the United States. It never ends without a winner: whoever has most electors wins.
 
 ## What is modelled, authored and left out
 

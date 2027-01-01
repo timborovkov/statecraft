@@ -3,7 +3,7 @@
 //! People are named by their role only. Opening ages are those of the reigning monarchs
 //! and their first heirs on 1 January 2000, in whole years; everything later is drawn by
 //! the campaign.
-use super::world_crowns::WORLD_CROWNS;
+use super::world_crowns::{CROWNS, WORLD_CROWNS};
 use super::*;
 
 /// Age from which an heir can reign.
@@ -40,81 +40,6 @@ pub(super) struct OpeningCrown {
     pub respect: i32,
     pub heirs: &'static [(i32, i32)],
 }
-/// Birth years from the public biographies of the reigning families. Claims and respect
-/// are authored game values.
-const CROWNS: [OpeningCrown; 10] = [
-    OpeningCrown {
-        country: "GBR",
-        house: "House of Windsor",
-        born: 1926,
-        respect: 68,
-        heirs: &[(1948, 80), (1982, 90), (1984, 85)],
-    },
-    OpeningCrown {
-        country: "CAN",
-        house: "House of Windsor",
-        born: 1926,
-        respect: 58,
-        heirs: &[(1948, 75), (1982, 85), (1984, 80)],
-    },
-    OpeningCrown {
-        country: "JPN",
-        house: "Imperial House",
-        born: 1933,
-        respect: 72,
-        heirs: &[(1960, 95), (1965, 90)],
-    },
-    OpeningCrown {
-        country: "SAU",
-        house: "House of Saud",
-        born: 1921,
-        respect: 55,
-        heirs: &[(1924, 80), (1928, 70)],
-    },
-    OpeningCrown {
-        country: "AUS",
-        house: "House of Windsor",
-        born: 1926,
-        respect: 52,
-        heirs: &[(1948, 65), (1982, 80), (1984, 75)],
-    },
-    OpeningCrown {
-        country: "ESP",
-        house: "House of Bourbon",
-        born: 1938,
-        respect: 74,
-        heirs: &[(1968, 88), (1963, 50)],
-    },
-    OpeningCrown {
-        country: "THA",
-        house: "House of Chakri",
-        born: 1927,
-        respect: 90,
-        heirs: &[(1952, 60), (1955, 75)],
-    },
-    OpeningCrown {
-        country: "NPL",
-        house: "House of Shah",
-        born: 1945,
-        respect: 66,
-        heirs: &[(1971, 82), (1978, 70)],
-    },
-    // The rulers of the states take turns; the next in turn stand for the line here.
-    OpeningCrown {
-        country: "MYS",
-        house: "Conference of Rulers",
-        born: 1926,
-        respect: 64,
-        heirs: &[(1943, 88), (1962, 85)],
-    },
-    OpeningCrown {
-        country: "MAR",
-        house: "Alaouite dynasty",
-        born: 1963,
-        respect: 70,
-        heirs: &[(1970, 80)],
-    },
-];
 pub(super) fn known_crown(id: &CountryId) -> Option<&'static OpeningCrown> {
     let mut all = CROWNS.iter().chain(WORLD_CROWNS);
     all.find(|c| c.country == id.0)
