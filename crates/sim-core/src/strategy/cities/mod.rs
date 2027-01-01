@@ -281,7 +281,7 @@ impl World {
         out
     }
     /// Armies are fighting over this province now.
-    fn city_front(&self, province: &str) -> bool {
+    pub(super) fn city_front(&self, province: &str) -> bool {
         let t = &self.st().theatre;
         let aimed = |x: &Option<String>| x.as_deref() == Some(province);
         t.axes.values().any(|a| {

@@ -490,6 +490,7 @@ impl World {
                 // Tents and relatives' floors: one in ten without a home costs six points.
                 let lost = self.st().shocks.wound(id).homeless;
                 let shelter = (lost * 60 / p.count().max(1)).min(20) as i32;
+                let shelter = shelter.max(self.devastation_hardship(id));
                 let v = hunger
                     + shelter
                     + if occupied.contains_key(id) { 15 } else { 0 }
@@ -499,7 +500,7 @@ impl World {
             .collect()
     }
     /// One month for everybody. Returns what the household ledger must enter, in order.
-    pub(super) fn population_month(
+    pub(in crate::strategy) fn population_month(
         &mut self,
         content: &Content,
         pop: &mut PopulationState,
@@ -532,6 +533,12 @@ impl World {
             ) else {
                 continue;
             };
+            // Few start a family among ruins.
+            let bleak = HomeRates {
+                children: rates.children * i64::from(1000 - self.devastation_births(id)) / 1000,
+                ..*rates
+            };
+            let rates = &bleak;
             let place = stir(month, crate::stable_hash(id.as_bytes()));
             let holder = p.counted_for.clone();
             for (k, c) in p.communities.iter_mut().enumerate() {

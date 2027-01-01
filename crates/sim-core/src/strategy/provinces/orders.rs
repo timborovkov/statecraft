@@ -24,6 +24,8 @@ pub enum ProvinceOrder {
     },
     /// Answer a foreign offer.
     Answer { offer: u64, accept: bool },
+    /// Pay to repair lasting damage faster, or stop paying.
+    Rebuild { province: String, on: bool },
     /// Give a city another name; without one it gets its old name back.
     NameCity {
         province: String,
@@ -68,6 +70,10 @@ impl World {
             } => {
                 own(province)?;
                 self.city_rename_terms(province, *city, name.as_deref())?;
+            }
+            ProvinceOrder::Rebuild { province, on } => {
+                own(province)?;
+                q = self.rebuild_terms(content, actor, province, *on)?;
             }
             ProvinceOrder::Improve { province, work } => {
                 own(province)?;
@@ -148,6 +154,9 @@ impl World {
         quote: &Quote,
     ) -> Result<(), String> {
         match order {
+            ProvinceOrder::Rebuild { province, on } => {
+                self.rebuild_apply(content, id, province, *on)
+            }
             ProvinceOrder::Improve { province, work } => {
                 let paid = self.strategy_spend(
                     id,

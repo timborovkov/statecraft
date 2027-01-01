@@ -28,12 +28,12 @@ impl World {
             w.homeless = (w.homeless + homeless).min(most.max(w.homeless));
         }
     }
-    /// People without a home who give up on their province this month: one in fifty, so
-    /// that a slow repair drives more of them away for good.
+    /// People without a home who give up on their province this month: one in fifty, and
+    /// one in thirty where nobody came to help. A slow repair drives more away for good.
     pub(in crate::strategy) fn shock_leavers(&self) -> BTreeMap<String, i64> {
         (self.st().shocks.wounds.iter())
             .filter(|(_, w)| w.homeless >= 1000)
-            .map(|(id, w)| (id.clone(), w.homeless / 50))
+            .map(|(id, w)| (id.clone(), w.homeless / if w.care < 0 { 30 } else { 50 }))
             .collect()
     }
     /// Those who moved away no longer wait for a home where they came from.
@@ -116,6 +116,7 @@ impl World {
             let speed = *pace
                 .entry(holder.clone())
                 .or_insert_with(|| self.repair_pace(&holder));
+            let speed = (speed + i64::from(self.st().shocks.wound(&id).care)).clamp(10, 150);
             let mut dice = self.dice(&format!("repair:{id}"));
             let state = self.st_mut();
             let w = state.shocks.wound_mut(&id);
@@ -130,7 +131,7 @@ impl World {
             if mended {
                 w.roads -= 1;
             }
-            let (wreck, gone) = (w.wreck, *w == Wound::default());
+            let (wreck, gone) = (w.wreck, w.healed());
             if gone {
                 state.shocks.wounds.remove(&id);
             }
@@ -150,19 +151,12 @@ impl World {
             );
         }
     }
-    /// Thousandths of the damage repaired in a month.
+    /// Thousandths of the damage that a country repairs in a month before what the
+    /// government did for one place in particular.
     pub(super) fn repair_pace(&self, holder: &str) -> i64 {
         let rich = 1000 - poverty(income_of(holder));
         let service = i64::from(self.protection_of(holder, Safeguard::Rescue));
-        let today = self.day.units();
-        let helped = (self.st().shocks.disasters.iter())
-            .filter(|d| d.holder == holder && today - d.day.units() < 720)
-            .map(|d| {
-                d.answer.map_or(0, ReliefAnswer::repair) + (d.helpers.len() as i64 * 4).min(16)
-            })
-            .max()
-            .unwrap_or(0);
-        (25 + rich * 35 / 1000 + service * 25 / 1000 + helped).clamp(15, 130)
+        25 + rich * 35 / 1000 + service * 25 / 1000
     }
     /// A sum of money in hundredths of a percent of output, at least one million.
     pub(super) fn shock_sum(&self, content: &Content, id: &CountryId, amount: i64) -> i64 {
