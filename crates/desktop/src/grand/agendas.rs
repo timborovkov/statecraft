@@ -145,7 +145,7 @@ impl Agendas {
                 self.table.show_at(Some(f.id));
             }
         }
-        if let Some(plan) = world.state_plan(me) {
+        if let Some(plan) = world.state_plan(me).filter(|_| world.plans_economy(me)) {
             theme::section(ui, "State plan");
             state_plan(ui, content, world, plan, &mut keep);
         }

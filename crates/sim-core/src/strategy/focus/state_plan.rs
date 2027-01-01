@@ -223,8 +223,10 @@ impl World {
     }
     /// Whether the targets of the next plan can be set today.
     pub fn state_plan_drafting(&self, id: &CountryId) -> bool {
-        self.state_plan(id)
-            .is_some_and(|p| p.targets.is_empty() || self.day.units() + DRAFTING >= p.ends.units())
+        self.plans_economy(id)
+            && (self.state_plan(id)).is_some_and(|p| {
+                p.targets.is_empty() || self.day.units() + DRAFTING >= p.ends.units()
+            })
     }
     /// What a target would ask for if it were set today. Nothing where the country has nothing
     /// to measure.
@@ -370,8 +372,8 @@ impl World {
         aim: StateAim,
         set: bool,
     ) -> Result<Quote, String> {
-        let plan = self
-            .state_plan(id)
+        let plan = (self.state_plan(id))
+            .filter(|_| self.plans_economy(id))
             .ok_or("The state sets no targets for the economy here.")?;
         if !self.state_plan_drafting(id) {
             return Err(format!(
@@ -496,11 +498,11 @@ impl World {
         if !self.plans_economy(id) {
             let record = self.focus_record_mut(id);
             // What was met and missed is remembered, should the planners return.
-            let was = record
-                .plan
-                .as_mut()
-                .map(|p| (!p.targets.is_empty(), std::mem::take(&mut p.targets)));
-            if let Some((true, _)) = was {
+            let was = record.plan.as_mut().map(|p| {
+                p.draft.clear();
+                std::mem::take(&mut p.targets)
+            });
+            if was.is_some_and(|targets| !targets.is_empty()) {
                 self.state_burden(id, &[]);
                 self.event(
                     id,
@@ -812,6 +814,14 @@ mod tests {
         world.advance(&content, DaySpan::new(36)).unwrap();
         assert!(world.state_targets(&me).is_empty());
         assert!(!burden(&world));
+        // No draft can be paid for that nobody will carry out.
+        assert!(world.state_choices(&me).is_empty());
+        let aim = FocusOrder::Aim {
+            aim: StateAim::Trade,
+            set: true,
+        };
+        let order = StrategyAction::Focus(aim);
+        assert!(world.strategy_terms(&content, &me, &order).is_err());
         assert!(!steered(&world) && world.focus_pulls(&me).is_empty());
         let met = FocusCondition::Met(StateAim::Trade, 1);
         assert!(world.focus_check(&content, &me, &met).met);
