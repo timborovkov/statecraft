@@ -42,6 +42,16 @@ Dependencies are checked by [cargo-deny](https://embarkstudios.github.io/cargo-d
 
 Keep the simulation independent of graphics, databases, networking and wall-clock time. Follow the boundaries in the [technical overview](docs/technical-research.md); introduce additional crates and dependencies as implemented features require them.
 
+## Speed of a long campaign
+
+The `campaign_speed` example times each year of an unattended world with all 174 countries. It also prints a hash of the complete state every month:
+
+```sh
+cargo run --release --locked -p sim-core --example campaign_speed -- 3 7 30 FRA ETH
+```
+
+The numbers are the years, the seed and the days asked for at once: 1 as the running clock of the game does, 30 as a long skip does. The countries follow. For a change that should only make the game faster, run it on `main` and on your branch with the same arguments and compare the `state` lines: they must all be the same. Compare seconds only between builds on the same otherwise idle computer, and take several runs in turn, because one run can differ from the next by a tenth or more.
+
 ## No hardcoded countries
 
 The game is a sandbox, not a game about one country. Hardcoding a country is never an option:
