@@ -268,6 +268,10 @@ pub struct CountryPeople {
     pub sent: i64,
     #[serde(default)]
     pub first_sent: i64,
+    /// The part of both that comes from people abroad whom the opening tables do not list, but
+    /// whose money the figures of 2000 show.
+    #[serde(default, skip_serializing_if = "nobody")]
+    pub unlisted: i64,
     /// People who died of hunger last month, among the month's deaths.
     #[serde(default, skip_serializing_if = "nobody")]
     pub hungry: i64,
