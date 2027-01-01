@@ -96,18 +96,30 @@ pub fn difficulty_text(difficulty: Difficulty) -> &'static str {
         Difficulty::Ruthless => "Less influence, sharper rivals",
     }
 }
-pub fn ambition_text(ambition: Ambition) -> &'static str {
-    match ambition {
-        Ambition::Prosperity => "Raise a well-fed, solvent and contented nation",
-        Ambition::Concert => "Win allies, treaties and influence abroad",
-        Ambition::Hegemony => "Become the leading economic and military power",
-    }
-}
 pub fn ambition_icon(ambition: Ambition) -> &'static str {
+    use Ambition::*;
     match ambition {
-        Ambition::Prosperity => "heart",
-        Ambition::Concert => "dove",
-        Ambition::Hegemony => "crown",
+        Peace => "peace",
+        Embargo => "package",
+        Reunion => "arrows_left_right",
+        Union => "users_four",
+        Poverty => "plant",
+        OneExport => "stack",
+        Regime => "fist",
+        Opening => "megaphone",
+        Dispute => "scales",
+        OldIndustry => "factory",
+        Bridge => "handshake",
+        Survival => "shield",
+        Membership => "seal",
+        CatchUp => "trend_up",
+        Debt => "bank",
+        Supply => "lightning",
+        Regions => "train",
+        Ageing => "hourglass",
+        Prosperity => "heart",
+        Concert => "dove",
+        Hegemony => "crown",
     }
 }
 
@@ -608,7 +620,45 @@ impl GameApp {
                 .font(theme::body(12.5))
                 .color(theme::MUTED),
         );
-        for ambition in Ambition::ALL.iter().copied() {
+        let known = self.shell.openings.aims(
+            ui.ctx(),
+            &self.content,
+            self.seed,
+            self.scenario,
+            &self.selected,
+        );
+        if known.is_none() {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(
+                    RichText::new("Looking at the situation of the country…")
+                        .font(theme::body(12.5))
+                        .color(theme::MUTED),
+                );
+            });
+        }
+        let choices = known.map_or(vec![], <[_]>::to_vec);
+        // What the situation calls for is the reason to pick a country, so the first of
+        // these aims is marked until the player decides otherwise.
+        let offered = choices.iter().any(|(a, _)| *a == self.shell.ambition);
+        if let Some((first, _)) = choices.first()
+            && (!self.shell.ambition_picked || !offered)
+        {
+            self.shell.ambition = *first;
+            self.shell.ambition_picked = false;
+        }
+        for (i, (ambition, text)) in choices.into_iter().enumerate() {
+            if i == 0 || ambition == Ambition::Prosperity {
+                ui.label(
+                    RichText::new(if ambition.general() {
+                        "For any country"
+                    } else {
+                        "What the situation calls for"
+                    })
+                    .font(theme::bold(12.5))
+                    .color(PARCHMENT),
+                );
+            }
             let selected = self.shell.ambition == ambition;
             let response = egui::Frame::new()
                 .fill(if selected {
@@ -633,7 +683,7 @@ impl GameApp {
                                     .color(PARCHMENT),
                             );
                             ui.label(
-                                RichText::new(ambition_text(ambition))
+                                RichText::new(text)
                                     .font(theme::body(12.5))
                                     .color(theme::MUTED),
                             );
@@ -652,6 +702,7 @@ impl GameApp {
             });
             if response.clicked() {
                 self.shell.ambition = ambition;
+                self.shell.ambition_picked = true;
             }
         }
         ui.horizontal(|ui| {

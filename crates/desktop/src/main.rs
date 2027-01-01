@@ -46,6 +46,7 @@ mod names_2000;
 mod navigation;
 mod new_game;
 mod notices;
+mod openings;
 mod party_preferences;
 mod pause_menu;
 mod player_files;
@@ -619,8 +620,16 @@ impl GameApp {
             // Framed by its size, beside the panels, once the desk is open.
             self.shell.focus = Some(self.selected.0.clone());
         }
+        // Without a choice of the player's own, the country aims for what its situation
+        // calls for first. Campaign setup may also have named another country than the menu.
+        let choices =
+            (self.world.as_ref()).map_or(vec![], |w| w.ambition_choices(&self.content, &w.player));
+        let ambition = Some(self.shell.ambition)
+            .filter(|a| self.shell.ambition_picked && choices.contains(a))
+            .or(choices.first().copied())
+            .unwrap_or(sim_core::Ambition::Prosperity);
         if self.content.strategy.is_some()
-            && (self.shell.ambition, self.shell.difficulty)
+            && (ambition, self.shell.difficulty)
                 != (
                     sim_core::Ambition::Prosperity,
                     sim_core::Difficulty::Standard,
@@ -629,7 +638,7 @@ impl GameApp {
             let action = Action::Strategy {
                 action: sim_core::StrategyAction::Configure {
                     difficulty: self.shell.difficulty,
-                    ambition: self.shell.ambition,
+                    ambition,
                 },
             };
             if let Some(world) = &mut self.world {
@@ -2464,7 +2473,16 @@ mod interface_tests {
         setup.player = CountryId("CHN".into());
         setup.scenario = Scenario::FiscalSupplyCrisis;
         setup.save_path = dir.join("new.json").display().to_string();
-        let expected_new = setup.prepare().unwrap().hash();
+        // Nobody chose an ambition, so the first one that fits the country is ordered.
+        let mut expected_new = setup.prepare().unwrap();
+        let ambition = expected_new.ambition_choices(&setup.content, &setup.player)[0];
+        assert!(!ambition.general());
+        let action = sim_core::StrategyAction::Configure {
+            difficulty: sim_core::Difficulty::Standard,
+            ambition,
+        };
+        (expected_new.issue(&setup.content, Action::Strategy { action })).unwrap();
+        let expected_new = expected_new.hash();
         app.guidance.saved.running = true;
         app.begin_new_campaign(&setup, true).unwrap();
         assert!(!app.guidance.saved.running, "the tour is offered anew");
