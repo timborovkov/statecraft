@@ -1051,6 +1051,7 @@ impl World {
                         self.aid_opinion(content, actor, target)
                     ),
                     "+1 prestige".into(),
+                    format!("No other offers to them for {AID_PAUSE} days"),
                 ];
             }
             StrategyAction::Destabilise { target } => {
@@ -1740,7 +1741,7 @@ impl World {
         // Goodwill nobody calls in is slowly forgotten.
         let unused = n.influence / 100 - INFLUENCE_COMFORT;
         push(
-            "Unused goodwill fades",
+            INFLUENCE_FADES,
             -(unused.max(0) + (unused - INFLUENCE_COMFORT).max(0)) * 6 / 10,
         );
     }

@@ -317,7 +317,7 @@ fn offers(
         StrategyAction::SendAid {
             target: other.clone(),
         },
-        "Send aid".into(),
+        "Send aid (pauses offers)".into(),
         "heart",
         false,
     ));
@@ -363,6 +363,17 @@ fn offers(
                 order_button(ui, content, world, action.clone(), label, icon)
             };
             outcome = pressed.or(outcome.take());
+        },
+    );
+    let them = name_of(content, &other.0);
+    note(
+        ui,
+        match relation.cooldown_until.filter(|d| *d > world.day) {
+            Some(day) => format!(
+                "{them} hears no new offers until {}. An envoy can still be posted.",
+                theme::long_date(day)
+            ),
+            None => format!("After aid, {them} hears no other offers for {AID_PAUSE} days."),
         },
     );
     outcome
@@ -490,7 +501,7 @@ fn status_chips(
                 relation.cooldown_until,
                 "hourglass",
                 "Talks paused",
-                "Offers, aid and denunciations must wait.",
+                "They have just dealt with you, or refused you. Offers, aid and denunciations must wait.",
             ),
         ] {
             if let Some(day) = until.filter(|d| *d > world.day) {

@@ -90,6 +90,10 @@ pub const STRATEGY_RULES: u32 = 42;
 pub const INFLUENCE_CAP: i32 = 40_000;
 /// Influence a government can hold before unused goodwill starts to fade.
 pub const INFLUENCE_COMFORT: i32 = 100;
+/// What the daily loss above that is called in [`World::influence_rate`].
+pub const INFLUENCE_FADES: &str = "Unused goodwill fades";
+/// Days after aid in which its receiver hears no other offer.
+pub const AID_PAUSE: u32 = 60;
 /// Hundredths of influence a day per posted envoy and per alliance.
 pub const ENVOY_UPKEEP: i32 = 5;
 pub const ALLIANCE_UPKEEP: i32 = 4;
