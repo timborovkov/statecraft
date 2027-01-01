@@ -220,43 +220,19 @@ pub(super) fn opening_cases(content: &Content) -> Vec<SanctionsCase> {
         .map(|r| {
             let by = StrategyState::opening_imposer(&r.a, &r.b);
             let target = if by == r.a { r.b.clone() } else { r.a.clone() };
-            let (measures, reason, demand): (Vec<M>, _, _) =
-                match (by.0.as_str(), target.0.as_str()) {
-                    ("USA", "IRN") => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Hostility,
-                        SanctionDemand::HaltProgramme,
-                    ),
-                    ("USA", "PRK") => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Hostility,
-                        SanctionDemand::HaltProgramme,
-                    ),
-                    ("USA", "CUB") => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Repression,
-                        SanctionDemand::Reform,
-                    ),
-                    ("USA", "MMR") => (
-                        vec![M::Travel, M::Arms, M::Finance],
-                        SanctionReason::Repression,
-                        SanctionDemand::Reform,
-                    ),
-                    ("GBR", "MMR") => (
-                        vec![M::Travel, M::Arms],
-                        SanctionReason::Repression,
-                        SanctionDemand::Reform,
-                    ),
-                    _ => (
-                        M::ALL.to_vec(),
-                        SanctionReason::Hostility,
-                        SanctionDemand::MendRelations,
-                    ),
-                };
+            let known = sanctions_of_2000(&by.0, &target.0);
+            let (measures, reason, demand) = known.map_or(
+                (
+                    M::ALL,
+                    SanctionReason::Hostility,
+                    SanctionDemand::MendRelations,
+                ),
+                |s| (s.measures, s.reason, s.demand.clone()),
+            );
             SanctionsCase {
                 by,
                 target,
-                measures,
+                measures: measures.to_vec(),
                 reason,
                 demand,
                 since: start,
@@ -786,9 +762,8 @@ impl World {
             }
         }
     }
-    /// Keep cases, the pact and the named imposer telling the same story, whoever
-    /// changed one of them.
-    pub(in crate::strategy) fn reconcile_sanctions(&mut self, content: &Content) {
+    /// End every case whose pact is gone, as when a war begins between the two.
+    pub(in crate::strategy) fn close_lost_cases(&mut self) {
         let gone: Vec<SanctionsCase> = self
             .tr()
             .sanctions
@@ -800,6 +775,11 @@ impl World {
             self.reopen_laboratories(&case);
             self.tr_mut().sanctions.retain(|c| c != &case);
         }
+    }
+    /// Keep cases, the pact and the named imposer telling the same story, whoever
+    /// changed one of them.
+    pub(in crate::strategy) fn reconcile_sanctions(&mut self, content: &Content) {
+        self.close_lost_cases();
         let state = self.st();
         let mut missing: Vec<(CountryId, CountryId)> = vec![];
         // Renamed afterwards, because this runs every day and a change copies every

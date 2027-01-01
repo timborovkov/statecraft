@@ -168,11 +168,9 @@ pub(super) static KIT: PowerKit = PowerKit {
         &[ResearchFocus::Universities, ResearchFocus::StartupTowns],
         &["tight_rock_drilling", "machine_learning", "genome_mapping"],
         &["power_spine", "science_city", "supercomputer"]),
-    habits: ResearchHabits { carriers: false, fast_trains: false, engineered_crops: true, new_reactors: true },
     credit: credit_of("CAN", 89, CreditSource::GeneralGovernment, 25, 15, 310, 80, 270, BankMandate::Independent),
     currency: currency_of("CAN", false, 420, CurrencySource::WorldBank),
     former_need: 40,
-    sells_energy: true,
 
     forces: KitForces {
         officers: Officers {
@@ -187,9 +185,8 @@ pub(super) static KIT: PowerKit = PowerKit {
         doctrine: Some(Doctrine::Manoeuvre), steps: 1,
         borders: &[],
         fronts: &[("USA", Terrain::Plains, "The forty-ninth parallel")],
-        winter: true,
     },
-    nuclear: KitNuclear { force: None, civil: 68, treaty: true, test_ban: AccordStage::Member, sheltered: true },
+    nuclear: KitNuclear { force: None, civil: 68, sheltered: true },
 
     interests: &[
         interest("CAN", InterestKind::Lifeline, 3, "The American market", "More than four fifths of Canadian exports go to the United States.", &["USA"]),

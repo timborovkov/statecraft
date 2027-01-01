@@ -59,6 +59,20 @@ impl World {
             !p.regime.competitive() && p.law(LawCategory::Ballot) == Statute::NoBallot
         })
     }
+    /// Whether the ruler fills this office. A president is voted for even where the ruler
+    /// names the assembly.
+    pub fn appoints(&self, id: &CountryId, office: ElectedOffice) -> bool {
+        !matches!(office, ElectedOffice::Presidency | ElectedOffice::Circle)
+            && self.appointed_house(id)
+    }
+    /// The same for the next contest outside the ruling circle.
+    pub(super) fn appoints_next(&self, id: &CountryId) -> bool {
+        self.politics_of(id).is_some_and(|p| {
+            let mut calendar = p.elections.calendar.iter();
+            let next = calendar.find(|c| c.office != ElectedOffice::Circle);
+            next.is_some_and(|c| self.appoints(id, c.office))
+        })
+    }
     /// A new term of an appointed assembly: a favour to hand out, not an election.
     fn renew_appointments(&mut self, id: &CountryId, office: ElectedOffice) {
         let upper = office == ElectedOffice::Upper;
@@ -120,7 +134,7 @@ impl World {
     ) {
         if office == ElectedOffice::Circle {
             self.hold_circle(id);
-        } else if self.appointed_house(id) {
+        } else if self.appoints(id, office) {
             self.renew_appointments(id, office);
         } else if self.vetted_vote(id) {
             self.hold_vetted_vote(content, id, office);
@@ -343,6 +357,7 @@ impl World {
                 regions: vec![],
                 exit_poll: vec![],
                 winner: a.winner,
+                electors: false,
                 decider: None,
                 trusted: false,
             },

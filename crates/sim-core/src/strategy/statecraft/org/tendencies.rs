@@ -17,8 +17,8 @@ const SHANGHAI_NAMES: [(&str, &str); 3] = [
 ];
 
 impl World {
-    /// The five states of the Shanghai agreements widen their work when China and Russia
-    /// get on well enough.
+    /// The five states of the Shanghai agreements widen their work when its two largest
+    /// members get on well enough.
     pub(super) fn org_shanghai_grows(&mut self, content: &Content) {
         let Some(o) = self.sc().orgs.find("shanghai").cloned() else {
             return;
@@ -26,9 +26,16 @@ impl World {
         if o.name != "Shanghai Five"
             || self.day.units() < 365
             || o.cohesion < 40
-            || self.org_regard(content, "CHN", "RUS") < 15
             || self.roll("org-sco", 100) >= 6
         {
+            return;
+        }
+        let mut large: Vec<&String> = o.members.iter().map(|m| &m.code).collect();
+        large.sort_by_key(|c| std::cmp::Reverse(self.gdp(content, &CountryId((*c).clone()))));
+        let [first, second, ..] = large[..] else {
+            return;
+        };
+        if self.org_regard(content, first, second) < 15 {
             return;
         }
         let pick = self.roll("org-shanghai-name", SHANGHAI_NAMES.len() as i32) as usize;
@@ -38,24 +45,30 @@ impl World {
             (
                 name,
                 short,
-                "China, Russia and Central Asian states coordinate border security and action against armed groups.",
+                "Neighbours in Asia coordinate border security and action against armed groups.",
             ),
             &[],
             &[OrgArticle::NonInterference, OrgArticle::SharedIntelligence],
         );
-        // The neighbour that thinks best of the two large members asks to join.
+        // The neighbour of at least two members that thinks best of the two large ones asks to join.
         let Some(org) = self.sc().orgs.get(o.id).cloned() else {
             return;
         };
-        let asks = ["KGZ", "MNG", "TJK", "TKM", "UZB"]
-            .into_iter()
-            .filter(|c| self.org_join_legal(content, &org, c, true).is_ok())
+        let borders = |c: &str| {
+            let near = |m: &&String| {
+                by_land(&CountryId(c.into()), m) || by_land(&CountryId((*m).clone()), c)
+            };
+            o.members.iter().map(|m| &m.code).filter(near).count()
+        };
+        let asks = (self.st().nations.keys().map(|c| c.0.as_str()))
+            .filter(|c| borders(c) >= 2 && self.org_join_legal(content, &org, c, true).is_ok())
             .max_by_key(|c| {
-                let regard = |p| self.org_regard(content, c, p);
-                (regard("CHN") + regard("RUS"), *c)
-            });
+                let regard = |p: &str| self.org_regard(content, c, p);
+                (regard(first) + regard(second), *c)
+            })
+            .map(String::from);
         if let Some(code) = asks {
-            self.org_apply_for(content, o.id, code, None);
+            self.org_apply_for(content, o.id, &code, None);
         }
     }
     /// Large states outside the military alliances, on good terms with one another, may
@@ -107,5 +120,26 @@ impl World {
                 names.join(", ")
             ),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_shanghai_states_grow_when_their_two_largest_members_agree() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("BRA".into()), 7).unwrap();
+        for day in 365..1365 {
+            world.day = CampaignDay::new(day);
+            world.org_shanghai_grows(&content);
+            let o = world.sc().orgs.find("shanghai").unwrap();
+            if o.name != "Shanghai Five" {
+                assert_eq!(o.members.len(), 5);
+                return;
+            }
+        }
+        panic!("it never grew");
     }
 }

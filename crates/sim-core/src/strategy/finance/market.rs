@@ -141,7 +141,7 @@ impl World {
             "Rising prices",
             -i64::from(((p.inflation - 500) / 120).clamp(0, 14)),
         );
-        if !self.currency_trusted(id) {
+        if !self.currency_trusted(content, id) {
             let cover = self.currency_cover(content, id);
             add("Hardly any reserves", -((200 - cover) / 40).clamp(0, 5));
         }

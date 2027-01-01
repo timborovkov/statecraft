@@ -121,28 +121,6 @@ impl PensionScheme {
         self.law = Some(law);
     }
 }
-/// Retirement age in months, contribution, benefit and cover in thousandths, savings in
-/// hundredths of a percent of the economy: rounded game values for the start of 2000.
-fn opening_scheme(code: &str) -> Option<[i32; 5]> {
-    Some(match code {
-        "GBR" => [750, 120, 310, 900, 200],
-        "USA" => [780, 124, 390, 920, 900],
-        "FRA" => [720, 165, 520, 960, 20],
-        "DEU" => [756, 193, 460, 950, 80],
-        "RUS" => [684, 135, 290, 950, 0],
-        "CHN" => [684, 200, 550, 180, 0],
-        "IND" => [696, 120, 400, 90, 300],
-        "JPN" => [732, 173, 400, 950, 2800],
-        "BRA" => [660, 200, 550, 500, 100],
-        "ZAF" => [756, 60, 200, 600, 400],
-        "SAU" => [720, 90, 500, 300, 500],
-        "IRN" => [720, 210, 500, 350, 200],
-        "CUB" => [684, 140, 450, 950, 0],
-        "PRK" => [714, 10, 100, 900, 0],
-        "MMR" => [720, 0, 200, 50, 0],
-        _ => return None,
-    })
-}
 impl World {
     pub fn pension_scheme(&self, code: &str) -> Option<&PensionScheme> {
         Some(
@@ -169,7 +147,7 @@ impl World {
                 continue;
             };
             let [age, rate, benefit, cover, fund] =
-                opening_scheme(code).unwrap_or([750, 120, 350, 500, 0]);
+                (PENSIONS.iter().find(|p| p.0 == code)).map_or([750, 120, 350, 500, 0], |p| p.1);
             let mut s = PensionScheme {
                 age,
                 age_goal: age,

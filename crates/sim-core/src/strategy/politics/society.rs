@@ -105,7 +105,7 @@ pub struct GroupDemand {
 }
 
 pub(in crate::strategy) struct SocialOpening {
-    country: &'static str,
+    pub country: &'static str,
     /// Percent of adults in each of the ten groups.
     shares: [i32; STRATA],
     /// Percent who are practising believers, and percent in minority communities.
@@ -126,36 +126,17 @@ pub(in crate::strategy) const fn social(
         living,
     }
 }
-/// Authored and rounded. Order: workers, farmers, clerks, professionals, owners, state
-/// employees, students, pensioners, soldiers and veterans, unemployed and informal.
-static OPENINGS: [SocialOpening; 15] = [
-    social("GBR", [19, 2, 20, 14, 8, 13, 5, 12, 2, 5], [20, 10], 62),
-    social("USA", [18, 3, 22, 15, 9, 11, 5, 9, 4, 4], [45, 28], 66),
-    social("FRA", [18, 5, 18, 13, 7, 16, 6, 10, 2, 5], [20, 12], 61),
-    social("DEU", [22, 3, 19, 13, 7, 12, 5, 13, 1, 5], [25, 10], 63),
-    social("RUS", [24, 13, 11, 10, 3, 14, 4, 11, 4, 6], [25, 20], 34),
-    social("CHN", [18, 48, 7, 5, 3, 7, 2, 2, 2, 6], [15, 9], 34),
-    social("IND", [12, 48, 6, 5, 6, 5, 3, 2, 1, 12], [60, 25], 27),
-    social("JPN", [22, 5, 23, 13, 9, 8, 4, 12, 1, 3], [20, 5], 65),
-    social("BRA", [20, 18, 12, 8, 6, 8, 4, 7, 1, 16], [50, 20], 42),
-    social("ZAF", [18, 14, 11, 7, 5, 10, 4, 5, 2, 24], [50, 25], 38),
-    social("SAU", [26, 9, 14, 8, 8, 17, 6, 3, 4, 5], [70, 15], 50),
-    social("IRN", [18, 20, 10, 8, 10, 13, 5, 4, 5, 7], [55, 30], 39),
-    social("CUB", [22, 14, 9, 12, 1, 22, 5, 9, 4, 2], [20, 15], 35),
-    social("PRK", [30, 28, 5, 6, 1, 14, 3, 4, 8, 1], [5, 5], 24),
-    social("MMR", [10, 56, 4, 3, 5, 6, 2, 2, 5, 7], [70, 30], 28),
-];
 pub(in crate::strategy) fn has_society(code: &str) -> bool {
-    OPENINGS.iter().any(|o| o.country == code) || power_kit(code).is_some()
+    SOCIETIES.iter().any(|o| o.country == code) || power_kit(code).is_some()
 }
 fn social_opening(id: &CountryId) -> &'static SocialOpening {
     if let Some(kit) = power_kit(&id.0) {
         return &kit.society;
     }
-    OPENINGS
+    SOCIETIES
         .iter()
         .find(|o| o.country == id.0)
-        .unwrap_or(&OPENINGS[0])
+        .unwrap_or(&SOCIETIES[0])
 }
 impl SocialGroup {
     /// Believers and minorities are found in every walk of life.

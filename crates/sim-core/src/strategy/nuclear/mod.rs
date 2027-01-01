@@ -14,6 +14,7 @@ mod opening;
 mod orders;
 mod posture;
 mod programme;
+mod reactors;
 mod standoff;
 mod views;
 pub use accords::*;
@@ -23,6 +24,7 @@ pub use opening::*;
 pub use orders::*;
 pub use posture::*;
 pub use programme::*;
+pub use reactors::*;
 pub use standoff::*;
 pub use views::*;
 
@@ -127,6 +129,12 @@ pub struct NuclearPolicy {
     pub budget: NuclearBudget,
     pub openness: NuclearOpenness,
     pub exports: NuclearExports,
+    /// Whether new power stations with reactors may be built.
+    #[serde(
+        default = "ReactorLaw::open",
+        skip_serializing_if = "ReactorLaw::allowed"
+    )]
+    pub reactors: ReactorLaw,
     /// International inspectors may go where they ask.
     pub inspectors: bool,
     /// Allies promised protection.
@@ -141,6 +149,7 @@ impl Default for NuclearPolicy {
             budget: NuclearBudget::Steady,
             openness: NuclearOpenness::Guarded,
             exports: NuclearExports::Ordinary,
+            reactors: ReactorLaw::Allowed,
             inspectors: true,
             umbrella: vec![],
             hosts: vec![],

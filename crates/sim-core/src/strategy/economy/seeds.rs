@@ -140,13 +140,10 @@ const KNOWN: [(&str, i64); 26] = [
     ("biotech", 12_000),
     ("fine_chips", 9000),
 ];
-/// GDP in million dollars where neither the World Bank nor the United Nations publishes any.
-/// Taiwan's is an estimate of our own that follows a published 288 billion for 1999.
-const ESTIMATES: [(&str, i64); 1] = [("TWN", 310_000)];
 /// Whether a country's output is known. Those without, such as Western Sahara and the French
 /// departments overseas, are counted in published figures with the country that holds them.
 pub fn eco_known_land(code: &str) -> bool {
-    ESTIMATES.iter().any(|e| e.0 == code)
+    GDP_ESTIMATES.iter().any(|e| e.0 == code)
         || eco_record(code).is_some_and(|r| r.macros.contains_key("gdp"))
 }
 /// Everything the opening needs about one country. `gdp` in million dollars wins over the
@@ -158,7 +155,7 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
     let people: i64 = places.iter().map(|p| p.people).sum::<i64>().max(1);
     let gdp = gdp
         .or_else(|| facts.macros.get("gdp").copied())
-        .or_else(|| ESTIMATES.iter().find(|e| e.0 == code).map(|e| e.1))
+        .or_else(|| GDP_ESTIMATES.iter().find(|e| e.0 == code).map(|e| e.1))
         .unwrap_or(people * 1500 / 1_000_000)
         .max(1);
     let income = (gdp as i128 * 1_000_000 / people as i128) as i64;
