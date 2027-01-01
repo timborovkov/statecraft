@@ -55,11 +55,14 @@ impl World {
                     ));
                 }
                 if left.is_none() {
-                    let (influence, cash) = f.price();
+                    let (influence, cash) = self.focus_price(id, f);
                     q.influence = influence;
                     q.cash = Money(-self.share_in_cash(content, id, -cash));
                 }
                 q.days = Some(left.unwrap_or(f.days));
+                if left.is_none() && f.is_great() {
+                    q.lines.extend(self.mandate_lines(id));
+                }
                 rewards(&mut q.lines, f);
             }
             FocusOrder::Queue { focus } => {
@@ -98,11 +101,11 @@ impl World {
                 {
                     return Err(format!("{} is in line and rules this out.", title(r)));
                 }
-                let (influence, cash) = f.price();
+                let (influence, cash) = self.focus_price(id, f);
                 q.lines
                     .push("Starts by itself as soon as its turn comes".into());
                 q.lines.push(format!(
-                    "Paid on that day: {influence} influence and {}",
+                    "Paid on that day, at today's price: {influence} influence and {}",
                     money_text(-self.share_in_cash(content, id, -cash))
                 ));
             }

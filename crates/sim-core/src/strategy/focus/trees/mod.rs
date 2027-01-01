@@ -111,7 +111,7 @@ pub(super) mod short {
 }
 pub(super) use frames::FRAMES;
 /// Plans with named arcs in place of the five usual columns.
-pub(super) const LARGE: &[FocusLarge] = &[china::LARGE];
+pub(super) const LARGE: &[FocusLarge] = &[china::LARGE, united_states::LARGE];
 /// Parts that a plan can be made of, and what opens where two of them meet.
 pub(super) use parts::{CROSSINGS, MODULES, heading};
 /// What the plan of a country built from the tables keeps whatever happens: the shared trunk

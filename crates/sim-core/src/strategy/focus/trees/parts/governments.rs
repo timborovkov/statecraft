@@ -13,7 +13,7 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::Gain(E::Administration, 7), R::Loyalty(5), R::Unrest(5)]).lean(2),
         focus("gy_watchdog", STA, "Auditors Without Fear", "scales", 130, "An agency audits ministries and may bring charges, also against friends of the government.").all(&["open_government"])
             .gives(&[R::Law(S::WatchdogAgency), R::Legitimacy(6), R::Group(G::Business, -4), R::Loyalty(-4), R::Letter("gy_minister", 400)]).lean(8),
-        focus("gy_court", STA, "A Court Above the Government", "gavel", 150, "Judges may strike down laws. The first one will hurt.").any(&["gy_council", "gy_centre"]).open(&[C::Elected])
+        focus("gy_court", STA, "A Court Above the Government", "gavel", 150, "Judges may strike down laws. The first one will hurt.").any(&["gy_council", "gy_centre"]).open(&[C::Elected]).needs(&[C::Any(&[C::ClearWin, C::Finished(9)])])
             .gives(&[R::Law(S::ConstitutionalCourt), R::Legitimacy(8), R::Gain(E::LegislativeSupport, -4)]).lean(10),
         mission("gy_trust", STA, "Voters Still Believe", "thumbs_up", "Legitimacy of sixty and approval of fifty.").all(&["gy_watchdog"]).open(&[C::Elected])
             .needs(&[C::Legitimacy(60), C::Approval(50)]).within(1460).gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Prestige, 5)]),
@@ -32,7 +32,7 @@ pub(super) const LIST: [FocusModule; 6] = [
             .gives(&[R::Law(S::PublicFunding), R::Legitimacy(4), R::Group(G::Business, -5)]).lean(6),
         focus("gs_data", STA, "Citizens Own Their Data", "fingerprint", 140, "Offices and firms may keep only what they need. The police want an exception.").any(&["gs_direct", "gs_experts"])
             .gives(&[R::Law(S::DataRights), R::Group(G::Civic, 6), R::Group(G::Security, -6)]),
-        focus("gs_regions", STA, "Money Follows the Task", "map", 150, "{second} receives taxes of its own. {poorest} fears for its share.").all(&["civil_service"])
+        focus("gs_regions", STA, "Money Follows the Task", "map", 150, "{second} receives taxes of its own. {poorest} fears for its share.").all(&["civil_service"]).needs(&[C::Any(&[C::Majority, C::Finished(8)])])
             .gives(&[R::Gain(E::Administration, 4), R::Gain(E::Approval, 3), R::Unrest(4)]).lean(4),
         mission("gs_two_terms", STA, "Trust That Outlives Elections", "seal", "Legitimacy of seventy and unrest below twenty.").all(&["gs_money"]).open(&[C::Elected])
             .needs(&[C::Legitimacy(70), C::UnrestBelow(20)]).gives(&[R::Gain(E::InfluenceGain, 12), R::Gain(E::PublicMood, 1)]),

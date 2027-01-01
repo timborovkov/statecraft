@@ -6,6 +6,10 @@ use super::*;
 pub enum FocusCondition {
     Elected,
     Unelected,
+    /// The parties in government hold a majority in every house that must agree.
+    Majority,
+    /// Voters gave the government a clear win in the last two years.
+    ClearWin,
     Rule(&'static [Regime]),
     Law(Statute),
     /// The governing party stands left or right on the economy.
@@ -447,6 +451,14 @@ impl World {
                 let (share, seller) = self.focus_seller(content, id, *group);
                 most(share, *n, seller_text(content, *group, seller, true))
             }
+            C::Majority => yes(
+                self.mandate(id).is_some_and(|m| m.majority()),
+                "The government has a majority in every house that must agree".into(),
+            ),
+            C::ClearWin => yes(
+                (self.mandate(id)).is_some_and(|m| m.clear_until.is_some()),
+                "A clear election win in the last two years".into(),
+            ),
             C::PlansEconomy => yes(self.plans_economy(id), "The state plans the economy".into()),
             C::Met(aim, n) => {
                 let met = self.state_plan(id).and_then(|p| p.met.get(aim));

@@ -7,33 +7,10 @@ use super::short::*;
 
 #[rustfmt::skip]
 pub(super) const USA: FocusLate = FocusLate {
-    focuses: &[
-        focus("usa_break_up", ECO, "Technology Antitrust", "hammer", 180, "Break up dominant technology companies to protect competition and personal data.").any(&["usa_wall_street", "usa_moonshot"]).not(&["usa_let_run"]).needs(&[C::Finished(16)])
-            .gives(&[R::Group(G::Business, -8), R::Group(G::Professionals, 5), R::Party(12), R::Spirit("usa_garage")]),
-        focus("usa_let_run", ECO, "Support for Tech Giants", "robot", 170, "Let large technology firms expand freely, to the benefit of research and business.").any(&["usa_wall_street", "usa_moonshot"]).not(&["usa_break_up"]).needs(&[C::Finished(16)])
-            .gives(&[R::Tech("machine_learning"), R::Gain(E::Income, 9), R::Group(G::Labour, -5), R::Group(G::Business, 6)]),
-        focus("usa_rust_belt", ECO, "Industrial Renewal", "factory", 200, "Reopen steel plants with cleaner technology in former industrial regions.").any(&["usa_break_up", "usa_let_run"]).needs(&[C::Finished(20)])
-            .gives(&[R::Factory(Good::Steel), R::Skill(Good::Steel, 2), R::Group(G::Labour, 8), R::Gain(E::Cash, -35)]),
-        focus("usa_painkillers", SOC, "Opioid Treatment", "pill", 170, "Fund treatment and prosecute drug companies that encouraged dangerous painkiller use.").any(&["usa_health", "usa_own_feet"]).needs(&[C::Finished(15)])
-            .gives(&[R::Gain(E::Approval, 5), R::Legitimacy(4), R::Group(G::Business, -3), R::Gain(E::Cash, -20)]),
-        focus("usa_old_roads", ECO, "Infrastructure Repair", "wrench", 200, "Repair bridges, roads and power lines after years of poor maintenance.").any(&["usa_tax_cut", "usa_lockbox"]).needs(&[C::Finished(18)])
-            .gives(&[R::Project("power_spine"), R::Gain(E::Production, 2), R::Group(G::Labour, 5), R::Gain(E::Cash, -45)]),
-        focus("usa_old_friends", WOR, "Alliance Renewal", "users_four", 180, "Rebuild trust with major allies through consultation and shared funding.").any(&["usa_pacific", "usa_engage"]).not(&["usa_pay_up"]).needs(&[C::Finished(23)])
-            .gives(&[R::Toward("GBR", 6), R::Toward("DEU", 6), R::Toward("JPN", 6), R::Gain(E::Cash, -20), R::Cohesion(6)]).lean(4),
-        focus("usa_pay_up", WOR, "Allied Cost Sharing", "receipt", 150, "Demand payment for American protection, at a cost to relations with allies.").any(&["usa_pacific", "usa_come_home"]).not(&["usa_old_friends"]).needs(&[C::Finished(23)])
-            .gives(&[R::Gain(E::Cash, 60), R::Toward("DEU", -8), R::Toward("JPN", -6), R::Toward("FRA", -6), R::Party(8)]).lean(-4),
-        focus("usa_quarter_millennium", STA, "National Anniversary", "confetti", 210, "Mark 250 years of independence with national ceremonies and civic projects.").any(&["usa_old_friends", "usa_pay_up", "usa_rust_belt"]).needs(&[C::Year(2022), C::Finished(24)])
-            .gives(&[R::Gain(E::Prestige, 6), R::Legitimacy(8), R::Unrest(-8), R::Letter("usa_toast", 60)]),
-    ],
-    spirits: &[
-        spirit("usa_garage", "New Technology Firms", "lightbulb", "More competition gives small technology companies room to grow.", &[(E::Research, 5), (E::Income, 6)], End::Years(15)),
-    ],
-    letters: &[
-        letter("usa_toast", "Anniversary Address", "Two drafts of the anniversary speech are ready. One stresses national achievements, the other unfinished promises.", &[
-            ("Stress achievements", &[R::Gain(E::Prestige, 4), R::Gain(E::Approval, 3)]),
-            ("Stress unfinished promises", &[R::Legitimacy(6), R::Group(G::Civic, 6), R::Party(-5)]),
-        ]),
-    ],
+    // The later chapters stand in the arcs of the tree itself.
+    focuses: &[],
+    spirits: &[],
+    letters: &[],
 };
 #[rustfmt::skip]
 pub(super) const GBR: FocusLate = FocusLate {

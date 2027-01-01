@@ -182,6 +182,7 @@ fn along_a_road() {
         .collect();
     let mut seen = 0;
     let mut judged = (0, 0);
+    let mut calmest = 100;
     for step in 0..told("ROAD_YEARS", "15").parse::<u32>().unwrap() * 73 {
         for aim in &aims {
             let order = FocusOrder::Aim {
@@ -195,6 +196,7 @@ fn along_a_road() {
             govern(&content, &mut world, &me, goals.is_empty());
         }
         world.advance(&content, DaySpan::new(5)).unwrap();
+        calmest = world.st().tension.min(calmest);
         // A campaign that cannot be saved is of no use to anybody.
         if let Err(fault) = world.focus_validate(&content) {
             let broken = world.st().focuses.nations.iter();
@@ -229,15 +231,17 @@ fn along_a_road() {
             }
             let (p, n) = (world.polity(&me), world.nation(&me));
             println!(
-                "YEAR\t{}\t{:?}\tunrest {}\tlegitimacy {}\tapproval {}\tinfluence {}\tdone {}",
+                "YEAR\t{}\t{:?}\tunrest {}\tlegitimacy {}\tapproval {}\tinfluence {}\tdone {}\ttension {calmest}-{}",
                 crate::date(world.day),
                 p.regime,
                 p.unrest,
                 p.legitimacy,
                 world.countries[&me].approval,
                 n.influence,
-                n.completed.len()
+                n.completed.len(),
+                world.st().tension
             );
+            calmest = 100;
         }
     }
     println!("LAWS\t{:?}", world.polity(&me).laws);
