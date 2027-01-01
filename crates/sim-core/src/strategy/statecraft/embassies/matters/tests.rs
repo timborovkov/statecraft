@@ -207,16 +207,16 @@ fn friends_are_less_stubborn_and_an_ally_is_never_threatened() {
 fn the_terms_of_an_answer_name_a_country_as_people_do() {
     let c = Content::grand_strategy_bundled().unwrap();
     for kind in K::ALL {
-        let mut w = start(&c, "MEX", 5);
-        w.open_trouble(&c, *kind, &id("MEX"), &id("USA"));
+        let mut w = start(&c, "BRA", 5);
+        w.open_trouble(&c, *kind, &id("BRA"), &id("USA"));
         let t = desk(&w)[0].clone();
-        for option in 0..t.answers(&id("MEX")).len() {
+        for option in 0..t.answers(&id("BRA")).len() {
             let order = EmbassyOrder::Settle {
                 trouble: t.id,
                 option,
             };
             let action = StrategyAction::Statecraft(StatecraftOrder::Embassy(order));
-            let quote = w.strategy_quote(&c, &id("MEX"), &action).unwrap();
+            let quote = w.strategy_quote(&c, &id("BRA"), &action).unwrap();
             for line in &quote.lines {
                 let bare = line.replace("the United States", "");
                 assert!(!bare.contains("United States"), "{line}");
