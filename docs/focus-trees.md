@@ -140,7 +140,7 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 | Germany | 50 | Labour reform or solidarity, renewables or Baltic gas, deeper union or a tighter purse, civilian power or rearmament. |
 | Russia | 150 | Who owns oil and metals: the state, loyal tycoons or whoever bids most; pipes to Europe or to Asia; works kept running or closed; central rule or real federation; Europe or the near abroad; a mass army or a small one. |
 | China | 145 | The market or the plan, the coast or the west, joint ventures or open assembly, rights for migrants or the household register, village votes or discipline, a quiet or a proud rise. |
-| India | 51 | Software or cotton, many faiths or the majority, coalitions or a strong centre, Washington or Moscow, talks or none. |
+| India | 150 | One market written in the capital or states that compete; small looms or large mills; dams or village ponds; many faiths or the majority; reserved places or marks alone; Washington or Moscow; restraint or more tests; the sea or the mountains. |
 | Japan | 53 | Reform or the old convoy, nuclear power or not, new neighbours or machines, the peace article or a normal army. |
 | Brazil | 55 | Hunger or order, land reform or agribusiness, forest or roads, the continent or the north. |
 | South Africa | 56 | Investors or a guiding state, treating the epidemic or doubting it, land by sale or at once, quiet or loud diplomacy. |
@@ -182,12 +182,12 @@ legitimacy, or under elections.
 
 ## Large plans
 
-China (145 focuses), the United States (150) and Russia (150) have a large plan. Such a plan is divided into six arcs instead of the five parts
+China (145 focuses), the United States, Russia and India (150 each) have a large plan. Such a plan is divided into six arcs instead of the five parts
 of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question decides
-which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for, in Russia who owns the country.
+which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for, in Russia who owns the country, in India whether the capital or the states set the pace.
 
 A large plan is data like every other (`FocusLarge` in `focus/mod.rs`): arcs with a name, a symbol and their
-focuses. The five other great powers can get theirs in the same form. No condition or reward belongs to it alone.
+focuses. The four other great powers can get theirs in the same form. No condition or reward belongs to it alone.
 Some of its focuses wait for what the campaign brings: chips that another power refuses to sell, a target of the
 state plan that was met or missed, full squares, a crash of prices, a majority in both houses.
 
@@ -225,6 +225,23 @@ Three things decide who has the last word in a country: energy, metals and the m
 
 Focuses and parts can ask who holds a height. Parts about oil and national industry use the same rule as Russia. The page of
 the national plan lists the heights. The rule is in `focus/heights.rs`. The figures are game design.
+
+## Reforms that spread from state to state
+
+In a federation a large reform can begin with the states that are willing. This is one rule for every country whose law leaves
+much to its states and that has at least two provinces on the map.
+
+- The reform begins in willing states with about a third of the people: those with good roads and without an old quarrel with the
+  capital come first. Only that part of its effects comes at once.
+- It is judged once a year. If the share of the country's jobs in these states has held and unrest is below 45, more states
+  join, until the whole country has it. If not, the last to join leave again.
+- While a reform is new, builders and investors go to these states more than usual, and the rest of the country gets less.
+- A focus can also order every state to join at once. Where the capital decides anyway, a reform begins everywhere.
+
+Focuses can wait until a reform has reached enough people. On 1 January 2000 the rule holds in Argentina, Brazil, Canada, Germany,
+India, Mexico, Nigeria, Russia and the United States, and a country that becomes a federation joins them. Besides India, Russia
+and the part "A restive region" use it. The national spirits show how far a reform has come and when it is judged next. The rule is in
+`focus/states.rs`. The figures are game design.
 
 ## State plans
 
@@ -301,7 +318,7 @@ is: none is reached on the first day, some are close, others take a new industry
 The shares that missions ask for were set against the trade the game computes for the opening day. They are design,
 not statistics.
 
-## Fourteen countries: facts and design
+## Fifteen countries: facts and design
 
 These facts about the opening are used in the plans and have a source. Everything else in
 them, including what each path costs and brings, is authored. Nothing after 1 January
@@ -318,6 +335,7 @@ them, including what each path costs and brings, is authored. Nothing after 1 Ja
 | Argentina | One peso had equalled one dollar since 1991, and the economy had shrunk since 1998. Unpaid wages led to protests in Corrientes in December 1999. Laws and pardons had ended trials for crimes of the dictatorship. | [Convertibility plan](https://en.wikipedia.org/wiki/Convertibility_plan), [Depression](https://en.wikipedia.org/wiki/1998%E2%80%932002_Argentine_great_depression), [Derechos](https://derechos.org/sorin/doc/corrientes.html), [Trial of the Juntas](https://en.wikipedia.org/wiki/Trial_of_the_Juntas) |
 | Indonesia | The assembly elected the president in October 1999 and began to amend the constitution. 38 seats were reserved for the armed forces. The police left the armed forces on 1 April 1999. Fighting in the Moluccas had gone on since January 1999, and in Aceh for longer. A state agency had held rescued banks since January 1998. | [Presidential election](https://en.wikipedia.org/wiki/1999_Indonesian_presidential_election), [Legislative election](https://en.wikipedia.org/wiki/1999_Indonesian_legislative_election), [FAS](https://irp.fas.org/world/indonesia/polri.htm), [Maluku conflict](https://en.wikipedia.org/wiki/Maluku_sectarian_conflict), [Aceh](https://en.wikipedia.org/wiki/Insurgency_in_Aceh), [Bank agency](https://en.wikipedia.org/wiki/Indonesian_Bank_Restructuring_Agency) |
 | United States | The federal budget had a surplus of 124 billion dollars in 1999, and the Congressional Budget Office expected 176 billion for 2000. The Republicans held both houses of the 106th Congress. Poland, Hungary and the Czech Republic joined NATO in March 1999, and the alliance opened its Membership Action Plan to further candidates in April. The law that let banks, insurers and brokers merge was signed on 12 November 1999. Relations with Cuba had been broken since 1961. | [White House](https://clintonwhitehouse4.archives.gov/WH/New/html/20000204_1.html), [CBO](https://webarchive.library.unt.edu/eot2008/20090111231240id_/http://www.cbo.gov/ftpdocs/18xx/doc1820/eb0100.pdf), [House of Representatives](https://history.house.gov/Institution/Party-Divisions/Party-Divisions/), [106th Congress](https://en.wikipedia.org/wiki/106th_United_States_Congress), [NATO](https://www.nato.int/cps/en/natohq/topics_37356.htm), [Gramm–Leach–Bliley Act](https://en.wikipedia.org/wiki/Gramm%E2%80%93Leach%E2%80%93Bliley_Act), [Cuba](https://en.wikipedia.org/wiki/Cuba%E2%80%93United_States_relations) |
+| India | The country tested nuclear weapons in May 1998. The prime minister rode the first bus to Lahore in February 1999, and the war over Kargil ended on 26 July. An alliance of parties won the election of September and October 1999. Software exports reached about 4 billion dollars in the year to March 2000. A treaty of 12 December 1996 shared the water of the Ganges with Bangladesh for thirty years. In February 1999 the Supreme Court let the Sardar Sarovar dam rise to 85 metres while the case went on. A cyclone struck Odisha on 29 October 1999. | [Election](https://data.ipu.org/election-summary/HTML/2145_99.htm), [The Print](https://theprint.in/past-forward/the-bus-ride-that-almost-helped-vajpayee-sharif-rewrite-history-of-south-asia/255250), [Election Commission](https://www.eci.gov.in/EBooks/Leap-of-Faith/files/basic-html/page110.html), [Parliament](https://eparlib.nic.in/bitstream/123456789/397608/1/15155.pdf), [Ganges treaty](https://lpr.adb.org/resource/treaty-between-bangladesh-and-india-sharing-ganges-water-farakka), [Supreme Court](https://jkhighcourt.nic.in/doc/upload/judgments/2023/sci/S_1999_4_5_11.pdf), [Cyclone](https://en.wikipedia.org/wiki/1999_Odisha_cyclone) |
 | Russia | On 17 August 1998 the government devalued the rouble, stopped payments on domestic debt and declared a moratorium on foreign debt. The president resigned on 31 December 1999, and the prime minister became acting president until an election in March. A new movement close to the Kremlin had come second in the election of the State Duma on 19 December. Russia and Turkey had agreed on 15 December 1997 to lay a gas pipe under the Black Sea. | [1998 crisis](https://en.wikipedia.org/wiki/1998_Russian_financial_crisis), [PBS](https://www.pbs.org/newshour/politics/europe-july-dec99-yeltsin_12-31), [Meduza](https://meduza.io/en/feature/2020/01/02/before-putin), [Blue Stream](https://en.wikipedia.org/wiki/Blue_Stream) |
 | Vietnam | The Law on Enterprises took effect on 1 January 2000. A trade agreement with the United States was agreed in principle in July 1999. The land border treaty with China dates from 30 December 1999 (31 December in Chinese sources). A decree on grassroots democracy dates from 1998. Farmers in Thai Binh protested in 1997 against corrupt officials and heavy charges. | [Law 13/1999](https://vbpl.moj.gov.vn/TW/Pages/vbpqen-toanvan.aspx?ItemID=929), [CRS](https://www.everycrsreport.com/files/20000720_RL30416_88ac2a6356cf09283ea2d0b663eaa5df7ec84595.html), [IBRU](https://durham.ac.uk/research/institutes-and-centres/ibru-borders-research/maps-and-publications/publications/publications-catalogue/the-china-vietnam-border-delimitation-treaty-of-30-december-1999.php), [World Bank](https://documents1.worldbank.org/curated/zh/457071468762927100/pdf/313610VN0case1study01WDR20050bkgd0paper1.pdf), [Human Rights Watch](https://www.hrw.org/legacy/reports/1997/vietnm/Vietn97d.htm) |
 | Ethiopia | War with Eritrea had begun in May 1998, with nearly 250,000 soldiers on each side. Eritrea accepted the arrangements of the Organisation of African Unity of August 1999, while Ethiopia found them deficient. Article 39 of the constitution gives each people a right to leave. Drought had killed much of the livestock in the south-east by December 1999. | [Technical arrangements](https://pax.peaceagreements.org/agreements/554), [The New Humanitarian](https://www.thenewhumanitarian.org/report/11552/eritrea-ethiopia-%E2%80%9Ctechnical-arrangements%E2%80%9D-still-unacceptable-ethiopia), [War](https://en.wikipedia.org/wiki/Eritrean%E2%80%93Ethiopian_War), [Constitution](https://en.wikipedia.org/wiki/1995_Constitution_of_Ethiopia), [United Nations field report](https://www.africa.upenn.edu/Hornet/som1299.html) |
