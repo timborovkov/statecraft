@@ -56,6 +56,7 @@ choices stop binding. What was finished stays finished.
 Rewards go through the systems that already exist, with their own rules and votes:
 
 - a bill before parliament, or a decree where there is none
+- a [debt brake](public-finance.md) that limits every yearly deficit
 - a claim, a hotter or calmer flashpoint, progress in talks
 - an offer of a pact or treaty, an embassy, an organisation, a rivalry
 - a factory, a production method, a great project, a technology or research help
@@ -70,6 +71,25 @@ Rewards go through the systems that already exist, with their own rules and vote
 
 Others may refuse. What cannot happen on the day, such as a bill while another is before
 the house, is tried again for three years.
+
+**Every focus costs somebody something** besides time, influence and money. Some focuses say so
+themselves: a group that loses, a law that angers somebody. For the others a shared rule
+(`focus/opponents.rs`) works out who minds from the country's own politics, and the side card names them
+before you begin:
+
+- A plan that passes a group over costs the mood of that group. Which one depends on the kind of plan and on
+  how much each group counts in this country. The unions ask why money goes abroad, farmers see it go to
+  the towns.
+- At a fork, those who wanted the other road are disappointed, and more strongly. The two roads of a fork
+  never have the same supporters.
+- Where nobody votes, a plan that reorders the state costs loyalty in the circle around the ruler.
+
+A focus **does what its name says**. One that is called a law, an act or a rule puts it in place: it
+brings a bill, a debt brake or a lasting change, and one that promises to limit the deficit binds the
+budget from then on (see [Public finance](public-finance.md)). A test reads the names in every plan.
+
+A new tree needs nothing extra for the costs. Missions are free of it, because they are paid for in the world.
+These are authored rules and rough sizes, not measured politics.
 
 Focuses and missions can also ask for facts of the [economy](economy.md): the share a good has in
 output, exports or imports, how far the country depends on its largest seller of a group of goods, and
@@ -392,3 +412,15 @@ lists who has what.
 
 Waiting for later work: a country born during a campaign would get its parts on its first day, but the game does not
 make such a country playable yet ([#59](https://github.com/timborovkov/statecraft/issues/59)); know-how and national specialities as rewards ([#87](https://github.com/timborovkov/statecraft/issues/87), [#88](https://github.com/timborovkov/statecraft/issues/88)).
+
+`strategy/tradeoffs.rs` checks the focuses, letters, laws and cards that each playable country can meet
+(`cargo test -p sim-core --lib tradeoffs`), cards and laws also under every system of rule it could change
+to. It takes each answer apart into who gains, who loses and what is at risk, and fails in two cases: nobody
+minds an answer, or one answer has the highest value in every one of nineteen situations, such as an empty
+treasury, falling polls, rivals around the ruler or a government that depends on the unions. A failure names
+the answer and the countries that meet it. To fix one, give the better answer a loser or the weaker one a
+reason. The points behind the comparison are rough authored values. The check finds options that are plainly
+better; it cannot tell whether a choice is interesting. Elected governments are not asked to weigh the basic
+freedoms to leave, to move and to work freely, and laws that already stand in 2000 are left out. Cards about
+disasters and epidemics, embassies and laboratories keep their answers in their own tables, with tests beside
+them: no answer is free, and in embassies and laboratories none is at least as good as another on every count.

@@ -57,7 +57,9 @@ impl Task {
             | StrategyAction::Statecraft(StatecraftOrder::ProposeTreaty { .. }) => Self::Deal,
             StrategyAction::ResolveDecision { .. }
             | StrategyAction::Respond { .. }
-            | StrategyAction::Statecraft(StatecraftOrder::AnswerOffer { .. }) => Self::Letter,
+            | StrategyAction::Statecraft(
+                StatecraftOrder::AnswerOffer { .. } | StatecraftOrder::HoldFirm { .. },
+            ) => Self::Letter,
             _ => return None,
         })
     }

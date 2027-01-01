@@ -297,10 +297,10 @@ fn view(m: &Minister, card: &StoryCard) -> Option<Advice> {
             format!("{}: {}. It cannot fail.", for_it(m.post), t.text)
         } else {
             format!(
-                "{}: {}, if it works. I give it {}%.",
+                "{}: {}. {}.",
                 for_it(m.post),
                 t.text,
-                odds.percent
+                chance_word(odds.percent)
             )
         }
     } else {
@@ -385,7 +385,7 @@ mod tests {
             percent: 30,
             good: vec![tag("cpu", 10)],
             bad: vec![tag("cpu", -10)],
-            reasons: vec![],
+            estimate: StoryEstimate::default(),
         });
         let (d, c) = card(vec![risky, option(1, "Leave it", vec![])]);
         for (skill, choice) in [(80, "Leave it"), (30, "Try")] {

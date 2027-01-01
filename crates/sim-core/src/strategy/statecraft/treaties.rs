@@ -119,7 +119,7 @@ impl TreatyArticle {
         })
     }
     /// Same promise, ignoring the size of a payment.
-    fn kind(&self) -> (std::mem::Discriminant<Self>, Option<(u8, Option<Good>)>) {
+    pub(super) fn kind(&self) -> (std::mem::Discriminant<Self>, Option<(u8, Option<Good>)>) {
         let trade = match self {
             Self::Trade(t) => Some(t.kind()),
             Self::Nuclear(x) => Some((x.kind(), None)),

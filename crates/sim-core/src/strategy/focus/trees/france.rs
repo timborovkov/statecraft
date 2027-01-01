@@ -96,11 +96,11 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("fra_strike", "General Strike in Paris", "Strikes against the labour reform have stopped trains, post and refuse collection.", &[
-            ("Withdraw the disputed clause", &[R::Unrest(-8), R::Group(G::Labour, 6), R::Gain(E::Prestige, -2)]),
+            ("Withdraw the disputed clause", &[R::Unrest(-8), R::Group(G::Labour, 6), R::Gain(E::Prestige, -2), R::Group(G::Business, -8)]),
             ("Keep the reform", &[R::Gain(E::Approval, -4), R::Unrest(4), R::Gain(E::Income, 6)]),
         ]),
         letter("fra_coup", "Coup Attempt in West Africa", "A friendly president faces a coup and asks France to send several hundred soldiers.", &[
-            ("Evacuate the embassy only", &[R::Region("africa", -1), R::Infamy(-3)]),
+            ("Evacuate the embassy only", &[R::Region("africa", -1), R::Infamy(-3), R::Group(G::Security, -6)]),
             ("Send the soldiers", &[R::Foothold("CIV", 14), R::Infamy(5), R::Toward("ZAF", -6), R::Gain(E::Cash, -10)]),
         ]),
     ],

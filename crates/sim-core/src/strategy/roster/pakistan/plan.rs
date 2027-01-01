@@ -28,9 +28,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("pak_1", STA, "The Seven-Point Agenda", "television", 90, "Announce a programme of economic recovery, honest government and national unity.").all(&["open_government"])
             .gives(&[R::Gain(E::Administration, 4), R::Gain(E::Approval, 4), R::Legitimacy(3)]).lean(12),
         focus("pak_accounts", STA, "Accountability Bureau", "scales", 130, "Prosecute loan defaulters and corrupt officials, against resistance from business and parties.").all(&["pak_1"]).not(&["pak_deal"])
-            .gives(&[R::Law(S::WatchdogAgency), R::Legitimacy(6), R::Gain(E::Cash, 25), R::Group(G::Business, -7), R::Party(-4)]).lean(8),
+            .gives(&[R::Law(S::WatchdogAgency), R::Legitimacy(6), R::Gain(E::Cash, 25), R::Group(G::Business, -7), R::Party(-4), R::Loyalty(-8)]).lean(8),
         focus("pak_deal", STA, "Amnesty for Allies", "handshake", 80, "Drop corruption cases against politicians who agree to support the government.").all(&["pak_1"]).not(&["pak_accounts"])
-            .gives(&[R::Party(10), R::Loyalty(6), R::Legitimacy(-7), R::Group(G::Civic, -6)]).lean(-4),
+            .gives(&[R::Party(10), R::Loyalty(11), R::Legitimacy(-7), R::Group(G::Civic, -6)]).lean(-4),
         focus("pak_elections", STA, "Elections on Schedule", "calendar", 170, "Hold the elections required by the Supreme Court within three years.").any(&["pak_accounts", "pak_deal"]).open(&[C::Unelected]).not(&["pak_uniform"])
             .gives(&[R::Law(S::ParliamentaryRule), R::Loyalty(-8), R::World(8), R::Legitimacy(8), R::Toward("USA", 6), R::Toward("GBR", 6)]).lean(10),
         focus("pak_uniform", STA, "Remain Army Chief", "t_shirt", 110, "Hold the presidency and the army command together, despite constitutional objections.").any(&["pak_accounts", "pak_deal"]).open(&[C::Unelected]).not(&["pak_elections"])
@@ -44,8 +44,8 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("pak_paris", ECO, "Reschedule Foreign Debt", "signature", 140, "Agree longer repayment terms with creditor states in Paris in return for reforms.").all(&["growth_compact"]).not(&["pak_own_feet"])
             .gives(&[R::EndSpirit("pak_debt"), R::Gain(E::Income, 11), R::Toward("USA", 5), R::Gain(E::Approval, -4)]).lean(12),
-        focus("pak_own_feet", ECO, "Privatise State Firms", "vault", 120, "Sell shares in banks, telephones and steel to repay debt while keeping state influence.").all(&["growth_compact"]).not(&["pak_paris"])
-            .gives(&[R::EndSpirit("pak_debt"), R::Gain(E::Cash, 60), R::Law(S::NationalChampion), R::Group(G::Labour, -7), R::Group(G::Business, 5)]),
+        focus("pak_own_feet", ECO, "Privatise State Firms", "vault", 120, "Sell shares in banks, telephones and steel to repay debt while keeping state influence. Thousands lose secure jobs, and prices rise.").all(&["growth_compact"]).not(&["pak_paris"])
+            .gives(&[R::EndSpirit("pak_debt"), R::Gain(E::Cash, 60), R::Law(S::NationalChampion), R::Group(G::Labour, -7), R::Group(G::Business, 5), R::Gain(E::Approval, -6), R::Unrest(8)]),
         focus("pak_mills", ECO, "Expand Textile Mills", "factory", 150, "Modernise the cotton mills of Faisalabad and increase cloth production.").any(&["pak_paris", "pak_own_feet"])
             .gives(&[R::Site("textile_mill", P::Usual, 35), R::Site("fibre_estate", P::Usual, 15), R::Site("fashion_house", P::Usual, 15), R::Group(G::Labour, 3)]).lean(10),
         focus("pak_big_dam", ECO, "A Large Dam on the Indus", "waves", 200, "Build a major dam for power and irrigation, despite protest in the downstream provinces.").all(&["energy_security"]).not(&["pak_3"])
@@ -109,7 +109,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Declare an emergency", &[R::Unrest(10), R::Legitimacy(-10), R::World(-6), R::Loyalty(5)]),
         ]),
         letter("pak_sui", "Attack on the Gas Pipeline", "Armed men have blown up the main gas line in Balochistan for the third time this month. A tribal leader demands a larger share of the income from the gas and more jobs for local people.", &[
-            ("Share the gas revenue", &[R::Unrest(-9), R::Gain(E::Income, -5), R::Legitimacy(5)]),
+            ("Share the gas revenue", &[R::Unrest(-9), R::Gain(E::Income, -5), R::Legitimacy(5), R::Group(G::Security, -8)]),
             ("Send in the army", &[R::Unrest(7), R::Infamy(4), R::Group(G::Security, 5), R::Gain(E::Cash, -10)]),
         ]),
         letter("pak_mosque", "Militants in the Capital", "Armed students from a seminary in Islamabad have occupied a children's library. They threaten shopkeepers who sell music and films. Residents ask the state to act.", &[

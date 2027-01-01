@@ -16,12 +16,12 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Java-Bali Power Contracts", "Renegotiate dear power contracts signed before the crisis.", &[]),
         local("Rice Logistics Agency", "Keep rice in store on every large island and publish the prices.", &[]),
         local("Textiles and Furniture", "Win back buyers who moved their orders during the unrest of 1998.", &[R::Site("furniture_works", P::Usual, 25)]),
-        local("Free Press Protected", "Register newspapers without licences and end calls from the ministry.", &[R::Group(G::Civic, 4)]),
+        local("Free Press Protected", "Register newspapers without licences and end calls from the ministry.", &[R::Law(S::FreePress), R::Group(G::Civic, 4)]),
         local("Civil Service Neutrality", "Officials may no longer campaign for a party.", &[]),
         local("Village Development Grants", "Villages choose a road, a well or a clinic and build it themselves.", &[]),
         local("Return to World Diplomacy", "Rebuild the foreign ministry's standing after East Timor.", &[]),
         local("Jakarta as Asean Host", "Invite the ministers of the region to regular talks.", &[R::Region("southeast_asia", 3)]),
-        local("Intelligence Under Law", "Set limits for services that once watched every village.", &[]),
+        local("Intelligence Under Law", "Set limits for services that once watched every village.", &[R::Law(S::WarrantOnly)]),
         local("Police Apart from the Army", "Complete the separation that began in April 1999.", &[]),
         local("Archipelago Command", "Plan patrols of navy and air force between the islands.", &[]),
     ],
@@ -87,10 +87,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::CommunityPolicing), R::Legitimacy(7), R::Group(G::Security, -11), R::World(3)]).lean(4),
         focus("idn_dual", ARM, "Two Duties of the Army", "castle_turret", 120, "Let the army keep its role in defence and in public affairs.").all(&["force_review"]).not(&["idn_barracks"])
             .gives(&[R::Group(G::Security, 9), R::Gain(E::Readiness, 6), R::Loyalty(4), R::Legitimacy(-6), R::World(-2)]).lean(2),
-        focus("idn_aceh_talks", ARM, "Ceasefire in Aceh", "peace", 160, "Talk with the Free Aceh Movement about self-rule and withdraw units.").any(&["idn_barracks", "idn_dual"]).not(&["idn_aceh_war"])
-            .gives(&[R::EndSpirit("idn_aceh"), R::Unrest(-8), R::Gain(E::Prestige, 4), R::Group(G::Security, -6)]).lean(4),
+        focus("idn_aceh_talks", ARM, "Ceasefire in Aceh", "peace", 160, "Discuss self-rule with the Free Aceh Movement. Many call it a step to losing the province.").any(&["idn_barracks", "idn_dual"]).not(&["idn_aceh_war"])
+            .gives(&[R::EndSpirit("idn_aceh"), R::Unrest(-8), R::Gain(E::Prestige, 4), R::Group(G::Security, -6), R::Party(-12), R::Gain(E::Approval, -3)]).lean(4),
         focus("idn_aceh_war", ARM, "Offensive in Aceh", "sword", 140, "Send more battalions against the rebels. Villages will suffer.").any(&["idn_barracks", "idn_dual"]).not(&["idn_aceh_talks"])
-            .gives(&[R::EndSpirit("idn_aceh"), R::Gain(E::Army, 7), R::Unrest(9), R::Infamy(3), R::World(-4)]),
+            .gives(&[R::EndSpirit("idn_aceh"), R::Gain(E::Army, 7), R::Unrest(9), R::Infamy(3), R::World(-4), R::Party(15), R::Group(G::Security, 8)]),
         focus("idn_navy", ARM, "A Navy for the Islands", "anchor", 190, "Build patrol boats in Surabaya to stop smuggling and illegal fishing.").all(&["joint_command"])
             .gives(&[R::Gain(E::Navy, 10), R::Gain(E::FoodCapacity, 3), R::Gain(E::Cash, -30)]).lean(4),
     ],
@@ -106,7 +106,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Accept the offer", &[R::Gain(E::Cash, 25), R::Legitimacy(-8), R::Group(G::Business, 5)]),
         ]),
         letter("idn_dili", "Trials over East Timor", "Dili and the United Nations ask what will happen to officers accused of crimes in 1999.", &[
-            ("Open trials in Jakarta", &[R::World(4), R::Legitimacy(4), R::Group(G::Security, -7)]),
+            ("Open trials in Jakarta", &[R::World(4), R::Legitimacy(4), R::Group(G::Security, -14)]),
             ("Offer a joint commission", &[R::World(-2), R::Group(G::Security, 3), R::Toward("AUS", -3)]),
         ]),
     ],

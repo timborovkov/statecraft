@@ -537,162 +537,10 @@ fn campaigns_without_parts_keep_the_old_plan() {
 
 // ---- Every choice costs something ------------------------------------------------------
 
-type Weights = Vec<(&'static str, i64)>;
-/// What a reward touches, by how much, and what it is worth in rough points. The measures are
-/// those of the review of costly choices (#76); money for the thing itself counts apart.
-fn parts_of(plan: &FocusPlan, reward: &FocusReward) -> Vec<(String, i64)> {
-    use EffectKind as E;
-    use FocusReward as R;
-    let effect = |kind: E, v: i32, days: Option<u32>| -> (String, i64) {
-        let v = i64::from(v);
-        let span = days.map_or(6, |d| i64::from((d / 180).clamp(1, 6)));
-        let points = match kind {
-            E::Approval | E::Administration => v * 40,
-            E::EliteSupport | E::Cash | E::Opinion => v * 10,
-            E::LegislativeSupport => v * 20,
-            E::EnergyCapacity | E::FoodCapacity | E::Prestige | E::RegionInfluence => v * 30,
-            E::Influence => v * 5,
-            E::Tension => -v * 10,
-            E::Readiness => v * 8,
-            E::Army | E::Navy | E::Air => v * 15,
-            E::EnvoySlots => v * 200,
-            E::InfluenceGain | E::Procurement | E::EnvoyEffect | E::Covert => v * span,
-            E::Income => v * span * 2,
-            E::PublicMood => v * span * 10,
-            E::Combat | E::Research | E::Production => v * span * 3,
-        };
-        let what = match kind {
-            E::Income | E::Cash => "treasury".into(),
-            E::Influence | E::InfluenceGain => "influence".into(),
-            k => format!("{k:?}"),
-        };
-        (what, points)
-    };
-    let one = |what: String, v: i32, unit: i64| vec![(what, i64::from(v) * unit)];
-    match *reward {
-        R::Gain(k, v) => vec![effect(k, v, None)],
-        R::Toward(c, v) | R::Foothold(c, v) => one(format!("with {c}"), v, 10),
-        R::World(v) => one("Opinion".into(), v, 60),
-        R::Region(c, v) => one(format!("region {c}"), v, 30),
-        R::Spirit(key) | R::EndSpirit(key) => {
-            let s = plan.spirit(key).unwrap();
-            let sign = if matches!(reward, R::Spirit(_)) {
-                1
-            } else {
-                -1
-            };
-            (s.effects.iter())
-                .map(|(k, v)| effect(*k, *v * sign, None))
-                .collect()
-        }
-        R::Law(law) => {
-            let d = law.definition();
-            let mut out: Vec<_> = (GroupKind::ALL.iter().zip(d.stances))
-                .map(|(g, v)| (format!("group {}", g.label()), i64::from(v) * 40))
-                .collect();
-            out.extend(d.effects.iter().map(|(k, v)| effect(*k, *v, None)));
-            out.push(("Order".into(), i64::from(d.order) * 10));
-            out.push(("Legitimacy".into(), i64::from(d.legitimacy) * 30));
-            out
-        }
-        R::Factory(g) => one(format!("industry {g:?}"), 1, 60),
-        R::Skill(g, v) => one(format!("skill {g:?}"), v, 10),
-        R::Research(v) => one("science".into(), v, 2),
-        R::Service(b, v) => one(format!("service {b:?}"), v, 10),
-        R::Group(g, v) => one(format!("group {}", g.label()), v, 10),
-        R::Wing(w, v) => one(format!("wing {w:?}"), v, 5),
-        R::Party(v) => one("votes".into(), v, 5),
-        R::Legitimacy(v) => one("Legitimacy".into(), v, 30),
-        R::Unrest(v) => one("Order".into(), -v, 20),
-        R::Loyalty(v) => one("loyalty".into(), v, 20),
-        R::Succession(v) => one("succession".into(), v, 10),
-        R::Infamy(v) => one("Opinion".into(), -v, 20),
-        // The state pays for a site, and gets it: the bill and the work are both real.
-        R::Site(kind, _, v) => vec![
-            (format!("works {kind}"), i64::from(v) * 12),
-            ("treasury".into(), -i64::from(v) * 10),
-        ],
-        R::Method(kind, _) => one(format!("works {kind}"), 1, 120),
-        R::Reserve(good, days) => one(format!("store {good}"), days, 1),
-        R::Duty(good, come, leave) => {
-            vec![(format!("trade {good}"), i64::from(come.max(leave)) * 4)]
-        }
-        // Cash today, and a part of the profits gone for good.
-        R::Investors(kind, v) => vec![
-            ("treasury".into(), i64::from(v) * 3),
-            (format!("profits {kind}"), -i64::from(v) * 2),
-        ],
-        R::Tech(k) => one(format!("technology {k}"), 1, 60),
-        _ => vec![],
-    }
-}
-fn list(
-    plan: &FocusPlan,
-    rewards: impl Iterator<Item = &'static FocusReward>,
-) -> Vec<(String, i64)> {
-    rewards.flat_map(|r| parts_of(plan, r)).collect()
-}
-/// What a government can need most.
-fn needs() -> Vec<Weights> {
-    let mut out: Vec<Weights> = vec![
-        vec![],
-        vec![("treasury", 5)],
-        vec![("Approval", 4), ("votes", 6), ("PublicMood", 3)],
-        vec![
-            ("LegislativeSupport", 6),
-            ("EliteSupport", 6),
-            ("votes", 4),
-            ("wing", 6),
-        ],
-        vec![("Legitimacy", 5)],
-        vec![("Order", 6), ("Security", 3)],
-        vec![("Administration", 6), ("influence", 4)],
-        vec![("Prestige", 4), ("Opinion", 4), ("with", 4), ("region", 4)],
-        vec![
-            ("Tension", 6),
-            ("Readiness", 6),
-            ("Navy", 4),
-            ("Air", 4),
-            ("Army", 4),
-        ],
-        vec![("loyalty", 6), ("succession", 6)],
-        vec![
-            ("EnergyCapacity", 5),
-            ("FoodCapacity", 5),
-            ("industry", 4),
-            ("store", 4),
-        ],
-    ];
-    out.extend(GroupKind::ALL.iter().map(|g| vec![(g.label(), 5)]));
-    out
-}
-/// The answer that is best whatever a government needs, if there is one.
-fn champion(answers: &[(String, Vec<(String, i64)>)]) -> Option<String> {
-    let mut best: Option<usize> = None;
-    for need in needs() {
-        let weight = |what: &str| {
-            let (kind, name) = what.split_once(' ').unwrap_or((what, ""));
-            (need.iter())
-                .find(|(k, _)| *k == what || *k == kind || *k == name)
-                .map_or(1, |w| w.1)
-        };
-        let value = |parts: &[(String, i64)]| -> i64 {
-            parts.iter().map(|(what, v)| v * weight(what)).sum()
-        };
-        let values: Vec<i64> = answers.iter().map(|a| value(&a.1)).collect();
-        let top = values.iter().max().copied()?;
-        let now = values.iter().position(|v| *v == top);
-        if values.iter().filter(|v| **v == top).count() > 1 || best.is_some() && best != now {
-            return None;
-        }
-        best = now;
-    }
-    best.map(|i| answers[i].0.clone())
-}
 #[test]
 fn every_choice_in_a_part_has_a_price() {
     let mut free = BTreeSet::new();
-    let mut easy = BTreeMap::new();
+    let mut easy = BTreeSet::new();
     let large = focus_trees().iter().filter_map(|t| {
         let id = CountryId(t.country.into());
         focus_plan(&id).filter(|p| p.is_large()).map(|p| (id, p))
@@ -700,38 +548,10 @@ fn every_choice_in_a_part_has_a_price() {
     // What the trunk costs in a written plan is set where all its focuses are weighed (#76).
     let trunk = |f: &str| opening().0.strategy.as_ref().unwrap().agenda(f).is_some();
     for (_, plan) in part_plans().chain(large) {
-        for f in plan.focuses.iter().filter(|f| !f.is_mission()) {
-            let rivals = plan.rivals(f.id);
-            let mine = list(plan, f.rewards());
-            if rivals.is_empty() {
-                let money = |w: &str| w == "treasury" || w == "influence";
-                let bill: i64 = (mine.iter())
-                    .filter(|(w, v)| *v < 0 && money(w))
-                    .map(|p| p.1)
-                    .sum();
-                let hurts = mine.iter().any(|(w, v)| *v < 0 && !money(w));
-                let shared = plan.is_large() && trunk(f.id);
-                if !hurts && bill > -100 && !shared {
-                    free.insert(f.id);
-                }
-                continue;
-            }
-            let mut answers = vec![(f.id.to_string(), mine)];
-            for r in rivals.iter().filter_map(|r| plan.focus(r)) {
-                answers.push((r.id.to_string(), list(plan, r.rewards())));
-            }
-            if let Some(best) = champion(&answers) {
-                easy.insert(f.id.to_string(), best);
-            }
-        }
-        for l in plan.tree.all_letters() {
-            let answers: Vec<_> = (l.answers.iter())
-                .map(|(label, rewards)| (label.to_string(), list(plan, rewards.iter())))
-                .collect();
-            if let Some(best) = champion(&answers) {
-                easy.insert(l.key.to_string(), best);
-            }
-        }
+        let shared = |f: &str| plan.is_large() && trunk(f);
+        let (nothing, always) = tradeoffs::faults_of_plan(plan, shared);
+        free.extend(nothing);
+        easy.extend(always);
     }
     assert!(free.is_empty(), "these cost nothing: {free:?}");
     assert!(easy.is_empty(), "one answer is always best: {easy:#?}");

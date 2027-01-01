@@ -11,7 +11,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     motto: "One peso, one dollar and a recession",
     limbs: ["Peso and Pampas", "Work and Memory", "Nation and Provinces", "The Southern Cone", "The Armed Forces"],
     trunk: [
-        local("Fiscal Solvency Law", "Reduce the deficit every year under a law passed in 1999.", &[]),
+        local("Fiscal Solvency Law", "Reduce the deficit every year under a law passed in 1999.", &[R::BudgetRule]),
         local("Neuquen Gas Lines", "Bring gas from Patagonia to homes that still burn bottled gas.", &[]),
         local("Lower Farm Export Costs", "Improve roads, silos and river ports for grain and beef.", &[R::Site("food_works", P::Usual, 25)]),
         local("Rosario Oilseed Mills", "Export oil and meal instead of raw soybeans.", &[]),
@@ -59,7 +59,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("arg_premier", STA, "Chief of Cabinet as Premier", "bank", 200, "Amend the constitution so that Congress can appoint and dismiss a premier.").all(&["arg_1"]).not(&["arg_president", "arg_confederation"]).open(&[C::Elected])
             .gives(&[R::Law(S::SemiPresidentialRule), R::Gain(E::LegislativeSupport, 7), R::Legitimacy(4), R::Group(G::CivilService, -3)]),
         focus("arg_president", STA, "Emergency Powers by Law", "crown", 130, "Congress lends the president its powers over the economy for some years.").all(&["arg_1"]).not(&["arg_premier", "arg_confederation"]).open(&[C::Elected])
-            .gives(&[R::Gain(E::Administration, 7), R::Legitimacy(-5), R::Party(4), R::Wing(Wing::OldGuard, 5)]).lean(4),
+            .gives(&[R::Spirit("arg_powers"), R::Gain(E::Administration, 4), R::Legitimacy(-5), R::Party(4), R::Wing(Wing::OldGuard, 5)]).lean(4),
         focus("arg_confederation", STA, "Taxes to the Provinces", "map_pin", 180, "Let each province raise and answer for its own taxes.").all(&["arg_1"]).not(&["arg_premier", "arg_president"]).open(&[C::Elected])
             .gives(&[R::Law(S::FederalStates), R::Gain(E::Income, -6), R::Unrest(-6), R::Group(G::Farmers, 5)]),
         focus("arg_supreme_court", STA, "Supreme Court Reform", "scales", 160, "Appoint judges after public hearings and end the reliable majority.").any(&["arg_premier", "arg_president", "arg_confederation"])
@@ -96,6 +96,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     spirits: &[
         spirit("arg_overvalued", "Overvalued Peso", "coins", "The fixed rate makes exports dear while neighbours' currencies have fallen.", &[(E::Production, -2), (E::Income, -5)], End::Open).opening(),
         spirit("arg_provinces", "Provinces Without Cash", "map_pin", "Several provinces owe months of wages, and roads are blocked in protest.", &[(E::PublicMood, -1), (E::Income, -3)], End::Open).opening(),
+        spirit("arg_powers", "Emergency Powers", "crown", "The president can decide on prices, wages and taxes without asking Congress.", &[(E::InfluenceGain, 8), (E::PublicMood, -1)], End::Years(4)),
         spirit("arg_fear", "Rule of the Barracks", "lock", "Unmarked cars and lists of forbidden books recall the years before 1983.", &[(E::Covert, 10), (E::PublicMood, -3), (E::InfluenceGain, -6)], End::Rule),
     ],
     letters: &[

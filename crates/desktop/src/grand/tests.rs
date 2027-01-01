@@ -640,7 +640,7 @@ fn laboratories_show_decisions_projects_partners_and_the_world() {
             &[
                 "Project over budget",
                 "Extend the schedule",
-                "Otherwise:",
+                "If it fails:",
                 "Research plan",
                 "Open the whole tree",
             ],
@@ -1072,7 +1072,7 @@ fn a_story_card_names_the_price_the_odds_and_the_reasons() {
             &[&card.title, &card.options[0].label, "Decide later"],
         );
         if height > 1000.0 {
-            expect(&words, &["% success", "failure", "to begin with"]);
+            expect(&words, &["says ", "If it works:", "If it fails:"]);
             expect(&words, &["Default if unanswered."]);
             for o in &card.options {
                 expect(&words, &[&o.label]);

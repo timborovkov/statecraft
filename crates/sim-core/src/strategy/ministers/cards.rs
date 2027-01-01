@@ -363,16 +363,23 @@ impl World {
                 );
                 hunt.odds = Some(StoryOdds {
                     percent: odds,
+                    estimate: StoryEstimate {
+                        verdict: chance_word(odds),
+                        adviser: "your chief of staff",
+                        hope: "The culprit could go, without anger from their wing.".into(),
+                        fear: "Every minister could resent being under suspicion.".into(),
+                        because: if odds >= 45 {
+                            "In your favour: the skill at home affairs.".into()
+                        } else {
+                            String::new()
+                        },
+                    },
                     good: vec![tag(
                         "eye",
                         1,
-                        "The culprit goes, without anger from their wing".into(),
+                        "the culprit could go, without anger from their wing".into(),
                     )],
-                    bad: vec![tag("user", -1, "−5 loyalty: every minister".into())],
-                    reasons: vec![
-                        "30% to begin with".into(),
-                        format!("+{} from the skill at home affairs", odds - 30),
-                    ],
+                    bad: vec![tag("user", -1, "every minister could resent it".into())],
                 });
                 (
                     "Somebody in the cabinet talks".into(),

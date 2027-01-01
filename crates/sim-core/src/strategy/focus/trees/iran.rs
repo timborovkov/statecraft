@@ -100,8 +100,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Blame the students", &[R::Group(G::Civic, -9), R::Loyalty(5), R::Unrest(6), R::Legitimacy(-5)]),
         ]),
         letter("irn_headscarf", "Death in Custody", "A young woman has died after arrest by the morality patrol. Protests have spread nationwide.", &[
-            ("Withdraw the patrols", &[R::Unrest(-8), R::Group(G::Faith, -7), R::Gain(E::PublicMood, 1), R::Loyalty(-5)]),
-            ("Suppress the protests", &[R::Unrest(12), R::Legitimacy(-10), R::World(-4), R::Infamy(4)]),
+            ("Withdraw the patrols", &[R::Unrest(-8), R::Group(G::Faith, -7), R::Gain(E::PublicMood, 1), R::Loyalty(-12)]),
+            ("Suppress the protests", &[R::Unrest(12), R::Legitimacy(-10), R::World(-4), R::Infamy(4), R::Loyalty(8)]),
         ]),
     ],
 };

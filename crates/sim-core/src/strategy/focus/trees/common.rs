@@ -159,8 +159,8 @@ const SHARED_OWN: &[NationalFocus] = &[
         .gives(&[R::Tech("trunk_routes"), R::Gain(E::Income, 6), R::Gain(E::Administration, 2)]).lean(6),
     focus("home_lenders", ECO, "Programme with International Lenders", "receipt", 100, "New loans are paid out against spending limits and administrative reform.").all(&["growth_compact"]).not(&["home_no_lenders"])
         .gives(&[R::Gain(E::Cash, 45), R::Gain(E::Approval, -4), R::Gain(E::Administration, 3)]),
-    focus("home_no_lenders", ECO, "Balanced Budget Without Loans", "coins", 110, "Spending is held to domestic revenue. Public services grow more slowly.").all(&["growth_compact"]).not(&["home_lenders"])
-        .gives(&[R::Gain(E::Income, 5), R::Legitimacy(4), R::Gain(E::PublicMood, -1), R::Gain(E::Prestige, 2)]),
+    focus("home_no_lenders", ECO, "Balanced Budget Without Loans", "coins", 110, "A law holds spending to domestic revenue. Public services grow more slowly.").all(&["growth_compact"]).not(&["home_lenders"])
+        .gives(&[R::BudgetRule, R::Gain(E::Income, 5), R::Legitimacy(4), R::Gain(E::PublicMood, -1), R::Gain(E::Prestige, 2)]),
     mission("home_brand", ECO, "Export Diversification", "package", "Conclude trade agreements with four partners.").all(&["export_offensive"])
         .needs(&[C::TradePartners(4)]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 4)]),
 
@@ -222,7 +222,7 @@ const LATE: FocusLate = FocusLate {
         focus("home_big_city", SOC, "Metropolitan Development Plan", "buildings", 180, "Public transport, sewerage and housing for rapidly growing cities.").any(&["home_abroad", "home_many_languages", "home_one_language"]).needs(&[C::Finished(20)])
             .gives(&[R::Spirit("home_city_air"), R::Gain(E::Administration, 3), R::Gain(E::Cash, -15)]),
         focus("home_square", STA, "Police Accountability Act", "megaphone", 120, "Complaints against the police are investigated independently and recordings are admitted.").any(&["home_councils", "home_governors", "home_watchdog"]).needs(&[C::Finished(14)])
-            .gives(&[R::Legitimacy(5), R::Unrest(-4), R::Group(G::Civic, 6), R::Letter("home_crowd", 500)]).lean(4),
+            .gives(&[R::Law(S::CommunityPolicing), R::Legitimacy(5), R::Unrest(-4), R::Group(G::Civic, 6), R::Letter("home_crowd", 500)]).lean(4),
         focus("home_seat", WOR, "Campaign for a Security Council Seat", "star", 180, "Diplomatic missions seek support for a two-year term on the Security Council.").any(&["home_no_blocs", "home_big_friend", "home_mediator"]).needs(&[C::Finished(16), C::Prestige(25)])
             .gives(&[R::Gain(E::Prestige, 8), R::Gain(E::InfluenceGain, 15), R::World(3)]).lean(4),
         focus("home_drones", ARM, "Unmanned Aircraft Programme", "airplane", 150, "Reconnaissance aircraft without crews extend surveillance at low cost.").any(&["home_helmets", "joint_command"]).needs(&[C::Finished(23)])
@@ -244,7 +244,7 @@ const LATE: FocusLate = FocusLate {
 const LETTERS: &[FocusLetter] = &[
     letter("home_returners", "Returning Migrants Seek Business Licences", "Citizens returning from abroad wish to invest their savings in new firms. They ask for land and faster licences.", &[
         ("Introduce fast-track licences", &[R::Gain(E::Income, 6), R::Gain(E::Research, 2), R::Group(G::CivilService, -4)]),
-        ("Keep the regular procedure", &[R::Group(G::CivilService, 4), R::Gain(E::Approval, 2), R::Gain(E::Income, -2)]),
+        ("Keep the regular procedure", &[R::Group(G::CivilService, 4), R::Gain(E::Approval, 2), R::Gain(E::Income, -2), R::Group(G::Civic, -4)]),
     ]),
 ];
 fn chapter(situation: WorldSituation) -> &'static Chapter {

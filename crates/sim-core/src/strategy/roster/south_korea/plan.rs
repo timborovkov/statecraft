@@ -117,8 +117,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Cut power to the zone", &[R::Toward("PRK", -14), R::Heat(F::Korea, 9), R::Group(G::Security, 7), R::Gain(E::Income, -3)]),
         ]),
         letter("kor_square", "Candlelight Protests", "A small vigil has grown into a demonstration of a hundred thousand people with candles in the centre of Seoul. They accuse the government of ignoring the public. The protest is peaceful and shows no sign of ending.", &[
-            ("Meet the protesters", &[R::Unrest(-9), R::Legitimacy(7), R::Party(-6), R::Group(G::Civic, 5)]),
-            ("Block the streets", &[R::Unrest(6), R::Legitimacy(-8), R::Group(G::Security, 4), R::World(-2)]),
+            ("Meet the protesters", &[R::Unrest(-9), R::Legitimacy(7), R::Party(-20), R::Group(G::Civic, 5), R::Group(G::Security, -8)]),
+            ("Block the streets", &[R::Unrest(6), R::Legitimacy(-8), R::Group(G::Security, 4), R::World(-2), R::Party(10)]),
         ]),
     ],
 };

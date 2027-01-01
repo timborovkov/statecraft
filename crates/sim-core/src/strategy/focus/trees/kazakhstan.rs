@@ -102,7 +102,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     letters: &[
         letter("kaz_operators", "Operators Ask for Delay", "The foreign operators at sea want two more years before the first oil and a larger share of the early profit.", &[
             ("Grant the delay", &[R::Toward("USA", 4), R::Gain(E::Income, -4), R::Legitimacy(-2)]),
-            ("Charge them for it", &[R::Gain(E::Cash, 25), R::Toward("USA", -4), R::Party(3)]),
+            ("Charge them for it", &[R::Gain(E::Cash, 25), R::Toward("USA", -4), R::Party(3), R::Group(G::Business, -10)]),
         ]),
     ],
 };

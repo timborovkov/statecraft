@@ -672,6 +672,10 @@ impl World {
         }
         self.face_refusal(content, actor, action)?;
         let mut quote = self.quote_order(content, state, rules, nation, actor, action)?;
+        if quote.cash.0 > 0 {
+            let warning = self.budget_warning(content, actor, quote.cash.0);
+            quote.lines.extend(warning);
+        }
         for line in &mut quote.lines {
             *line = with_articles(line);
         }
@@ -788,6 +792,9 @@ impl World {
                 q = self.focus_terms(content, actor, &FocusOrder::Start { focus })?;
             }
             StrategyAction::Focus(order) => q = self.focus_terms(content, actor, order)?,
+            StrategyAction::Promise { to, goal } => {
+                q = self.promise_terms(content, actor, to, goal)?;
+            }
             StrategyAction::ResolveDecision { decision, option } => {
                 if !is_player {
                     return Err("This decision belongs to another government.".into());
@@ -825,6 +832,8 @@ impl World {
                         q.lines.push(self.effect_text(content, actor, e));
                     }
                 }
+                let minds = self.minds_tags(content, actor, &pending.event, *option);
+                q.lines.extend(minds.into_iter().map(|t| t.text));
             }
             StrategyAction::AssignEnvoy { target } => {
                 let major = CountryId(target.clone());

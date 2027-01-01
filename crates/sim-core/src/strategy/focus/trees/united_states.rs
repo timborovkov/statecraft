@@ -377,7 +377,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("National Fuel Security", "Expand domestic energy supply to meet demand from homes, industry and transport.", &[]),
         local("Farm Bill", "Renew support for grain farmers and strengthen food production.", &[R::Group(G::Farmers, 6)]),
         local("High-Technology Exports", "Open foreign markets for American electronics, aircraft and software.", &[R::Factory(Good::Electronics)]),
-        local("Open Meetings Rules", "Publish records and require public meetings to improve trust in government.", &[]),
+        local("Open Meetings Rules", "Publish records and require public meetings to improve trust in government.", &[R::Law(S::OpenRecords)]),
         local("Federal Agency Reform", "Remove overlapping duties and simplify the work of federal agencies.", &[]),
         local("Household Costs Plan", "Focus on wages, school fees and medical costs for working families.", &[R::Group(G::Labour, 4)]),
         local("Foreign Service Expansion", "Open more diplomatic posts and train more staff in foreign languages.", &[]),
@@ -417,7 +417,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Suspend the talks", &[R::Toward("CUB", -8), R::Party(8)]),
         ]),
         letter("usa_toast", "Anniversary Address", "Two drafts of the anniversary speech are ready. One stresses national achievements, the other unfinished promises.", &[
-            ("Stress achievements", &[R::Gain(E::Prestige, 4), R::Gain(E::Approval, 3)]),
+            ("Stress achievements", &[R::Gain(E::Prestige, 4), R::Gain(E::Approval, 3), R::Group(G::Civic, -4)]),
             ("Stress unfinished promises", &[R::Legitimacy(6), R::Group(G::Civic, 6), R::Party(-5)]),
         ]),
         letter("usa_new_paper", "A Paper Nobody Understands", "Banks sell loans on houses, cut into slices and tied with a ribbon. An inspector asks to see inside.", &[

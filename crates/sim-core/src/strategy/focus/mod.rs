@@ -26,6 +26,7 @@ mod further;
 mod ground;
 mod mandate;
 mod modules;
+mod opponents;
 mod orders;
 #[cfg(test)]
 mod part_checks;
@@ -46,6 +47,7 @@ pub use direction::*;
 pub use folk::*;
 pub use mandate::*;
 pub use modules::*;
+pub use opponents::*;
 pub use rewards::*;
 pub use state_plan::*;
 pub use trees::{default_focus_trees, focus_trees};

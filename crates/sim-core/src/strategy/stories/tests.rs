@@ -461,8 +461,16 @@ fn every_answer_of_every_card_can_be_given_and_leads_on() {
                         }
                         if let Some(odds) = &o.odds {
                             assert!((5..=95).contains(&odds.percent), "{here}");
-                            assert!(!odds.reasons.is_empty(), "{here}");
-                            assert!(!(odds.good.is_empty() && odds.bad.is_empty()), "{here}");
+                            let e = &odds.estimate;
+                            assert_ne!(e.hope, e.fear, "{here}");
+                            assert_eq!(e.verdict, chance_word(odds.percent), "{here}");
+                            // An estimate is said, not calculated.
+                            for line in e.lines() {
+                                assert!(
+                                    !line.contains(['%', '+', '−', '{']) && !line.contains("  "),
+                                    "{here}: {line}"
+                                );
+                            }
                         }
                         let order = StrategyAction::ResolveDecision {
                             decision: pending.id,

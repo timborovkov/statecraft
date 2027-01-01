@@ -102,7 +102,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Offer customs revenue only", &[R::Unrest(3), R::Gain(E::Administration, 2), R::Legitimacy(2)]),
         ]),
         letter("srb_archive", "Request for Military Archives", "The tribunal asks for the war records of the general staff. Officers say that the papers were destroyed.", &[
-            ("Search and hand them over", &[R::World(5), R::Legitimacy(4), R::Group(G::Security, -7)]),
+            ("Search and hand them over", &[R::World(5), R::Legitimacy(4), R::Group(G::Security, -14), R::Party(-12)]),
             ("Support the officers", &[R::World(-5), R::Group(G::Security, 6), R::Legitimacy(-3)]),
         ]),
     ],
@@ -124,7 +124,7 @@ const LATE: FocusLate = FocusLate {
             .gives(&[R::JoinOrg("eu"), R::Gain(E::Administration, 5), R::Toward("DEU", 5)]).lean(6),
         focus("srb_region", WOR, "Balkan Free Trade", "handshake", 170, "Remove tariffs among the states that once shared one market.").all(&["srb_kosovo"]).needs(&[C::Finished(15)])
             .gives(&[R::Offer("BIH", Pact::Trade), R::Offer("MKD", Pact::Trade), R::Offer("HRV", Pact::Trade), R::Gain(E::Income, 5)]).lean(4),
-        focus("srb_neutral", ARM, "Neutrality by Law", "shield", 160, "Join no military bloc and train with partners on every side.").all(&["srb_generals"]).needs(&[C::Finished(19)])
+        focus("srb_neutral", ARM, "Partners on Every Side", "shield", 160, "Train with neighbours and larger powers alike, without asking any of them for membership.").all(&["srb_generals"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::EnvoyEffect, 7), R::Gain(E::Readiness, 6), R::Toward("RUS", 4), R::Toward("AUT", 4)]),
     ],
     spirits: &[],

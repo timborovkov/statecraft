@@ -16,24 +16,24 @@ pub(super) const USA: FocusLate = FocusLate {
 pub(super) const GBR: FocusLate = FocusLate {
     focuses: &[
         focus("gbr_build_homes", SOC, "National Housebuilding", "house", 200, "Build homes on public and rural land, despite local objections.").any(&["gbr_hospitals", "gbr_borders"]).not(&["gbr_green_belt"]).needs(&[C::Finished(15)])
-            .gives(&[R::Spirit("gbr_front_doors"), R::Group(G::Labour, 6), R::Group(G::Farmers, -5), R::Gain(E::Cash, -35)]),
-        focus("gbr_green_belt", SOC, "Countryside Protection", "tree", 130, "Restrict building on green land, limiting the supply of new homes.").any(&["gbr_hospitals", "gbr_borders"]).not(&["gbr_build_homes"]).needs(&[C::Finished(15)])
-            .gives(&[R::Group(G::Farmers, 7), R::Party(10), R::Group(G::Professionals, -4), R::Law(S::CleanAir)]),
+            .gives(&[R::Spirit("gbr_front_doors"), R::Group(G::Labour, 6), R::Group(G::Farmers, -5), R::Gain(E::Cash, -25)]),
+        focus("gbr_green_belt", SOC, "Countryside Protection", "tree", 130, "Restrict building on green land. Fewer homes are built, and rents rise.").any(&["gbr_hospitals", "gbr_borders"]).not(&["gbr_build_homes"]).needs(&[C::Finished(15)])
+            .gives(&[R::Group(G::Farmers, 7), R::Party(10), R::Group(G::Professionals, -5), R::Gain(E::Income, -4), R::Gain(E::PublicMood, -1), R::Law(S::CleanAir)]),
         focus("gbr_high_street", ECO, "High Street Renewal", "storefront", 160, "Fund repairs, transport and small businesses in declining town centres.").any(&["gbr_build_homes", "gbr_green_belt"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::Approval, 5), R::Group(G::Business, 4), R::Unrest(-4), R::Gain(E::Cash, -20)]),
-        focus("gbr_battery", ECO, "Battery Manufacturing", "engine", 200, "Build a large battery and vehicle plant in a former coalfield.").any(&["gbr_offshore_wind", "gbr_science"]).needs(&[C::Finished(20)])
-            .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Group(G::Labour, 5)]),
+        focus("gbr_battery", ECO, "Battery Manufacturing", "engine", 200, "Build a large battery and vehicle plant in a former coalfield with public money. Other firms ask why they get none.").any(&["gbr_offshore_wind", "gbr_science"]).needs(&[C::Finished(20)])
+            .gives(&[R::Tech("grid_batteries"), R::Factory(Good::Vehicles), R::Group(G::Labour, 5), R::Group(G::Business, -5), R::Gain(E::Cash, -20)]),
         focus("gbr_second_chamber", STA, "House of Lords Reform", "bank", 180, "Reduce the size of the upper house and make its membership more accountable.").any(&["gbr_devolution", "gbr_strong_centre"]).open(&[C::Elected]).needs(&[C::Finished(14)])
             .gives(&[R::Legitimacy(7), R::Group(G::CivilService, -4), R::Wing(Wing::Reform, 6)]),
         focus("gbr_two_seas", WOR, "Indo-Pacific Policy", "sailboat", 190, "Expand naval and trade links with Asian partners, to China's displeasure.").all(&["gbr_carriers"]).not(&["gbr_home_waters"]).needs(&[C::Finished(24)])
             .gives(&[R::Toward("JPN", 7), R::Toward("IND", 6), R::Toward("CHN", -6), R::Region("southeast_asia", 3), R::Gain(E::Navy, 5)]),
         focus("gbr_home_waters", WOR, "Home Waters Defence", "anchor", 170, "Strengthen patrols around ports, pipelines and undersea cables.").any(&["gbr_carriers", "gbr_quiet_service"]).not(&["gbr_two_seas"]).needs(&[C::TensionAbove(30)])
             .gives(&[R::Service(B::Signals, 1), R::Gain(E::Navy, 7), R::Region("europe", 3), R::Toward("RUS", -4)]),
-        focus("gbr_wider_union", STA, "Federal United Kingdom", "arrows_merge", 210, "Give England, Scotland, Wales and Northern Ireland equal places in a federal settlement.").any(&["gbr_two_seas", "gbr_home_waters", "gbr_second_chamber"]).needs(&[C::Finished(24)])
-            .gives(&[R::Unrest(-8), R::Legitimacy(8), R::Gain(E::Approval, 5), R::Foothold("IRL", 6)]),
+        focus("gbr_wider_union", STA, "Federal United Kingdom", "arrows_merge", 210, "Give all four nations equal places in a federal settlement. Whitehall loses much of its work.").any(&["gbr_two_seas", "gbr_home_waters", "gbr_second_chamber"]).needs(&[C::Finished(24)])
+            .gives(&[R::Law(S::FederalStates), R::Unrest(-8), R::Legitimacy(8), R::Gain(E::Approval, 5), R::Foothold("IRL", 6), R::Group(G::CivilService, -8), R::Gain(E::Administration, -3)]),
     ],
     spirits: &[
-        spirit("gbr_front_doors", "Wider Home Ownership", "key", "New construction creates work and gives more households a home of their own.", &[(E::PublicMood, 1), (E::Production, 2)], End::Years(12)),
+        spirit("gbr_front_doors", "Wider Home Ownership", "key", "New construction creates work and gives more households a home of their own.", &[(E::PublicMood, 2), (E::Production, 2)], End::Years(12)),
     ],
     letters: &[],
 };
@@ -101,9 +101,9 @@ pub(super) const RUS: FocusLate = FocusLate {
         focus("rus_villages", SOC, "Rural Settlement Support", "house", 180, "Fund roads, clinics and schools in shrinking villages.").any(&["rus_mothers", "rus_pensions"]).needs(&[C::Finished(19)])
             .gives(&[R::Gain(E::Approval, 5), R::Group(G::Farmers, 6), R::Gain(E::Cash, -25)]),
         focus("rus_after_oil", ECO, "Economy beyond Oil", "gear_six", 210, "Invest oil income in machinery, materials and technical training.").any(&["rus_fund", "rus_import_swap", "rus_silicon_forest"]).not(&["rus_last_barrel"]).needs(&[C::Finished(24)])
-            .gives(&[R::Factory(Good::Machinery), R::Tech("advanced_alloys"), R::Gain(E::Cash, -45), R::Group(G::Professionals, 5)]),
+            .gives(&[R::Factory(Good::Machinery), R::Tech("advanced_alloys"), R::Gain(E::Cash, -45), R::Group(G::Professionals, 5), R::Tech("clean_production"), R::Gain(E::Research, 3)]),
         focus("rus_last_barrel", ECO, "Maximum Oil Output", "gas_pump", 170, "Increase production while demand remains high, delaying other industries.").any(&["rus_fund", "rus_tycoons"]).not(&["rus_after_oil"]).needs(&[C::Finished(24)])
-            .gives(&[R::Factory(Good::Oil), R::Gain(E::Cash, 60), R::Group(G::Business, 6), R::World(-2)]),
+            .gives(&[R::Factory(Good::Oil), R::Gain(E::Cash, 60), R::Group(G::Business, 6), R::World(-2), R::Group(G::Professionals, -8), R::Legitimacy(-3)]),
         focus("rus_quiet_house", WOR, "Neighbourhood Settlement", "peace", 210, "Reach security agreements with neighbouring states and respect their independence.").any(&["rus_after_oil", "rus_last_barrel", "rus_partner"]).needs(&[C::Peace, C::Finished(22)])
             .gives(&[R::World(6), R::Infamy(-10), R::Heat(F::Caucasus, -12), R::Region("europe", 3), R::Group(G::Security, -4)]),
     ],
@@ -343,7 +343,7 @@ pub(super) const MMR: FocusLate = FocusLate {
         focus("mmr_temples", ECO, "Bagan Tourism", "map_trifold", 170, "Improve access to the temples while protecting the historic site.").any(&["mmr_garments", "mmr_open_market"]).needs(&[C::Finished(20)])
             .gives(&[R::Gain(E::Income, 7), R::World(2), R::Group(G::Faith, 4)]),
         focus("mmr_return", SOC, "Return of the Refugees", "path", 190, "Members of the Muslim minority who fled to Bangladesh in the early 1990s still live in camps there. Negotiate a safe return.").any(&["mmr_all_peoples", "mmr_federal"]).not(&["mmr_silence"]).needs(&[C::Finished(23)])
-            .gives(&[R::Foothold("BGD", 10), R::Infamy(-12), R::World(6), R::Group(G::Faith, -6), R::Party(-8)]),
+            .gives(&[R::Foothold("BGD", 10), R::Infamy(-12), R::World(6), R::Group(G::Faith, -6), R::Party(-8), R::Loyalty(-9)]),
         focus("mmr_young_army", ARM, "Civilian Control of the Army", "shield_star", 200, "Place military spending and appointments under parliamentary oversight.").any(&["mmr_first_parliament", "mmr_federal"]).open(&[C::Elected]).needs(&[C::Finished(23)])
             .gives(&[R::Law(S::VolunteerArmy), R::Legitimacy(9), R::Group(G::Security, -8), R::Group(G::Civic, 7)]),
         focus("mmr_eight_stars", STA, "Shared National Symbols", "flag", 210, "Adopt a flag and public ceremonies that recognise every community.").any(&["mmr_return", "mmr_young_army", "mmr_delta_rice"]).needs(&[C::UnrestBelow(45), C::Finished(20)])
@@ -354,7 +354,7 @@ pub(super) const MMR: FocusLate = FocusLate {
     ],
     letters: &[
         letter("mmr_rumour", "False Report Spreads Online", "A false report has spread through three townships by telephone, and crowds are gathering.", &[
-            ("Send community leaders to calm the crowds", &[R::Unrest(-3), R::Group(G::Civic, 5), R::Gain(E::Cash, -8)]),
+            ("Send community leaders to calm the crowds", &[R::Unrest(-3), R::Group(G::Civic, 5), R::Gain(E::Cash, -8), R::Loyalty(-3)]),
             ("Shut down the network", &[R::Unrest(4), R::Group(G::Professionals, -6), R::Group(G::Security, 4)]),
         ]),
     ],

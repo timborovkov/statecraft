@@ -97,9 +97,9 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("fin_peacekeepers", ARM, "Veteran Peacekeepers", "globe", 110, "Send experienced troops to United Nations missions such as southern Lebanon.").all(&["joint_command"])
             .gives(&[R::Commander, R::Gain(E::Prestige, 5), R::World(3), R::Region("middle_east", 2)]).lean(8),
         focus("fin_stay_out", ARM, "Military Non-Alignment", "shield", 100, "Stay outside military alliances, as most voters prefer, and rely on national defence.").any(&["fin_2", "fin_brigades"]).not(&["fin_apply"])
-            .gives(&[R::Toward("RUS", 6), R::Gain(E::Approval, 5), R::Gain(E::Army, 4), R::Group(G::Civic, 3)]).lean(8),
+            .gives(&[R::Toward("RUS", 6), R::Gain(E::Approval, 5), R::Gain(E::Army, 4), R::Group(G::Civic, 3), R::Gain(E::Readiness, -8)]).lean(8),
         focus("fin_apply", ARM, "Apply to Join NATO", "envelope", 170, "Seek membership of the alliance, gaining protection but straining relations with Russia.").any(&["fin_2", "fin_brigades"]).not(&["fin_stay_out"])
-            .gives(&[R::JoinOrg("nato"), R::Toward("USA", 10), R::Toward("RUS", -18), R::Gain(E::Approval, -9), R::Unrest(4)]).lean(-16),
+            .gives(&[R::JoinOrg("nato"), R::Toward("USA", 10), R::Toward("RUS", -18), R::Gain(E::Approval, -9), R::Unrest(4), R::Gain(E::Readiness, 15), R::Tech("early_warning_radar"), R::Cohesion(12)]).lean(-16),
     ],
     spirits: &[
         spirit("fin_two_captains", "Divided Leadership", "users", "The president and the prime minister both claim to speak for the country abroad.", &[(E::EnvoyEffect, -4), (E::InfluenceGain, -3)], End::Open).opening(),

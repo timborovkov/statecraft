@@ -155,6 +155,7 @@ fn every_view_fits_every_width_for_every_power() {
             View::People,
             View::Elections,
             View::Party,
+            View::Promises,
             View::Streets,
         ] {
             for (width, scale) in [(380.0, 1.0), (620.0, 1.0), (400.0, 1.4)] {
@@ -170,12 +171,99 @@ fn every_view_fits_every_width_for_every_power() {
                         View::Elections if c.regime.competitive() => "Opinion polls",
                         View::Elections => "chance the leadership is confirmed",
                         View::Party => "Organisation and funds",
+                        View::Promises => "What you could promise",
                         View::Streets => "Movements",
                     },
                 );
             }
         }
     }
+}
+#[test]
+fn a_promise_can_be_given_and_is_then_watched() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut world = World::new(&content, id("GBR"), 1).unwrap();
+    let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &world);
+    for word in ["Voters", "Finish ", "Attack no other country for 3 years"] {
+        has(&words, word);
+    }
+    let me = world.player.clone();
+    let offer = (world.promise_offers(&content, &me).into_iter())
+        .find(|o| matches!(o.goal, PromiseGoal::Focus(_)))
+        .unwrap();
+    let action = Action::Strategy {
+        action: StrategyAction::Promise {
+            to: offer.to,
+            goal: offer.goal.clone(),
+        },
+    };
+    world.issue(&content, action).unwrap();
+    let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &world);
+    has(&words, "Next: begin");
+    // The next step is one click away: the focus here, a promised law on its own page.
+    let PromiseGoal::Focus(goal) = &offer.goal else {
+        unreachable!()
+    };
+    let first = world.focus_path(&content, &me, goal)[0];
+    let label = format!(
+        "Begin {}",
+        world.focus_plan(&me).unwrap().focus(first).unwrap().name
+    );
+    let bench = Bench::new(420.0, 1.0, at(View::Promises));
+    let Some(Outcome::Order(order)) = bench.click(&content, &world, &label) else {
+        panic!("no order returned");
+    };
+    let start = FocusOrder::Start {
+        focus: first.into(),
+    };
+    assert_eq!(order, StrategyAction::Focus(start));
+    // While another focus runs, the next one is queued, and the page then says so.
+    let mut busy = world.clone();
+    let other = (world.promise_offers(&content, &me).into_iter())
+        .find_map(|o| match &o.goal {
+            PromiseGoal::Focus(k) => {
+                let begin = world.focus_path(&content, &me, k)[0];
+                (begin != first).then(|| begin.to_string())
+            }
+            _ => None,
+        })
+        .expect("another road");
+    let focus = first.to_string();
+    for order in [
+        StrategyAction::Focus(FocusOrder::Start { focus: other }),
+        StrategyAction::Focus(FocusOrder::Queue { focus }),
+    ] {
+        busy.issue(&content, Action::Strategy { action: order })
+            .unwrap();
+    }
+    let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &busy);
+    has(&words, "waits in the plan");
+    let law = (world.promise_offers(&content, &me).into_iter())
+        .find(|o| matches!(o.goal, PromiseGoal::Law(_)))
+        .unwrap();
+    let mut bound = world.clone();
+    let action = Action::Strategy {
+        action: StrategyAction::Promise {
+            to: law.to,
+            goal: law.goal,
+        },
+    };
+    bound.issue(&content, action).unwrap();
+    let bench = Bench::new(420.0, 1.0, at(View::Promises));
+    assert!(bench.click(&content, &bound, "Open the law").is_none());
+    has(&bench.words(&content, &bound), "Propose this law");
+    // The alert waits until the date comes near.
+    let warned = |w: &World| {
+        let title = offer.goal.words(w, &me);
+        promises::alerts(&content, w)
+            .iter()
+            .any(|a| a.title.contains(&title) || a.text.contains(&title))
+    };
+    assert!(!warned(&world));
+    world
+        .advance(&content, DaySpan::new(offer.days - 20))
+        .unwrap();
+    assert!(warned(&world), "{:?}", promises::alerts(&content, &world));
 }
 #[test]
 fn trouble_is_shown_and_explained() {

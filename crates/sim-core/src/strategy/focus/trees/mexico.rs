@@ -15,7 +15,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("Electricity for Growth", "Add gas-fired plants and lines before demand outruns supply.", &[R::Tech("combined_cycle")]),
         local("Maize Growers' Support", "Pay smallholders who face imports of cheap maize.", &[R::Group(G::Farmers, 4)]),
         local("Supplier Development", "Help Mexican firms to supply the assembly plants on the border.", &[]),
-        local("Federal Transparency Law", "Citizens may ask any federal office for its papers.", &[]),
+        local("Federal Transparency Law", "Citizens may ask any federal office for its papers.", &[R::Law(S::OpenRecords)]),
         local("Career Civil Service", "Posts no longer change hands with every president.", &[]),
         local("Grants for Rural Families", "Pay mothers when children attend school and clinics.", &[]),
         local("Consulates in the North", "Open consulates for the millions of Mexicans in the United States.", &[]),
@@ -51,7 +51,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Gain(E::FoodCapacity, 6), R::Group(G::Farmers, 7), R::Gain(E::Cash, -20)]).lean(4),
 
         focus("mex_1", STA, "Fair Rules for Every Party", "scales", 130, "Equal airtime, checked accounts and an electoral body left alone.").all(&["open_government"])
-            .gives(&[R::Legitimacy(6), R::Group(G::Civic, 5), R::Party(-6)]).lean(12),
+            .gives(&[R::Law(S::PublicFunding), R::Legitimacy(6), R::Group(G::Civic, 5), R::Party(-6)]).lean(12),
         focus("mex_machine", STA, "The Old Machine", "users_four", 120, "Use unions, governors and public funds to keep the party in power.").all(&["mex_1"]).not(&["mex_alternation"])
             .gives(&[R::Party(14), R::Wing(Wing::OldGuard, 8), R::Legitimacy(-8), R::Gain(E::LegislativeSupport, 6)]).lean(-2),
         focus("mex_alternation", STA, "Peaceful Change of Power", "calendar", 140, "Prepare state and army for a president of any party.").all(&["mex_1"]).not(&["mex_machine"])
