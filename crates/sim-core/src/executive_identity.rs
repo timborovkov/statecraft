@@ -674,7 +674,20 @@ impl World {
                         *government,
                         name,
                     );
-                    if body.name != name || generated.insert(*government, body).is_some() {
+                    // The leaders of a grand-strategy campaign are people the player has met
+                    // before, so only the form of the label follows from the government.
+                    let fits = |label: &str| {
+                        let who = crate::strategy::person_of(label);
+                        !who.trim().is_empty()
+                            && label.strip_suffix(who)
+                                == name.strip_suffix(crate::strategy::person_of(&name))
+                    };
+                    let named = if content.strategy.is_some() {
+                        fits(&body.name)
+                    } else {
+                        body.name == name
+                    };
+                    if !named || generated.insert(*government, body).is_some() {
                         return Err(
                             "Generated executive label or mandate identity conflicts".into()
                         );

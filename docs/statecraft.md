@@ -21,7 +21,9 @@ measurements. Memberships of
 | Infamy | 0 to 100 | Surprise wars, broken treaties, demands, exposed agents; −1 a month, half as fast while a war you started or an occupation goes on |
 | Rivals | Up to 2 | Demands on a rival are cheaper, and humbling one brings more prestige |
 
-Incidents fade over about a year and a half. From 25 infamy, relations cool. At 32,
+Small incidents fade over about a year and a half, larger ones over a term of office, and only
+wars, betrayals and rescues stay for decades. What a leader remembers of you, and how their
+temperament moves their answers, is in [Leaders](leaders.md). From 25 infamy, relations cool. At 32,
 or when two governments are [alarmed](theatres-of-war.md#alarm), other powers may form a **coalition**: each member costs the target 0.04% of GDP a year
 (at most 0.24%), and members defend one another against it. It dissolves below 17,
 once its members are no longer alarmed.

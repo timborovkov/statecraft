@@ -127,6 +127,12 @@ pub fn land_facts(code: &str) -> Option<&'static LandFacts> {
 pub fn land_codes() -> impl Iterator<Item = &'static str> {
     lands().keys().map(String::as_str)
 }
+/// The peoples of a country in 2000 with their share in thousandths, as the table has them.
+pub fn peoples_in_2000(code: &str) -> impl Iterator<Item = (PeopleId, i64)> {
+    (people_rows(code).into_iter())
+        .flat_map(|l| &l.peoples)
+        .filter_map(|r| Some((PeopleId::find(&r.people)?, r.share)))
+}
 pub(super) fn people_rows(code: &str) -> Option<&'static PeopleLand> {
     people_table().countries.get(code)
 }

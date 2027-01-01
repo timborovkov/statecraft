@@ -401,7 +401,7 @@ impl World {
             .collect()
     }
     /// The strongest party outside the chair's own.
-    pub(super) fn main_rival(&self, id: &CountryId) -> Option<&Party> {
+    pub(in crate::strategy) fn main_rival(&self, id: &CountryId) -> Option<&Party> {
         let own = &self.countries[id].ruling_party;
         self.polity(id)
             .parties

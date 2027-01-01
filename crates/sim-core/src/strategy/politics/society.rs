@@ -1150,7 +1150,7 @@ impl World {
         }
     }
     /// A new leader who shares no name with anyone else in the country's public life.
-    pub(super) fn fresh_leader(&self, id: &CountryId, kind: GroupKind) -> GroupLeader {
+    pub(in crate::strategy) fn fresh_leader(&self, id: &CountryId, kind: GroupKind) -> GroupLeader {
         let day = self.day;
         let mut spare = None;
         for attempt in 0..48 {
