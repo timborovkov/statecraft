@@ -19,6 +19,134 @@ fn shelve(ctx: &egui::Context, world: &World, id: u64) {
             .insert((world.seed, id));
     });
 }
+/// Set while the player goes through the papers that can wait.
+fn tray_flag() -> egui::Id {
+    egui::Id::unique("tray-open")
+}
+fn tray_open(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp(tray_flag())).unwrap_or(false)
+}
+/// Whether a paper keeps out of the way: set aside by the player, or light enough to wait
+/// in the tray until the player opens it.
+fn aside(ctx: &egui::Context, world: &World, id: u64, light: bool) -> bool {
+    light && !tray_open(ctx) || shelved(ctx, world, id)
+}
+/// One paper that can wait: its number, what it is about, and its last day.
+pub struct Paper {
+    pub id: u64,
+    pub title: String,
+    pub expires: CampaignDay,
+}
+/// Small treaties, courtesies and votes that go their way without the player, the most urgent first.
+/// They have a date like every letter, and they neither open by themselves nor stop the
+/// clock.
+pub fn tray(content: &Content, world: &World) -> Vec<Paper> {
+    let mut found = vec![];
+    let Some(state) = state(world) else {
+        return found;
+    };
+    let mut add = |id, title: String, expires| {
+        found.push(Paper {
+            id,
+            title: sim_core::with_articles(&title),
+            expires,
+        });
+    };
+    for d in state
+        .decisions
+        .iter()
+        .filter(|d| world.decision_can_wait(d))
+    {
+        if let Some(card) = world.decision_card(content, d) {
+            add(d.id, card.title, d.expires);
+        }
+    }
+    for p in &state.proposals {
+        if world.proposal_can_wait(content, p) {
+            add(p.id, proposal_text(content, world, state, p).0, p.expires);
+        }
+    }
+    for o in &state.statecraft.offers {
+        if world.offer_can_wait(content, o) {
+            add(
+                o.id,
+                council::offer_title(content, &state.statecraft, o),
+                o.expires,
+            );
+        }
+    }
+    for t in &state.statecraft.embassies.troubles {
+        if world.trouble_can_wait(content, t) {
+            add(t.id, embassies::trouble_title(content, world, t), t.expires);
+        }
+    }
+    for r in &state.finance.requests {
+        if world.loan_can_wait(content, r) {
+            add(
+                r.id,
+                format!("{} asks for a loan", name_of(content, &r.from.0)),
+                r.expires,
+            );
+        }
+    }
+    for (o, m) in world.org_player_votes() {
+        if o.close() && world.vote_can_wait(content, o, m) {
+            add(m.id, m.kind.title(content), m.vote_on);
+        }
+    }
+    found.sort_by_key(|p| (p.expires, p.id));
+    found
+}
+/// Take the papers out of the tray, one after another.
+pub fn open_tray(ctx: &egui::Context, content: &Content, world: &World) {
+    let papers = tray(content, world);
+    ctx.data_mut(|d| {
+        d.insert_temp(tray_flag(), true);
+        let shelf = d.get_temp_mut_or_default::<Shelved>(shelf());
+        for p in &papers {
+            shelf.remove(&(world.seed, p.id));
+        }
+    });
+    ctx.request_repaint();
+}
+/// The tray closes once every paper in it has been answered or put back.
+pub fn close_empty_tray(ctx: &egui::Context, content: &Content, world: &World) {
+    if tray_open(ctx)
+        && tray(content, world)
+            .iter()
+            .all(|p| shelved(ctx, world, p.id))
+    {
+        ctx.data_mut(|d| d.insert_temp(tray_flag(), false));
+    }
+}
+/// The reason a paper has come now, below what it says.
+pub(super) fn why_now(ui: &mut Ui, text: &str) {
+    if text.is_empty() {
+        return;
+    }
+    egui::Frame::new()
+        .fill(ROW)
+        .stroke(Stroke::new(1.0_f32, BRASS.gamma_multiply(0.35)))
+        .corner_radius(3.0)
+        .inner_margin(egui::Margin::symmetric(10, 7))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.label(
+                RichText::new("Why now")
+                    .font(bold(12.5))
+                    .color(BRASS_BRIGHT),
+            );
+            ui.add(
+                egui::Label::new(
+                    RichText::new(theme::told(text))
+                        .font(body(13.5))
+                        .color(PARCHMENT),
+                )
+                .wrap(),
+            );
+        });
+}
 /// Bring back everything the player set aside, for alerts and the outliner.
 pub fn reopen(ctx: &egui::Context) {
     ctx.data_mut(|d| d.remove::<Shelved>(shelf()));
@@ -35,8 +163,8 @@ pub fn blocking(ctx: &egui::Context, content: &Content, world: &World) -> bool {
             || nuclear::launch_open(ctx, world)
             || unions::matter_waiting(ctx, world)
             || next_decision(ctx, content, world, s).is_some()
-            || next_proposal(ctx, world, s).is_some()
-            || next_letter(ctx, world, s).is_some()
+            || next_proposal(ctx, content, world, s).is_some()
+            || next_letter(ctx, content, world, s).is_some()
     })
 }
 fn next_decision<'a>(
@@ -48,11 +176,12 @@ fn next_decision<'a>(
     state
         .decisions
         .iter()
-        .filter(|d| !shelved(ctx, world, d.id))
+        .filter(|d| !aside(ctx, world, d.id, world.decision_can_wait(d)))
         .find_map(|d| Some((d, world.decision_card(content, d)?)))
 }
 fn next_proposal<'a>(
     ctx: &egui::Context,
+    content: &Content,
     world: &World,
     state: &'a StrategyState,
 ) -> Option<&'a Proposal> {
@@ -60,7 +189,7 @@ fn next_proposal<'a>(
     state
         .proposals
         .iter()
-        .filter(|p| !shelved(ctx, world, p.id))
+        .filter(|p| !aside(ctx, world, p.id, world.proposal_can_wait(content, p)))
         .min_by_key(|p| {
             (
                 matches!(p.kind, ProposalKind::Pact(_)),
@@ -85,6 +214,7 @@ enum Letter<'a> {
 }
 fn next_letter<'a>(
     ctx: &egui::Context,
+    content: &Content,
     world: &'a World,
     state: &'a StrategyState,
 ) -> Option<Letter<'a>> {
@@ -103,14 +233,14 @@ fn next_letter<'a>(
         })
         .or_else(|| {
             offers
-                .filter(|o| !shelved(ctx, world, o.id))
+                .filter(|o| !aside(ctx, world, o.id, world.offer_can_wait(content, o)))
                 .min_by_key(|o| (o.expires, o.id))
                 .map(Letter::Offer)
         })
         .or_else(|| {
             let troubles = state.statecraft.embassies.troubles.iter();
             troubles
-                .filter(|t| !shelved(ctx, world, t.id))
+                .filter(|t| !aside(ctx, world, t.id, world.trouble_can_wait(content, t)))
                 .map(Letter::Trouble)
                 .next()
         })
@@ -130,13 +260,17 @@ fn next_letter<'a>(
         .or_else(|| {
             let asked = state.finance.requests.iter();
             asked
-                .filter(|r| !shelved(ctx, world, r.id))
+                .filter(|r| !aside(ctx, world, r.id, world.loan_can_wait(content, r)))
                 .map(Letter::Loan)
                 .next()
         })
         .or_else(|| {
             (world.org_player_votes().into_iter())
-                .filter(|(o, m)| o.close() && !shelved(ctx, world, m.id))
+                .filter(|(o, m)| {
+                    o.close()
+                        && !shelved(ctx, world, m.id)
+                        && !aside(ctx, world, m.id, world.vote_can_wait(content, o, m))
+                })
                 .min_by_key(|(_, m)| (m.vote_on, m.id))
                 .map(|(o, m)| Letter::Vote(o, m))
         })
@@ -557,6 +691,9 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
                 .show(ui, |ui| {
                     story_trail(ui, &card);
                     story(ui, &card.text);
+                    if let Some(why) = world.why_decision(content, pending) {
+                        why_now(ui, &why);
+                    }
                     ui.add_space(2.0);
                     for option in &card.options {
                         let action = StrategyAction::ResolveDecision {
@@ -707,7 +844,7 @@ fn proposal_text(
 /// The first offer from another government, as a modal with its terms.
 pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
-    let proposal = next_proposal(ctx, world, state)?;
+    let proposal = next_proposal(ctx, content, world, state)?;
     let (title, terms, scene) = proposal_text(content, world, state, proposal);
     modal(ctx, "proposal-popup", |ui| {
         let rect = banner(ui, scene, &title, "Diplomatic message");
@@ -719,6 +856,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
         );
         body_frame(ui, |ui| {
             story(ui, &terms);
+            why_now(ui, &world.why_proposal(content, proposal));
             sender(ui, content, world, state, &proposal.from);
             let answer = |accept| StrategyAction::Respond {
                 proposal: proposal.id,
@@ -764,7 +902,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
 /// The first treaty draft, invitation or set of peace terms, in full.
 pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
-    let letter = next_letter(ctx, world, state)?;
+    let letter = next_letter(ctx, content, world, state)?;
     let (id, from, expires, title, scene) = match &letter {
         Letter::Peace(o) => (
             o.id,
@@ -845,14 +983,17 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 sender(ui, content, world, state, from);
             }
             let outcome = match &letter {
-                Letter::Peace(o) => theatre::settlement_terms(ui, content, world, o),
+                Letter::Peace(o) => {
+                    why_now(ui, &world.why_quarrel(content, &o.from));
+                    theatre::settlement_terms(ui, content, world, o)
+                }
                 Letter::Offer(o) => council::offer_terms(ui, content, world, o),
                 Letter::Trouble(t) => embassies::trouble_terms(ui, content, world, t),
                 Letter::Clash(c) => casus::clash_terms(ui, content, world, c),
                 Letter::Dilemma(d) => intelligence::dilemma_terms(ui, content, world, d),
                 Letter::Loan(r) => finance::request_terms(ui, content, world, r),
                 Letter::Rescue(o) => finance::rescue_terms(ui, content, world, o),
-                Letter::Vote(o, m) => council::orgs::vote_terms(ui, content, world, o, m),
+                Letter::Vote(o, m) => council::orgs::vote_letter(ui, content, world, o, m),
                 Letter::Home(_, h) => council::orgs::home_terms(ui, content, world, h),
             };
             later(ui, world, expires, id);
