@@ -6,10 +6,10 @@ use sim_core::*;
 
 /// Country, and the world played as that country on seed 7 after `DAYS` days.
 const WORLDS: [(&str, u64); 4] = [
-    ("KEN", 0xd53b31bd99522bd0),
-    ("CUB", 0x1574695cf17b68b8),
-    ("CHN", 0x18c392750203bd7e),
-    ("FJI", 0x474e619cf945c5cc),
+    ("KEN", 0xec89269cb269833c),
+    ("CUB", 0xbd46a65770470dbc),
+    ("CHN", 0xf7ae567db926085a),
+    ("FJI", 0xb7c2e9affd73db1f),
 ];
 /// Long enough for five weeks of the economy and one monthly turn of the governments.
 const DAYS: u32 = 36;
