@@ -9,8 +9,26 @@
 //! the campaign, and `ROAD_SAVE=file` keeps it, which the game can open. Without `ROAD` the
 //! government chooses by itself. With `ROAD_PLAY=1` the country is the player's, so the campaign can
 //! be opened in the game. The player gives these orders, and officials do the rest as elsewhere.
+//! `ROAD_REACH=1` also looks at every condition of every plan in the world once a month and lists
+//! those of focuses and missions that were never met, so that several campaigns show what is out
+//! of reach.
 use super::*;
 
+/// Conditions of every plan that have been met at some time.
+type Reached = BTreeMap<(CountryId, &'static str, String), bool>;
+fn reach(content: &Content, world: &World, all: &mut Reached) {
+    for id in world.countries.keys() {
+        let Some(plan) = world.focus_plan(id) else {
+            continue;
+        };
+        for f in &plan.focuses {
+            for c in f.needs {
+                let met = all.entry((id.clone(), f.id, format!("{c:?}"))).or_default();
+                *met = *met || world.focus_check(content, id, c).met;
+            }
+        }
+    }
+}
 /// An order of the government, or of the player who leads it.
 fn give(content: &Content, world: &mut World, me: &CountryId, order: FocusOrder) -> bool {
     let action = StrategyAction::Focus(order);
@@ -183,6 +201,14 @@ fn along_a_road() {
     let mut seen = 0;
     let mut judged = (0, 0);
     let mut calmest = 100;
+    let mut reached = Reached::new();
+    let watched = std::env::var("ROAD_REACH").is_ok();
+    if watched {
+        reach(&content, &world, &mut reached);
+        for ((id, focus, need), met) in &reached {
+            println!("FIRST\t{}\t{focus}\t{need}\t{met}", id.0);
+        }
+    }
     for step in 0..told("ROAD_YEARS", "15").parse::<u32>().unwrap() * 73 {
         for aim in &aims {
             let order = FocusOrder::Aim {
@@ -197,6 +223,9 @@ fn along_a_road() {
         }
         world.advance(&content, DaySpan::new(5)).unwrap();
         calmest = world.st().tension.min(calmest);
+        if watched && step % 6 == 0 {
+            reach(&content, &world, &mut reached);
+        }
         // A campaign that cannot be saved is of no use to anybody.
         if let Err(fault) = world.focus_validate(&content) {
             let broken = world.st().focuses.nations.iter();
@@ -243,6 +272,9 @@ fn along_a_road() {
             );
             calmest = 100;
         }
+    }
+    for ((id, focus, need), met) in &reached {
+        println!("REACH\t{}\t{focus}\t{need}\t{met}", id.0);
     }
     println!("LAWS\t{:?}", world.polity(&me).laws);
     let spirits = world.focus_spirits(&me);
