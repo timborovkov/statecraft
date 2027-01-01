@@ -57,8 +57,8 @@ All goals must hold at once, for ten years in total.
 | **Open the System** | has no free elections | the same 54 | Free elections without a coup or a collapse |
 | **Settle the Old Quarrel** | is a main party to a long dispute | 27, such as India, Pakistan and Ethiopia | Peace, treaties and a good opinion on the other side, and a dispute that does not boil over |
 | **Bring Back the Old Industries** | industrialised long ago and has weak industrial regions | 25, such as Poland, Belgium and the United States | Industry and roads there, content workers, no debt spree |
-| **Between Two Capitals** | needs two great powers that disagree | 71, such as South Korea, Japan and Jordan | Both like you, treaties and pacts with each, prestige |
 | **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
+| **Between Two Capitals** | needs two great powers that disagree | 71, such as South Korea, Japan and Jordan | Both like you, treaties and pacts with each, prestige |
 | **A Seat at the Table** | is a candidate of an organisation | 34, such as Estonia (EU) and Vietnam (WTO) | Full membership and a state ready for it |
 | **Join the Rich Countries** | earns between $5,000 and $15,000 a head | 56, such as Brazil and Ecuador | Growth, administration, roads and power |
 | **Out of Debt** | owes at least 90% of GDP | 8, such as Italy and Lebanon | Debt down by two fifths without unrest |

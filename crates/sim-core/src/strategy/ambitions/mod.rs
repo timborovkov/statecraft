@@ -25,8 +25,8 @@ simple_enum!(
         Opening => "Open the System",
         Dispute => "Settle the Old Quarrel",
         OldIndustry => "Bring Back the Old Industries",
-        Bridge => "Between Two Capitals",
         Survival => "Small and Independent",
+        Bridge => "Between Two Capitals",
         Membership => "A Seat at the Table",
         CatchUp => "Join the Rich Countries",
         Debt => "Out of Debt",
@@ -105,7 +105,7 @@ fn listed(names: impl Iterator<Item = String>) -> String {
         [one] => one.clone(),
         [a, b] => format!("{a}{and}{b}"),
         [a, b, c] => format!("{a}, {b}{and}{c}"),
-        [a, b, rest @ ..] => format!("{a}, {b} and {} more", rest.len()),
+        [a, b, rest @ ..] => format!("{a}, {b}{and}{} more", rest.len()),
     }
 }
 

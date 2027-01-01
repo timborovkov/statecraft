@@ -44,12 +44,12 @@ const LINES: [(Ambition, &str); 21] = [
         "Mines and mills have closed. Bring work back to {places}",
     ),
     (
-        Bridge,
-        "Stay close to both {partners}, even when they pull apart",
-    ),
-    (
         Survival,
         "Too small to be feared. Stay free through friends, trade and treaties, first of all with {partners}",
+    ),
+    (
+        Bridge,
+        "Stay close to both {partners}, even when they pull apart",
     ),
     (
         Membership,
