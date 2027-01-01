@@ -45,7 +45,7 @@ impl World {
         let (mut weight, mut sum) = (0i64, 0i64);
         for id in &u.members {
             let w = match u.votes {
-                MoneyVotes::BySize => self.gdp(content, id) / 1000,
+                MoneyVotes::BySize => (self.gdp(content, id) / 1000).max(1),
                 MoneyVotes::Equal => 1,
             };
             weight += w;
@@ -98,6 +98,7 @@ impl World {
         }
         let c = &mut **self.countries.get_mut(id).expect("country");
         c.debt.0 += change;
+        self.budget_revalued(id, -change);
         if id == &self.player && change.abs() * 100 > self.gdp(content, id) {
             self.event(
                 id,

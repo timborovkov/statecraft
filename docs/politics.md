@@ -187,7 +187,7 @@ A month of work makes up for three months of standstill, and a new government st
 
 Every choice, whatever the country, is described by the same parts: **what it gives**, **who loses by it**, **what is at risk** and **which door it closes**. A choice needs at least one of the last three, or a bill that hurts, and none may be the best in every situation. No rule below looks at a country's name. What differs between countries comes from what the rule reads:
 
-| Rule | What it reads | Test over all 174 playable countries |
+| Rule | What it reads | Test over all playable countries |
 | --- | --- | --- |
 | [Price of a focus, law or card](focus-trees.md#for-contributors) | System of rule, the weight and wishes of each interest group, the supporters of the other road, the circle around a ruler nobody elects | `somebody_minds_every_choice_of_every_country`, `no_choice_of_any_country_is_best_in_every_situation` |
 | [Binding budget rule](public-finance.md) | Deficit, GDP, debt and whether the country is at war | `the_rule_binds_every_playable_country` |

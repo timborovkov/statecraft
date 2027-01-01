@@ -2,7 +2,7 @@
 
 [![Rust CI](https://github.com/timborovkov/statecraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/timborovkov/statecraft/actions/workflows/ci.yml)
 
-A grand-strategy game in Rust for macOS, Linux and Windows. Lead any of 174 countries from **1 January 2000**, as a democracy, a single-party state, a monarchy or a military regime.
+A grand-strategy game in Rust for macOS, Linux and Windows. Lead any of 175 countries from **1 January 2000**, as a democracy, a single-party state, a monarchy or a military regime.
 
 ![The world map at the start of a campaign](docs/images/campaign.png)
 

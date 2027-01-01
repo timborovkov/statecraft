@@ -106,6 +106,13 @@ impl World {
             doubted: false,
         });
     }
+    /// The books moved because money changed its worth. Nobody spent or earned it, so the
+    /// budget year is measured from a point that moves with them.
+    pub(super) fn budget_revalued(&mut self, id: &CountryId, change: i64) {
+        if let Some(w) = &mut self.purse_mut(id).office.watch {
+            w.opening += change;
+        }
+    }
     /// Close the month's books against the rule.
     pub(super) fn step_budget_rule(&mut self, content: &Content, id: &CountryId) {
         if self.purse(id).office.rule == BudgetRule::Free {

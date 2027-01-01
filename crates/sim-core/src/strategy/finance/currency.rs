@@ -538,7 +538,7 @@ impl World {
         let (mut weight, mut drift, mut prices) = (0i64, 0i64, 0i64);
         for id in &ids {
             let now = self.trade_share(content, id);
-            let w = self.gdp(content, id) / 1000;
+            let w = (self.gdp(content, id) / 1000).max(1);
             let p = self.purse_mut(id);
             let usual = p.money.usual_trade.get_or_insert(now);
             // People grow used to a new balance over some years.
@@ -848,7 +848,10 @@ impl World {
             let abroad =
                 (f.value - f.stakes.values().sum::<i64>()).max(0) * f.purpose.abroad() / 100;
             let new = abroad * i64::from(before) / i64::from(now.max(1));
-            f.value = (f.value + new - abroad).max(0);
+            let old = f.value;
+            f.value = (old + new - abroad).max(0);
+            let change = f.value - old;
+            self.budget_revalued(id, change);
         }
     }
     /// What entry to the shared currency still lacks.

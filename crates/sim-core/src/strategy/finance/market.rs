@@ -8,6 +8,9 @@ pub const CREDIT_GRADES: [&str; 20] = [
 ];
 /// First grade ordinary pension funds are allowed to hold.
 pub const SAFE_GRADE: i32 = 10;
+/// Interest, in basis points, below which no market lends: the loans of states and
+/// development banks.
+const CHEAP_LOAN: i64 = 400;
 pub const MAX_EXTRA: i32 = 200;
 /// Basis points above the world rate asked of each grade.
 const PREMIUM: [i32; 20] = [
@@ -46,6 +49,58 @@ impl World {
     /// Debt as a share of a year's output, in basis points.
     pub fn debt_share(&self, content: &Content, id: &CountryId) -> i64 {
         self.countries[id].debt.0 * 10_000 / self.gdp(content, id)
+    }
+    /// The same as lenders see it: a loan far below market rates weighs less than its face,
+    /// down to half when it is free.
+    pub fn debt_burden(&self, content: &Content, id: &CountryId) -> i64 {
+        let light: i64 = (self.bonds(id).iter())
+            .filter(|b| self.old_cheap_loan(id, b))
+            .map(|b| {
+                let rate = i64::from(b.annual_rate_bps.units());
+                b.outstanding.0 * (CHEAP_LOAN - rate) / (2 * CHEAP_LOAN)
+            })
+            .sum();
+        (self.countries[id].debt.0 - light) * 10_000 / self.gdp(content, id)
+    }
+    /// A loan from before the campaign, or its renewal, that another state or a development
+    /// bank gave on easy terms.
+    fn old_cheap_loan(&self, id: &CountryId, b: &DebtInstrument) -> bool {
+        let rate = b.annual_rate_bps.units();
+        i64::from(rate) < CHEAP_LOAN
+            && credit_opening(id)
+                .abroad
+                .is_some_and(|terms| terms.interest.max(0) as u32 == rate)
+            && b.bond_terms()
+                .is_some_and(|(holder, term, foreign_money, _)| {
+                    *holder == CreditHolder::Foreign && term == BondTerm::Long && foreign_money
+                })
+    }
+    /// Whether the lenders of a country that lives on public loans stand by it: they do as
+    /// long as it pays.
+    fn lenders_stand_by(&self, id: &CountryId) -> bool {
+        credit_opening(id).abroad.is_some()
+            && self.purse(id).missed_since.is_none()
+            && self.market_closed(id).is_none()
+    }
+    /// How much of a bond that falls due its holders renew, in percent, given what the open
+    /// market would take, and the rate if it is not the market's.
+    pub(super) fn holders_refinance(
+        &self,
+        id: &CountryId,
+        b: &DebtInstrument,
+        market: i64,
+    ) -> (i64, Option<i32>) {
+        if !self.purse(id).office.refinance || !self.lenders_stand_by(id) {
+            return (market, None);
+        }
+        match b.bond_terms() {
+            Some((CreditHolder::Foreign, _, _, _)) if self.old_cheap_loan(id, b) => {
+                (100, Some(b.annual_rate_bps.units() as i32))
+            }
+            Some((CreditHolder::Foreign, _, _, _)) => (market.max(75), None),
+            Some((CreditHolder::Domestic, _, _, _)) => (market.max(90), None),
+            _ => (market, None),
+        }
     }
     /// Yearly interest on every bond that is being paid.
     pub fn yearly_interest(&self, id: &CountryId) -> i64 {
@@ -97,7 +152,7 @@ impl World {
         );
         add(
             "Size of the debt",
-            ((6000 - self.debt_share(content, id)) / 350).clamp(-26, 10),
+            ((6000 - self.debt_burden(content, id)) / 350).clamp(-26, 10),
         );
         add(
             "Cost of interest",
@@ -204,7 +259,7 @@ impl World {
         let share = self.debt_share(content, id);
         let mut up: Vec<String> = vec![];
         let mut down: Vec<String> = vec![];
-        if share > 3500 {
+        if self.debt_burden(content, id) > 3500 {
             up.push(format!(
                 "Bring debt down from {}% of GDP; every 3.5 points count.",
                 share / 100
@@ -354,6 +409,9 @@ impl World {
             "A risky borrower",
             -i64::from((SAFE_GRADE - 2 - p.rating).max(0) * 9),
         );
+        if !plan.foreign && self.lenders_stand_by(id) {
+            add("Banks at home have few other places for their money", 25);
+        }
         add(
             "Nervous lenders",
             -i64::from(self.fin().panic * (19 - p.rating) / 25),
@@ -362,7 +420,7 @@ impl World {
         add("Bonds sold this year", -(p.borrowed * 300 / size));
         add(
             "Debt already owed",
-            -((self.debt_share(content, id) - 9000) / 250).clamp(0, 40),
+            -((self.debt_burden(content, id) - 9000) / 250).clamp(0, 40),
         );
         add("Extra interest offered", i64::from(plan.extra / 5));
         add("War", -i64::from(self.wars_home(id).min(2) * 8));

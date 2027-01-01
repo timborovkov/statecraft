@@ -207,6 +207,50 @@ fn the_rule_binds_every_playable_country() {
         assert_eq!(blamed, room.broken, "{}", who.0);
     }
 }
+/// A falling currency makes debt in foreign money heavier. That is no deficit, and no
+/// government breaks its word by it.
+#[test]
+fn a_falling_currency_breaks_no_rule() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, id("NZL"), 2000).unwrap();
+    let all: Vec<CountryId> = world.countries.keys().cloned().collect();
+    for purse in world
+        .strategy
+        .as_mut()
+        .unwrap()
+        .finance
+        .nations
+        .values_mut()
+    {
+        purse.office.rule = BudgetRule::Brake;
+    }
+    run(&mut world, &content, 31);
+    let mut before = std::collections::BTreeMap::new();
+    for who in &all {
+        if let Some(room) = world.budget_room(&content, who) {
+            before.insert(who.clone(), (room.deficit, world.countries[who].debt.0));
+        }
+        let state = world.strategy.as_mut().unwrap();
+        let purse = state.finance.nations.get_mut(who).unwrap();
+        purse.currency_mark = (purse.currency * 3 / 2).min(20_000);
+    }
+    run(&mut world, &content, 31);
+    let mut heavier = 0;
+    for (who, (deficit, debt)) in &before {
+        let Some(room) = world.budget_room(&content, who) else {
+            continue;
+        };
+        let size = content.country(who).unwrap().gdp.units();
+        let more = (world.countries[who].debt.0 - debt) * 10_000 / size;
+        if more < 600 {
+            continue;
+        }
+        heavier += 1;
+        assert!(!room.broken, "{}: {room:?}, debt +{more}", who.0);
+        assert!(room.deficit - deficit < 300, "{}: {room:?}", who.0);
+    }
+    assert!(heavier > 30, "{heavier}");
+}
 #[test]
 fn a_war_suspends_the_rule_and_peace_begins_a_new_year() {
     let (content, mut world) = britain();
