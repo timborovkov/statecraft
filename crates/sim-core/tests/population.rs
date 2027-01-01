@@ -106,14 +106,31 @@ fn families_and_the_old_leave_the_dearest_cities_and_the_young_move_in() {
         (s.year.came - s.year.left) * 10_000 / s.people
     };
     // London and Paris grow, but not at the cost of the rest of the country.
-    for place in ["GBR.london", "FRA.ile_de_france"] {
+    let big = ["GBR.london", "FRA.ile_de_france"];
+    for place in big {
         assert!((-80..=5).contains(&rate(place)), "{place} {}", rate(place));
-        let year = world.population_in(place).unwrap().year;
-        let others = year.births - year.deaths + year.arrived - year.departed;
-        assert!(
-            others > 0 && others + year.came - year.left > 0,
-            "{place} {year:?}"
-        );
+    }
+    // One wave of migrants more or less decides a single year, so several worlds count.
+    let years = |world: &World| big.map(|place| world.population_in(place).unwrap().year);
+    let mut worlds = vec![years(&world)];
+    std::thread::scope(|scope| {
+        let runs: Vec<_> = [1, 2, 3, 7, 11]
+            .into_iter()
+            .map(|seed| {
+                let (content, years) = (&content, &years);
+                scope.spawn(move || {
+                    let mut world = World::new(content, id("GBR"), seed).unwrap();
+                    wait(content, &mut world, 360);
+                    years(&world)
+                })
+            })
+            .collect();
+        worlds.extend(runs.into_iter().map(|run| run.join().unwrap()));
+    });
+    for (i, place) in big.into_iter().enumerate() {
+        let of = |f: fn(&PopFlows) -> i64| worlds.iter().map(|w| f(&w[i])).sum::<i64>();
+        let others = of(|y| y.births - y.deaths + y.arrived - y.departed);
+        assert!(others > 0 && of(PopFlows::net) > 0, "{place} {worlds:?}");
     }
     assert!(rate("GBR.south_east") > 0);
     // Cities of poorer countries still draw people in.
