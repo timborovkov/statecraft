@@ -960,7 +960,8 @@ impl World {
     // ---- Letters to the player ------------------------------------------------
 
     fn appeal_to_player(&mut self, content: &Content, from: &CountryId, appeal: TradeAppeal) {
-        if self.st().statecraft.offers.iter().any(|o| &o.from == from) {
+        if self.st().statecraft.offers.iter().any(|o| &o.from == from) || !self.heard(content, from)
+        {
             return;
         }
         let player = self.player.clone();
