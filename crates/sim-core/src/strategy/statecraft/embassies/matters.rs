@@ -332,7 +332,7 @@ impl World {
                 "{who} gives way in the matter of {about}, which began on {}.",
                 spelled(matter.began())
             );
-            self.event(&me, true, crate::strategy::with_articles(&text));
+            self.event(&me, true, with_articles(&text));
             return;
         }
         if !self.could_escalate(content, t) {
@@ -341,13 +341,13 @@ impl World {
                 "Neither you nor {who} gives way in the matter of {about}, which began on {}. The two governments are not on speaking terms for a while.",
                 spelled(matter.began())
             );
-            self.event(&me, true, crate::strategy::with_articles(&text));
+            self.event(&me, true, with_articles(&text));
             return;
         }
         matter.steps.push(MatterStep {
             day: self.day,
             title: "Neither side gave way".into(),
-            text: crate::strategy::with_articles(&format!("You stood firm, and so did {who}.")),
+            text: with_articles(&format!("You stood firm, and so did {who}.")),
         });
         let (claimant, target, demand) = quarrel_over(t);
         self.open_crisis(content, &claimant, &target, &demand);
@@ -358,7 +358,7 @@ impl World {
         if let Some(c) = self.sc_mut().crises.last_mut() {
             c.origin = Some(matter);
         }
-        self.event(&me, true, crate::strategy::with_articles(&text));
+        self.event(&me, true, with_articles(&text));
     }
 }
 #[cfg(test)]
