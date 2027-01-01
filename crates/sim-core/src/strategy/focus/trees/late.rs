@@ -88,28 +88,10 @@ pub(super) const DEU: FocusLate = FocusLate {
     letters: &[],
 };
 #[rustfmt::skip]
+// The later chapters stand in the arcs of the tree itself.
 pub(super) const RUS: FocusLate = FocusLate {
-    focuses: &[
-        focus("rus_digital", STA, "Digital Public Services", "device_mobile", 160, "Move passports, permits and tax services online.").any(&["rus_managed", "rus_rule_law", "civil_service"]).needs(&[C::Finished(14)])
-            .gives(&[R::Tech("electronic_government"), R::Group(G::CivilService, 4), R::Gain(E::Approval, 4)]),
-        focus("rus_own_network", STA, "Internet Controls", "wifi_high", 170, "Filter and monitor internet traffic within a state-controlled network.").all(&["rus_digital"]).open(&[C::Unelected]).not(&["rus_open_network"]).needs(&[C::Finished(18)])
-            .gives(&[R::Law(S::LicensedPress), R::Service(B::Signals, 1), R::Group(G::Professionals, -7), R::Legitimacy(-3)]),
-        focus("rus_open_network", STA, "Open Internet Policy", "broadcast", 150, "Protect uncensored online debate, over objections from the security services.").all(&["rus_digital"]).not(&["rus_own_network"]).needs(&[C::Finished(18)])
-            .gives(&[R::Law(S::FreePress), R::Group(G::Professionals, 8), R::Gain(E::Research, 3), R::Group(G::Security, -5)]),
-        focus("rus_grain", ECO, "Grain Export Expansion", "grains", 190, "Invest in farms and ports to sell more grain to North Africa.").all(&["rus_open_fields"]).needs(&[C::Finished(15)])
-            .gives(&[R::Factory(Good::Grain), R::Region("north_africa", 4), R::Spirit("rus_breadbasket")]),
-        focus("rus_villages", SOC, "Rural Settlement Support", "house", 180, "Fund roads, clinics and schools in shrinking villages.").any(&["rus_mothers", "rus_pensions"]).needs(&[C::Finished(19)])
-            .gives(&[R::Gain(E::Approval, 5), R::Group(G::Farmers, 6), R::Gain(E::Cash, -25)]),
-        focus("rus_after_oil", ECO, "Economy beyond Oil", "gear_six", 210, "Invest oil income in machinery, materials and technical training.").any(&["rus_fund", "rus_import_swap", "rus_silicon_forest"]).not(&["rus_last_barrel"]).needs(&[C::Finished(24)])
-            .gives(&[R::Factory(Good::Machinery), R::Tech("advanced_alloys"), R::Gain(E::Cash, -45), R::Group(G::Professionals, 5)]),
-        focus("rus_last_barrel", ECO, "Maximum Oil Output", "gas_pump", 170, "Increase production while demand remains high, delaying other industries.").any(&["rus_fund", "rus_tycoons"]).not(&["rus_after_oil"]).needs(&[C::Finished(24)])
-            .gives(&[R::Factory(Good::Oil), R::Gain(E::Cash, 60), R::Group(G::Business, 6), R::World(-2)]),
-        focus("rus_quiet_house", WOR, "Neighbourhood Settlement", "peace", 210, "Reach security agreements with neighbouring states and respect their independence.").any(&["rus_after_oil", "rus_last_barrel", "rus_partner"]).needs(&[C::Peace, C::Finished(22)])
-            .gives(&[R::World(6), R::Infamy(-10), R::Heat(F::Caucasus, -12), R::Region("europe", 3), R::Group(G::Security, -4)]),
-    ],
-    spirits: &[
-        spirit("rus_breadbasket", "Grain Export Income", "grains", "Modern farms bring export revenue and influence in importing countries.", &[(E::Income, 9), (E::EnvoyEffect, 4)], End::While(C::Exports(Good::Grain))),
-    ],
+    focuses: &[],
+    spirits: &[],
     letters: &[],
 };
 #[rustfmt::skip]

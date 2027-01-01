@@ -44,7 +44,7 @@ pub(super) const LIST: [FocusCrossing; 41] = [
     meet(["lives_oil", "rule_crown"], &[focus("x_oil_crown", STA, "The Crown's Own Account", "vault", 110, "The purse of the ruling family is separated from that of the state, at least on paper.").any(&["lo_partners", "lo_national"])
         .gives(&[R::Legitimacy(8), R::Gain(E::Income, 4), R::Loyalty(-8)]).lean(2)]),
     meet(["lives_oil", "rule_strong"], &[focus("x_oil_strong", STA, "Wells for Loyal Generals", "medal", 90, "Each commander receives a small field. The treasury receives a letter of thanks.").any(&["lo_partners", "lo_national"])
-        .gives(&[R::Loyalty(11), R::Group(G::Security, 6), R::Gain(E::Income, -6), R::Legitimacy(-3)]).lean(4)]),
+        .gives(&[R::Height(Height::Energy, Holder::Loyal), R::Loyalty(8), R::Group(G::Security, 6), R::Legitimacy(-5)]).lean(4)]),
     meet(["lives_mines", "rule_strong"], &[focus("x_mine_strong", STA, "The Leader's Cousin Owns a Mine", "crown", 80, "A licence for {ore_name} changes hands at a family dinner.").all(&["lm_contracts"])
         .gives(&[R::Loyalty(9), R::Gain(E::Cash, 15), R::Legitimacy(-6), R::Group(G::Business, -4)]).lean(2)]),
     meet(["lives_estates", "rule_strong"], &[focus("x_crop_strong", ECO, "The Great Green Campaign", "megaphone", 100, "The leader is photographed with a hoe, and every office plants {crop_name}. The work at the desks waits.").any(&["le_board", "le_free"])

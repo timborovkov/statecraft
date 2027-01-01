@@ -25,6 +25,9 @@ impl World {
             self.focus_review(content, id, turned);
             self.focus_letters(content, id);
             self.state_plan_daily(content, id);
+            if self.day.units() % 30 == 1 {
+                self.heights_follow(id);
+            }
             if self.day.units().is_multiple_of(RETRY_DAYS) {
                 self.focus_retry(content, id);
                 self.focus_missions(content, id);
@@ -423,6 +426,8 @@ impl World {
         };
         let (opened, closed) = (count(&old, &regime), count(&regime, &old));
         let record = self.focus_record_mut(id);
+        // Owners had an understanding with those who left.
+        record.owners.retain(|_, close| !*close);
         record.queue.retain(|q| !lost.contains(&q.as_str()));
         record.paused.retain(|p| !lost.contains(&p.focus.as_str()));
         if let Some((_, title)) = running {

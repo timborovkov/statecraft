@@ -78,6 +78,8 @@ pub enum FocusReward {
     /// Investors abroad buy this percent of a kind of business, and take their part of its
     /// profits home from then on.
     Investors(&'static str, i32),
+    /// One of the commanding heights passes to the state, to loyal owners or to free ones.
+    Height(Height, Holder),
     // Know-how and specialities join this list when the economy has them (#87, #88).
     /// Better work in a group of industries, in percent.
     Skill(Good, i32),
@@ -145,6 +147,7 @@ impl FocusReward {
             Self::Duty(..) => "scales",
             Self::Reserve(..) => "package",
             Self::Investors(..) => "briefcase",
+            Self::Height(height, _) => height.icon(),
             Self::Skill(..) => "gear",
             Self::Project(_) => "hard_hat",
             Self::Tech(_) | Self::Research(_) => "atom",
@@ -402,6 +405,7 @@ impl World {
                 "A national reserve of {} for {days} days, bought at market prices",
                 good_name(good)
             ),
+            R::Height(height, to) => self.height_text(id, *height, *to),
             R::Investors(kind, share) => {
                 let sum = self.focus_stake(id, kind, *share).2 / ECO_MILLION;
                 if sum == 0 {
@@ -660,6 +664,11 @@ impl World {
                 }
             }
             R::Reserve(good, days) => self.keep_reserve(id, good, *days),
+            R::Height(height, to) => {
+                if !self.height_give(id, *height, *to) {
+                    return Later;
+                }
+            }
             R::Investors(kind, share) => {
                 let (private, state, _) = self.focus_stake(id, kind, *share);
                 if private + state == 0 {
