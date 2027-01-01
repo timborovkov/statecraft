@@ -86,8 +86,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Foothold("AZE", 12), R::Foothold("GEO", 12), R::Gain(E::EnergyCapacity, 5), R::Gain(E::Income, 6), R::Heat(F::Caucasus, -6)]).lean(8),
         focus("tur_ararat", WOR, "Open the Armenian Border", "door_open", 130, "Reopen the railway at Kars and start talks, although Azerbaijan objects.").any(&["tur_seismic", "tur_mothers"])
             .gives(&[R::Foothold("ARM", 18), R::Foothold("AZE", -10), R::Talks(F::Caucasus, 16), R::Toward("FRA", 5), R::Group(G::Security, -4)]),
-        mission("tur_cousins", WOR, "Turkic States Summit", "users_three", "Hold two states of the former Soviet south in the sphere.").all(&["tur_3"])
-            .needs(&[C::Region("eurasia", 2)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Site("trade_centre", P::Usual, 25)]),
+        mission("tur_cousins", WOR, "Turkic States Summit", "users_three", "Hold a state of the former Soviet south in the sphere.").all(&["tur_3"])
+            .needs(&[C::Region("eurasia", 1)]).gives(&[R::Gain(E::InfluenceGain, 6), R::Gain(E::Prestige, 5), R::Site("trade_centre", P::Usual, 25)]),
 
         focus("tur_mehmetcik", ARM, "Universal Conscription", "users", 100, "Keep eighteen months of service for all men to maintain a large army.").all(&["force_review"]).not(&["tur_professionals"])
             .gives(&[R::Law(S::NationalService), R::Gain(E::Army, 10), R::Legitimacy(3), R::Gain(E::Income, -4)]),

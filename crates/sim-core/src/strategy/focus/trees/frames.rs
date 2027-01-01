@@ -129,8 +129,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .gives(&[R::Reserve("fuel", 30), R::Gain(E::Income, 6), R::Unrest(6)]).lean(10),
         mission("irn_beyond_crude", ECO, "More Than Crude", "factory", "Chemicals make up three percent of all exports, or three thousand people work in chemical works.").all(&["irn_reinjection"]).any(&["irn_own_petrol", "irn_cards"])
             .needs(&[C::Any(&[C::Sells("chemicals", 3), C::Runs("chemical_works", 3)])]).gives(&[R::Gain(E::Income, 9), R::Group(G::Business, 5)]),
-        mission("irn_own_steel", ECO, "Steel for Our Own Bridges", "hammer", "Furnaces at home make at least half of the steel the country uses.").all(&["irn_beyond_crude"])
-            .needs(&[C::Makes("steel", 50)]).gives(&[R::Gain(E::Production, 2), R::Group(G::Labour, 5)]),
+        mission("irn_own_steel", ECO, "Steel for Our Own Bridges", "hammer", "Furnaces at home make at least 45 percent of the steel the country uses.").all(&["irn_beyond_crude"])
+            .needs(&[C::Makes("steel", 45)]).gives(&[R::Gain(E::Production, 2), R::Group(G::Labour, 5)]),
     ] },
     FocusFrame { country: "KAZ", without: &[("harvest_guarantee", "social_contract"), ("listening_posts", "force_review")], moved: &[
         at("force_review", ARM, &["foreign_service"], &[]), at("export_offensive", ECO, &["energy_security"], &[]),
