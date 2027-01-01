@@ -35,6 +35,10 @@ mod scenes;
 pub mod shocks;
 mod techmap;
 #[cfg(test)]
+pub(crate) fn panel_words(draw: impl FnMut(&mut Ui)) -> Vec<String> {
+    tests::panel(520.0, draw)
+}
+#[cfg(test)]
 mod tests;
 pub mod theatre;
 mod trade;

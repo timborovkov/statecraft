@@ -71,7 +71,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
         "Average daily balance",
         outlook.interest_accrual.as_ref().map_or_else(
             || signed_money(outlook.daily_balance.0),
-            |i| format!("{:+.4}M", mean(i.national_daily_numerator as f64)),
+            |i| theme::flow((mean(i.national_daily_numerator as f64) * 1e6) as i64),
         ),
         if outlook.daily_balance.0 < 0 {
             theme::BAD
@@ -154,7 +154,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
     if let Some(loan) = outlook.loan {
         let rate = outlook.interest_accrual.as_ref().map_or_else(
             || exact(outlook.additional_daily_interest.0),
-            |i| format!("{:.4}M", mean(i.additional_daily_numerator as f64)),
+            |i| theme::cash((mean(i.additional_daily_numerator as f64) * 1e6) as i64),
         );
         ui.line(format!(
             "{} {} on {}, costing {rate} a day in interest.",

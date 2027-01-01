@@ -2764,7 +2764,12 @@ fn fiscal_period(
         "Interest",
         latest.interest_accrual.as_ref().map_or_else(
             || exact(latest.daily_interest.0),
-            |i| format!("{:.4}M average", i.average_per_day()),
+            |i| {
+                format!(
+                    "{} on average",
+                    theme::cash((i.average_per_day() * 1e6) as i64)
+                )
+            },
         ),
         BAD,
     )

@@ -217,7 +217,20 @@ impl Chart {
         forecast: bool,
         population: bool,
     ) {
-        ui.lead(title);
+        // Without an own currency the title names the unit and the figures stay bare.
+        let own = title.contains("(M") && !crate::sums::mark().is_empty();
+        let figure = |value: f64| {
+            if own {
+                theme::money(value.round() as i64)
+            } else {
+                count(value.round() as i64)
+            }
+        };
+        if own {
+            ui.lead(title.replace(" (M)", "").replace("(M, ", "("));
+        } else {
+            ui.lead(title);
+        }
         let Some((first, last, low, high)) = bounds(series) else {
             ui.line(if population {
                 "No census in this period yet."
@@ -268,7 +281,7 @@ impl Chart {
             painter.text(
                 Pos2::new(plot.left() - 7.0, y),
                 egui::Align2::RIGHT_CENTER,
-                count(value.round() as i64),
+                figure(value),
                 theme::body(11.5),
                 theme::MUTED,
             );
@@ -376,7 +389,7 @@ impl Chart {
                             "{} · {}: {}",
                             s.label,
                             theme::long_date(sim_core::CampaignDay::new(observed)),
-                            count(value.round() as i64)
+                            figure(value)
                         ),
                     );
                 }
@@ -395,7 +408,7 @@ impl Chart {
                     entry(
                         ui,
                         &theme::long_date(sim_core::CampaignDay::new(*day)),
-                        count(value.round() as i64),
+                        figure(*value),
                         theme::PARCHMENT,
                     );
                 }
@@ -405,6 +418,29 @@ impl Chart {
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_money_chart_counts_in_the_players_own_money() {
+        let content = sim_core::Content::grand_strategy_world().unwrap();
+        let me = sim_core::CountryId("KEN".into());
+        let world = sim_core::World::new(&content, me.clone(), 3).unwrap();
+        let data = [super::Series {
+            label: "Cash".into(),
+            points: (0..90).map(|day| (day, 600.0 + f64::from(day))).collect(),
+        }];
+        let words = || {
+            crate::grand::panel_words(|ui| {
+                super::Chart::default().show_funding_forecast(ui, &data);
+            })
+        };
+        assert!(words().iter().any(|w| w == "Free cash over time (M)"));
+        crate::theme::count_in(Some(world.money_unit(&me)));
+        let own = words();
+        crate::theme::count_in(None);
+        assert!(own.iter().any(|w| w == "Free cash over time"), "{own:?}");
+        let sums = own.iter().filter(|w| w.starts_with("KSh"));
+        assert!(sums.count() >= 4, "{own:?}");
+    }
+
     use super::*;
     #[test]
     fn keyboard_inspection_keeps_its_date_when_the_mouse_stays_still() {
