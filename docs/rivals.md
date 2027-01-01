@@ -18,7 +18,17 @@ exist for the government you lead.
 
 Standing runs from 0 to 100. Once a month rivals gain from what went wrong: lost approval, trouble in the
 streets, lost prestige, doubts about your right to govern, dismissed ministers. Bold and proud rivals gain
-a little more. Rising approval and a month without mistakes cost them. The page shows the reasons.
+a little more. Rising approval costs them. A month without mistakes takes them back towards the people who
+follow them anyway, by 2 points down or 3 up. The page shows the reasons.
+
+| Rival | Rests at (always 15 to 50) |
+|---|---|
+| Leader of the opposition | Their party's support in percent |
+| Leader of a wing | 10, half the weight of the wing and a tenth of its missing patience |
+| Minister | Half their ambition |
+| Former minister | 25 |
+
+So good years make rivals harmless, but never make them disappear.
 
 From 60 a rival is felt every month: the opposition gains appeal, a wing gains weight and loses patience,
 a minister loses loyalty, a former minister stirs unrest. From 70 people speak of them as the next leader.
