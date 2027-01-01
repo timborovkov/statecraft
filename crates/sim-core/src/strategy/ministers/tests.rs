@@ -112,7 +112,15 @@ fn every_card_can_be_answered_every_way() {
             w.resolve_cabinet(&content, &event, o.index, false);
             assert!(felt(&w) != before, "{event} {}", o.label);
             w.validate(&content).unwrap();
+            let told = w.events.last().unwrap();
+            assert!(!told.text.contains("no answer came"), "{}", told.text);
         }
+        // Silence is told as silence, not as a choice of the player.
+        let mut w = w.clone();
+        w.resolve_cabinet(&content, &event, 0, true);
+        let told = format!("{}: no answer came. ", card.title);
+        let text = &w.events.last().unwrap().text;
+        assert!(text.contains(&told), "{text}");
     }
 }
 #[test]

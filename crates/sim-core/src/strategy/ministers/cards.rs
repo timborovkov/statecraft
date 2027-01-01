@@ -609,6 +609,12 @@ impl World {
             }
             (Matter::Leaving(post), _) => self.walks_out(post),
         };
+        // Silence has its price too, but it was not the player's decision.
+        let text = if lapsed {
+            format!("{}: no answer came. {text}", card.title)
+        } else {
+            text
+        };
         self.record_politics(&me, true, text);
     }
 }
