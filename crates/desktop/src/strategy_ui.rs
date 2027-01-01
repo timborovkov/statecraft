@@ -477,6 +477,10 @@ impl GameApp {
                 self.tab = Tab::Diplomacy;
             }
             AlertTarget::Council => self.tab = Tab::Council,
+            AlertTarget::Alliances => {
+                self.shell.council.open_alliances();
+                self.tab = Tab::Council;
+            }
             AlertTarget::Organisation(org, votes) => {
                 self.shell.council.open_organisation(org, votes);
                 self.tab = Tab::Council;
@@ -528,9 +532,10 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         AlertTarget::Research => Tab::Research,
         AlertTarget::Politics => Tab::Factions,
         AlertTarget::Diplomacy(_) | AlertTarget::Statehood => Tab::Diplomacy,
-        AlertTarget::Council | AlertTarget::Organisation(..) | AlertTarget::Intelligence(_) => {
-            Tab::Council
-        }
+        AlertTarget::Council
+        | AlertTarget::Alliances
+        | AlertTarget::Organisation(..)
+        | AlertTarget::Intelligence(_) => Tab::Council,
     })
 }
 

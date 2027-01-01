@@ -22,9 +22,10 @@ fn takes_part(m: &OrgMember, article: OrgArticle) -> bool {
 }
 impl World {
     fn org_books(&self, content: &Content, org: &Organisation) -> OrgBooks {
-        let masses: Vec<i64> = (org.members.iter())
-            .map(|m| self.org_mass(content, &m.code))
-            .collect();
+        let mass = |m: &OrgMember| self.org_mass(content, &m.code);
+        Self::org_books_from(org, org.members.iter().map(mass).collect())
+    }
+    fn org_books_from(org: &Organisation, masses: Vec<i64>) -> OrgBooks {
         let bound = (org.charter.iter())
             .map(|c| {
                 (org.members.iter().zip(&masses))
@@ -42,13 +43,23 @@ impl World {
     /// The books of every organisation in force, by member, in the order of the list.
     pub(in super::super) fn org_rounds(&self, content: &Content) -> OrgRounds {
         let mut rounds = OrgRounds::new();
+        // Most countries sit in many organisations.
+        let mut weighed: BTreeMap<&str, i64> = BTreeMap::new();
         for (i, o) in self.sc().orgs.list.iter().enumerate() {
             if !o.in_force() {
                 continue;
             }
-            let books = std::rc::Rc::new(self.org_books(content, o));
+            let masses = (o.members.iter())
+                .map(|m| {
+                    *(weighed.entry(&m.code)).or_insert_with(|| self.org_mass(content, &m.code))
+                })
+                .collect();
+            let books = std::rc::Rc::new(Self::org_books_from(o, masses));
             for m in &o.members {
-                let row = rounds.entry(m.code.clone()).or_default();
+                if !rounds.contains_key(&m.code) {
+                    rounds.insert(m.code.clone(), vec![]);
+                }
+                let row = rounds.get_mut(&m.code).expect("just inserted");
                 if row.last().is_none_or(|x| x.0 != i) {
                     row.push((i, books.clone()));
                 }
@@ -96,12 +107,14 @@ impl World {
             all.map_or(0, |i| books.bound[i] - own)
         };
         let trade = |a: A, per: i64, most: i64| (partners(a) / per).min(most) as i32;
+        let own = org.member(code);
+        let bound = |a: A| own.is_some_and(|m| takes_part(m, a));
         // Only these ask who pays; finding out means weighing every member.
         let pays = [A::CommonBudget, A::DevelopmentBank, A::FiscalUnion]
             .into_iter()
-            .any(|a| org.binds(code, a))
+            .any(|a| org.has(a) && bound(a))
             && self.org_mass(content, code) >= books.payer_line;
-        for c in org.charter.iter().filter(|c| org.binds(code, c.article)) {
+        for c in org.charter.iter().filter(|c| bound(c.article)) {
             let mut add = |kind: EffectKind, v: i32| out.push((c.article, kind, v));
             match c.article {
                 A::HumanRights => add(E::InfluenceGain, 6),
@@ -202,6 +215,20 @@ impl World {
                 && [OrgArticle::DefenceClause, OrgArticle::CommonDefence]
                     .iter()
                     .any(|a| o.binds(&id.0, *a) && o.binds(defender, *a))
+        })
+    }
+    /// A working organisation whose charter binds both governments to defend each other.
+    pub(in crate::strategy) fn defence_treaty_of(
+        &self,
+        a: &CountryId,
+        b: &CountryId,
+    ) -> Option<&Organisation> {
+        self.sc().orgs.list.iter().find(|o| {
+            o.in_force()
+                && o.cohesion >= 30
+                && [OrgArticle::DefenceClause, OrgArticle::CommonDefence]
+                    .iter()
+                    .any(|c| o.binds(&a.0, *c) && o.binds(&b.0, *c))
         })
     }
     /// The strongest power bound to fight for a smaller state against this attacker.
