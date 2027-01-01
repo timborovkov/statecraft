@@ -316,7 +316,13 @@ impl GameApp {
         let opening = (world.day.units(), "opening".to_owned());
         if world.day.units() == 0 && !self.shell.announced.contains(&opening) {
             let country = grand::name_of(&self.content, &world.player.0);
-            let ambition = world.strategy.as_ref().map_or("", |s| s.ambition.label());
+            let ambition = (world.strategy.as_ref()).map_or_else(String::new, |s| {
+                format!(
+                    "{}. {}",
+                    s.ambition.label(),
+                    world.ambition_line(&self.content, s.ambition)
+                )
+            });
             let trouble = guidance::advisor::fighting(&self.content, world);
             let trouble = trouble.map_or_else(String::new, |t| format!("\n\n{t}"));
             let text = sim_core::with_articles(&format!(

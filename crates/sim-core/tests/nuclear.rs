@@ -1458,3 +1458,70 @@ fn a_proven_programme_is_grounds_for_war_and_can_be_traded_away_at_the_table() {
     assert!(of(&world, "IRN").programme.is_none());
     assert!(news(&world, "gives up its nuclear weapons programme"));
 }
+
+#[test]
+fn any_country_can_bar_new_reactors_and_allow_them_again() {
+    let content = Content::grand_strategy_world().unwrap();
+    // One country that barred them in 2000 and three that did not.
+    for (player, first) in [
+        ("ITA", ReactorLaw::Barred),
+        ("KOR", ReactorLaw::Allowed),
+        ("ARG", ReactorLaw::Allowed),
+        ("ZAF", ReactorLaw::Allowed),
+    ] {
+        let mut world = World::new(&content, id(player), 2000).unwrap();
+        fund(&mut world, player);
+        let me = id(player);
+        for _ in 0..3 {
+            world.advance(&content, DaySpan::new(1)).unwrap();
+        }
+        assert_eq!(world.reactor_law(&me), first, "{player}");
+        let build = |w: &World| w.plant_refusal(&me, PowerSource::Nuclear);
+        assert_eq!(
+            build(&world).is_ok(),
+            first == ReactorLaw::Allowed,
+            "{player}"
+        );
+        for reactors in [ReactorLaw::Barred, ReactorLaw::Allowed, ReactorLaw::Barred] {
+            if world.reactor_law(&me) == reactors {
+                continue;
+            }
+            ok(&mut world, &content, NuclearOrder::SetReactors { reactors });
+            no(
+                &mut world,
+                &content,
+                NuclearOrder::SetReactors { reactors },
+                "already",
+            );
+            let answer = build(&world);
+            if reactors == ReactorLaw::Barred {
+                assert!(
+                    answer.unwrap_err().contains("bars new reactors"),
+                    "{player}"
+                );
+                let kind = NuclearWorkKind::Civil;
+                no(
+                    &mut world,
+                    &content,
+                    NuclearOrder::Work { kind },
+                    "bars new reactors",
+                );
+            } else {
+                answer.unwrap();
+            }
+        }
+        // The law survives a save, and an ordinary campaign replays to the same day.
+        let saved = persistence::encode(&world, &content).unwrap();
+        let copy = persistence::decode(&saved, &content).unwrap();
+        assert_eq!(copy.reactor_law(&me), ReactorLaw::Barred);
+        assert_eq!(copy.hash(), world.hash());
+    }
+    let mut fresh = World::new(&content, id("KOR"), 11).unwrap();
+    let action = nuclear(NuclearOrder::SetReactors {
+        reactors: ReactorLaw::Barred,
+    });
+    fresh.issue(&content, Action::Strategy { action }).unwrap();
+    fresh.advance(&content, DaySpan::new(20)).unwrap();
+    let again = persistence::replay(&fresh, &content).unwrap();
+    assert_eq!(again.hash(), fresh.hash());
+}

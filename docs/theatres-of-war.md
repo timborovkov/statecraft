@@ -28,6 +28,11 @@ Without an order a front follows the national stance. Hover the odds to see what
 numbers, terrain, season, supply, organisation, commanders, doctrine, planning (up to 30%), air and
 sea control.
 
+The **season** follows the ground, not the countries at war. The game looks at the province the attackers
+aim at. In the wettest month there and the two around it, heavy rains slow an attack if the month brings at least 7 mm a day.
+In the three coldest months winter does the same from 37 degrees north or south, so in July in the far south.
+Rain and the warmest month are observed means, see [data/README.md](../data/README.md); the two limits are game values.
+
 ## Forces and stores
 
 - **Formations** divide your national army, navy and air strength. The staff posts them, or you do.
@@ -176,7 +181,7 @@ exchange. Threats made this way raise the ladder of the war as well, so there is
 
 ## What is authored
 
-Grounds, alarm, clash odds and losses, opening formations, commanders, traits, doctrines, terrain and seasons per front, campaign garrisons,
+Grounds, alarm, clash odds and losses, opening formations, commanders, traits, doctrines, terrain per front, the limits of the seasons, campaign garrisons,
 land access to regional states, prices and every percentage above are game values, not measurements.
 Commanders are invented people.
 

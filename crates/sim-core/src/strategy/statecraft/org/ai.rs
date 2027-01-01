@@ -6,24 +6,9 @@ fn order(o: OrgOrder) -> StrategyAction {
 }
 /// Organisations are often named after the place where they were founded.
 pub(in crate::strategy) fn founding_city(code: &str) -> &'static str {
-    match code {
-        "BRA" => "Brasília",
-        "CHN" => "Beijing",
-        "CUB" => "Havana",
-        "DEU" => "Berlin",
-        "FRA" => "Paris",
-        "GBR" => "London",
-        "IND" => "New Delhi",
-        "IRN" => "Tehran",
-        "JPN" => "Tokyo",
-        "MMR" => "Yangon",
-        "PRK" => "Pyongyang",
-        "RUS" => "Moscow",
-        "SAU" => "Riyadh",
-        "USA" => "Washington",
-        "ZAF" => "Pretoria",
-        _ => power_kit(code).map_or("New", |k| k.city),
-    }
+    let first = || CITIES.iter().find(|c| c.0 == code).map(|c| c.1);
+    let kit = power_kit(code).map(|k| k.city);
+    kit.or_else(first).unwrap_or("New")
 }
 impl World {
     pub(in super::super) fn ai_orgs(&mut self, content: &Content, id: &CountryId) {

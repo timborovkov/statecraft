@@ -10,7 +10,27 @@ struct OpeningFile {
     plain: BTreeMap<String, PlainFacts>,
     /// Personal rulers whose written term is that of a president.
     president_terms: Vec<String>,
+    /// Presidents whose party did not lead the government on the first day.
+    presidents: BTreeMap<String, OpeningPresident>,
+    /// Members of an electoral college, where it is not simply the size of parliament.
+    electors: BTreeMap<String, i32>,
+    /// How parliaments are elected where no country file says it.
+    votes: BTreeMap<String, OpeningVotes>,
     judged: Judgements,
+}
+#[derive(Deserialize)]
+struct OpeningVotes {
+    seats: Provision,
+    /// Tenths of a percent.
+    bar: i32,
+    #[cfg(test)]
+    source: String,
+}
+#[derive(Deserialize)]
+struct OpeningPresident {
+    party: PartyId,
+    #[cfg(test)]
+    source: String,
 }
 #[derive(Deserialize)]
 struct PlainFacts {
@@ -82,6 +102,52 @@ pub(in crate::strategy) fn written_article(
 pub(in crate::strategy) fn term_of_a_president(id: &CountryId) -> bool {
     file().president_terms.contains(&id.0)
 }
+/// The party of a president who did not belong to the governing one on the first day.
+pub(in crate::strategy) fn rival_opening_president(id: &CountryId) -> Option<PartyId> {
+    file().presidents.get(&id.0).map(|p| p.party.clone())
+}
+/// The electors a country is known to have; others have one for each seat in parliament.
+pub(in crate::strategy) fn known_electors(id: &CountryId) -> Option<i32> {
+    file().electors.get(&id.0).copied()
+}
+/// How votes became seats on the first day, and the bar for lists in tenths of a percent.
+pub(in crate::strategy) fn opening_votes(id: &CountryId) -> (Provision, i32) {
+    if let Some(v) = file().votes.get(&id.0) {
+        return (v.seats, v.bar);
+    }
+    power_kit(&id.0).map_or((Provision::PartyLists, 30), |k| {
+        let seats = match k.ballot {
+            BallotSystem::FirstPastThePost => Provision::Districts,
+            BallotSystem::TwoRound => Provision::SecondRound,
+            BallotSystem::Mixed => Provision::DistrictsAndLists,
+            BallotSystem::Proportional => Provision::PartyLists,
+        };
+        (seats, k.threshold)
+    })
+}
+/// The value of the article on the bar that comes closest to a figure.
+fn bar_value(bar: i32) -> Provision {
+    match bar {
+        ..=19 => Provision::NoBar,
+        20..=39 => Provision::ThreePercent,
+        40..=74 => Provision::FivePercent,
+        _ => Provision::TenPercent,
+    }
+}
+/// An article about elections on the first day.
+pub(in crate::strategy) fn opening_ballot(id: &CountryId, article: Article) -> Option<Provision> {
+    let (seats, bar) = opening_votes(id);
+    match article {
+        Article::Seats => Some(seats),
+        Article::Bar => Some(bar_value(bar)),
+        _ => None,
+    }
+}
+/// Whom the government answers to on the first day.
+pub(in crate::strategy) fn opening_answers(id: &CountryId, regime: &Regime) -> Provision {
+    written_article(id, Article::Answers, regime)
+        .unwrap_or_else(|| Provision::usual(Article::Answers, regime))
+}
 impl Provision {
     /// Whether this value can exist under a system of rule.
     pub fn suits(self, regime: &Regime) -> bool {
@@ -92,12 +158,15 @@ impl Provision {
             P::Republic => elected || *regime == R::Personalist,
             P::ConstitutionalCrown => elected,
             P::RulingCrown | P::ToCrown => *regime == R::AbsoluteMonarchy,
-            P::ReligiousState | P::ToClergy | P::ChosenByClergy => *regime == R::Theocracy,
+            P::ReligiousState | P::ToClergy | P::ClergyAndPresident | P::ChosenByClergy => {
+                *regime == R::Theocracy
+            }
             P::PartyState | P::ToParty => *regime == R::SingleParty,
             P::ArmyState | P::ToArmy => *regime == R::Military,
             P::ToParliament => *regime == R::Parliamentary,
             P::ToPresident => *regime == R::Presidential,
-            P::ToBoth => *regime == R::SemiPresidential,
+            P::ToBoth | P::PresidentLeads => *regime == R::SemiPresidential,
+            P::Electors => matches!(regime, R::Presidential | R::SemiPresidential),
             P::ToLeader => *regime == R::Personalist,
             P::PopularVote | P::ChosenByAssembly => elected || *regime == R::Personalist,
             P::Hereditary => elected || *regime == R::AbsoluteMonarchy,
@@ -161,6 +230,8 @@ impl Provision {
                 R::AbsoluteMonarchy | R::Military => P::NoHouse,
                 _ => P::OneHouse,
             },
+            A::Seats => P::PartyLists,
+            A::Bar => P::ThreePercent,
             A::Review => rights(P::PartialReview, P::NoReview),
             A::Territory => P::UnitaryState,
             A::Religion => match regime {
@@ -196,6 +267,7 @@ impl BasicLaw {
             .iter()
             .map(|a| {
                 let value = written_article(id, *a, regime)
+                    .or_else(|| opening_ballot(id, *a))
                     .or_else(|| known_term(id, regime).filter(|_| *a == Article::TermLength))
                     .or_else(|| reigning(id, regime).filter(|p| p.article() == *a))
                     .unwrap_or_else(|| Provision::usual(*a, regime));
@@ -233,7 +305,7 @@ fn reigning(id: &CountryId, regime: &Regime) -> Option<Provision> {
 }
 /// The term the electoral calendar of a country already follows.
 fn known_term(id: &CountryId, regime: &Regime) -> Option<Provision> {
-    let office = term_office(id, regime);
+    let office = term_office(id, regime, opening_answers(id, regime));
     let known = power_kit(&id.0)?.terms.iter().find(|t| t.office == office);
     known.map(|t| Provision::term_of(t.years))
 }
@@ -306,6 +378,16 @@ mod tests {
     fn the_file_answers_every_question_and_nothing_else() {
         let f = file();
         assert_eq!(f.countries.len(), 55);
+        // A president named in the file belongs to a party of the country, not to the one
+        // that governs.
+        let world = Content::grand_strategy_world().unwrap();
+        for (code, p) in &f.presidents {
+            let d = world.country(&CountryId(code.clone())).expect(code);
+            assert!(d.parties.iter().any(|x| x.id == p.party), "{code}");
+            assert_ne!(d.ruling_party, p.party, "{code}");
+            assert!(p.source.starts_with("https://"), "{code}");
+        }
+        assert!(f.electors.values().all(|n| *n > 0));
         let j = &f.judged;
         for list in [
             &j.elections,
@@ -323,7 +405,8 @@ mod tests {
             }
         }
         for (code, c) in &f.countries {
-            assert_eq!(c.provisions.len(), Article::ALL.len(), "{code}");
+            // The two articles on elections have a table of their own.
+            assert_eq!(c.provisions.len(), Article::ALL.len() - 2, "{code}");
             for (key, p) in &c.provisions {
                 assert_eq!(p.article().key(), key, "{code}");
             }
@@ -332,6 +415,19 @@ mod tests {
             }
             assert!(c.source.starts_with("https://"), "{code}");
         }
+    }
+    #[test]
+    fn every_country_opens_with_its_own_way_of_counting_votes() {
+        for (code, v) in &file().votes {
+            assert_eq!(v.seats.article(), Article::Seats, "{code}");
+            assert!((0..=100).contains(&v.bar), "{code}");
+            assert!(v.source.starts_with("https://"), "{code}");
+        }
+        let open = |code: &str| opening_votes(&CountryId(code.into()));
+        assert_eq!(open("DEU"), (Provision::BalancedLists, 50));
+        assert_eq!(open("NZL"), (Provision::BalancedLists, 50));
+        assert_eq!(open("CAN").0, Provision::Districts);
+        assert_eq!(open("TUR"), (Provision::PartyLists, 100));
     }
     /// The system of rule a country of the tables opens with.
     fn opening_regime(code: &str) -> Regime {

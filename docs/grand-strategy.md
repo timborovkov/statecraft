@@ -25,7 +25,56 @@ choices and consequences are fictional.
    same Treasury as every ministry programme.
 9. Steer by your **ambition**. It is a long-term aim, not a finish line: every day with all
    its goals met counts towards ten years, days without them count back, and the world
-   goes on afterwards.
+   goes on afterwards. [Most of them depend on the situation of your country](#ambitions).
+
+## Ambitions
+
+Three ambitions fit every country: **Golden Age**, **Concert of Nations** and **First Among Powers**. The others open
+for any country whose situation calls for them, and come first on the main menu. All of them share one structure, and no
+part of it asks which country it is:
+
+1. **A measured situation offers it.** One rule reads the world as it stands: income, exports, sanctions, movements,
+   disputes, the age of the people, the views of others. The same rule refuses the order where the ambition does not fit.
+2. **It is about something.** The rule finds the country's own regions, partners, export, dispute or organisation.
+3. **Targets start from where the country stands**, such as 15 points better roads, twice today's output or no more debt
+   than today. Only marks of a healthy state, such as approval, legitimacy or calm, are the same for everybody.
+4. **Subject and targets are written down when you choose it.** They stay the same while you work on them, even when the
+   situation changes.
+5. **Names and texts are data** with gaps for the country's own names.
+
+All goals must hold at once, for ten years in total.
+
+| Ambition | Opens for a country that | Countries on 1 January 2000 | It asks for |
+|---|---|---|---|
+| **An End to the War** | fights a war or an uprising | 19, such as DR Congo and Colombia | No wars or uprisings, calm, legitimacy, supplies |
+| **Outlast the Embargo** | is under sanctions | 4: Cuba, Iran, Myanmar, North Korea | Full shops, approval, new trade partners, growth |
+| **Across the Divide** | shares a nation with another state | 4: both Koreas, China and Taiwan | Diplomats, treaties and a far better opinion on the other side, or one state together |
+| **Hold the Country Together** | has a region where many want self-rule | 47, such as Turkey, Canada and Britain | Every region kept, no movement near a majority, fewer remembered wrongs |
+| **Out of Poverty** | earns under $5,000 a head (at 2021 prices) | 61, such as Mali and Vietnam | Twice the output, enough food and power, a working administration |
+| **More Than One Export** | gets half its export money from one group of goods | 42, such as Saudi Arabia and Zambia | Half as many other plants again, growth, no debt spree |
+| **Keep the System Alive** | has no free elections | 54, such as China and North Korea | Legitimacy, a loyal inner circle, a settled succession, calm |
+| **Open the System** | has no free elections | the same 54 | Free elections without a coup or a collapse |
+| **Settle the Old Quarrel** | is a main party to a long dispute | 27, such as India, Pakistan and Ethiopia | Peace, treaties and a good opinion on the other side, and a dispute that does not boil over |
+| **Bring Back the Old Industries** | industrialised long ago and has weak industrial regions | 25, such as Poland, Belgium and the United States | Industry and roads there, content workers, no debt spree |
+| **Small and Independent** | has fewer than 5 million people | 65, such as Luxembourg and Fiji | No foreign master, large friends, trade, treaties, little debt |
+| **Between Two Capitals** | needs two great powers that disagree | 71, such as South Korea, Japan and Jordan | Both like you, treaties and pacts with each, prestige |
+| **A Seat at the Table** | is a candidate of an organisation | 34, such as Estonia (EU) and Vietnam (WTO) | Full membership and a state ready for it |
+| **Join the Rich Countries** | earns between $5,000 and $15,000 a head | 56, such as Brazil and Ecuador | Growth, administration, roads and power |
+| **Out of Debt** | owes at least 90% of GDP | 8, such as Italy and Lebanon | Debt down by two fifths without unrest |
+| **Feed and Power the Country** | makes less than 70% of its own food or energy | 17, such as Japan and Israel | Own supply above its needs |
+| **Reach Every Region** | has regions far poorer than the rest | 97, such as Peru and Egypt | Industry, roads and content farmers there |
+| **A Country Growing Old** | has at least 13% of its people above 65 | 30, such as Japan and Uruguay | A pension system that pays for itself, enough workers |
+
+Every one of the 174 playable countries has at least one of these, and most have three to five.
+
+- **Where to act:** under **Standing**, each open goal says where you can work on it.
+- **Changing country** in the developer console keeps the ambition if it fits the new country, with that country's own
+  regions and partners. Otherwise it becomes Golden Age.
+
+How rich a region is, and income a head, start from figures for 2000. The limits and targets are authored for the game.
+Only what the simulation already tracks is counted; the ambitions add no rules of their own, and governments led by the
+computer have none. The two pairs of divided states are the only list of countries, kept as data beside the interests of
+the powers.
 
 ## Systems
 

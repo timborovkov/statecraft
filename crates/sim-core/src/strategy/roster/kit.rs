@@ -42,12 +42,10 @@ pub(in crate::strategy) struct PowerKit {
     // Economy.
     pub industry: IndustryProfile,
     pub character: Character,
-    pub habits: ResearchHabits,
     pub credit: CreditOpening,
     pub currency: CurrencyOpening,
     /// Thousandths of the smaller states' joint needs that left with this country.
     pub former_need: i64,
-    pub sells_energy: bool,
 
     // Arms.
     pub forces: KitForces,
@@ -125,13 +123,6 @@ pub(in crate::strategy) struct KitAgenda {
     /// The last entry names a power or region for effects that need one.
     pub effects: &'static [(EffectKind, i32, Option<&'static str>)],
 }
-/// Which way a computer government turns at the forks of research.
-pub(in crate::strategy) struct ResearchHabits {
-    pub carriers: bool,
-    pub fast_trains: bool,
-    pub engineered_crops: bool,
-    pub new_reactors: bool,
-}
 pub(in crate::strategy) struct KitForces {
     pub officers: Officers,
     /// Formations and their share of the branch in percent.
@@ -144,16 +135,11 @@ pub(in crate::strategy) struct KitForces {
     pub borders: &'static [&'static str],
     /// Land fronts with neighbouring powers.
     pub fronts: &'static [(&'static str, Terrain, &'static str)],
-    /// Troops trained for the cold.
-    pub winter: bool,
 }
 pub(in crate::strategy) struct KitNuclear {
     /// Strength of land missiles, submarines and aircraft, then early warning.
     pub force: Option<([i32; 3], i32)>,
     pub civil: i32,
-    /// Party to the non-proliferation treaty.
-    pub treaty: bool,
-    pub test_ban: AccordStage,
     /// Under the American umbrella through an alliance.
     pub sheltered: bool,
 }

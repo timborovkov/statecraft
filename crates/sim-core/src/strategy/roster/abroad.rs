@@ -635,6 +635,15 @@ mod tests {
         assert!(call.promised && call.answer == CallAnswer::Comes);
         w.start_war(&content, &iraq, &kuwait, WarGoal::Humiliate);
         assert!(at_war(&w, "USA", "IRQ"));
+        // The measures America had in force against Iraq end where the war begins.
+        assert!(
+            w.strategy
+                .as_ref()
+                .unwrap()
+                .trade
+                .case(&usa, &iraq)
+                .is_none()
+        );
         let grounds = w.war_grounds(&content, &usa, &iraq);
         assert!(grounds.iter().any(|g| g.kind == GroundKind::AllyAttacked));
         w.validate(&content).unwrap();
@@ -647,7 +656,8 @@ mod tests {
             let f = w.war_forecast(&content, &china, &taiwan).unwrap();
             World::believed_ratio(&f)
         };
-        assert!(odds(&w) < 60, "{}", odds(&w));
+        // No winter helps the island, which lies in the subtropics.
+        assert!(odds(&w) < 65, "{}", odds(&w));
         assert_eq!(
             w.likely_protectors(&content, &china, &taiwan),
             vec![id("USA")]

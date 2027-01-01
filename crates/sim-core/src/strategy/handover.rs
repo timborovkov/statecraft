@@ -59,17 +59,31 @@ impl World {
             q.lines
                 .push("Your ambition starts again from nothing".into());
         }
+        if (self.ambition_subject(content, target, self.st().ambition)).is_none() {
+            q.lines.push(format!(
+                "Your ambition becomes {}, because {} does not fit the situation of {}",
+                Ambition::Prosperity.label(),
+                self.st().ambition.label(),
+                name(content, target)
+            ));
+        }
         Ok(q)
     }
     pub(super) fn take_over(&mut self, content: &Content, target: &CountryId) {
         self.clear_desk(content);
         let command = self.next_command;
         let from = std::mem::replace(&mut self.player, target.clone());
+        let subject = self.ambition_subject(content, target, self.st().ambition);
         let state = self.st_mut();
         state.handovers.push(Handover {
             command,
             from: from.clone(),
         });
+        // The same aim is about other places and partners there, if it fits at all.
+        if subject.is_none() {
+            state.ambition = Ambition::Prosperity;
+        }
+        state.ambition_subject = subject.unwrap_or_default();
         state.ambition_days = 0;
         state.ambition_won = None;
         // The computer had these answers ready; the player gives their own.

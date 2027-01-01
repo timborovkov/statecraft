@@ -25,23 +25,6 @@ pub(crate) fn rank_of(ranking: &[PowerScore], id: &CountryId) -> Option<(usize, 
         .position(|s| &s.country == id)
         .map(|i| (i + 1, ranking[i].clone()))
 }
-pub(crate) fn ambition_icon(ambition: Ambition) -> (&'static str, &'static str) {
-    match ambition {
-        Ambition::Prosperity => (
-            "coins",
-            "Show that a prosperous, content and solvent country can lead the world.",
-        ),
-        Ambition::Concert => (
-            "handshake",
-            "Build a network of treaties that makes war between the powers too costly.",
-        ),
-        Ambition::Hegemony => (
-            "crown",
-            "Become the leading power in wealth, influence and military strength.",
-        ),
-    }
-}
-
 #[derive(Default)]
 pub struct Nation {
     /// Extra country drawn on the score chart.
@@ -90,7 +73,6 @@ impl Nation {
     fn ambition(&self, ui: &mut Ui, content: &Content, world: &World, state: &StrategyState) {
         theme::section(ui, "Ambition");
         let goals = world.ambition_goals(content, state.ambition);
-        let (name, creed) = ambition_icon(state.ambition);
         theme::card(ui, |ui| {
             let width = ui.available_width();
             let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 46.0), Sense::hover());
@@ -101,26 +83,24 @@ impl Nation {
                 theme::CHOSEN,
                 Stroke::new(1.5_f32, BRASS),
             ));
-            glyph(p, seal, name, 22.0, BRASS_BRIGHT);
+            glyph(
+                p,
+                seal,
+                crate::menu::ambition_icon(state.ambition),
+                22.0,
+                BRASS_BRIGHT,
+            );
             let left = rect.left() + 56.0;
             line(
                 p,
-                Pos2::new(left, rect.top() + 2.0),
-                Align2::LEFT_TOP,
+                Pos2::new(left, rect.center().y),
+                Align2::LEFT_CENTER,
                 state.ambition.label(),
                 display(20.0),
                 PARCHMENT,
                 rect.right() - left,
             );
-            line(
-                p,
-                Pos2::new(left, rect.bottom() - 2.0),
-                Align2::LEFT_BOTTOM,
-                creed,
-                body(13.5),
-                MUTED,
-                rect.right() - left,
-            );
+            note(ui, world.ambition_line(content, state.ambition));
             ui.add_space(4.0);
             for goal in &goals {
                 goal_row(ui, goal);
@@ -807,7 +787,11 @@ fn figure(value: i64) -> String {
     if value < 0 { format!("-{out}") } else { out }
 }
 fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 24.0), Sense::hover());
+    if goal.met && !goal.hint.is_empty() {
+        response.on_hover_text(goal.hint);
+    }
     let p = ui.painter();
     let y = rect.center().y;
     let tick = Pos2::new(rect.left() + 10.0, y);
@@ -838,6 +822,14 @@ fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
         PARCHMENT,
         value.left() - rect.left() - 36.0,
     );
+    // What is still missing says at once where to work on it.
+    if !goal.met && !goal.hint.is_empty() {
+        ui.horizontal(|ui| {
+            ui.add_space(26.0);
+            note(ui, goal.hint);
+        });
+        ui.add_space(3.0);
+    }
 }
 fn achievements(ui: &mut Ui, state: &StrategyState) {
     let all = achievement_catalogue();

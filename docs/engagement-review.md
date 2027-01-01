@@ -94,7 +94,7 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 25 | A | Ambitions that fit the country: hold the kingdom together, outlast the embargo, reunite Korea. The three general ones stay | The aim is a reason to pick a country |
+| 25 | A | Ambitions that fit the country: hold a state together, outlast an embargo, reunite a divided nation, live on more than one export, keep the regime alive. The three general ones stay | The aim is a reason to pick a country. **Built** for [every playable country](grand-strategy.md#ambitions), from its situation |
 | 26 | A | Steps on the way: aims for a month, a term and a generation, so that something is always about to finish. The campaign stays open-ended | There is a reason to play one more month |
 | 27 | B | End of term as an event: promises kept, what changed, what the papers say, what the rival says | The player pauses and looks back. **Built** as a [review of each term](grand-strategy.md#your-rule), for elected and closed systems; its sentences repeat after some terms |
 | 28 | B | A history of your rule, written from your own turning points, to read and share | Players tell others about their campaign. **Built** as the page [Your rule](grand-strategy.md#your-rule), shared as plain text, without pictures |
@@ -154,25 +154,30 @@ Not played for this review; taken from the documents and the [war screen](images
 ## Suggested order
 
 1. **Clean the first impression:** 50, 51, 15, 16, 22, 10, 18. Small changes to existing rules.
-2. **One country as a model:** build 1 to 4, 7, 14, 25, 40 and 41 for Britain only, and let people play it.
-3. **Screens around it:** 31 to 34, once it is known what the player needs most.
-4. **The rest of the world:** carry over what worked, first to countries with their own focus tree.
+2. **People, choices, stories, aims and openings:** 1 to 4, 7, 14, 25, 40 and 41, for every country.
+3. **Better focus trees** for every country, then the large ones.
+4. **Play it through:** play the first hour with steps 1 to 3 together, as several very different countries, record it
+   and fix what is dull, confusing or broken.
+5. **Screens around it:** 31 to 34, once it is known what the player needs most.
+6. **The rest of the list.**
 
-The second step is the real test. If Britain is not gripping with faces, storylines and hard choices,
-the plan is wrong, and it is better to learn that from one country than from 174.
+No rule or system belongs to one country. What a country gets follows from its data and its situation, and texts written
+for a country are data in a system that all of them use. An item is done when it works for every playable country.
 
 These limits stay: an open world without quick wins, a slow clock, no event tied to its real date,
 crises that good policy can prevent, and campaigns that differ.
 
 ## How to tell whether it works
 
-Let five people who do not know the game play for an hour, and watch without helping.
+Play the first hour in the real game with the first three steps together, as several very different countries: large and
+small, rich and poor, elected and not. Record it, and fix what is dull, confusing or broken. No outside playtesters are
+needed.
 
-- Do they make a decision they care about in the first five minutes?
-- Can they name two leaders and say what they want?
-- Can they tell what happened as a story?
-- How many cards do they click away unread?
-- Do they want to go on after the hour?
+- Is there a decision that matters in the first five minutes?
+- Can two leaders be named, with what they want?
+- Can what happened be told as a story?
+- How many cards ask to be clicked away unread?
+- Is there a reason to go on after the hour?
 
 ## What others learned
 
