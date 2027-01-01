@@ -276,7 +276,13 @@ impl World {
             .and_then(|sequences| sequences.get(&outcome_country))
             .copied();
         match &command.action {
-            Action::Strategy { action } => self.apply_strategy(content, &id, action)?,
+            Action::Strategy { action } => {
+                self.apply_strategy(content, &id, action)?;
+                // The orders of other governments fall within a day, which ends with this.
+                if !ai {
+                    self.drop_needless_pacts();
+                }
+            }
             Action::Diplomacy { action } => {
                 self.apply_treaty_action(content, &id, command.id, action)?
             }
@@ -592,15 +598,13 @@ impl World {
         if content.rules < 42 || self.day.units() % 30 < days {
             self.audit_accounts(content)?;
         }
-        for _ in 0..days {
-            self.event_transaction_for_content(content, content_hash, |world| {
-                world.advance_days(content, crate::DaySpan::new(1))
-            })?;
-            if !proceed(self) {
-                break;
-            }
-        }
-        Ok(())
+        self.step_days_for_content(
+            content,
+            content_hash,
+            days,
+            &|world| world.advance_days(content, DaySpan::new(1)),
+            proceed,
+        )
     }
     // Content identity and calendar bounds are checked by the public boundary.
     pub(crate) fn advance_days(
