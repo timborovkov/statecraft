@@ -278,7 +278,10 @@ fn links_exclusions_and_keys_are_sound() {
                     (rules.minor(p).is_some() || rules.is_promoted(p)) && p != id.0
                 }
                 FocusReward::Claim(p) => place(p),
-                FocusReward::Spirit(k) | FocusReward::EndSpirit(k) => plan.spirit(k).is_some(),
+                FocusReward::Spirit(k)
+                | FocusReward::EndSpirit(k)
+                | FocusReward::States(k)
+                | FocusReward::AllStates(k) => plan.spirit(k).is_some(),
                 FocusReward::Letter(k, days) => plan.letter(k).is_some() && days >= 30,
                 FocusReward::Project(k) => project(k).is_some(),
                 FocusReward::Tech(k) => tech(k).is_some(),
@@ -295,7 +298,7 @@ fn links_exclusions_and_keys_are_sound() {
         // Every spirit begins somewhere, and every open-ended one can end.
         for s in plan.tree.all_spirits() {
             let rewards = every_reward(plan);
-            let begins = |r: &FocusReward| *r == FocusReward::Spirit(s.key);
+            let begins = |r: &FocusReward| r.begins() == Some(s.key);
             let ends = |r: &FocusReward| *r == FocusReward::EndSpirit(s.key);
             assert!(
                 s.opening || rewards.iter().any(|(_, r)| begins(r)),

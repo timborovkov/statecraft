@@ -25,6 +25,7 @@ impl World {
             self.focus_review(content, id, turned);
             self.focus_letters(content, id);
             self.state_plan_daily(content, id);
+            self.spreads_daily(content, id);
             if self.day.units() % 30 == 1 {
                 self.heights_follow(id);
             }
@@ -92,10 +93,8 @@ impl World {
         let plan = self.focus_plan(id).expect("plan");
         for rival in plan.rivals(focus).iter().filter_map(|r| plan.focus(r)) {
             for reward in rival.rewards() {
-                if let FocusReward::Spirit(key) = reward {
-                    let kept = f
-                        .rewards()
-                        .any(|r| matches!(r, FocusReward::Spirit(k) if k == key));
+                if let Some(key) = reward.begins() {
+                    let kept = f.rewards().any(|r| r.begins() == Some(key));
                     if !kept {
                         self.end_focus_spirit(id, key);
                     }
@@ -270,6 +269,7 @@ impl World {
             key: key.into(),
             since,
             until,
+            spread: None,
         });
         for (kind, amount) in s.effects {
             self.nation_mut(id).grow_modifier(s.name, *kind, *amount);
@@ -599,6 +599,7 @@ impl World {
                 "spirits",
                 r.spirits.iter().all(|s| {
                     plan.spirit(&s.key).is_some()
+                        && self.spread_sound(s)
                         && s.since <= day
                         && s.until.is_none_or(|d| d > s.since)
                 }),

@@ -84,7 +84,8 @@ impl World {
             let Some(land) = economy.lands.get(&id.0) else {
                 continue;
             };
-            if pulls.is_empty() && land.pull.is_none() {
+            let draws = self.spread_draws(id);
+            if pulls.is_empty() && draws.is_empty() && land.pull.is_none() {
                 continue;
             }
             let mut pull = EcoPull::default();
@@ -104,8 +105,12 @@ impl World {
                     *pull.places.entry(p.clone()).or_default() += percent;
                 }
             }
+            let any = !pulls.is_empty() || !draws.is_empty();
+            for (p, percent) in draws {
+                *pull.places.entry(p).or_default() += percent;
+            }
             let land = economy.lands.get_mut(&id.0).expect("a country");
-            land.pull = (!pulls.is_empty()).then_some(pull);
+            land.pull = any.then_some(pull);
         }
     }
 }
