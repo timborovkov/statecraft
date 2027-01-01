@@ -105,7 +105,12 @@ impl World {
     }
     pub(super) fn street_text(&self, id: &CountryId, v: i32) -> String {
         if self.may_gather(id) {
-            format!("{v:+} pressure in the street").replace('-', "−")
+            let rest = if v < 0 {
+                ". What is left of it calms unrest"
+            } else {
+                ""
+            };
+            format!("{v:+} pressure in the street{rest}").replace('-', "−")
         } else {
             format!("{:+} unrest for a year", v / 3).replace('-', "−")
         }
@@ -218,7 +223,16 @@ impl World {
         let Some(mut s) = self.street(id).cloned() else {
             return;
         };
-        s.crowd = None;
+        let about = (s.crowd.take())
+            .and_then(|c| self.focus_plan(id)?.focus(&c.focus).map(|f| f.name))
+            .unwrap_or("the reform");
+        let said = match answer {
+            StreetAnswer::Talk => "The government gives something back, and the crowd goes home",
+            StreetAnswer::Force => {
+                "The government does not give way, and the police clear the squares"
+            }
+        };
+        self.event(id, false, format!("{said}. It was about “{about}”."));
         match answer {
             StreetAnswer::Talk => {
                 s.pressure = 0;

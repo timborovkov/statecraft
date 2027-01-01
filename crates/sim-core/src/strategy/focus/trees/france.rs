@@ -69,7 +69,7 @@ const ATOM_AND_ENERGY: &[NationalFocus] = &[
     focus("fra_mistral", ECO, "The Mistral Earns Money", "wind", 130, "The wind that drove painters mad now drives a turbine. The village votes twice, and both times it is a tie.").all(&["fra_sun"])
         .gives(&[R::Site("wind_power", P::Coast, 40), R::Gain(E::EnergyCapacity, 4), R::Group(G::Farmers, -5)]),
     focus("fra_roof_south", ECO, "Panels between the Vines", "plant", 140, "The vines want shade in August, and the panel gives it. The label on the bottle does not mention it.").all(&["fra_mistral"])
-        .gives(&[R::Tech("cheap_solar"), R::Group(G::Farmers, 7), R::Gain(E::Income, -6)]),
+        .gives(&[R::Tech("cheap_solar"), R::Group(G::Farmers, 7), R::Gain(E::Income, -6), R::Gain(E::Cash, -20)]),
     focus("fra_thick_walls", ECO, "Coats for Old Houses", "house", 150, "Seven million homes are warm only beside the radiator. Plasterers have orders until their pension.").any(&["fra_old_first", "fra_roof_south"]).all(&["fra_sun"]).needs(&[C::Finished(9)])
         .gives(&[R::Site("construction", P::Usual, 40), R::Gain(E::EnergyCapacity, 5), R::Gain(E::Cash, -45)]),
     focus("fra_green_grid", ECO, "A Grid without a Centre", "tree_structure", 210, "Every village sells what it does not burn. The engineers in Paris look at a map without a middle.").all(&["fra_thick_walls", "fra_mistral"]).needs(&[C::Finished(17)])
@@ -82,7 +82,7 @@ const ATOM_AND_ENERGY: &[NationalFocus] = &[
     focus("fra_fuel_tax", ECO, "Three Cents More for Diesel", "gas_pump", 120, "It is meant for the climate. In the country the next bus leaves on Tuesday.").all(&["energy_security"])
         .gives(&[R::Gain(E::Income, 10), R::World(3), R::Group(G::Farmers, -7), R::Street(12)]),
     focus("fra_cold_reserve", ECO, "Full Tanks at Fos", "anchor", 90, "The ships came late once. Three months of oil now stand in white tanks beside the sea.").all(&["energy_security"]).needs(&[C::Any(&[C::Refused(Good::Oil), C::Refused(Good::Gas), C::TensionAbove(55)])])
-        .gives(&[R::Reserve("fuel", 60), R::Gain(E::Readiness, 4), R::Gain(E::Income, -5)]),
+        .gives(&[R::Reserve("fuel", 60), R::Gain(E::Readiness, 4), R::Gain(E::Income, -5), R::Gain(E::Cash, -20)]),
     mission("fra_m_light", ECO, "Light for the Neighbours", "lightbulb", "The country masters smart grids or reactors of the next kind, with debt below ninety percent.").all(&["energy_security"])
         .needs(&[C::Any(&[C::Tech("smart_grids"), C::Tech("advanced_reactors")]), C::DebtBelow(90), C::Finished(10)]).gives(&[R::Gain(E::Income, 7), R::Gain(E::Prestige, 3)]),
 ];
@@ -174,7 +174,7 @@ const SUBURBS_AND_THE_REPUBLIC: &[NationalFocus] = &[
     focus("fra_salvation", STA, "Committee of Public Order", "siren", 60, "Place government under emergency military authority, at a cost in foreign relations.").open(&[C::Unelected])
         .gives(&[R::Spirit("fra_order"), R::Unrest(-7), R::World(-5), R::Group(G::Civic, -8)]),
     focus("fra_barricades", STA, "Recall of the Assembly", "bank", 110, "Reconvene parliament and restore constitutional government.").all(&["fra_salvation"]).open(&[C::Unelected]) 
-        .gives(&[R::Law(S::SemiPresidentialRule), R::Gain(E::Approval, 7), R::World(4)]).lean(14),
+        .gives(&[R::Law(S::SemiPresidentialRule), R::Gain(E::Approval, 7), R::World(4), R::Group(G::Security, -8)]).lean(14),
     focus("fra_village_doctor", SOC, "Rural Health Centres", "first_aid", 180, "Fund clinics and remote consultations in areas without a local doctor.").any(&["fra_tower_falls", "fra_boarding", "fra_night_talks"]).needs(&[C::Finished(20)])
         .gives(&[R::Tech("telemedicine"), R::Gain(E::Approval, 5), R::Group(G::Farmers, 5), R::Gain(E::Cash, -25)]),
     focus("fra_wine", ECO, "Vineyard Adaptation", "plant", 170, "Help wine growers adapt harvests and irrigation to a warmer climate.").all(&["harvest_guarantee"]).needs(&[C::Finished(15)])
@@ -245,7 +245,7 @@ const AFRICA_AND_THE_FORCES: &[NationalFocus] = &[
     focus("fra_algiers", WOR, "A Commission with Algiers", "book", 140, "Historians from both shores open the same boxes. Old men on both shores write letters to the editor.").all(&["fra_end_afrique"])
         .gives(&[R::Foothold("DZA", 14), R::World(3), R::Party(-8)]),
     focus("fra_own_money", WOR, "They Print Their Own", "receipt", 150, "West Africa gets its own notes. The guarantee ends, with a handshake and a small cough from the Treasury.").any(&["fra_statues_home", "fra_algiers"]).all(&["fra_end_afrique"]).needs(&[C::Finished(11)])
-        .gives(&[R::Region("africa", 8), R::Gain(E::Prestige, 5), R::Gain(E::Income, -8)]),
+        .gives(&[R::Region("africa", 8), R::Gain(E::Prestige, 5), R::Gain(E::Income, -8), R::Group(G::Business, -5)]),
     focus("fra_middle_sea", WOR, "Mediterranean Union", "waves", 160, "Create a permanent forum for states around the Mediterranean.").any(&["fra_3", "fra_end_afrique"])
         .gives(&[R::Region("north_africa", 6), R::Talks(F::Levant, 10), R::Foothold("LBN", 12), R::Gain(E::Cash, -20)]),
     mission("fra_sahel", WOR, "Sahel Partnership", "drop", "Hold four African states in the sphere.").any(&["fra_desert_base", "fra_own_money"])
