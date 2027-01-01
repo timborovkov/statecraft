@@ -201,18 +201,13 @@ impl World {
     pub(super) fn espionage_effects(
         &self,
         id: &CountryId,
+        abroad: i32,
         wanted: &mut Vec<(&'static str, EffectKind, i32)>,
     ) {
         let Some(s) = self.service(id) else {
             return;
         };
         wanted.push((BUDGET_SOURCE, EffectKind::Income, s.budget_income()));
-        let abroad = self
-            .esp()
-            .officers
-            .iter()
-            .filter(|o| &o.owner == id && o.posting.is_some())
-            .count() as i32;
         let guard = if s.protected.is_some() { 4 } else { 0 };
         wanted.push((BUDGET_SOURCE, EffectKind::InfluenceGain, -abroad - guard));
         wanted.push((POWERS_SOURCE, EffectKind::PublicMood, s.powers.mood()));
