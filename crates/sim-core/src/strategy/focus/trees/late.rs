@@ -64,27 +64,8 @@ pub(super) const FRA: FocusLate = FocusLate {
 };
 #[rustfmt::skip]
 pub(super) const DEU: FocusLate = FocusLate {
-    focuses: &[
-        focus("deu_welcome", SOC, "Open Reception of Refugees", "door_open", 160, "A state in the wider neighbourhood is in disorder. Admit those who flee it and pay for housing and language courses.").any(&["deu_new_germans", "deu_schools"]).not(&["deu_quota"]).needs(&[C::Troubled(&["SRB", "BIH", "IRQ", "SYR", "AFG"], 34)])
-            .gives(&[R::World(3), R::Spirit("deu_arrivals"), R::Unrest(5), R::Party(-10)]),
-        focus("deu_quota", SOC, "Refugee Quota", "barricade", 140, "A state in the wider neighbourhood is in disorder. Set an annual limit on asylum and tighten border controls.").any(&["deu_leitkultur", "deu_schools"]).not(&["deu_welcome"]).needs(&[C::Troubled(&["SRB", "BIH", "IRQ", "SYR", "AFG"], 34)])
-            .gives(&[R::Law(S::ClosedBorders), R::Party(10), R::World(-3), R::Group(G::Civic, -6)]),
-        focus("deu_trains", ECO, "Railway Punctuality Plan", "train", 200, "Repair tracks and add capacity to reduce delays.").any(&["deu_solidarity", "deu_factory_four"]).needs(&[C::Finished(20)])
-            .gives(&[R::Project("rail_network"), R::Gain(E::Approval, 5), R::Gain(E::Cash, -40)]),
-        focus("deu_last_pit", ECO, "Coal Mining Exit", "hard_hat", 170, "Close the remaining deep coal mines and support new energy industries.").all(&["deu_2"]).needs(&[C::Finished(18)])
-            .gives(&[R::Law(S::GreenTransition), R::Group(G::Labour, -5), R::Group(G::Civic, 6), R::Tech("wind_farms")]),
-        focus("deu_electric", ECO, "Electric Vehicle Transition", "engine", 200, "Convert car plants to electric production, accepting job losses in engine works.").any(&["deu_hidden", "deu_factory_four"]).needs(&[C::Finished(23)])
-            .gives(&[R::Tech("electric_vehicles"), R::Skill(Good::Vehicles, 4), R::Group(G::Labour, -4), R::Gain(E::Income, 6)]),
-        focus("deu_east_shop", WOR, "Trade Priority with China", "package", 170, "Expand exports to China, despite American concern over strategic dependence.").any(&["deu_surplus", "deu_ostpolitik"]).not(&["deu_fewer_eggs"]).needs(&[C::Friend("CHN", 15)])
-            .gives(&[R::Toward("CHN", 9), R::Toward("USA", -6), R::Gain(E::Income, 8), R::Group(G::Business, 5)]),
-        focus("deu_fewer_eggs", WOR, "Supply Chain Diversification", "arrows_left_right", 180, "Shift trade towards India and Japan to reduce dependence on China, at higher cost.").any(&["deu_surplus", "deu_east"]).not(&["deu_east_shop"]).needs(&[C::Cold("CHN", 0)])
-            .gives(&[R::Toward("IND", 7), R::Toward("JPN", 6), R::Toward("CHN", -5), R::Tech("strong_encryption"), R::Gain(E::Cash, -25)]),
-        focus("deu_middle_age", STA, "National Cohesion Plan", "tree", 210, "Strengthen public institutions and present Germany as a reliable partner.").any(&["deu_east_shop", "deu_fewer_eggs", "deu_trains"]).needs(&[C::Finished(24)])
-            .gives(&[R::World(4), R::Gain(E::Prestige, 5), R::Legitimacy(6), R::Unrest(-6)]),
-    ],
-    spirits: &[
-        spirit("deu_arrivals", "Large-Scale Refugee Arrivals", "suitcase", "New arrivals add to the workforce but strain housing and language courses.", &[(E::Production, 3), (E::PublicMood, -1)], End::Years(10)),
-    ],
+    focuses: &[],
+    spirits: &[],
     letters: &[],
 };
 #[rustfmt::skip]

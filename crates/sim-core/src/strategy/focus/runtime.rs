@@ -26,6 +26,7 @@ impl World {
             self.focus_letters(content, id);
             self.state_plan_daily(content, id);
             self.spreads_daily(content, id);
+            self.contract_daily(id);
             if self.day.units() % 30 == 1 {
                 self.heights_follow(id);
             }
@@ -88,6 +89,7 @@ impl World {
         );
         self.event(id, own, format!("{kind}: {}.{detail}", f.name));
         self.focus_give(content, id, &f);
+        self.contract_done(id, focus);
         self.focus_sets_term(content, id, focus);
         // The other road is no longer taken, so its mark on the country fades.
         let plan = self.focus_plan(id).expect("plan");
@@ -517,6 +519,13 @@ impl World {
             started: CampaignDay::new(day.units().saturating_sub(worked)),
             ready: CampaignDay::new(day.units() + days),
         });
+        if let Some(f) = self
+            .focus_plan(id)
+            .and_then(|p| p.focus(focus))
+            .filter(|_| worked == 0)
+        {
+            self.contract_begun(id, f);
+        }
         let title = self.focus_title(content, id, focus);
         let verb = if worked > 0 {
             "taken up again"
@@ -594,6 +603,10 @@ impl World {
                 paused.len() <= FOCUS_PAUSED
                     && open(&paused)
                     && r.paused.iter().all(|p| p.done < p.days && p.days <= 400),
+            ),
+            (
+                "contract",
+                (r.contract.iter()).all(|c| self.contract_sound(id, c)),
             ),
             (
                 "spirits",

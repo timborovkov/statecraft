@@ -153,6 +153,12 @@ impl Agendas {
             theme::section(ui, "Mandate");
             houses(ui, world, &mandate);
         }
+        if let Some(c) = world.contract(me) {
+            theme::section(ui, "Coalition contract");
+            if let Some(focus) = contract(ui, content, world, plan, c) {
+                self.table.show_at(Some(focus));
+            }
+        }
         let held = world.heights(me);
         if held.len() > 1 {
             theme::section(ui, "Commanding heights");
@@ -181,6 +187,50 @@ impl Agendas {
         }
         ui.add_space(4.0);
     }
+}
+/// What the parties in government agreed on, and how far they trust each other.
+fn contract(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    plan: &FocusPlan,
+    c: &sim_core::Contract,
+) -> Option<&'static str> {
+    let me = &world.player;
+    let mut shown = None;
+    let names: Vec<_> = (c.partners.iter())
+        .map(|p| world.party_name(content, me, p))
+        .collect();
+    let text = |ui: &mut Ui, text: String| {
+        ui.add(egui::Label::new(RichText::new(text).font(body(13.0)).color(MUTED)).wrap());
+    };
+    text(ui, names.join(", "));
+    let done = |f: &str| matches!(world.focus_status(content, me, f), FocusStatus::Done(_));
+    for f in c.points.iter().filter_map(|p| plan.focus(p)) {
+        let state = if done(f.id) { "done" } else { "agreed" };
+        if entry(ui, f, "", state) {
+            shown = Some(f.id);
+        }
+    }
+    let left = sim_core::CONTRACT_POINTS - c.points.len().min(sim_core::CONTRACT_POINTS);
+    if world.day < c.talks_end() {
+        let until = crate::theme::long_date(c.talks_end());
+        text(
+            ui,
+            format!("Room for {left} more focuses, to be chosen in the tree before {until}."),
+        );
+    } else if c.points.is_empty() {
+        text(ui, "The partners agreed on nothing in particular.".into());
+    }
+    text(
+        ui,
+        format!(
+            "Trust {} of 100. {}.",
+            c.trust,
+            world.trust_text(content, me)
+        ),
+    );
+    shown
 }
 /// Who holds oil and gas, metals and the press, and what that means from month to month.
 fn heights(ui: &mut Ui, content: &Content, world: &World, held: &[sim_core::HeightView]) {

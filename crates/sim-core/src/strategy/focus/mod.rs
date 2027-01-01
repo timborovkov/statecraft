@@ -20,6 +20,7 @@ mod ai;
 mod checks;
 mod choose;
 mod conditions;
+mod contract;
 mod direction;
 mod folk;
 mod further;
@@ -44,6 +45,7 @@ mod trial;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use contract::*;
 pub use direction::*;
 pub use folk::*;
 pub use heights::*;
@@ -597,6 +599,9 @@ pub struct FocusRecord {
     /// What was agreed with the owners of a height: true while they stay close to the government.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub owners: BTreeMap<Height, bool>,
+    /// What parties that govern together have agreed on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub contract: Option<Contract>,
     /// The rule and the government the plan was last checked against.
     pub regime: Option<Regime>,
     pub government: Option<GovernmentId>,
@@ -664,6 +669,11 @@ pub enum FocusOrder {
     Answer {
         letter: u64,
         answer: usize,
+    },
+    /// Write a focus into the coalition contract, or strike it out.
+    Agree {
+        focus: String,
+        set: bool,
     },
     /// Put a target in the draft of the next state plan, or take it out.
     Aim {

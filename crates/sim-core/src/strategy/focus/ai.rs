@@ -3,13 +3,13 @@ use super::*;
 
 impl World {
     /// A taste that stays the same for a whole campaign and differs between campaigns.
-    fn focus_whim(&self, id: &CountryId, focus: &str) -> i32 {
+    pub(super) fn focus_whim(&self, id: &CountryId, focus: &str) -> i32 {
         let h = crate::stable_hash(format!("{}:focus-path:{}:{focus}", self.seed, id.0).as_bytes());
         let mixed = (h ^ (h >> 29)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
         ((mixed >> 33) % 46) as i32
     }
     /// How well a focus suits the government and the hour.
-    fn focus_taste(&self, content: &Content, id: &CountryId, f: &NationalFocus) -> i32 {
+    pub(super) fn focus_taste(&self, content: &Content, id: &CountryId, f: &NationalFocus) -> i32 {
         use FocusLimb as L;
         let state = self.st();
         let politics = self.polity(id);
@@ -65,6 +65,7 @@ impl World {
     }
     pub(in crate::strategy) fn focus_ai(&mut self, content: &Content, id: &CountryId) {
         self.state_plan_ai(content, id);
+        self.contract_ai(content, id);
         let Some(plan) = self.focus_plan(id) else {
             return;
         };

@@ -20,12 +20,12 @@ pub(super) const LIST: [FocusModule; 6] = [
         focus("gy_pact", STA, "A Pact of All Parties", "handshake", 120, "Trust has run out. Rivals share ministries to save the elections themselves.").lost(&["gy_trust"]).open(&[C::Elected])
             .gives(&[R::Legitimacy(8), R::Unrest(-6), R::Party(-15), R::Gain(E::Administration, -2)]).lean(12),
     ], &[], &[letter("gy_minister", "Charges Against a Minister", "The auditors have found a house by the sea and no salary that explains it. The minister is popular in the party.", &[
-        ("Dismiss the minister", &[R::Legitimacy(6), R::Loyalty(-6), R::Gain(E::LegislativeSupport, -3)]),
+        ("Dismiss the minister", &[R::Legitimacy(6), R::Loyalty(-6), R::Trust(-6)]),
         ("Wait for the verdict", &[R::Loyalty(4), R::Legitimacy(-6), R::Unrest(3)]),
     ])]),
     part("rule_settled", "An established democracy", &[
         focus("gs_direct", STA, "Questions to the Voters", "signature", 130, "A petition with enough signatures brings a law before all voters.").all(&["open_government"]).not(&["gs_experts"])
-            .gives(&[R::Legitimacy(7), R::Gain(E::Approval, 4), R::Gain(E::LegislativeSupport, -6)]).lean(4),
+            .gives(&[R::Legitimacy(7), R::Gain(E::Approval, 4), R::Trust(-12)]).lean(4),
         focus("gs_experts", STA, "Councils of Experts", "microscope", 120, "Independent councils set targets for debt and climate. Voters cannot dismiss them.").all(&["open_government"]).not(&["gs_direct"])
             .gives(&[R::Gain(E::Administration, 6), R::Gain(E::Research, 3), R::Group(G::Civic, -6)]).lean(4),
         focus("gs_money", STA, "Who Pays for Campaigns", "receipt", 120, "Parties receive public money and must name their donors.").any(&["gs_direct", "gs_experts"]).open(&[C::Elected])

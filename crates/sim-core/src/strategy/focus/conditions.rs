@@ -88,6 +88,8 @@ pub enum FocusCondition {
     Runs(&'static str, i64),
     /// A reform that goes from state to state has reached so many percent of the people.
     Spread(&'static str, i64),
+    /// Trust between the parties in government.
+    Trust(i64),
     /// Who holds one of the commanding heights.
     Height(Height, Holder),
     /// The state sets targets for the economy.
@@ -211,6 +213,11 @@ impl World {
                     "% of the people in states that joined: {}",
                     (self.focus_plan(id).and_then(|p| p.spirit(key))).map_or(*key, |s| s.name)
                 ),
+            ),
+            C::Trust(n) => least(
+                self.contract(id).map_or(0, |c| i64::from(c.trust)),
+                *n,
+                "Trust between the coalition partners".into(),
             ),
             C::Height(height, holder) => yes(
                 self.height(id, *height)
