@@ -65,11 +65,21 @@ fn wanted(needs: &[&'static FocusCondition]) -> Vec<usize> {
     goods.dedup();
     goods
 }
+/// An order on the way it takes in the game: that of the player or that of another government.
+fn give(content: &Content, world: &mut World, id: &CountryId, action: StrategyAction) -> bool {
+    if *id != world.player {
+        return world.ai_order(content, id, action);
+    }
+    world.strategy_quote(content, id, &action).is_ok()
+        && (world.issue(content, crate::Action::Strategy { action })).is_ok()
+}
 /// A month of a government that works towards its missions.
 fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
     let Some(plan) = world.focus_plan(id) else {
         return;
     };
+    // A focus that waits for influence goes before new friends.
+    let mut waits = false;
     if world.nation(id).agenda.is_none() {
         let roads = (plan.focuses.iter().filter(|f| f.is_mission()))
             .map(|f| world.focus_path(content, id, f.id))
@@ -83,15 +93,19 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
             .chain(rest.map(|f| f.id))
             .map(String::from)
             .collect();
+        waits = !all.is_empty();
         for focus in all {
             let order = StrategyAction::Focus(FocusOrder::Start { focus });
-            if world.ai_order(content, id, order) {
+            if give(content, world, id, order) {
+                waits = false;
                 break;
             }
         }
     }
     let needs = open_needs(content, world, id, plan);
-    seek_friends(content, world, id, &needs, month);
+    if !waits {
+        seek_friends(content, world, id, &needs, month);
+    }
     let goods = wanted(&needs);
     // Whoever wants less debt pays it back and does not build on credit.
     let saves = (needs.iter()).any(|c| matches!(c, FocusCondition::DebtBelow(_)));
@@ -101,7 +115,7 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
             term: BondTerm::Medium,
             paydown: 300,
         };
-        world.ai_order(content, id, StrategyAction::Finance(order));
+        give(content, world, id, StrategyAction::Finance(order));
     }
     let e = &world.st().economy;
     let (Some(l), Some(b)) = (e.lands.get(&id.0), e.books.get(&id.0)) else {
@@ -121,7 +135,7 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
     });
     if weeks > 8 && now < 200 && !saves {
         let order = EcoOrder::Works { percent: now + 10 };
-        world.ai_order(content, id, StrategyAction::Economy(order));
+        give(content, world, id, StrategyAction::Economy(order));
     }
     if let Some((place, kind)) = site.filter(|_| ordered < 8) {
         for levels in [levels, 1] {
@@ -131,7 +145,7 @@ fn strive(content: &Content, world: &mut World, id: &CountryId, month: usize) {
                 kind,
                 levels,
             };
-            if world.ai_order(content, id, StrategyAction::Economy(order)) {
+            if give(content, world, id, StrategyAction::Economy(order)) {
                 break;
             }
         }
@@ -229,7 +243,7 @@ fn seek_friends(
         }
     }
     for order in orders {
-        world.ai_order(content, id, order);
+        give(content, world, id, order);
     }
 }
 
@@ -303,9 +317,6 @@ fn how_far_the_missions_are() {
             id.0
         );
     }
-    if let Ok(to) = std::env::var("REACH_SAVE") {
-        crate::persistence::save(to.as_ref(), &world, &content).unwrap();
-    }
     for ((id, f, i), (first, best, goal, met, text, months)) in &seen {
         let done = world
             .nation(&CountryId(id.clone()))
@@ -316,5 +327,8 @@ fn how_far_the_missions_are() {
         println!(
             "REACH\t{id}\t{f}\t{i}\t{first}\t{best}\t{goal}\t{met}\t{whole}\t{done}\t{months}\t{text}"
         );
+    }
+    if let Ok(to) = std::env::var("REACH_SAVE") {
+        crate::persistence::save(to.as_ref(), &world, &content).unwrap();
     }
 }
