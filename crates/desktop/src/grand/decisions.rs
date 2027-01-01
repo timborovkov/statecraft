@@ -752,6 +752,7 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:deed_canal:after" => Scene::Square,
         "story:deed_shop:night" => Scene::NightCity,
         "story:deed_buffalo:gate" => Scene::Fields,
+        "story:deed_taxi:keys" => Scene::Road,
         "story:junta_barracks:cadet" => Scene::Parade,
         "story:gbr_pound:club"
         | "story:clergy_scholars:friday"
