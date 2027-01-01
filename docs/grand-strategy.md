@@ -66,7 +66,7 @@ All goals must hold at once, for ten years in total.
 | **Reach Every Region** | has regions far poorer than the rest | 97, such as Peru and Egypt | Industry, roads and content farmers there |
 | **A Country Growing Old** | has at least 13% of its people above 65 | 30, such as Japan and Uruguay | A pension system that pays for itself, enough workers |
 
-Every one of the 174 playable countries has at least one of these, and most have three to five.
+Every one of the 175 playable countries has at least one of these, and most have three to five.
 
 - **Where to act:** under **Standing**, each open goal says where you can work on it.
 - **Changing country** in the developer console keeps the ambition if it fits the new country, with that country's own
