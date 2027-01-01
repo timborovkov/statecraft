@@ -62,6 +62,17 @@ impl StateAim {
             Self::Living => &[(EffectKind::Production, -1)],
         }
     }
+    /// Where the money for building goes while it stands.
+    pub fn pulls(self) -> &'static [(FocusPull, i32)] {
+        match self {
+            Self::Trade => &[(FocusPull::Light, 150)],
+            Self::Industry => &[(FocusPull::Heavy, 150)],
+            Self::Supply => &[(FocusPull::Heavy, 75), (FocusPull::Homes, 75)],
+            Self::Interior => &[(FocusPull::Poorer, 150)],
+            Self::Science => &[(FocusPull::Learned, 150)],
+            Self::Living => &[(FocusPull::Homes, 150)],
+        }
+    }
     pub fn met(self) -> &'static [FocusReward] {
         use EffectKind as E;
         use FocusReward as R;
@@ -394,6 +405,7 @@ impl World {
         };
         let burden: Vec<_> = (aim.burden().iter())
             .map(|(k, v)| self.focus_reward_text(content, id, &FocusReward::Gain(*k, *v)))
+            .chain(aim.pulls().iter().map(pull_text))
             .collect();
         q.lines
             .push(format!("While it stands: {}", burden.join(", ")));

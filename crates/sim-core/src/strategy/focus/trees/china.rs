@@ -65,9 +65,9 @@ const STATE_AND_MARKET: &[NationalFocus] = &[
 #[rustfmt::skip]
 const COAST_AND_INTERIOR: &[NationalFocus] = &[
     focus("chn_coast", ECO, "Coastal Export Zones", "sailboat", 110, "The coast grows first. The rest of the country sends its young people there.").not(&["chn_2"])
-        .gives(&[R::Site("textile_mill", P::Coast, 25), R::Site("port", P::Coast, 15), R::Gain(E::Income, 6), R::Unrest(4), R::Group(G::Farmers, -4)]),
+        .gives(&[R::Spirit("chn_sea_wind"), R::Site("textile_mill", P::Coast, 25), R::Site("port", P::Coast, 15), R::Gain(E::Income, 6), R::Unrest(4), R::Group(G::Farmers, -4)]),
     focus("chn_2", ECO, "Western Development", "mountains", 130, "Money that the coast earned builds roads, dams and schools in the poor provinces.").not(&["chn_coast"])
-        .gives(&[R::Site("haulage", P::Poorest, 25), R::Site("school", P::Poorest, 15), R::Group(G::Farmers, 5), R::Gain(E::Income, -6), R::Group(G::Business, -4)]).lean(6),
+        .gives(&[R::Spirit("chn_go_west"), R::Site("haulage", P::Poorest, 25), R::Site("school", P::Poorest, 15), R::Group(G::Farmers, 5), R::Gain(E::Income, -6), R::Group(G::Business, -4)]).lean(6),
     // The coast.
     focus("chn_deep_ports", ECO, "Deep-Water Ports", "anchor", 160, "Berths for the largest ships. Fishing villages make room.").all(&["chn_coast"])
         .gives(&[R::Tech("container_logistics"), R::Project("great_port"), R::Gain(E::Cash, -20), R::Unrest(2)]),
@@ -121,9 +121,9 @@ const WORKSHOP_TO_INVENTOR: &[NationalFocus] = &[
     focus("chn_zones", ECO, "Special Zones for Electronics", "circuitry", 90, "Two stretches of the coast get power, dormitories and few questions.")
         .gives(&[R::Site("electronics_works", P::Coast, 25), R::Group(G::Business, 5), R::Group(G::Labour, -4)]),
     focus("chn_joint", ECO, "Joint Ventures", "handshake", 130, "Foreign plants need a partner here, and the partner looks over their shoulder.").all(&["chn_zones"]).not(&["chn_assembly"])
-        .gives(&[R::Investors("electronics_works", 20), R::Gain(E::Research, 4), R::Skill(Good::Electronics, 3), R::World(-2)]),
+        .gives(&[R::Spirit("chn_learning"), R::Investors("electronics_works", 20), R::Gain(E::Research, 4), R::Skill(Good::Electronics, 3), R::World(-2)]),
     focus("chn_assembly", ECO, "Open Assembly", "package", 100, "Parts come in, boxes go out. Nobody asks who owns the design.").all(&["chn_zones"]).not(&["chn_joint"])
-        .gives(&[R::Site("electronics_works", P::Coast, 35), R::Site("computer_works", P::Coast, 25), R::Gain(E::Income, 8), R::Gain(E::Research, -3), R::Group(G::Labour, -5)]),
+        .gives(&[R::Spirit("chn_assemblers"), R::Site("electronics_works", P::Coast, 35), R::Site("computer_works", P::Coast, 25), R::Gain(E::Income, 8), R::Gain(E::Research, -3), R::Group(G::Labour, -5)]),
     // Learning.
     focus("chn_engineers", ECO, "Engineers Come Home", "graduation", 130, "Those who studied abroad are offered a laboratory and a flat. Their colleagues have neither.").all(&["chn_joint"])
         .gives(&[R::Research(160), R::Gain(E::Research, 4), R::Gain(E::Cash, -18), R::Group(G::CivilService, -4)]),
@@ -386,14 +386,18 @@ pub(super) const TREE: FocusTree = FocusTree {
     own: &[],
     spirits: &[
         spirit("chn_layoffs", "State Sector Layoffs", "suitcase", "Millions of workers have lost jobs and benefits as state factories close.", &[(E::PublicMood, -1)], End::Years(4)).opening(),
-        spirit("chn_open_road", "The Open Road", "door_open", "Shops, looms and lorries belong to whoever starts them. So do the losses.", &[(E::Income, 9), (E::PublicMood, -1)], End::Years(12)),
-        spirit("chn_guided_road", "The Guided Road", "list", "Works are planned, posts are safe and new ideas wait for a stamp.", &[(E::Production, 3), (E::Research, -2)], End::Years(12)),
+        spirit("chn_open_road", "The Open Road", "door_open", "Shops, looms and lorries belong to whoever starts them. So do the losses.", &[(E::Income, 9), (E::PublicMood, -1)], End::Years(12)).pulls(&[(Pull::Light, 120), (Pull::Homes, 120)]),
+        spirit("chn_guided_road", "The Guided Road", "list", "Works are planned, posts are safe and new ideas wait for a stamp.", &[(E::Production, 3), (E::Research, -2)], End::Years(12)).pulls(&[(Pull::Heavy, 250)]),
+        spirit("chn_sea_wind", "Wind from the Sea", "sailboat", "Cranes stand along the whole coast. Inland, the young men have left.", &[(E::PublicMood, -1)], End::Years(12)).pulls(&[(Pull::Coast, 200)]),
+        spirit("chn_go_west", "Go West", "mountains", "Loans are cheap where nobody wanted to build before. The coast waits its turn.", &[(E::Income, -3)], End::Years(12)).pulls(&[(Pull::Poorer, 250)]),
+        spirit("chn_learning", "Learning from the Partner", "microscope", "Each contract has a page about who may see the drawings.", &[(E::EnvoyEffect, -4)], End::Years(12)).pulls(&[(Pull::Learned, 250)]),
+        spirit("chn_assemblers", "Hands for Hire", "package", "Whatever the world orders is packed by Friday. None of it was drawn here.", &[(E::Research, -2)], End::Years(12)).pulls(&[(Pull::Light, 200)]),
         spirit("chn_cradles", "More Cradles", "heart", "Families grow again. Schools and clinics need money long before the children earn any.", &[(E::PublicMood, 2), (E::Income, -4)], End::Years(18)),
-        spirit("chn_small_families", "Small Families", "user", "Two parents earn for one child. Later one child will earn for two parents.", &[(E::Income, 6), (E::Production, -2)], End::Years(18)),
+        spirit("chn_small_families", "Small Families", "user", "Two parents earn for one child. Later one child will earn for two parents.", &[(E::Income, 6), (E::Production, -2)], End::Years(18)).pulls(&[(Pull::Light, 60)]),
         spirit("chn_concrete", "Construction Boom", "stack", "Rapid building supports industry but adds debt and excess capacity.", &[(E::Production, 4), (E::Income, -6)], End::Years(8)),
         spirit("chn_go_out", "Overseas Expansion", "package", "Chinese firms are winning trade and construction contracts abroad.", &[(E::Income, 10), (E::EnvoyEffect, 6)], End::Years(15)),
         spirit("chn_founders", "Private Enterprise Growth", "storefront", "New private firms are creating jobs and technology.", &[(E::Income, 8), (E::Research, 3)], End::Years(15)),
-        spirit("chn_new_citizens", "Settled Migrant Workers", "buildings", "Migrant families are making permanent homes in the cities.", &[(E::Production, 2), (E::PublicMood, 1)], End::Years(15)),
+        spirit("chn_new_citizens", "Settled Migrant Workers", "buildings", "Migrant families are making permanent homes in the cities.", &[(E::Production, 2), (E::PublicMood, 1)], End::Years(15)).pulls(&[(Pull::Homes, 100)]),
         spirit("chn_orderly", "Orderly Succession", "calendar", "Agreed rules for retirement and succession reassure the public and partners.", &[(E::PublicMood, 1), (E::InfluenceGain, 3)], End::Rule),
         spirit("chn_spring", "Democratic Opening", "leaf", "Open debate and competitive politics improve public life and foreign relations.", &[(E::PublicMood, 2), (E::EnvoyEffect, 8)], End::While(C::Elected)),
     ],

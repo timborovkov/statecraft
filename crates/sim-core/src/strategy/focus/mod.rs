@@ -20,6 +20,7 @@ mod ai;
 mod checks;
 mod choose;
 mod conditions;
+mod direction;
 mod folk;
 mod further;
 mod ground;
@@ -40,6 +41,7 @@ mod trial;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use direction::*;
 pub use folk::*;
 pub use modules::*;
 pub use rewards::*;
@@ -215,6 +217,8 @@ pub struct FocusSpirit {
     pub icon: &'static str,
     pub text: &'static str,
     pub effects: &'static [(EffectKind, i32)],
+    /// Where it draws the money for building, in percent of the usual draw.
+    pub pulls: &'static [(FocusPull, i32)],
     pub end: FocusSpiritEnd,
     /// The country starts the game with it.
     pub opening: bool,
@@ -233,11 +237,16 @@ const fn spirit(
         icon,
         text,
         effects,
+        pulls: &[],
         end,
         opening: false,
     }
 }
 impl FocusSpirit {
+    const fn pulls(mut self, pulls: &'static [(FocusPull, i32)]) -> Self {
+        self.pulls = pulls;
+        self
+    }
     const fn opening(mut self) -> Self {
         self.opening = true;
         self

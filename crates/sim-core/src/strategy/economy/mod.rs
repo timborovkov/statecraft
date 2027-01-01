@@ -282,6 +282,21 @@ fn yes() -> bool {
 fn usual_fee() -> i64 {
     ECO_FEE
 }
+/// A direction that the building of a country takes, in percent of the usual draw.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EcoPull {
+    pub kinds: BTreeMap<u8, i64>,
+    pub places: BTreeMap<String, i64>,
+}
+impl EcoPull {
+    /// Percent of the usual draw that a building has, and how much less it has to earn, in
+    /// ten-thousandths: whoever is favoured gets cheaper loans.
+    pub(super) fn draw(&self, place: &str, kind: u8) -> (i64, i64) {
+        let kind = self.kinds.get(&kind).copied().unwrap_or(0);
+        let place = self.places.get(place).copied().unwrap_or(0);
+        ((100 + kind + place).max(10), kind.max(0))
+    }
+}
 /// A country as an economy: its government, its pool and its way of using goods.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EcoLand {
@@ -397,6 +412,9 @@ pub struct EcoLand {
     /// Whether officials choose sites with what the orders of the government leave over.
     #[serde(default = "yes")]
     pub officials: bool,
+    /// Where a national direction draws the money for building.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pull: Option<EcoPull>,
     /// Kinds of building whose losses the state pays.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub subsidies: std::collections::BTreeSet<u8>,

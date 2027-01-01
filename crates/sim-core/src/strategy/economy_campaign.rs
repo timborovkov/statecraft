@@ -185,6 +185,9 @@ impl World {
         self.set_borders(&mut economy);
         self.follow_nature(content, &mut economy);
         self.follow_research(&mut economy);
+        if economy.week.is_multiple_of(ECO_MONTH) {
+            self.follow_directions(&mut economy);
+        }
         let sites = self.ordered_sites(&economy);
         self.with_homes(&mut economy, |world, economy, homes| {
             world.bring_books(economy, homes);

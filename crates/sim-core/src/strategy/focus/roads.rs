@@ -95,15 +95,32 @@ fn figures(content: &Content, world: &World, me: &CountryId) -> Vec<(String, i64
             out.push((format!("Made of use %: {}", good.name), made));
         }
     }
-    for (k, kind) in table.kinds.iter().enumerate() {
-        let staff: i64 = (e.places_of(&me.0))
-            .filter_map(|p| p.building(k))
-            .map(|b| b.staff)
-            .sum();
-        if staff >= 50_000 {
-            out.push((format!("Thousands at work: {}", kind.name), staff / 1000));
+    // What the directions are about: where posts are, in thousands, by trade and by place.
+    let places: Vec<_> = e.places_of(&me.0).collect();
+    let posts = |ids: &[&str]| -> i64 {
+        let kinds = ids.iter().filter_map(|k| table.kind(k));
+        let all = kinds.flat_map(|k| places.iter().filter_map(move |p| p.building(k)));
+        all.map(|b| b.posts()).sum::<i64>() / 1000
+    };
+    for pull in FocusPull::ALL {
+        if !pull.kinds().is_empty() {
+            out.push((format!("Posts in {}", pull.label()), posts(pull.kinds())));
+        }
+        for kind in pull.kinds() {
+            out.push((format!("  {kind}"), posts(&[kind])));
         }
     }
+    let inside = |p: &EcoPlace| -> i64 {
+        let all = p.buildings.iter().filter(|b| !b.is_informal());
+        all.map(|b| b.posts()).sum::<i64>() / 1000
+    };
+    let coast = places.iter().filter(|p| province_has_coast(&p.id));
+    let all: i64 = places.iter().map(|p| inside(p)).sum();
+    let coast: i64 = coast.map(|p| inside(p)).sum();
+    out.push((
+        "Posts on the coast, per mille".into(),
+        coast * 1000 / all.max(1),
+    ));
     out
 }
 #[test]

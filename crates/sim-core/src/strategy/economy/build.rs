@@ -306,7 +306,10 @@ impl EcoState {
                 };
                 let better = l.tools_yield(p, b);
                 let tools = better > more;
+                let (draw, cheaper) = (l.pull.as_ref()).map_or((100, 0), |x| x.draw(&p.id, b.kind));
                 let gain = more.max(better);
+                // Loans on easy terms help a business that earns something, not one that cannot.
+                let gain = gain + if gain > 0 { cheaper } else { 0 };
                 if b.sold < 880 || gain <= HURDLE {
                     continue;
                 }
@@ -315,7 +318,8 @@ impl EcoState {
                 let ease = hands * (b.sold - 880).min(100) / 150 + 1;
                 let worth = eco_part(b.level_cost(l.cost), b.size, 100) / 1000;
                 let score = eco_part(worth.max(1), gain.min(6000) * gain.min(6000), 1_000_000);
-                choices.push(((score * ease / 100).max(1), p, b, tools));
+                let score = eco_part(score * ease / 100, draw, 100);
+                choices.push((score.max(1), p, b, tools));
             }
         }
         choices
@@ -335,7 +339,8 @@ impl EcoState {
                     let worth = eco_part(b.level_cost(l.cost), b.size, 100) / 1000;
                     // Where roads fill up, railways and haulage come first.
                     let first = if crowded && k.is_road() { 5 } else { 1 };
-                    choices.push((worth.max(1) * first, p, b, false));
+                    let draw = (l.pull.as_ref()).map_or(100, |x| x.draw(&p.id, b.kind).0);
+                    choices.push(((worth.max(1) * first * draw / 100).max(1), p, b, false));
                 }
             }
         }

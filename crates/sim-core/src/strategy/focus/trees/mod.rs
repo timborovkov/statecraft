@@ -62,7 +62,8 @@ pub(super) mod short {
     #[allow(unused_imports)]
     pub(in crate::strategy::focus) use super::super::{
         FocusCondition as C, FocusDeal as D, FocusLate, FocusLetter, FocusPlace as P,
-        FocusReward as R, FocusSpiritEnd as End, FocusTree, NationalFocus, StateAim, spirit,
+        FocusPull as Pull, FocusReward as R, FocusSpiritEnd as End, FocusTree, NationalFocus,
+        StateAim, spirit,
     };
     pub(in crate::strategy::focus) use crate::strategy::{
         Doctrine, EffectKind as E, FlashpointId as F, Good, GroupKind as G, OrgField, Pact, Regime,
