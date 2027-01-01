@@ -502,12 +502,15 @@ fn stories_about_a_place_name_countries_of_this_world_and_reach_most_of_them() {
     let nations = &content.strategy.as_ref().unwrap().nations;
     let mut homes: BTreeMap<&str, usize> = BTreeMap::new();
     for chain in places::CHAINS {
-        let Some(If::Among(codes)) = chain.cause.first() else {
-            panic!("{}: no place", chain.id);
+        let codes = match chain.cause.first() {
+            Some(If::Among(codes)) => *codes,
+            // Measured in the running campaign.
+            Some(If::No(If::Port) | If::Output(..)) => continue,
+            _ => panic!("{}: no place", chain.id),
         };
         assert!(codes.len() >= 3, "{}", chain.id);
         assert!(codes.is_sorted(), "{}", chain.id);
-        for code in *codes {
+        for code in codes {
             let known = nations.iter().any(|n| n.country.0 == *code);
             assert!(known, "{}: {code}", chain.id);
             *homes.entry(code).or_default() += 1;
@@ -627,4 +630,38 @@ fn a_supply_contract_is_made_with_whoever_sells_most() {
         false,
     );
     assert_eq!(world.st().opinion(&japan, &id("NGA")), before + 4);
+}
+#[test]
+fn stories_about_ports_and_coal_follow_borders_and_mines() {
+    let content = Content::grand_strategy_world().unwrap();
+    let mut world = World::new(&content, CountryId("ETH".into()), 7).unwrap();
+    let id = |c: &str| CountryId(c.into());
+    let begins = |w: &World, c: &str, chain: &str| {
+        let cause = find_chain(chain).unwrap().cause;
+        cause.iter().all(|f| w.story_fact(&content, &id(c), *f))
+    };
+    for inland in ["ETH", "BOL", "MNG", "SVK", "MDA"] {
+        assert!(begins(&world, inland, "place_transit"), "{inland}");
+    }
+    // Switzerland has no coast either, but no queues of lorries at its border.
+    for other in ["ERI", "PER", "CHE"] {
+        assert!(!begins(&world, other, "place_transit"), "{other}");
+    }
+    // Ethiopia takes a harbour, and Eritrea loses its last one.
+    let places = &mut world.st_mut().provinces.provinces;
+    for (_, p) in places.iter_mut().filter(|(_, p)| p.holder == "ERI") {
+        p.holder = "ETH".into();
+    }
+    assert!(!begins(&world, "ETH", "place_transit"));
+
+    for miner in ["GBR", "DEU", "POL", "CHN", "ZAF", "IND"] {
+        assert!(begins(&world, miner, "place_pit"), "{miner}");
+    }
+    assert!(!begins(&world, "ITA", "place_pit"));
+    // Britain closes its pits, and Italy opens some.
+    let nations = &mut world.st_mut().industry.nations;
+    nations.get_mut(&id("GBR")).unwrap().made[Good::Coal.index()] = 0;
+    nations.get_mut(&id("ITA")).unwrap().made[Good::Coal.index()] = 900;
+    assert!(!begins(&world, "GBR", "place_pit"));
+    assert!(begins(&world, "ITA", "place_pit"));
 }

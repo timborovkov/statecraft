@@ -246,6 +246,10 @@ enum If {
     Faithful(Family, i32),
     /// Most fields need rain. Farms in a desert live on rivers and wells.
     RainFed,
+    /// At least one province reaches the sea.
+    Port,
+    /// Output of a good, million dollars a year at the prices of 2000.
+    Output(Good, i64),
     /// The country governs this province.
     Keeps(&'static str),
     /// One of these countries: its land, neighbours or trade are what the story is about.
