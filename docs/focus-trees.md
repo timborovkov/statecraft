@@ -134,7 +134,7 @@ Cuba exports need embassies first, in Ethiopia almost everything waits for food.
 
 | Country | Focuses | Main choices |
 |---|---|---|
-| United States | 53 | Tax cuts or the surplus, homeland security or civil liberties, leading the world or coming home, the Pacific or trade with Beijing. |
+| United States | 150 | The surplus back, towards the debt or into works; a free or a guarded internet; open doors or a tariff; insurance or work; leading the world or coming home; more forces or fewer. |
 | Britain | 53 | The City or the workshops, open or counted borders, one parliament or several, Europe, Washington or neither. |
 | France | 51 | National champions or a lighter state, the suburbs, a longer or a new republic, a European power or an independent one. |
 | Germany | 50 | Labour reform or solidarity, renewables or Baltic gas, deeper union or a tighter purse, civilian power or rearmament. |
@@ -182,14 +182,32 @@ legitimacy, or under elections.
 
 ## Large plans
 
-China is the first country with a large plan: 145 focuses. Such a plan is divided into six arcs instead of the five parts
-of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question, how
-far the market may go, decides which half of the later work is there at all.
+China (145 focuses) and the United States (150) have a large plan. Such a plan is divided into six arcs instead of the five parts
+of government, and the table shows one column for each arc. Every arc has a choice near its root. The opening question decides
+which half of the later work is there at all: in China how far the market may go, in the United States what the surplus is for.
 
 A large plan is data like every other (`FocusLarge` in `focus/mod.rs`): arcs with a name, a symbol and their
-focuses. The seven other great powers can get theirs in the same form. No condition or reward belongs to it alone.
+focuses. The six other great powers can get theirs in the same form. No condition or reward belongs to it alone.
 Some of its focuses wait for what the campaign brings: chips that another power refuses to sell, a target of the
-state plan that was met or missed, full squares.
+state plan that was met or missed, full squares, a crash of prices, a majority in both houses.
+
+## Mandate
+
+Great focuses, those of more than 140 days, need votes wherever a government is elected and an elected house can say no. This
+is one rule for every such country, in every kind of plan.
+
+- The parties in government need a majority in each house that must agree. For each percent of the seats they lack, the focus
+  costs one more influence, up to 15 for all houses together.
+- After a clear win at the polls, by at least five points in a vote that people trust, great focuses cost 10 influence less
+  for two years.
+- Shorter focuses, countries without open elections and houses that can only delay or advise are not affected.
+- Some focuses wait for a majority or a clear win. Two stand in the parts "A young democracy" and "An established
+  democracy", where enough finished work opens them as well.
+
+The page of the national plan shows the seats in each house and what they mean for the price; the price of a focus and the
+order name the reason. Computer governments pay the same. On 1 January 2000 the government of the United States is a few seats
+short in both houses, while most parliamentary governments have their majority. The rule is in `focus/mandate.rs` and uses the
+houses, benches and results that the campaign keeps anyway. The figures are game design.
 
 ## State plans
 
@@ -223,7 +241,7 @@ made less per head than the country in 2000.
 - The money itself stays the same. Whatever is not favoured gets less, and that is the price.
 
 Every country can have any direction. In this version they come from the targets of all state plans, from the two
-economic roads of the part "One party or one faith in power", and from China's large plan. The rule is in
+economic roads of the part "One party or one faith in power", and from the large plans. The rule is in
 `focus/direction.rs` and `economy/build.rs`. The percentages are game design.
 
 ## Mission chains
@@ -266,7 +284,7 @@ is: none is reached on the first day, some are close, others take a new industry
 The shares that missions ask for were set against the trade the game computes for the opening day. They are design,
 not statistics.
 
-## Twelve countries: facts and design
+## Thirteen countries: facts and design
 
 These facts about the opening are used in the plans and have a source. Everything else in
 them, including what each path costs and brings, is authored. Nothing after 1 January
@@ -282,6 +300,7 @@ them, including what each path costs and brings, is authored. Nothing after 1 Ja
 | Mexico | One party had governed since 1929. The San Andrés accords were signed on 16 February 1996. The national university had been on strike since 20 April 1999. Talks on trade with the European Union ended on 24 November 1999. The bank rescue fund was replaced in 1998. | [PRI](https://en.wikipedia.org/wiki/Institutional_Revolutionary_Party), [San Andrés Accords](https://en.wikipedia.org/wiki/San_Andr%C3%A9s_Accords), [UNAM strike](https://en.wikipedia.org/wiki/1999_UNAM_strike), [OAS](https://sice.oas.org/TPD/MEX_EU/MEX_EU_e.asp), [Fobaproa](https://en.wikipedia.org/wiki/Fobaproa) |
 | Argentina | One peso had equalled one dollar since 1991, and the economy had shrunk since 1998. Unpaid wages led to protests in Corrientes in December 1999. Laws and pardons had ended trials for crimes of the dictatorship. | [Convertibility plan](https://en.wikipedia.org/wiki/Convertibility_plan), [Depression](https://en.wikipedia.org/wiki/1998%E2%80%932002_Argentine_great_depression), [Derechos](https://derechos.org/sorin/doc/corrientes.html), [Trial of the Juntas](https://en.wikipedia.org/wiki/Trial_of_the_Juntas) |
 | Indonesia | The assembly elected the president in October 1999 and began to amend the constitution. 38 seats were reserved for the armed forces. The police left the armed forces on 1 April 1999. Fighting in the Moluccas had gone on since January 1999, and in Aceh for longer. A state agency had held rescued banks since January 1998. | [Presidential election](https://en.wikipedia.org/wiki/1999_Indonesian_presidential_election), [Legislative election](https://en.wikipedia.org/wiki/1999_Indonesian_legislative_election), [FAS](https://irp.fas.org/world/indonesia/polri.htm), [Maluku conflict](https://en.wikipedia.org/wiki/Maluku_sectarian_conflict), [Aceh](https://en.wikipedia.org/wiki/Insurgency_in_Aceh), [Bank agency](https://en.wikipedia.org/wiki/Indonesian_Bank_Restructuring_Agency) |
+| United States | The federal budget had a surplus of 124 billion dollars in 1999, and the Congressional Budget Office expected 176 billion for 2000. The Republicans held both houses of the 106th Congress. Poland, Hungary and the Czech Republic joined NATO in March 1999, and the alliance opened its Membership Action Plan to further candidates in April. The law that let banks, insurers and brokers merge was signed on 12 November 1999. Relations with Cuba had been broken since 1961. | [White House](https://clintonwhitehouse4.archives.gov/WH/New/html/20000204_1.html), [CBO](https://webarchive.library.unt.edu/eot2008/20090111231240id_/http://www.cbo.gov/ftpdocs/18xx/doc1820/eb0100.pdf), [House of Representatives](https://history.house.gov/Institution/Party-Divisions/Party-Divisions/), [106th Congress](https://en.wikipedia.org/wiki/106th_United_States_Congress), [NATO](https://www.nato.int/cps/en/natohq/topics_37356.htm), [Gramm–Leach–Bliley Act](https://en.wikipedia.org/wiki/Gramm%E2%80%93Leach%E2%80%93Bliley_Act), [Cuba](https://en.wikipedia.org/wiki/Cuba%E2%80%93United_States_relations) |
 | Vietnam | The Law on Enterprises took effect on 1 January 2000. A trade agreement with the United States was agreed in principle in July 1999. The land border treaty with China dates from 30 December 1999 (31 December in Chinese sources). A decree on grassroots democracy dates from 1998. Farmers in Thai Binh protested in 1997 against corrupt officials and heavy charges. | [Law 13/1999](https://vbpl.moj.gov.vn/TW/Pages/vbpqen-toanvan.aspx?ItemID=929), [CRS](https://www.everycrsreport.com/files/20000720_RL30416_88ac2a6356cf09283ea2d0b663eaa5df7ec84595.html), [IBRU](https://durham.ac.uk/research/institutes-and-centres/ibru-borders-research/maps-and-publications/publications/publications-catalogue/the-china-vietnam-border-delimitation-treaty-of-30-december-1999.php), [World Bank](https://documents1.worldbank.org/curated/zh/457071468762927100/pdf/313610VN0case1study01WDR20050bkgd0paper1.pdf), [Human Rights Watch](https://www.hrw.org/legacy/reports/1997/vietnm/Vietn97d.htm) |
 | Ethiopia | War with Eritrea had begun in May 1998, with nearly 250,000 soldiers on each side. Eritrea accepted the arrangements of the Organisation of African Unity of August 1999, while Ethiopia found them deficient. Article 39 of the constitution gives each people a right to leave. Drought had killed much of the livestock in the south-east by December 1999. | [Technical arrangements](https://pax.peaceagreements.org/agreements/554), [The New Humanitarian](https://www.thenewhumanitarian.org/report/11552/eritrea-ethiopia-%E2%80%9Ctechnical-arrangements%E2%80%9D-still-unacceptable-ethiopia), [War](https://en.wikipedia.org/wiki/Eritrean%E2%80%93Ethiopian_War), [Constitution](https://en.wikipedia.org/wiki/1995_Constitution_of_Ethiopia), [United Nations field report](https://www.africa.upenn.edu/Hornet/som1299.html) |
 | DR Congo | Rwanda and Uganda backed two rebel movements in the north and east; Angola, Namibia and Zimbabwe fought beside the government. Seven states had signed at Lusaka in July 1999. Resolution 1279 of 30 November 1999 set up the United Nations mission. | [Second Congo War](https://en.wikipedia.org/wiki/Second_Congo_War), [Lusaka agreement](https://en.wikipedia.org/wiki/Lusaka_Ceasefire_Agreement), [Resolution 1279](https://hrlibrary.umn.edu/resolutions/SC99/1279SC99.html) |
