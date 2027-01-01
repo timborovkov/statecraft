@@ -173,7 +173,27 @@ impl World {
         });
         out
     }
+    /// Work ends where the province has gone to somebody else.
+    fn lose_plants(&mut self, content: &Content) {
+        let state = self.st();
+        let mut lost: Vec<(CountryId, String)> = vec![];
+        for (id, g) in &state.routes.grids {
+            let gone = |p: &&EnergyPlant| state.province_holder(&p.province) != Some(&id.0);
+            let places = g.plants.iter().filter(gone);
+            lost.extend(places.map(|p| (id.clone(), p.province.clone())));
+        }
+        for (id, province) in lost {
+            let g = self.st_mut().routes.grids.get_mut(&id).expect("grid");
+            g.plants.retain(|p| p.province != province);
+            let text = format!(
+                "The power station being built in {} is lost with the province.",
+                self.province_name(content, &province)
+            );
+            self.event(&id, true, text);
+        }
+    }
     pub(super) fn step_plants(&mut self, content: &Content) {
+        self.lose_plants(content);
         let mut finished = vec![];
         let (occupied, rebels) = (self.occupied_provinces(), self.rebel_provinces());
         for (id, g) in &mut self.st_mut().routes.grids {
