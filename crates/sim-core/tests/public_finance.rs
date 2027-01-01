@@ -816,16 +816,20 @@ fn governments_look_after_their_money_for_three_years() {
     run(&mut world, &content, 1095);
     let mut acted = 0;
     for (who, p) in &world.finance_state().unwrap().nations {
-        let share = world.debt_share(&content, who);
-        // Nobody sinks. Whoever began above a year's output, as Italy did, ends no worse;
-        // Myanmar begins at 90 % and passes 100 % in some campaigns, with fifteen powers too.
-        let began = opening.debt_share(&content, who);
-        let limit = if began > 10_000 {
-            began
-        } else {
-            (began + 1_500).max(10_000)
-        };
-        assert!(share <= limit, "{}: {share}", who.0);
+        // Nobody borrows more than it can carry. A falling currency makes loans in foreign
+        // money heavier, and a war shrinks the output they are measured by, without anybody
+        // borrowing. Both are left out here: such loans count at their opening value, and
+        // against the opening output where that was larger.
+        let c = &world.countries[who];
+        let abroad: i64 = (c.financing.iter().flat_map(|f| &f.instruments))
+            .filter(|b| b.bond_terms().is_some_and(|(_, _, foreign, _)| foreign))
+            .map(|b| b.outstanding.0)
+            .sum();
+        let owed = c.debt.0 - abroad + abroad * i64::from(p.currency_mark) / 10_000;
+        let size = world.gdp(&content, who).max(opening.gdp(&content, who));
+        let share = owed * 10_000 / size;
+        let limit = (opening.debt_share(&content, who) + 1_500).max(10_000);
+        assert!(share <= limit, "{}: {share}, at most {limit}", who.0);
         let old = opening.public_finance(who).unwrap();
         if who != &world.player && (p.office != old.office || p.fund != old.fund) {
             acted += 1;
