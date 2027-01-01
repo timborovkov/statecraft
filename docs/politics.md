@@ -194,7 +194,7 @@ Every choice, whatever the country, is described by the same parts: **what it gi
 | [Promises](#promises) | Open focuses, prices, debt and unrest, the wings of the party or circle, allies and the state of the forces | `every_playable_country_can_give_its_word_and_pays_for_breaking_it` |
 | [Adviser's estimate](stories.md) | The true chance, and whether voters, an assembly or an inner circle decide | `an_adviser_speaks_to_the_ruler_who_asks` |
 | [Standstill](#standstill) | Months without work, and whether people vote | `every_playable_country_feels_a_standstill_in_its_own_way` |
-| [Bargaining](statecraft.md) | Which articles are worth most to the partner and can lawfully be given, its public debt, places where both have influence, and its opinion of you | `partners_bargain_with_every_playable_country` |
+| [Bargaining](statecraft.md) | What the partner is measurably short of (credit, fuel, arms, goods, technology, capital), then what is worth most to it, and its opinion of you | `partners_bargain_with_every_playable_country` |
 
 The focuses and stories themselves are written content and may belong to one country. They use these parts and pass the same checks. The adviser test reads every answer under every system of rule instead of playing each country.
 

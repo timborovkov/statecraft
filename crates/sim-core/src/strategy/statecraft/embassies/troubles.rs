@@ -27,6 +27,9 @@ pub struct Trouble {
     pub host: CountryId,
     pub since: CampaignDay,
     pub expires: CampaignDay,
+    /// What brought it about, as it stood on the day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cause: Option<String>,
 }
 /// What an answer changes for the government that gives it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -720,6 +723,7 @@ impl World {
             return;
         }
         let day = self.day;
+        let cause = self.trouble_cause(content, kind, owner, host);
         let id = self.st_mut().allocate();
         let trouble = Trouble {
             id,
@@ -728,6 +732,7 @@ impl World {
             host: host.clone(),
             since: day,
             expires: CampaignDay::new(day.units() + TROUBLE_DAYS),
+            cause,
         };
         self.event(&me, true, trouble.story(content, &me));
         let state = self.em_mut();

@@ -112,10 +112,10 @@ fn a_partner_that_gains_little_asks_for_what_it_needs() {
         !matches!(extra[0], TreatyArticle::Nuclear(_)),
         "a fair demand"
     );
-    let words = world.counter_reason(&content, &offer).unwrap();
+    let words = world.why_offer(&content, &offer);
     assert!(
-        words.contains("asks for") && words.contains("It says that"),
-        "{words}"
+        words.contains("asks for") && words.matches(". ").count() >= 1,
+        "a demand and its reason: {words}"
     );
     // A save keeps the talks, and taking their terms signs their draft.
     let bytes = serde_json::to_vec(&world).unwrap();
@@ -212,7 +212,8 @@ fn partners_bargain_with_every_playable_country() {
     let all: Vec<CountryId> = world.countries.keys().cloned().collect();
     assert!(all.len() > 170);
     let mut partners = std::collections::BTreeSet::new();
-    let mut reasons = std::collections::BTreeSet::new();
+    let mut wishes = std::collections::BTreeSet::new();
+    let mut shortages = std::collections::BTreeSet::new();
     let mut alone = vec![];
     for me in &all {
         world.player = me.clone();
@@ -255,13 +256,32 @@ fn partners_bargain_with_every_playable_country() {
                 }) else {
                     continue 'talks;
                 };
-                let why = world.counter_reason(&content, &offer).unwrap();
+                let why = world.why_offer(&content, &offer);
                 assert!(
-                    why.contains("It says that") || why.contains("not promise"),
+                    why.contains("asks for") || why.contains("not promise"),
                     "{why}"
                 );
                 partners.insert(them.clone());
-                reasons.insert(why.split("It says that").last().unwrap().to_string());
+                // What only a shortage explains is never asked for without naming it.
+                if let Some((_, reason)) = why.split_once(". ") {
+                    let wish = reason.contains("It says that");
+                    let StatecraftOfferKind::Counter { draft, yours, .. } = &offer.kind else {
+                        unreachable!()
+                    };
+                    let scarce = |x: &&TreatyArticle| {
+                        matches!(
+                            x,
+                            A::Investment
+                                | A::TechnologySharing
+                                | A::JointResearch
+                                | A::ArmsSales
+                                | A::EnergySupply
+                                | A::DebtRelief
+                        ) && !yours.give.contains(x)
+                    };
+                    assert!(!wish || !draft.want.iter().any(|x| scarce(&x)), "{why}");
+                    (if wish { &mut wishes } else { &mut shortages }).insert(reason.to_string());
+                }
                 found = true;
                 break 'talks;
             }
@@ -271,10 +291,10 @@ fn partners_bargain_with_every_playable_country() {
         }
     }
     println!(
-        "{} partners, {} reasons, nobody for {alone:?}",
+        "{} partners, wishes {wishes:#?}, shortages {shortages:#?}, nobody for {alone:?}",
         partners.len(),
-        reasons.len()
     );
     assert!(alone.is_empty(), "nobody bargains with {alone:?}");
-    assert!(partners.len() > 40 && reasons.len() >= 4, "{reasons:?}");
+    assert!(partners.len() > 40, "{}", partners.len());
+    assert!(!wishes.is_empty() && shortages.len() >= 40);
 }

@@ -10,39 +10,46 @@ pub const EAGER: i32 = 8;
 const OFFENDED: u32 = 60;
 /// The most an opening demand may cost the player, in treaty points.
 const DEAREST: i32 = 20;
-/// Public debt, in basis points of GDP, that leaves a government little room.
-const HEAVY_DEBT: i64 = 6000;
 const HOLD_INFLUENCE: i32 = 4;
 /// What it costs to take a counter-offer, as a new draft would.
 const TAKE_INFLUENCE: i32 = 3;
 
-/// Why a government asks for an article, to follow "It says that".
-fn need(content: &Content, article: &TreatyArticle) -> String {
+/// What a government is after when no shortage stands behind an article. These are wishes
+/// and claim nothing about the country.
+fn wish(content: &Content, article: &TreatyArticle) -> String {
     use TreatyArticle as A;
     match article {
-        A::TradeAccess => "its exporters need your market",
-        A::MilitaryTransit => "its forces need a safe road",
-        A::BasingRights => "its forces need a base among friends",
-        A::Investment => "its industry is short of capital",
-        A::TechnologySharing => "its engineers have to catch up",
-        A::ArmsSales => "its forces need better equipment",
-        A::EnergySupply => "it cannot count on its present energy suppliers",
-        A::DebtRelief => "its debts leave no room for anything else",
-        A::JointResearch => "its laboratories cannot pay for this alone",
-        A::IntelligenceSharing => "it is afraid of what it does not see coming",
-        A::Extradition => "too many wanted people live under your protection",
+        A::TradeAccess => "its exporters would like more customers in your market",
+        A::MilitaryTransit => "its forces want another safe road",
+        A::BasingRights => "its forces want a base among friends",
+        A::IntelligenceSharing => "it wants to know what your services see coming",
+        A::Extradition => "its courts want people who live under your protection",
         A::PoliticalReform => "your present system is hard to defend at home",
-        A::CouncilSupport => "it needs your vote in the council",
+        A::CouncilSupport => "it wants to count on your vote in the council",
         A::Favour => "it wants to be able to call on you one day",
         A::Cash { .. } => "somebody has to pay for all this",
-        A::NonInterference { state } | A::SphereRecognition { state } => {
+        A::SphereRecognition { state } => {
             let place = super::super::views::target_name(content, state);
             return format!("your influence in {place} goes too far");
         }
-        A::Trade(_) => "its producers press for better terms",
+        A::Trade(_) => "its producers want better terms",
         A::Nuclear(_) => "it worries about nuclear weapons",
+        _ => "this would make the treaty worth signing",
     }
     .into()
+}
+/// Articles that only a shortage explains. Without one nobody asks for them.
+fn needs_cause(article: &TreatyArticle) -> bool {
+    use TreatyArticle as A;
+    matches!(
+        article,
+        A::Investment
+            | A::TechnologySharing
+            | A::JointResearch
+            | A::ArmsSales
+            | A::EnergySupply
+            | A::DebtRelief
+    )
 }
 fn mirrored(d: &TreatyDraft) -> TreatyDraft {
     TreatyDraft {
@@ -64,6 +71,31 @@ fn changes(yours: &TreatyDraft, theirs: &TreatyDraft) -> (Vec<TreatyArticle>, Ve
 }
 
 impl World {
+    /// What the partner measurably lacks and an article would bring, in figures of today.
+    fn shortage(
+        &self,
+        content: &Content,
+        me: &CountryId,
+        them: &CountryId,
+        article: &TreatyArticle,
+    ) -> Option<String> {
+        if !self.sensible_article(content, me, them, article) {
+            return None;
+        }
+        if *article != TreatyArticle::Investment {
+            return self.need(content, me, them, article);
+        }
+        let per_head = |c| {
+            let people = content.country(c).map_or(1, |d| d.population.0 as i64);
+            self.gdp(content, c) * 1_000_000 / people.max(1)
+        };
+        let (yours, theirs) = (per_head(me), per_head(them));
+        (theirs * 3 <= yours).then(|| {
+            let part = (theirs * 100 / yours.max(1)).max(1);
+            let who = name(content, them);
+            format!("{who} is short of capital: its output per head is {part}% of yours.")
+        })
+    }
     /// The draft with one more article for them: what they want most and can still get.
     fn greedy_counter(
         &self,
@@ -75,23 +107,25 @@ impl World {
         if draft.give.len() >= MAX_ARTICLES {
             return None;
         }
-        (self.treaty_wishes(content, me, them).into_iter())
-            // Only a government deep in debt thinks of its debts first.
-            .filter(|(x, _)| {
-                *x != TreatyArticle::DebtRelief || self.debt_share(content, them) >= HEAVY_DEBT
-            })
+        let mut wishes: Vec<_> = (self.treaty_wishes(content, me, them).into_iter())
+            .map(|(x, _)| (self.shortage(content, me, them, &x).is_none(), x))
+            .filter(|(wanting, x)| !(*wanting && needs_cause(x)))
+            .collect();
+        // What it is short of comes first, then what is worth most to it.
+        wishes.sort_by_key(|(wanting, _)| *wanting);
+        (wishes.into_iter().map(|(_, x)| x))
             // Nobody opens with a demand that no government could meet for a small treaty.
-            .filter(|(x, _)| {
+            .filter(|x| {
                 !matches!(
                     x,
                     TreatyArticle::Nuclear(_) | TreatyArticle::PoliticalReform
                 ) && self.article_points(content, me, them, x, true) >= -DEAREST
             })
-            .filter(|(x, _)| {
+            .filter(|x| {
                 let known = draft.give.iter().chain(&draft.want);
                 known.clone().all(|y| y.kind() != x.kind())
             })
-            .map(|(x, _)| {
+            .map(|x| {
                 let mut d = draft.clone();
                 d.give.push(x);
                 d
@@ -161,14 +195,15 @@ impl World {
         };
         self.event(me, true, text);
     }
-    fn counter_words(
+    /// What a counter-offer changes and why they ask for it.
+    pub(super) fn counter_words(
         &self,
         content: &Content,
-        them: &CountryId,
+        from: &CountryId,
         yours: &TreatyDraft,
         theirs: &TreatyDraft,
     ) -> String {
-        let them = name(content, them);
+        let them = name(content, from);
         let (asks, withholds) = changes(yours, theirs);
         let list = |list: &[TreatyArticle]| {
             and_list(
@@ -178,11 +213,12 @@ impl World {
             )
         };
         let mut words = match asks.first() {
-            Some(first) => format!(
-                "{them} asks for {}. It says that {}.",
-                list(&asks),
-                need(content, first)
-            ),
+            Some(first) => {
+                let why = self
+                    .shortage(content, &self.player, from, first)
+                    .unwrap_or_else(|| format!("It says that {}.", wish(content, first)));
+                format!("{them} asks for {}. {why}", list(&asks))
+            }
             None => String::new(),
         };
         if !withholds.is_empty() {
@@ -193,13 +229,6 @@ impl World {
             words = format!("{them} wants the same treaty on other terms.");
         }
         words
-    }
-    /// What a counter-offer on the desk changes and why they say they need it.
-    pub fn counter_reason(&self, content: &Content, offer: &StatecraftOffer) -> Option<String> {
-        let StatecraftOfferKind::Counter { draft, yours, .. } = &offer.kind else {
-            return None;
-        };
-        Some(self.counter_words(content, &offer.from, yours, draft))
     }
     fn counter_on_desk(&self, offer: u64) -> Result<(CountryId, TreatyDraft, u8), String> {
         let offer = (self.sc().offers.iter())

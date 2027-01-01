@@ -536,6 +536,7 @@ mod tests {
                 event: event.id.clone(),
                 day: world.day,
                 expires: world.day,
+                cause: None,
             };
             let card = world.decision_card(&content, &d).unwrap();
             for o in &card.options {
@@ -556,6 +557,7 @@ mod tests {
                 event: concert.id.clone(),
                 day: world.day,
                 expires: world.day,
+                cause: None,
             });
         world.expire_offers(&content);
         assert!(

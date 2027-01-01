@@ -332,6 +332,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
         let covered = matches!(
             alert.target,
             AlertTarget::Decisions
+                | AlertTarget::Tray
                 | AlertTarget::Policies
                 | AlertTarget::Agendas
                 | AlertTarget::Envoys
