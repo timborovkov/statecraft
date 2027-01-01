@@ -135,8 +135,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
     FocusFrame { country: "KAZ", without: &[("harvest_guarantee", "social_contract"), ("listening_posts", "force_review")], moved: &[
         at("force_review", ARM, &["foreign_service"], &[]), at("export_offensive", ECO, &["energy_security"], &[]),
     ], chain: &[
-        mission("kaz_virgin_fields", ECO, "Wheat Trains South", "grains", "Grain makes up at least six percent of all exports.").all(&["growth_compact"])
-            .needs(&[C::Sells("grain", 6)]).within(1500).gives(&[R::Group(G::Farmers, 7), R::Gain(E::Income, 5)]),
+        mission("kaz_virgin_fields", ECO, "Wheat Trains South", "grains", "Grain makes up at least five percent of all exports.").all(&["growth_compact"])
+            .needs(&[C::Sells("grain", 5)]).within(1500).gives(&[R::Group(G::Farmers, 7), R::Gain(E::Income, 5)]),
         focus("kaz_fallow", ECO, "Grass on Tired Fields", "leaf", 120, "The steppe was ploughed too far. Poor fields go back to grass and herds.").lost(&["kaz_virgin_fields"])
             .gives(&[R::Site("ranch", P::Usual, 25), R::Gain(E::FoodCapacity, 5), R::Group(G::Farmers, -4)]).lean(10),
         focus("kaz_smelt", ECO, "Metal, Not Ore", "hammer", 150, "A licence on raw copper and new furnaces keep the better-paid work in the country.").all(&["export_offensive"])

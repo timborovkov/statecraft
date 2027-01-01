@@ -76,8 +76,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Party(14), R::Group(G::Faith, 10), R::Toward("CHN", -14), R::Foothold("KOR", -12)]),
         focus("jpn_islands_north", WOR, "Kuril Islands Negotiations", "map", 150, "Seek a compromise with Russia on the four disputed islands.").any(&["jpn_apology", "jpn_asia_first"])
             .gives(&[R::Toward("RUS", 14), R::Treaty("RUS", D::Investment, D::Energy), R::Letter("jpn_fishermen", 240)]),
-        mission("jpn_free_seas", WOR, "South-East Asian Sea Lanes", "waves", "Hold three South-East Asian states in the sphere.").any(&["jpn_asia_first", "jpn_pacific_partner"])
-            .needs(&[C::Region("southeast_asia", 3)]).gives(&[R::Gain(E::Income, 7), R::Heat(F::SouthChinaSea, -8), R::Gain(E::InfluenceGain, 4)]),
+        mission("jpn_free_seas", WOR, "South-East Asian Sea Lanes", "waves", "Hold two South-East Asian states in the sphere.").any(&["jpn_asia_first", "jpn_pacific_partner"])
+            .needs(&[C::Region("southeast_asia", 2)]).gives(&[R::Gain(E::Income, 7), R::Heat(F::SouthChinaSea, -8), R::Gain(E::InfluenceGain, 4)]),
         focus("jpn_climate_city", WOR, "Kyoto Climate Leadership", "leaf", 130, "Promote the Kyoto Protocol and cleaner industrial production.").any(&["jpn_no_atoms", "jpn_hybrid", "jpn_reactors"])
             .gives(&[R::World(4), R::Gain(E::Prestige, 5), R::Tech("clean_production")]),
         focus("jpn_3", ARM, "Constitutional Reform", "anchor", 170, "Reinterpret the pacifist clause to expand the navy and air force, alarming neighbours.").all(&["joint_command"]).not(&["jpn_article"])
