@@ -217,13 +217,13 @@ impl World {
                 let why = self
                     .shortage(content, &self.player, from, first)
                     .unwrap_or_else(|| format!("It says that {}.", wish(content, first)));
-                format!("{them} asks for {}. {why}", list(&asks))
+                format!("{them} asks for more: {}. {why}", list(&asks))
             }
             None => String::new(),
         };
         if !withholds.is_empty() {
             let also = if words.is_empty() { "" } else { " " };
-            words += &format!("{also}It will not promise {}.", list(&withholds));
+            words += &format!("{also}It will not promise this: {}.", list(&withholds));
         }
         if words.is_empty() {
             words = format!("{them} wants the same treaty on other terms.");
