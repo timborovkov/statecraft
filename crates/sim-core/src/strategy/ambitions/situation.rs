@@ -307,16 +307,13 @@ impl World {
                 let (side, weight) = party(d, id)?;
                 let foes: Vec<_> = (self.countries.keys())
                     .filter(|o| party(d, o).is_some_and(|(s, w)| s != side && w >= 3))
-                    .filter(|o| d.covers(&id.0) || d.covers(&o.0) || self.neighbours(id, o))
+                    .filter(|o| d.covers(&id.0) || d.covers(&o.0) || by_land(id, &o.0))
                     .cloned()
                     .collect();
                 (weight >= 3 && !foes.is_empty()).then_some((f.heat, f.id, foes))
             })
             .max_by_key(|(heat, id, _)| (*heat, std::cmp::Reverse(*id)))
             .map(|(_, id, foes)| (id, foes))
-    }
-    fn neighbours(&self, a: &CountryId, b: &CountryId) -> bool {
-        super::super::theatre::by_land(a, &b.0)
     }
     /// Two great powers that matter to a country and do not see things the same way: one
     /// is a friend, the other a friend too or an important customer.
@@ -360,7 +357,7 @@ impl World {
                 }
                 // The further apart the two are, the more a bridge is worth, above all to
                 // the country next door.
-                let next_door = [a, b].iter().any(|o| self.neighbours(id, o));
+                let next_door = [a, b].iter().any(|o| by_land(id, &o.0));
                 let worth = views[0] + views[1] + views[0].min(views[1]) - apart
                     + if next_door { 30 } else { 0 };
                 if best.as_ref().is_none_or(|(w, _)| worth > *w) {
