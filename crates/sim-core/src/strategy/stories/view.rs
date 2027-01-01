@@ -181,7 +181,8 @@ impl World {
         if c.influence != 0 {
             tags.push(self.plain_tag(content, id, EffectKind::Influence, -c.influence));
         }
-        if c.cash != 0 {
+        // In a very small economy a price can come to nothing.
+        if self.bps(content, id, c.cash) != 0 {
             tags.push(self.plain_tag(content, id, EffectKind::Cash, -c.cash));
         }
         tags.extend(self.fx_tags(content, id, c.sure));
