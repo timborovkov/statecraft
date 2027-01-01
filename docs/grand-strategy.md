@@ -3,8 +3,7 @@
 The default desktop campaign adds a strategy layer to the integrated government
 and economy model. It uses content/rules 42 and snapshot format 43, in
 [`data/initial-2000-grand-strategy.json`](../data/initial-2000-grand-strategy.json).
-Earlier packs keep their exact definitions and replay behaviour, and the terminal
-client still starts the rules-38 pack unless you pass `--content`.
+The desktop and the terminal game both play it.
 
 **Every strategy value is authored for play.** Force points, opinions, regional
 weights, leanings, focus effects and event outcomes are design values, not
@@ -128,8 +127,7 @@ More appear as you zoom in. The Industry, Resources and Supply modes also draw t
 the selected power as streams; a button beside the modes shows them everywhere.
 [Global map presentation](map-presentation.md#living-marks) has the details.
 
-In the terminal, load the pack with `--content data/initial-2000-grand-strategy.json`,
-then use `strategy`, `rank`, `quote JSON` and `order JSON`.
+In the terminal game, use `strategy`, `rank`, `quote JSON` and `order JSON`.
 
 ## Your rule
 
@@ -159,10 +157,6 @@ The page "Your rule" under Standing keeps a history of the government you lead.
 Limits: all sentences come from one authored table, so reviews repeat their wording after a few
 terms. The papers report figures and events; they do not know why a figure moved. Aims you set
 yourself other than promises are not reviewed.
-
-## Rebuilding
-
-`python3 scripts/build_grand_strategy_world.py --check` verifies the generated pack.
 
 ## What to expect from a long game
 
