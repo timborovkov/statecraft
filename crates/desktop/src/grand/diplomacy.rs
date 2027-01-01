@@ -2,15 +2,9 @@
 use super::power::{PARTS, hero, part_values, rank_of};
 use super::*;
 mod deal;
+mod table;
 use super::council::{craft, demands};
 
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-enum Sort {
-    #[default]
-    Opinion,
-    Power,
-    Name,
-}
 /// The pages of one country, so that no page is a scroll of everything.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Desk {
@@ -22,7 +16,7 @@ pub(super) enum Desk {
     Profile,
 }
 pub struct Diplomacy {
-    sort: Sort,
+    table: table::Table,
     desk: Desk,
     goal: WarGoal,
     deal: deal::Deal,
@@ -34,7 +28,7 @@ pub struct Diplomacy {
 impl Default for Diplomacy {
     fn default() -> Self {
         Self {
-            sort: Sort::Opinion,
+            table: Default::default(),
             desk: Desk::default(),
             goal: WarGoal::Humiliate,
             deal: Default::default(),
@@ -80,165 +74,13 @@ impl Diplomacy {
             return None;
         };
         if selected == &world.player || !state.nations.contains_key(selected) {
-            self.table(ui, content, world, state)
+            if let Some(page) = self.embassies.page(ui, content, world) {
+                return page;
+            }
+            self.table.show(ui, content, world, state)
         } else {
             self.bilateral(ui, content, world, state, selected)
         }
-    }
-    fn table(
-        &mut self,
-        ui: &mut Ui,
-        content: &Content,
-        world: &World,
-        state: &StrategyState,
-    ) -> Option<Outcome> {
-        let me = &world.player;
-        let ranking = world.power_ranking(content);
-        let place =
-            |id: &CountryId| rank_of(&ranking, id).map_or(usize::MAX, |(position, _)| position);
-        if let Some(page) = self.embassies.page(ui, content, world) {
-            return page;
-        }
-        theme::section(ui, "Relations with the powers");
-        let count = |pact| state.partners(me, pact).len();
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
-            for (pact, one, many) in [
-                (Pact::Alliance, "ally", "allies"),
-                (Pact::Trade, "trade partner", "trade partners"),
-                (
-                    Pact::Nonaggression,
-                    "non-aggression pact",
-                    "non-aggression pacts",
-                ),
-                (Pact::Sanctions, "sanctions regime", "sanctions regimes"),
-            ] {
-                let n = count(pact);
-                if n > 0 {
-                    let (name, color) = pact_icon(pact);
-                    chip(
-                        ui,
-                        name,
-                        &format!("{n} {}", if n == 1 { one } else { many }),
-                        color,
-                    );
-                }
-            }
-        });
-        tabs(
-            ui,
-            &mut self.sort,
-            &[
-                (Sort::Opinion, "By opinion"),
-                (Sort::Power, "By power"),
-                (Sort::Name, "By name"),
-            ],
-        );
-        let mut others: Vec<_> = state.nations.keys().filter(|c| *c != me).collect();
-        match self.sort {
-            Sort::Opinion => {
-                others.sort_by_key(|c| (std::cmp::Reverse(state.opinion(me, c)), (*c).clone()));
-            }
-            Sort::Power => others.sort_by_key(|c| (place(c), (*c).clone())),
-            Sort::Name => others.sort_by_key(|c| name_of(content, &c.0)),
-        }
-        let mut outcome = None;
-        ui.scope(|ui| {
-            ui.spacing_mut().item_spacing.y = 3.0;
-            for other in others {
-                let opinion = state.opinion(me, other);
-                let name = name_of(content, &other.0);
-                let war = state.at_war(me, other);
-                let (rect, response) = row(ui, 36.0, &name, false);
-                let p = ui.painter();
-                let y = rect.center().y;
-                if war {
-                    p.rect_filled(
-                        Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())),
-                        0.0,
-                        BAD,
-                    );
-                }
-                paint_flag(
-                    ui.ctx(),
-                    p,
-                    Rect::from_center_size(Pos2::new(rect.left() + 28.0, y), Vec2::new(32.0, 24.0)),
-                    &other.0,
-                );
-                let name_width = (rect.width() * 0.26).clamp(92.0, 140.0);
-                let left = rect.left() + 54.0;
-                line(
-                    p,
-                    Pos2::new(left, rect.top() + 4.0),
-                    Align2::LEFT_TOP,
-                    &name,
-                    bold(14.5),
-                    PARCHMENT,
-                    name_width,
-                );
-                let standing = if war {
-                    "At war".to_owned()
-                } else {
-                    match rank_of(&ranking, other) {
-                        Some((position, _)) => {
-                            format!("{} power", ordinal(position))
-                        }
-                        None => opinion_word(opinion).to_owned(),
-                    }
-                };
-                line(
-                    p,
-                    Pos2::new(left, rect.bottom() - 4.0),
-                    Align2::LEFT_BOTTOM,
-                    &standing,
-                    body(12.0),
-                    if war { BAD } else { MUTED },
-                    name_width,
-                );
-                let icons = 88.0;
-                let bar = Rect::from_x_y_ranges(
-                    left + name_width + 6.0..=rect.right() - icons - 42.0,
-                    y - 5.0..=y + 5.0,
-                );
-                opinion_bar(p, bar, opinion);
-                p.text(
-                    Pos2::new(bar.right() + 36.0, y),
-                    Align2::RIGHT_CENTER,
-                    theme::signed(i64::from(opinion)),
-                    bold(14.0),
-                    opinion_color(opinion),
-                );
-                let mut x = rect.right() - 13.0;
-                let relation = state.relation(me, other);
-                for pact in relation.map_or(&[][..], |r| &r.pacts).iter().rev() {
-                    let (name, color) = pact_icon(*pact);
-                    glyph(p, Pos2::new(x, y), name, 17.0, color);
-                    x -= 21.0;
-                }
-                let response = response.on_hover_ui(|ui| {
-                    ui.set_max_width(260.0);
-                    ui.label(RichText::new(&name).font(display(16.0)).color(BRASS_BRIGHT));
-                    ui.label(
-                        RichText::new(format!(
-                            "{} ({})",
-                            opinion_word(opinion),
-                            theme::signed(i64::from(opinion))
-                        ))
-                        .color(opinion_color(opinion)),
-                    );
-                    if let Some(relation) = relation {
-                        for pact in &relation.pacts {
-                            ui.label(pact.label());
-                        }
-                    }
-                    note(ui, "Click to open diplomacy.");
-                });
-                if response.clicked() {
-                    outcome = Some(Outcome::OpenDiplomacy(other.clone()));
-                }
-            }
-        });
-        outcome
     }
     fn bilateral(
         &mut self,

@@ -28,6 +28,7 @@ mod handover;
 mod independence;
 mod industry;
 mod lag;
+mod near;
 mod nuclear;
 mod politics;
 mod population;
