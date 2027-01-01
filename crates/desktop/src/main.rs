@@ -19,7 +19,6 @@ mod constitutions;
 mod consumption;
 mod cut;
 mod demographics;
-mod diplomacy;
 mod elections;
 mod executive_identity;
 mod financing;
@@ -50,8 +49,6 @@ mod notices;
 mod party_preferences;
 mod pause_menu;
 mod player_files;
-mod private_investment;
-mod private_payroll;
 mod production;
 mod reference_atlas;
 mod reserves;
@@ -132,7 +129,6 @@ struct GameApp {
     cash_management: cash_management::Panel,
     funding_chart: charts::Chart,
     constitution_panel: constitutions::Panel,
-    diplomacy_panel: diplomacy::Panel,
     commitment_panel: commitments::Panel,
     undertaking_panel: undertakings::Panel,
     fiscal_panel: fiscal_plans::Panel,
@@ -206,7 +202,6 @@ impl GameApp {
             cash_management: cash_management::Panel::default(),
             funding_chart: charts::Chart::default(),
             constitution_panel: constitutions::Panel::default(),
-            diplomacy_panel: diplomacy::Panel::default(),
             commitment_panel: commitments::Panel::default(),
             undertaking_panel: undertakings::Panel::default(),
             fiscal_panel: fiscal_plans::Panel::default(),
@@ -305,7 +300,6 @@ impl GameApp {
         self.legislation_panel = legislation::Panel::default();
         self.social_panel = social_memberships::Panel::default();
         self.walkthrough = walkthrough::Panel::default();
-        self.diplomacy_panel = diplomacy::Panel::default();
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
     }
@@ -615,7 +609,6 @@ impl GameApp {
         self.inspector = inspector::Inspector::default();
         self.help = help::Help::default();
         self.walkthrough = walkthrough::Panel::default();
-        self.diplomacy_panel = diplomacy::Panel::default();
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
         self.shell.ranking_key = None;
@@ -1230,136 +1223,132 @@ mod interface_tests {
     use super::*;
     #[test]
     fn treasury_prioritizes_usable_cash_and_borrowing_without_exposing_foreign_accounts() {
-        for content in [
-            Content::recommended_bundled().unwrap(),
-            Content::private_payroll_bundled().unwrap(),
-        ] {
-            let mut world = World::new_scenario(
+        let content = Content::recommended_bundled().unwrap();
+        let mut world = World::new_scenario(
+            &content,
+            CountryId("CHN".into()),
+            17,
+            Scenario::FiscalSupplyCrisis,
+        )
+        .unwrap();
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        world
+            .issue(
                 &content,
-                CountryId("CHN".into()),
-                17,
-                Scenario::FiscalSupplyCrisis,
+                Action::Enact {
+                    policy: "energy".into(),
+                    value: 1,
+                },
             )
             .unwrap();
-            world.advance(&content, DaySpan::new(1)).unwrap();
-            world
-                .issue(
-                    &content,
-                    Action::Enact {
-                        policy: "energy".into(),
-                        value: 1,
-                    },
-                )
-                .unwrap();
-            let before = persistence::encode(&world, &content).unwrap();
-            let available = world.player_country().available_cash().0;
-            assert!(available < world.player_country().accounts.treasury.0);
-            for scale in [1.0, 1.4] {
-                let ctx = egui::Context::default();
-                let mut app =
-                    GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
-                app.selected = world.player.clone();
-                app.world = Some(world.clone());
-                ctx.set_zoom_factor(scale);
-                let mut draw = |treasury: bool| {
-                    let mut labels = Vec::new();
-                    for _ in 0..3 {
-                        let output = crate::testing::frame(
-                            &ctx,
-                            egui::RawInput {
-                                screen_rect: Some(egui::Rect::from_min_size(
-                                    egui::Pos2::ZERO,
-                                    egui::vec2(1280.0 / scale, 800.0 / scale),
-                                )),
-                                ..Default::default()
-                            },
-                            |ui| {
-                                egui::CentralPanel::default().show(ui, |ui| {
-                                    egui::ScrollArea::vertical().show(ui, |ui| {
-                                        if treasury {
-                                            app.treasury(ui);
-                                        } else {
-                                            app.policies(ui);
-                                        }
-                                    });
+        let before = persistence::encode(&world, &content).unwrap();
+        let available = world.player_country().available_cash().0;
+        assert!(available < world.player_country().accounts.treasury.0);
+        for scale in [1.0, 1.4] {
+            let ctx = egui::Context::default();
+            let mut app =
+                GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+            app.selected = world.player.clone();
+            app.world = Some(world.clone());
+            ctx.set_zoom_factor(scale);
+            let mut draw = |treasury: bool| {
+                let mut labels = Vec::new();
+                for _ in 0..3 {
+                    let output = crate::testing::frame(
+                        &ctx,
+                        egui::RawInput {
+                            screen_rect: Some(egui::Rect::from_min_size(
+                                egui::Pos2::ZERO,
+                                egui::vec2(1280.0 / scale, 800.0 / scale),
+                            )),
+                            ..Default::default()
+                        },
+                        |ui| {
+                            egui::CentralPanel::default().show(ui, |ui| {
+                                egui::ScrollArea::vertical().show(ui, |ui| {
+                                    if treasury {
+                                        app.treasury(ui);
+                                    } else {
+                                        app.policies(ui);
+                                    }
                                 });
-                            },
-                        );
-                        labels = output
-                            .shapes
-                            .iter()
-                            .filter_map(|shape| match &shape.shape {
-                                egui::Shape::Text(text) if text.pos.y < 800.0 / scale => {
-                                    Some(text.galley.text().to_string())
-                                }
-                                _ => None,
-                            })
-                            .collect();
-                    }
-                    labels.join("\n")
-                };
-                let treasury = draw(true);
-                assert!(
-                    treasury.contains("Available national cash"),
-                    "{scale}: {treasury}"
-                );
-                assert!(
-                    treasury.contains(&theme::money(available)),
-                    "{scale}: {treasury}"
-                );
-                assert!(
-                    treasury.contains("Borrowing authority & debt"),
-                    "{scale}: {treasury}"
-                );
-                assert!(!treasury.contains("Business production costs & earnings"));
-                drop(draw);
-                app.policy = "agriculture".into();
-                app.value = 1;
-                // Tall enough to paint the whole page without scrolling.
-                let page = egui::RawInput {
-                    screen_rect: Some(egui::Rect::from_min_size(
-                        egui::Pos2::ZERO,
-                        egui::vec2(1280.0 / scale, 4000.0),
-                    )),
-                    ..Default::default()
-                };
-                let output = crate::testing::frame(&ctx, page, |ui| {
-                    egui::CentralPanel::default().show(ui, |ui| app.policies(ui));
-                });
-                let policy = output
-                    .shapes
-                    .iter()
-                    .filter_map(|shape| match &shape.shape {
-                        egui::Shape::Text(text) => Some(text.galley.text()),
-                        _ => None,
-                    })
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                assert!(policy.contains("Total commitment cost\n"), "{policy}");
-                assert!(policy.contains(&format!(
-                    "Available national cash\n{}",
-                    theme::money(available)
-                )));
-                app.selected = CountryId("USA".into());
-                let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
-                    egui::CentralPanel::default().show(ui, |ui| app.treasury(ui));
-                });
-                let foreign = output
-                    .shapes
-                    .iter()
-                    .filter_map(|shape| match &shape.shape {
-                        egui::Shape::Text(text) => Some(text.galley.text()),
-                        _ => None,
-                    })
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                assert!(!foreign.contains("Available national cash"));
-                assert!(!foreign.contains("Borrowing authority & debt"));
-                assert_eq!(
-                    persistence::encode(app.world.as_ref().unwrap(), &content).unwrap(),
-                    before
-                );
-            }
+                            });
+                        },
+                    );
+                    labels = output
+                        .shapes
+                        .iter()
+                        .filter_map(|shape| match &shape.shape {
+                            egui::Shape::Text(text) if text.pos.y < 800.0 / scale => {
+                                Some(text.galley.text().to_string())
+                            }
+                            _ => None,
+                        })
+                        .collect();
+                }
+                labels.join("\n")
+            };
+            let treasury = draw(true);
+            assert!(
+                treasury.contains("Available national cash"),
+                "{scale}: {treasury}"
+            );
+            assert!(
+                treasury.contains(&theme::money(available)),
+                "{scale}: {treasury}"
+            );
+            assert!(
+                treasury.contains("Borrowing authority & debt"),
+                "{scale}: {treasury}"
+            );
+            assert!(!treasury.contains("Business production costs & earnings"));
+            drop(draw);
+            app.policy = "agriculture".into();
+            app.value = 1;
+            // Tall enough to paint the whole page without scrolling.
+            let page = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1280.0 / scale, 4000.0),
+                )),
+                ..Default::default()
+            };
+            let output = crate::testing::frame(&ctx, page, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| app.policies(ui));
+            });
+            let policy = output
+                .shapes
+                .iter()
+                .filter_map(|shape| match &shape.shape {
+                    egui::Shape::Text(text) => Some(text.galley.text()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(policy.contains("Total commitment cost\n"), "{policy}");
+            assert!(policy.contains(&format!(
+                "Available national cash\n{}",
+                theme::money(available)
+            )));
+            app.selected = CountryId("USA".into());
+            let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| app.treasury(ui));
+            });
+            let foreign = output
+                .shapes
+                .iter()
+                .filter_map(|shape| match &shape.shape {
+                    egui::Shape::Text(text) => Some(text.galley.text()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(!foreign.contains("Available national cash"));
+            assert!(!foreign.contains("Borrowing authority & debt"));
+            assert_eq!(
+                persistence::encode(app.world.as_ref().unwrap(), &content).unwrap(),
+                before
+            );
         }
     }
     #[test]

@@ -32,8 +32,6 @@ pub fn snapshot_schema(world: &World) -> u32 {
 pub fn snapshot_schema_for_rules(rules: u32) -> u32 {
     match rules {
         42 => 43,
-        41 => 42,
-        40 => 41,
         39 => 40,
         38 => 39,
         37 => 38,
@@ -130,19 +128,6 @@ fn decode_save(bytes: &[u8], content: &Content) -> Result<Save, String> {
     let save: Save = serde_json::from_slice(bytes).map_err(|e| format!("Damaged save: {e}"))?;
     if save.world.rules == 42 && save.schema != 43 {
         return Err("Grand strategy requires snapshot format 43; original file preserved".into());
-    }
-    if save.world.rules == 41 && save.schema != 42 {
-        return Err(
-            "Bilateral agreements require snapshot format 42; original file preserved".into(),
-        );
-    }
-    if save.world.rules == 40 && save.schema != 41 {
-        return Err("Private payroll requires snapshot format 41; original file preserved".into());
-    }
-    if save.world.rules == 39 && save.schema != 40 {
-        return Err(
-            "Private equipment requires snapshot format 40; original file preserved".into(),
-        );
     }
     if save.world.rules == 38 && save.schema != 39 {
         return Err("Business finance requires snapshot format 39; original file preserved".into());

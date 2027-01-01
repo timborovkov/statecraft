@@ -8,10 +8,6 @@ Detailed controls, campaign variants, terminal commands, save formats and modell
 
 After the first settlement, **Households & needs → Income distribution · cohort means** opens a Lorenz curve of realized disposable income. Hover over a marked cohort boundary to inspect cumulative population and income, or read the same figures below the chart. It uses the existing population-weighted group-mean Gini and excludes inequality within each cohort. These daily simulated flows are not a national household survey or a wealth distribution. Terminal `households` also lists the cumulative shares. No campaign rules, default pack or save format change.
 
-For the fictional diplomacy exercise, launch `cargo run -p desktop --locked -- --content data/synthetic-bilateral-agreements-test.json`. **Diplomacy & agreements** supports offers, counteroffers, signatures, separate domestic ratifications, activation, expiry and termination notice. Review an order before explicitly submitting it; administration is paid immediately and retained. Unaccepted negotiations stay private, and signed pacts have a public inspector. This exercise records non-aggression promises and has no military actions. It uses optional rules 41 / snapshot 42.
-
-The terminal equivalent is `cargo run -p headless --locked -- --content data/synthetic-bilateral-agreements-test.json --seed 17 --interactive`. Use `treaties`, `pact-preview offer BOR 180 30`, `pact-offer BOR 180 30`, and `pact-ratify ID REVISION` after both signatures. `help` lists counteroffer, rejection, withdrawal and notice commands. Dates and approval remain conditional on each government's authority and response. The [slice contract](bilateral-agreement-slice.md) records the exact boundaries and unfinished wider diplomacy scope.
-
 Launch the native desktop game:
 
 ```sh
@@ -227,22 +223,6 @@ These are attributed modeled earnings, not historical firm statements. Actual pr
 Launch with `--content data/initial-2000-business-finance.json`. This rules-38/snapshot-39 pack reviews payouts every 30 elapsed days using up to 25% of positive retained modeled earnings at the previous completed day. Businesses also retain both their trailing 30-day payment buffer and cash received for unfinished policy-contract capital. Treasury’s household-owned business panel and terminal `business-ownership [COUNTRY]` explain the earnings checkpoint, protected advances and available cash. Existing ownership, ordinary withholding and private-report permissions apply.
 
 Corporate-policy assumptions are authored. Investment, private fixed assets, corporate taxes and formal insolvency remain unfinished; a liquidity buffer alone does not establish insolvency.
-
-### Private equipment investment
-
-Launch with `--content data/initial-2000-private-investment.json`. This attributed rules-39/snapshot-40 variant retains all finance systems and adds cash-funded private equipment. Businesses autonomously review actual import expense every 30 elapsed days. Expected avoided imports must justify the equipment price within the configured payback period, and the purchase must fit both prior retained earnings and cash remaining after recent payments and unfinished client advances. Government has no private investment order.
-
-**Treasury & accounts → Private equipment & investment** and terminal `private-investment [COUNTRY]` explain the decision, conditional savings, protected cash, paid receipts, installation dates and finite service lives. Equipment installs before it operates; paid civilian factor readiness, shocks and storage still constrain its additional food or energy output. Acquisitions are capital outlays; straight-line depreciation enters expenses and net fixed assets reconcile earnings to cash. Public assets, materials and trade quotas stay separate. Opening private equipment is explicitly zero, and opening civilian ownership remains unspecified. These are authored equipment-market assumptions, not historical private balance sheets. Private credit, taxes, payroll liabilities, mergers and formal insolvency remain unfinished. Earlier content and saved hashes are preserved; the recommended starter remains rules 38/snapshot 39.
-
-Equipment quotes round down to whole game-credit millions with a minimum of 1m. Depreciation uses whole elapsed days since commissioning, with no elapsed charge on that date and full acquisition cost by retirement.
-
-### Private employment and payroll
-
-Launch either client with `--content data/initial-2000-private-payroll.json`. This optional rules-40/snapshot-41 campaign adds authored private employment contracts, daily wage bills, actual payments and persistent unpaid wage claims to the equipment variant.
-
-**Treasury & accounts → Private employment & payroll** and terminal `private-payroll [COUNTRY]` separate contractual wages from other private factor income. A wage claim is a business liability and household receivable; it becomes spendable household cash only when paid. Claims in an empty cohort remain recorded pending future estate/inheritance rules. The five-year arrears target covers government obligations; private wage claims are reported separately. Actual payments use ordinary withholding and the cash ledger. Claims reduce modeled business earnings and protect cash before dividends and equipment purchases. Paying older wages does not fund current production or create another inventory cost.
-
-Private positions use attributed shares of the existing working-age population and stay bounded by opening contracts and available residents. Public positions remain a separate service-funding estimate within the same population partition. Employment is not inferred from the private wage payment ratio in this variant. Recruitment, dismissals, wage bargaining, individual contracts, private credit, corporate taxes and formal insolvency remain unfinished. These are authored scenarios, not historical labor-force or salary data.
 
 ## Global reference map
 

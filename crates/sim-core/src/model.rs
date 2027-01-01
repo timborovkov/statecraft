@@ -141,10 +141,6 @@ pub struct Observation {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Country {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub private_payroll: Option<crate::PrivatePayrollState>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub private_investment: Option<crate::PrivateInvestmentState>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub business_costs: Option<crate::BusinessCostBook>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub business: Option<crate::BusinessSector>,
@@ -247,9 +243,6 @@ impl Country {
 pub enum Action {
     Strategy {
         action: StrategyAction,
-    },
-    Diplomacy {
-        action: TreatyAction,
     },
     OrderIndustrialTrade {
         good: GoodId,
@@ -442,8 +435,6 @@ pub struct World {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub strategy: Option<crate::Shared<crate::StrategyState>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub diplomacy: Option<crate::DiplomacyState>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub production: Option<crate::Shared<crate::NationalProduction>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub demographics: Option<crate::Shared<crate::DemographyState>>,
@@ -535,25 +526,10 @@ impl World {
                 (
                     d.id.clone(),
                     Country {
-                        private_payroll: None,
-                        private_investment: content
-                            .private_investment
+                        business_costs: content
+                            .business_costs
                             .as_ref()
-                            .map(|_| PrivateInvestmentState::opening(start_day)),
-                        business_costs: content.business_costs.as_ref().map(|_| BusinessCostBook {
-                            day_opening: BusinessProfitTotals {
-                                payroll_obligations: content
-                                    .private_payroll
-                                    .as_ref()
-                                    .map(|_| Money(0)),
-                                private_capital: content
-                                    .private_investment
-                                    .as_ref()
-                                    .map(|_| PrivateCapitalTotals::default()),
-                                ..BusinessProfitTotals::default()
-                            },
-                            ..BusinessCostBook::default()
-                        }),
+                            .map(|_| BusinessCostBook::default()),
                         business: content
                             .businesses
                             .as_ref()
@@ -701,10 +677,6 @@ impl World {
             .collect();
         let mut world = Self {
             strategy: crate::StrategyState::opening(content).map(crate::Shared::new),
-            diplomacy: content
-                .diplomacy
-                .as_ref()
-                .map(|_| crate::DiplomacyState::default()),
             production: None,
             demographics: None,
             rules: content.rules,
@@ -733,7 +705,6 @@ impl World {
         world.seed_demographics(content)?;
         world.seed_population(content)?;
         world.open_economy();
-        world.seed_private_payroll(content)?;
         world.seed_production(content)?;
         world.seed_executive_identities(content)?;
         world.open_routes(content);
@@ -907,10 +878,7 @@ impl World {
             return Err("Rules or content pack mismatch".into());
         }
         self.validate_strategy(content)?;
-        self.validate_treaties(content)?;
         self.validate_business_costs(content)?;
-        self.validate_private_investment(content)?;
-        self.validate_private_payroll(content)?;
         let start_day = content.start_day()?;
         if self.day.units() < (start_day).units()
             || self.day.units() > MAX_DAY
@@ -931,9 +899,6 @@ impl World {
             let command = &entry.command;
             let valid_action = match &command.action {
                 Action::Strategy { .. } => content.strategy.is_some(),
-                Action::Diplomacy { action } => {
-                    self.valid_treaty_command_shape(content, &command.issuer, action)
-                }
                 Action::OrderIndustrialTrade { good, quantity, .. } => {
                     content
                         .industrial_trade

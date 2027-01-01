@@ -220,12 +220,6 @@ Each sector receives one policy and a positive country-specific increment, deriv
 
 Each level owes 10 basis points of opening annual GDP per 365 days, with an exact denominator-bearing fractional calculation. Whole dues transfer Treasury cash to Firms through the existing maintenance/arrears settlement; fractional claims are not spendable money. Each installed level also needs one country-specific maintenance input unit daily. Frozen forecasts retain their GDP/rate/levels/carry assumptions and sum interval upkeep before rounding; they do not multiply a rounded daily installment. Operating history independently reconstructs asset levels, changes, eligible production days and cumulative fractional claims. Private product markets, endogenous labor, investment profitability, depreciation and closures remain unfinished.
 
-## Private productive equipment variant
-
-The [private investment roster](initial-2000-private-investment.json) and [fictional exercise](synthetic-private-investment-test.json) use rules/content 39 and snapshot 40. They add explicit corporate equipment assumptions, including zero opening private equipment. Each cash-paid external lot is a private productive asset distinct from public auxiliary goods; the authored supplier can deliver at most one lot per country at each 30-day review. Installation, capacity contribution, paid-factor readiness, lifetime, depreciation, payback and active-lot limits are defined in content. No historical ownership conversion, extra payroll, residents, jobs or GDP is claimed.
-
-The optional [private payroll campaign](initial-2000-private-payroll.json) and [fictional exercise](synthetic-private-payroll-test.json) add rules/content 40 and snapshot 41. Private employment shares and wage bills are authored, with stable country/cohort contracts and explicit unpaid claims. Public service employment remains a funding estimate. These definitions do not claim historical employment coverage, individual contracts, recruitment or formal insolvency.
-
 ## Grand-strategy campaign
 
 [initial-2000-grand-strategy.json](initial-2000-grand-strategy.json) (content/rules 42, snapshot 43) extends the business-finance starter with 15 strategic powers, 159 smaller states in 12 regions, opening relations, agendas and decision events. All added numbers are authored gameplay values, not observations. Dated events use well-known occasions as prompts only.

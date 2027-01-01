@@ -187,19 +187,13 @@ impl World {
                 let external = matches!(origin, CommandOrigin::Player | CommandOrigin::Developer);
                 if external {
                     world.validate_business_costs(content)?;
-                    world.validate_private_investment(content)?;
-                    world.validate_private_payroll(content)?;
                     if content.business_finance.is_some() {
                         world.validate_business_accounts(content)?;
                     }
                 }
-                world.validate_treaties(content)?;
                 world.apply_inner(content, command, origin)?;
-                world.validate_treaties(content)?;
                 if external {
                     world.validate_business_costs(content)?;
-                    world.validate_private_investment(content)?;
-                    world.validate_private_payroll(content)?;
                     if content.business_finance.is_some() {
                         world.validate_business_accounts(content)?;
                     }
@@ -278,9 +272,6 @@ impl World {
             .copied();
         match &command.action {
             Action::Strategy { action } => self.apply_strategy(content, &id, action)?,
-            Action::Diplomacy { action } => {
-                self.apply_treaty_action(content, &id, command.id, action)?
-            }
             Action::OrderIndustrialTrade {
                 good,
                 direction,
@@ -550,9 +541,6 @@ impl World {
         self.validate_business_accounts(content)?;
         self.validate_consumption(content)?;
         self.validate_business_costs(content)?;
-        self.validate_private_investment(content)?;
-        self.validate_private_payroll(content)?;
-        self.validate_treaties(content)?;
         if content.rules >= 33 {
             self.validate_industry(content)?;
         }
@@ -620,7 +608,6 @@ impl World {
                 .day
                 .checked_add(DaySpan::new(1))
                 .ok_or("Campaign clock overflow")?;
-            self.date_private_equipment();
             if content.demographics.is_some() {
                 for id in &ids {
                     self.review_budget(content, id);
@@ -628,7 +615,6 @@ impl World {
                 self.bury_nuclear_dead();
                 self.step_demographics(content)?;
             }
-            self.review_treaties(content)?;
             for id in &ids {
                 // Fiscal-plan campaigns close the prior calendar year before any
                 // January decisions, delivery payments or recurring settlement.
@@ -666,7 +652,6 @@ impl World {
                 if content.production.is_some() {
                     self.complete_projects(content, id, true)?;
                 }
-                self.review_private_investment(content, id)?;
                 self.evaluate_commitments(id);
                 self.evaluate_undertakings(content, id);
                 if content.fiscal_plans.is_none() {
@@ -704,14 +689,9 @@ impl World {
                 }
             }
             self.step_strategy(content)?;
-            self.lapse_treaty_sponsorship()?;
-            self.treaty_ai_turn(content)?;
-            self.validate_treaties(content)?;
             self.validate_business_accounts(content)?;
             self.validate_consumption(content)?;
             self.validate_business_costs(content)?;
-            self.validate_private_investment(content)?;
-            self.validate_private_payroll(content)?;
             self.ledger
                 .retain(|e| e.day.units() + 30 >= self.day.units());
             if self.day.units() >= (review_day).units() && !self.milestone_reported {
@@ -954,12 +934,7 @@ impl World {
         } else {
             energy_capacity_basis
         })
-        .scaled(
-            i64::from(
-                (maintained_energy + c.private_capacity(content, GoodKind::Energy) - shock).max(0),
-            ),
-            100,
-        )
+        .scaled(i64::from((maintained_energy - shock).max(0)), 100)
         .expect("bounded capacity")
         .min(
             energy_capacity_basis
@@ -975,12 +950,7 @@ impl World {
         } else {
             food_capacity_basis
         })
-        .scaled(
-            i64::from(
-                (maintained_food + c.private_capacity(content, GoodKind::Food) - shock).max(0),
-            ),
-            100,
-        )
+        .scaled(i64::from((maintained_food - shock).max(0)), 100)
         .expect("bounded capacity")
         .scaled(1000 - self.harvest_lost(id), 1000)
         .expect("a share of the harvest")
@@ -1091,20 +1061,13 @@ impl World {
             "Service exports: external demand capped at 15% of realized output",
         );
         let income_weights = self.demographic_income_weights(content, id);
-        let (wages, current_factors) = if content.private_payroll.is_some() {
-            let (paid, current) =
-                self.settle_private_payroll(content, id, Money(output), &income_weights)?;
-            (paid.0, current.0)
-        } else {
-            let paid = self.pay_income(
-                id,
-                Firms,
-                output * 70 / 100,
-                &income_weights,
-                "Private household income",
-            );
-            (paid, paid)
-        };
+        let wages = self.pay_income(
+            id,
+            Firms,
+            output * 70 / 100,
+            &income_weights,
+            "Private household income",
+        );
         self.distribute_business_cash(content, id)?;
         let c = &self.countries[id];
         let standard_rate = c.tax;
@@ -1354,9 +1317,6 @@ impl World {
             .as_ref()
             .map(|_| crate::households::initial_households(d, Money(0)));
         for (index, (h, definition)) in c.households.iter_mut().zip(&d.households).enumerate() {
-            if content.private_payroll.is_some() {
-                continue;
-            }
             let (paid, planned) = if h.id == "public" {
                 (
                     wages * definition.income_share / 100 + service_pay,
@@ -1373,12 +1333,11 @@ impl World {
                 h.working_age.0 * 90 / 100 * paid as u64 / planned.max(1) as u64
             };
         }
-        self.private_employment_counts(content, id, Money(services_due), Money(service_pay));
         let service_input_percent = self.settle_production(
             content,
             id,
             ProductionFunding {
-                private_income_paid: Money(current_factors),
+                private_income_paid: Money(wages),
                 service_due: Money(services_due),
                 service_paid: Money(service_pay),
                 maintenance_due: Money(maintenance_due),

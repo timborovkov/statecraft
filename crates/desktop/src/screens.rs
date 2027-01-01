@@ -1678,8 +1678,6 @@ impl GameApp {
         // The accounts of firms and markets stand still once the economy keeps its own.
         if older {
             heading(ui, "Businesses, industry & markets");
-            private_payroll::show(ui, &self.content, w, &self.selected);
-            private_investment::show(ui, &self.content, w, &self.selected);
             business_costs::show(ui, &self.content, w, &self.selected);
             business_statement::show(ui, &self.content, w, &self.selected);
             let trade = industrial_trade::show(ui, &self.content, w, &self.selected);

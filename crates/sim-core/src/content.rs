@@ -177,12 +177,6 @@ thread_local! {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Content {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub diplomacy: Option<crate::DiplomacyDefinition>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub private_payroll: Option<crate::PrivatePayrollDefinition>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub private_investment: Option<crate::PrivateInvestmentDefinition>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub business_finance: Option<crate::BusinessFinanceDefinition>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub business_costs: Option<crate::BusinessCostDefinition>,
@@ -311,16 +305,6 @@ impl Content {
     pub fn businesses_bundled() -> Result<Self, String> {
         Self::from_json(include_str!("../../../data/initial-2000-businesses.json"))
     }
-    pub fn private_payroll_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-private-payroll.json"
-        ))
-    }
-    pub fn private_investment_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/initial-2000-private-investment.json"
-        ))
-    }
     pub fn business_finance_bundled() -> Result<Self, String> {
         Self::from_json(include_str!(
             "../../../data/initial-2000-business-finance.json"
@@ -372,18 +356,12 @@ impl Content {
             "../../../data/initial-2000-statistical-history.json"
         ))
     }
-    pub fn diplomacy_bundled() -> Result<Self, String> {
-        Self::from_json(include_str!(
-            "../../../data/synthetic-bilateral-agreements-test.json"
-        ))
-    }
     pub fn bundled_for_hash(hash: u64) -> Result<Self, String> {
         // Almost every save is of the world that players get.
         for factory in [
             Self::grand_strategy_world as fn() -> Result<Self, String>,
             Self::grand_strategy_bundled,
             Self::bundled,
-            Self::diplomacy_bundled,
             Self::statistical_history_bundled,
             Self::demographic_bundled,
             Self::social_memberships_bundled,
@@ -393,8 +371,6 @@ impl Content {
             Self::industrial_trade_bundled,
             Self::businesses_bundled,
             Self::consumption_bundled,
-            Self::private_investment_bundled,
-            Self::private_payroll_bundled,
             Self::business_finance_bundled,
             Self::business_costs_bundled,
         ] {
@@ -413,8 +389,11 @@ impl Content {
     pub fn from_json(json: &str) -> Result<Self, String> {
         let header: serde_json::Value =
             serde_json::from_str(json).map_err(|e| format!("Content JSON: {e}"))?;
-        if !matches!(header.get("schema").and_then(|v| v.as_u64()), Some(2..=42)) {
-            return Err("Unsupported content schema: expected version 2 through 41".into());
+        if !matches!(
+            header.get("schema").and_then(|v| v.as_u64()),
+            Some(2..=38 | 42)
+        ) {
+            return Err("Unsupported content schema: expected version 2 through 38, or 42".into());
         }
         let mut content: Self =
             serde_json::from_str(json).map_err(|e| format!("Content JSON: {e}"))?;
@@ -513,7 +492,7 @@ impl Content {
             .map_err(|_| "Bookmark must permit a five-year review no later than 2100-01-01".into())
     }
     pub fn validate(&self) -> Result<(), String> {
-        if !matches!(self.schema, 2..=42) || self.countries.is_empty() {
+        if !matches!(self.schema, 2..=38 | 42) || self.countries.is_empty() {
             return Err("Unsupported content schema, bookmark or empty roster".into());
         }
         self.start_day()?;
@@ -527,17 +506,12 @@ impl Content {
             (5..=42, Some(markets), Some(finance), Some(constitutions)) if self.schema == self.rules => {
                 markets.validate(self)?; finance.validate(self)?; constitutions.validate(self)?;
             }
-            _ => return Err("Supported rules/content definitions are 2 (fixed prices), 3 (markets), 4 (financing authority), 5 (constitutional transitions), 6 (commitment lifecycle), 7 (ministerial appointments), 8 (electoral authorities), 9 (subnational mandates), 10 (territorial reforms), 11 (delivery undertakings), 12 (fiscal plans), 13 (private-income bands), 14 (national fiscal AI), 15 (dated loan principal), 16 (temporary cash retention), 17 (carried daily interest), 18 (dated technology eligibility), 19 (bookmark sovereignty references), 20 (party policy preferences), 21 (national commodity reserves), 22 (stable event references), 23 (linked programme outcomes), 24 (stable political selection), 25 (archived review statistics), 26 (statutory authority), 27 (live executive identities), 28 (governing institutions), 29 (demographic balances), 30 (overlapping social memberships), 31 (auxiliary infrastructure production), 32 (paid industrial capacity), 33 (public industry retirement), 34 (paid auxiliary trade), 35 (household-owned aggregate enterprises), 36 (delivery-based household settlement), 37 (business production costs), 38 (earnings-protected payouts), 39 (private productive equipment), 40 (private payroll obligations), 41 (bilateral agreements), and 42 (grand strategy)".into()),
+            _ => return Err("Supported rules/content definitions are 2 (fixed prices), 3 (markets), 4 (financing authority), 5 (constitutional transitions), 6 (commitment lifecycle), 7 (ministerial appointments), 8 (electoral authorities), 9 (subnational mandates), 10 (territorial reforms), 11 (delivery undertakings), 12 (fiscal plans), 13 (private-income bands), 14 (national fiscal AI), 15 (dated loan principal), 16 (temporary cash retention), 17 (carried daily interest), 18 (dated technology eligibility), 19 (bookmark sovereignty references), 20 (party policy preferences), 21 (national commodity reserves), 22 (stable event references), 23 (linked programme outcomes), 24 (stable political selection), 25 (archived review statistics), 26 (statutory authority), 27 (live executive identities), 28 (governing institutions), 29 (demographic balances), 30 (overlapping social memberships), 31 (auxiliary infrastructure production), 32 (paid industrial capacity), 33 (public industry retirement), 34 (paid auxiliary trade), 35 (household-owned aggregate enterprises), 36 (delivery-based household settlement), 37 (business production costs), 38 (earnings-protected payouts), and 42 (grand strategy)".into()),
         }
         match (&self.strategy, self.rules) {
             (Some(definition), 42) => definition.validate(self)?,
-            (None, 2..=41) => {}
+            (None, 2..=38) => {}
             _ => return Err("Grand strategy requires its rules-42 definitions".into()),
-        }
-        match (&self.diplomacy, self.rules) {
-            (Some(definition), 41) => definition.validate(self)?,
-            (None, 2..=40 | 42) => {}
-            _ => return Err("Bilateral agreements require their rules-41 definitions".into()),
         }
         match (&self.production, self.rules) {
             (Some(definition), 31..=42) => definition.validate(self)?,
@@ -548,16 +522,6 @@ impl Content {
             (Some(definition), 32..=42) => definition.validate(self)?,
             (None, 2..=31) => {}
             _ => return Err("Industrial investment requires rules/content 32 or later".into()),
-        }
-        match (&self.private_payroll, self.rules) {
-            (Some(d), 40..=42) => d.validate(self)?,
-            (None, 2..=39 | 42) => {}
-            _ => return Err("Private payroll requires rules/content 40".into()),
-        }
-        match (&self.private_investment, self.rules) {
-            (Some(d), 39..=42) => d.validate(self)?,
-            (None, 2..=38 | 42) => {}
-            _ => return Err("Private equipment requires rules/content 39 or 40".into()),
         }
         match (&self.business_finance, self.rules) {
             (Some(d), 38..=42) => d.validate(self)?,

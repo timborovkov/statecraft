@@ -1,4 +1,3 @@
-mod diplomacy;
 mod strategy;
 use sim_core::{persistence, *};
 use std::{
@@ -26,16 +25,6 @@ fn print_event(event: &Event) {
     }
     if let Some(EventContext::Commitment { request, stage }) = event.context {
         println!("Programme #{request} · recorded stage {stage:?} · inspect: commitment {request}");
-    }
-    if let Some(EventContext::Treaty {
-        agreement,
-        milestone,
-    }) = event.context
-    {
-        println!(
-            "Pact #{} · milestone {} · inspect: treaties",
-            agreement.0, milestone.0
-        );
     }
 }
 
@@ -184,13 +173,12 @@ fn play(
                 "quit" | "exit" => return Ok(()),
                 "help" => {
                     println!(
-                        "private-payroll [COUNTRY] | private-investment [COUNTRY] | consumption [COUNTRY] | business-profit [COUNTRY] | business-ownership [COUNTRY] | business-statement DAYS [COUNTRY] (1..30 days)\nindustrial-trade [COUNTRY] | preview-industrial-trade import|export GOOD UNITS | order-industrial-trade import|export GOOD UNITS | cancel-industrial-trade ID\nproduction [COUNTRY] | social-groups [COUNTRY [GROUP...]] | population [COUNTRY] | institutions | command-context ID | executive | laws | plan-laws POLICY VALUE | preview-law ID | propose-law ID | withdraw-law BILL\nreserves | preview-reserve energy|food DAYS | procure-reserve energy|food DAYS | cancel-reserve ID\nstatus | countries | policies | party-preferences [COUNTRY] | party-alignment | sovereignty [COUNTRY] | technologies [POLICY] | preview POLICY VALUE | plan-policy POLICY VALUE | enact POLICY VALUE\nadvance DAYS (max 3660) | until YYYY-MM-DD | next | borrow MILLIONS | repay MILLIONS\nincome-tax-bands | income-tax-report | preview-income-tax STANDARD_RATE\nfiscal-plans | preview-budget YEAR TAX SERVICES WELFARE | propose-budget YEAR TAX SERVICES WELFARE | withdraw-budget ID\nundertaking-templates | undertakings | preview-undertaking TEMPLATE [PROJECT] | declare-undertaking TEMPLATE [PROJECT] | withdraw-undertaking ID\nterritory | preview-territory FORM lawful|contested | reform-territory FORM lawful|contested | withdraw-territory ID | preview-requisition REGION MILLIONS | requisition REGION MILLIONS\nregions | preview-region-grant REGION BOOST DAYS | region-grant REGION BOOST DAYS | preview-region-services REGION LEVEL | region-services REGION LEVEL | cancel-region ID\nelections | preview-election | request-election | withdraw-election ID\ncabinet | appoint OFFICE PERSON | preview-appointment OFFICE PERSON | dismiss OFFICE | preview-dismissal OFFICE | cancel-appointment ID\nconstitutions | preview-constitution FORM lawful|contested | reconstitute FORM lawful|contested | withdraw-constitution ID\ncommitment ID | commitments | amend ID LEVEL | preview-amend ID LEVEL | withdraw ID | preview-withdraw ID\ncash-retention | preview-retention MILLIONS DAYS | retain-cash MILLIONS DAYS | release-cash ID\nfinance | outlook [DAYS] | preview-loan MILLIONS | emergency-borrow MILLIONS | cancel-loan ID\nhouseholds | budget | data | public-report COUNTRY | events [COUNTRY] | event COUNTRY#NUMBER | ledger | history | parties | save PATH | load PATH | replay | quit\nObjective at five years: energy/food ≥90%, approval ≥50%, no arrears, debt ≤opening GDP."
+                        "consumption [COUNTRY] | business-profit [COUNTRY] | business-ownership [COUNTRY] | business-statement DAYS [COUNTRY] (1..30 days)\nindustrial-trade [COUNTRY] | preview-industrial-trade import|export GOOD UNITS | order-industrial-trade import|export GOOD UNITS | cancel-industrial-trade ID\nproduction [COUNTRY] | social-groups [COUNTRY [GROUP...]] | population [COUNTRY] | institutions | command-context ID | executive | laws | plan-laws POLICY VALUE | preview-law ID | propose-law ID | withdraw-law BILL\nreserves | preview-reserve energy|food DAYS | procure-reserve energy|food DAYS | cancel-reserve ID\nstatus | countries | policies | party-preferences [COUNTRY] | party-alignment | sovereignty [COUNTRY] | technologies [POLICY] | preview POLICY VALUE | plan-policy POLICY VALUE | enact POLICY VALUE\nadvance DAYS (max 3660) | until YYYY-MM-DD | next | borrow MILLIONS | repay MILLIONS\nincome-tax-bands | income-tax-report | preview-income-tax STANDARD_RATE\nfiscal-plans | preview-budget YEAR TAX SERVICES WELFARE | propose-budget YEAR TAX SERVICES WELFARE | withdraw-budget ID\nundertaking-templates | undertakings | preview-undertaking TEMPLATE [PROJECT] | declare-undertaking TEMPLATE [PROJECT] | withdraw-undertaking ID\nterritory | preview-territory FORM lawful|contested | reform-territory FORM lawful|contested | withdraw-territory ID | preview-requisition REGION MILLIONS | requisition REGION MILLIONS\nregions | preview-region-grant REGION BOOST DAYS | region-grant REGION BOOST DAYS | preview-region-services REGION LEVEL | region-services REGION LEVEL | cancel-region ID\nelections | preview-election | request-election | withdraw-election ID\ncabinet | appoint OFFICE PERSON | preview-appointment OFFICE PERSON | dismiss OFFICE | preview-dismissal OFFICE | cancel-appointment ID\nconstitutions | preview-constitution FORM lawful|contested | reconstitute FORM lawful|contested | withdraw-constitution ID\ncommitment ID | commitments | amend ID LEVEL | preview-amend ID LEVEL | withdraw ID | preview-withdraw ID\ncash-retention | preview-retention MILLIONS DAYS | retain-cash MILLIONS DAYS | release-cash ID\nfinance | outlook [DAYS] | preview-loan MILLIONS | emergency-borrow MILLIONS | cancel-loan ID\nhouseholds | budget | data | public-report COUNTRY | events [COUNTRY] | event COUNTRY#NUMBER | ledger | history | parties | save PATH | load PATH | replay | quit\nObjective at five years: energy/food ≥90%, approval ≥50%, no arrears, debt ≤opening GDP."
                     );
                     if world.event_sequences.is_some() {println!("event COUNTRY#NUMBER · inspect one of your government's retained entries; references belong to this campaign. Accepted command replies identify their immediate outcome entries.");}
                     if content.finance.as_ref().is_some_and(|rules|rules.maturity_days.is_some()) {
                         println!("The five-year objective also requires zero overdue loan principal; inspect finance for contractual dates.");
                     }
-                    println!("Diplomacy: treaties [COUNTRY] | pact-preview offer|counter|sign|ratify|reject|withdraw|notice ... | pact-offer COUNTRY DURATION_DAYS NOTICE_DAYS | pact-counter ID REVISION DURATION_DAYS NOTICE_DAYS | pact-sign|pact-ratify|pact-reject|pact-withdraw|pact-notice ID REVISION");
                     println!("Grand strategy: strategy | rank | quote JSON | order JSON, for example order {{\"start_agenda\":{{\"agenda\":\"open_government\"}}}} or {{\"focus\":{{\"queue\":{{\"focus\":\"civil_service\"}}}}}}; also pause, abandon, claim and answer\ncheat help | cheat COMMAND, for example cheat money 50");
                     if developer {
                         println!(
@@ -345,7 +333,6 @@ fn play(
                         "Developer edit accepted. Campaign permanently marked developer-modified."
                     );
                 }
-                "treaties" | "pact-preview" | "pact-offer" | "pact-counter" | "pact-sign" | "pact-ratify" | "pact-reject" | "pact-withdraw" | "pact-notice" => diplomacy::handle(world, content, &words)?,
                 "status" => status(world, content),
                 "countries" => {
                     for d in &content.countries {
@@ -1362,14 +1349,6 @@ fn play(
                             o.needs
                         );
                     }
-                }
-                "private-payroll" => {
-                    let id=CountryId(words.get(1).map_or(world.player.0.as_str(),|v|*v).to_string());
-                    println!("{}",serde_json::to_string_pretty(&world.private_payroll_report(content,Viewer::Government(world.player.clone()),&id)?).map_err(|e|e.to_string())?);
-                }
-                "private-investment" => {
-                    let id=CountryId(words.get(1).map_or(world.player.0.as_str(),|v|*v).to_string());
-                    println!("{}",serde_json::to_string_pretty(&world.private_investment_report(content,Viewer::Government(world.player.clone()),&id)?).map_err(|e|e.to_string())?);
                 }
                 "business-profit" => {
                     let id=CountryId(words.get(1).map_or(world.player.0.as_str(),|v|*v).to_string());

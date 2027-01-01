@@ -3,7 +3,6 @@
 mod action_durations;
 mod ai_inspection;
 mod annual_gdp;
-mod bilateral_agreements;
 mod bookmarks;
 mod business_costs;
 mod business_finance;
@@ -56,8 +55,6 @@ mod pinned_world;
 mod policy_funding_plan;
 mod population_estimates;
 mod population_units;
-mod private_investment;
-mod private_payroll;
 mod production_campaigns;
 mod production_invariants;
 mod project_events;

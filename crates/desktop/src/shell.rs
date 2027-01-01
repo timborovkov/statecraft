@@ -1540,16 +1540,6 @@ impl GameApp {
                     .show(ui, &self.content, self.world.as_ref(), &mut self.selected);
             }
             Tab::Politics => self.politics(ui),
-            Tab::Diplomacy if self.content.strategy.is_none() => {
-                if let Some(action) = self.diplomacy_panel.show(
-                    ui,
-                    &self.content,
-                    self.world.as_ref(),
-                    &self.selected,
-                ) {
-                    self.issue(action);
-                }
-            }
             Tab::Standing
             | Tab::Agendas
             | Tab::Diplomacy
