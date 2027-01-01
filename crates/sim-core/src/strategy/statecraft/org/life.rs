@@ -65,6 +65,7 @@ impl World {
         }
         let shortfall = self.org_oil_shortfall(content);
         self.st_mut().industry.oil_cut = shortfall;
+        self.drop_needless_pacts();
     }
     /// Rotating chairs pass on in alphabetical order, elected ones to the best placed.
     fn org_next_chair(&mut self, content: &Content, o: &Organisation) {
@@ -194,7 +195,8 @@ impl World {
         parts
     }
     /// Members of a defence treaty or of the European Union have already promised not to
-    /// fight each other, so an older non-aggression pact between them lapses.
+    /// fight each other, so an older non-aggression pact between them lapses on the day
+    /// that one of them joins.
     fn drop_needless_pacts(&mut self) {
         let held = |r: &Relation| r.pacts.contains(&Pact::Nonaggression);
         let orgs = &self.sc().orgs;
@@ -209,7 +211,6 @@ impl World {
     }
     pub(in super::super) fn org_monthly(&mut self, content: &Content) {
         self.org_follow_federations();
-        self.drop_needless_pacts();
         let mut fallen = vec![];
         for o in self.sc().orgs.list.clone() {
             // States that no longer exist lose their seat.
@@ -247,6 +248,8 @@ impl World {
         }
         self.org_tendencies(content);
         self.org_small_states(content);
+        // Talks that end today make new members after the daily look.
+        self.drop_needless_pacts();
     }
     /// How fast entry talks move, in percent of an ordinary pace, with reasons.
     pub fn org_talk_pace(
@@ -688,4 +691,46 @@ pub(super) fn theme_year(day: CampaignDay) -> i32 {
         .next()
         .and_then(|y| y.parse().ok())
         .unwrap_or(2000)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Whoever joins has promised the same thing twice until the older pact lapses.
+    #[test]
+    fn a_new_member_needs_no_pact_with_the_others() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let player = content.countries[0].id.clone();
+        let w = World::new(&content, player, 1).unwrap();
+        let (mut joined, mut lapsed) = (0, 0);
+        for org in w.sc().orgs.list.iter().map(|o| o.id) {
+            for new in w.countries.keys() {
+                let mut w = w.clone();
+                let doubled = |w: &World| {
+                    let orgs = &w.sc().orgs;
+                    let held = |r: &&Relation| r.pacts.contains(&Pact::Nonaggression);
+                    (w.st().relations.iter().filter(held))
+                        .filter(|r| orgs.pledged(&r.a.0, &r.b.0).is_some())
+                        .count()
+                };
+                for other in w.countries.keys().filter(|c| *c != new) {
+                    if w.sc().orgs.pledged(&new.0, &other.0).is_none() {
+                        w.strategy
+                            .as_mut()
+                            .unwrap()
+                            .relation_mut(new, other)
+                            .pacts
+                            .push(Pact::Nonaggression);
+                    }
+                }
+                w.org_enter(&content, org, &new.0);
+                let twice = doubled(&w);
+                w.org_daily(&content);
+                assert_eq!(doubled(&w), 0, "{} in {org}", new.0);
+                joined += 1;
+                lapsed += twice;
+            }
+        }
+        assert!(joined > 0 && lapsed > 0);
+    }
 }
