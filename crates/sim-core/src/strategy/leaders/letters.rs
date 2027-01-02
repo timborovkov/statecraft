@@ -175,12 +175,15 @@ impl World {
                     t.left = keep(50);
                 }
                 1 => {
-                    t.receive = self.bps(content, who, 4).min(self.bps(content, me, 12));
+                    // The books count in millions, and even the smallest state finds one.
+                    t.receive = (self.bps(content, who, 4).min(self.bps(content, me, 12))).max(1);
                     t.left = keep(25);
                 }
                 _ => {
                     t.prestige = 2;
                     t.opinion = 5;
+                    // At home some would have liked to hear what it brought.
+                    t.approval = -1;
                 }
             }
             return t;
@@ -199,7 +202,7 @@ impl World {
                 t.left = keep(50 + grudge);
             }
             1 => {
-                t.pay = self.bps(content, me, 6).min(self.bps(content, who, 20));
+                t.pay = (self.bps(content, me, 6).min(self.bps(content, who, 20))).max(1);
                 let deal = if has(LeaderTrait::Dealmaker) { 10 } else { 0 };
                 t.left = keep(25 + grudge.max(-15) - deal);
             }
@@ -240,7 +243,10 @@ impl World {
                         "Ask for money",
                         "A debt that is paid is also a debt that is over.",
                     ),
-                    ("Ask for nothing", "You would do it again, you write."),
+                    (
+                        "Ask for nothing",
+                        "You would do it again, you write. At home some ask what it brought.",
+                    ),
                 ],
             )
         } else {
@@ -510,5 +516,56 @@ mod tests {
         let name = Some("Somebody Else".into());
         w.welcome(&content, &id("RUS"), Arrival::Election, name);
         assert!(!w.st().decisions.iter().any(|d| is_deed_letter(&d.event)));
+    }
+    /// Letters are checked like every other choice: see `strategy/tradeoffs.rs`.
+    #[test]
+    fn no_answer_to_an_old_deed_is_free_or_perfect_for_any_country() {
+        let content = Content::grand_strategy_world().unwrap();
+        let first = content.countries[0].id.clone();
+        let mut w = World::new(&content, first, 5).unwrap();
+        let all: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
+        let traits = [
+            LeaderTrait::Vengeful,
+            LeaderTrait::Forgiving,
+            LeaderTrait::Dealmaker,
+        ];
+        for (i, me) in all.iter().enumerate() {
+            w.player = me.clone();
+            let who = &all[(i * 31 + 1) % all.len()];
+            if who == me || w.leader_of(who).is_none() {
+                continue;
+            }
+            for (t, left) in traits
+                .iter()
+                .flat_map(|t| [-40, -8, -3, 3, 8, 40].map(|v| (*t, v)))
+            {
+                w.ld_mut().leaders.get_mut(who).unwrap().traits = vec![t];
+                w.sc_mut().incidents.clear();
+                let what = if left > 0 {
+                    "Came when called"
+                } else {
+                    "Refused a call to arms"
+                };
+                w.remember(me, who, what, left);
+                let d = w.deeds_remembered(who, me).remove(0);
+                let answers = ["first", "second", "third"].into_iter().enumerate();
+                let answers = answers.map(|(option, label)| {
+                    let t = w.deed_answer(&content, who, &d, option);
+                    let money = (t.receive - t.pay).signum() as i32;
+                    let result = [
+                        i32::from(t.favour),
+                        money,
+                        -t.influence,
+                        t.prestige,
+                        t.approval,
+                        t.opinion,
+                        t.left - t.was,
+                    ];
+                    (label, vec![result])
+                });
+                let here = format!("{} to {}, {left}", me.0, who.0);
+                super::super::tradeoffs::weigh(&here, answers.collect());
+            }
+        }
     }
 }

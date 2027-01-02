@@ -219,7 +219,8 @@ fn partners_bargain_with_every_playable_country() {
         world.player = me.clone();
         let nations = &mut world.strategy.as_mut().unwrap().nations;
         nations.get_mut(me).unwrap().influence = INFLUENCE_CAP;
-        // The governments that think best of this country, which is where talks begin.
+        // The governments that think best of this country, which is where talks begin. The
+        // closest friends of a well-liked leader agree without a word, so the list is long.
         let state = world.strategy.as_ref().unwrap();
         let mut near: Vec<_> = all.iter().filter(|c| *c != me).cloned().collect();
         near.sort_by_key(|c| (-state.opinion(me, c), c.clone()));
@@ -231,7 +232,7 @@ fn partners_bargain_with_every_playable_country() {
             A::Investment,
         ];
         let mut found = false;
-        'talks: for them in near.iter().take(12) {
+        'talks: for them in near.iter().take(30) {
             for (g, w) in gifts.iter().flat_map(|g| wants.iter().map(move |w| (g, w))) {
                 let d = TreatyDraft {
                     give: vec![g.clone()],

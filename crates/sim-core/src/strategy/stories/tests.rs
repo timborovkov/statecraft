@@ -385,6 +385,64 @@ fn rich(w: &mut World, id: &CountryId) {
     w.nation_mut(id).influence = 20_000;
 }
 
+/// Ministers weigh what could come of a gamble in the words of the card and quote no figure
+/// for it. Only what is certain stands on the card in numbers.
+#[test]
+fn ministers_weigh_a_gamble_in_words_and_disagree_about_it() {
+    let content = Content::grand_strategy_world().unwrap();
+    let (mut cards, mut split, mut named) = (0, 0, 0);
+    for c in content.countries.iter().step_by(12) {
+        let mut base = World::new(&content, c.id.clone(), 8).unwrap();
+        rich(&mut base, &c.id);
+        let rule = rule_of(&base.polity_of(&c.id).regime);
+        let fits = |k: &&Chain| match k.scope {
+            Scope::Nation(n) => n == c.id.0,
+            Scope::System(wanted) => wanted & rule != 0,
+            Scope::World => false,
+        };
+        for chain in chains().filter(fits) {
+            for step in chain.steps {
+                let w = on_the_desk(&content, &base, chain, step);
+                let Some(d) = w.st().decisions.first() else {
+                    continue;
+                };
+                let card = w.decision_card(&content, d).unwrap();
+                if card.options.iter().all(|o| o.odds.is_none()) {
+                    continue;
+                }
+                let advice = w.card_advice(d, &card);
+                cards += 1;
+                split += usize::from(advice.iter().any(|a| a.choice != advice[0].choice));
+                for a in &advice {
+                    let here = format!("{} {}: {}", c.id.0, card.title, a.words);
+                    // The reason is on the card: a certain consequence or a possible one.
+                    let said = a.words.replace(" will ", " could ").to_lowercase();
+                    let risks = (card.options.iter())
+                        .filter_map(|o| o.odds.as_ref())
+                        .flat_map(|o| o.estimate.good.iter().chain(&o.estimate.bad));
+                    let sure = card.options.iter().flat_map(|o| &o.tags);
+                    let on = |t: &StoryTag| {
+                        said.contains(
+                            &with_articles(&t.text)
+                                .replace(" will ", " could ")
+                                .to_lowercase(),
+                        )
+                    };
+                    let risk = risks.into_iter().any(on);
+                    // Labels and names carry no figures either, so a digit would be a chance.
+                    assert!(
+                        !risk || !a.words.contains(|c: char| c.is_ascii_digit()),
+                        "{here}"
+                    );
+                    assert!(risk || sure.into_iter().any(on), "{here}");
+                    named += usize::from(risk);
+                }
+            }
+        }
+    }
+    assert!(cards > 50 && split * 2 > cards, "{split} of {cards}");
+    assert!(named > 20, "{named} reasons from gambles");
+}
 /// A card gives reasons of its own story. What a group holds against the government for
 /// something else is not one of them.
 #[test]

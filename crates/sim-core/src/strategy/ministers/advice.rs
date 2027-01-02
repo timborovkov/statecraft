@@ -52,8 +52,9 @@ fn sum(tags: &[StoryTag], post: Post) -> i32 {
 fn worth(o: &StoryOption, m: &Minister) -> i32 {
     let mut total = sum(&o.tags, m.post) * 100;
     if let Some(odds) = &o.odds {
+        let e = &odds.estimate;
         let chance = if m.skill < SOBER { 100 } else { odds.percent };
-        total += sum(&odds.good, m.post) * chance + sum(&odds.bad, m.post) * (100 - chance);
+        total += sum(&e.good, m.post) * chance + sum(&e.bad, m.post) * (100 - chance);
     }
     total
 }
@@ -289,25 +290,27 @@ fn view(m: &Minister, card: &StoryCard) -> Option<Advice> {
     let o = &card.options[best];
     let words = if let Some(t) = strongest(&o.tags, m.post, true) {
         format!("{}: {}.", for_it(m.post), t.text)
-    } else if let Some((odds, t)) = (o.odds.as_ref())
-        .and_then(|x| Some((x, strongest(&x.good, m.post, true)?)))
+    } else if let Some((e, t)) = (o.odds.as_ref())
+        .and_then(|x| Some((&x.estimate, strongest(&x.estimate.good, m.post, true)?)))
         .filter(|_| values[best] > 0)
     {
         if m.skill < SOBER {
-            format!("{}: {}. It cannot fail.", for_it(m.post), t.text)
+            let sure = t.text.replacen(" could ", " will ", 1);
+            format!("{}: {sure}. It cannot fail.", for_it(m.post))
         } else {
+            // In the words of the card, never as a figure.
             format!(
-                "{}: {}. {}.",
+                "{}, if it works: {}. My guess: {}.",
                 for_it(m.post),
                 t.text,
-                chance_word(odds.percent)
+                e.verdict.to_lowercase()
             )
         }
     } else {
         // Nothing to gain here: they choose it to escape something else.
         let bad = &card.options[worst];
         let t = strongest(&bad.tags, m.post, false)
-            .or_else(|| strongest(&bad.odds.as_ref()?.bad, m.post, false))?;
+            .or_else(|| strongest(&bad.odds.as_ref()?.estimate.bad, m.post, false))?;
         format!("Not “{}”. {}: {}.", bad.label, against_it(m.post), t.text)
     };
     Some(speak(m, &o.label, words, stake))
@@ -380,19 +383,34 @@ mod tests {
     #[test]
     fn a_poor_minister_takes_a_chance_for_a_promise() {
         let (_, mut w) = campaign("ZAF");
+        let said = |text: &str, tone| StoryTag {
+            text: text.into(),
+            ..tag("cpu", tone)
+        };
         let mut risky = option(0, "Try", vec![]);
         risky.odds = Some(StoryOdds {
             percent: 30,
-            good: vec![tag("cpu", 10)],
-            bad: vec![tag("cpu", -10)],
-            estimate: StoryEstimate::default(),
+            estimate: StoryEstimate {
+                verdict: chance_word(30),
+                good: vec![said("research could speed up", 10)],
+                bad: vec![said("research could slow down", -10)],
+                ..StoryEstimate::default()
+            },
         });
         let (d, c) = card(vec![risky, option(1, "Leave it", vec![])]);
-        for (skill, choice) in [(80, "Leave it"), (30, "Try")] {
+        for (skill, choice, why) in [
+            (
+                80,
+                "Leave it",
+                "Not “Try”. We would lose years: research could slow down.",
+            ),
+            (30, "Try", "research will speed up. It cannot fail."),
+        ] {
             let m = &mut w.table_mut().ministers[Post::Education as usize];
             m.skill = skill;
             let list = w.card_advice(&d, &c);
             assert_eq!(list[0].choice, choice);
+            assert!(list[0].words.ends_with(why), "{}", list[0].words);
         }
     }
     #[test]

@@ -8,12 +8,16 @@ use super::*;
 use crate::strategy::politics::{Wing, invented};
 
 mod advice;
+#[cfg(test)]
+mod answers_check;
 mod cards;
 mod proposals;
 mod table;
 #[cfg(test)]
 mod tests;
 pub use advice::Advice;
+#[cfg(test)]
+pub(in crate::strategy) use answers_check::plans_of;
 pub(in crate::strategy) use cards::is_cabinet_card;
 
 simple_enum!(

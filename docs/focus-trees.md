@@ -107,7 +107,7 @@ All 175 playable countries follow the same rules. None of them names a country.
 3. **Names, texts and numbers are data.** A part speaks of a country's own provinces, neighbours and goods, and
    asks for goals that start from its own figures.
 
-138 countries have a plan made of parts from the first day. The 36 others open with a longer plan written for them.
+139 countries have a plan made of parts from the first day. The 36 others open with a longer plan written for them.
 That plan is data in the same form and stands where the parts would stand, so they begin without any. It notes
 which system of rule and which troubles it was written for. When another system of rule or another heavy trouble
 comes, the country gets the same part as everybody else.
@@ -132,7 +132,7 @@ fill the rest:
 
 So Chad plans for a landlocked cotton country with a restive region under one strong leader, Jamaica for an
 indebted island of bauxite and hotels, and Laos for forests and sewing halls under one party. In 2000 no two of the
-138 countries have the same parts.
+139 countries have the same parts.
 
 The government part changes on the day the system of rule changes. The others are looked at once a year, and
 a new one must fit clearly better, so one bad harvest changes nothing. A trouble whose work is done makes room
@@ -406,14 +406,14 @@ The parts are in `trees/parts/`, one file for each kind. `focus/choose.rs` score
 finds its names; no rule there names a country, and a new part needs a score in the same place. `focus/ground.rs`
 describes the country: from the table where it has an entry, and otherwise from its provinces, people and money
 alone, so the choice needs no entry. The tests in
-`focus/part_checks.rs` go over all 138 countries: every part is used, every promise is possible, every choice
+`focus/part_checks.rs` go over all 139 countries: every part is used, every promise is possible, every choice
 costs somebody something. `SHOW_PARTS=1 cargo test -p sim-core --lib every_country_gets_parts -- --nocapture`
 lists who has what.
 
 Waiting for later work: a country born during a campaign would get its parts on its first day, but the game does not
 make such a country playable yet ([#59](https://github.com/timborovkov/statecraft/issues/59)); know-how and national specialities as rewards ([#87](https://github.com/timborovkov/statecraft/issues/87), [#88](https://github.com/timborovkov/statecraft/issues/88)).
 
-`strategy/tradeoffs.rs` checks the focuses, letters, laws and cards that each playable country can meet
+`strategy/tradeoffs.rs` checks the focuses, letters, laws, cards and ministers' plans that each playable country can meet
 (`cargo test -p sim-core --lib tradeoffs`), cards and laws also under every system of rule it could change
 to. It takes each answer apart into who gains, who loses and what is at risk, and fails in two cases: nobody
 minds an answer, or one answer has the highest value in every one of nineteen situations, such as an empty

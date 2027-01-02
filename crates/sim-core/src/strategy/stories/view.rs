@@ -1,6 +1,7 @@
 //! What a decision card says: the same card for the pack's events and for stories.
 use super::super::views::name;
 pub use super::effects::StoryTag;
+pub(in crate::strategy) use super::estimate::spoken;
 pub use super::estimate::{StoryEstimate, chance_word};
 use super::*;
 
@@ -10,9 +11,6 @@ pub struct StoryOdds {
     /// The true chance, which decides the outcome. Cards show the estimate instead.
     pub percent: i32,
     pub estimate: StoryEstimate,
-    /// What may come of it, in words without figures. Ministers weigh it for their field.
-    pub good: Vec<StoryTag>,
-    pub bad: Vec<StoryTag>,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StoryOption {
@@ -197,8 +195,6 @@ impl World {
         Some(StoryOdds {
             percent,
             estimate: self.story_estimate(content, id, g, percent),
-            good: self.outcome_tags(content, id, g.good),
-            bad: self.outcome_tags(content, id, g.bad),
         })
     }
     /// How far the state of the country moves a gamble, and what does it.
