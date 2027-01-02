@@ -203,6 +203,9 @@ impl World {
         let player = self.player.clone();
         match action {
             StrategyAction::Politics(order) => self.politics_apply(content, id, order, &quote)?,
+            StrategyAction::Leader(order) => self.leader_apply(id, order)?,
+            StrategyAction::Cabinet(order) => self.cabinet_apply(order)?,
+            StrategyAction::Rival(order) => self.rival_apply(content, order)?,
             StrategyAction::Industry(order) => self.industry_apply(content, id, order, &quote)?,
             StrategyAction::Statecraft(order) => {
                 self.statecraft_apply(content, id, order, &quote)?
@@ -243,6 +246,7 @@ impl World {
                 );
             }
             StrategyAction::TakeOver { country } => self.take_over(content, country),
+            StrategyAction::Promise { to, goal } => self.promise_apply(content, id, to, goal)?,
             StrategyAction::Cheat(order) => self.cheat_apply(content, id, order),
             StrategyAction::StartAgenda { agenda } => {
                 let focus = agenda.clone();
@@ -582,6 +586,12 @@ impl World {
         if is_shock_card(&pending.event) {
             return self.resolve_shock(content, &pending.event, option, lapsed);
         }
+        if is_deed_letter(&pending.event) {
+            return self.resolve_deed(content, &pending.event, option, lapsed);
+        }
+        if is_cabinet_card(&pending.event) {
+            return self.resolve_cabinet(content, &pending.event, option, lapsed);
+        }
         if is_story(&pending.event) {
             return self.resolve_story(content, &pending.event, option, lapsed);
         }
@@ -604,12 +614,15 @@ impl World {
             .collect();
         let title = self.occasion_words(content, &id, event).0;
         let answer = answer_words(event, option).0;
+        let minds = self.minds_tags(content, &id, &event.id, option);
         self.apply_effects(content, &id, &effects, &title);
+        self.apply_minds(content, &id, &event.id, option, &title);
         let summary = chosen
             .effects
             .iter()
             .filter(|e| e.amount != 0)
             .map(|e| self.effect_text(content, &id, e))
+            .chain(minds.into_iter().map(|t| t.text))
             .collect::<Vec<_>>()
             .join(", ");
         self.event(
@@ -679,7 +692,7 @@ impl World {
                 );
             }
             (ProposalKind::CallToArms { war }, true) => {
-                self.call_answered(&p.from, &id, true);
+                self.call_answered(content, war, &p.from, &id, true);
                 self.nation_mut(&id).gain_prestige(5);
                 let attacking = self.called_to_attack(&p.from, war);
                 self.join_war(content, war, &id, attacking);
@@ -687,8 +700,8 @@ impl World {
             (ProposalKind::CallToArms { war }, false) if self.called_to_attack(&p.from, war) => {
                 self.refuse_to_attack(content, &p.from);
             }
-            (ProposalKind::CallToArms { .. }, false) => {
-                self.call_answered(&p.from, &id, false);
+            (ProposalKind::CallToArms { war }, false) => {
+                self.call_answered(content, war, &p.from, &id, false);
                 self.nation_mut(&id).gain_prestige(-12);
                 let state = self.st_mut();
                 let r = state.relation_mut(&id, &p.from);

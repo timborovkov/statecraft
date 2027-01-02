@@ -73,7 +73,7 @@ impl World {
                 self.end_story(id, &chain);
             } else if id != &self.player {
                 self.ai_story(content, id, &chain, &step);
-            } else if self.card_room() {
+            } else if self.story_room() {
                 self.open_story(content, &chain, &step);
             }
         }
@@ -97,7 +97,7 @@ impl World {
             || self.st().wars_of(id).any(|w| new(w.started))
     }
     /// Whether the player's desk has room for another card today.
-    pub(super) fn card_room(&self) -> bool {
+    pub(in crate::strategy) fn card_room(&self) -> bool {
         let today = self.day.units();
         let state = self.st();
         let (gap, most) = if self.story_pause(&self.player) {
@@ -111,6 +111,25 @@ impl World {
             && state.decisions.iter().all(|d| self.decision_can_wait(d))
             && shown.last().is_none_or(|d| today - d.units() >= gap)
             && shown.iter().filter(recent).count() < most
+    }
+    /// Whether the next place belongs to a story. In a quiet year the last one is kept for the
+    /// cabinet until somebody there has brought something.
+    fn story_room(&self) -> bool {
+        let today = self.day.units();
+        let shown = self.ledger(&self.player).map_or(&[][..], |l| &l.shown);
+        let recent = shown.iter().filter(|d| today - d.units() < YEAR).count();
+        self.card_room()
+            && (recent + 1 < STORY_YEARLY
+                || self.story_pause(&self.player)
+                || !self.cabinet_waits(YEAR))
+    }
+    /// Whether a card about something that happens anyway may still come: it does not keep
+    /// the distance of a story, but it takes one of the places of the year.
+    pub(in crate::strategy) fn urgent_room(&self) -> bool {
+        let today = self.day.units();
+        let shown = self.ledger(&self.player).map_or(&[][..], |l| &l.shown);
+        let recent = |d: &&CampaignDay| today - d.units() < YEAR;
+        self.st().decisions.is_empty() && shown.iter().filter(recent).count() < STORY_YEARLY
     }
     /// Every card the player is shown counts towards the pace, whoever wrote it.
     pub(in crate::strategy) fn note_card(&mut self) {
@@ -428,7 +447,7 @@ impl World {
         let own = id == &self.player;
         let card = self.story_card(content, id, chain, step);
         let echo = own || chain.scope != Scope::World;
-        let odds = c.gamble.map(|g| (g, self.story_chance(content, id, &g).0));
+        let odds = c.gamble.map(|g| (g, self.story_chance(content, id, &g)));
         let (influence, cash) = self.story_price(content, id, c);
         // An accepted order already paid its influence through the quote.
         if !own {
@@ -546,7 +565,7 @@ impl World {
                 c.rule & rule != 0 && price.0 <= influence && price.1.0 <= cash.max(0)
             })
             .max_by_key(|(i, c)| {
-                let odds = c.gamble.map(|g| self.story_chance(content, id, &g).0);
+                let odds = c.gamble.map(|g| self.story_chance(content, id, &g));
                 let whim = self.roll(&format!("{key}:{}:{i}", id.0), 12);
                 (eye.answer(c, odds) + whim, *i)
             })
@@ -572,7 +591,9 @@ impl World {
             })
             .max_by_key(|(i, o)| {
                 let whim = self.roll(&format!("event:{}:{}:{i}", event.id, id.0), 12);
-                (eye.effects(&o.effects) + whim, *i)
+                let minds = minds::answer_minds(&event.id, *i).iter();
+                let minds: i32 = minds.map(|f| f.worth(&eye)).sum();
+                (eye.effects(&o.effects) + minds + whim, *i)
             })
             .map_or(0, |(i, _)| i)
     }
@@ -606,7 +627,7 @@ impl World {
         let waiting = self
             .ledger(&self.player)
             .is_some_and(|l| l.runs.iter().any(|r| r.due.units() <= soon));
-        if waiting || !self.card_room() || self.roll("event:chance", 100) >= OCCASION_CHANCE {
+        if waiting || !self.story_room() || self.roll("event:chance", 100) >= OCCASION_CHANCE {
             return None;
         }
         // Nothing happens without a reason, and the closer the reason, the likelier it is.
@@ -658,6 +679,7 @@ impl World {
         let option = &event.options[answer];
         let title = self.occasion_words(content, id, event).0;
         self.apply_effects(content, id, &option.effects, &title);
+        self.apply_minds(content, id, &event.id, answer, &title);
         let day = self.day;
         self.ledger_mut(id).met.insert(event.id.clone(), day);
         self.event(

@@ -14,6 +14,7 @@ mod desk;
 mod embassies;
 mod espionage;
 mod flashpoints;
+mod haggling;
 mod intelligence;
 mod interests;
 mod memory;
@@ -28,6 +29,7 @@ pub use desk::*;
 pub use embassies::*;
 pub use espionage::*;
 pub use flashpoints::*;
+pub use haggling::EAGER;
 pub use intelligence::*;
 pub use interests::*;
 pub use org::*;
@@ -67,6 +69,18 @@ pub struct Incident {
     pub amount: i32,
     /// What is still remembered of it.
     pub left: i32,
+    /// What it was about, to complete the sentence: "in our crisis with Iraq".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub about: Option<String>,
+    /// The answer to a story card; `text` is its title.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub choice: bool,
+}
+impl Incident {
+    /// Close enough to act on, and not merely remembered.
+    pub(in crate::strategy) fn recent(&self, today: CampaignDay) -> bool {
+        today.units() <= self.day.units() + 548
+    }
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct InfamyNote {
@@ -92,6 +106,14 @@ pub struct Containment {
 pub enum StatecraftOfferKind {
     /// The draft is written from the sender's side.
     Treaty(TreatyDraft),
+    /// Their answer to the player's draft.
+    Counter {
+        /// Written from the sender's side, like any treaty offer.
+        draft: TreatyDraft,
+        /// The player's own draft, from the player's side.
+        yours: TreatyDraft,
+        round: u8,
+    },
     JoinOrg {
         org: u64,
     },
@@ -158,6 +180,10 @@ pub enum StatecraftOrder {
     AnswerOffer {
         offer: u64,
         accept: bool,
+    },
+    /// Stay with your own draft when a partner bargains back.
+    HoldFirm {
+        offer: u64,
     },
     BreakTreaty {
         treaty: u64,
@@ -435,11 +461,7 @@ impl World {
     /// Every thirtieth day, after the strategic cash settlement.
     pub(in crate::strategy) fn statecraft_monthly(&mut self, content: &Content, ids: &[CountryId]) {
         let day = self.day;
-        for i in &mut self.sc_mut().incidents {
-            let step = (i.amount.abs() + 17) / 18;
-            i.left -= i.left.signum() * step.min(i.left.abs());
-        }
-        self.sc_mut().incidents.retain(|i| i.left != 0);
+        self.deeds_fade();
         // Nobody forgets while the guns are still firing or the garrisons still there.
         let wars = self.st().wars.iter().map(|w| w.attacker.clone());
         let garrisons = self
@@ -629,7 +651,14 @@ impl World {
                 let them = super::views::name(content, &offer.from);
                 match (&offer.kind, accept) {
                     (_, false) => q.lines.push(format!("−2 opinion with {them}")),
-                    (StatecraftOfferKind::Treaty(draft), true) => {
+                    (
+                        kind @ (StatecraftOfferKind::Treaty(draft)
+                        | StatecraftOfferKind::Counter { draft, .. }),
+                        true,
+                    ) => {
+                        if matches!(kind, StatecraftOfferKind::Counter { .. }) {
+                            q.influence = Self::counter_influence();
+                        }
                         self.treaty_legal(content, &offer.from, actor, draft)?;
                         q.cash = Money(self.treaty_cash(content, &offer.from, actor, draft).1);
                         q.lines = self.treaty_lines(content, &offer.from, actor, draft);
@@ -651,6 +680,7 @@ impl World {
             O::ProposeTreaty { .. } | O::BreakTreaty { .. } | O::RenewTreaty { .. } => {
                 return self.treaty_order_terms(content, actor, order);
             }
+            O::HoldFirm { offer } => return self.haggle_terms(content, actor, *offer),
             O::StartCrisis { target, demand } => {
                 return self.crisis_start_terms(content, actor, target, demand);
             }
@@ -756,7 +786,8 @@ impl World {
                     self.event(id, false, format!("You decline the offer from {them}."));
                 } else {
                     match offer.kind {
-                        StatecraftOfferKind::Treaty(draft) => {
+                        StatecraftOfferKind::Treaty(draft)
+                        | StatecraftOfferKind::Counter { draft, .. } => {
                             self.sign_treaty(content, &offer.from, id, &draft);
                         }
                         StatecraftOfferKind::JoinOrg { org } => {
@@ -775,6 +806,7 @@ impl World {
             O::ProposeTreaty { .. } | O::BreakTreaty { .. } | O::RenewTreaty { .. } => {
                 self.apply_treaty_order(content, id, order, quote);
             }
+            O::HoldFirm { offer } => self.hold_firm(content, id, *offer),
             O::StartCrisis { target, demand } => self.open_crisis(content, id, target, demand),
             O::Crisis { crisis, action } => {
                 self.apply_crisis_move(content, id, *crisis, action, quote);
@@ -858,7 +890,8 @@ impl World {
             .strategy
             .as_ref()
             .and_then(|s| s.nation(id))
-            .map_or(0, |n| n.assertiveness)
+            .map_or(0, |n| n.assertiveness + self.leader_drive(id))
+            .max(0)
     }
     fn is_nuclear(&self, content: &Content, id: &CountryId) -> bool {
         self.nuclear_power(content, id)

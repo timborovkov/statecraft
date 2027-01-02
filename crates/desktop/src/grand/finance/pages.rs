@@ -584,16 +584,17 @@ impl Finance {
             BudgetRule::Free => (
                 BudgetRule::Brake,
                 "Pass a debt brake",
-                "A law that limits new borrowing. Lenders welcome it, but voters dislike the cuts.",
+                "A law that limits each year's deficit to 3% of GDP. Lenders welcome it, voters dislike the cuts, and breaking it costs trust.",
             ),
             BudgetRule::Brake => (
                 BudgetRule::Free,
                 "Lift the debt brake",
-                "The debt brake is in force: new bonds are hard to get approved.",
+                "The debt brake is in force: new bonds are hard to get approved, and a deficit above 3% of GDP in a budget year costs trust.",
             ),
         };
         caption(ui, "Debt brake");
         note(ui, about);
+        budget_year(ui, content, world);
         order_button(
             ui,
             content,
@@ -1140,5 +1141,42 @@ impl Finance {
             }
         }
         outcome
+    }
+}
+
+/// How much of this year's allowed deficit is used up.
+fn budget_year(ui: &mut Ui, content: &Content, world: &World) {
+    let Some(room) = world.budget_room(content, &world.player) else {
+        return;
+    };
+    let used = room.deficit.max(0) as f32 / DEFICIT_LIMIT as f32;
+    let share = format!("{:.1}% of GDP", room.deficit.abs() as f64 / 100.0);
+    let label = if room.deficit < 0 {
+        format!("Surplus this budget year: {share}")
+    } else {
+        format!("Deficit this budget year: {share} of 3% allowed")
+    };
+    let color = if used < 0.6 {
+        GOOD
+    } else if used < 1.0 {
+        BRASS_BRIGHT
+    } else {
+        BAD
+    };
+    theme::meter(ui, used.min(1.0), color, &label);
+    fact(ui, "Room left", &money(room.left.0), color);
+    if room.suspended {
+        note(
+            ui,
+            "A war suspends the rule. A new budget year begins with peace.",
+        );
+        return;
+    }
+    fact(ui, "Budget year ends", &short_date(room.ends), PARCHMENT);
+    if room.broken {
+        note(
+            ui,
+            "The rule was broken this year. Lenders wait for a year in which it is kept.",
+        );
     }
 }

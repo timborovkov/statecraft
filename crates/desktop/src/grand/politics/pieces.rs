@@ -14,9 +14,11 @@ pub(super) fn banner(
             Vec2::new(3.0, 26.0),
         );
         ui.painter().rect_filled(edge, 1.5, color);
-        ui.horizontal(|ui| {
+        ui.horizontal_top(|ui| {
             ui.label(icon_text(name, 20.0, color));
-            ui.label(RichText::new(title).font(display(19.0)).color(color));
+            // A long title runs on to a second line in a narrow panel.
+            let title = RichText::new(title).font(display(19.0)).color(color);
+            ui.add(egui::Label::new(title).wrap());
         });
         body(ui);
     });
@@ -133,7 +135,7 @@ pub(super) fn group_row(
     let p = ui.painter();
     let color = mood_color(g.mood);
     let face = Rect::from_center_size(rect.left_center() + Vec2::new(28.0, 0.0), Vec2::splat(38.0));
-    portrait(p, face, &g.leader.name, color);
+    faces::portrait(p, face, &g.leader.name, &world.player.0, color);
     let badge = face.right_bottom() - Vec2::new(5.0, 5.0);
     p.circle_filled(badge, 9.0, INK);
     glyph(p, badge, group_icon(g.kind), 11.0, BRASS_BRIGHT);

@@ -153,6 +153,7 @@ const SPIES_AT_HOME: [Answer; 3] = [
         Outcome {
             opinion: 2,
             trust: 3,
+            prestige: -1,
             ..NONE
         },
     ),
@@ -269,6 +270,7 @@ const CROWD_AT_HOME: [Answer; 3] = [
         Outcome {
             opinion: 4,
             trust: 2,
+            approval: -1,
             ..NONE
         },
     ),
@@ -387,7 +389,11 @@ const MICROPHONES_ABROAD: [Answer; 3] = [
         "Remove them and say nothing",
         0,
         0,
-        Outcome { trust: 1, ..NONE },
+        Outcome {
+            trust: 1,
+            network: -2,
+            ..NONE
+        },
     ),
 ];
 const MICROPHONES_AT_HOME: [Answer; 3] = [
@@ -478,7 +484,7 @@ const QUIET_WORD: [Answer; 2] = [
             ..NONE
         },
     ),
-    sure("Thank them and change nothing", 0, 0, opinion(1)),
+    sure("Thank them and change nothing", 0, 0, opinion(-1)),
 ];
 
 impl Trouble {
@@ -630,12 +636,12 @@ impl World {
             (self.trouble_odds(t, actor, option), answer.gamble)
         {
             q.lines.push(format!(
-                "{percent}% chance: {}",
+                "{}. If it works: {}",
+                chance_word(percent),
                 good.lines(&them, mine).join("; ")
             ));
             q.lines.push(format!(
-                "{}% chance: {}",
-                100 - percent,
+                "If it fails: {}",
                 bad.lines(&them, mine).join("; ")
             ));
         }
@@ -747,6 +753,50 @@ impl World {
             self.open_trouble(content, TroubleKind::Spies, owner, host);
         } else if self.roll(&format!("exposed:{}:{}", owner.0, host.0), 100) < 60 {
             self.plan_reprisal(host, owner);
+        }
+    }
+}
+
+/// An answer that gives something takes something, and none is at least as good as
+/// another on every count, whoever answers.
+#[test]
+fn no_answer_to_an_embassy_affair_is_free_or_always_best() {
+    let (me, them) = (CountryId("me".into()), CountryId("them".into()));
+    let counts = |a: &Answer, o: &Outcome| {
+        let sum = |f: fn(&Outcome) -> i32| f(&a.sure) + f(o);
+        [
+            sum(|o| o.opinion),
+            sum(|o| o.trust),
+            sum(|o| o.prestige),
+            sum(|o| o.approval),
+            sum(|o| o.network),
+            -sum(|o| o.staff),
+            -a.influence,
+            -a.cash,
+        ]
+    };
+    for kind in TroubleKind::ALL {
+        for abroad in [true, false] {
+            let (owner, host) = if abroad { (&me, &them) } else { (&them, &me) };
+            let trouble = Trouble {
+                id: 1,
+                kind: *kind,
+                owner: owner.clone(),
+                host: host.clone(),
+                since: CampaignDay::new(0),
+                expires: CampaignDay::new(TROUBLE_DAYS),
+                cause: None,
+            };
+            let results = |a: &Answer| match a.gamble {
+                Some((_, good, bad)) => vec![counts(a, &good), counts(a, &bad)],
+                None => vec![counts(a, &NONE)],
+            };
+            crate::strategy::tradeoffs::weigh(
+                &format!("{} {abroad}", kind.label()),
+                (trouble.answers(&me).iter())
+                    .map(|a| (a.label, results(a)))
+                    .collect(),
+            );
         }
     }
 }

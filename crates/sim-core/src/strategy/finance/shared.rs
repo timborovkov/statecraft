@@ -226,7 +226,7 @@ impl World {
         Ok(t)
     }
     /// Income a head, in dollars.
-    fn income_a_head(&self, content: &Content, id: &CountryId) -> i64 {
+    pub(in crate::strategy) fn income_a_head(&self, content: &Content, id: &CountryId) -> i64 {
         let c = &self.countries[id];
         self.gdp(content, id).saturating_mul(1_000_000) / (c.population.0 as i64).max(1)
     }

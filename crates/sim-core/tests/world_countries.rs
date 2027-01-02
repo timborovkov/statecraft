@@ -168,9 +168,13 @@ fn a_campaign_with_all_countries_finds_its_pack_again() {
 fn the_world_lives_through_two_unattended_years() {
     let content = content();
     let mut w = World::new(&content, id("NZL"), 2000).unwrap();
-    let sent = |w: &World| -> std::collections::BTreeMap<String, i64> {
-        let lands = &w.strategy.as_ref().unwrap().economy.lands;
-        (lands.iter().map(|(code, l)| (code.clone(), l.sent_home))).collect()
+    // The money that comes home, and how many send it and how well they live.
+    let sent = |w: &World| -> std::collections::BTreeMap<String, [i64; 2]> {
+        let s = w.strategy.as_ref().unwrap();
+        let senders = |code: &String| s.population.countries.get(code).map_or(0, |b| b.sent);
+        (s.economy.lands.iter())
+            .map(|(code, l)| (code.clone(), [l.sent_home, senders(code)]))
+            .collect()
     };
     let mut before = std::collections::BTreeMap::new();
     let mut tension = vec![];
@@ -189,14 +193,21 @@ fn the_world_lives_through_two_unattended_years() {
         }
     }
     crate::played_world::governments_govern(&content, &w);
-    // What people abroad send home follows how many they are. In two years a wave of emigrants can
-    // more than double it in a poor country, but not in the world, and nowhere does it explode
-    // because the opening tables name no community abroad.
-    for (code, now) in sent(&w) {
-        let then = before[&code];
-        assert!(now <= then * 3, "{code}: {then} sent home, now {now}");
+    // What people abroad send home follows how many they are and how well they live. In two years
+    // the refugees of a great war can triple it in a poor country, as those of the wars around
+    // Congo do, but not in the world. Where it more than doubles, the senders account for it, and
+    // nowhere does it explode because the opening tables name no community abroad.
+    for (code, [now, senders]) in sent(&w) {
+        let [then, fewer] = before[&code];
+        assert!(now <= then * 4, "{code}: {then} sent home, now {now}");
+        assert!(
+            now <= then * 2 || now * fewer / then <= senders * 11 / 10,
+            "{code}: {then} sent home by {fewer}, now {now} by {senders}"
+        );
     }
-    let all = |sent: &std::collections::BTreeMap<String, i64>| sent.values().sum::<i64>();
+    let all = |sent: &std::collections::BTreeMap<String, [i64; 2]>| {
+        sent.values().map(|s| s[0]).sum::<i64>()
+    };
     let (then, now) = (all(&before), all(&sent(&w)));
     assert!(now <= then * 5 / 4, "{then} sent home, now {now}");
     let s = w.strategy.as_ref().unwrap();

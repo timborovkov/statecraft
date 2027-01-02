@@ -100,6 +100,7 @@ impl World {
                 .collect();
             let title = self.occasion_words(content, id, event).0;
             self.apply_effects(content, id, &effects, &title);
+            self.apply_minds(content, id, &event.id, answer, &title);
             let label = answer_words(event, answer).0;
             self.event(id, false, format!("{title}: \"{label}\"."));
         }

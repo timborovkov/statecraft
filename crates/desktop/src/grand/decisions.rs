@@ -452,7 +452,6 @@ struct Piece<'a> {
 /// Lays out an option's words from top to bottom so the button can grow to fit them.
 struct Sheet<'a> {
     pieces: Vec<Piece<'a>>,
-    odds_bar: Option<(f32, i32)>,
     room: f32,
     y: f32,
 }
@@ -499,7 +498,6 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
     let width = ui.available_width();
     let mut sheet = Sheet {
         pieces: vec![],
-        odds_bar: None,
         room: width - 32.0,
         y: 28.0,
     };
@@ -507,22 +505,31 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
     sheet.text(&p, option.text.clone(), body(13.5), MUTED);
     sheet.y += 2.0;
     sheet.tags(&p, &option.tags, 0.0);
+    // What is certain stands above in figures. The rest is somebody's judgement.
     if let Some(odds) = &option.odds {
-        sheet.odds_bar = Some((sheet.y + 2.0, odds.percent));
-        sheet.y += 12.0;
-        for (percent, word, tags, color) in [
-            (odds.percent, "success", &odds.good, GOOD),
-            (100 - odds.percent, "failure", &odds.bad, BAD),
-        ] {
-            sheet.text(&p, format!("{percent}% {word}:"), bold(12.5), color);
-            if tags.is_empty() {
-                sheet.y -= 2.0;
-            }
-            sheet.tags(&p, tags, 12.0);
-        }
-        if !odds.reasons.is_empty() {
-            let why = format!("Modifiers: {}.", odds.reasons.join(", "));
-            sheet.text(&p, why, body(12.0), MUTED);
+        let e = &odds.estimate;
+        sheet.y += 4.0;
+        let color = theme::grade(odds.percent, 40, 60);
+        sheet.text(
+            &p,
+            format!("{}, says {}.", e.verdict, e.adviser),
+            bold(14.0),
+            color,
+        );
+        sheet.text(
+            &p,
+            format!("If it works: {}", e.hope),
+            body(13.5),
+            PARCHMENT,
+        );
+        sheet.text(
+            &p,
+            format!("If it fails: {}", e.fear),
+            body(13.5),
+            PARCHMENT,
+        );
+        if !e.because.is_empty() {
+            sheet.text(&p, e.because.clone(), body(12.5), MUTED);
         }
     }
     let mut notes = vec![];
@@ -564,13 +571,6 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
         ink,
         width - 32.0,
     );
-    if let Some((y, percent)) = sheet.odds_bar {
-        let bar = Rect::from_min_size(corner + Vec2::new(0.0, y), Vec2::new(width - 34.0, 5.0));
-        p.rect_filled(bar, 2.0, BAD.gamma_multiply(0.55));
-        let mut good = bar;
-        good.set_width(bar.width() * (percent as f32 / 100.0).clamp(0.0, 1.0));
-        p.rect_filled(good, 2.0, GOOD);
-    }
     for piece in sheet.pieces {
         let at = corner + piece.at;
         if piece.pill {
@@ -627,12 +627,18 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
         if waiting > 1 {
             caption.push_str(&format!("  ·  {position} of {waiting}"));
         }
-        banner(
+        let rect = banner(
             ui,
             scene_for(&pending.event, &card.icon),
             &card.title,
             &caption,
         );
+        let writer = deed_letter_from(&pending.event);
+        if let Some(from) = &writer {
+            let place = rect.min + Vec2::new(22.0, 20.0);
+            let place = Rect::from_min_size(place, Vec2::new(80.0, 60.0));
+            paint_flag(ui.ctx(), ui.painter(), place, &from.0);
+        }
         body_frame(ui, |ui| {
             // Long cards scroll on small screens; the answers stay within reach.
             let room = (ui.ctx().content_rect().height() - 340.0).max(220.0);
@@ -640,11 +646,16 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
             egui::ScrollArea::vertical()
                 .max_height(room)
                 .show(ui, |ui| {
+                    // A letter about the past shows who writes; the words are in the text.
+                    if let Some(from) = &writer {
+                        sender(ui, content, world, state, from, false);
+                    }
                     story(ui, &card.text);
                     if let Some(why) = world.why_decision(content, pending) {
                         why_now(ui, &why);
                     }
                     ui.add_space(2.0);
+                    cabinet::voices(ui, &world.player.0, &world.card_advice(pending, &card));
                     for option in &card.options {
                         let action = StrategyAction::ResolveDecision {
                             decision: pending.id,
@@ -797,7 +808,7 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
         body_frame(ui, |ui| {
             story(ui, &terms);
             why_now(ui, &world.why_proposal(content, proposal));
-            sender(ui, content, world, state, &proposal.from);
+            sender(ui, content, world, state, &proposal.from, true);
             let answer = |accept| StrategyAction::Respond {
                 proposal: proposal.id,
                 accept,
@@ -920,7 +931,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 letter,
                 Letter::Dilemma(_) | Letter::Rescue(_) | Letter::Vote(..) | Letter::Home(..)
             ) {
-                sender(ui, content, world, state, from);
+                sender(ui, content, world, state, from, true);
             }
             let outcome = match &letter {
                 Letter::Peace(o) => {
@@ -942,9 +953,46 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
     })
 }
 /// Who is writing, and how the two governments stand.
-fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, from: &CountryId) {
+/// With `recalls` they also bring up what you once did.
+fn sender(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    state: &StrategyState,
+    from: &CountryId,
+    recalls: bool,
+) {
     let opinion = state.opinion(&world.player, from);
+    // Without a picture the flag above says enough.
+    if !faces::drawn(world, from) {
+        return words(ui, content, world, from, opinion, recalls);
+    }
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 14.0;
+        let (rect, _) = ui.allocate_exact_size(Vec2::splat(76.0), Sense::hover());
+        faces::leader(
+            ui.ctx(),
+            ui.painter(),
+            rect,
+            world,
+            from,
+            opinion_color(opinion),
+        );
+        ui.vertical(|ui| words(ui, content, world, from, opinion, recalls));
+    });
+}
+fn words(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    from: &CountryId,
+    opinion: i32,
+    recalls: bool,
+) {
     let (_, leader) = government(content, world, from);
+    if recalls {
+        leaders::letter_words(ui, world, from);
+    }
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
         chip(ui, "user", &leader, MUTED);
@@ -958,6 +1006,9 @@ fn sender(ui: &mut Ui, content: &Content, world: &World, state: &StrategyState, 
             ),
             opinion_color(opinion),
         );
+        if let Some(l) = world.leader_of(from) {
+            leaders::trait_chips(ui, &l.traits);
+        }
     });
 }
 /// A single-button card for war, peace and ambition news. `code` picks the flag.

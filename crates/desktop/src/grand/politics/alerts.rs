@@ -18,6 +18,44 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             target: AlertTarget::Politics,
         });
     };
+    if let Some(s) = world.struggle_of(me) {
+        add(
+            "swap",
+            WARN,
+            "Struggle for power".into(),
+            format!(
+                "{} want the leadership. It is decided in {}.",
+                s.claimants.len(),
+                span(days_left(world, s.until))
+            ),
+        );
+    }
+    if let Some(m) = world
+        .cabinet_table()
+        .and_then(|t| t.ministers.iter().find(|m| m.acting))
+    {
+        add(
+            "user",
+            WARN,
+            format!("No minister: {}", m.post.label()),
+            "A deputy holds the desk. Choose somebody on the Government page.".into(),
+        );
+    }
+    if let Some(l) = world.leader_of(me).filter(|l| l.illness.is_some()) {
+        let text = if p.regime.competitive() {
+            "If the worst happens, the party chooses who goes on."
+        } else if p.succession >= SETTLED {
+            "The succession is settled. If the worst happens, the heir takes over."
+        } else {
+            "No heir is agreed. If the worst happens, the ruling circle will fight over it."
+        };
+        add(
+            "first_aid",
+            WARN,
+            format!("{} is seriously ill", l.name),
+            text.into(),
+        );
+    }
     if let Some(u) = &p.upheaval {
         add(
             "fire",
@@ -46,6 +84,19 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             WARN,
             "Strikes".into(),
             "Work stoppages cost income every month they last.".into(),
+        );
+    }
+    let still = world.standstill(me);
+    if still > 0 {
+        add(
+            "hourglass",
+            if still > 6 { BAD } else { WARN },
+            "Nothing gets done".into(),
+            format!(
+                "No focus and no decision for months. It costs {} approval and the patience of \
+                 your supporters. Begin a focus or act.",
+                world.standstill_mood(me)
+            ),
         );
     }
     if let Some(m) = p
@@ -143,6 +194,16 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
             ),
         );
     }
+    found.extend(promises::alerts(content, world));
+    let mut add = |icon, color, title: String, text: String| {
+        found.push(Alert {
+            icon,
+            color,
+            title,
+            text,
+            target: AlertTarget::Politics,
+        });
+    };
     for (icon, title, text) in society::society_alerts(content, world, p) {
         add(icon, WARN, title, text);
     }

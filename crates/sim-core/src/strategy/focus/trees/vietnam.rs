@@ -52,7 +52,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("vnm_faith", SOC, "Room for Temples and Churches", "church", 130, "Return buildings and let clergy train without a permit for each step.").all(&["harvest_guarantee"])
             .gives(&[R::Group(G::Faith, 8), R::World(3), R::Loyalty(-3), R::Unrest(-3)]).lean(2),
 
-        focus("vnm_1", STA, "Grassroots Democracy Decree", "megaphone", 130, "Villagers discuss local plans and vote on fees, as decreed in 1998.").all(&["open_government"])
+        focus("vnm_1", STA, "Grassroots Democracy", "megaphone", 130, "Villagers discuss local plans and vote on fees, as decreed in 1998.").all(&["open_government"])
             .gives(&[R::Unrest(-5), R::Legitimacy(4), R::Group(G::Farmers, 3)]).lean(12),
         focus("vnm_collective", STA, "Collective Leadership", "users_four", 140, "Share power among party, state and government, with fixed terms.").all(&["vnm_1"]).not(&["vnm_core", "vnm_pluralism"]).open(&[C::Rule(&[Regime::SingleParty])])
             .gives(&[R::Loyalty(6), R::Succession(8), R::Legitimacy(4), R::Gain(E::Administration, 2)]).lean(6),

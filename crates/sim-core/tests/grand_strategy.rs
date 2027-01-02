@@ -778,6 +778,8 @@ fn five_unattended_years_stay_lively_and_stable() {
                     let content = Content::grand_strategy_bundled().unwrap();
                     let mut world = World::new(&content, id(player), seed).unwrap();
                     let opening = world.strategy.clone().unwrap();
+                    let mut popularity: std::collections::BTreeMap<_, Vec<i32>> =
+                        Default::default();
                     for _ in 0..20 {
                         advance(&mut world, &content, 90);
                         validate(&world, &content);
@@ -789,6 +791,9 @@ fn five_unattended_years_stay_lively_and_stable() {
                             "{player} misses payments"
                         );
                         assert_eq!(unpaid, 0, "{player} leaves bills unpaid");
+                        for (id, c) in &world.countries {
+                            popularity.entry(id.clone()).or_default().push(c.approval);
+                        }
                         let s = world.strategy.as_ref().unwrap();
                         assert!(s.decisions.len() <= 2);
                         for w in &s.wars {
@@ -835,7 +840,10 @@ fn five_unattended_years_stay_lively_and_stable() {
                         );
                         // Nobody hoards: money, goodwill and popularity all have a pull.
                         assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
-                        assert!((35..=75).contains(&c.approval), "{id:?} {}", c.approval);
+                        // Popularity over the last year: one happy month is no hoard.
+                        let year = &popularity[id][16..];
+                        let level = year.iter().sum::<i32>() / 4;
+                        assert!((35..=75).contains(&level), "{id:?} {year:?}");
                         let n = &s.nations[id];
                         assert!(n.influence < 360 * 100, "{id:?} hoards influence");
                         if id != &world.player {

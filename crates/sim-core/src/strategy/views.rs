@@ -390,6 +390,12 @@ fn effect_text_at(content: &Content, country: &CountryId, effect: &Effect, grown
             let a = effect.amount.unsigned_abs();
             format!("{sign}{}.{:02} influence a day", a / 100, a % 100)
         }
+        // Money is counted in millions. A share of a very small economy is less than one, but it
+        // still counts, together with everything else.
+        E::Income if effect.amount != 0 && share(effect.amount) == 0 => {
+            let sign = if effect.amount < 0 { "−" } else { "+" };
+            format!("{sign}{} a year at most", money_text(1))
+        }
         E::Income => format!("{} a year", money(share(effect.amount))),
         E::PublicMood => format!("{v} lasting approval"),
         E::Combat => format!("{v}% combat strength"),
@@ -639,6 +645,10 @@ impl World {
         }
         self.face_refusal(content, actor, action)?;
         let mut quote = self.quote_order(content, state, rules, nation, actor, action)?;
+        if quote.cash.0 > 0 {
+            let warning = self.budget_warning(content, actor, quote.cash.0);
+            quote.lines.extend(warning);
+        }
         for line in &mut quote.lines {
             *line = with_articles(line);
         }
@@ -699,6 +709,9 @@ impl World {
             StrategyAction::Charter(order) => return self.charter_terms(content, actor, order),
             StrategyAction::SelfRule(order) => return self.self_rule_terms(content, actor, order),
             StrategyAction::Politics(order) => return self.politics_terms(content, actor, order),
+            StrategyAction::Leader(order) => return self.leader_terms(content, actor, order),
+            StrategyAction::Cabinet(order) => return self.cabinet_terms(actor, order),
+            StrategyAction::Rival(order) => return self.rival_terms(content, actor, order),
             StrategyAction::Industry(order) => return self.industry_terms(content, actor, order),
             StrategyAction::Statecraft(order) => {
                 return self.statecraft_terms(content, actor, order);
@@ -752,6 +765,9 @@ impl World {
                 q = self.focus_terms(content, actor, &FocusOrder::Start { focus })?;
             }
             StrategyAction::Focus(order) => q = self.focus_terms(content, actor, order)?,
+            StrategyAction::Promise { to, goal } => {
+                q = self.promise_terms(content, actor, to, goal)?;
+            }
             StrategyAction::ResolveDecision { decision, option } => {
                 if !is_player {
                     return Err("This decision belongs to another government.".into());
@@ -763,6 +779,12 @@ impl World {
                     .ok_or("That decision is no longer open.")?;
                 if is_shock_card(&pending.event) {
                     return self.shock_card_terms(content, &pending.event, *option);
+                }
+                if is_deed_letter(&pending.event) {
+                    return self.deed_card_terms(content, &pending.event, *option);
+                }
+                if is_cabinet_card(&pending.event) {
+                    return self.cabinet_card_terms(content, &pending.event, *option);
                 }
                 if is_story(&pending.event) {
                     self.story_quote(content, actor, &pending.event, *option, &mut q)?;
@@ -783,6 +805,8 @@ impl World {
                         q.lines.push(self.effect_text(content, actor, e));
                     }
                 }
+                let minds = self.minds_tags(content, actor, &pending.event, *option);
+                q.lines.extend(minds.into_iter().map(|t| t.text));
             }
             StrategyAction::AssignEnvoy { target } => {
                 let major = CountryId(target.clone());
@@ -1488,6 +1512,8 @@ impl World {
         if self.nuclear_outcast(actor) {
             a.add("You used nuclear weapons", -45);
         }
+        self.leader_answers(actor, target, Matter::Pact(pact), &mut a);
+        self.leader_asks(actor, Matter::Pact(pact), &mut a);
         self.embassy_reasons(actor, target, Some(pact), &mut a);
         a.add(
             "Your international standing",

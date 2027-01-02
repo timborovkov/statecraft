@@ -157,6 +157,48 @@ Agitators are invented people who rise from angry groups: journalists, union org
 
 Price, odds and the reasons behind them are shown before the click. Governments run by the computer use the same orders. When the system of rule changes, prisoners are freed and exiles return. An operation to support a movement also pays its loudest speaker.
 
+## Promises
+
+On the Promises page a government gives its word, with a date. Up to three promises can be open at once, and each costs 5 influence.
+
+| To whom | What it can be |
+| --- | --- |
+| Voters, or the people in a closed system | Finish a national focus some steps away, bring down prices, debt or unrest, attack no other country |
+| A wing of your own party or circle | Pass the law it wants. Breaking it splits a party; a ruler without voters loses loyalty in the inner circle |
+| An ally | Raise the readiness of the forces, or attack nobody |
+
+Giving your word helps at once. Keeping it earns more, and breaking it costs more than it ever brought and is remembered for two years. A promise of restraint counts for half as much as one that asks for work. The page shows how far each promise has come, with the next step one click away, the "What now?" list names the next step, and an alert appears when the date is near. Joining a friend's attack breaks a promise of peace as well. When another party takes over, promises made at home lapse, but allies hold the country to its word. Which promises are on offer and what they are worth are original design values.
+
+## Standstill
+
+Doing nothing has a price. A month without a national focus under way and without an order that changes something is a month of standstill; envoys, settings and promises do not count as work. Five such months are forgiven. After that the country feels it, and the reasons lists name it:
+
+| What suffers | Name in the reasons | At most |
+| --- | --- | --- |
+| Approval | Nothing gets done | −16 where people vote, −8 in closed systems |
+| Legitimacy | No results to show | −10 |
+| Loyalty of the inner circle, where nobody votes | The circle sees no results | −6 |
+| Groups in government | Its own government gets nothing done | −10 |
+| Unrest | Problems nobody deals with | +8 |
+
+A month of work makes up for three months of standstill, and a new government starts afresh. The rule is the same for every country; computer-led governments nearly always have work in hand. The amounts are original design values.
+
+## One structure for every choice
+
+Every choice, whatever the country, is described by the same parts: **what it gives**, **who loses by it**, **what is at risk** and **which door it closes**. A choice needs at least one of the last three, or a bill that hurts, and none may be the best in every situation. No rule below looks at a country's name. What differs between countries comes from what the rule reads:
+
+| Rule | What it reads | Test over all playable countries |
+| --- | --- | --- |
+| [Price of a focus, law or card](focus-trees.md#for-contributors) | System of rule, the weight and wishes of each interest group, the supporters of the other road, the circle around a ruler nobody elects | `somebody_minds_every_choice_of_every_country`, `no_choice_of_any_country_is_best_in_every_situation` |
+| [Cabinet plans and quarrels](cabinet.md), [letters about the past](leaders.md) | The situation of the country, the ministers at the table, what is remembered and the size of both economies | The two tests above, `no_matter_at_the_table_has_a_free_or_a_perfect_answer`, `no_answer_to_an_old_deed_is_free_or_perfect_for_any_country` |
+| [Binding budget rule](public-finance.md) | Deficit, GDP, debt and whether the country is at war | `the_rule_binds_every_playable_country` |
+| [Promises](#promises) | Open focuses, prices, debt and unrest, the wings of the party or circle, allies and the state of the forces | `every_playable_country_can_give_its_word_and_pays_for_breaking_it` |
+| [Adviser's estimate](stories.md) | The true chance, and whether voters, an assembly or an inner circle decide | `an_adviser_speaks_to_the_ruler_who_asks` |
+| [Standstill](#standstill) | Months without work, and whether people vote | `every_playable_country_feels_a_standstill_in_its_own_way` |
+| [Bargaining](statecraft.md) | What the partner is measurably short of (credit, fuel, arms, goods, technology, capital), then what is worth most to it, and its opinion of you | `partners_bargain_with_every_playable_country` |
+
+The focuses and stories themselves are written content and may belong to one country. They use these parts and pass the same checks. The adviser test reads every answer under every system of rule instead of playing each country.
+
 ## Movements and unrest
 
 Unhappy groups start movements for a law they want, or against a bill they fear. Support says how many follow; radicalism says how far they will go. In a healthy democracy nobody campaigns for a law that takes freedoms away; that changes when legitimacy falls below 45. You can take up the demand, open talks for 120 days, or break the movement up. Breaking it up costs more legitimacy where the press is free.
@@ -272,6 +314,6 @@ In a theocracy whose parties compete, such as Iran, you decide how strictly cand
 ## What is modelled, authored and left out
 
 - **Modelled**: clout, approval, legitimacy, unrest, loyalty and bills change by the rules above. The dates of deciding votes, leadership changes and the constitution stay with the older systems; politics feeds them and follows their results.
-- **Authored**: the size, living standard, tastes and political weight of social groups in all 24 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no leader is a real person. On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
+- **Authored**: the size, living standard, tastes and political weight of social groups in all 24 countries (rounded for play, not census figures), every agitator, challenger and cause, opening clout, laws, coalitions, grievances, group and leader names, law effects and incidents are game values. They are not measurements, and no group or party leader is a real person. Heads of government are described in [Leaders](leaders.md). On the Regime map, smaller states carry a one-word simplification of their system around 2000, which does not change during play.
 - **Authored for laws**: voting positions, ties, programmes, enforcement and the main public concern are game rules. Chamber sizes follow the seats described in the chambers of each country; benches vote by party, not by named member.
 - **Not modelled**: individual religions or ethnic communities, incomes in money, migration between countries, individual legislators, the powers of regional governments, judges as people, and domestic politics inside smaller states. On the Unrest map those show their stability instead.

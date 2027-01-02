@@ -92,69 +92,73 @@ fn embassy_letter(content: &Content, world: &World, event: &Event) -> bool {
 fn leads_to(text: &str) -> Option<AlertTarget> {
     let text = text.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
-    Some(if has(&["movement of the "]) {
-        AlertTarget::Movements
-    } else if has(&["a posting ends", "embassy", "envoy"]) {
-        AlertTarget::Envoys
-    } else if has(&[
-        "earthquake",
-        "tsunami",
-        "storm in ",
-        "flood in ",
-        "drought around",
-        "eruption in",
-        "wildfire in",
-        "heatwave in",
-        "an outbreak of",
-        "epidemic",
-        "vaccine",
-    ]) {
-        AlertTarget::Shocks
-    } else if has(&["nuclear"]) {
-        AlertTarget::Nuclear
-    } else if has(&[
-        "declares war",
-        "defeats",
-        "white peace",
-        "front",
-        "division",
-    ]) {
-        AlertTarget::Military
-    } else if has(&["crisis:", "brink of war", "resolution", "council"]) {
-        AlertTarget::Council
-    } else if has(&[
-        "bond",
-        "loan",
-        "lender",
-        "default",
-        "currency",
-        "inflation",
-        "debt",
-    ]) {
-        AlertTarget::Finance
-    } else if has(&["technology", "research", "programme completed"]) {
-        AlertTarget::Research
-    } else if has(&[
-        "law",
-        "bill",
-        "party",
-        "election",
-        "government",
-        "minister",
-        "seats",
-        "strike",
-        "protest",
-        "congress",
-        "movement",
-        "court",
-        "streets",
-        "loyalty",
-        "leader",
-    ]) {
-        AlertTarget::Politics
-    } else {
-        return None;
-    })
+    Some(
+        if has(&["a promise to ", "promise kept.", "promise broken."]) {
+            AlertTarget::Promises
+        } else if has(&["movement of the "]) {
+            AlertTarget::Movements
+        } else if has(&["a posting ends", "embassy", "envoy"]) {
+            AlertTarget::Envoys
+        } else if has(&[
+            "earthquake",
+            "tsunami",
+            "storm in ",
+            "flood in ",
+            "drought around",
+            "eruption in",
+            "wildfire in",
+            "heatwave in",
+            "an outbreak of",
+            "epidemic",
+            "vaccine",
+        ]) {
+            AlertTarget::Shocks
+        } else if has(&["nuclear"]) {
+            AlertTarget::Nuclear
+        } else if has(&[
+            "declares war",
+            "defeats",
+            "white peace",
+            "front",
+            "division",
+        ]) {
+            AlertTarget::Military
+        } else if has(&["crisis:", "brink of war", "resolution", "council"]) {
+            AlertTarget::Council
+        } else if has(&[
+            "bond",
+            "loan",
+            "lender",
+            "default",
+            "currency",
+            "inflation",
+            "debt",
+        ]) {
+            AlertTarget::Finance
+        } else if has(&["technology", "research", "programme completed"]) {
+            AlertTarget::Research
+        } else if has(&[
+            "law",
+            "bill",
+            "party",
+            "election",
+            "government",
+            "minister",
+            "seats",
+            "strike",
+            "protest",
+            "congress",
+            "movement",
+            "court",
+            "streets",
+            "loyalty",
+            "leader",
+        ]) {
+            AlertTarget::Politics
+        } else {
+            return None;
+        },
+    )
 }
 fn sign(target: Option<&AlertTarget>, text: &str) -> &'static str {
     if text.starts_with("Achievement:") {

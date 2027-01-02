@@ -21,7 +21,9 @@ measurements. Memberships of
 | Infamy | 0 to 100 | Surprise wars, broken treaties, demands, exposed agents; −1 a month, half as fast while a war you started or an occupation goes on |
 | Rivals | Up to 2 | Demands on a rival are cheaper, and humbling one brings more prestige |
 
-Incidents fade over about a year and a half. From 25 infamy, relations cool. At 32,
+Small incidents fade over about a year and a half, larger ones over a term of office, and only
+wars, betrayals and rescues stay for decades. What a leader remembers of you, and how their
+temperament moves their answers, is in [Leaders](leaders.md). From 25 infamy, relations cool. At 32,
 or when two governments are [alarmed](theatres-of-war.md#alarm), other powers may form a **coalition**: each member costs the target 0.04% of GDP a year
 (at most 0.24%), and members defend one another against it. It dissolves below 17,
 once its members are no longer alarmed.
@@ -142,6 +144,17 @@ smallest change that would make them sign.
 | Council support, a favour | A vote or a debt to call in |
 | Payment, debt relief | Cash at signature, capped by both economies |
 | Tariff cuts, quotas, supply contracts, free trade, investment protection, most-favoured treatment | See [trade and sanctions](trade-and-sanctions.md) |
+
+A partner that gains a lot (8 points or more) signs at once. Otherwise it **bargains
+back**. Its letter names one thing more that you can give and the reason. What the
+partner is measurably short of comes first: money, fuel, arms, goods, technology, or
+capital when its output per head is at most a third of yours. The letter gives the figure.
+Nobody asks for investment, fuel, weapons, research or debt relief without such a
+shortage. Anything else, such as a favour or a base, is told as a wish. You can take its terms, decline, or **hold firm** on your own draft. Your
+ambassador says how risky that is. A partner that liked the draft usually gives way; one
+that did not names its last terms, closer to yours, or leaves the table, which costs
+opinion and 60 days without talks. There are never more than two rounds. The terms and
+the risks are original design values.
 
 Two treaties per pair and eight per country. Renewal opens six months before the end.
 Working in a state you promised to leave breaks the treaty.

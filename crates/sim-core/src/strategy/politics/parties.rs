@@ -147,7 +147,7 @@ pub fn circle_name(regime: &Regime) -> &'static str {
         _ => "Party",
     }
 }
-pub(super) fn invented(id: &CountryId, key: &str) -> String {
+pub(in crate::strategy) fn invented(id: &CountryId, key: &str) -> String {
     let h = crate::stable_hash(format!("figure:{}:{key}", id.0).as_bytes());
     let h = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     engine::invented_name(id, (h >> 40) as usize, (h >> 48) as usize)
@@ -252,7 +252,7 @@ impl Polity {
     pub fn party(&self, id: &PartyId) -> Option<&Party> {
         self.parties.iter().find(|p| &p.id == id)
     }
-    pub(super) fn party_mut(&mut self, id: &PartyId) -> Option<&mut Party> {
+    pub(in crate::strategy) fn party_mut(&mut self, id: &PartyId) -> Option<&mut Party> {
         self.parties.iter_mut().find(|p| &p.id == id)
     }
     /// Tenths of a percent who back nobody on the list.
@@ -271,7 +271,7 @@ impl World {
         self.politics_of(id)?
             .party(&self.countries.get(id)?.ruling_party)
     }
-    pub(super) fn own_party_mut(&mut self, id: &CountryId) -> &mut Party {
+    pub(in crate::strategy) fn own_party_mut(&mut self, id: &CountryId) -> &mut Party {
         let party = self.countries[id].ruling_party.clone();
         self.polity_mut(id)
             .party_mut(&party)

@@ -31,20 +31,27 @@ mod handover;
 mod independence;
 mod industry;
 mod lag;
+mod leaders;
+mod ministers;
 mod nuclear;
 mod politics;
 mod population;
+mod promises;
 mod provinces;
 mod rebellion;
 mod relations;
+mod rivals;
 mod roster;
 mod routes;
 mod runtime;
 mod shocks;
+mod standstill;
 mod statecraft;
 mod stories;
 mod theatre;
 mod trade;
+#[cfg(test)]
+mod tradeoffs;
 mod unions;
 mod views;
 mod war;
@@ -68,12 +75,16 @@ pub use handover::*;
 pub use independence::*;
 pub use industry::*;
 pub use lag::*;
+pub use leaders::*;
+pub use ministers::*;
 pub use nuclear::*;
 pub use politics::*;
 pub use population::*;
+pub use promises::*;
 pub use provinces::*;
 pub use rebellion::*;
 pub use relations::*;
+pub use rivals::*;
 pub use roster::*;
 pub use routes::*;
 pub use shocks::*;
@@ -231,6 +242,9 @@ pub struct StrategyState {
     /// Names, growth and ruins of cities, where they differ from the table.
     #[serde(default, skip_serializing_if = "CityState::is_empty")]
     pub cities: CityState,
+    /// Promises with a date that are still open, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub promises: Vec<Promise>,
     /// Every time the player left one government for another, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handovers: Vec<Handover>,
@@ -243,6 +257,15 @@ pub struct StrategyState {
     /// Disasters, epidemics, protection against them and the climate.
     #[serde(default, skip_serializing_if = "ShockState::is_empty")]
     pub shocks: ShockState,
+    /// Heads of government as people.
+    #[serde(default, skip_serializing_if = "LeaderState::is_empty")]
+    pub leaders: LeaderState,
+    /// The cabinet of every government the player has led.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub cabinets: BTreeMap<CountryId, Table>,
+    /// How the rivals of every government the player has led stand.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub rivals: BTreeMap<CountryId, RivalBook>,
     /// Lasting damage by province; only places that have some.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub devastation: BTreeMap<String, Devastation>,
@@ -280,6 +303,11 @@ pub struct Nation {
     /// Approval points households now take for granted after a run of good delivery.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub expectations: i32,
+    /// Months in a row without a focus under way or an order of substance.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub standstill: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_deed: Option<CampaignDay>,
     /// Slow results of taxes and spending; set at the first monthly review.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub long_run: Option<LongRun>,
@@ -492,6 +520,9 @@ pub enum StrategyAction {
         target: String,
     },
     Politics(PoliticsOrder),
+    Leader(LeaderOrder),
+    Cabinet(CabinetOrder),
+    Rival(RivalOrder),
     Industry(IndustryOrder),
     Statecraft(StatecraftOrder),
     Theatre(TheatreOrder),
@@ -515,6 +546,11 @@ pub enum StrategyAction {
     Charter(CharterOrder),
     /// Answers to movements for self-rule and independence.
     SelfRule(SelfRuleOrder),
+    /// Give voters, a wing of the party or an ally your word, with a date.
+    Promise {
+        to: PromiseTo,
+        goal: PromiseGoal,
+    },
     /// Typed into the console by the player.
     Cheat(CheatOrder),
 }
@@ -615,6 +651,8 @@ impl StrategyState {
                         disarmed_until: None,
                         capacity_changes: vec![],
                         expectations: 0,
+                        standstill: 0,
+                        last_deed: None,
                         long_run: None,
                     },
                 )
@@ -691,10 +729,14 @@ impl StrategyState {
             independence: IndependenceState::default(),
             charters: CharterState::opening(content),
             cities: CityState::default(),
+            promises: vec![],
             handovers: vec![],
             cheats: CheatState::default(),
             routes: RouteState::default(),
             shocks: ShockState::default(),
+            leaders: LeaderState::default(),
+            cabinets: BTreeMap::new(),
+            rivals: BTreeMap::new(),
             devastation: BTreeMap::new(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);
