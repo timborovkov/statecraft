@@ -18,10 +18,10 @@ impl EcoState {
     /// is made and used at home, that of the world at today's exchange rate for what crosses the
     /// border, and between the two by how much does. Without this a cheaper currency would make
     /// imports dearer only by leaving orders unmet, and the makers of exports would not earn more.
-    /// Duties and lost partners are not in it: they make goods scarce.
+    /// Duties and lost partners are not in it: they make goods scarce. `world` holds the prices there.
     pub(super) fn base_prices(
         &self,
-        world: &EcoMarket,
+        world: &[i64],
         sells: impl Fn(usize, usize) -> i64,
     ) -> Vec<Vec<i64>> {
         let mut sums = vec![vec![(0, 0); ECO_GOODS]; self.markets.len()];
@@ -29,7 +29,7 @@ impl EcoState {
             let m = self.markets.binary_search_by(|m| m.id.cmp(&l.market));
             for (g, sum) in sums[m.expect("a market")].iter_mut().enumerate() {
                 let traded = l.imports[g] + l.ships(g);
-                let outside = eco_part(world.prices[g], l.rate, ECO_ONE);
+                let outside = eco_part(world[g], l.rate, ECO_ONE);
                 sum.0 += traded;
                 sum.1 += eco_part(traded, outside - ECO_ONE, ECO_ONE);
             }

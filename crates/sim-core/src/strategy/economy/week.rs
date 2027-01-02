@@ -823,7 +823,12 @@ impl EcoState {
         world: &mut EcoMarket,
         week: &BTreeMap<String, EcoFlows>,
     ) {
-        let step = |old: i64, target: i64| (old + (target - old) / 5).clamp(ECO_ONE / 4, 17_500);
+        // `par` is what 2000's price is worth in today's currency: what a currency adds to a price
+        // is not scarcity. What is short in the world is, so no market goes further than the world.
+        // Merchants would else fill their days with orders for what nobody there has to sell.
+        let step = |old: i64, target: i64, par: i64| {
+            (old + (target - old) / 5).clamp(par / 4, par * 7 / 4)
+        };
         // Trade keeps its share of a market that grows or shrinks.
         let grown =
             |now: i64, before: i64| eco_part(now - before, ECO_ONE, before.max(1)).clamp(-100, 100);
@@ -840,21 +845,24 @@ impl EcoState {
                 l.exports[g] += eco_part(l.exports[g], made, ECO_ONE);
             }
         }
-        let base = self.base_prices(world, |m, g| floor.markets[m][g].sells);
-        for ((m, stands), base) in self.markets.iter_mut().zip(&floor.markets).zip(&base) {
+        let sells = |m: usize, g: usize| floor.markets[m][g].sells;
+        let base = self.base_prices(&world.prices, sells);
+        let par = self.base_prices(&[ECO_ONE; ECO_GOODS], sells);
+        let markets = self.markets.iter_mut().zip(&floor.markets);
+        for ((m, stands), (base, par)) in markets.zip(base.iter().zip(&par)) {
             for (g, s) in stands.iter().enumerate() {
                 m.till += s.paid - s.given;
                 m.buys[g] = s.buys;
                 m.sells[g] = s.sells;
-                let base = base.get(g).copied().unwrap_or(ECO_ONE);
-                m.prices[g] = step(m.prices[g], eco_part(s.target(g), base, ECO_ONE));
+                let [base, par] = [base, par].map(|p| p.get(g).copied().unwrap_or(ECO_ONE));
+                m.prices[g] = step(m.prices[g], eco_part(s.target(g), base, ECO_ONE), par);
             }
         }
         for (g, s) in abroad.iter().enumerate() {
             world.till += s.paid - s.given;
             world.buys[g] = s.buys;
             world.sells[g] = s.sells;
-            world.prices[g] = step(world.prices[g], s.target(g));
+            world.prices[g] = step(world.prices[g], s.target(g), ECO_ONE);
         }
         for ((place, stands), m) in self.places.iter_mut().zip(&floor.places).zip(sold_in) {
             self.markets[*m].till += stands.iter().map(|s| s.paid - s.given).sum::<i64>();
@@ -863,7 +871,7 @@ impl EcoState {
                 place.local_sells[slot] = s.sells;
                 let price = &mut place.local[slot];
                 // Goods sold where they are made are not among the urgent ones.
-                *price = step(*price, eco_price(s.buys, s.sells));
+                *price = step(*price, eco_price(s.buys, s.sells), ECO_ONE);
             }
         }
         for (code, l) in &mut self.lands {

@@ -150,11 +150,13 @@ fn new_plant_is_better_than_old_plant_only_behind_the_leaders() {
     assert!((100..=300).contains(&china), "{china}");
     assert!((0..=10).contains(&america), "{america}");
 }
-/// A currency that stays a quarter below its worth, in a country that lives from trade.
-fn cheaper(weeks: u32, stuck: i64) -> EcoState {
+/// A currency with which everything from abroad costs a third more.
+const THIRD: i64 = ECO_ONE * 4 / 3;
+/// A currency that stays below its worth, in a country that lives from trade.
+fn cheaper(weeks: u32, rate: i64, stuck: i64) -> EcoState {
     run(weeks, |s| {
         let l = s.lands.get_mut("KOR").unwrap();
-        l.rate = ECO_ONE * 4 / 3;
+        l.rate = rate;
         for g in (0..ECO_GOODS).filter(|_| stuck > 0) {
             l.border.stuck.insert(g as u8, stuck);
         }
@@ -165,7 +167,7 @@ fn sold_abroad(s: &EcoState) -> i64 {
 }
 #[test]
 fn a_cheaper_currency_makes_trade_dearer_without_emptying_the_shops() {
-    let (plain, cheap) = (run(12, |_| {}), cheaper(12, 0));
+    let (plain, cheap) = (run(12, |_| {}), cheaper(12, THIRD, 0));
     let oil = good("oil");
     let at = |s: &EcoState| {
         let m = s.market_of("KOR").unwrap();
@@ -180,9 +182,38 @@ fn a_cheaper_currency_makes_trade_dearer_without_emptying_the_shops() {
     assert!(price(&cheap) * 100 > price(&plain) * 108);
 }
 #[test]
+fn prices_follow_a_currency_however_far_it_falls() {
+    let (plain, cheap) = (run(104, |_| {}), cheaper(104, ECO_ONE * 5 / 2, 0));
+    let (m, oil) = (cheap.market_of("KOR").unwrap(), good("oil"));
+    assert!(m.prices[oil] > ECO_ONE * 2, "oil at {}", m.prices[oil]);
+    let met = m.sells[oil] * 100 / m.buys[oil];
+    assert!(met > 90, "only {met}% of the orders for oil are met");
+    // So sudden a fall costs about a fifth. With a fixed ceiling no oil came and three quarters were lost.
+    let (before, after) = (real(&plain, "KOR"), real(&cheap, "KOR"));
+    assert!(after * 3 > before * 2, "{before} to {after}");
+}
+#[test]
+fn one_good_that_the_world_lacks_does_not_keep_the_others_from_being_traded() {
+    let rubber = good("rubber");
+    let short = run(208, |s| {
+        for p in &mut s.places {
+            for b in &mut p.buildings {
+                if eco_table().kinds[usize::from(b.kind)].main == rubber {
+                    b.size = b.size.min(1);
+                }
+            }
+        }
+    });
+    let plain = run(208, |_| {});
+    assert!(short.world.as_ref().unwrap().prices[rubber] > ECO_ONE * 17 / 10);
+    for l in ["FRA", "DEU", "GBR"] {
+        let [before, after] = [&plain, &short].map(|s| s.lands[l].flows.exports);
+        assert!(after * 10 > before * 9, "{l}: {before} to {after}");
+    }
+}
+#[test]
 fn a_little_cargo_left_in_port_does_not_keep_exports_from_growing() {
-    let (free, little, much) = (cheaper(26, 0), cheaper(26, 5), cheaper(26, 200));
-    let [free, little, much] = [free, little, much].map(|s| sold_abroad(&s));
+    let [free, little, much] = [0, 5, 200].map(|stuck| sold_abroad(&cheaper(26, THIRD, stuck)));
     assert!(little * 100 > free * 98, "{little} of {free}");
     assert!(much * 100 < free * 95, "{much} of {free}");
 }
