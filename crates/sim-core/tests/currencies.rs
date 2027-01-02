@@ -570,3 +570,21 @@ fn earlier_packs_have_no_currencies() {
     let world = World::new(&content, content.countries[0].id.clone(), 1).unwrap();
     assert!(world.finance_state().is_none());
 }
+/// Reserves, printed money and bond sales stay as they are when an economy falls apart, and the
+/// campaign has to be saved all the same.
+#[test]
+fn a_collapsed_economy_can_be_saved() {
+    let (content, mut world) = campaign("FRA");
+    let codes: Vec<CountryId> = world.countries.keys().cloned().collect();
+    for id in &codes {
+        let size = world.gdp(&content, id);
+        let p = state(&mut world).finance.nations.get_mut(id).unwrap();
+        p.money.reserves = p.money.reserves.max(size / 2);
+        p.printed = size / 20;
+    }
+    round_trip(&world, &content);
+    for book in state(&mut world).economy.books.values_mut() {
+        book.grown = 30;
+    }
+    round_trip(&world, &content);
+}
