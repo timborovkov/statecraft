@@ -193,6 +193,25 @@ fn prices_follow_a_currency_however_far_it_falls() {
     assert!(after * 3 > before * 2, "{before} to {after}");
 }
 #[test]
+fn one_good_that_the_world_lacks_does_not_keep_the_others_from_being_traded() {
+    let rubber = good("rubber");
+    let short = run(208, |s| {
+        for p in &mut s.places {
+            for b in &mut p.buildings {
+                if eco_table().kinds[usize::from(b.kind)].main == rubber {
+                    b.size = b.size.min(1);
+                }
+            }
+        }
+    });
+    let plain = run(208, |_| {});
+    assert!(short.world.as_ref().unwrap().prices[rubber] > ECO_ONE * 17 / 10);
+    for l in ["FRA", "DEU", "GBR"] {
+        let [before, after] = [&plain, &short].map(|s| s.lands[l].flows.exports);
+        assert!(after * 10 > before * 9, "{l}: {before} to {after}");
+    }
+}
+#[test]
 fn a_little_cargo_left_in_port_does_not_keep_exports_from_growing() {
     let [free, little, much] = [0, 5, 200].map(|stuck| sold_abroad(&cheaper(26, THIRD, stuck)));
     assert!(little * 100 > free * 98, "{little} of {free}");

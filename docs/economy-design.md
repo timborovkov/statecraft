@@ -526,9 +526,10 @@ bought cotton began with almost nothing and waited years for it.
 the price of 2000. For what crosses its border it is the price of the world at today's exchange rate, and a market of which a part is traded
 lies between the two by the size of that part. So a currency that falls makes imports dearer and lets the makers of exports earn more, without leaving orders
 unmet. Before, oil could cost a third more only while nearly half as much again was ordered as there was: a country whose currency fell ran out of fuel and
-parts, made less, sold less abroad, and its currency fell further. The limits of a price, a quarter and seven quarters, count from the base as well:
-with fixed limits nobody could sell imports at their cost once a currency had lost much of its worth. Duties and partners out of reach
-are not part of the base, because they do make goods scarce.
+parts, made less, sold less abroad, and its currency fell further. The limits of a price, a quarter and seven quarters, follow the exchange rate in the same way:
+with fixed limits nobody could sell imports at their cost once a currency had lost much of its worth. They do not follow the price of the world,
+which has the same limits: a good that the whole world lacks would else cost more at home than it ever can abroad, and merchants would fill their
+days with orders for it and trade nothing else. Duties and partners out of reach are not part of the base, because they do make goods scarce.
 
 **Customs unions.** Members bound by a customs union share one market: one price for each good, one exchange rate towards
 the rest of the world, the mean of its members' by the size of their trade, and no merchants between them. On 1 January 2000 those are the European Union and Mercosur.

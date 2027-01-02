@@ -823,9 +823,11 @@ impl EcoState {
         world: &mut EcoMarket,
         week: &BTreeMap<String, EcoFlows>,
     ) {
-        // The band lies around the base: what a currency adds to a price is not scarcity.
-        let step = |old: i64, target: i64, base: i64| {
-            (old + (target - old) / 5).clamp(base / 4, base * 7 / 4)
+        // `par` is what 2000's price is worth in today's currency: what a currency adds to a price
+        // is not scarcity. What is short in the world is, so no market goes further than the world.
+        // Merchants would else fill their days with orders for what nobody there has to sell.
+        let step = |old: i64, target: i64, par: i64| {
+            (old + (target - old) / 5).clamp(par / 4, par * 7 / 4)
         };
         // Trade keeps its share of a market that grows or shrinks.
         let grown =
@@ -843,14 +845,17 @@ impl EcoState {
                 l.exports[g] += eco_part(l.exports[g], made, ECO_ONE);
             }
         }
-        let base = self.base_prices(world, |m, g| floor.markets[m][g].sells);
-        for ((m, stands), base) in self.markets.iter_mut().zip(&floor.markets).zip(&base) {
+        let sells = |m: usize, g: usize| floor.markets[m][g].sells;
+        let base = self.base_prices(&world.prices, sells);
+        let par = self.base_prices(&[ECO_ONE; ECO_GOODS], sells);
+        let markets = self.markets.iter_mut().zip(&floor.markets);
+        for ((m, stands), (base, par)) in markets.zip(base.iter().zip(&par)) {
             for (g, s) in stands.iter().enumerate() {
                 m.till += s.paid - s.given;
                 m.buys[g] = s.buys;
                 m.sells[g] = s.sells;
-                let base = base.get(g).copied().unwrap_or(ECO_ONE);
-                m.prices[g] = step(m.prices[g], eco_part(s.target(g), base, ECO_ONE), base);
+                let [base, par] = [base, par].map(|p| p.get(g).copied().unwrap_or(ECO_ONE));
+                m.prices[g] = step(m.prices[g], eco_part(s.target(g), base, ECO_ONE), par);
             }
         }
         for (g, s) in abroad.iter().enumerate() {
