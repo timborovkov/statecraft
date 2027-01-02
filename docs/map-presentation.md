@@ -113,8 +113,8 @@ presentation overlays; country geometry, borders, terrain and sea use the custom
 
 The World screen uses the new map during an active campaign. Initial mandate
 setup and the full country analytical screen retain the existing overview.
-The bottom Map menu retains water/division search and provenance; Find place
-searches global reference countries and settlements. A selected settlement or
+The bottom Map menu holds the layers and provenance; Find searches reference
+countries, settlements, regions, lakes and rivers. A selected settlement or
 reference country opens a closable inspector. Treasury in the HUD uses current
 owned reporting credits; needs/approval retain their public release date.
 

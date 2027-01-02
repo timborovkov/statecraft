@@ -988,7 +988,7 @@ impl World {
                     } else if let Some(m) = self.st_mut().minors.get_mut(*code) {
                         m.stability = (m.stability - share / 400).max(0);
                         if let Some(v) = m.influence.get_mut(id) {
-                            *v = (*v - share / 200).max(0);
+                            *v = (*v - share / 200).max(1);
                         }
                     }
                 }

@@ -563,7 +563,8 @@ impl World {
                     * u128::from(definition.maintenance_bps_per_level.units())
                     * level_days)
                     % u128::from(INDUSTRY_UPKEEP_DENOMINATOR);
-            if u128::from(state.upkeep_remainder) != expected_carry {
+            // An economy charges no upkeep for equipment ordered before such orders were refused.
+            if !self.has_economy() && u128::from(state.upkeep_remainder) != expected_carry {
                 return Err(
                     "Industry upkeep carry differs from actual installed level-days".into(),
                 );

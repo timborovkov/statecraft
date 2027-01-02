@@ -217,6 +217,6 @@ impl crate::GameApp {
     pub(crate) fn toggle_mute(&mut self) {
         let sound = &mut self.preferences.active.sound;
         sound.mute = !sound.mute;
-        self.preferences.keep_sound(self.audio.started());
+        self.preferences.keep(self.audio.started());
     }
 }

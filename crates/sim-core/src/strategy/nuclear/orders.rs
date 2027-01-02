@@ -183,6 +183,14 @@ impl NuclearOrder {
         }
     }
 }
+/// Trust that each degree of openness is worth; a change moves it by the difference.
+fn openness_trust(openness: NuclearOpenness) -> i32 {
+    match openness {
+        NuclearOpenness::Secret => -3,
+        NuclearOpenness::Guarded => 0,
+        NuclearOpenness::Open => 2,
+    }
+}
 /// Strength one building programme adds.
 pub const NUCLEAR_BLOCK: i32 = 2;
 pub const MAX_NUCLEAR_WORKS: usize = 3;
@@ -446,12 +454,17 @@ impl World {
                 q.influence = 5;
                 q.lines.push(
                     match openness {
-                        NuclearOpenness::Secret => "Foreign estimates of your weapons become vague. −3 trust with every government",
+                        NuclearOpenness::Secret => "Foreign estimates of your weapons become vague",
                         NuclearOpenness::Guarded => "Others know roughly what you have",
-                        NuclearOpenness::Open => "Others know what you have. +2 trust with every government",
+                        NuclearOpenness::Open => "Others know what you have",
                     }
                     .into(),
                 );
+                let shift = openness_trust(*openness) - openness_trust(n.policy.openness);
+                q.lines.push(format!(
+                    "{} trust with every government",
+                    crate::strategy::views::signed(i64::from(shift))
+                ));
                 if n.undeclared {
                     return Err("Nobody outside knows of your weapons. A test or an announcement comes first.".into());
                 }
@@ -1427,12 +1440,9 @@ impl World {
             }
             O::SetBudget { budget } => self.nun_mut(id).policy.budget = *budget,
             O::SetOpenness { openness } => {
-                self.nun_mut(id).policy.openness = *openness;
-                let shift = match openness {
-                    NuclearOpenness::Secret => -3,
-                    NuclearOpenness::Guarded => 0,
-                    NuclearOpenness::Open => 2,
-                };
+                let policy = &mut self.nun_mut(id).policy;
+                let old = std::mem::replace(&mut policy.openness, *openness);
+                let shift = openness_trust(*openness) - openness_trust(old);
                 for o in &all {
                     self.shift_trust(o, id, shift);
                 }

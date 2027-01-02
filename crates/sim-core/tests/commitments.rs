@@ -346,8 +346,11 @@ fn immediate_route_after_regime_change_funds_an_amendment_without_a_stale_pendin
 }
 #[test]
 fn legacy_rules_keep_hashes_and_reject_lifecycle_orders_and_malformed_state() {
-    let c = Content::constitution_bundled().unwrap();
-    let mut old = start(&c, "GBR");
+    let c = Content::from_json(include_str!(
+        "../../../data/synthetic-constitution-test.json"
+    ))
+    .unwrap();
+    let mut old = start(&c, "AUR");
     let hash = old.hash();
     assert!(
         old.issue(

@@ -1,7 +1,25 @@
 //! Loans between governments, and the strings attached.
 use super::*;
 
-pub const FRIENDLY_LOAN_YEARS: u32 = 10;
+/// A country can forgive the same debtor once in this many days.
+pub(super) const FORGIVE_DAYS: u32 = 365;
+/// Opinion that a loan earns: a point for every half percent of the debtor's output, up to 6.
+/// Rounded to the nearest, as an offer of half a percent is cut to whole millions.
+pub(super) fn loan_thanks(amount: i64, output: i64) -> i32 {
+    ((amount * 200 + output / 2) / output.max(1)).clamp(0, 6) as i32
+}
+/// Opinion that a forgiven debt earns: a point for every tenth of a percent, up to 25.
+pub(super) fn forgiven_thanks(owed: i64, output: i64) -> i32 {
+    (owed * 1000 / output.max(1)).clamp(0, 25) as i32
+}
+/// Prestige for forgiving: the world only notices a debt that mattered to the debtor.
+pub(super) fn forgiven_prestige(owed: i64, output: i64) -> i32 {
+    if forgiven_thanks(owed, output) >= 5 {
+        2
+    } else {
+        0
+    }
+}
 
 impl World {
     /// What one government owes another.
@@ -103,7 +121,8 @@ impl World {
             "Loan from another state",
         );
         debug_assert_eq!(got, paid);
-        self.st_mut().shift_opinion(lender, debtor, 6);
+        let thanks = loan_thanks(paid, self.gdp(content, debtor));
+        self.st_mut().shift_opinion(lender, debtor, thanks);
         let (a, b) = (name(content, lender), name(content, debtor));
         let text = format!(
             "{a} lends {b} {} for five years at {}.",
@@ -157,9 +176,14 @@ impl World {
                 }
             }
         }
-        let points = (owed * 1000 / self.gdp(content, debtor)).clamp(4, 25) as i32;
-        self.st_mut().shift_opinion(lender, debtor, points);
-        self.nation_mut(lender).gain_prestige(2);
+        let output = self.gdp(content, debtor);
+        let thanks = forgiven_thanks(owed, output);
+        self.st_mut().shift_opinion(lender, debtor, thanks);
+        let prestige = forgiven_prestige(owed, output);
+        self.nation_mut(lender).gain_prestige(prestige);
+        if thanks > 0 {
+            self.rest(lender, &format!("forgive:{}", debtor.0), FORGIVE_DAYS);
+        }
         self.shift_worth(debtor, owed);
         owed
     }

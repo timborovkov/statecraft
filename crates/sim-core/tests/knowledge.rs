@@ -56,10 +56,10 @@ fn observer_has_only_public_reports_and_absent_releases_stay_unknown() {
 
 #[test]
 fn presentation_and_projection_changes_preserve_version_two_campaign_replay() {
-    let c = Content::classic_bundled().unwrap();
-    let mut w = World::new(&c, CountryId("GBR".into()), 2000).unwrap();
+    let c = Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
+    let mut w = World::new(&c, CountryId("AUR".into()), 2000).unwrap();
     w.advance(&c, sim_core::DaySpan::new(360)).unwrap();
-    assert_eq!(w.hash(), 0xc3994a175e880d20);
+    assert_eq!(w.hash(), 0x032aeb5dd7cea23e);
     let before = w.hash();
     let _ = w.project(&c, Viewer::Observer).unwrap();
     assert_eq!(w.hash(), before);
@@ -85,7 +85,10 @@ fn reports_reject_wrong_content_before_publishing_any_view() {
         renamed,
         revalued,
         wrong_rules,
-        Content::interest_bundled().unwrap(),
+        Content::from_json(include_str!(
+            "../../../data/synthetic-interest-accrual-test.json"
+        ))
+        .unwrap(),
     ] {
         for id in world.countries.keys() {
             assert!(
@@ -110,10 +113,10 @@ fn reports_reject_wrong_content_before_publishing_any_view() {
 #[test]
 fn batched_public_reports_match_individual_reports_without_private_state() {
     for content in [
-        Content::classic_bundled().unwrap(),
+        Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap(),
         Content::bundled().unwrap(),
     ] {
-        let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
+        let mut world = World::new(&content, content.countries[0].id.clone(), 17).unwrap();
         world.advance(&content, sim_core::DaySpan::new(31)).unwrap();
         let before = world.hash();
         let observer = world.project(&content, Viewer::Observer).unwrap();

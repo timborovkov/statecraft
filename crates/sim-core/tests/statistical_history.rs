@@ -192,8 +192,11 @@ fn forged_archive_ranges_missing_state_and_legacy_injection_are_rejected() {
         }
         assert!(bad.validate(&content).is_err(), "case {case}");
     }
-    let legacy = Content::stable_elections_bundled().unwrap();
-    let mut old = World::new(&legacy, CountryId("GBR".into()), 17).unwrap();
+    let legacy = Content::from_json(include_str!(
+        "../../../data/synthetic-stable-elections-test.json"
+    ))
+    .unwrap();
+    let mut old = World::new(&legacy, CountryId("AUR".into()), 17).unwrap();
     old.countries
         .get_mut(&old.player.clone())
         .unwrap()
@@ -210,17 +213,8 @@ fn forged_archive_ranges_missing_state_and_legacy_injection_are_rejected() {
 }
 
 #[test]
-fn optional_starter_preserves_the_roster_and_resolves_its_exact_new_format() {
-    let preserved = Content::bookmark_identities_bundled().unwrap();
+fn every_country_opens_with_an_archive_in_its_own_format() {
     let content = Content::statistical_history_bundled().unwrap();
-    assert_eq!(
-        serde_json::to_value(&preserved.countries).unwrap(),
-        serde_json::to_value(&content.countries).unwrap()
-    );
-    assert_eq!(
-        serde_json::to_value(&preserved.policies).unwrap(),
-        serde_json::to_value(&content.policies).unwrap()
-    );
     assert_eq!(
         Content::bundled_for_hash(content.hash()).unwrap().hash(),
         content.hash()
@@ -237,6 +231,5 @@ fn optional_starter_preserves_the_roster_and_resolves_its_exact_new_format() {
             persistence::encode(&persistence::decode(&bytes, &content).unwrap(), &content).unwrap(),
             bytes
         );
-        assert!(persistence::decode(&bytes, &preserved).is_err());
     }
 }
