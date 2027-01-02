@@ -103,9 +103,7 @@ impl WealthFund {
     pub(super) fn opening(content: &Content, id: &CountryId, start: CampaignDay) -> Option<Self> {
         let fund = opening_funds().get(&id.0)?;
         Some(Self {
-            value: fund
-                .value
-                .unwrap_or_else(|| gdp(content, id) * UNKNOWN_SIZE / 100),
+            value: fund.value.unwrap_or(gdp(content, id) * UNKNOWN_SIZE / 100),
             ..Self::new(start, fund.purpose, FundRisk::Careful, fund.savings)
         })
     }

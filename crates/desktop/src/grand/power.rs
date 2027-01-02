@@ -29,14 +29,29 @@ pub(crate) fn rank_of(ranking: &[PowerScore], id: &CountryId) -> Option<(usize, 
 pub struct Nation {
     /// Extra country drawn on the score chart.
     compare: Option<CountryId>,
+    /// Whether the page of the player's own rule is open.
+    past: bool,
+    record: record::Record,
 }
 impl Nation {
+    /// The latest review of a term, on the page "Your rule".
+    pub fn open_record(&mut self) {
+        self.past = true;
+        self.record.open_latest();
+    }
     /// The player's own standing.
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let Some(state) = state(world) else {
             empty(ui, "globe", "This campaign has no grand-strategy layer.");
             return None;
         };
+        let leaves = [(false, "Standing"), (true, "Your rule")];
+        tabs(ui, &mut self.past, &leaves);
+        ui.add_space(6.0);
+        if self.past {
+            self.record.show(ui, content, world);
+            return None;
+        }
         let player = &world.player;
         let nation = state.nations.get(player)?;
         let ranking = world.power_ranking(content);
@@ -569,7 +584,7 @@ pub(crate) fn hero(
             center - Vec2::new(0.0, 2.0),
             Align2::CENTER_CENTER,
             ordinal(rank),
-            display(21.0),
+            snug(&p, &ordinal(rank), display(21.0), 13.0, 46.0),
             BRASS_BRIGHT,
         );
         p.text(
@@ -785,6 +800,12 @@ fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
     } else {
         p.circle_stroke(tick, 6.0, Stroke::new(1.5_f32, FAINT));
     }
+    // The rules count money in millions of dollars and say so in the label.
+    let (label, in_money) = match goal.label.split_once(", $M") {
+        Some((a, b)) => (format!("{a}{b}"), true),
+        None => (goal.label.clone(), false),
+    };
+    let figure = if in_money { money } else { figure };
     let value = p.text(
         Pos2::new(rect.right(), y),
         Align2::RIGHT_CENTER,
@@ -796,7 +817,7 @@ fn goal_row(ui: &mut Ui, goal: &AmbitionGoal) {
         p,
         Pos2::new(rect.left() + 26.0, y),
         Align2::LEFT_CENTER,
-        &goal.label,
+        &label,
         body(14.5),
         PARCHMENT,
         value.left() - rect.left() - 36.0,

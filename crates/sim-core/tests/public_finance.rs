@@ -897,3 +897,99 @@ fn what_homes_lend_leaves_their_savings_and_no_forged_purse_passes() {
     state.economy.lands.get_mut("BRA").unwrap().pool += 1;
     assert!(world.validate(&content).is_err());
 }
+/// A prepared sale was measured against the output of that day; a little less output since
+/// then does not damage the campaign.
+#[test]
+fn a_prepared_bond_sale_survives_a_fall_in_output() {
+    for code in ["BRA", "DEU", "SAU"] {
+        let (content, mut world) = campaign(code);
+        let plan = BondPlan {
+            amount: Money(world.gdp(&content, &id(code)) / 10),
+            extra: 200,
+            ..sale(&content, code, 100, BondTerm::Medium)
+        };
+        ok(&mut world, &content, FinanceOrder::SellBonds { plan });
+        let book = state(&mut world).economy.books.get_mut(code).unwrap();
+        book.grown = book.grown * 9 / 10;
+        world.validate(&content).unwrap();
+        round_trip(&world, &content);
+        // A sum that no order could have asked for is still refused.
+        let size = world.gdp(&content, &id(code));
+        purse(&mut world, code).sale.as_mut().unwrap().plan.amount = Money(size * 10);
+        assert!(world.validate(&content).is_err());
+    }
+}
+/// The goodwill that a quote promises, in points.
+fn promised(q: &Quote) -> i32 {
+    let line = q.lines.iter().find(|l| l.contains(" opinion"));
+    line.map_or(0, |l| {
+        let at = l.find('+').unwrap() + 1;
+        l[at..].split(' ').next().unwrap().parse().unwrap()
+    })
+}
+#[test]
+fn goodwill_for_a_loan_follows_its_size_and_cannot_be_farmed() {
+    for (me, them) in [("USA", "BRA"), ("DEU", "POL"), ("FRA", "TUR")] {
+        let (content, mut world) = campaign(me);
+        for r in &mut state(&mut world).relations {
+            r.opinion = 40;
+        }
+        let target = id(them);
+        let size = world.gdp(&content, &target);
+        let lend = |amount| FinanceOrder::Lend {
+            target: target.clone(),
+            amount: Money(amount),
+            extra: 0,
+        };
+        let forgive = FinanceOrder::ForgiveLoans {
+            target: target.clone(),
+        };
+        let standing = |w: &World| {
+            let s = w.strategy.as_ref().unwrap();
+            (s.opinion(&id(me), &target), s.nations[&id(me)].prestige)
+        };
+        // A token sum buys nothing.
+        let before = standing(&world);
+        ok(&mut world, &content, lend(1));
+        assert_eq!(standing(&world), before);
+        let mut small = world.clone();
+        ok(&mut small, &content, forgive.clone());
+        assert_eq!(standing(&small), before);
+        // A real one brings what the quote says, and a larger one more.
+        let q = ok(&mut world, &content, lend(size / 100));
+        let first = promised(&q);
+        assert!(first > 0 && q.acceptance.unwrap().accepted());
+        assert_eq!(standing(&world).0, before.0 + first);
+        let q = quote(&world, &content, &lend(size / 25)).unwrap();
+        assert!(promised(&q) > first);
+        let (opinion, prestige) = standing(&world);
+        let q = ok(&mut world, &content, forgive.clone());
+        assert!(promised(&q) > first);
+        let now = standing(&world);
+        assert_eq!(now, (opinion + promised(&q), prestige + 2));
+        // The next gift of this kind has to wait a year.
+        ok(&mut world, &content, lend(size / 100));
+        no(&mut world, &content, forgive, "once a year");
+    }
+}
+#[test]
+fn leaving_a_rescue_never_raises_a_rating() {
+    for (rating, after) in [(0, 0), (1, 1), (2, 1), (6, 4)] {
+        let (content, mut world) = campaign("BRA");
+        purse(&mut world, "BRA").rating = 1;
+        ok(&mut world, &content, FinanceOrder::AskRescue);
+        let me = id("BRA");
+        let c = &mut **world.countries.get_mut(&me).unwrap();
+        c.legislative_support = 100;
+        ok(
+            &mut world,
+            &content,
+            FinanceOrder::AnswerRescue {
+                answer: RescueAnswer::Accept,
+            },
+        );
+        purse(&mut world, "BRA").rating = rating;
+        ok(&mut world, &content, FinanceOrder::LeaveRescue);
+        assert_eq!(mine(&world).rating, after, "from {rating}");
+    }
+}

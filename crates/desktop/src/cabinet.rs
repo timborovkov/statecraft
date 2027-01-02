@@ -62,11 +62,12 @@ impl Panel {
                         })
                         .map(|p| policy_name(content, p))
                         .chain(
-                            office
-                                .policies
-                                .iter()
-                                .any(|p| p.as_str().starts_with("industry_"))
-                                .then(|| "State industry".into()),
+                            (!crate::grand::economy::runs(world)
+                                && office
+                                    .policies
+                                    .iter()
+                                    .any(|p| p.as_str().starts_with("industry_")))
+                            .then(|| "State industry".into()),
                         )
                         .collect::<Vec<_>>()
                         .join(", "),

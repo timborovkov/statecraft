@@ -335,7 +335,15 @@ impl World {
                     return Err("You are not leaving.".into());
                 }
                 q.influence = 20;
-                q.lines = vec!["You keep your seat".into(), "−4 prestige".into()];
+                q.lines = vec![
+                    if m.suspended().is_some() {
+                        "You keep your seat, which stays suspended"
+                    } else {
+                        "You keep your seat"
+                    }
+                    .into(),
+                    "−4 prestige".into(),
+                ];
             }
             OrgOrder::ExitTalks { org } => {
                 let (o, m) = self.org_my_seat(actor, *org)?;
@@ -433,8 +441,10 @@ impl World {
                     && self.countries.contains_key(&CountryId(s.into()))
                     && m.kind.matter() == OrgMatter::Admission
                 {
-                    q.lines
-                        .push(format!("−6 opinion with {}", target_name(content, s)));
+                    q.lines.push(format!(
+                        "−6 opinion with {} once the vote is held",
+                        target_name(content, s)
+                    ));
                 }
             }
             OrgOrder::Lobby {
@@ -1025,7 +1035,10 @@ impl World {
                 if let Some(o) = self.sc_mut().orgs.get_mut(*org) {
                     title = o.name.clone();
                     if let Some(m) = o.member_mut(&id.0) {
-                        m.standing = OrgStanding::Full;
+                        m.standing = match m.suspended() {
+                            Some(since) => OrgStanding::Suspended { since },
+                            None => OrgStanding::Full,
+                        };
                     }
                 }
                 self.nation_mut(id).gain_prestige(-4);
@@ -1065,7 +1078,6 @@ impl World {
                 motion,
                 ballot,
             } => {
-                let mut subject = None;
                 if let Some(m) = self
                     .sc_mut()
                     .orgs
@@ -1073,9 +1085,6 @@ impl World {
                     .and_then(|o| o.motions.iter_mut().find(|m| m.id == *motion))
                 {
                     m.ballot = Some(*ballot);
-                    if m.kind.matter() == OrgMatter::Admission && *ballot == Ballot::No {
-                        subject = m.kind.subject().map(|s| CountryId(s.into()));
-                    }
                 }
                 self.event(
                     id,
@@ -1085,9 +1094,6 @@ impl World {
                         ballot.label().to_lowercase()
                     ),
                 );
-                if let Some(s) = subject.filter(|s| self.countries.contains_key(s) && s != id) {
-                    self.incident(id, &s, "Voted against their membership", -6);
-                }
             }
             OrgOrder::Lobby {
                 org,

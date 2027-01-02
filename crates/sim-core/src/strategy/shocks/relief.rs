@@ -1,6 +1,6 @@
 //! What a government does once a disaster has struck: its own relief, help from abroad,
 //! or silence, and what people think of it afterwards.
-use super::super::views::{money_text, target_name};
+use super::super::views::money_text;
 use super::*;
 
 simple_enum!(
@@ -351,16 +351,16 @@ impl World {
         _: &CountryId,
         d: &Disaster,
     ) -> Vec<String> {
-        let whom = target_name(content, &d.holder);
-        vec![
-            if self.is_power(&d.holder) {
-                format!("+{} opinion with {whom}", Self::relief_thanks(d))
-            } else {
-                format!("+{} influence share in {whom}", Self::relief_thanks(d))
-            },
-            "Repairs go faster".into(),
-            "+1 prestige".into(),
-        ]
+        let whom = self.province_name(content, &d.holder);
+        let mut lines = vec!["Repairs go faster".into(), "+1 prestige".into()];
+        if self.is_power(&d.holder) {
+            let thanks = Self::relief_thanks(d);
+            lines.insert(0, format!("+{thanks} opinion with {whom}"));
+        } else if self.st().minors.contains_key(&d.holder) {
+            let thanks = Self::relief_thanks(d);
+            lines.insert(0, format!("+{thanks} influence share in {whom}"));
+        }
+        lines
     }
     pub(super) fn send_relief(
         &mut self,
@@ -380,7 +380,7 @@ impl World {
             false,
         );
         let thanks = Self::relief_thanks(&d);
-        let whom = target_name(content, &d.holder);
+        let whom = self.province_name(content, &d.holder);
         if self.is_power(&d.holder) {
             let to = CountryId(d.holder.clone());
             self.strategy_receive(&to, paid, "Disaster relief from abroad");
@@ -441,8 +441,11 @@ impl World {
         let warm = if self.is_power(&d.holder) {
             self.st().opinion(giver, &to)
         } else {
-            let m = &self.st().minors[&d.holder];
-            m.influence.get(giver).copied().unwrap_or(0)
+            // A province that broke away governs itself and is no state of the map.
+            let state = self.st().minors.get(&d.holder);
+            state
+                .and_then(|m| m.influence.get(giver).copied())
+                .unwrap_or(0)
         };
         let rich = income_of(&giver.0) >= 9000;
         let odds = warm / 2 + if rich { 25 } else { 0 } + i32::from(d.size) * 3 - 15;

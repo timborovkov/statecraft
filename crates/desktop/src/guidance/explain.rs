@@ -82,18 +82,18 @@ pub fn first_month(content: &Content, world: &World) -> bool {
 pub fn cash(ui: &mut egui::Ui, content: &Content, world: &World) {
     let c = world.player_country();
     let mut rows: Vec<Row> = vec![];
-    for (label, value) in world.daily_balance_parts(content) {
+    for (label, value) in world.monthly_balance_parts(content) {
         rows.push((
             label.into(),
-            format!("{} a day", screens::kit::signed_money(value)),
+            format!("{} a month", theme::flow(value)),
             points(value.signum() as i32),
         ));
     }
-    let total = world.average_daily_balance(content);
+    let total = world.monthly_balance(content);
     if !rows.is_empty() {
         rows.push((
             "Balance".into(),
-            format!("{} a day", screens::kit::signed_money(total)),
+            format!("{} a month", theme::flow(total)),
             points(total.signum() as i32),
         ));
     }
@@ -116,12 +116,12 @@ pub fn cash(ui: &mut egui::Ui, content: &Content, world: &World) {
         let cash = theme::dollars(c.available_cash().0);
         rows.push(("Free cash in US dollars".into(), cash, PARCHMENT));
     }
-    let about = if world.average_daily_balance(content) == 0 && rows.len() < 2 {
+    let about = if total == 0 && rows.len() < 2 {
         "Money you can spend today. Let a day pass, and this will show where it comes from and where it goes."
     } else if first_month(content, world) {
         "Money you can spend today. Part of the tax comes in once a month, so the balance looks worse than it is until 31 January."
     } else {
-        "Money you can spend today, with the average day of the last month. One-off costs are left out."
+        "Money you can spend today, and an average month at the pace of today. One-off costs are left out."
     };
     sheet(
         ui,

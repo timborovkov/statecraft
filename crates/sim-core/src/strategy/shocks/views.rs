@@ -27,13 +27,6 @@ pub fn worst_hazards(province: &str) -> Vec<(Hazard, i32)> {
 }
 pub const RISK_WORDS: [&str; 5] = ["None", "Low", "Medium", "High", "Very high"];
 impl World {
-    /// The highest grade of one hazard, or of any, in a country.
-    pub fn land_risk(&self, holder: &str, hazard: Hazard) -> i32 {
-        (self.st().provinces_of(holder))
-            .map(|(id, _)| exposure_of(id).grade(hazard))
-            .max()
-            .unwrap_or(0)
-    }
     /// Outbreaks a government knows about: its own and what others have reported.
     pub fn known_outbreaks(&self, id: &CountryId) -> Vec<&Outbreak> {
         (self.st().shocks.outbreaks.iter())

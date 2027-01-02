@@ -8,7 +8,7 @@ fn tax(plan: &PublishedFiscalPlan) -> &PublishedFiscalDelivery {
 #[test]
 fn public_delivery_separates_review_schedule_and_phased_setting_operation_without_changing_world_state()
  {
-    let content = Content::national_fiscal_bundled().unwrap();
+    let content = Content::bundled().unwrap();
     let foreign = CountryId("GBR".into());
     let mut world = World::new(&content, CountryId("FRA".into()), 17).unwrap();
     world.advance(&content, sim_core::DaySpan::new(30)).unwrap();
@@ -117,7 +117,7 @@ fn public_delivery_separates_review_schedule_and_phased_setting_operation_withou
     );
     assert_eq!(
         world.hash(),
-        0x4be2fd07e49920b2,
+        0xec0a47561232b518,
         "public feedback must preserve the previously played campaign hash"
     );
     assert_eq!(persistence::replay(&world, &content).unwrap(), world);

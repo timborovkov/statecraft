@@ -75,8 +75,6 @@ pub struct AxisView {
 pub fn province_neighbours(id: &str) -> &'static [&'static str] {
     #[derive(Deserialize)]
     struct Table {
-        #[allow(dead_code)]
-        note: String,
         borders: Vec<[String; 2]>,
     }
     static MAP: OnceLock<BTreeMap<&'static str, Vec<&'static str>>> = OnceLock::new();

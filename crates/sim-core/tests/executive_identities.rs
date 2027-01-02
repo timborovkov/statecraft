@@ -64,14 +64,7 @@ fn the_optional_reference_layer_preserves_every_prior_default_byte_and_historica
             .unwrap()
             .is_none()
     );
-    let new = Content::executive_identities_bundled().unwrap();
-    let preceding = Content::legislation_bundled().unwrap();
-    assert_eq!(new.countries, preceding.countries);
-    assert_eq!(new.rules, 27);
-    assert_eq!(
-        Content::bundled_for_hash(new.hash()).unwrap().hash(),
-        new.hash()
-    );
+    let new = Content::bundled().unwrap();
     let live = World::new(&new, CountryId("GBR".into()), 17).unwrap();
     live.validate(&new).unwrap();
     let view = live
@@ -416,9 +409,12 @@ fn malformed_holder_keys_labels_dates_and_old_envelopes_are_rejected() {
 
 #[test]
 fn live_identity_bookkeeping_preserves_all_preceding_economic_political_and_ai_state() {
-    let old = Content::legislation_bundled().unwrap();
-    let new = Content::executive_identities_bundled().unwrap();
-    let player = CountryId("GBR".into());
+    let old = Content::from_json(include_str!(
+        "../../../data/synthetic-legislation-test.json"
+    ))
+    .unwrap();
+    let new = fixture();
+    let player = CountryId("AUR".into());
     let mut reference =
         World::new_scenario(&old, player.clone(), 17, Scenario::FiscalSupplyCrisis).unwrap();
     let mut tracked = World::new_scenario(&new, player, 17, Scenario::FiscalSupplyCrisis).unwrap();

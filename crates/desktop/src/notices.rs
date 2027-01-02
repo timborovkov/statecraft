@@ -73,7 +73,9 @@ pub fn card(stops: Stops, content: &Content, world: &World, event: &Event) -> bo
 /// Whether an event is worth a line beside the map. The rest is only in the chronicle.
 fn worth_a_line(stops: Stops, content: &Content, world: &World, event: &Event) -> bool {
     event.country == world.player
-        && (event.important || event.text.starts_with("A posting ends: "))
+        && (event.important
+            || event.text.starts_with("A posting ends: ")
+            || event.text.starts_with(sim_core::REVIEW_READY))
         && !card(stops, content, world, event)
         && !briefing::is_letter(&event.text)
         && !embassy_letter(content, world, event)
@@ -90,6 +92,9 @@ fn embassy_letter(content: &Content, world: &World, event: &Event) -> bool {
 }
 /// The page a line of news belongs to; none leads to the chronicle.
 fn leads_to(text: &str) -> Option<AlertTarget> {
+    if text.starts_with(sim_core::REVIEW_READY) {
+        return Some(AlertTarget::Record);
+    }
     let text = text.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|w| text.contains(w));
     Some(if has(&["movement of the "]) {
@@ -459,6 +464,10 @@ mod tests {
     fn every_line_leads_somewhere_sensible() {
         for (text, page) in [
             ("A posting ends: Kenya.", Some(AlertTarget::Envoys)),
+            (
+                "The papers look back on your term: \"The state owes less\".",
+                Some(AlertTarget::Record),
+            ),
             ("Loan from another state", Some(AlertTarget::Finance)),
             (
                 "The movement of the Welsh demands a parliament for its provinces.",

@@ -46,7 +46,7 @@ pub struct Amendment {
     pub step: u8,
     /// Day of the next decision.
     pub next: CampaignDay,
-    /// Points won by campaigning, on every count to come.
+    /// Points won by campaigning. Chambers and officials do not listen to them.
     pub campaign: i32,
     pub tallies: Vec<AmendTally>,
 }
@@ -80,6 +80,8 @@ pub struct AmendmentOutlook {
 }
 /// Points by which a count can miss its forecast, either way.
 const SURPRISE: i32 = 5;
+/// What one tour of the country adds to the campaign.
+pub(super) const CANVASS_POINTS: i32 = 3;
 pub const AMEND_REST_DAYS: u32 = 730;
 
 /// Chance in percent that a forecast reaches what is needed.
@@ -378,6 +380,28 @@ impl World {
         let stage = road.swap_remove(at);
         let reasons = self.amendment_reasons(id, a.to, &stage, a.campaign);
         Some((stage, reasons))
+    }
+    /// What another campaign adds to each vote still to come.
+    pub(super) fn canvass_gains(
+        &self,
+        id: &CountryId,
+        a: &Amendment,
+    ) -> Result<Vec<String>, String> {
+        let gains: Vec<String> = self
+            .amendment_road(id, a.route)
+            .iter()
+            .skip(a.step.into())
+            .filter_map(|stage| {
+                let count = |campaign| sum(&self.amendment_reasons(id, a.to, stage, campaign));
+                let gain = count(a.campaign + CANVASS_POINTS) - count(a.campaign);
+                let points = if gain == 1 { "point" } else { "points" };
+                (gain > 0).then(|| format!("{}: +{gain} {points} in favour", stage.body))
+            })
+            .collect();
+        if gains.is_empty() {
+            return Err("No vote that is left can be swayed by a campaign.".into());
+        }
+        Ok(gains)
     }
     pub(in crate::strategy) fn begin_amendment(
         &mut self,

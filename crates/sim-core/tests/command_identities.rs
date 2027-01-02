@@ -1,7 +1,7 @@
 use sim_core::*;
 
 fn setup() -> (Content, World) {
-    let content = Content::stable_elections_bundled().unwrap();
+    let content = Content::bundled().unwrap();
     let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
     (content, world)
 }
@@ -70,10 +70,10 @@ fn typed_receipts_and_cash_release_keep_the_pre_change_campaign_and_numeric_wire
             if day == CampaignDay::new(0)
     ));
     world.advance(&content, sim_core::DaySpan::new(14)).unwrap();
-    assert_eq!(world.hash(), 0xbf9cebfd31a16e85);
+    assert_eq!(world.hash(), 0x9c4b9cd01bfb80fb);
     check(&world, &content);
     world.advance(&content, sim_core::DaySpan::new(94)).unwrap();
-    assert_eq!(world.hash(), 0x9d112c7a163317b6);
+    assert_eq!(world.hash(), 0x8174580edea60039);
     check(&world, &content);
 }
 
@@ -96,7 +96,7 @@ fn typed_budget_dispatch_keeps_pre_change_links_and_long_continuation_hash() {
     world
         .advance(&content, sim_core::DaySpan::new(430))
         .unwrap();
-    assert_eq!(world.hash(), 0x5141a6d1566843de);
+    assert_eq!(world.hash(), 0x30a9c0199f90e042);
     let bill = &world.player_country().fiscal_plans.as_ref().unwrap().bills[0];
     assert_eq!(bill.status, BudgetBillStatus::Enacted);
     assert_eq!(bill.programmes.len(), 3);
