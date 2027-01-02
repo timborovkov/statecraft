@@ -8,6 +8,8 @@ const CARD: &str = "cabinet:";
 const QUIET: u32 = 75;
 /// Nobody reads the same card twice within this time.
 const FRESH: u32 = 5 * 365;
+/// Approval from throwing somebody out before they can go.
+const BLAMED: i32 = 2;
 /// Below this loyalty a minister wants to go.
 const LEAVES: i32 = 20;
 /// From this ambition on, ministers get in each other's way.
@@ -173,7 +175,12 @@ impl World {
         format!("{} resigns from the cabinet.", m.name)
     }
     /// What a plan does here. A sum too small for the books of a tiny country is left out.
-    fn plan_tags(&self, content: &Content, p: &proposals::Plan, half: bool) -> Vec<StoryTag> {
+    pub(super) fn plan_tags(
+        &self,
+        content: &Content,
+        p: &proposals::Plan,
+        half: bool,
+    ) -> Vec<StoryTag> {
         let mut effects = p.effects(half);
         let sum = |v: i32| self.bps(content, &self.player, v);
         effects.retain(|e| e.kind != EffectKind::Cash || sum(e.amount) != 0);
@@ -280,7 +287,7 @@ impl World {
                 yes.extend([self.feels(m.post, 10), self.feels(c.post, -7)]);
                 let mut half = self.plan_tags(content, p, true);
                 half.insert(0, influence(1));
-                half.push(self.feels(m.post, 2));
+                half.extend([self.feels(m.post, 2), self.feels(c.post, -3)]);
                 let no = vec![self.feels(m.post, -10), self.feels(c.post, 4)];
                 (
                     self.plan_text(content, p.title),
@@ -361,18 +368,33 @@ impl World {
                     "The security service reads the telephone bills of seven ministers.".into(),
                     vec![influence(1)],
                 );
+                let good = vec![tag(
+                    "eye",
+                    1,
+                    "the culprit could be named and go, and their wing would not mind".into(),
+                )];
+                let bad = vec![tag(
+                    "user",
+                    -1,
+                    "nobody could be found, and every minister would feel watched".into(),
+                )];
+                // The skill at home affairs decides it.
+                let because = match self.minister(Post::Home).map_or(0, |m| m.skill) {
+                    60.. => "In your favour: an able hand at home affairs.",
+                    45..60 => "",
+                    _ => "Against you: a weak hand at home affairs.",
+                };
                 hunt.odds = Some(StoryOdds {
                     percent: odds,
-                    good: vec![tag(
-                        "eye",
-                        1,
-                        "The culprit goes, without anger from their wing".into(),
-                    )],
-                    bad: vec![tag("user", -1, "−5 loyalty: every minister".into())],
-                    reasons: vec![
-                        "30% to begin with".into(),
-                        format!("+{} from the skill at home affairs", odds - 30),
-                    ],
+                    estimate: StoryEstimate {
+                        verdict: chance_word(odds),
+                        adviser: "your chief of staff",
+                        hope: spoken(&good),
+                        fear: spoken(&bad),
+                        because: because.into(),
+                        good,
+                        bad,
+                    },
                 });
                 (
                     "Somebody in the cabinet talks".into(),
@@ -405,6 +427,22 @@ impl World {
             Matter::Leaving(post) => {
                 let m = t.minister(*post);
                 let loud = m.ambition >= PROUD;
+                let mut first = vec![tag(
+                    "smiley",
+                    1,
+                    format!("+{BLAMED} approval: the failures were theirs"),
+                )];
+                if loud {
+                    first.push(tag("smiley", 1, "Nobody believes them afterwards".into()));
+                }
+                first.extend([
+                    tag(
+                        "user",
+                        -1,
+                        format!("You lose {} (skill {})", m.name, m.skill),
+                    ),
+                    tag("user", -1, "−6 loyalty: every other minister".into()),
+                ]);
                 let mut go = vec![tag(
                     "user",
                     -1,
@@ -442,10 +480,7 @@ impl World {
                             2,
                             "Dismiss them first",
                             "You read out their failures before they can read out yours.".into(),
-                            vec![
-                                tag("smiley", 1, "Nobody believes them afterwards".into()),
-                                tag("user", -1, "−6 loyalty: every other minister".into()),
-                            ],
+                            first,
                         ),
                     ],
                 )
@@ -538,6 +573,8 @@ impl World {
                 let m = t.minister(p.post);
                 if half {
                     self.table_feels(p.post, 2);
+                    // Half of it is still more than the colleague wanted.
+                    self.table_feels(t.critic(p.post).post, -3);
                     format!("“{}” becomes a compromise.", title)
                 } else {
                     self.table_feels(p.post, 10);
@@ -605,6 +642,7 @@ impl World {
             (Matter::Leaving(post), 2) => {
                 let m = self.vacate(post, Fate::Retired);
                 self.all_feel(-6);
+                self.shift_approval(&me, BLAMED);
                 format!("You dismiss {} before the letter is public.", m.name)
             }
             (Matter::Leaving(post), _) => self.walks_out(post),

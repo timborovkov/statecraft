@@ -505,6 +505,7 @@ impl World {
         {
             return Err("Command did not record an outcome event".into());
         }
+        self.note_deed(&command.issuer, &command.action);
         self.journal.push(JournalEntry {
             governing_context,
             command,

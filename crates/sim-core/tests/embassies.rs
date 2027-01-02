@@ -487,7 +487,7 @@ fn every_incident_has_priced_answers_and_a_free_way_out() {
                 let odds = w.trouble_odds(&t, &id("GBR"), option);
                 assert_eq!(
                     odds.is_some(),
-                    q.lines.iter().any(|l| l.contains("% chance"))
+                    q.lines.iter().any(|l| l.contains("If it fails:"))
                 );
                 assert!(em(&w).troubles.is_empty());
             }

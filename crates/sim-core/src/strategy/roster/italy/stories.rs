@@ -63,7 +63,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Arrange sales to allies", "Businessmen close to the government take over the best firms.")
                     .only(CLOSED).does(&[Loyal(6), Now(Cash, 6), Legit(-4)]).then("label", 600, 1000),
                 choose("Leave it to the families", "Avoid interference, although many firms will disappear.")
-                    .does(&[For(Income, -7, 1000)]).then("label", 600, 1000),
+                    .does(&[For(Income, -7, 1000), Mood(Of::Labour, -3)]).then("label", 600, 1000),
             ]),
         step("label", "The Made in Italy Label", "seal",
             "Some firms import finished goods, add a final part and sell them as Italian products. Traditional manufacturers call for a stricter rule. Importers warn of higher prices.",
@@ -73,7 +73,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accept a partial rule", "Require at least two steps of production in Italy.")
                     .does(&[For(Income, 6, 900), Now(Prestige, -1)]),
                 choose("Consult consumers", "A public survey is popular but does not settle the matter.")
-                    .only(VOTE).does(&[Votes(5), Mood(Of::Civic, 3), For(Income, -3, 700)]),
+                    .only(VOTE).does(&[Votes(5), Mood(Of::Civic, 3), For(Income, -3, 700), Mood(Of::Business, -3)]),
             ]).echo(&[(Did("ita_moved"), "Factories in Romania have asked for the right to use the label as well."), (Did("ita_wall"), "Since the tariffs, more imported goods are being finished in Italy to avoid them.")]),
     ]).driven(&[(Cheap(Good::Consumer, 95), 8)]),
     chain("ita_landing", "Arrivals by Sea", Nation("ITA"), &[Over(G::Course, 1)], &[

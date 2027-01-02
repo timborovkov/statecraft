@@ -16,11 +16,11 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Commit to development aid",
-                "Announce goals for schools and clinics. Your diplomats spend influence to win support for them.",
+                "Announce goals for schools and clinics abroad. Voters ask about the schools at home.",
             ),
             (
                 "Hold private meetings",
-                "Use the summit to meet other leaders one by one and prepare agreements.",
+                "Use the summit to prepare agreements. Aid groups had hoped for a promise on poverty.",
             ),
             (
                 "Send the deputy instead",
@@ -33,11 +33,11 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Support the new currency",
-                "Help shops and banks with the change and welcome it in Berlin and Paris.",
+                "Welcome it in Berlin and Paris and help shops change, though some voters mistrust it.",
             ),
             (
                 "Exchange reserves early",
-                "The treasury buys the new currency before the change and earns on the exchange rate.",
+                "The treasury buys before the change and earns on the rate. The banks lose the business.",
             ),
             (
                 "Warn against the currency",
@@ -50,11 +50,11 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Pay for a larger team",
-                "The sports ministry pays trainers, equipment and travel for more athletes.",
+                "Pay trainers and travel for more athletes. Local sports clubs get less.",
             ),
             (
                 "Send a team and spectators",
-                "Attend the opening ceremony and add no public money for sport.",
+                "Attend the ceremony without more money for sport. The team wins fewer medals.",
             ),
         ],
     ),
@@ -71,7 +71,7 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Appoint a pay commission",
-                "Unions and ministries negotiate under an independent chair, and work resumes meanwhile.",
+                "Work resumes while an independent chair negotiates. Employers fear the result.",
             ),
         ],
     ),
@@ -105,7 +105,7 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Turn him away quietly",
-                "Keep a record of what he has already told the embassy and refuse to protect him.",
+                "Note what he has already said and send him away. The secret service had plans for him.",
             ),
         ],
     ),
@@ -114,15 +114,15 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Buy grain for the reserve",
-                "The state buys part of the harvest and stores it for a bad year.",
+                "Store part of the harvest for a bad year. Bread stays dear, and unions complain.",
             ),
             (
                 "Export the surplus",
-                "Sell the grain abroad and pay the income into the treasury.",
+                "Sell the grain abroad for the treasury. Bread at home becomes no cheaper.",
             ),
             (
                 "Pay for harvest festivals",
-                "Give everybody a public holiday, with fairs in every district.",
+                "Give everybody a day off, with fairs. Employers pay the wages for it.",
             ),
         ],
     ),
@@ -152,7 +152,7 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Give a state reception",
-                "Honour her in the capital and invite foreign guests, without new money for research.",
+                "Honour her before foreign guests. Her colleagues had asked for money for research.",
             ),
         ],
     ),
@@ -161,7 +161,7 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Call the other government",
-                "The two foreign ministers agree on a joint inquiry and withdraw both patrols.",
+                "Agree on a joint inquiry and withdraw both patrols. The army feels let down.",
             ),
             (
                 "Send troops to the border",
@@ -216,11 +216,11 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Promote the author",
-                "Give the author a senior post and use the proposals in your diplomacy.",
+                "Give the author a senior post, over the heads of officials who waited for it.",
             ),
             (
                 "Keep the report secret",
-                "Classify the report. Senior diplomats are spared a public debate.",
+                "Senior diplomats are spared a public debate. Scholars protest against the secrecy.",
             ),
         ],
     ),
@@ -229,15 +229,15 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Attend the event",
-                "Spend the evening in the audience, which many citizens like to see.",
+                "Many citizens like to see you there. Unions ask who paid for the seats.",
             ),
             (
                 "Pay for a foreign broadcast",
-                "The public broadcaster pays for a live transmission abroad.",
+                "Pay for a live transmission abroad. Local theatres had hoped for the money.",
             ),
             (
                 "Send a minister instead",
-                "The culture minister attends, and you use the evening for political talks.",
+                "You use the evening for political talks, and people notice the empty seat.",
             ),
         ],
     ),
@@ -263,7 +263,7 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Open the bridge in person",
-                "Attend the opening ceremony with the engineers and local residents.",
+                "Celebrate with the engineers. Nobody asks any more why the bills were so high.",
             ),
             (
                 "Audit the contract",
@@ -297,11 +297,11 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Hold a full state ceremony",
-                "Pay for parades, a banquet and a tour of the regions. Other governments are impressed.",
+                "Pay for parades and a banquet. Guests are impressed, and unions count the cost.",
             ),
             (
                 "Hold a working visit",
-                "Leave out the ceremonies and use the time for negotiations between ministers.",
+                "Use the time for negotiations between ministers. The guests find the welcome cool.",
             ),
             (
                 "Postpone the visit",
@@ -314,7 +314,7 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Recruit the intruders",
-                "Offer them posts in the secret service in place of a trial.",
+                "Offer them posts in place of a trial. Officers dislike their new colleagues.",
             ),
             (
                 "Rebuild the network",
@@ -331,7 +331,7 @@ static ANSWERS: &[(&str, Answers)] = &[
         &[
             (
                 "Meet the protesters",
-                "Go to the square, listen to the demands and promise a law on some of them.",
+                "Go to the square and promise a law. The police and your officials call it weakness.",
             ),
             (
                 "Clear the square",
@@ -352,7 +352,7 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Invest it in public works",
-                "Spend it on projects that bring in additional revenue for five years.",
+                "It brings in revenue for five years. Taxpayers had hoped for a refund.",
             ),
             (
                 "Keep it for the cabinet",
@@ -369,7 +369,7 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Continue at a distance",
-                "The ships move away from the animals and finish the planned training.",
+                "The ships move away and finish their training. Animal welfare groups protest.",
             ),
         ],
     ),
@@ -382,7 +382,7 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Send your own envoys",
-                "Remind the partners of earlier help and existing treaties. It costs time and influence.",
+                "Remind the partners of earlier help. Our companies lose the contracts all the same.",
             ),
             (
                 "Make no offer",
@@ -399,7 +399,7 @@ static ANSWERS: &[(&str, Answers)] = &[
             ),
             (
                 "Decline the offer",
-                "Save the money and use the talks for other agreements with the host country.",
+                "Save the money and talk about other agreements. Scientists regret the lost chance.",
             ),
         ],
     ),

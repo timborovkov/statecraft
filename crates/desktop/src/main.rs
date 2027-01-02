@@ -877,6 +877,8 @@ impl GameApp {
                 self.recovery.clear();
             } else if self.tab != Tab::Overview {
                 self.tab = Tab::Overview;
+            } else if self.world.is_none() && !keyboard_owned {
+                self.shell.front = menu::Front::Title;
             } else if self.world.is_some() && !keyboard_owned {
                 self.speed = running;
                 self.open_pause_menu();
@@ -1369,6 +1371,7 @@ mod interface_tests {
             let mut app =
                 GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
             app.seed = 17;
+            app.shell.front = menu::Front::Country;
             ctx.set_zoom_factor(scale);
             let mut frame = |events| {
                 crate::testing::frame(

@@ -73,10 +73,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Region("eurasia", 5), R::Foothold("KAZ", 12), R::Foothold("BLR", 14), R::Factory(Good::Consumer)]),
         mission("rus_circle", WOR, "Eurasian Sphere", "map", "Hold four states of the former union's east in the sphere, by influence.").all(&["rus_union"])
             .needs(&[C::Region("eurasia", 4)]).gives(&[R::Gain(E::Income, 7), R::Gain(E::InfluenceGain, 5)]),
-        focus("rus_kyiv", WOR, "Respect for Ukraine's Choice", "door_open", 150, "Confirm the border with Ukraine, charge market prices for gas and end political interference.").any(&["rus_partner", "rus_federation"])
-            .gives(&[R::Foothold("UKR", 10), R::Region("europe", 4), R::Infamy(-8), R::Toward("USA", 8), R::Group(G::Security, -7)]),
-        focus("rus_tighten", WOR, "Pressure on Kyiv", "warning", 140, "Use gas cuts and military exercises against Ukraine. Its borders do not change, and Western sanctions are likely.").all(&["rus_3"]).not(&["rus_kyiv"]).needs(&[C::Cold("UKR", 0)])
-            .gives(&[R::Claim("UKR"), R::Gain(E::Tension, 5), R::Infamy(10), R::Toward("USA", -14), R::Toward("DEU", -12), R::Toward("GBR", -12), R::Spirit("rus_besieged")]).lean(-6),
+        focus("rus_kyiv", WOR, "Respect for Ukraine's Choice", "door_open", 150, "Confirm the border with Ukraine, charge market prices for gas and end political interference. Many voters call it a retreat.").any(&["rus_partner", "rus_federation"])
+            .gives(&[R::Foothold("UKR", 10), R::Region("europe", 4), R::Infamy(-8), R::Toward("USA", 8), R::Group(G::Security, -7), R::Gain(E::Approval, -4), R::Party(-15)]),
+        focus("rus_tighten", WOR, "Pressure on Kyiv", "warning", 140, "Use gas cuts and military exercises against Ukraine. Its borders do not change, and Western sanctions are likely. It is popular at home.").all(&["rus_3"]).not(&["rus_kyiv"]).needs(&[C::Cold("UKR", 0)])
+            .gives(&[R::Claim("UKR"), R::Gain(E::Tension, 5), R::Infamy(10), R::Toward("USA", -14), R::Toward("DEU", -12), R::Toward("GBR", -12), R::Spirit("rus_besieged"), R::Gain(E::Approval, 6), R::Party(20), R::Group(G::Security, 8)]).lean(-6),
         focus("rus_dragon", WOR, "Partnership with China", "handshake", 150, "Expand trade, arms sales and investment while managing mutual distrust.").all(&["summit_circuit"])
             .gives(&[R::Offer("CHN", Pact::Trade), R::Treaty("CHN", D::Arms, D::Investment), R::Cohesion(6)]).lean(5),
         focus("rus_warm_water", WOR, "Mediterranean Naval Base", "anchor", 150, "Renew the naval facility in Syria to support a presence in the Levant.").any(&["rus_dragon", "rus_3"])

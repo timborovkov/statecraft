@@ -77,6 +77,7 @@ impl World {
             },
         );
         self.event(id, own, format!("{kind}: {}.{detail}", f.name));
+        self.nation_mut(id).last_deed = Some(self.day);
         self.focus_give(content, id, &f);
         // The other road is no longer taken, so its mark on the country fades.
         let plan = focus_plan(id).expect("plan");
@@ -103,6 +104,9 @@ impl World {
     }
     fn focus_give(&mut self, content: &Content, id: &CountryId, f: &NationalFocus) {
         let until = CampaignDay::new(self.day.units() + REWARD_PATIENCE);
+        if let Some(o) = self.focus_opponent(id, f) {
+            let _ = self.focus_deliver(content, id, f.name, &o.price);
+        }
         for (i, reward) in f.rewards().enumerate() {
             if matches!(
                 self.focus_deliver(content, id, f.name, reward),

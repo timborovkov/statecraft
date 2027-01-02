@@ -22,6 +22,7 @@ mod money_ai;
 mod money_orders;
 mod orders;
 mod prices;
+mod rule;
 mod shared;
 mod trouble;
 mod views;
@@ -35,6 +36,7 @@ pub use market::*;
 pub use money_orders::*;
 pub use orders::*;
 pub use prices::*;
+pub use rule::*;
 pub use shared::*;
 pub use trouble::*;
 pub use views::*;
@@ -210,12 +212,15 @@ pub struct CentralBank {
 /// Standing instructions to the debt office.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DebtOffice {
-    /// Swap bonds that fall due for new ones.
+    /// Swap bonds that fall due for new ones, and borrow for bills before cash runs out.
     pub refinance: bool,
     pub term: BondTerm,
     /// Yearly buy-backs in basis points of GDP, from spare cash.
     pub paydown: i32,
     pub rule: BudgetRule,
+    /// The budget year the rule is measured by.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub watch: Option<BudgetWatch>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct BondPlan {
@@ -314,6 +319,7 @@ impl PublicFinance {
                 term: BondTerm::Medium,
                 paydown: 0,
                 rule: BudgetRule::Free,
+                watch: None,
             },
             sale: None,
             missed_since: None,
@@ -405,6 +411,7 @@ impl World {
             self.step_currency(content, id);
             self.pay_subsidies(content, id);
             self.step_paydown(content, id);
+            self.step_budget_rule(content, id);
             self.fund_month(content, id);
             self.collect_loan_interest(content, id);
             self.step_credit(content, id);
@@ -511,6 +518,7 @@ impl World {
             if !(0..CREDIT_GRADES.len() as i32).contains(&p.rating)
                 || !(-1..=1).contains(&p.outlook)
                 || p.outlook_since > day
+                || p.office.watch.as_ref().is_some_and(|w| !w.valid(day))
                 || !(LOWEST_INFLATION..=MAX_INFLATION).contains(&p.inflation)
                 || !(LOWEST_INFLATION..=MAX_INFLATION).contains(&p.expected_inflation)
                 || !(0..=MAX_BANK_RATE).contains(&p.bank.rate)
