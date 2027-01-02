@@ -140,3 +140,8 @@ pub use territorial::*;
 pub use undertakings::*;
 
 pub use technologies::*;
+
+pub(crate) fn diag_off(what: &str) -> bool {
+    static OFF: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    OFF.get_or_init(|| std::env::var("DIAG_OFF").unwrap_or_default()) == what
+}

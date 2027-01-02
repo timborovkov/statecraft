@@ -743,6 +743,7 @@ impl EcoState {
                 flows.taxes += tax;
                 // The part of owners abroad leaves the country before anybody here can use it.
                 let away = eco_part(paid - state - tax, b.abroad, (1000 - b.state).max(1));
+                let away = if crate::diag_off("away") { 0 } else { away };
                 land.abroad -= away;
                 land.issued -= away;
                 land.away += away;

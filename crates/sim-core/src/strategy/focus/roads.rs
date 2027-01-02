@@ -254,6 +254,22 @@ fn along_a_road() {
                 judged = now;
             }
         }
+        if step % 36 == 35 {
+            let e = &world.st().economy;
+            let mut low: Vec<_> = e.books.iter().map(|(k, b)| (b.grown, k.clone())).collect();
+            low.sort();
+            let t = &e.lands["TWN"];
+            let saved = crate::persistence::encode(&world, &content).err();
+            println!(
+                "HALF {step} {} TWN grown {} lending {} pool {} rate {} save {saved:?} | lowest {:?}",
+                crate::date(world.day),
+                e.books["TWN"].grown,
+                t.lending,
+                t.pool / 1_000_000,
+                t.rate,
+                &low[..4]
+            );
+        }
         if step % 73 == 72 {
             if let Ok(to) = std::env::var("ROAD_SAVE") {
                 crate::persistence::save(to.as_ref(), &world, &content).unwrap();

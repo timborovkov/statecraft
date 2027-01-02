@@ -64,6 +64,9 @@ impl World {
         self.nation(id).completed.len() as i32 * 100 > 300 + years * pace
     }
     pub(in crate::strategy) fn focus_ai(&mut self, content: &Content, id: &CountryId) {
+        if crate::diag_off("plans") || crate::diag_off("twn") && id.0 == "TWN" {
+            return;
+        }
         self.state_plan_ai(content, id);
         let Some(plan) = self.focus_plan(id) else {
             return;

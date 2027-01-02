@@ -100,9 +100,6 @@ pub const ORDINARY_INFLATION: i32 = 200;
 pub const NEUTRAL_RATE: i32 = 250;
 pub(crate) const FIRST_BOND: u64 = 1_000_000_000;
 const HISTORY: usize = 120;
-/// No sum of money in a save is larger, in millions: thirty times what the world made in 2000. Sums
-/// are not held against the output of today, because an economy can collapse while they stay.
-const MOST_MONEY: i64 = 1_000_000_000;
 /// Lasting modifiers this system owns.
 const RISING_PRICES: &str = "Rising prices";
 const BANK_STANCE: &str = "Central bank rate";
@@ -215,7 +212,7 @@ pub struct CentralBank {
 /// Standing instructions to the debt office.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct DebtOffice {
-    /// Swap bonds that fall due for new ones, and borrow for bills before cash runs out.
+    /// Swap bonds that fall due for new ones.
     pub refinance: bool,
     pub term: BondTerm,
     /// Yearly buy-backs in basis points of GDP, from spare cash.
@@ -516,6 +513,11 @@ impl World {
         if !self.money_talks_valid() {
             return fail("talks on a shared currency");
         }
+        // What a country has is never measured by what it makes today: output can fall to almost
+        // nothing and leave its reserves, its printed money and an order for a sale as they were.
+        // Ten years of all that the world made at the start is more than any campaign gives one.
+        let world = content.countries.iter().map(|c| c.gdp.units());
+        let most = world.fold(0, i64::saturating_add).saturating_mul(10);
         for (id, p) in &s.nations {
             if !(0..CREDIT_GRADES.len() as i32).contains(&p.rating)
                 || !(-1..=1).contains(&p.outlook)
@@ -527,7 +529,7 @@ impl World {
                 || !(0..=MAX_BANK_RATE).contains(&p.bank.ordered)
                 || !(1000..=20_000).contains(&p.currency)
                 || !(1000..=20_000).contains(&p.currency_mark)
-                || !(0..=MOST_MONEY).contains(&p.printed)
+                || !(0..=most).contains(&p.printed)
                 || p.borrowed < 0
                 || !(0..=300).contains(&p.office.paydown)
                 || p.missed_since.is_some_and(|d| d > day)
@@ -541,7 +543,7 @@ impl World {
                 return fail(&format!("record of {}", id.0));
             }
             let member = s.currency_unions.iter().any(|u| u.members.contains(id));
-            if !p.money.valid(day, member)
+            if !p.money.valid(day, most, member)
                 || p.money
                     .swap
                     .as_ref()
@@ -551,7 +553,8 @@ impl World {
             }
             if p.sale.as_ref().is_some_and(|x| {
                 x.sale_day <= day
-                    || !(1..=MOST_MONEY).contains(&x.plan.amount.0)
+                    || x.plan.amount.0 <= 0
+                    || x.plan.amount.0 > most
                     || !(0..=MAX_EXTRA).contains(&x.plan.extra)
                     || x.plan.foreign_money && !x.plan.foreign
             }) {
