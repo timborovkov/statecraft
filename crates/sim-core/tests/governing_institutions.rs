@@ -39,10 +39,6 @@ fn fast_transitions(c: &mut Content) {
 fn authored_institutions_are_complete_stable_and_independent_of_labels_and_order() {
     let mut c = Content::governing_institutions_bundled().unwrap();
     assert_eq!(
-        c.countries,
-        Content::executive_identities_bundled().unwrap().countries
-    );
-    assert_eq!(
         c.governing_institutions
             .as_ref()
             .unwrap()
@@ -214,8 +210,11 @@ fn malformed_command_context_and_earlier_pack_injection_are_rejected() {
         }
         assert!(bad.validate(&c).is_err());
     }
-    let old = Content::executive_identities_bundled().unwrap();
-    let mut legacy = World::new(&old, CountryId("GBR".into()), 17).unwrap();
+    let old = Content::from_json(include_str!(
+        "../../../data/synthetic-executive-identities-test.json"
+    ))
+    .unwrap();
+    let mut legacy = World::new(&old, CountryId("AUR".into()), 17).unwrap();
     legacy
         .issue(&old, Action::Repay { amount: Money(1) })
         .unwrap();
@@ -226,18 +225,21 @@ fn malformed_command_context_and_earlier_pack_injection_are_rejected() {
 }
 #[test]
 fn new_context_metadata_preserves_actual_commands_economy_and_ai_over_800_days() {
-    let old = Content::executive_identities_bundled().unwrap();
-    let new = Content::governing_institutions_bundled().unwrap();
+    let old = Content::from_json(include_str!(
+        "../../../data/synthetic-executive-identities-test.json"
+    ))
+    .unwrap();
+    let new = fixture();
     let mut a = World::new_scenario(
         &old,
-        CountryId("GBR".into()),
+        CountryId("AUR".into()),
         17,
         Scenario::FiscalSupplyCrisis,
     )
     .unwrap();
     let mut b = World::new_scenario(
         &new,
-        CountryId("GBR".into()),
+        CountryId("AUR".into()),
         17,
         Scenario::FiscalSupplyCrisis,
     )
@@ -367,8 +369,11 @@ fn institution_context_requires_its_own_content_and_snapshot_format() {
         w.governing_institutions_view(&altered, Viewer::Government(w.player.clone()), &w.player)
             .is_err()
     );
-    let old = Content::executive_identities_bundled().unwrap();
-    let oldworld = World::new(&old, CountryId("GBR".into()), 17).unwrap();
+    let old = Content::from_json(include_str!(
+        "../../../data/synthetic-executive-identities-test.json"
+    ))
+    .unwrap();
+    let oldworld = World::new(&old, CountryId("AUR".into()), 17).unwrap();
     assert!(
         oldworld
             .governing_institutions_view(

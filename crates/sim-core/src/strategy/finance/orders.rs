@@ -815,6 +815,11 @@ impl World {
                     money_text(amount * i64::from(rate) / 10_000)
                 ));
                 q.lines
+                    .push(match loan_thanks(amount, self.gdp(content, target)) {
+                        0 => "Too small a sum to win their goodwill".into(),
+                        thanks => format!("+{thanks} opinion"),
+                    });
+                q.lines
                     .push("A debtor listens to its lender in every negotiation".into());
                 q.lines.push(format!(
                     "Their rating is {}: {}",
@@ -836,8 +841,9 @@ impl World {
                     }
                     q.cash = r.amount;
                     q.lines.push(format!("Five years at {}", rate_text(r.rate)));
+                    let thanks = loan_thanks(r.amount.0, self.gdp(content, &r.from));
                     q.lines
-                        .push("+6 opinion, and a voice in their affairs".into());
+                        .push(format!("+{thanks} opinion, and a voice in their affairs"));
                 } else {
                     q.lines.push("−3 opinion".into());
                 }
@@ -848,10 +854,25 @@ impl World {
                 if owed == 0 {
                     return Err("They owe you nothing.".into());
                 }
+                let rest = p.rests.get(&format!("forgive:{}", target.0));
+                if let Some(day) = rest.filter(|d| **d > self.day) {
+                    return Err(format!(
+                        "You can forgive the same country once a year. Next: {}.",
+                        spelled(*day)
+                    ));
+                }
                 q.lines
                     .push(format!("{} will never be paid back", money_text(owed)));
-                q.lines
-                    .push("Gratitude and +2 prestige; the hold over them is gone".into());
+                let output = self.gdp(content, target);
+                q.lines.push(match forgiven_thanks(owed, output) {
+                    0 => "Too small a sum to win their goodwill".into(),
+                    thanks => format!("+{thanks} opinion"),
+                });
+                let prestige = forgiven_prestige(owed, output);
+                if prestige > 0 {
+                    q.lines.push(format!("+{prestige} prestige"));
+                }
+                q.lines.push("The hold over them is gone".into());
             }
             FinanceOrder::FoundFund {
                 purpose, amount, ..

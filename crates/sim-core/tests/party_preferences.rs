@@ -445,7 +445,6 @@ fn snapshot_21_preserves_pending_policy_and_exact_continuation() {
         .unwrap();
     assert_eq!(restored, world);
     replay(&world, &content);
-    assert_eq!(Content::technology_bundled().unwrap().rules, 18);
     assert!(Content::bundled_for_hash(content.hash()).is_err());
 }
 

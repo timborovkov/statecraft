@@ -264,10 +264,6 @@ impl World {
         let last = org.members.len().div_ceil(4).min(all.len());
         last.checked_sub(1).map_or(0, |i| all[i])
     }
-    /// The country pays more into the common purse than it gets out.
-    pub fn org_pays(&self, content: &Content, org: &Organisation, code: &str) -> bool {
-        self.org_mass(content, code) >= self.org_payer_line(content, org)
-    }
     pub(super) fn org_open_government(&self, content: &Content, code: &str) -> bool {
         let id = CountryId(code.into());
         if self.countries.contains_key(&id) {
@@ -813,7 +809,7 @@ impl World {
                 }
             }
             K::Restore { code } => {
-                if member(code)?.active() {
+                if !matches!(member(code)?.standing, OrgStanding::Suspended { .. }) {
                     return Err("It is not suspended.".into());
                 }
             }
@@ -972,6 +968,16 @@ impl World {
                 .gain_prestige(if t.passes { 2 } else { -1 });
         }
         let player = self.player.clone();
+        // A public stand has had its price already.
+        if motion.kind.matter() == OrgMatter::Admission
+            && motion.ballot == Some(Ballot::No)
+            && motion.stand.is_none()
+            && (t.seats.iter()).any(|s| s.code == player.0 && s.ballot == Ballot::No)
+            && let Some(s) = motion.kind.subject().map(|s| CountryId(s.into()))
+            && self.countries.contains_key(&s)
+        {
+            self.incident(&player, &s, "Voted against their membership", -6);
+        }
         let mine = o.has_member(&player.0) || motion.kind.subject() == Some(&player.0);
         if !t.passes {
             if mine {

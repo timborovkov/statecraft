@@ -22,7 +22,7 @@ fn roundtrip(world: &World, content: &Content) {
 
 #[test]
 fn project_identity_keeps_numeric_json_and_published_campaign_hash() {
-    let content = Content::event_reference_bundled().unwrap();
+    let content = Content::bundled().unwrap();
     let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
     let id = propose(&mut world, &content);
     assert_eq!(id, CommitmentId(1));
@@ -33,14 +33,14 @@ fn project_identity_keeps_numeric_json_and_published_campaign_hash() {
     assert_eq!(json["commitments"][0]["id"], 1);
     assert_eq!(json["commitments"][0]["project"]["id"], 1);
     world.advance(&content, sim_core::DaySpan::new(60)).unwrap();
-    assert_eq!(world.hash(), 0x4d601b2b61093b11);
+    assert_eq!(world.hash(), 0x7b01f4d12f6a0a5a);
     assert_eq!(world.player_country().project(&id).unwrap().value, 30);
     roundtrip(&world, &content);
 }
 
 #[test]
 fn scoped_project_lookup_survives_amendment_and_leaves_history_after_withdrawal() {
-    let content = Content::event_reference_bundled().unwrap();
+    let content = Content::bundled().unwrap();
     let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
     let id = propose(&mut world, &content);
     let before = world.clone();
@@ -92,8 +92,8 @@ fn scoped_project_lookup_survives_amendment_and_leaves_history_after_withdrawal(
 
 #[test]
 fn classic_pending_project_roundtrips_without_lifecycle_records() {
-    let content = Content::classic_bundled().unwrap();
-    let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
+    let content = Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
+    let mut world = World::new(&content, CountryId("AUR".into()), 17).unwrap();
     let id = propose(&mut world, &content);
     let project = world.player_country().project(&id).unwrap().clone();
     assert!(world.player_country().commitments.is_none());

@@ -73,7 +73,7 @@ impl GameApp {
             }
             map::MapClick::None
             | map::MapClick::Reference(_)
-            | map::MapClick::City(_)
+            | map::MapClick::City
             | map::MapClick::Ocean => {}
         }
     }
@@ -81,8 +81,7 @@ impl GameApp {
         self.map.mode_bar(ui, &self.content);
     }
     pub(crate) fn map_tools(&mut self, ui: &mut egui::Ui) {
-        self.map
-            .tools(ui, &self.content, self.world.as_ref(), &mut self.selected);
+        self.map.tools(ui, &self.content, &mut self.selected);
     }
     /// Key for the current map mode, in the lower left corner of the map.
     fn map_legend(&self, ctx: &egui::Context, area: egui::Rect) {
@@ -416,6 +415,11 @@ impl GameApp {
         }
         match target {
             AlertTarget::Nation => self.tab = Tab::Standing,
+            AlertTarget::Record => {
+                self.shell.nation.open_record();
+                self.shell.reset_scroll = true;
+                self.tab = Tab::Standing;
+            }
             AlertTarget::Agendas => self.tab = Tab::Agendas,
             AlertTarget::Decisions => grand::decisions::reopen(ctx),
             AlertTarget::Tray => {
@@ -522,7 +526,7 @@ impl GameApp {
 fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
     use grand::alerts::AlertTarget;
     Some(match target {
-        AlertTarget::Nation => Tab::Standing,
+        AlertTarget::Nation | AlertTarget::Record => Tab::Standing,
         AlertTarget::Agendas => Tab::Agendas,
         AlertTarget::Decisions | AlertTarget::Tray => return None,
         AlertTarget::Envoys | AlertTarget::Minor(_) => Tab::Influence,

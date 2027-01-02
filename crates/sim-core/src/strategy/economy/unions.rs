@@ -160,11 +160,6 @@ impl EcoState {
             }
         }
     }
-    /// What the exchange rate has to answer: imports less exports that nobody lent or gave the
-    /// money for, and imports and exports together, in dollars of last week.
-    pub fn eco_trade_gap(&self, code: &str) -> (i64, i64) {
-        self.lands.get(code).map_or((0, 0), |l| l.trade_gap)
-    }
     pub(super) fn note_gaps(&mut self, borrowed: &BTreeMap<String, i64>) {
         for (code, l) in &mut self.lands {
             let moved = borrowed.get(code).copied().unwrap_or(0);

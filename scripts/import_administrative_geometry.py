@@ -28,7 +28,7 @@ MANIFEST = ROOT / "data/administrative-references-manifest.json"
 
 def roster():
     return {country["id"] for country in json.loads(
-        (ROOT / "data/initial-2000.json").read_text(encoding="utf-8"))["countries"]}
+        (ROOT / "data/initial-2000-grand-strategy.json").read_text(encoding="utf-8"))["countries"]}
 
 
 def contains(feature, point):

@@ -96,8 +96,8 @@ impl Panel {
                     );
                     if let Some(interest) = &p.planned_forecast.interest_accrual {
                         ui.fine(format!(
-                            "Interest averages {:.4}m a day.",
-                            interest.average_per_day()
+                            "Interest averages {} a day.",
+                            theme::cash((interest.average_per_day() * 1e6) as i64)
                         ));
                     }
                     ui.lead("Daily forecast, now and after");

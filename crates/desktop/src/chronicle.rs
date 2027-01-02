@@ -17,15 +17,12 @@ enum Kind {
     Power,
     Programme,
     Supply,
-    Abroad,
     Report,
 }
 /// Events carry prose rather than a category, so read it off the wording.
 fn kind(event: &Event) -> (Kind, &'static str) {
-    match &event.context {
-        Some(EventContext::Commitment { .. }) => return (Kind::Programme, "hourglass"),
-        Some(EventContext::Treaty { .. }) => return (Kind::Abroad, "handshake"),
-        _ => {}
+    if let Some(EventContext::Commitment { .. }) = event.context {
+        return (Kind::Programme, "hourglass");
     }
     if event.text.starts_with(MINISTER_REPORTS) {
         return (Kind::Abroad, "handshake");
@@ -154,10 +151,10 @@ impl Panel {
             .filter(|e| {
                 let (kind, _) = kind(e);
                 match self.filter {
+                    // A disaster that waits for an answer stops no clock, yet it is news.
                     Filter::Highlights => {
-                        // A disaster that waits for an answer stops no clock, yet it is news.
                         e.important
-                            || matches!(kind, Kind::Programme | Kind::Abroad)
+                            || kind == Kind::Programme
                             || e.text.contains("Waiting for your answer")
                     }
                     Filter::Money => kind == Kind::Money,

@@ -6,6 +6,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+use sim_core::{JournalEntry, Scenario, World, persistence};
+
 /// The folder holding campaigns and settings, below the working directory.
 pub const SAVES: &str = "saves";
 
@@ -32,6 +34,53 @@ pub fn program_folder() -> &'static Path {
 /// Full path of the folder now in use.
 pub fn save_folder() -> PathBuf {
     std::path::absolute(SAVES).unwrap_or_else(|_| SAVES.into())
+}
+
+/// A save file that belongs to this campaign alone, named for its country and seed. A name
+/// that is `taken` by something else gets a number.
+pub fn campaign_file(world: &World, taken: impl Fn(&Path) -> bool) -> PathBuf {
+    let country: String = (world.player.0.chars())
+        .filter(char::is_ascii_alphanumeric)
+        .take(12)
+        .collect();
+    let schema = persistence::snapshot_schema(world);
+    (1..)
+        .map(|n| {
+            let number = if n > 1 {
+                format!("-{n}")
+            } else {
+                String::new()
+            };
+            let name = format!("campaign-{country}-{:x}{number}-v{schema}.json", world.seed);
+            Path::new(SAVES).join(name)
+        })
+        .find(|path| !taken(path))
+        .expect("some number is free")
+}
+/// Whether the file holds an earlier or later day of this very campaign.
+pub fn holds_campaign(path: &Path, world: &World) -> bool {
+    #[derive(serde::Deserialize)]
+    struct Inside {
+        seed: u64,
+        scenario: Scenario,
+        content_hash: u64,
+        journal: Vec<JournalEntry>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Outside {
+        world: Inside,
+    }
+    let Some(stored) = std::fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Outside>(&bytes).ok())
+    else {
+        return false;
+    };
+    let stored = stored.world;
+    (stored.seed, stored.scenario, stored.content_hash)
+        == (world.seed, world.scenario, world.content_hash)
+        // One campaign only ever adds orders, so the shorter list begins the longer one.
+        && (stored.journal.iter().zip(&world.journal)).all(|(a, b)| a == b)
 }
 
 /// Earlier folders whose campaigns can still be loaded. Nothing in them is moved.

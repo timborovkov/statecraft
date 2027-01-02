@@ -156,13 +156,6 @@ impl World {
             .and_then(|s| s.province_people(province))
             .map_or(0, |p| p.towns)
     }
-    /// People of a province who live in towns.
-    pub fn urban_people(&self, province: &str) -> i64 {
-        self.strategy
-            .as_ref()
-            .and_then(|s| s.province_people(province))
-            .map_or(0, ProvincePeople::town_people)
-    }
     /// The peoples of a province, largest first.
     pub fn peoples_of(&self, province: &str) -> Vec<PeopleShare> {
         self.population_in(province).map_or_else(Vec::new, |s| {
