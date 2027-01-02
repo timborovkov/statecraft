@@ -42,7 +42,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ignore the recordings", "Refuse any comment and rely on loyal officials.")
                     .only(CLOSED).does(&[Loyal(5), Now(Prestige, -4), Mood(Of::Civic, -5), Now(Administration, -2)]),
             ]).echo(&[(Did("ukr_closed_halls"), "One recording includes the order to suspend parliament, which critics now quote.")]),
-    ]),
+    ]).tied(&["ukr_rada", "ukr_strong_hand"]),
     chain("ukr_valve", "The Gas Transit Dispute", Nation("UKR"), &[], &[
         step("bill", "The Disputed Gas Bill", "fire",
             "Russian gas crosses Ukraine on its way to Europe, and part of it is used in Ukrainian homes. Moscow has sent a large bill for this gas. The state gas company says that it owes less than half, and ministers disagree on the correct sum.",
@@ -74,7 +74,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Sell to the unknown buyer", "The price is high, but the state loses control of a strategic asset.")
                     .does(&[Now(Cash, 40), Legit(-7), Now(EnergyCapacity, -4), Mood(Of::Business, 6)]),
             ]),
-    ]).driven(&[(Dear(Good::Gas, 110), 10)]).again(12),
+    ]).tied(&["ukr_1", "energy_security"]).driven(&[(Dear(Good::Gas, 110), 10)]).again(12),
     chain("ukr_reactor", "Closing Chornobyl", Nation("UKR"), &[], &[
         step("key", "The Last Working Reactor", "atom",
             "One reactor at Chornobyl still runs and supplies five per cent of the country's power. Western governments want it closed and have promised money. The plant employs an entire town, and its managers insist that it is safe.",
@@ -106,7 +106,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Open the area to visitors", "Guided tours bring some income and draw criticism from survivors.")
                     .does(&[For(Income, 5, 1200), Now(Prestige, -2), Mood(Of::Civic, -3)]),
             ]),
-    ]),
+    ]).tied(&["ukr_last_reactor"]),
     chain("ukr_key", "The Return to Crimea", Nation("UKR"), &[Over(G::Course, 2)], &[
         step("tent", "Homes for Returning Families", "house",
             "Thousands of Crimean Tatar families have returned to southern Ukraine and are building houses without permits outside Simferopol. Their parents and grandparents were deported in May 1944. Their former homes have belonged to other people for decades.",
@@ -138,7 +138,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ignore the rallies", "Avoid a dispute with Moscow, although the rallies will return.")
                     .does(&[Unrest(5), With("RUS", 4), Mood(Of::Security, -5), Legit(-3)]),
             ]).echo(&[(Did("ukr_dictionary"), "The Crimean Tatar schools have invited you to their first joint concert."), (Did("ukr_street"), "The new settlements outside Simferopol now have roads, water and street names.")]),
-    ]),
+    ]).tied(&["ukr_return"]),
     chain("ukr_grandchildren", "Workers Abroad and Reform", Nation("UKR"), &[Over(G::Course, 9)], &[
         step("shutters", "Families Left Behind", "envelope",
             "In western villages, many children live with their grandparents because their mothers work in Italy. The money they send home keeps whole districts alive. Teachers and priests ask the government to help these families live together again.",
@@ -172,5 +172,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Cut power to the square", "The protesters stay, and the crackdown is condemned around the world.")
                     .only(CLOSED).does(&[Loyal(-6), Unrest(9), Legit(-9), With("all", -4)]),
             ]),
-    ]).again(20),
+    ]).tied(&["ukr_arrears", "social_contract"]).again(20),
 ];

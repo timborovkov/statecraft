@@ -39,7 +39,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Continue with your work", "Show calm and let the members decide without a campaign.")
                     .odds(50, Home, &[], &[Now(LegislativeSupport, 5), Legit(3)], &[Now(LegislativeSupport, -7), Now(Approval, -2)]),
             ]),
-    ]).again(12).driven(&[(Under(G::Approval, 48), 12), (Over(G::Office, 3), 5)]),
+    ]).tied(&[]).again(12).driven(&[(Under(G::Approval, 48), 12), (Over(G::Office, 3), 5)]),
     chain("vote_press", "The Press and the Government", System(VOTE), &[Over(G::Course, 1)], &[
         step("folder", "The Helicopter Contracts", "envelope",
             "A reporter has obtained forty pages on irregular helicopter purchases by the defence ministry. She will publish on Sunday and asks for a comment. The defence minister wants to avoid the subject.",
@@ -63,7 +63,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Dismiss the defence minister", "Let the minister take responsibility for the contracts.")
                     .does(&[Now(LegislativeSupport, -4), Now(Approval, 3), Mood(Of::Security, -4)]),
             ]),
-    ]).again(13),
+    ]).tied(&["open_government"]).again(13),
     chain("vote_outsider", "A New Party", System(VOTE), &[Over(G::Course, 3)], &[
         step("comic", "A Television Star in Politics", "megaphone",
             "A television cook has founded a party that attacks all established politicians. Polls give her eleven per cent. Your adviser considers her programme too thin to govern with, but voters are listening.",
@@ -85,7 +85,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Change the voting rules", "Propose a twelve per cent threshold that keeps small parties out.")
                     .pay(20, 0).does(&[Now(LegislativeSupport, 5), Legit(-9), Mood(Of::Civic, -8)]),
             ]),
-    ]).again(14).driven(&[(Under(G::Legitimacy, 50), 10), (Over(G::Unrest, 25), 6)]),
+    ]).tied(&[]).again(14).driven(&[(Under(G::Legitimacy, 50), 10), (Over(G::Unrest, 25), 6)]),
     // ---- Single-party states -----------------------------------------------------
     chain("party_congress", "The Party Congress", System(PARTY), &[], &[
         step("list", "The List of Delegates", "users",
@@ -120,7 +120,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Invite her into the leadership", "Give her a seat on the Central Committee as a critical voice.")
                     .pay(10, 0).does(&[Legit(5), Heir(5), Now(Administration, 1), Loyal(-3)]),
             ]),
-    ]).again(12),
+    ]).tied(&[]).again(12),
     chain("party_numbers", "False Statistics", System(PARTY), &[Over(G::Course, 1)], &[
         step("harvest", "The Harvest Figures", "chart",
             "Every province reports that it has exceeded the harvest plan by the same amount. A statistician has compared the reports with freight records. They suggest that a third of the harvest does not exist.",
@@ -142,7 +142,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Censor the news", "Keep the accident out of the media, at the expense of public trust.")
                     .does(&[Loyal(3), Legit(-7), Mood(Of::Civic, -9), Mood(Of::Professionals, -5)]),
             ]),
-    ]).again(12).driven(&[(Under(G::Administration, 72), 8)]),
+    ]).tied(&["civil_service"]).again(12).driven(&[(Under(G::Administration, 72), 8)]),
     // ---- Monarchies --------------------------------------------------------------
     chain("crown_brothers", "The Ruling Family", System(CROWN), &[], &[
         step("tent", "The Question of Succession", "crown",
@@ -175,7 +175,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let him continue", "Tolerate the pamphlet and take no further action.")
                     .does(&[Mood(Of::Civic, 1), Loyal(1), Mood(Of::Security, -3)]),
             ]),
-    ]).again(12),
+    ]).tied(&[]).again(12),
     chain("crown_audience", "The Ruler's Audience", System(CROWN), &[Over(G::Course, 2)], &[
         step("well", "A Dispute over a Well", "scroll",
             "Every Tuesday any citizen may bring a request to the ruler. A herdsman has walked for eleven days to report that a prince has seized his well. The prince is present in the hall.",
@@ -197,7 +197,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the chamberlain choose", "Shorten the queue and invite favouritism and bribery.")
                     .does(&[Loyal(5), Legit(-6), Now(Administration, -1)]),
             ]),
-    ]).again(12),
+    ]).tied(&["open_government"]).again(12),
     // ---- Theocracies -------------------------------------------------------------
     chain("clergy_scholars", "Religion and Government", System(CLERGY), &[], &[
         step("letter", "A Letter from the Seminary", "book",
@@ -230,7 +230,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Require officials to attend", "Fill the mosques through pressure rather than conviction.")
                     .does(&[Loyal(5), People(Folk::Believers, -5), Mood(Of::Civic, -7)]),
             ]).echo(&[(Did("clergy_ballot"), "The preacher adds that the open election has brought more people to public debates after prayers.")]),
-    ]).again(12),
+    ]).tied(&[]).again(12),
     chain("clergy_alms", "Religious Donations", System(CLERGY), &[Over(G::Course, 2)], &[
         step("box", "Accounts of the Shrines", "coins",
             "Believers donate large sums for orphans, the sick and the upkeep of shrines. A deputy has asked how the money is used. The first review found that nobody had a complete record.",
@@ -252,7 +252,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Order further study", "Postpone the ruling, which comes too late for the patient.")
                     .does(&[Mood(Of::Professionals, -8), Legit(-4), Mood(Of::Faith, 1)]),
             ]),
-    ]).again(12),
+    ]).tied(&["open_government"]).again(12),
     // ---- Military governments ----------------------------------------------------
     chain("junta_barracks", "Discontent in the Army", System(JUNTA), &[], &[
         step("pay", "A Protest by Junior Officers", "medal",
@@ -285,7 +285,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Say that it defends the nation", "Give a brief answer and avoid the subject.")
                     .does(&[Loyal(3), Mood(Of::Security, 2), Mood(Of::Civic, -4)]),
             ]).echo(&[(Did("junta_cardigan"), "Several cadets say that they admire the colonel who reformed the provinces.")]),
-    ]).again(12),
+    ]).tied(&["force_review"]).again(12),
     chain("junta_emergency", "Emergency Rule", System(JUNTA), &[Over(G::Course, 1)], &[
         step("curfew", "The Curfew", "clock",
             "A curfew introduced for two weeks has now lasted for years. Bakers, shops and factories cannot open on time. A baker has presented figures on the losses and asks for permission to work at night.",
@@ -307,7 +307,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Arrest the judge", "Assert military authority and destroy trust in the courts.")
                     .does(&[Loyal(6), Legit(-9), Mood(Of::Civic, -10), Mood(Of::Professionals, -8), Infamy(3)]),
             ]),
-    ]).again(12),
+    ]).tied(&["open_government"]).again(12),
     // ---- Personal rule -----------------------------------------------------------
     chain("person_mirror", "The Leader's Isolation", System(PERSON), &[], &[
         step("report", "A Hidden Report", "eye",
@@ -340,7 +340,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Remove the seat", "Leave the question open and prevent any rival from emerging.")
                     .does(&[Loyal(3), Heir(-10)]),
             ]),
-    ]).again(12),
+    ]).tied(&[]).again(12),
     chain("person_court", "Corruption in the Inner Circle", System(PERSON), &[Over(G::Course, 2)], &[
         step("birthday", "A Relative's Bank", "vault",
             "Your brother-in-law has founded a bank and holds every import licence for sugar. The price of sugar has doubled, and people joke openly about the family. The interior minister asks what to do.",
@@ -362,7 +362,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Create another service", "Add a further agency to supervise the others.")
                     .does(&[Loyal(4), Now(Administration, -2), Mood(Of::Security, -3)]),
             ]),
-    ]).again(12),
+    ]).tied(&[]).again(12),
     // ---- Every closed system ------------------------------------------------------
     chain("closed_joke", "Limits on Free Speech", System(CLOSED), &[], &[
         step("stage", "A Joke on Television", "megaphone",
@@ -395,7 +395,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ban silent gatherings", "Clear the square with a new law and spread fear.")
                     .does(&[Loyal(6), Unrest(-4), Legit(-8), Mood(Of::Civic, -8), Infamy(2)]),
             ]),
-    ]).again(12),
+    ]).tied(&["open_government"]).again(12),
     chain("closed_list", "The Missing Prisoners", System(CLOSED), &[Over(G::Course, 4)], &[
         step("mothers", "The Mothers at the Ministry", "scroll",
             "Nineteen women come to the justice ministry every Thursday and ask about their imprisoned sons. A porter has kept his own list of the names for years. It differs from the official register.",
@@ -427,5 +427,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Refuse to answer", "Keep the period out of schools and public discussion.")
                     .does(&[Loyal(4), Legit(-6), Mood(Of::Professionals, -5)]),
             ]).echo(&[(Did("closed_released"), "Her grandfather is one of the eighty prisoners who were released.")]),
-    ]).again(12),
+    ]).tied(&["open_government"]).again(12),
 ];

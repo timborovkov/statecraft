@@ -499,6 +499,8 @@ fn a_campaign_without_new_damage_is_written_as_before() {
 #[test]
 fn a_drought_that_gets_worse_becomes_urgent_until_it_is_answered() {
     let (content, mut w) = world(3, "IND");
+    // The first situation has been dealt with.
+    w.st_mut().decisions.clear();
     let id = report(&mut w, &content, Hazard::Drought, 3, 1100, 100);
     assert!(waits(&w, id));
     let list = &mut w.st_mut().shocks.disasters;

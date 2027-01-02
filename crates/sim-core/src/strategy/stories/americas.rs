@@ -41,7 +41,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Appeal to the voters", "Ask the public to elect a more cooperative Congress.")
                     .does(&[Now(LegislativeSupport, -5), Votes(3), Legit(-2)]),
             ]).echo(&[(Did("usa_borrow"), "Foreign creditors are asking questions about the state of the budget.")]),
-    ]),
+    ]).tied(&["usa_lockbox", "usa_tax_cut"]),
     chain("usa_gasoline", "Energy and the Gulf", Nation("USA"), &[Over(G::Course, 1)], &[
         step("pump", "Rising Petrol Prices", "drop",
             "Petrol prices are rising, and voters blame the president. Oil companies ask for permission to drill in protected areas. Others call for more efficient cars or for pressure on oil-producing states.",
@@ -73,7 +73,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep the forces in place", "Maintain security in the region at the present cost.")
                     .does(&[Now(Readiness, 3), With("SAU", 4), For(Income, -4, 900), Mood(Of::Civic, -5)]),
             ]).echo(&[(Did("usa_thrifty"), "Thanks to efficient cars, the country uses less oil than ten years ago.")]),
-    ]).driven(&[(Dear(Good::Oil, 112), 15)]),
+    ]).tied(&["usa_shale", "energy_security"]).driven(&[(Dear(Good::Oil, 112), 15)]),
     chain("usa_mill", "Industrial Decline", Nation("USA"), &[Over(G::Course, 2)], &[
         step("whistle", "A Steel Mill Closes", "factory",
             "A steel mill in an Ohio river town has closed because imported steel is much cheaper. Thousands of families depended on it. Workers ask for protection, while manufacturers want cheap steel.",
@@ -109,7 +109,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Defend free trade", "Explain its benefits, which persuades few of those who lost their jobs.")
                     .does(&[Votes(-10), Unrest(4), Mood(Of::Professionals, 3)]),
             ]),
-    ]).driven(&[(Dislikes("CHN", 10), 4)]),
+    ]).tied(&["growth_compact", "usa_1"]).driven(&[(Dislikes("CHN", 10), 4)]),
     chain("usa_envelope", "Health Insurance", Nation("USA"), &[Over(G::Course, 4)], &[
         step("kitchen", "Millions Without Insurance", "envelope",
             "The United States spends more on health than any other country, yet about forty million people have no insurance. Even people with a job struggle to pay hospital bills. Previous attempts at reform have failed.",
@@ -141,7 +141,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accept imports from Canada", "Allow patients to buy abroad without changing prices at home.")
                     .does(&[Now(Approval, -2), Land("CAN", 2, 0), Mood(Of::Business, 4)]),
             ]),
-    ]),
+    ]).tied(&["usa_health", "social_contract"]),
     chain("usa_mirror", "Technology and Work", Nation("USA"), &[Over(G::Course, 10), Over(G::Science, 25)], &[
         step("valley", "The Power of Technology Firms", "cpu",
             "Five technology companies control much of the country's online trade, news and communication. They collect detailed data on almost every citizen. Congress has called their leaders to testify.",
@@ -167,7 +167,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Require a driver in every cab", "Protect jobs at the expense of growth.")
                     .does(&[Mood(Of::Labour, 9), For(Income, -5, 1500), Mood(Of::Business, -6)]),
             ]),
-    ]),
+    ]).tied(&["usa_thinking_machines", "usa_1"]),
     // ---- Brazil ------------------------------------------------------------------
     chain("bra_land", "Land Reform in Brazil", Nation("BRA"), &[], &[
         step("fence", "Landless Families", "tractor",
@@ -204,7 +204,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep it unchanged", "Continue the programme at its present size.")
                     .does(&[Now(Approval, 1), People(Folk::Precarious, -3)]),
             ]),
-    ]),
+    ]).tied(&["bra_land", "bra_agribusiness"]),
     chain("bra_forest", "The Amazon Forest", Nation("BRA"), &[Over(G::Course, 1)], &[
         step("smoke", "Deforestation in the Amazon", "fire",
             "Satellite images show that a very large area of the Amazon forest has been burned this year. Foreign governments express concern. Regional governors insist on the right to develop their land.",
@@ -236,7 +236,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Reject the road", "Protect the forest and accept the governor's criticism.")
                     .does(&[Mood(Of::Business, -4), With("DEU", 2)]),
             ]).echo(&[(Did("bra_fund"), "The donor countries have asked for a report on the new road.")]),
-    ]),
+    ]).tied(&["bra_forest", "bra_frontier"]),
     chain("bra_rain", "Drought and Energy", Nation("BRA"), &[], &[
         step("level", "Low Water in the Reservoirs", "waves",
             "Hydroelectric dams supply about nine tenths of Brazil's electricity. After months without enough rain, the reservoirs are very low. Engineers warn of widespread power cuts.",
@@ -274,7 +274,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Protect the river", "Give up the project and look for energy elsewhere.")
                     .does(&[People(Folk::Minorities, 6), Mood(Of::Civic, 6), Mood(Of::Business, -5)]),
             ]).echo(&[(Did("bra_cane"), "Wind farms in the north-east have reduced the need for new dams.")]),
-    ]).driven(&[(Under(G::Energy, 112), 8)]),
+    ]).tied(&["energy_security"]).driven(&[(Under(G::Energy, 112), 8)]),
     chain("bra_creditors", "Foreign Debt", Nation("BRA"), &[Under(G::Course, 12)], &[
         step("hotel", "Talks with the Monetary Fund", "bank",
             "Inspectors from the International Monetary Fund have arrived in Brasília. In return for loans, they expect a budget surplus. Protesters outside their hotel demand an end to spending cuts.",
@@ -296,7 +296,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer a friendly reception", "Hope that a good impression outweighs the figures.")
                     .odds(30, Luck, &[], &[For(Income, 8, 1200)], &[Now(Prestige, -2)]),
             ]),
-    ]),
+    ]).tied(&["growth_compact"]),
     chain("bra_favela", "The Favelas of Rio", Nation("BRA"), &[Over(G::Course, 9)], &[
         step("stairs", "Life without the State", "buildings",
             "About a hundred thousand people live in a hillside settlement above Rio de Janeiro. Criminal gangs control electricity, gas and security there. Residents rarely see the state except during police raids.",
@@ -318,7 +318,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build hospitals instead", "Decline the tournament and invest in health care.")
                     .does(&[Now(Approval, -3), Legit(5), Mood(Of::Professionals, 7), People(Folk::Precarious, 4)]),
             ]).echo(&[(Did("bra_deeds"), "Residents with new property titles ask to share in the benefits of the tournament.")]),
-    ]),
+    ]).tied(&["bra_hill_schools", "bra_order"]),
     // ---- Cuba --------------------------------------------------------------------
     chain("cub_two", "Cuba's Two Currencies", Nation("CUB"), &[], &[
         step("doctor", "Doctors Leave Their Posts", "coins",
@@ -355,7 +355,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Postpone the reform", "Avoid the risk and keep the present system.")
                     .does(&[Legit(-3), Mood(Of::Professionals, -4)]),
             ]).echo(&[(Did("cub_doctors"), "Several doctors have returned to the hospitals since the pay rise.")]),
-    ]),
+    ]).tied(&["cub_one_currency"]),
     chain("cub_sugar", "The End of the Sugar Age", Nation("CUB"), &[], &[
         step("mill", "The Old Sugar Mills", "grains",
             "Sugar shaped the Cuban economy for centuries. The Soviet Union once bought the harvest at a high price, but that market is gone. Many mills are old and work at a loss.",
@@ -391,7 +391,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep full state control", "Protect the socialist economy and accept slow growth.")
                     .does(&[Loyal(4), For(Income, 4, 900), Mood(Of::Professionals, -4)]),
             ]).echo(&[(Did("cub_plots"), "Food markets offer more local produce than before.")]),
-    ]),
+    ]).tied(&["cub_sugar_end"]),
     chain("cub_strait", "Cuba and the United States", Nation("CUB"), &[Over(G::Course, 1)], &[
         step("raft", "Leaving by Sea", "boat",
             "Six people have tried to reach Florida on a home-made raft and were stopped by the American coast guard. Many others are planning the same journey. The government must decide how to respond to emigration.",
@@ -427,7 +427,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Decline politely", "Keep contacts friendly and change nothing.")
                     .does(&[Loyal(4), With("USA", 2), Mood(Of::Civic, -4)]),
             ]).echo(&[(Did("cub_port"), "Many Cubans in Florida arrived during the summer when the port was open.")]),
-    ]),
+    ]).tied(&["cub_thaw"]),
     chain("cub_after", "A New Generation in Cuba", Nation("CUB"), &[Over(G::Course, 8)], &[
         step("beards", "The Ageing Leadership", "hourglass",
             "Most leaders of the revolution are now old, while seven in ten Cubans were born after 1959. Young people feel little connection with the party. Officials ask who will lead the country in the future.",
@@ -449,5 +449,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Confiscate the disks", "Enforce the ban, although new copies will appear.")
                     .does(&[Loyal(4), People(Folk::Students, -8), Mood(Of::Security, 3)]),
             ]),
-    ]),
+    ]).tied(&["cub_new_faces", "cub_grey_island"]),
 ];

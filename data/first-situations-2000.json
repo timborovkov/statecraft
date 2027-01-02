@@ -1,0 +1,1208 @@
+{
+ "note": "What the first card of each country says about its position on 1 January 2000, and the sentence that greets the player. `story` names the chain in crates/sim-core/src/strategy/stories/openings; its answers and second card are invented. The scene is the sourced part: facts come from the row of the same country in world-2000.json with its political_sources and statistics, and from the pages under `sources` where the scene says more. The lead sums up the scene and adds colour of its own.",
+ "countries": [
+  {
+   "code": "AFG",
+   "story": "day_war",
+   "scene": "One movement holds the capital and most of the land, and an alliance in the north still fights it.",
+   "lead": "The north is not beaten, and the commanders want orders before the snow melts."
+  },
+  {
+   "code": "AGO",
+   "story": "day_war",
+   "scene": "The war that has crossed the whole country has turned: in late 1999 the army took the headquarters of the rebels.",
+   "lead": "The army has taken the rebel headquarters. Now it asks what comes next."
+  },
+  {
+   "code": "ALB",
+   "story": "day_streets",
+   "scene": "In the unrest of 1997 the army stores were looted, and armed gangs still rule parts of the north.",
+   "lead": "The guns of 1997 are still in the houses, and the gangs know where.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1997_Albanian_civil_unrest"
+   ]
+  },
+  {
+   "code": "ARE",
+   "story": "day_income",
+   "scene": "Oil brings in more than a fifth of everything the country earns, and some of the emirates have much less of it than others.",
+   "lead": "The oil will not last for ever, and some emirates feel it already."
+  },
+  {
+   "code": "ARG",
+   "story": "arg_first_blocks",
+   "scene": "Unemployed people block the roads in the provinces, above all in Corrientes, and one in seven has no work.",
+   "lead": "There are roadblocks in the provinces, and one in seven has no work."
+  },
+  {
+   "code": "ARM",
+   "story": "day_case",
+   "scene": "In October 1999 gunmen entered the parliament and killed the prime minister, the speaker and others.",
+   "lead": "Gunmen shot the leaders of the country in parliament last October. Who sent them?"
+  },
+  {
+   "code": "AUS",
+   "story": "day_surplus",
+   "scene": "The voters rejected a republic in November 1999, and a new tax on goods and services begins on 1 July 2000.",
+   "lead": "The voters have kept the queen. Now they are getting a new tax.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Goods_and_services_tax_(Australia)"
+   ]
+  },
+  {
+   "code": "AUT",
+   "story": "day_change",
+   "scene": "The election of October 1999 has no winner who can govern alone, and the talks about a coalition have lasted for three months.",
+   "lead": "Three months after the election the parties are still talking."
+  },
+  {
+   "code": "AZE",
+   "story": "day_land",
+   "scene": "Nagorno-Karabakh and the districts around it have been in Armenian hands since the ceasefire of 1994.",
+   "lead": "Another New Year with the ceasefire line, and still no peace."
+  },
+  {
+   "code": "BDI",
+   "story": "day_war",
+   "scene": "Army and rebels have fought a civil war since 1993, and there is no end in sight.",
+   "lead": "A civil war enters its seventh year, and both sides wait for your first move."
+  },
+  {
+   "code": "BEL",
+   "story": "day_peoples",
+   "scene": "Two large communities share one state and one capital, and they agree on little else. The quarrel is loud and entirely peaceful.",
+   "lead": "Two communities, one state, and seven ministers who translate for each other."
+  },
+  {
+   "code": "BEN",
+   "story": "day_schools",
+   "scene": "The country has changed its government by vote and in peace, and it is still among the poorest in the world.",
+   "lead": "The votes are counted fairly here. The classrooms are full to the windows."
+  },
+  {
+   "code": "BFA",
+   "story": "day_case",
+   "scene": "A well-known journalist was killed in December 1998, and crowds have marched for an answer ever since.",
+   "lead": "A journalist is dead, and the crowds want to know who gave the order."
+  },
+  {
+   "code": "BGD",
+   "story": "day_storm",
+   "scene": "In the summer of 1998 two thirds of the country stood under water for weeks, and many who lost their homes have still not found new ones.",
+   "lead": "The great flood is over, and the next rains come every year.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1998_Bangladesh_floods",
+    "https://www.fao.org/4/w9872e/pays/bgd9809e.htm"
+   ]
+  },
+  {
+   "code": "BGR",
+   "story": "day_work",
+   "scene": "About one in six people looks for work after a hard decade.",
+   "lead": "One in six has no work, and the young are learning foreign languages."
+  },
+  {
+   "code": "BHR",
+   "story": "day_throne",
+   "scene": "A new emir has reigned since March 1999, and the unrest of the last years is slowly easing. There has been no parliament since the 1970s.",
+   "lead": "There is a new emir, and an old wish: open the parliament again."
+  },
+  {
+   "code": "BHS",
+   "story": "day_ship",
+   "scene": "The country lives from visitors, and almost everything that they eat has crossed the sea.",
+   "lead": "The visitors arrive by ship, and so does their breakfast."
+  },
+  {
+   "code": "BIH",
+   "story": "day_truce",
+   "scene": "Four years after the war, foreign troops keep the peace, and an international envoy stands above three divided peoples.",
+   "lead": "The war is over, and many have still not dared to go home."
+  },
+  {
+   "code": "BLR",
+   "story": "day_money",
+   "scene": "Prices are more than doubling every year, opponents of the president have disappeared, and a union with Russia divides the streets.",
+   "lead": "Prices double, the president's opponents vanish, and the shops open at seven."
+  },
+  {
+   "code": "BLZ",
+   "story": "day_ship",
+   "scene": "Two fifths of all that is produced goes abroad, and a larger neighbour still claims a part of the land.",
+   "lead": "Sugar goes out, everything else comes in, and the neighbour still claims land."
+  },
+  {
+   "code": "BOL",
+   "story": "day_prices",
+   "scene": "In Cochabamba people are angry about the new price of water, and in Chapare soldiers pull up the coca that families live from.",
+   "lead": "The price of water has gone up in Cochabamba. It is raining, and people are furious."
+  },
+  {
+   "code": "BRA",
+   "story": "bra_first_debts",
+   "scene": "The currency lost about a third of its value in early 1999, and the economy has only just begun to recover.",
+   "lead": "The currency fell and the country did not. Now people want their jobs back.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Samba_effect"
+   ]
+  },
+  {
+   "code": "BRN",
+   "story": "day_income",
+   "scene": "Oil and gas bring in about a third of all income, and the state of emergency of 1962 has never been lifted.",
+   "lead": "Oil pays for almost everything. Hardly anybody asks what comes after it."
+  },
+  {
+   "code": "BTN",
+   "story": "day_peoples",
+   "scene": "Thousands who speak Nepali were expelled from the kingdom, and foreign separatists have built camps of their own in the southern forests.",
+   "lead": "Many who once called this home sit in camps abroad, and those who stayed are listening."
+  },
+  {
+   "code": "BWA",
+   "story": "day_work",
+   "scene": "Diamonds have made the country one of the great successes of the continent, yet about one in six people looks for work.",
+   "lead": "The diamonds shine. One in six has no work."
+  },
+  {
+   "code": "CAF",
+   "story": "day_truce",
+   "scene": "Mutinies of the army in 1996 and 1997 have left their mark on the capital, and UN soldiers still patrol it.",
+   "lead": "The mutinies are over, but the weapons are still in the houses."
+  },
+  {
+   "code": "CAN",
+   "story": "can_first_repair",
+   "scene": "After decades of deficits the budget is in balance again, and the provinces want back what was cut from their hospitals.",
+   "lead": "The deficits are gone, and ten provinces remember what they cost.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Paul_Martin"
+   ]
+  },
+  {
+   "code": "CHE",
+   "story": "day_surplus",
+   "scene": "Almost everybody has work, no war has come near for generations, and the voters are asked for their opinion four times a year.",
+   "lead": "Everything works. The voters would like to know what you are going to change."
+  },
+  {
+   "code": "CHL",
+   "story": "day_case",
+   "scene": "The former military ruler has been under arrest in London since October 1998, and families here still search for those who disappeared under him.",
+   "lead": "The former ruler is under arrest in London, and the families at home want answers.",
+   "sources": [
+    "https://api.parliament.uk/historic-hansard/commons/2000/jan/12/senator-pinochet"
+   ]
+  },
+  {
+   "code": "CHN",
+   "story": "chn_first_terms",
+   "scene": "In November 1999 the country agreed with the United States on the terms for joining the World Trade Organization.",
+   "lead": "The terms are agreed. Now the state factories must learn to compete.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/China_and_the_World_Trade_Organization"
+   ]
+  },
+  {
+   "code": "CIV",
+   "story": "day_soldiers",
+   "scene": "On 24 December 1999 soldiers took power for the first time in the history of the country, and the shops of Abidjan were looted.",
+   "lead": "The coup is eight days old. The soldiers wanted their pay, and now they have a country."
+  },
+  {
+   "code": "CMR",
+   "story": "day_peoples",
+   "scene": "Some in the English-speaking west want to leave, and Nigeria claims the Bakassi peninsula.",
+   "lead": "In the west people speak English, and some talk about leaving."
+  },
+  {
+   "code": "COD",
+   "story": "cod_first_lines",
+   "scene": "Rebels and foreign armies hold much of the east and the north, although a ceasefire was signed at Lusaka in July 1999.",
+   "lead": "Half of the country is held by other armies, and the ceasefire holds on paper.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Second_Congo_War"
+   ]
+  },
+  {
+   "code": "COG",
+   "story": "day_truce",
+   "scene": "The militias signed accords in November and December 1999, and the first of them are handing in their arms.",
+   "lead": "The ink of the peace is hardly dry, and the militias are still armed."
+  },
+  {
+   "code": "COL",
+   "story": "day_war",
+   "scene": "Guerrillas and paramilitaries fight over the countryside, while talks go on in a zone that the army has left for them.",
+   "lead": "You talk with the guerrillas in one valley and fight them in the next."
+  },
+  {
+   "code": "COM",
+   "story": "day_soldiers",
+   "scene": "Soldiers took power in April 1999, two years after the island of Anjouan had declared itself independent.",
+   "lead": "The soldiers govern in the capital, and one of your islands does not answer letters."
+  },
+  {
+   "code": "CPV",
+   "story": "day_ship",
+   "scene": "Ten dry islands live from what their emigrants send home and from what the ships bring.",
+   "lead": "The rain is late again. The ship, for once, is not."
+  },
+  {
+   "code": "CRI",
+   "story": "day_door",
+   "scene": "There is no army, and more than two fifths of all that is produced is sold abroad, from coffee to computer chips.",
+   "lead": "No army, good schools and chips instead of bananas. How far does the door open?"
+  },
+  {
+   "code": "CUB",
+   "story": "cub_first_boats",
+   "scene": "The same leader has governed for forty-one years, to the day, and the embargo of the United States is almost as old.",
+   "lead": "Forty-one years to the day since the revolution, and still the same leader.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/United_States_embargo_against_Cuba"
+   ]
+  },
+  {
+   "code": "CYP",
+   "story": "day_land",
+   "scene": "The island has been divided since 1974. United Nations soldiers patrol the line, and Turkish troops stand north of it.",
+   "lead": "The line across the island is older than most of the soldiers who guard it."
+  },
+  {
+   "code": "CZE",
+   "story": "day_europe",
+   "scene": "Talks about joining the European Union have gone on since March 1998. At home, thousands have marched against the pact between the two largest parties.",
+   "lead": "Brussels asks for reforms, and the street asks for new faces.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2004_enlargement_of_the_European_Union"
+   ]
+  },
+  {
+   "code": "DEU",
+   "story": "deu_first_papers",
+   "scene": "From today, many children of foreign parents who are born here are German citizens by birth.",
+   "lead": "From today a new law decides who is German by birth.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/German_nationality_law"
+   ]
+  },
+  {
+   "code": "DJI",
+   "story": "day_truce",
+   "scene": "Most rebels made peace years ago, but one faction still holds out in the north.",
+   "lead": "One faction has not signed, and the others are watching what it gets."
+  },
+  {
+   "code": "DNK",
+   "story": "day_surplus",
+   "scene": "Work is easy to find, the state pays for school and hospital, and the country keeps its own currency while the neighbours give up theirs.",
+   "lead": "Work, schools and hospitals are in order. The crown or the euro is the open question."
+  },
+  {
+   "code": "DOM",
+   "story": "day_vote",
+   "scene": "A president will be elected in May 2000, and people protest because the power keeps failing.",
+   "lead": "There is a vote in May, and the lights went out again last night."
+  },
+  {
+   "code": "DZA",
+   "story": "day_truce",
+   "scene": "An amnesty for fighters who lay down their arms ends on 13 January 2000, after eight years of violence.",
+   "lead": "The amnesty ends in twelve days. Many of the fighters are still in the hills."
+  },
+  {
+   "code": "ECU",
+   "story": "day_money",
+   "scene": "The banks have collapsed, prices nearly double within a year, and indigenous movements are marching against the president.",
+   "lead": "The banks have shut their doors, and the marchers are on the road."
+  },
+  {
+   "code": "EGY",
+   "story": "egy_first_mills",
+   "scene": "The state has sold many of its factories since the early 1990s, and the new owners need fewer people.",
+   "lead": "The factories are being sold, and the graduates still wait for a post.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Economy_of_Egypt"
+   ]
+  },
+  {
+   "code": "ERI",
+   "story": "day_border",
+   "scene": "The border war with Ethiopia that began in 1998 has paused, but nobody has gone home from the trenches.",
+   "lead": "Two armies face each other from their trenches, and the pause may not last."
+  },
+  {
+   "code": "ESP",
+   "story": "esp_first_silence",
+   "scene": "An armed separatist group ended its ceasefire in December 1999, and an election is due in March 2000.",
+   "lead": "The truce is over, and the country votes in the spring.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_Spanish_general_election"
+   ]
+  },
+  {
+   "code": "EST",
+   "story": "day_peoples",
+   "scene": "Many of the Russian speakers who live in the country have no citizenship, more than eight years after independence.",
+   "lead": "Many who were born here speak Russian and have no passport."
+  },
+  {
+   "code": "ETH",
+   "story": "eth_first_season",
+   "scene": "The border war with Eritrea that began in 1998 has paused, and an armed movement in Oromia keeps other troops busy.",
+   "lead": "The guns on the northern border are silent for now. Your generals doubt that it will last."
+  },
+  {
+   "code": "FIN",
+   "story": "fin_first_winter",
+   "scene": "The first round for the presidency is on 16 January 2000.",
+   "lead": "In fifteen days the country chooses a president.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_Finnish_presidential_election"
+   ]
+  },
+  {
+   "code": "FJI",
+   "story": "day_peoples",
+   "scene": "A prime minister of Indian descent governs for the first time, and many indigenous Fijians resent it.",
+   "lead": "A new kind of prime minister, and an old kind of anger."
+  },
+  {
+   "code": "FRA",
+   "story": "fra_first_forests",
+   "scene": "Two storms crossed the country in the last days of December 1999, tore down whole forests and left millions without electricity.",
+   "lead": "Two storms in three days: millions sit in the dark on New Year's Day.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Cyclone_Lothar"
+   ]
+  },
+  {
+   "code": "GAB",
+   "story": "day_income",
+   "scene": "Almost half of all income comes from oil, and much of it is shared among friends of the government.",
+   "lead": "Half of the income is oil, and many friends expect a share."
+  },
+  {
+   "code": "GBR",
+   "story": "gbr_winter",
+   "scene": "Flu has spread through every part of the country since early December, and many of the sick are old.",
+   "lead": "Flu is filling the hospitals, and the health secretary is waiting for a decision today.",
+   "sources": [
+    "https://api.parliament.uk/historic-hansard/commons/2000/jan/10/influenza"
+   ]
+  },
+  {
+   "code": "GEO",
+   "story": "day_land",
+   "scene": "Abkhazia and South Ossetia are outside the control of the government, and the war in Chechnya can be heard across the mountains.",
+   "lead": "Two regions do not obey the capital, and there is a war across the mountains."
+  },
+  {
+   "code": "GHA",
+   "story": "day_vote",
+   "scene": "A president will be elected in December 2000, and the one in office may not stand a third time.",
+   "lead": "The president may not stand again. For the first time everything is open."
+  },
+  {
+   "code": "GIN",
+   "story": "day_camps",
+   "scene": "Many people have fled here from the wars next door, and now raids are following them across the border.",
+   "lead": "The wars next door have sent their refugees, and the raiders are close behind."
+  },
+  {
+   "code": "GMB",
+   "story": "day_circle",
+   "scene": "A young officer took power in 1994, took off his uniform, and has forbidden the old parties.",
+   "lead": "The uniform is gone. The old parties are still forbidden."
+  },
+  {
+   "code": "GNB",
+   "story": "day_truce",
+   "scene": "The civil war ended last year, the country is choosing a new president, and the officers still have an office of their own.",
+   "lead": "The war is over, the vote is under way, and the officers have not gone home."
+  },
+  {
+   "code": "GNQ",
+   "story": "day_income",
+   "scene": "Almost nine tenths of all income comes from what lies under the ground and the sea, above all oil.",
+   "lead": "The oil has arrived. Most people have only heard about it."
+  },
+  {
+   "code": "GRC",
+   "story": "grc_first_drachma",
+   "scene": "An election is due by September 2000, and the government wants to bring the country into the euro.",
+   "lead": "The drachma or the euro: the coming election will be about both."
+  },
+  {
+   "code": "GTM",
+   "story": "day_change",
+   "scene": "A new president was elected on 26 December 1999, three years after the end of a very long civil war.",
+   "lead": "A new president, a young peace and a city that is afraid at night.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1999_Guatemalan_general_election"
+   ]
+  },
+  {
+   "code": "GUY",
+   "story": "day_result",
+   "scene": "The election of December 1997 is still disputed, and the two largest communities of the country blame each other for it.",
+   "lead": "Two years after the vote the country still argues about who won."
+  },
+  {
+   "code": "HND",
+   "story": "day_storm",
+   "scene": "A hurricane devastated the country in the autumn of 1998, and the rebuilding is far from over.",
+   "lead": "The hurricane was fourteen months ago. Many of the bridges are still missing."
+  },
+  {
+   "code": "HRV",
+   "story": "day_change",
+   "scene": "The first president died in December 1999, and a new parliament will be elected on 3 January 2000.",
+   "lead": "The first president is dead, and the country votes in two days.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_Croatian_parliamentary_election"
+   ]
+  },
+  {
+   "code": "HTI",
+   "story": "day_result",
+   "scene": "The result of the Senate election of April 1997 is still disputed, and the vote that should settle it has been put off again and again.",
+   "lead": "An old result is still disputed, the new vote is late, and the streets do not wait.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1997_Haitian_parliamentary_election"
+   ]
+  },
+  {
+   "code": "HUN",
+   "story": "day_europe",
+   "scene": "Talks about joining the European Union have gone on since March 1998, and two thirds of all goods already go abroad.",
+   "lead": "The factories have already joined Europe. The laws have not.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2004_enlargement_of_the_European_Union"
+   ]
+  },
+  {
+   "code": "IDN",
+   "story": "idn_first_islands",
+   "scene": "Christians and Muslims have fought each other in the Moluccas for a year, and in Aceh a separatist war goes on.",
+   "lead": "The Moluccas are burning, and Aceh wants to leave.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Maluku_sectarian_conflict"
+   ]
+  },
+  {
+   "code": "IND",
+   "story": "ind_first_coast",
+   "scene": "A cyclone struck the coast of Orissa in October 1999 and killed about ten thousand people.",
+   "lead": "The cyclone was two months ago, and Orissa still sleeps under plastic sheets.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1999_Odisha_cyclone"
+   ]
+  },
+  {
+   "code": "IRL",
+   "story": "day_surplus",
+   "scene": "Few economies in Europe grow faster, and since December 1999 the north has a government of both communities.",
+   "lead": "The emigrants are coming home, and there is nowhere for them to live."
+  },
+  {
+   "code": "IRN",
+   "story": "irn_first_names",
+   "scene": "A new parliament will be elected on 18 February 2000, and a council of jurists and clerics decides who may stand.",
+   "lead": "The vote is in seven weeks. The harder question is who may stand.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_Iranian_legislative_election"
+   ]
+  },
+  {
+   "code": "IRQ",
+   "story": "day_hunger",
+   "scene": "The country has been under sanctions for nine years, and most families live from the ration that is bought with oil under the eyes of the United Nations.",
+   "lead": "The ration feeds the country, and others decide what is in it.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Oil-for-Food_Programme"
+   ]
+  },
+  {
+   "code": "ISL",
+   "story": "day_surplus",
+   "scene": "Almost everybody has work, on an island that lives from the sea.",
+   "lead": "There are 280,000 people, a great deal of fish, and money to spare."
+  },
+  {
+   "code": "ISR",
+   "story": "day_border",
+   "scene": "Soldiers hold a strip of southern Lebanon and are attacked there, while talks about peace are being prepared.",
+   "lead": "Soldiers die in southern Lebanon while the talks about peace begin."
+  },
+  {
+   "code": "ITA",
+   "story": "ita_first_suitcase",
+   "scene": "Governments have tried to bring industry to the south since the 1950s, and too many of the young there still pack a suitcase.",
+   "lead": "In the north firms look for workers. In the south workers look for firms.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Economy_of_Italy"
+   ]
+  },
+  {
+   "code": "JAM",
+   "story": "day_streets",
+   "scene": "In April 1999 a tax on fuel set off riots, and in Kingston armed gangs rule whole districts.",
+   "lead": "Gangs hold parts of Kingston, and last year a fuel tax was enough to start riots."
+  },
+  {
+   "code": "JOR",
+   "story": "day_debts",
+   "scene": "The state owes nearly as much as the country produces in a year, and a young king has been on the throne since February 1999.",
+   "lead": "A new king has inherited the throne, the crown and the debt."
+  },
+  {
+   "code": "JPN",
+   "story": "jpn_first_bucket",
+   "scene": "On 30 September 1999 workers at a uranium plant in Tokaimura set off a nuclear reaction by hand, with buckets, and hundreds were exposed to radiation.",
+   "lead": "A nuclear accident with buckets: the country asks who looked away.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tokaimura_nuclear_accidents"
+   ]
+  },
+  {
+   "code": "KAZ",
+   "story": "kaz_first_steppe",
+   "scene": "More than a quarter of all income comes from oil and other resources, and prices still rise by more than a tenth every year.",
+   "lead": "The oil is flowing, and very little else is."
+  },
+  {
+   "code": "KEN",
+   "story": "day_clinic",
+   "scene": "About one adult in ten carries the virus that causes AIDS, and in the Rift Valley people are driven from their farms.",
+   "lead": "One adult in ten carries the virus, and hardly anybody says its name.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/HIV/AIDS_in_Kenya"
+   ]
+  },
+  {
+   "code": "KGZ",
+   "story": "day_border",
+   "scene": "From July to September 1999 armed men crossed the mountains and raided villages in the south.",
+   "lead": "When the snow on the passes melts, the raiders may return."
+  },
+  {
+   "code": "KHM",
+   "story": "day_truce",
+   "scene": "The last guerrillas gave up in 1998 and 1999, after decades of war. Political violence has not stopped, and few are ever punished for it.",
+   "lead": "The long war is over at last. Nobody has been judged for it."
+  },
+  {
+   "code": "KOR",
+   "story": "kor_first_hills",
+   "scene": "A new National Assembly will be elected on 13 April 2000, two years after the currency crisis cost many people their work.",
+   "lead": "The currency crisis is over. In April the voters say who gets the credit.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_South_Korean_legislative_election"
+   ]
+  },
+  {
+   "code": "KWT",
+   "story": "day_income",
+   "scene": "About half of all income comes from oil, and a new parliament was elected in July 1999.",
+   "lead": "Half of the income is oil, and every member of parliament has a plan for it."
+  },
+  {
+   "code": "LAO",
+   "story": "day_money",
+   "scene": "Prices rise by a quarter in a year, and a rare protest of students was crushed in October 1999.",
+   "lead": "The kip buys less every month, and the students have noticed."
+  },
+  {
+   "code": "LBN",
+   "story": "day_border",
+   "scene": "The south is under foreign occupation, a militia fights the occupier there, and foreign troops stand in other parts of the country too.",
+   "lead": "The south is occupied, and every shot there is felt in the capital."
+  },
+  {
+   "code": "LBR",
+   "story": "day_border",
+   "scene": "Since April 1999 armed groups have raided the north-west from across the border, two years after the end of the civil war.",
+   "lead": "The war was over. Now villages in the north-west are burning again."
+  },
+  {
+   "code": "LBY",
+   "story": "day_income",
+   "scene": "A third of all income comes from oil, and yet almost one in five people looks for work.",
+   "lead": "The oil pays for everything, and still one in five has no work."
+  },
+  {
+   "code": "LKA",
+   "story": "day_war",
+   "scene": "In late 1999 the separatists took back much of the northern forest that the army had won at great cost.",
+   "lead": "The army has lost in weeks what took it years to win."
+  },
+  {
+   "code": "LSO",
+   "story": "day_result",
+   "scene": "After the vote of 1998 there were riots, and soldiers from South Africa came to restore order. An early election has been promised.",
+   "lead": "The capital still shows the marks of the last election. You have promised another."
+  },
+  {
+   "code": "LTU",
+   "story": "day_europe",
+   "scene": "The country wants to join the European Union, and its economy has not yet recovered from the Russian crisis of 1998.",
+   "lead": "The road leads west. The bill for the Russian crisis is still open."
+  },
+  {
+   "code": "LUX",
+   "story": "day_surplus",
+   "scene": "More goods and services cross the border than the country itself produces, and few people look for work.",
+   "lead": "Everything goes well. That is why every ministry has a new idea."
+  },
+  {
+   "code": "LVA",
+   "story": "day_peoples",
+   "scene": "Many Russian speakers have no citizenship, and the country is arguing about a new language law.",
+   "lead": "A language law divides the country, and many who live here cannot vote on it."
+  },
+  {
+   "code": "MAR",
+   "story": "day_throne",
+   "scene": "A young king has reigned since July 1999, and the future of Western Sahara is still open.",
+   "lead": "A young king, high hopes and a file about the desert."
+  },
+  {
+   "code": "MDA",
+   "story": "day_land",
+   "scene": "The strip beyond the Dniester has governed itself since the war of 1992, and Russian troops are still there.",
+   "lead": "Beyond the river another flag is flying, and foreign troops are still there."
+  },
+  {
+   "code": "MDG",
+   "story": "day_debts",
+   "scene": "Most people live from small fields, and in 1998 the president won back wide powers.",
+   "lead": "The fields are small, and the old loans are not."
+  },
+  {
+   "code": "MDV",
+   "story": "day_ship",
+   "scene": "The highest point of the country is lower than a house, and visitors come to the islands for exactly that.",
+   "lead": "The sea is the income of the country, and it is also rising."
+  },
+  {
+   "code": "MEX",
+   "story": "mex_first_campus",
+   "scene": "General elections are due on 2 July 2000, and for the first time in seventy years the governing party may lose the presidency.",
+   "lead": "One party has ruled for seventy years. In July it may lose.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_Mexican_general_election"
+   ]
+  },
+  {
+   "code": "MKD",
+   "story": "day_peoples",
+   "scene": "The refugees of the war in Kosovo have mostly gone home, but the strain between the communities has stayed.",
+   "lead": "The refugees have gone, and the bill and the mistrust have stayed."
+  },
+  {
+   "code": "MLI",
+   "story": "day_schools",
+   "scene": "The rebellion in the north has ended in peace, bandits have stayed, and most of the adults have never learned to read.",
+   "lead": "The north is at peace. Most of the children have never seen a school from inside."
+  },
+  {
+   "code": "MLT",
+   "story": "day_europe",
+   "scene": "The country wants to join the European Union, and its voters are divided about it.",
+   "lead": "The government wants to join Europe. Many voters want to think about it."
+  },
+  {
+   "code": "MMR",
+   "story": "mmr_first_gates",
+   "scene": "The army has governed since 1988, and it has never handed over power to the winners of the election of 1990.",
+   "lead": "The generals have governed for eleven years, and nobody has a calendar.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Tatmadaw_Government_(1988%E2%80%932011)"
+   ]
+  },
+  {
+   "code": "MNG",
+   "story": "day_hunger",
+   "scene": "This winter is unusually hard, and the herds from which many families live are dying in the snow.",
+   "lead": "The herds are dying in the snow, and spring is far away."
+  },
+  {
+   "code": "MOZ",
+   "story": "day_result",
+   "scene": "The opposition calls the results of the vote of December 1999 a fraud, seven years after both sides fought a civil war.",
+   "lead": "The losers of December say that they won, and they once had an army."
+  },
+  {
+   "code": "MRT",
+   "story": "day_debts",
+   "scene": "A quarter of the income comes from farming at the edge of the desert, and the rest has to pay for fish, iron and old loans.",
+   "lead": "Iron, fish and old loans: the creditors want to know which of them comes first."
+  },
+  {
+   "code": "MUS",
+   "story": "day_peoples",
+   "scene": "In February 1999 a popular singer died in a police cell, and riots followed. The island has been calm since then.",
+   "lead": "The island rioted last February. Since then everybody has been very polite.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kaya_(Mauritian_musician)"
+   ]
+  },
+  {
+   "code": "MWI",
+   "story": "day_clinic",
+   "scene": "AIDS has spread through the towns for fifteen years, and prices rise by almost a third in a year.",
+   "lead": "In every village there are grandmothers who raise their grandchildren.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/HIV/AIDS_in_Malawi"
+   ]
+  },
+  {
+   "code": "MYS",
+   "story": "day_case",
+   "scene": "A former deputy prime minister is in prison, and his supporters have filled the streets with calls for reform.",
+   "lead": "A former deputy prime minister sits in prison, and the street has learned a new word."
+  },
+  {
+   "code": "NAM",
+   "story": "day_border",
+   "scene": "The war in Angola is spilling over the northern river, a few months after separatists rose in the Caprivi strip.",
+   "lead": "The war next door has reached your side of the river."
+  },
+  {
+   "code": "NER",
+   "story": "day_change",
+   "scene": "Civilians have governed again for only a few days, after the coup of April 1999.",
+   "lead": "The soldiers have left the palace. Nobody knows for how long."
+  },
+  {
+   "code": "NGA",
+   "story": "day_peoples",
+   "scene": "The state of Zamfara is about to introduce Islamic criminal law, and in the Niger Delta young men fight for a share of the oil.",
+   "lead": "One state wants Islamic law, another wants its oil back, and you want one country.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Sharia_in_Nigeria"
+   ]
+  },
+  {
+   "code": "NIC",
+   "story": "day_debts",
+   "scene": "Bands of former fighters roam the north, and a pact between two large parties divides everyone else.",
+   "lead": "The two large parties have made a pact. The creditors were not asked."
+  },
+  {
+   "code": "NLD",
+   "story": "nld_first_vows",
+   "scene": "Fewer than three in a hundred people look for work, after years of agreements between unions and employers.",
+   "lead": "Unions, employers and the state agree. That is when it becomes difficult."
+  },
+  {
+   "code": "NOR",
+   "story": "day_surplus",
+   "scene": "The oil earns more than the state can sensibly spend, and most of the money is put away abroad.",
+   "lead": "The oil fund grows every day, and so does the list of wishes."
+  },
+  {
+   "code": "NPL",
+   "story": "day_war",
+   "scene": "Since 1996 a rebellion has spread through the western hills, where the state was never much more than a police post.",
+   "lead": "The rebellion in the western hills is four years old and still growing."
+  },
+  {
+   "code": "NZL",
+   "story": "day_change",
+   "scene": "A new government of the centre-left has been in office since 10 December 1999.",
+   "lead": "Three weeks in office, and the summer holidays are already over for you."
+  },
+  {
+   "code": "OMN",
+   "story": "day_income",
+   "scene": "Nearly half of all income comes from oil, and a new consultative council will be elected in October 2000.",
+   "lead": "Half of the income is oil. The question is what comes after it."
+  },
+  {
+   "code": "PAK",
+   "story": "pak_first_orders",
+   "scene": "The army removed the elected government on 12 October 1999.",
+   "lead": "Eleven weeks after the coup the world asks when the soldiers will leave.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1999_Pakistani_coup_d%27%C3%A9tat"
+   ]
+  },
+  {
+   "code": "PAN",
+   "story": "day_income",
+   "scene": "Yesterday at noon the canal passed into the hands of the country, after almost a century under another flag.",
+   "lead": "The canal is yours since yesterday. Now it has to earn its keep."
+  },
+  {
+   "code": "PER",
+   "story": "day_vote",
+   "scene": "A general election is due in April 2000, and the country argues about whether the president may stand for a third time.",
+   "lead": "The law allows two terms. The country argues about how to count them."
+  },
+  {
+   "code": "PHL",
+   "story": "day_war",
+   "scene": "Armed movements fight the state in Mindanao and in the countryside, some for land and some for a country of their own.",
+   "lead": "In the south an old war is stirring, and the army asks how far it may go."
+  },
+  {
+   "code": "PNG",
+   "story": "day_truce",
+   "scene": "A truce has held on the island of Bougainville since 1998, and in the highlands the clans still settle quarrels with weapons.",
+   "lead": "The truce on Bougainville holds, and it needs an answer about what comes after it."
+  },
+  {
+   "code": "POL",
+   "story": "pol_first_fields",
+   "scene": "Talks about joining the European Union have gone on since March 1998, and the small farmers wonder what will become of them.",
+   "lead": "Brussels has a list, and the small farmers have a question.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2004_enlargement_of_the_European_Union"
+   ]
+  },
+  {
+   "code": "PRK",
+   "story": "prk_first_ration",
+   "scene": "The years of famine between 1994 and 1998 have cost hundreds of thousands of lives, and the ration still does not feed a family.",
+   "lead": "The worst of the hunger is over. The stores are still empty.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1990s_North_Korean_famine"
+   ]
+  },
+  {
+   "code": "PRT",
+   "story": "day_surplus",
+   "scene": "Fewer than four in a hundred people look for work, and the country has given up its own currency for the euro.",
+   "lead": "Work is plentiful and loans are cheap. Almost nobody asks how long."
+  },
+  {
+   "code": "PRY",
+   "story": "day_case",
+   "scene": "The vice-president was murdered in March 1999, demonstrators were shot, and the president resigned.",
+   "lead": "A vice-president was murdered last March. The army knows more than it says.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Marzo_paraguayo"
+   ]
+  },
+  {
+   "code": "QAT",
+   "story": "day_income",
+   "scene": "Nearly half of all income comes from oil and gas, and two thirds of all that is produced goes abroad.",
+   "lead": "Oil and gas pay for nearly everything. What else could?"
+  },
+  {
+   "code": "ROU",
+   "story": "day_money",
+   "scene": "Prices rise by almost half in a year, and in January 1999 angry miners marched on the capital.",
+   "lead": "Prices rise by almost half every year, and the miners know the road to the capital."
+  },
+  {
+   "code": "RUS",
+   "story": "rus_first_office",
+   "scene": "The first elected president resigned yesterday, in the last hours of the old year. A new one will be elected on 26 March 2000, and there is a war in Chechnya.",
+   "lead": "The president resigned last night. You have the keys, a war and three months.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_Russian_presidential_election"
+   ]
+  },
+  {
+   "code": "RWA",
+   "story": "day_border",
+   "scene": "The army is fighting far beyond the border, in Congo, and the rebellion in the north-west is mostly beaten.",
+   "lead": "Your soldiers fight in another country, and the bill arrives at home."
+  },
+  {
+   "code": "SAU",
+   "story": "sau_first_barrel",
+   "scene": "Oil pays for almost everything the state does, and only two years ago its price fell to the level of 1986.",
+   "lead": "The oil price has recovered. The kingdom still remembers how fast it fell.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/OPEC"
+   ]
+  },
+  {
+   "code": "SDN",
+   "story": "day_war",
+   "scene": "The war between the government and the south goes on, and armed opponents from the north have joined it.",
+   "lead": "The war in the south goes on, and now there are armed opponents in the north too."
+  },
+  {
+   "code": "SEN",
+   "story": "day_vote",
+   "scene": "The first round for the presidency is on 27 February 2000, and the same party has governed since independence. In the south, separatists are still fighting.",
+   "lead": "The same party has won every vote since independence. This year it may not.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2000_Senegalese_presidential_election"
+   ]
+  },
+  {
+   "code": "SGP",
+   "story": "day_surplus",
+   "scene": "The harbour is busy, few people look for work, and few say aloud what they think of the government.",
+   "lead": "The harbour is full and the budget too. Only the letters to the editor are cautious."
+  },
+  {
+   "code": "SLB",
+   "story": "day_peoples",
+   "scene": "Militants on Guadalcanal have driven out thousands of settlers from Malaita since 1998.",
+   "lead": "Thousands have fled from one island to another, and nobody feels safe."
+  },
+  {
+   "code": "SLE",
+   "story": "day_truce",
+   "scene": "Rebels signed a peace in Lomé in July 1999, and they still hold the east and the north.",
+   "lead": "The rebels have signed the peace, and they have kept half of the map."
+  },
+  {
+   "code": "SLV",
+   "story": "day_streets",
+   "scene": "The civil war ended in 1992, and today it is gangs and robbers that people are afraid of.",
+   "lead": "The war is long over, and people still do not go out at night."
+  },
+  {
+   "code": "SOM",
+   "story": "day_war",
+   "scene": "The clans of the south fight over the coast and the harbours, and foreign soldiers stand behind some of them.",
+   "lead": "There is a seal, a desk and very little state. The militias want to hear from you."
+  },
+  {
+   "code": "SRB",
+   "story": "srb_first_bridges",
+   "scene": "The bombs of spring 1999 destroyed bridges, factories and power stations. Kosovo is now under the administration of the United Nations, with NATO troops.",
+   "lead": "The bridges lie in the Danube, and Kosovo is under foreign administration.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/NATO_bombing_of_Yugoslavia"
+   ]
+  },
+  {
+   "code": "STP",
+   "story": "day_debts",
+   "scene": "Two islands and one crop: cocoa has to pay for almost everything that arrives by ship.",
+   "lead": "Two islands, one crop and a very long letter from the creditors."
+  },
+  {
+   "code": "SUR",
+   "story": "day_money",
+   "scene": "Prices rise by more than half within a year, and in 1999 mass protests nearly brought the government down.",
+   "lead": "The guilder is worth less every week, and the street has not forgotten last year."
+  },
+  {
+   "code": "SVK",
+   "story": "day_work",
+   "scene": "Almost one in five people looks for work, although the country sells more than half of what it produces abroad.",
+   "lead": "Almost one in five has no work, although the factories export."
+  },
+  {
+   "code": "SVN",
+   "story": "day_europe",
+   "scene": "Talks about joining the European Union have gone on since March 1998, less than nine years after independence.",
+   "lead": "One of the youngest states in the queue is also one of the richest.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/2004_enlargement_of_the_European_Union"
+   ]
+  },
+  {
+   "code": "SWE",
+   "story": "swe_first_parish",
+   "scene": "The deep crisis of the early 1990s is over, the budget is sound again, and from today the church is separate from the state.",
+   "lead": "From today church and state go separate ways, and there is money again.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Church_of_Sweden"
+   ]
+  },
+  {
+   "code": "SWZ",
+   "story": "day_throne",
+   "scene": "Unions and banned parties demand democracy from the last absolute monarchy in the south of Africa.",
+   "lead": "The unions threaten a strike, and they want more than wages."
+  },
+  {
+   "code": "SYC",
+   "story": "day_ship",
+   "scene": "Almost nothing grows here for sale, and three quarters of all that is produced goes to visitors and to foreign ports.",
+   "lead": "Tuna, beaches and very little else: everything depends on the harbour."
+  },
+  {
+   "code": "SYR",
+   "story": "day_circle",
+   "scene": "One party has governed for decades, and the president has been in office for almost thirty years.",
+   "lead": "Everybody asks who comes next, and nobody asks it aloud."
+  },
+  {
+   "code": "TCD",
+   "story": "day_war",
+   "scene": "A new rebellion has begun in the Tibesti mountains, in the far north, where the desert is on the side of those who know it.",
+   "lead": "A rebellion in the mountains of the north tests the new year."
+  },
+  {
+   "code": "TGO",
+   "story": "day_result",
+   "scene": "The opposition has never accepted the presidential vote of 1998, and talks between the two sides are under way.",
+   "lead": "The talks go on, about a vote that one side has never accepted."
+  },
+  {
+   "code": "THA",
+   "story": "day_vote",
+   "scene": "The country is recovering from the crash of 1997, and by November 2000 it must elect a new parliament.",
+   "lead": "The crash is behind you, and an election is ahead."
+  },
+  {
+   "code": "TJK",
+   "story": "day_truce",
+   "scene": "The civil war ended in 1997, but armed bands of former fighters still rule some of the valleys.",
+   "lead": "The civil war is over. In some valleys nobody has told the men with guns."
+  },
+  {
+   "code": "TKM",
+   "story": "day_circle",
+   "scene": "There is no open opposition, and a parliament that never says no was elected in December 1999.",
+   "lead": "The new parliament agrees with you already. The circle counts its chairs."
+  },
+  {
+   "code": "TLS",
+   "story": "day_storm",
+   "scene": "After the vote for independence in 1999 militias destroyed more than seven in ten homes and public buildings, and many people are still in camps across the border.",
+   "lead": "The vote was won in August, and by the end of September most towns had burnt.",
+   "sources": [
+    "https://www.unhcr.org/ie/sites/en-ie/files/legacy-pdf/3e2d4d687.pdf",
+    "https://en.wikipedia.org/wiki/1999_East_Timorese_crisis"
+   ]
+  },
+  {
+   "code": "TON",
+   "story": "day_throne",
+   "scene": "The king and the nobles choose most of those who govern, and a peaceful movement asks why.",
+   "lead": "The letters are polite, and they all ask who chooses the government."
+  },
+  {
+   "code": "TTO",
+   "story": "day_peoples",
+   "scene": "Two large communities vote for two rival parties, and an election is due this year.",
+   "lead": "Two communities, two parties and one oil field, in an election year."
+  },
+  {
+   "code": "TUN",
+   "story": "day_work",
+   "scene": "The economy grows and the beaches are full, yet about one in seven people looks for work.",
+   "lead": "The hotels are full, and the young stand outside."
+  },
+  {
+   "code": "TUR",
+   "story": "tur_first_tents",
+   "scene": "Two earthquakes in August and November 1999 killed more than seventeen thousand people, and many of the homeless spend the winter in tents.",
+   "lead": "The earth has shaken twice, and thousands spend the winter in tents.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/1999_%C4%B0zmit_earthquake",
+    "https://en.wikipedia.org/wiki/1999_D%C3%BCzce_earthquake"
+   ]
+  },
+  {
+   "code": "TWN",
+   "story": "day_vote",
+   "scene": "A president will be elected in March 2000, and relations with Beijing have been tense since July 1999.",
+   "lead": "The island votes in March, and Beijing is watching every word."
+  },
+  {
+   "code": "TZA",
+   "story": "day_peoples",
+   "scene": "On Zanzibar the two large parties have not made peace since the last election, and the next one is due in October.",
+   "lead": "The mainland is calm. The islands have not forgiven the last election."
+  },
+  {
+   "code": "UGA",
+   "story": "day_border",
+   "scene": "Rebels harass the north and the west, and part of the army is far away in Congo.",
+   "lead": "Rebels at home, soldiers abroad: the army cannot be everywhere."
+  },
+  {
+   "code": "UKR",
+   "story": "ukr_first_wages",
+   "scene": "The economy has not grown in a single year since independence.",
+   "lead": "Eight years of independence, and not one of them brought growth.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Economy_of_Ukraine"
+   ]
+  },
+  {
+   "code": "URY",
+   "story": "day_change",
+   "scene": "The voters have elected a new president, and the office will be handed over on 1 March 2000.",
+   "lead": "The election is won. The office changes hands on 1 March."
+  },
+  {
+   "code": "USA",
+   "story": "usa_first_surplus",
+   "scene": "The federal budget has had a surplus since 1998, for the first time in a generation, and nobody in the capital agrees whose money it is.",
+   "lead": "There is money left over, and everybody knows what it is for.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Presidency_of_Bill_Clinton"
+   ]
+  },
+  {
+   "code": "UZB",
+   "story": "day_circle",
+   "scene": "Bombs went off in the capital in February 1999, and believers have been arrested ever since.",
+   "lead": "The bombs of last February gave the police a free hand. They are using it."
+  },
+  {
+   "code": "VEN",
+   "story": "day_storm",
+   "scene": "In the middle of December 1999 mountains of mud buried the towns on the coast of Vargas, in the same days in which the voters accepted a new constitution.",
+   "lead": "Two weeks ago the mountain came down on the coast. There are still people under it.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Vargas_tragedy"
+   ]
+  },
+  {
+   "code": "VNM",
+   "story": "vnm_first_treaty",
+   "scene": "More than half of all that is produced is sold abroad, and a trade treaty with the former enemy across the Pacific is within reach.",
+   "lead": "The old enemy offers a trade treaty, and the old guard wants to read it again.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/United_States%E2%80%93Vietnam_relations"
+   ]
+  },
+  {
+   "code": "VUT",
+   "story": "day_ship",
+   "scene": "No coalition lasts long here, and the islands speak more than a hundred languages.",
+   "lead": "No coalition lasts long, and the harbour is falling apart faster."
+  },
+  {
+   "code": "WSM",
+   "story": "day_case",
+   "scene": "A minister was murdered in July 1999, something that hardly anybody here had thought possible.",
+   "lead": "A minister was murdered last July. The islands want to understand why."
+  },
+  {
+   "code": "YEM",
+   "story": "day_streets",
+   "scene": "Tribes settle their quarrels with rifles, travellers are kidnapped, and the south has not forgotten the war of 1994.",
+   "lead": "Another group of travellers has been taken, and the tribe has sent its conditions."
+  },
+  {
+   "code": "ZAF",
+   "story": "zaf_first_arms",
+   "scene": "In December 1999 the government signed contracts for ships, submarines and aircraft worth about 30 billion rand, and critics ask how the winners were chosen.",
+   "lead": "The new submarines are ordered. Now people ask who has earned from them.",
+   "sources": [
+    "https://en.wikipedia.org/wiki/South_African_Arms_Deal"
+   ]
+  },
+  {
+   "code": "ZMB",
+   "story": "day_debts",
+   "scene": "The state owes more than the country produces in a year and a half, and copper no longer pays the interest.",
+   "lead": "The debt is one and a half times what the country earns in a year."
+  },
+  {
+   "code": "ZWE",
+   "story": "day_prices",
+   "scene": "Strikes follow each other, money loses its value, and thousands of soldiers are fighting in Congo.",
+   "lead": "There is a war far away, and at home the bread has become dear again."
+  }
+ ]
+}

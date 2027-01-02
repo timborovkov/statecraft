@@ -36,7 +36,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send a wreath", "Make a small gesture and leave the letter unanswered.")
                     .does(&[Legit(-2)]),
             ]).echo(&[(Did("any_drawer"), "The emergency law was meant to last for six months, but it is still in force.")]),
-    ]).again(11).driven(&[(Over(G::Tension, 35), 8), (Over(G::Unrest, 30), 6)]),
+    ]).tied(&["listening_posts"]).again(11).driven(&[(Over(G::Tension, 35), 8), (Over(G::Unrest, 30), 6)]),
     chain("any_illness", "The Leader's Health", System(ANY), &[Over(G::Course, 6), Over(G::Office, 4)], &[
         step("doctor", "A Serious Diagnosis", "medic",
             "Your doctor recommends months of treatment and rest. The chances of recovery are good. Your advisers have prepared a statement that speaks only of a cold.",
@@ -70,7 +70,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Carry on as before", "Take back full control against your doctor's advice.")
                     .does(&[Heir(-6)]).odds(65, Luck, &[], &[Now(Influence, 20), Loyal(2)], &[Now(Influence, -10), Now(Approval, -3), Legit(-3)]),
             ]).echo(&[(Did("any_envelope"), "A signed document now settles who would succeed you.")]),
-    ]).again(15).driven(&[(Over(G::Office, 9), 8)]),
+    ]).tied(&[]).again(15).driven(&[(Over(G::Office, 9), 8)]),
     chain("any_river", "A Great Flood", System(ANY), &[], &[
         step("gauge", "The River Is Rising", "waves",
             "The river has almost reached the highest level ever recorded. About three hundred thousand people live on the land behind the dykes. The gauge keeper warns that there is little time.",
@@ -102,7 +102,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Improve river monitoring", "Train another gauge keeper without further protection.")
                     .does(&[Now(Approval, 1), Legit(-1)]),
             ]).echo(&[(Did("any_buses"), "People in the lower town remember that you ordered the evacuation in time.")]),
-    ]).again(9),
+    ]).tied(&["home_weather"]).again(9),
     chain("any_archive", "The Secret Archive", System(ANY), &[Over(G::Course, 3)], &[
         step("key", "Files from a Difficult Past", "lock",
             "A secret archive has been discovered in the cellar of the interior ministry. Its files describe political crimes from an earlier period. Some of the victims and those responsible are still alive.",
@@ -124,7 +124,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Remove the bust quietly", "Avoid a public debate, which weakens your credibility.")
                     .does(&[Legit(-3)]),
             ]),
-    ]).again(16),
+    ]).tied(&["plan_archive", "open_government"]).again(16),
     chain("any_line", "The Estuary Bridge", System(ANY), &[Over(G::Course, 5), Peace], &[
         step("strait", "Plans for a Bridge", "boat",
             "Homes and jobs lie on opposite sides of an estuary, connected only by an unreliable ferry. A bridge has been discussed for ninety years. Residents ask for a decision.",
@@ -148,5 +148,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Name it after yourself", "Seek prestige and risk public criticism.")
                     .odds(40, Circle, &[(Ruled(CLOSED), 15, "loyal officials control the media")], &[Now(Prestige, 4), Loyal(5)], &[Now(Approval, -4), Legit(-4)]),
             ]),
-    ]).again(14),
+    ]).tied(&["home_roads"]).shown(G::Debt).again(14),
 ];

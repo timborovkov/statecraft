@@ -73,6 +73,9 @@ impl Board {
         }
         clock(ui, world, c);
         ui.add_space(2.0);
+        if let Some(m) = &c.origin {
+            decisions::came_to_this(ui, &embassies::matter_moments(m, m.steps.len()));
+        }
         nerves(ui, content, world, c);
         leanings(ui, content, world, c);
         let mv = |action| {
@@ -731,8 +734,15 @@ fn settled(ui: &mut Ui, content: &Content, c: &SettledCrisis) {
         PARCHMENT,
         end.left() - rect.left() - 90.0,
     );
+    let began = c.origin.as_ref().map_or(String::new(), |m| {
+        format!(
+            " It began with {}, on {}.",
+            m.about,
+            theme::long_date(m.began())
+        )
+    });
     response.on_hover_text(format!(
-        "{} confronted {} in {}. {}.",
+        "{} confronted {} in {}. {}.{began}",
         name_of(content, &c.claimant.0),
         name_of(content, &c.target.0),
         short_date(c.started),

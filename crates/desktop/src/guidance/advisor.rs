@@ -19,7 +19,7 @@ const DUTIES: usize = 5;
 const CHANCES: usize = 3;
 
 /// "3 months", "20 days".
-fn time(days: u32) -> String {
+pub(super) fn time(days: u32) -> String {
     match days {
         1 => "1 day".into(),
         0..60 => format!("{days} days"),
@@ -471,7 +471,7 @@ pub fn advice(content: &Content, world: &World) -> Vec<Advice> {
 }
 
 /// The strongest armed uprising against the player's government.
-fn foremost(world: &World) -> Option<&sim_core::RebelRising> {
+pub(super) fn foremost(world: &World) -> Option<&sim_core::RebelRising> {
     let rebels = &world.strategy.as_ref()?.rebels;
     (rebels.risings.iter())
         .filter(|r| r.country == world.player.0 && r.armed())
@@ -585,6 +585,10 @@ impl GameApp {
             .advisor
             .items(&self.content, world, running)
             .to_vec();
+        let items: Vec<Advice> = items
+            .into_iter()
+            .filter(|a| self.leads_to_shown(a))
+            .collect();
         let folded = self.guidance.saved.folded || items.is_empty();
         let height = if folded {
             30.0
