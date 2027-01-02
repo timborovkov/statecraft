@@ -500,7 +500,23 @@ fn a_poor_price_is_refused_and_met_with_a_better_one() {
     assert!(!answer.0.accepted(), "{:?}", answer.0);
     let next = answer.1.expect("a counter-offer");
     assert_ne!(next, mean);
+    assert!(
+        world
+            .treaty_answer(&content, "JPN", "SAU", &next)
+            .0
+            .accepted()
+    );
     ok(&mut world, &content, propose("SAU", next));
+    // A leader who likes to bargain may ask for a little more before signing.
+    let asked = st(&world).statecraft.offers.last().map(|o| o.id);
+    if let Some(offer) = asked {
+        assert!(world.trade_deals(&id("JPN")).is_empty());
+        let take = StatecraftOrder::AnswerOffer {
+            offer,
+            accept: true,
+        };
+        ok(&mut world, &content, StrategyAction::Statecraft(take));
+    }
     assert_eq!(world.trade_deals(&id("JPN")).len(), 1);
 }
 trait Answer {
