@@ -128,6 +128,12 @@ pub(super) fn show(
             );
             theme::meter(ui, standing.done as f32 / 100.0, color, &label);
             note(ui, format!("{}.", standing.text));
+            if promise.inherited {
+                note(
+                    ui,
+                    "Given by a leader who has resigned. Keeping or breaking it counts half.",
+                );
+            }
             outcome = next_step(ui, content, world, &promise.goal, place).or(outcome.take());
         });
     }

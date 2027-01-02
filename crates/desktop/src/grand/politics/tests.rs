@@ -200,6 +200,13 @@ fn a_promise_can_be_given_and_is_then_watched() {
     world.issue(&content, action).unwrap();
     let words = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &world);
     has(&words, "Next: begin");
+    // A successor reads what the word of somebody else is still worth.
+    let note = "Given by a leader who has resigned";
+    assert!(!words.iter().any(|w| w.contains(note)));
+    let mut later = world.clone();
+    later.strategy.as_mut().unwrap().promises[0].inherited = true;
+    let read = Bench::new(420.0, 1.0, at(View::Promises)).words(&content, &later);
+    has(&read, note);
     // The next step is one click away: the focus here, a promised law on its own page.
     let PromiseGoal::Focus(goal) = &offer.goal else {
         unreachable!()
