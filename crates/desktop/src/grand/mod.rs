@@ -5,6 +5,7 @@
 //! `World::strategy_quote` and handed back to the caller as an [`Outcome`].
 pub mod agendas;
 pub mod alerts;
+pub(crate) mod cabinet;
 pub mod casus;
 pub mod cities;
 pub mod council;
@@ -13,11 +14,13 @@ pub mod devastation;
 pub mod diplomacy;
 pub mod economy;
 pub mod embassies;
+mod faces;
 pub mod finance;
 mod focus_tree;
 pub mod industry;
 pub mod intelligence;
 mod labs;
+pub(crate) mod leaders;
 pub mod lens;
 pub mod military;
 pub mod movements;
@@ -29,6 +32,7 @@ pub mod provinces;
 pub mod rebellion;
 pub mod regional;
 pub mod research;
+pub(crate) mod rivals;
 #[cfg(test)]
 mod sample;
 mod scenes;
@@ -806,7 +810,7 @@ fn confirm(
                 }
                 if order_response(
                     &mut cells[1],
-                    "Stand down",
+                    "Not now",
                     "",
                     &Ok(Quote::default()),
                     Tone::Plain,

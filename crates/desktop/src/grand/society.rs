@@ -345,7 +345,7 @@ impl People {
         };
         let face =
             Rect::from_center_size(rect.left_center() + Vec2::new(28.0, 0.0), Vec2::splat(40.0));
-        portrait(painter, face, &a.name, color);
+        faces::portrait(painter, face, &a.name, &home.0, color);
         let badge = face.right_bottom() - Vec2::new(5.0, 5.0);
         painter.circle_filled(badge, 9.0, INK);
         glyph(painter, badge, calling_icon(a.calling), 11.0, BRASS_BRIGHT);
@@ -796,7 +796,7 @@ pub(super) fn group_card(
     heading(ui, "Challenger for the leadership");
     ui.horizontal(|ui| {
         let (rect, _) = ui.allocate_exact_size(Vec2::splat(30.0), Sense::hover());
-        portrait(ui.painter(), rect, &r.name, INFO);
+        faces::portrait(ui.painter(), rect, &r.name, &me.0, INFO);
         ui.vertical(|ui| {
             ui.add(
                 egui::Label::new(RichText::new(&r.name).font(bold(14.0)).color(PARCHMENT))
