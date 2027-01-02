@@ -276,7 +276,12 @@ impl World {
                 let caught = s
                     .incidents
                     .iter()
-                    .filter(|i| &i.actor == target && i.text.starts_with("Agents") && i.left < 0)
+                    .filter(|i| {
+                        &i.actor == target
+                            && i.text.starts_with("Agents")
+                            && i.left < 0
+                            && i.recent(self.day)
+                    })
                     .map(|i| if &i.target == by { 8 } else { 4 })
                     .sum::<i32>();
                 caught.min(10)

@@ -320,7 +320,12 @@ impl World {
         }
     }
     /// Bring laws and government into line with a constitution that has just changed.
-    fn conform_regime(&mut self, content: &Content, id: &CountryId, regime: Regime) {
+    pub(in crate::strategy) fn conform_regime(
+        &mut self,
+        content: &Content,
+        id: &CountryId,
+        regime: Regime,
+    ) {
         let day = self.day;
         let number = self.countries[id].government_number;
         let party = self.countries[id].ruling_party.clone();

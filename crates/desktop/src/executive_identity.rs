@@ -25,7 +25,8 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
     let kind = match &view.holder {
         ExecutiveHolder::Person { .. } => "Person",
         ExecutiveHolder::Collective { .. } => match &view.body_origin {
-            Some(ExecutiveBodyOrigin::Generated { .. }) => "Governing body",
+            // Named after the person who leads it: "Cabinet of ...".
+            Some(ExecutiveBodyOrigin::Generated { .. }) => view.name.as_str(),
             _ => "Collective leadership",
         },
         ExecutiveHolder::Vacant => "Vacant office",
@@ -45,8 +46,15 @@ pub fn show(ui: &mut egui::Ui, content: &Content, world: &World) {
         theme::long_date(view.mandate_since)
     ));
     if matches!(view.holder, ExecutiveHolder::Collective { .. }) {
+        let invented = matches!(
+            view.body_origin,
+            Some(ExecutiveBodyOrigin::Generated { .. })
+        );
         if view.members.is_empty() {
-            ui.fine("Its members are not on record.");
+            // The opening data may not know who sat on a council; an invented one has its leader.
+            if !invented {
+                ui.fine("Its members are not on record.");
+            }
         } else {
             fact(
                 ui,
@@ -160,5 +168,33 @@ mod tests {
                 assert_eq!(world, before);
             }
         }
+    }
+    /// The page of a successor names a person, not an anonymous body.
+    #[test]
+    fn a_successor_is_named_with_their_government() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let mut world = World::new(&content, CountryId("JPN".into()), 17).unwrap();
+        let action = StrategyAction::Leader(LeaderOrder::Resign {
+            exit: WayOut::Succession,
+        });
+        world.issue(&content, Action::Strategy { action }).unwrap();
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let name = world.leader_of(&world.player).unwrap().name.clone();
+        let ctx = crate::screens::kit::test_context();
+        let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| show(ui, &content, &world));
+        });
+        let labels: Vec<_> = (output.shapes.iter())
+            .filter_map(|shape| match &shape.shape {
+                egui::Shape::Text(text) => Some(text.galley.text()),
+                _ => None,
+            })
+            .collect();
+        let labels = labels.join("\n");
+        assert!(
+            labels.contains(&format!("of {name} · in office")),
+            "{labels}"
+        );
+        assert!(!labels.contains("not on record"), "{labels}");
     }
 }

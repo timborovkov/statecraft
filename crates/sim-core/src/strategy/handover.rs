@@ -79,6 +79,9 @@ impl World {
             command,
             from: from.clone(),
         });
+        state.leaders.resigning = None;
+        // The letters were about what the last country did.
+        state.leaders.raised.clear();
         // The same aim is about other places and partners there, if it fits at all.
         if subject.is_none() {
             state.ambition = Ambition::Prosperity;
@@ -111,6 +114,7 @@ impl World {
                 name(content, &from)
             ),
         );
+        self.open_cabinet();
     }
     /// Everything addressed to the player lapses today.
     fn clear_desk(&mut self, content: &Content) {

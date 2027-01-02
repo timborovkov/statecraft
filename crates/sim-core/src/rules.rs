@@ -664,6 +664,7 @@ impl World {
                 let election_due = self.countries[id].next_election == Some(self.day);
                 let previous_government = self.countries[id].government_number;
                 if content.strategy.is_some() {
+                    self.leaders_daily(content, id)?;
                     self.form_government(content, id)?;
                 }
                 if self.day.units().is_multiple_of(30)
@@ -674,6 +675,11 @@ impl World {
                     if election_due {
                         self.record_electoral_poll(content, id, previous_government);
                     }
+                }
+                self.leaders_follow(content, id);
+                if *id == self.player {
+                    self.cabinet_daily(content);
+                    self.rivals_daily(content);
                 }
                 self.sync_electoral_mandate(content, id);
                 self.undertaking_succession(id);
@@ -1461,6 +1467,7 @@ impl World {
         } else {
             0
         };
+        let patience = self.circle_patience(id);
         let c = &mut **self.countries.get_mut(id).expect("country");
         let needs = (c.report.energy_coverage + c.report.food_coverage) / 2;
         let service_score = (felt_services * 5 / 100).min(90) * c.report.service_delivery / 100;
@@ -1647,7 +1654,7 @@ impl World {
             }
             c.next_election = Some(crate::CampaignDay::new(self.day.units() + 1460));
         } else if !regime.competitive()
-            && (c.elite_support < 40
+            && (c.elite_support < patience
                 || leadership_review && c.council_support < government.council_threshold.max(45))
         {
             c.government_number = c

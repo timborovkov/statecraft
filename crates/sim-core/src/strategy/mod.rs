@@ -31,6 +31,8 @@ mod handover;
 mod independence;
 mod industry;
 mod lag;
+mod leaders;
+mod ministers;
 mod near;
 mod nuclear;
 mod politics;
@@ -39,6 +41,7 @@ mod provinces;
 mod rebellion;
 mod record;
 mod relations;
+mod rivals;
 mod roster;
 mod routes;
 mod runtime;
@@ -70,6 +73,8 @@ pub use handover::*;
 pub use independence::*;
 pub use industry::*;
 pub use lag::*;
+pub use leaders::*;
+pub use ministers::*;
 pub use nuclear::*;
 pub use politics::*;
 pub use population::*;
@@ -77,6 +82,7 @@ pub use provinces::*;
 pub use rebellion::*;
 pub use record::*;
 pub use relations::*;
+pub use rivals::*;
 pub use roster::*;
 pub use routes::*;
 pub use shocks::*;
@@ -252,6 +258,15 @@ pub struct StrategyState {
     /// The player's years in office, their turning points and the reviews of each term.
     #[serde(default, skip_serializing_if = "RuleRecord::is_empty")]
     pub record: RuleRecord,
+    /// Heads of government as people.
+    #[serde(default, skip_serializing_if = "LeaderState::is_empty")]
+    pub leaders: LeaderState,
+    /// The cabinet of every government the player has led.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub cabinets: BTreeMap<CountryId, Table>,
+    /// How the rivals of every government the player has led stand.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub rivals: BTreeMap<CountryId, RivalBook>,
     /// Lasting damage by province; only places that have some.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub devastation: BTreeMap<String, Devastation>,
@@ -501,6 +516,9 @@ pub enum StrategyAction {
         target: String,
     },
     Politics(PoliticsOrder),
+    Leader(LeaderOrder),
+    Cabinet(CabinetOrder),
+    Rival(RivalOrder),
     Industry(IndustryOrder),
     Statecraft(StatecraftOrder),
     Theatre(TheatreOrder),
@@ -705,6 +723,9 @@ impl StrategyState {
             routes: RouteState::default(),
             shocks: ShockState::default(),
             record: RuleRecord::default(),
+            leaders: LeaderState::default(),
+            cabinets: BTreeMap::new(),
+            rivals: BTreeMap::new(),
             devastation: BTreeMap::new(),
         };
         state.provinces = ProvinceState::opening(content, &state.industry);

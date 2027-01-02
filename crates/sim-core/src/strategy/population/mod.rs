@@ -177,6 +177,9 @@ impl PopFlows {
         self.births - self.deaths + self.came - self.left + self.arrived - self.departed
     }
 }
+fn no_one(n: &i64) -> bool {
+    *n == 0
+}
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProvincePeople {
     /// Whose books these people were last counted in.
@@ -193,6 +196,9 @@ pub struct ProvincePeople {
     /// The last full month.
     #[serde(default)]
     pub month: PopFlows,
+    /// Killed in battle or by a nuclear attack since then. They count in the next month.
+    #[serde(default, skip_serializing_if = "no_one")]
+    pub killed: i64,
     /// Set where people work and buy in the economy of goods and buildings.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub market: Option<PlaceMarket>,

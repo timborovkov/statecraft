@@ -507,7 +507,10 @@ impl World {
     ) -> Vec<BTreeMap<CountryId, PeoplePosting>> {
         let mut steps = vec![];
         for p in pop.provinces.values_mut() {
-            p.month = PopFlows::default();
+            p.month = PopFlows {
+                deaths: std::mem::take(&mut p.killed),
+                ..PopFlows::default()
+            };
         }
         self.follow_food(pop);
         let mut rates: BTreeMap<(String, String), HomeRates> = BTreeMap::new();

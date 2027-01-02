@@ -72,7 +72,7 @@ impl World {
         }
     }
     /// `debtor` owes `creditor` one more favour, up to a sensible limit.
-    pub(super) fn owe_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
+    pub(in crate::strategy) fn owe_favour(&mut self, creditor: &CountryId, debtor: &CountryId) {
         let e = self.sc_mut().esteem_mut(creditor, debtor);
         e.favours = (e.favours + 1).min(FAVOUR_CAP);
     }
@@ -91,7 +91,7 @@ impl World {
         if actor == target || amount == 0 {
             return;
         }
-        let day = self.day;
+        let (day, player) = (self.day, self.player.clone());
         let list = &mut self.sc_mut().incidents;
         list.push(Incident {
             day,
@@ -100,9 +100,17 @@ impl World {
             text: text.into(),
             amount,
             left: amount,
+            about: None,
+            choice: false,
         });
         if list.len() > 240 {
-            list.remove(0);
+            // The least of them goes first: trifles between others before anything else.
+            let least = |i: &Incident| {
+                let mine = i.actor == player || i.target == player;
+                (leaders::depth_of(i), mine, i.left.abs(), i.day)
+            };
+            let index = (0..list.len() - 1).min_by_key(|n| least(&list[*n]));
+            list.remove(index.unwrap_or(0));
         }
     }
     /// Whether two governments fell out over a chance incident in the last `days`.
@@ -176,6 +184,9 @@ impl World {
         add("Embassies and ambassadors", self.embassy_warmth(a, b));
         if s.is_rival(a, b) || s.is_rival(b, a) {
             add("Declared rivalry", -12);
+        }
+        for (label, v) in self.leader_outlook(a, b) {
+            add(&label, v);
         }
         for (label, v) in self.interest_opinion(a, b) {
             add(&label, v);
@@ -360,6 +371,8 @@ impl World {
     /// An ally answered, or failed to answer, a call to arms.
     pub(in crate::strategy) fn call_answered(
         &mut self,
+        content: &Content,
+        war: u64,
         caller: &CountryId,
         ally: &CountryId,
         kept: bool,
@@ -372,6 +385,14 @@ impl World {
             self.shift_trust(caller, ally, -45);
             self.shift_world_trust(ally, caller, -8);
             self.remember(ally, caller, "Refused a call to arms", -20);
+        }
+        let foe = (self.st().war(war)).map(|w| match w.side(caller) {
+            Some(true) => w.defender.clone(),
+            _ => w.attacker.clone(),
+        });
+        if let Some(foe) = foe {
+            let war = format!("in the war against {}", name(content, &foe));
+            self.about(ally, caller, &war);
         }
     }
     pub(super) fn review_containment(&mut self, content: &Content, ids: &[CountryId]) {
@@ -520,6 +541,8 @@ mod tests {
                     text: "A test of patience".into(),
                     amount: left,
                     left,
+                    about: None,
+                    choice: false,
                 });
             }
             for id in 0..n as u64 % 4 {

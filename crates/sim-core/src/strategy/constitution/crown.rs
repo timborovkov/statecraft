@@ -98,7 +98,7 @@ impl Crown {
     }
 }
 /// Yearly chance of death in thousandths, rounded from ordinary life tables around 2000.
-fn mortality(age: i32) -> i32 {
+pub(in crate::strategy) fn mortality(age: i32) -> i32 {
     match age {
         ..=39 => 1,
         40..=54 => 4,
@@ -115,7 +115,7 @@ impl World {
     pub fn crown(&self, id: &CountryId) -> Option<&Crown> {
         self.basic_law(id)?.crown.as_ref()
     }
-    fn year(&self) -> i32 {
+    pub(in crate::strategy) fn year(&self) -> i32 {
         2000 + (self.day.units() * 100 / 36_525) as i32
     }
     pub fn heir_age(&self, heir: &Heir) -> i32 {
@@ -299,7 +299,9 @@ impl World {
         let text = if holds {
             "The rival claim to the crown collapses."
         } else {
+            let day = self.day;
             let crown = self.charter_mut(id).crown.as_mut().expect("crown");
+            crown.since = day;
             if crown.heirs.is_empty() {
                 crown.born = year - 45;
             } else {

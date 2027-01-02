@@ -108,9 +108,15 @@ impl World {
             }
         }
         let held = self.sc().treaties.iter().filter(|t| t.binds(id)).count();
+        let dealmaker = |l: &Leader| l.traits.contains(&LeaderTrait::Dealmaker);
+        let keen = if self.leader_of(id).is_some_and(dealmaker) {
+            8
+        } else {
+            0
+        };
         if held >= 4
             || self.spare_influence(id) < 45
-            || !self.ai_chance(id, "bargain", if held < 2 { 14 } else { 6 })
+            || !self.ai_chance(id, "bargain", if held < 2 { 14 } else { 6 } + keen)
         {
             return;
         }
@@ -485,7 +491,9 @@ impl World {
             .sc()
             .incidents
             .iter()
-            .filter(|i| &i.target == id && i.text.starts_with("Agents") && i.left < 0)
+            .filter(|i| {
+                &i.target == id && i.text.starts_with("Agents") && i.left < 0 && i.recent(self.day)
+            })
             .count() as i32;
         let base = if self.is_competitive(content, id) {
             1
