@@ -69,7 +69,8 @@ impl World {
         let size = self.gdp(content, id);
         let need = 500 + self.overdue(id) * 10_000 / size;
         RescueOffer {
-            amount: Money(self.bps(content, id, need.clamp(500, 900) as i32)),
+            // A share of a tiny output rounds to nothing, and nothing is no offer.
+            amount: Money(self.bps(content, id, need.clamp(500, 900) as i32).max(1)),
             rate: self.fin().world_rate + 100,
             cuts: (60 + (9 - p.rating).max(0) * 5 + 15 * p.rescues.min(2) as i32).min(130),
             bargained: false,
