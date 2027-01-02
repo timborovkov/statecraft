@@ -78,10 +78,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::JoinOrg("eu"), R::Toward("DEU", 6), R::Toward("FRA", 5), R::Gain(E::Income, 5)]).lean(8),
         focus("tur_east", WOR, "Turn to the East", "compass", 150, "Seek closer ties with Moscow, Tehran and Beijing, at the expense of Western partners.").all(&["tur_3"]).not(&["tur_brussels"])
             .gives(&[R::Toward("RUS", 12), R::Toward("IRN", 9), R::Toward("CHN", 7), R::Toward("USA", -8), R::Toward("DEU", -6)]).lean(-4),
-        focus("tur_seismic", WOR, "Earthquake Diplomacy", "hand_heart", 120, "Build on the help that Greece and Turkey gave each other after the earthquakes of 1999.").all(&["summit_circuit"]).not(&["tur_blue_line"])
-            .gives(&[R::Foothold("GRC", 14), R::Foothold("CYP", 8), R::World(3), R::Gain(E::Prestige, 5)]).lean(12),
+        focus("tur_seismic", WOR, "Earthquake Diplomacy", "hand_heart", 120, "Build on the help that Greece and Turkey gave each other after the earthquakes of 1999. The generals warn against trust.").all(&["summit_circuit"]).not(&["tur_blue_line"])
+            .gives(&[R::Foothold("GRC", 14), R::Foothold("CYP", 8), R::World(3), R::Gain(E::Prestige, 5), R::Party(-15), R::Group(G::Security, -7)]).lean(12),
         focus("tur_blue_line", WOR, "Assert Aegean Claims", "waves", 100, "Send the navy to disputed waters, gaining support at home and raising tension with Greece.").all(&["summit_circuit"]).not(&["tur_seismic"])
-            .gives(&[R::Gain(E::Navy, 8), R::World(-4), R::Party(8), R::Gain(E::Tension, 4)]).lean(-6),
+            .gives(&[R::Gain(E::Navy, 8), R::World(-4), R::Party(28), R::Gain(E::Tension, 4), R::Group(G::Security, 8)]).lean(-6),
         focus("tur_pipeline", WOR, "Baku–Ceyhan Pipeline", "gas_pump", 190, "Bring Caspian oil through Azerbaijan and Georgia to a Turkish port.").any(&["tur_3", "tur_seismic"])
             .gives(&[R::Foothold("AZE", 12), R::Foothold("GEO", 12), R::Gain(E::EnergyCapacity, 5), R::Gain(E::Income, 6), R::Heat(F::Caucasus, -6)]).lean(8),
         focus("tur_ararat", WOR, "Open the Armenian Border", "door_open", 130, "Reopen the railway at Kars and start talks, although Azerbaijan objects.").any(&["tur_seismic", "tur_mothers"])
@@ -140,7 +140,7 @@ const LATE: FocusLate = FocusLate {
     ],
     letters: &[
         letter("tur_brussels_cheque", "The European Migration Offer", "The European Union offers money if Turkey stops migrant boats. Easier visas may follow, but only after a long list of conditions is met.", &[
-            ("Accept and patrol the coast", &[R::Gain(E::Cash, 40), R::Toward("DEU", 6), R::Group(G::Civic, -4)]),
+            ("Accept and patrol the coast", &[R::Gain(E::Cash, 40), R::Toward("DEU", 6), R::Group(G::Civic, -12), R::Party(-20)]),
             ("Decline the offer", &[R::Gain(E::Prestige, 4), R::Toward("DEU", -7), R::Party(5)]),
         ]),
     ],

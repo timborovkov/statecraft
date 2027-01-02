@@ -174,6 +174,12 @@ impl World {
             self.followers_mood(id, kind),
         );
         t.add("Respect for the government", (p.legitimacy - 50) / 8);
+        if p.governs(kind) {
+            t.add(
+                "Its own government gets nothing done",
+                -(self.standstill(id) / 2).min(10),
+            );
+        }
         match p.group(kind).leader.quality {
             GroupTrait::Loyalist => t.add("Loyalist leader", 8),
             GroupTrait::Critic => t.add("Critical leader", -6),
@@ -278,6 +284,7 @@ impl World {
             t.add(label, v);
         }
         t.add("Old grievances", -opening(id).grievances / 2);
+        t.add("No results to show", -(self.standstill(id) / 2).min(10));
         if p.transition.is_some() {
             t.add("Provisional government", -10);
         }
@@ -301,6 +308,10 @@ impl World {
         let mut t = Tally(vec![]);
         t.add("Everyday friction", 6);
         t.add("Old grievances", opening(id).grievances);
+        t.add(
+            "Problems nobody deals with",
+            (self.standstill(id) / 3).min(8),
+        );
         t.add(
             if c.approval < 48 {
                 "Low approval"
@@ -374,6 +385,12 @@ impl World {
         t.add("Elite support", (c.elite_support - 55) / 4);
         if p.laws[&LawCategory::Army] == Statute::PoliticalArmy {
             t.add("Politically controlled army", 5);
+        }
+        if !p.regime.competitive() {
+            t.add(
+                "The circle sees no results",
+                -(self.standstill(id) / 3).min(6),
+            );
         }
         for m in p.remembered(MemoryTopic::Loyalty) {
             t.add(m.reason.clone(), m.amount);

@@ -336,11 +336,16 @@ impl World {
             .map(|(index, (curb, hide))| {
                 let mut tags = vec![];
                 if index == KEEP {
-                    // Nothing changes, so nothing is gained or lost.
+                    // No rule changes; what it costs is the disease itself.
+                    let how = if curb == Curb::None { "freely" } else { "as before" };
+                    tags.push(tag("warning", -1, format!("The disease spreads {how}")));
                 } else if hide {
                     tags.push(tag("coins", 1, "Trade goes on".into()));
                     tags.push(tag("warning", -1, "Other countries are not warned".into()));
                 } else {
+                    if curb == Curb::None {
+                        tags.push(tag("warning", -1, "The disease spreads freely".into()));
+                    }
                     let (income, production) = curb.price();
                     let cut = 100 - curb.contacts() - self.curb_leak(me, curb);
                     if cut > 0 {
@@ -467,4 +472,43 @@ fn capital(text: &str) -> String {
         first.make_ascii_uppercase();
     }
     out
+}
+
+/// Disasters and epidemics write their own cards, so they are checked here in the same
+/// way as `strategy/tradeoffs.rs` checks the rest: no answer comes free, anywhere.
+#[test]
+fn no_answer_to_a_disaster_is_free_in_any_country() {
+    let content = Content::grand_strategy_world().unwrap();
+    let base = World::new(&content, content.countries[0].id.clone(), 3).unwrap();
+    let mut seen = [0; 2];
+    for c in &content.countries {
+        let place = (province_profiles().iter())
+            .map(|p| &p.id)
+            .find(|p| base.st().province_holder(p) == Some(&c.id.0));
+        let place = place.unwrap();
+        let mut w = base.clone();
+        w.player = c.id.clone();
+        for hazard in [Hazard::Quake, Hazard::Flood, Hazard::Drought] {
+            w.disaster_strikes(&content, hazard, place, 900);
+        }
+        let mut dice = w.dice("test");
+        w.fever_begins(&content, place, Spreads::Air, &mut dice);
+        let mut events: Vec<String> = (w.st().shocks.disasters.iter())
+            .filter(|d| d.holder == c.id.0)
+            .map(|d| format!("{DISASTER}{}", d.id))
+            .collect();
+        for o in (w.st().shocks.outbreaks.iter()).filter(|o| o.lands.contains_key(&c.id.0)) {
+            events.extend(["first", "full"].map(|stage| format!("{FEVER}{}:{stage}", o.id)));
+        }
+        for event in events {
+            let card = w.shock_card(&content, &event).unwrap();
+            assert!(card.options.len() > 2, "{} {event}", c.id.0);
+            for o in &card.options {
+                seen[usize::from(event.starts_with(FEVER))] += 1;
+                let paid = o.tags.iter().any(|t| t.tone < 0);
+                assert!(paid, "{} {}: {} is free", c.id.0, card.title, o.label);
+            }
+        }
+    }
+    assert!(seen[0] > 1000 && seen[1] > 1000, "{seen:?}");
 }

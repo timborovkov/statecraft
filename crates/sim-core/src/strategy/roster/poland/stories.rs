@@ -25,7 +25,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Go ahead with the vote", "Gather every deputy and accept the risk of defeat.")
                     .only(VOTE).pay(5, 0).odds(54, Home, &[(Did("pol_alone"), -10, "no partner to supply votes")], &[Now(LegislativeSupport, 5), For(Income, 8, 1200), Votes(5)], &[Now(LegislativeSupport, -5), Votes(-5)]).then("palace", 600, 1000),
                 choose("Withdraw the bill", "Avoid defeat, although investors doubt the government's resolve.")
-                    .does(&[For(Income, -6, 800), Now(LegislativeSupport, 2), Mood(Of::Labour, 3)]).then("palace", 600, 1000),
+                    .does(&[For(Income, -6, 800), Now(LegislativeSupport, 2), Mood(Of::Labour, 3), Mood(Of::Business, -4)]).then("palace", 600, 1000),
                 choose("Enact the reform by decree", "The law takes effect without the consent of parliament.")
                     .only(CLOSED).does(&[For(Income, 8, 1200), Loyal(3), Legit(-5)]).then("palace", 600, 1000),
             ]),

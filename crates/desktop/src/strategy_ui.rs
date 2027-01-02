@@ -20,6 +20,8 @@ impl GameApp {
             self.map.focus_code(&self.content, &code);
         }
         self.map.set_comfort(self.preferences.active.map);
+        self.map
+            .set_backdrop(self.world.is_none() && self.shell.front == menu::Front::Title);
         if self.world.is_some() && self.new_setup.is_none() {
             self.map.shortcuts(ctx, &self.preferences.active.keys());
         }
@@ -465,6 +467,10 @@ impl GameApp {
             }
             AlertTarget::Research => self.tab = Tab::Research,
             AlertTarget::Politics => self.tab = Tab::Factions,
+            AlertTarget::Promises => {
+                self.shell.politics.open_promises();
+                self.tab = Tab::Factions;
+            }
             AlertTarget::Diplomacy(id) => {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
@@ -536,7 +542,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         | AlertTarget::Shocks
         | AlertTarget::Movements => Tab::Provinces,
         AlertTarget::Research => Tab::Research,
-        AlertTarget::Politics => Tab::Factions,
+        AlertTarget::Politics | AlertTarget::Promises => Tab::Factions,
         AlertTarget::Diplomacy(_) | AlertTarget::Statehood => Tab::Diplomacy,
         AlertTarget::Council
         | AlertTarget::Alliances

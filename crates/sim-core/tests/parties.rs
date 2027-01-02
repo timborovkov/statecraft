@@ -855,7 +855,15 @@ fn a_president_is_always_the_candidate_of_a_party() {
         };
         let day = vote(&world);
         let wait = day.units() - world.day.units() - 1;
-        world.advance(&content, DaySpan::new(wait)).unwrap();
+        // A government that gets things done: one that stood still for years could lose
+        // office before the vote.
+        for month in (0..wait).step_by(30) {
+            let me = world.player.clone();
+            let nations = &mut world.strategy.as_mut().unwrap().nations;
+            nations.get_mut(&me).unwrap().standstill = 0;
+            let n = (wait - month).min(30);
+            world.advance(&content, DaySpan::new(n)).unwrap();
+        }
         assert_eq!(vote(&world), day, "{player}");
         // Most voters have turned away from every party.
         for x in &mut polity(&mut world).parties {

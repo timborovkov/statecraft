@@ -102,6 +102,7 @@ impl World {
             ));
             parts.push(("War weariness", -(n.exhaustion / 3)));
             parts.push(("Good times taken for granted", -n.expectations));
+            parts.push(("Nothing gets done", -self.standstill_mood(id)));
         }
         parts.retain(|(_, v)| *v != 0);
         Some(ApprovalOutlook {

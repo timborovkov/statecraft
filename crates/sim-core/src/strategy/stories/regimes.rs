@@ -57,11 +57,11 @@ pub(super) static CHAINS: &[Chain] = &[
             "A parliamentary inquiry has called you as a witness. The hearing is broadcast live. The first question concerns a telephone call about the helicopter contracts.",
             &[
                 choose("Tell the truth", "Answer every question in full, whatever the political cost.")
-                    .odds(70, Home, &[(Did("vote_open"), 15, "you published the files yourself")], &[Legit(9), Now(Approval, 3)], &[Now(Approval, -4), Now(LegislativeSupport, -4), Legit(3)]),
+                    .does(&[Mood(Of::Security, -5), Now(LegislativeSupport, -3)]).odds(70, Home, &[(Did("vote_open"), 15, "you published the files yourself")], &[Legit(9), Now(Approval, 3)], &[Now(Approval, -4), Now(LegislativeSupport, -4), Legit(3)]),
                 choose("Claim not to remember", "Avoid a direct answer, which damages your credibility.")
                     .does(&[Legit(-6), Now(LegislativeSupport, 1)]),
                 choose("Dismiss the defence minister", "Let the minister take responsibility for the contracts.")
-                    .does(&[Now(LegislativeSupport, -4), Now(Approval, 1), Mood(Of::Security, -4)]),
+                    .does(&[Now(LegislativeSupport, -4), Now(Approval, 3), Mood(Of::Security, -4)]),
             ]),
     ]).again(13),
     chain("vote_outsider", "A New Party", System(VOTE), &[Over(G::Course, 3)], &[
@@ -94,7 +94,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Promote by results", "Reward officials whose provinces and factories perform well.")
                     .pay(20, 0).does(&[Now(Administration, 3), Loyal(-6), Legit(4)]).mark("party_merit").then("theses", 200, 400),
                 choose("Balance the factions", "Give each group a share of the posts.")
-                    .pay(10, 0).does(&[Loyal(6), Now(EliteSupport, 3)]).then("theses", 200, 400),
+                    .pay(10, 0).does(&[Loyal(6), Now(EliteSupport, 3), Now(Administration, -1)]).then("theses", 200, 400),
                 choose("Appoint only loyal supporters", "Strengthen personal control and risk opposition from the excluded.")
                     .odds(56, Circle, &[], &[Loyal(9), Now(Influence, 15)], &[Loyal(-9), Now(EliteSupport, -5)]).then("theses", 200, 400),
                 choose("Keep the previous list", "Avoid conflict and delay the renewal of the leadership.")
@@ -106,7 +106,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Encourage private business", "Promote growth against the wishes of traditional party members.")
                     .pay(15, 0).does(&[For(Income, 14, 2000), Mood(Of::Business, 9), Loyal(-5), Mood(Of::Labour, -3)]).mark("party_market").then("hall", 60, 120),
                 choose("Permit private business", "Choose a compromise that all factions can accept.")
-                    .does(&[For(Income, 6, 1600), Loyal(1)]).then("hall", 60, 120),
+                    .does(&[For(Income, 6, 1600), Loyal(1), Mood(Of::Labour, -4)]).then("hall", 60, 120),
                 choose("Tolerate it under party control", "Satisfy the veterans at the expense of new firms.")
                     .does(&[Loyal(6), Mood(Of::Labour, 4), Mood(Of::Business, -7)]).then("hall", 60, 120),
             ]),
@@ -128,7 +128,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send inspectors", "Check the grain stores without warning, against local resistance.")
                     .pay(15, 4).odds(60, Desk, &[], &[Now(Administration, 4), Legit(5), Now(FoodCapacity, 3)], &[Loyal(-6), Now(Administration, 1)]).mark("party_scales").then("flood", 500, 900),
                 choose("Offer an amnesty", "Spare officials who correct their figures before the end of the month.")
-                    .does(&[Now(Administration, 2), Loyal(2), Legit(1)]).then("flood", 500, 900),
+                    .does(&[Now(Administration, 2), Loyal(2), Legit(1), Mood(Of::Farmers, -3)]).then("flood", 500, 900),
                 choose("Congratulate the provinces", "Accept the false figures and plan next year with them.")
                     .does(&[Loyal(5), Now(Administration, -3), Now(FoodCapacity, -2)]).then("flood", 500, 900),
             ]),
@@ -161,7 +161,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Celebrate with the whole city", "Hold a public feast that everyone can attend.")
                     .pay(5, 10).does(&[Loyal(8), Now(Approval, 3), Legit(3)]).then("cousin", 600, 1000),
                 choose("Donate the money to a hospital", "Hold a small ceremony, as the bride has suggested.")
-                    .does(&[Loyal(2), Legit(5), Now(Approval, 1)]).then("cousin", 600, 1000),
+                    .does(&[Loyal(2), Legit(5), Now(Approval, 1), Mood(Of::Business, -3)]).then("cousin", 600, 1000),
                 choose("Settle the old claims first", "Make the marriage depend on an agreement over family property.")
                     .pay(10, 0).odds(55, Circle, &[(Did("crown_council"), 10, "the succession has been settled")], &[Loyal(11), Heir(6)], &[Loyal(-8)]).then("cousin", 600, 1000),
             ]),
@@ -173,7 +173,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Create an advisory council", "Allow a partly elected body to question the government.")
                     .pay(20, 0).does(&[Legit(8), Mood(Of::Civic, 8), Loyal(-7)]),
                 choose("Let him continue", "Tolerate the pamphlet and take no further action.")
-                    .does(&[Mood(Of::Civic, 1), Loyal(1)]),
+                    .does(&[Mood(Of::Civic, 1), Loyal(1), Mood(Of::Security, -3)]),
             ]),
     ]).again(12),
     chain("crown_audience", "The Ruler's Audience", System(CROWN), &[Over(G::Course, 2)], &[
@@ -183,7 +183,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Return the well", "Decide against the prince in front of everyone.")
                     .does(&[Legit(9), Loyal(-6), People(Folk::Farmers, 7)]).mark("crown_well").then("court", 500, 900),
                 choose("Pay for a new well", "Help the herdsman without challenging the prince.")
-                    .pay(0, 3).does(&[Legit(3), Now(Approval, 1)]).then("court", 500, 900),
+                    .pay(0, 3).does(&[Legit(3), Now(Approval, 1), People(Folk::Farmers, -3)]).then("court", 500, 900),
                 choose("Order an inquiry", "Delay the decision and protect the family's reputation.")
                     .does(&[Legit(-3), Loyal(3)]).then("court", 500, 900),
             ]),
@@ -193,7 +193,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Create independent courts", "Apply written laws to subjects and princes alike.")
                     .pay(25, 6).odds(56, Desk, &[(Did("crown_well"), 10, "the well was returned to its owner")], &[Legit(11), Mood(Of::Business, 8), Now(Administration, 3), Loyal(-5)], &[Loyal(-8), Legit(2)]),
                 choose("Hold two audiences a week", "Hear more people at the cost of time for other duties.")
-                    .does(&[Legit(4), Now(Influence, -10), Now(Approval, 2)]),
+                    .does(&[Legit(4), Now(Influence, -10), Now(Approval, 2), Mood(Of::CivilService, -4)]),
                 choose("Let the chamberlain choose", "Shorten the queue and invite favouritism and bribery.")
                     .does(&[Loyal(5), Legit(-6), Now(Administration, -1)]),
             ]),
@@ -226,7 +226,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Separate clergy and administration", "Require preachers to give up their government posts.")
                     .pay(25, 0).odds(54, Home, &[(Did("clergy_heard"), 12, "the leading scholar supports it")], &[Mood(Of::Faith, 9), Legit(9), Mood(Of::Civic, 7), Loyal(-4)], &[Loyal(-9)]),
                 choose("Send the clergy to help the poor", "Assign preachers to flood zones and night shelters.")
-                    .pay(0, 7).does(&[Mood(Of::Faith, 8), People(Folk::Precarious, 7), Legit(3)]),
+                    .pay(0, 7).does(&[Mood(Of::Faith, 8), People(Folk::Precarious, 7), Legit(3), Mood(Of::CivilService, -4)]),
                 choose("Require officials to attend", "Fill the mosques through pressure rather than conviction.")
                     .does(&[Loyal(5), People(Folk::Believers, -5), Mood(Of::Civic, -7)]),
             ]).echo(&[(Did("clergy_ballot"), "The preacher adds that the open election has brought more people to public debates after prayers.")]),
@@ -283,7 +283,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Set a date for civilian rule", "Announce the year in which the army will give up power.")
                     .pay(20, 0).does(&[Legit(12), With("all", 2), Loyal(-11), Mood(Of::Civic, 10)]),
                 choose("Say that it defends the nation", "Give a brief answer and avoid the subject.")
-                    .does(&[Loyal(3), Mood(Of::Security, 2)]),
+                    .does(&[Loyal(3), Mood(Of::Security, 2), Mood(Of::Civic, -4)]),
             ]).echo(&[(Did("junta_cardigan"), "Several cadets say that they admire the colonel who reformed the provinces.")]),
     ]).again(12),
     chain("junta_emergency", "Emergency Rule", System(JUNTA), &[Over(G::Course, 1)], &[
@@ -303,7 +303,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Release the prisoner", "Obey the court and guarantee the judge's safety.")
                     .odds(70, Circle, &[(Did("junta_night"), 5, "the end of the curfew caused no unrest")], &[Legit(10), Mood(Of::Civic, 9), Mood(Of::Professionals, 6)], &[Loyal(-8), Legit(4)]),
                 choose("Appeal against the ruling", "Refer the case to a higher court that rarely meets.")
-                    .does(&[Legit(2), Loyal(1)]),
+                    .does(&[Legit(2), Loyal(1), Mood(Of::Civic, -4)]),
                 choose("Arrest the judge", "Assert military authority and destroy trust in the courts.")
                     .does(&[Loyal(6), Legit(-9), Mood(Of::Civic, -10), Mood(Of::Professionals, -8), Infamy(3)]),
             ]),
@@ -328,7 +328,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build the statue", "Strengthen the personal cult at a high price.")
                     .pay(0, 14).does(&[Loyal(8), Now(Prestige, 1), Legit(-3)]).then("chair", 500, 900),
                 choose("Hold a song contest", "Choose a cheaper celebration with public participation.")
-                    .does(&[Loyal(2), Now(Approval, 1)]).then("chair", 500, 900),
+                    .does(&[Loyal(2), Now(Approval, 1), Mood(Of::Professionals, -3)]).then("chair", 500, 900),
             ]),
         step("chair", "The Question of a Successor", "crown",
             "No plan exists for the time after your rule. The protocol officer has cautiously placed a seat for a deputy in the conference room. The ministers are waiting to see who may use it.",

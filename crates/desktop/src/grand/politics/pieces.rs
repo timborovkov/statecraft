@@ -14,9 +14,11 @@ pub(super) fn banner(
             Vec2::new(3.0, 26.0),
         );
         ui.painter().rect_filled(edge, 1.5, color);
-        ui.horizontal(|ui| {
+        ui.horizontal_top(|ui| {
             ui.label(icon_text(name, 20.0, color));
-            ui.label(RichText::new(title).font(display(19.0)).color(color));
+            // A long title runs on to a second line in a narrow panel.
+            let title = RichText::new(title).font(display(19.0)).color(color);
+            ui.add(egui::Label::new(title).wrap());
         });
         body(ui);
     });

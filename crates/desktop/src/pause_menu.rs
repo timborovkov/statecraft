@@ -221,7 +221,12 @@ impl GameApp {
         ui.add_space(6.0);
         let mut choice = Choice::Stay;
         let mut row = |ui: &mut egui::Ui, icon, label, enabled, then| {
-            if menu::entry(ui, icon, label, enabled) {
+            let tone = if icon == "play" {
+                material::Tone::Prime
+            } else {
+                material::Tone::Plain
+            };
+            if menu::entry(ui, icon, label, enabled, tone) {
                 choice = then;
             }
         };
@@ -375,6 +380,7 @@ impl GameApp {
         });
         if saved {
             self.world = None;
+            self.shell.front = menu::Front::Title;
             self.tab = Tab::Overview;
             self.shell.saves = None;
             self.navigation = crate::navigation::History::default();

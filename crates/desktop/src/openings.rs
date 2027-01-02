@@ -1,6 +1,6 @@
-//! What every country could aim for on the first day, for the main menu.
+//! What every country could aim for on the first day, for the start of a new campaign.
 //!
-//! The ambitions depend on the situation of a country, so the menu needs the opening world.
+//! The ambitions depend on the situation of a country, so that page needs the opening world.
 //! It takes a few seconds to build and is built once, away from the drawing thread.
 use eframe::egui;
 use sim_core::{Ambition, CountryId, Scenario, SharedContent, World};

@@ -102,7 +102,7 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Appeal and delay treatment", &[R::Legitimacy(-10), R::Unrest(8), R::Gain(E::Prestige, -5)]),
         ]),
         letter("zaf_brothers", "Business Influence Scandal", "A wealthy family is accused of influencing ministerial appointments and public contracts.", &[
-            ("Open an inquiry", &[R::Legitimacy(6), R::Party(-14), R::Wing(Wing::Reform, 6)]),
+            ("Open an inquiry", &[R::Legitimacy(6), R::Party(-30), R::Wing(Wing::Reform, 6)]),
             ("Reject the allegations", &[R::Legitimacy(-9), R::Gain(E::Administration, -4), R::Gain(E::Income, -5)]),
         ]),
     ],

@@ -22,6 +22,5 @@ harmless | crates/desktop/src/map_city_looks.rs | RUSSIA | RUSSIA
 harmless | crates/desktop/src/map_city_looks.rs | CHINA | CHINA
 harmless | crates/desktop/src/map_city_looks.rs | JAPAN | JAPAN
 harmless | crates/desktop/src/map_provinces.rs | build | RUS USA
-harmless | crates/desktop/src/menu.rs | nation_strip | Saudi_Arabia South_Africa USA United_Kingdom United_States
 harmless | crates/desktop/src/pause_menu.rs | file_name | COM
 harmless | crates/headless/src/main.rs | run | GBR

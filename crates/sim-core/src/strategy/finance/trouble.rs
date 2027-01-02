@@ -508,8 +508,10 @@ impl World {
                 scope: DefaultScope::Everyone,
                 weight: 45,
             });
-            p.rests
-                .insert("sale".into(), CampaignDay::new(day.units() + 180));
+            for key in ["sale", MARKET_REST] {
+                p.rests
+                    .insert(key.into(), CampaignDay::new(day.units() + 180));
+            }
         }
         let grade = if agreed {
             self.purse(id).rating.min(3)

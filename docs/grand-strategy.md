@@ -30,7 +30,7 @@ choices and consequences are fictional.
 ## Ambitions
 
 Three ambitions fit every country: **Golden Age**, **Concert of Nations** and **First Among Powers**. The others open
-for any country whose situation calls for them, and come first on the main menu. All of them share one structure, and no
+for any country whose situation calls for them, and come first when you start a new campaign. All of them share one structure, and no
 part of it asks which country it is:
 
 1. **A measured situation offers it.** One rule reads the world as it stands: income, exports, sanctions, movements,
@@ -148,8 +148,8 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
   reason. Click one to go there, or the heading to fold it.
 - **Why this number?** Point at a number in the top bar to see what makes it up and what
   would change it. The Guide holds a searchable list of the game's words and the keys.
-- **Country briefs.** The main menu rates how hard each start is and names its main problems
-  and a first plan. These ratings are design judgements, not measurements.
+- **Country briefs.** The page for a new campaign rates how hard each start is and names its
+  main problems and a first plan. These ratings are design judgements, not measurements.
 - **Saves.** The game saves itself every 30 days and keeps the four newest copies of a
   campaign and three January ones. It asks before loading or quitting would lose unsaved days.
 - **Stopping the clock.** The Campaign menu chooses what may stop the game: decisions and danger
