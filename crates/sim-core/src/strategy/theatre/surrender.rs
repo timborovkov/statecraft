@@ -128,7 +128,10 @@ impl World {
         giver: &CountryId,
         demand: &Demand,
     ) -> String {
-        let term = self.demand_name(content, demand);
+        let term = match demand {
+            Demand::Goal(WarGoal::Humiliate) => "a public humiliation".into(),
+            _ => self.demand_within(content, demand),
+        };
         let share = |bps: i32| money_text(self.bps(content, giver, bps));
         let cost = match demand {
             Demand::Goal(WarGoal::Humiliate) => "−12 prestige".into(),
@@ -137,9 +140,9 @@ impl World {
                 "−40% of all forces, and no new ones for five years".into()
             }
             Demand::Tribute => format!("about {} a year", share(TRIBUTE_BPS)),
-            _ => return format!("You give: {}", term.to_lowercase()),
+            _ => return format!("You give: {}", term),
         };
-        format!("You give: {} ({cost})", term.to_lowercase())
+        format!("You give: {} ({cost})", term)
     }
 }
 

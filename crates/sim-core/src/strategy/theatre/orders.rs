@@ -493,16 +493,12 @@ impl World {
                 }
                 self.settlement_legal(content, actor, other, demands, concessions)?;
                 for d in demands {
-                    q.lines.push(format!(
-                        "You gain: {}",
-                        self.demand_name(content, d).to_lowercase()
-                    ));
+                    q.lines
+                        .push(format!("You gain: {}", self.demand_within(content, d)));
                 }
                 for d in concessions {
-                    q.lines.push(format!(
-                        "You give: {}",
-                        self.demand_name(content, d).to_lowercase()
-                    ));
+                    q.lines
+                        .push(format!("You give: {}", self.demand_within(content, d)));
                 }
                 if q.lines.is_empty() {
                     q.lines
@@ -578,16 +574,12 @@ impl World {
                     };
                 } else if *accept {
                     for d in &o.concessions {
-                        q.lines.push(format!(
-                            "You gain: {}",
-                            self.demand_name(content, d).to_lowercase()
-                        ));
+                        q.lines
+                            .push(format!("You gain: {}", self.demand_within(content, d)));
                     }
                     for d in &o.demands {
-                        q.lines.push(format!(
-                            "You give: {}",
-                            self.demand_name(content, d).to_lowercase()
-                        ));
+                        q.lines
+                            .push(format!("You give: {}", self.demand_within(content, d)));
                     }
                     if let Some(w) = state.war(o.war) {
                         let (asked, given) = (&o.demands, &o.concessions);

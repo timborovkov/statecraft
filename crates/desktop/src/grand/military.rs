@@ -516,20 +516,16 @@ fn war_card(ui: &mut Ui, content: &Content, world: &World, war: &War) -> Option<
         let terms = [
             (PeaceTerms::Enforce, "Enforce our terms", "trophy"),
             (PeaceTerms::White, "Offer white peace", "dove"),
-            (PeaceTerms::Concede, "Concede defeat", "flag"),
         ];
         grid(ui, &terms, columns, |ui, (terms, label, icon)| {
             let action = StrategyAction::SeekPeace {
                 war: war.id,
                 terms: *terms,
             };
-            let pressed = if *terms == PeaceTerms::Concede {
-                theatre::give_up(ui, content, world, war)
-            } else {
-                order_button(ui, content, world, action, label, icon)
-            };
-            outcome = pressed.or(outcome.take());
+            outcome = order_button(ui, content, world, action, label, icon).or(outcome.take());
         });
+        // The list of what it costs needs the whole width.
+        outcome = theatre::give_up(ui, content, world, war).or(outcome.take());
         if war.leads(me)
             && ui
                 .add(

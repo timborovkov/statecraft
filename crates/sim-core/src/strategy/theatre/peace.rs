@@ -264,6 +264,13 @@ impl World {
             Demand::NuclearDisarmament => "Give up nuclear weapons".into(),
         }
     }
+    /// The same inside a sentence. Names of countries and places keep their capitals.
+    pub(super) fn demand_within(&self, content: &Content, demand: &Demand) -> String {
+        let name = self.demand_name(content, demand);
+        let mut letters = name.chars();
+        let first = letters.next().map(|c| c.to_lowercase().to_string());
+        first.unwrap_or_default() + letters.as_str()
+    }
     pub fn demand_text(&self, content: &Content, demand: &Demand) -> String {
         match demand {
             Demand::Goal(goal) => goal_text(*goal).into(),
