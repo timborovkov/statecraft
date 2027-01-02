@@ -213,6 +213,13 @@ fn buttons_send_the_order_they_name() {
         mv(CrisisMove::AcceptCompromise)
     );
     assert_eq!(click(Page::Crises, "Mobilise"), mv(CrisisMove::Mobilise));
+    assert_eq!(
+        click(Page::Crises, "Small loans"),
+        order(StatecraftOrder::Instruct {
+            errand: Errand::Loans,
+            on: true
+        })
+    );
     assert_eq!(click(Page::Crises, "Give in"), None, "needs a second press");
     assert_eq!(
         click(Page::Assembly, "Against"),
@@ -233,6 +240,42 @@ fn buttons_send_the_order_they_name() {
         None,
         "the plan comes before the order"
     );
+}
+#[test]
+fn a_paper_left_to_the_minister_leaves_the_desk() {
+    use crate::grand::decisions;
+    let content = Content::grand_strategy_bundled().unwrap();
+    let world = tense(&content, "GBR");
+    let ctx = context();
+    let given = std::cell::RefCell::new(None);
+    let frame = |events| {
+        texts(&crate::testing::frame(
+            &ctx,
+            input(1200.0, 900.0, events),
+            |_ui| {
+                if let Some(o) = decisions::letter_popup(&ctx, &content, &world) {
+                    given.replace(Some(o));
+                }
+            },
+        ))
+    };
+    decisions::open_tray(&ctx, &content, &world);
+    let label = Errand::Treaties.label();
+    let find = |words: Vec<(String, egui::Rect)>| words.into_iter().find(|(t, _)| t == label);
+    frame(vec![]);
+    frame(vec![]);
+    let at = find(frame(vec![])).expect("the tick box").1.center();
+    frame(press(at, true));
+    frame(press(at, false));
+    assert!(matches!(
+        given.borrow().as_ref(),
+        Some(Outcome::Order(StrategyAction::Statecraft(
+            StatecraftOrder::Instruct { on: true, .. }
+        )))
+    ));
+    assert!(find(frame(vec![])).is_none(), "the paper is still open");
+    let papers = decisions::tray(&content, &world);
+    assert!(papers.iter().any(|p| p.id == 904), "it waits in the tray");
 }
 #[test]
 fn map_modes_and_alerts_tell_the_same_story() {
