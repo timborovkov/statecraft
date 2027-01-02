@@ -542,8 +542,9 @@ trade centres can move. What was closed on 1 January 2000 is not counted again, 
 as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
-deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than
-such loans explain, the rest is money sent to homes by relatives and donors. That money arrives first, and builders share what savers have left. The
+deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than it sold,
+what relatives abroad sent home by the published figures pays first and such loans next. What neither explains is money sent to homes by donors and
+by relatives whom nobody counted. That money arrives first, and builders share what savers have left. The
 exchange rate moves until trade agrees with that flow and with what governments receive from abroad beyond the interest they paid
 abroad in 2000. Only what currencies are worth against each other counts, so their mean by trade stays at one. On the first day savers
 lend just what the trade of the first week needs, but no more than 70%† of what private owners build, and what is left arrives in homes.
