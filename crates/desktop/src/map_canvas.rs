@@ -44,6 +44,8 @@ pub enum MapClick {
         tab: crate::Tab,
     },
 }
+/// Degrees a second the map moves behind the title.
+const DRIFT: f32 = 0.45;
 /// Transient presentation state; none of it is saved or part of navigation history.
 #[derive(Clone, Default)]
 pub(super) struct State {
@@ -84,6 +86,8 @@ pub(super) struct State {
     seek: bool,
     /// Second at which the clean view began.
     clean: Option<f64>,
+    /// The map only stands behind the title: nothing written on it, and it drifts by itself.
+    backdrop: bool,
 }
 
 impl State {
@@ -627,6 +631,14 @@ impl WorldMap {
             manual = Some(moved);
         }
         let still = self.canvas.comfort.still;
+        if self.canvas.backdrop {
+            // Only as often as the sea and clouds are drawn anyway.
+            if !still && self.gpu {
+                let dt = ui.input(|i| i.unstable_dt).min(0.1);
+                self.camera.longitude = wrap_longitude(self.camera.longitude + dt * DRIFT);
+            }
+            return;
+        }
         if response.drag_stopped() && !still {
             self.canvas.motion.throw(ui.input(|i| i.pointer.velocity()));
         } else if response.is_pointer_button_down_on() {
@@ -705,6 +717,19 @@ impl WorldMap {
             }
             ui.ctx().request_repaint();
         }
+    }
+    /// Turn the map into the picture behind the title, or back into a map.
+    pub fn set_backdrop(&mut self, on: bool) {
+        if on && !self.canvas.backdrop {
+            self.canvas.release();
+            self.layer = Layer::Countries;
+            self.camera = Camera {
+                longitude: 5.0,
+                latitude: 24.0,
+                zoom: 1.5,
+            };
+        }
+        self.canvas.backdrop = on;
     }
     /// Glide to a place. `zoom` 1 shows the world, 16 a province, 28 its cities.
     pub fn focus(&mut self, longitude: f32, latitude: f32, zoom: f32) {
@@ -844,7 +869,9 @@ impl WorldMap {
             .filter(|_| response.hovered() && !response.dragged());
         let hovered = pointer.and_then(under);
         self.canvas.hovered = hovered.map(|i| cast.owners[i]);
-        let highlight = self.highlight(atlas, &cast, selected);
+        let highlight = (!self.canvas.backdrop)
+            .then(|| self.highlight(atlas, &cast, selected))
+            .flatten();
         let styles = self.styles(atlas, &cast, highlight, reports);
         self.canvas.fills = styles
             .iter()
@@ -985,6 +1012,9 @@ impl WorldMap {
         }
         if let Some(time) = pace.filter(|_| plain) {
             alive::aircraft(painter, &frame, time);
+        }
+        if self.canvas.backdrop {
+            return MapClick::None;
         }
         // Seats of the simulated governments follow the scenario, not the modern atlas.
         let capitals: BTreeMap<&str, &City> = content

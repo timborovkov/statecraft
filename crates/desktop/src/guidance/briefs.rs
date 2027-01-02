@@ -26,6 +26,21 @@ impl Challenge {
             Self::Harsh => BAD,
         }
     }
+    /// One to four lit points, ending at `right`.
+    pub fn dots(self, painter: &egui::Painter, right: egui::Pos2) {
+        for step in 0..4 {
+            let lit = step <= self as i32;
+            painter.circle_filled(
+                pos2(right.x - 3.5 - (3 - step) as f32 * 11.0, right.y),
+                3.5,
+                if lit {
+                    self.color()
+                } else {
+                    MUTED.gamma_multiply(0.35)
+                },
+            );
+        }
+    }
 }
 #[derive(Clone, Copy)]
 pub struct Brief {
@@ -283,7 +298,7 @@ pub fn of(country: &str) -> Option<Brief> {
         })
     })
 }
-/// Name and challenge, for the row of flags.
+/// Name and challenge, for the list of countries.
 pub fn hint(id: &CountryId, name: &str) -> String {
     of(&id.0).map_or_else(
         || name.to_owned(),
@@ -316,7 +331,7 @@ fn list(ui: &mut egui::Ui, icon: &str, color: Color32, title: &str, lines: &[&st
     });
 }
 impl GameApp {
-    /// A plate between the menu and the nation card, above the row of flags.
+    /// A plate between the list of countries and the nation card, at the foot of the map.
     pub(crate) fn country_brief(&mut self, ctx: &egui::Context, left: f32, right: f32, foot: f32) {
         let Some(brief) = of(&self.selected.0).filter(|_| self.content.strategy.is_some()) else {
             return;
@@ -348,19 +363,9 @@ impl GameApp {
                 theme::bold(13.5),
                 brief.challenge.color(),
             );
-            for step in 0..4 {
-                let lit = step <= brief.challenge as i32;
-                let x = drawn.left() - 12.0 - (3 - step) as f32 * 11.0;
-                ui.painter().circle_filled(
-                    pos2(x, at.y),
-                    3.5,
-                    if lit {
-                        brief.challenge.color()
-                    } else {
-                        MUTED.gamma_multiply(0.35)
-                    },
-                );
-            }
+            brief
+                .challenge
+                .dots(ui.painter(), pos2(drawn.left() - 8.5, at.y));
             ui.add(
                 egui::Label::new(
                     RichText::new(brief.appeal)
