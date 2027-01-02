@@ -1078,9 +1078,13 @@ fn a_prepared_bond_sale_survives_a_fall_in_output() {
         book.grown = book.grown * 9 / 10;
         world.validate(&content).unwrap();
         round_trip(&world, &content);
-        // A sum that no order could have asked for is still refused.
-        let size = world.gdp(&content, &id(code));
-        purse(&mut world, code).sale.as_mut().unwrap().plan.amount = Money(size * 10);
+        // The country may have been far larger when it ordered the sale.
+        let book = state(&mut world).economy.books.get_mut(code).unwrap();
+        book.grown /= 100;
+        world.validate(&content).unwrap();
+        // A sum that no campaign could have asked for is still refused.
+        let all: i64 = content.countries.iter().map(|c| c.gdp.units()).sum();
+        purse(&mut world, code).sale.as_mut().unwrap().plan.amount = Money(all * 10 + 1);
         assert!(world.validate(&content).is_err());
     }
 }

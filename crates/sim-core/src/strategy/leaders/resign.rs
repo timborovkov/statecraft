@@ -27,6 +27,12 @@ pub struct Farewell {
     pub flight: Option<String>,
     pub again: bool,
 }
+impl Farewell {
+    /// Gone in time and for the first time: people let some of it rest.
+    fn excused(&self) -> bool {
+        self.flight.is_none() && !self.again
+    }
+}
 impl World {
     pub fn farewell(&self, content: &Content) -> Farewell {
         let me = &self.player;
@@ -56,18 +62,19 @@ impl World {
             None
         };
         // The deeper the anger, the more of it was about one person.
-        let mut relief = (
+        let relief = (
             ((48 - c.approval) / 2).clamp(0, 14),
             ((p.unrest - 12) / 3).clamp(0, 12),
         );
-        if again || flight.is_some() {
-            relief = (relief.0 / 3, relief.1 / 3);
-        }
-        Farewell {
+        let mut f = Farewell {
             relief,
             flight,
             again,
+        };
+        if !f.excused() {
+            f.relief = (relief.0 / 3, relief.1 / 3);
         }
+        f
     }
     /// Who would take over the day after, if that can be said.
     pub fn next_leader(&self, content: &Content) -> Option<Prospect> {
@@ -194,6 +201,8 @@ impl World {
             .push("Trust abroad and warm relations shrink by a third".into());
         q.lines
             .push("Half of what groups at home owe you, or hold against you, is forgotten".into());
+        q.lines
+            .extend(self.promises_left_behind(actor, f.excused()));
         q.lines.push(
             "Weaker ministers leave, and the loyalty of the others is halfway back to 40".into(),
         );
@@ -231,6 +240,9 @@ impl World {
             self.group_remember(&me, MemoryTopic::Legitimacy, -6, 365, why);
         }
         self.start_over(&me);
+        if f.excused() {
+            self.promises_half_forgotten(&me);
+        }
         if exit == WayOut::Voters {
             self.call_early_election(&me);
         }
@@ -382,5 +394,172 @@ mod tests {
         w.countries.get_mut(&me).unwrap().approval = 24;
         let f = w.farewell(&c);
         assert!(f.again && f.relief.0 < 12);
+    }
+    fn give(w: &mut World, c: &Content, wanted: impl Fn(&PromiseOffer) -> bool) -> bool {
+        let me = w.player.clone();
+        let offers = w.promise_offers(c, &me);
+        let Some(o) = offers.into_iter().find(|o| wanted(o)) else {
+            return false;
+        };
+        w.promise_apply(c, &me, &o.to, &o.goal).unwrap();
+        true
+    }
+    /// What the reasons lists say about broken promises.
+    fn blame(w: &World) -> (i32, i32) {
+        let me = &w.player;
+        let broken = |text: &str| text.starts_with("Broke its word");
+        let memories = w.polity(me).memories.iter();
+        let moods = w.nation(me).modifiers.iter();
+        (
+            (memories.filter(|m| broken(&m.reason)))
+                .map(|m| m.amount)
+                .sum(),
+            moods.filter(|m| broken(&m.source)).map(|m| m.amount).sum(),
+        )
+    }
+    fn fall_due(w: &mut World, c: &Content) {
+        let day = w.day;
+        w.st_mut().promises.iter_mut().for_each(|p| p.due = day);
+        w.promises_daily(c);
+        assert!(w.st().promises.is_empty());
+    }
+    const HARD: fn(&PromiseOffer) -> bool =
+        |o| o.to == PromiseTo::Voters && matches!(o.goal, PromiseGoal::Focus(_));
+    const WING: fn(&PromiseOffer) -> bool = |o| matches!(o.to, PromiseTo::Wing(_));
+    /// The word given at home counts half once its giver is gone, wherever and however people are
+    /// ruled. Running away and resigning again excuse nothing.
+    #[test]
+    fn promises_are_half_forgotten_in_every_country_under_every_system() {
+        let content = Content::grand_strategy_world().unwrap();
+        let start = World::new(&content, CountryId("MLT".into()), 9).unwrap();
+        let codes: Vec<&CountryId> = content.countries.iter().map(|c| &c.id).collect();
+        let check = |id: &CountryId| -> usize {
+            let mut w = start.clone();
+            w.player = id.clone();
+            let mut wings = 0;
+            for regime in [
+                Regime::Military,
+                Regime::Parliamentary,
+                Regime::SingleParty,
+                Regime::Presidential,
+                Regime::Personalist,
+                Regime::SemiPresidential,
+                Regime::Theocracy,
+                Regime::AbsoluteMonarchy,
+            ] {
+                let at = format!("{} under {}", id.0, regime.label());
+                let country = w.countries.get_mut(id).unwrap();
+                country.constitution.as_mut().unwrap().regime = regime.clone();
+                w.conform_regime(&content, id, regime.clone());
+                w.succeed(&content, id, Arrival::Coup).unwrap();
+                if w.crowned(&content, id) && w.crown(id).unwrap().heirs.is_empty() {
+                    continue;
+                }
+                w.ld_mut().past.clear();
+                w.st_mut().wars.clear();
+                w.st_mut().statecraft.crises.clear();
+                w.polity_mut(id).unrest = 10;
+                w.polity_mut(id).memories.clear();
+                w.nation_mut(id).modifiers.clear();
+                w.st_mut().promises.clear();
+                assert!(give(&mut w, &content, HARD), "{at}");
+                let wing = give(&mut w, &content, WING);
+                wings += usize::from(wing);
+                let order = StrategyAction::Leader(LeaderOrder::Resign {
+                    exit: WayOut::Succession,
+                });
+                for (excused, unrest) in [(true, 10), (false, 70)] {
+                    let mut w = w.clone();
+                    w.day = CampaignDay::new(w.day.units() + 200);
+                    w.polity_mut(id).unrest = unrest;
+                    assert_eq!(w.farewell(&content).excused(), excused, "{at}");
+                    let q = w.strategy_quote(&content, id, &order).unwrap();
+                    let how = if excused { "half" } else { "in full" };
+                    let how = format!(" {how} for your successor");
+                    let said = |l: &String| l.contains("at home") && l.ends_with(&how);
+                    assert!(q.lines.iter().any(said), "{at}: {:?}", q.lines);
+                    w.resign(&content, WayOut::Succession).unwrap();
+                    let open = w.promises_of(id);
+                    assert_eq!(open.len(), 1 + usize::from(wing), "{at}");
+                    assert!(open.iter().all(|p| p.inherited == excused), "{at}");
+                    fall_due(&mut w, &content);
+                    let trust = if wing { -2 } else { 0 } - 8;
+                    let loyalty = match wing && !regime.competitive() {
+                        true => -8,
+                        false => 0,
+                    };
+                    let whole = (trust + loyalty, -2);
+                    let due = if excused {
+                        (whole.0 / 2, whole.1 / 2)
+                    } else {
+                        whole
+                    };
+                    assert_eq!(blame(&w), due, "{at}, excused: {excused}");
+                }
+            }
+            wings
+        };
+        let wings: usize = std::thread::scope(|s| {
+            let parts: Vec<_> = (0..4)
+                .map(|n| {
+                    let (check, codes) = (&check, &codes);
+                    s.spawn(move || {
+                        codes
+                            .iter()
+                            .skip(n)
+                            .step_by(4)
+                            .map(|id| check(id))
+                            .sum::<usize>()
+                    })
+                })
+                .collect();
+            parts.into_iter().map(|p| p.join().unwrap()).sum::<usize>()
+        });
+        assert!(wings > 500, "{wings} wings were promised something");
+    }
+    #[test]
+    fn old_grudges_fade_and_allies_hold_the_country_to_its_word() {
+        for player in ["TUR", "FRA"] {
+            let (c, mut w) = campaign(player);
+            let me = w.player.clone();
+            w.polity_mut(&me).unrest = 10;
+            assert!(give(&mut w, &c, HARD));
+            fall_due(&mut w, &c);
+            assert_eq!(blame(&w), (-8, -2));
+            let to_ally = |o: &PromiseOffer| matches!(o.to, PromiseTo::Ally(_));
+            assert!(give(&mut w, &c, to_ally), "{player}");
+            let order = StrategyAction::Leader(LeaderOrder::Resign {
+                exit: WayOut::Succession,
+            });
+            let q = w.strategy_quote(&c, &me, &order).unwrap();
+            for line in [
+                "Your open promise to allies still binds the country in full",
+                "Half of the anger over broken promises leaves with you",
+            ] {
+                assert!(q.lines.iter().any(|l| l == line), "{:?}", q.lines);
+            }
+            go(&mut w, &c, WayOut::Succession);
+            assert_eq!(blame(&w), (-4, -1));
+            assert!(!w.promises_of(&me)[0].inherited);
+            // Nothing is said about promises where nobody gave any.
+            let (c, w) = campaign(player);
+            let q = w.strategy_quote(&c, &w.player, &order).unwrap();
+            assert!(q.lines.iter().all(|l| !l.contains("promise")));
+        }
+    }
+    #[test]
+    fn inherited_promises_are_saved_and_old_saves_still_load() {
+        let (c, mut w) = campaign("IND");
+        assert!(give(&mut w, &c, HARD));
+        let old = serde_json::to_string(&w).unwrap();
+        assert!(!old.contains("inherited"));
+        go(&mut w, &c, WayOut::Succession);
+        assert!(w.promises_of(&w.player)[0].inherited);
+        let bytes = serde_json::to_string(&w).unwrap();
+        let mut again: World = serde_json::from_str(&bytes).unwrap();
+        assert_eq!(again, w);
+        w.advance(&c, DaySpan::new(20)).unwrap();
+        again.advance(&c, DaySpan::new(20)).unwrap();
+        assert_eq!(again, w);
     }
 }

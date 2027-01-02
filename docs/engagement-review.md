@@ -13,7 +13,7 @@ It adds no requirement IDs. The formal scope stays in the [implementation order]
 - Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
 - Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. They disagree and name what each option costs or risks.
 - Item 6: [portraits](leaders.md#portraits) with age and dress, on letters, crises and at the treaty table. Every real leader of 2000 is drawn from a [named picture](leaders.md#portraits).
-- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. It is a gamble, never a free reset. In four campaigns unrest reached 50 and went on three ways (`resign_trials`, seed 1): in Iraq the government was overthrown within the year when its leader stayed or left late, and survived when they left at once; in Sudan unrest a year later was 68 instead of 78; India and Pakistan gained nothing. Leaving only once it looked like flight never helped.
+- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. It is a gamble, never a free reset. Promises at home are half forgotten, unless you run away. In four campaigns unrest reached 50 and went on three ways (`resign_trials`, seed 1): in Iraq the government was overthrown within the year when its leader stayed or left late, and survived when they left at once; in Sudan unrest a year later was 68 instead of 78; India and Pakistan gained nothing. Leaving only once it looked like flight never helped.
 
 ## In short
 
@@ -129,10 +129,10 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 40 | A | A first situation for each larger country on day one, built from its real position in January 2000, with a decision in the first minutes | The first card is about your country |
-| 41 | A | A shorter tour that teaches while solving that first problem, one page when it is first needed. Today it has 13 steps, and the clock starts only at the ninth | A newcomer makes a meaningful decision within five minutes |
-| 42 | B | Hide systems until they matter: no nuclear page for Kenya, no bond market on day one unless debt is the problem | Few pages at the start, more as the campaign grows |
-| 43 | B | "Good first countries" with a sentence on what kind of game each one gives | The choice of country is a choice of story |
+| 40 | A | A first situation for each larger country on day one, built from its real position in January 2000, with a decision in the first minutes | The first card is about your country. **Built** for every playable country, not only the larger ones, as [first situations](stories.md#first-situations) |
+| 41 | A | A shorter tour that teaches while solving that first problem, one page when it is first needed. Today it has 13 steps, and the clock starts only at the ninth | A newcomer makes a meaningful decision within five minutes. **Built** as a [tour](grand-strategy.md#finding-your-way) that leads through the first problem of the country to the clock; notes explain the rest when it is first needed. How long a newcomer takes is not measured |
+| 42 | B | Hide systems until they matter: no nuclear page for Kenya, no bond market on day one unless debt is the problem | Few pages at the start, more as the campaign grows. **Built:** nine [pages](grand-strategy.md#finding-your-way) join within six months, or at once when the world gives them something to do |
+| 43 | B | "Good first countries" with a sentence on what kind of game each one gives | The choice of country is a choice of story. **Built:** the page for a new campaign names [six good starts](grand-strategy.md#finding-your-way), found by a rule and not by a list, each with the kind of game it gives |
 
 ### War and crises
 
