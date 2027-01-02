@@ -594,7 +594,12 @@ fn a_won_war_parts_the_whole_area_and_a_lost_one_leaves_wrongs() {
         "one area, not three small states"
     );
     assert!(st(&world).rebels.free.is_empty());
-    assert_eq!(st(&world).rebels.against("TUR").count(), 0);
+    // The country may have other quarrels by then, but none with this people.
+    let fights = |w: &World| {
+        let mut all = st(w).rebels.against("TUR");
+        all.any(|r| r.id == rising || r.movement == Some(m.id))
+    };
+    assert!(!fights(&world));
 
     change(&mut lost, m.id, |m| {
         m.support.values_mut().for_each(|v| *v = 0)
@@ -603,13 +608,13 @@ fn a_won_war_parts_the_whole_area_and_a_lost_one_leaves_wrongs() {
     for _ in 0..24 {
         press(&mut lost, 1);
         months(&content, &mut lost, 1);
-        if st(&lost).rebels.against("TUR").count() == 0 {
+        if !fights(&lost) {
             break;
         }
     }
     let after = find(&lost, "TUR", "kurdish");
     assert!(after.memory > m.memory && after.organisation < m.organisation);
-    assert_eq!(st(&lost).rebels.against("TUR").count(), 0);
+    assert!(!fights(&lost));
 }
 
 #[test]

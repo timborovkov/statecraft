@@ -164,7 +164,7 @@ crisis with you, or during a struggle for power at home.
 
 | The deed | Your answers |
 |---|---|
-| You helped | Ask for support (they owe you a favour), ask for money (the debt is mostly paid), or ask for nothing (+2 prestige, +5 opinion, and they go on remembering) |
+| You helped | Ask for support (they owe you a favour), ask for money (the debt is mostly paid), or ask for nothing (+2 prestige, +5 opinion and −1 approval, because some at home ask what it brought; they go on remembering) |
 | You did harm | Say that it was wrong (influence and prestige, half forgotten), pay (three quarters forgotten), or stand by it (+1 approval, −6 opinion) |
 
 A vengeful leader lets go of less, a forgiving one of more, and a dealmaker takes money more gladly. A leader

@@ -113,7 +113,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The weather service expects a severe tropical storm to reach the coast in two days. Half a million people live in its path, many of them in light wooden houses.",
             &[
                 choose("Order an evacuation", "Move people from the coast in buses and army lorries.")
-                    .pay(4, 6).does(&[Legit(6), Now(Approval, 3)]).mark("place_moved").then("roofs", 60, 150),
+                    .pay(4, 6).does(&[Legit(6), Now(Approval, 3), Mood(Of::Business, -7)]).mark("place_moved").then("roofs", 60, 150),
                 choose("Open schools as shelters", "Let families decide for themselves whether to leave.")
                     .odds(55, Desk, &[], &[Now(Approval, 3), Legit(2)], &[Now(Approval, -4), Legit(-4)]).then("roofs", 60, 150),
                 choose("Issue a warning by radio", "Tell people about the storm and keep the services at their posts.")
@@ -125,7 +125,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build to a safer standard", "Pay part of the cost of every house that can withstand the next storm.")
                     .pay(0, 18).does(&[Legit(5), People(Folk::Precarious, 7), For(Income, 3, 1800)]),
                 choose("Give every family materials", "Hand out timber and metal sheets for quick repairs.")
-                    .pay(0, 8).does(&[Now(Approval, 4), People(Folk::Precarious, 4)]),
+                    .pay(0, 8).does(&[Now(Approval, 4), People(Folk::Precarious, 4), Mood(Of::Professionals, -4)]),
                 choose("Fix the price of materials", "Protect buyers, while some traders withdraw their goods.")
                     .odds(48, Desk, &[], &[Now(Approval, 3), Mood(Of::Business, -3)], &[Now(Approval, -3), Mood(Of::Business, -5)]),
             ]).echo(&[(Did("place_moved"), "Hardly anybody died, because the coast had been evacuated in time.")]),
@@ -157,7 +157,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Forest fires are burning in eleven places after three months without rain. Hotels near the coast have been evacuated. The fire service says that some of the fires were started on land where building is forbidden.",
             &[
                 choose("Hire aircraft and crews", "Bring more firefighters and water bombers at any price.")
-                    .pay(0, 9).does(&[Now(Approval, 4), Legit(2)]).then("plots", 120, 300),
+                    .pay(0, 9).does(&[Now(Approval, 4), Legit(2), Mood(Of::Security, -3)]).then("plots", 120, 300),
                 choose("Send soldiers to the forests", "Use the army to dig firebreaks and guard villages.")
                     .odds(60, Force, &[], &[Now(Approval, 4), Mood(Of::Security, 4)], &[Now(Approval, -4), Mood(Of::Security, -4)]).then("plots", 120, 300),
                 choose("Protect only the towns", "Let the remote forests burn and keep the crews near houses.")
@@ -213,7 +213,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Make pilots compulsory", "Improve safety and collect a fee from every large ship.")
                     .odds(56, Abroad, &[(Did("place_boom"), 12, "the last accident was handled well")], &[For(Income, 6, 1500), Legit(2)], &[With("all", -2), Now(Prestige, -3)]),
                 choose("Offer pilots at no charge", "Pay for them from the budget to prevent another accident.")
-                    .pay(0, 5).does(&[Now(Prestige, 3), With("all", 1), Mood(Of::Labour, 3)]),
+                    .pay(0, 5).does(&[Now(Prestige, 3), With("all", 1), Mood(Of::Labour, 3), Mood(Of::Civic, -3)]),
                 choose("Keep the present rules", "Leave the decision to the captains and accept the risk.")
                     .does(&[Mood(Of::Business, 2), Mood(Of::Civic, -3)]),
             ]),
@@ -226,7 +226,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Plant a belt of trees", "Pay villages to plant and guard young trees for five years.")
                     .pay(3, 8).odds(58, Desk, &[], &[Now(FoodCapacity, 3), People(Folk::Farmers, 6)], &[Now(Cash, -4), Legit(-3)]).mark("place_trees").then("locusts", 260, 560),
                 choose("Subsidise bottled gas", "Give families a fuel that spares the remaining trees.")
-                    .pay(0, 7).does(&[Now(Approval, 3), Mood(Of::Farmers, 4)]).then("locusts", 260, 560),
+                    .pay(0, 7).does(&[Now(Approval, 3), Mood(Of::Farmers, 4), Mood(Of::Civic, -3)]).then("locusts", 260, 560),
                 choose("Send food to the districts", "Relieve hunger this year without changing its cause.")
                     .does(&[Now(FoodCapacity, -1), Legit(1)]).then("locusts", 260, 560),
             ]),
@@ -236,7 +236,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Spray the breeding grounds", "Rent aircraft and chemicals at once and warn the herders.")
                     .pay(0, 7).odds(66, Desk, &[(Did("place_trees"), 8, "the villages of the tree belt report every swarm")], &[Now(FoodCapacity, 2), Legit(4)], &[Now(FoodCapacity, -3), Mood(Of::Farmers, -4)]),
                 choose("Act with the neighbours", "Share aircraft and reports with the governments across the border.")
-                    .pay(6, 0).does(&[With("all", 1), Now(FoodCapacity, 1), Now(Prestige, 2)]),
+                    .pay(6, 0).does(&[With("all", 1), Now(FoodCapacity, 1), Now(Prestige, 2), Mood(Of::Farmers, -3)]),
                 choose("Compensate the farmers later", "Wait for the damage and promise seed for the next season.")
                     .does(&[Now(FoodCapacity, -3), Mood(Of::Farmers, -5)]),
             ]),
@@ -248,7 +248,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Open veterinary stations", "Test and mark every animal so that the buyers return.")
                     .pay(3, 7).odds(62, Desk, &[], &[For(Income, 6, 1500), People(Folk::Farmers, 6)], &[Now(Prestige, -2), Mood(Of::Farmers, -3)]).mark("place_stamp").then("school", 240, 500),
                 choose("Buy animals for the public stores", "Keep the price from falling further until trade resumes.")
-                    .pay(0, 8).does(&[People(Folk::Farmers, 7), Now(FoodCapacity, 1)]).then("school", 240, 500),
+                    .pay(0, 8).does(&[People(Folk::Farmers, 7), Now(FoodCapacity, 1), Mood(Of::Business, -3)]).then("school", 240, 500),
                 choose("Wait for the ban to end", "Leave the herders to sell across the land border.")
                     .does(&[People(Folk::Farmers, -7), Unrest(2)]).then("school", 240, 500),
             ]),
@@ -256,7 +256,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Children of herding families attend school for three months a year at most. Teachers propose schools that travel with the camps. The ministry would rather see the families settle near a town.",
             &[
                 choose("Send teachers with the camps", "Pay teachers who are willing to live in tents.")
-                    .pay(0, 5).does(&[Legit(4), People(Folk::Minorities, 7)]),
+                    .pay(0, 5).does(&[Legit(4), People(Folk::Minorities, 7), Mood(Of::CivilService, -3)]),
                 choose("Build boarding schools", "House the children in towns while their parents move on.")
                     .pay(0, 8).odds(55, Desk, &[(Did("place_stamp"), 12, "herders know your veterinary officers")], &[Legit(4), Science(15), People(Folk::Minorities, 4)], &[People(Folk::Minorities, -5), Now(Cash, -2)]),
                 choose("Encourage families to settle", "Offer plots near towns and close the distant pastures.")
@@ -280,7 +280,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Lease the quay", "Pay now for storage and berths that belong to your own trade.")
                     .pay(0, 16).odds(62, Abroad, &[(Did("place_treaty"), 14, "the transit treaty protects the lease")], &[For(Income, 9, 2200), Mood(Of::Business, 6)], &[Now(Prestige, -3), Mood(Of::Business, -4)]),
                 choose("Share the lease with neighbours", "Divide the cost and the space with other countries that have no coast.")
-                    .pay(7, 6).does(&[For(Income, 4, 1800), With("all", 1)]),
+                    .pay(7, 6).does(&[For(Income, 4, 1800), With("all", 1), Mood(Of::Security, -3)]),
                 choose("Invest in air freight instead", "Fly out only what is light and valuable.")
                     .pay(0, 5).does(&[For(Income, 2, 1500), Mood(Of::Farmers, -2)]),
                 choose("Decline the offer", "Keep the money and use the port as before.")
@@ -294,7 +294,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Drain the lake slowly", "Cut a channel through the rock, which is dangerous and expensive work.")
                     .pay(0, 9).odds(66, Desk, &[], &[Legit(6), Now(EnergyCapacity, 2)], &[Legit(-5), Now(Approval, -4)]).then("power", 260, 560),
                 choose("Install sirens", "Warn the villages in time and practise the way to safety.")
-                    .pay(3, 2).does(&[Legit(3), Now(Administration, 1)]).mark("place_sirens").then("power", 260, 560),
+                    .pay(3, 2).does(&[Legit(3), Now(Administration, 1), Mood(Of::Farmers, -3)]).mark("place_sirens").then("power", 260, 560),
                 choose("Ask for another survey", "Wait for a clearer answer and leave the villages where they are.")
                     .does(&[Legit(-3), Mood(Of::Farmers, -4)]).then("power", 260, 560),
             ]),
@@ -326,7 +326,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accept the inspectors", "Take the money and let foreigners check the forest every year.")
                     .odds(60, Desk, &[(Did("place_reserve"), 15, "the reserve has been defended before")], &[For(Income, 7, 1500), Now(Prestige, 4)], &[Now(Prestige, -4), Legit(-3)]),
                 choose("Negotiate a national fund", "Receive the money only if your own ministry decides how it is spent.")
-                    .pay(9, 0).does(&[For(Income, 4, 1500), Legit(2)]),
+                    .pay(9, 0).does(&[For(Income, 4, 1500), Legit(2), Mood(Of::Farmers, -3)]),
                 choose("Refuse the offer", "Keep the right to use the forest as the country needs.")
                     .does(&[Mood(Of::Farmers, 4), Mood(Of::Business, 3), Now(Prestige, -2)]),
             ]),
@@ -360,7 +360,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fly in fodder", "Use army aircraft to reach the most distant camps.")
                     .pay(0, 8).does(&[People(Folk::Farmers, 8), Legit(4), Now(Readiness, -2)]).mark("place_fodder").then("camps", 200, 420),
                 choose("Buy the weak animals", "Pay a fixed price now and store the meat.")
-                    .pay(0, 5).does(&[Now(FoodCapacity, 1), People(Folk::Farmers, 4)]).then("camps", 200, 420),
+                    .pay(0, 5).does(&[Now(FoodCapacity, 1), People(Folk::Farmers, 4), Mood(Of::Business, -3)]).then("camps", 200, 420),
                 choose("Wait for the thaw", "Trust the experience of the herders and save the money.")
                     .does(&[Now(FoodCapacity, -3), People(Folk::Farmers, -7)]).then("camps", 200, 420),
             ]),
@@ -390,7 +390,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The last school in a northern district has nine pupils. Closing it would save money and send the children on a journey of ninety minutes each way. Their parents say that they would move south.",
             &[
                 choose("Keep the school open", "Pay for two teachers and offer the building to the whole village.")
-                    .pay(0, 4).does(&[Legit(4), People(Folk::Farmers, 5)]),
+                    .pay(0, 4).does(&[Legit(4), People(Folk::Farmers, 5), Mood(Of::CivilService, -3)]),
                 choose("Teach through the network", "Send lessons over the computer and visit once a week.")
                     .odds(55, Desk, &[(Did("place_veto"), 8, "northern communities trust your promises")], &[Science(25), Legit(3)], &[Mood(Of::Professionals, -5), Legit(-2)]),
                 choose("Close it and run a bus", "Treat the district by the same rule as every other.")
@@ -417,7 +417,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the exporters do it", "Allow trading houses to set and check the standard.")
                     .does(&[For(Income, 4, 1200), Mood(Of::Business, 4), People(Folk::Farmers, -6)]),
                 choose("Help growers to plant other crops", "Offer seedlings of fruit and nuts to those who want to change.")
-                    .pay(0, 6).does(&[Now(FoodCapacity, 2), People(Folk::Farmers, 4)]),
+                    .pay(0, 6).does(&[Now(FoodCapacity, 2), People(Folk::Farmers, 4), Mood(Of::Business, -3)]),
             ]),
     ]).tied(&["export_offensive"]).again(9),
     chain("place_gin", "Cocoa and Cotton", System(ANY), &[Among(COCOA_AND_COTTON)], &[
@@ -459,7 +459,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Raise the minimum wage", "Accept fewer factories and better pay in those that remain.")
                     .does(&[People(Folk::Workers, 9), Mood(Of::Labour, 5), Mood(Of::Business, -9), For(Income, -3, 900)]),
                 choose("Lower taxes on exports", "Keep the orders in the country at the expense of the budget.")
-                    .does(&[For(Income, -4, 900), Mood(Of::Business, 7), People(Folk::Workers, 2)]),
+                    .does(&[For(Income, -4, 900), Mood(Of::Business, 7), People(Folk::Workers, 2), Mood(Of::Labour, -5)]),
                 choose("Support a national brand", "Help factories to design and sell their own clothes.")
                     .pay(4, 8).odds(48, Desk, &[(Did("place_exits"), 14, "buyers trust the safety of your factories")], &[Plant(Good::Consumer, 1), For(Income, 4, 1500)], &[Now(Cash, -5)]),
             ]),
@@ -472,8 +472,8 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(0, 12).does(&[Legit(3), Mood(Of::Labour, -3), For(Income, 4, 1800)]).mark("place_closing").then("heaps", 300, 620),
                 choose("Merge it with a healthy mine", "Spread the loss and keep both towns at work for now.")
                     .odds(45, Desk, &[], &[Mood(Of::Labour, 6), Legit(2)], &[For(Income, -4, 900), Mood(Of::Business, -4)]).then("heaps", 300, 620),
-                choose("Keep it open", "Pay the loss from the budget and avoid a strike.")
-                    .does(&[For(Income, -5, 1500), Mood(Of::Labour, 7)]).then("heaps", 300, 620),
+                choose("Keep it open", "Pay the loss from the budget and avoid a strike. Other firms ask for the same.")
+                    .does(&[For(Income, -5, 1500), Mood(Of::Labour, 7), Mood(Of::Business, -4)]).then("heaps", 300, 620),
             ]),
         step("heaps", "What to Do with the Old Mines", "map",
             "Abandoned shafts are filling with water, and the ground is sinking under several streets. A museum association would like the winding tower. The mayor would like a business park.",
@@ -536,7 +536,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "A farmer has lost a leg on a field that was ploughed for three seasons. Nobody has a complete map of the mines laid in the war. The planting season begins next month.",
             &[
                 choose("Clear the farmland first", "Train local teams and begin with the fields closest to villages.")
-                    .pay(0, 9).does(&[Now(FoodCapacity, 3), People(Folk::Farmers, 7)]).mark("place_teams").then("workshop", 260, 540),
+                    .pay(0, 9).does(&[Now(FoodCapacity, 3), People(Folk::Farmers, 7), People(Folk::Clerks, -3)]).mark("place_teams").then("workshop", 260, 540),
                 choose("Ask the old commanders for maps", "Offer them immunity in return for what they remember.")
                     .odds(54, Home, &[], &[Now(FoodCapacity, 2), Legit(4)], &[Legit(-4), Mood(Of::Security, -3)]).then("workshop", 260, 540),
                 choose("Fence off the fields", "Put up warning signs and leave the land unused.")
@@ -546,7 +546,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Twelve thousand people wait for an artificial leg. A foreign charity runs the only workshop and will leave next year. Former soldiers and farmers sit in the same queue.",
             &[
                 choose("Take over the workshop", "Employ its technicians in a public hospital and add two branches.")
-                    .pay(0, 7).does(&[Legit(6), People(Folk::Veterans, 6), People(Folk::Farmers, 3)]),
+                    .pay(0, 7).does(&[Legit(6), People(Folk::Veterans, 6), People(Folk::Farmers, 3), Mood(Of::Professionals, -3)]),
                 choose("Hire people from the queue", "Train patients to make and repair the legs themselves.")
                     .odds(60, Desk, &[(Did("place_teams"), 10, "the clearing teams already train local people")], &[Legit(6), People(Folk::Precarious, 6)], &[Now(Cash, -3), Legit(-2)]),
                 choose("Ask the charity to stay", "Write to its donors and promise nothing yourself.")
@@ -568,7 +568,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "A law would make the state language compulsory in every school. Families who speak the language of the old union fear for their children's examinations. Teachers say that they have no textbooks.",
             &[
                 choose("Introduce it over ten years", "Train teachers first and print books in both languages.")
-                    .pay(4, 6).does(&[Legit(4), People(Folk::Minorities, 3), Mood(Of::Professionals, 3)]),
+                    .pay(4, 6).does(&[Legit(4), People(Folk::Minorities, 3), Mood(Of::Professionals, 3), Mood(Of::Faith, -4)]),
                 choose("Let each district choose", "Accept different school languages in different places.")
                     .odds(52, Home, &[(Did("place_books"), 10, "the repayments were made without regard to language")], &[People(Folk::Minorities, 8), Legit(3)], &[Legit(-4), Unrest(3)]),
                 choose("Apply the law at once", "Satisfy national feeling and accept protests by the minority.")
@@ -589,8 +589,8 @@ pub(super) static CHAINS: &[Chain] = &[
         step("letters", "Veterans of a Colonial Army", "medal",
             "Old men who fought for your country in its colonies receive a tenth of the pension paid to soldiers born at home. A court has asked the government to explain the difference.",
             &[
-                choose("Pay equal pensions", "Raise all pensions to the same level from next month.")
-                    .pay(0, 8).does(&[Legit(6), Now(Prestige, 4), People(Folk::Veterans, 5)]),
+                choose("Pay equal pensions", "Raise all pensions to the same level from next month. Pensioners at home ask for a rise too.")
+                    .pay(0, 8).does(&[Legit(6), Now(Prestige, 4), People(Folk::Veterans, 5), People(Folk::Pensioners, -3)]),
                 choose("Pay according to local prices", "Raise the pensions to what the same goods cost where they live.")
                     .odds(52, Home, &[(Did("place_returned"), 8, "the return of the bronzes has opened the debate")], &[Legit(3), People(Folk::Veterans, 3)], &[Legit(-3), Now(Prestige, -3)]),
                 choose("Appeal against the ruling", "Let the highest court decide and save the money for now.")
@@ -602,7 +602,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Guards at the country's most famous ruins have found fresh holes and missing sculptures. Villagers earn a year's wages for one good piece. Dealers abroad ask no questions.",
             &[
                 choose("Hire villagers as guards", "Pay the people who know the site to protect it.")
-                    .pay(0, 5).does(&[People(Folk::Precarious, 5), Legit(3), Now(Prestige, 2)]).mark("place_guards").then("hotel", 260, 540),
+                    .pay(0, 5).does(&[People(Folk::Precarious, 5), Legit(3), Now(Prestige, 2), Mood(Of::Security, -3)]).mark("place_guards").then("hotel", 260, 540),
                 choose("Ask foreign police for help", "Search auction houses abroad for the missing pieces.")
                     .odds(52, Abroad, &[], &[Now(Prestige, 5), Legit(2)], &[Now(Prestige, -2)]).then("hotel", 260, 540),
                 choose("Move the best pieces", "Store them in the capital and leave the site as it is.")
@@ -646,11 +646,11 @@ pub(super) static CHAINS: &[Chain] = &[
             "Elephants have left the national park and eaten the maize of three villages. The park brings the country its most valuable visitors. The villagers have received nothing from it for thirty years.",
             &[
                 choose("Share the entrance fees", "Give the villages around the park a fixed part of its income.")
-                    .does(&[People(Folk::Farmers, 8), Legit(3), For(Income, -3, 1500)]).mark("place_fees").then("ivory", 260, 540),
+                    .does(&[People(Folk::Farmers, 8), Legit(3), For(Income, -3, 1500), Mood(Of::Business, -3)]).mark("place_fees").then("ivory", 260, 540),
                 choose("Build a fence", "Separate the animals from the fields along the most dangerous border.")
                     .pay(0, 7).odds(58, Desk, &[], &[Now(FoodCapacity, 2), Mood(Of::Farmers, 5)], &[Now(Cash, -3), Mood(Of::Farmers, -3)]).then("ivory", 260, 540),
                 choose("Compensate the lost harvest", "Pay once for the maize and change nothing else.")
-                    .pay(0, 2).does(&[People(Folk::Farmers, 3)]).then("ivory", 260, 540),
+                    .pay(0, 2).does(&[People(Folk::Farmers, 3), Mood(Of::Civic, -3)]).then("ivory", 260, 540),
                 choose("Remind them of the park rules", "Say that the animals were there first and send more rangers.")
                     .does(&[People(Folk::Farmers, -7), Mood(Of::Security, 2)]).then("ivory", 260, 540),
             ]),
@@ -672,7 +672,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build the free port", "Open the coast to foreign owners and pay for the harbour.")
                     .pay(0, 18).odds(58, Desk, &[], &[For(Income, 10, 2200), Now(Prestige, 4)], &[Now(Cash, -8), Now(Prestige, -3)]).mark("place_port").then("power", 260, 560),
                 choose("Keep the partner rule", "Allow the project if every company takes a local partner.")
-                    .does(&[Mood(Of::Business, 5), For(Income, 2, 1100)]).then("power", 260, 560),
+                    .does(&[Mood(Of::Business, 5), For(Income, 2, 1100), People(Folk::Clerks, -3)]).then("power", 260, 560),
                 choose("Protect the old market", "Refuse the project and restore the shops by the old harbour.")
                     .does(&[Mood(Of::Faith, 4), Mood(Of::Business, -5)]).then("power", 260, 560),
             ]),
@@ -692,7 +692,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Families have saved for the pilgrimage in a state fund for many years. Auditors have found that part of the money was lent to companies of well-connected people and has not come back.",
             &[
                 choose("Refund the savers", "Replace the missing money and remove the directors.")
-                    .pay(0, 8).does(&[Mood(Of::Faith, 8), Legit(5)]).mark("place_refund").then("preachers", 240, 500),
+                    .pay(0, 8).does(&[Mood(Of::Faith, 8), Legit(5), Mood(Of::Labour, -3)]).mark("place_refund").then("preachers", 240, 500),
                 choose("Collect the loans", "Take the companies to court, whoever owns them.")
                     .odds(50, Circle, &[], &[Legit(8), Mood(Of::Civic, 4)], &[Now(EliteSupport, -5), Legit(-2)]).then("preachers", 240, 500),
                 choose("Spread the loss", "Reduce every account a little and explain it as a bad year.")
@@ -702,7 +702,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Some mosques invite preachers from abroad whose sermons attack the state schools. Officials would like to send the same text to every mosque. Many believers find that improper.",
             &[
                 choose("Train preachers at home", "Open colleges with recognised degrees and decent salaries.")
-                    .pay(2, 6).does(&[Mood(Of::Faith, 5), Legit(3)]),
+                    .pay(2, 6).does(&[Mood(Of::Faith, 5), Legit(3), Mood(Of::Civic, -3)]),
                 choose("Send one text to all mosques", "Control the sermons and accept resentment among believers.")
                     .does(&[Mood(Of::Faith, -7), Mood(Of::Security, 4), Now(Administration, 1)]),
                 choose("Let the congregations decide", "Trust believers to choose, and act only against calls to violence.")

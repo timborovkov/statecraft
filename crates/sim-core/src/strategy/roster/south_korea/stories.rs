@@ -15,7 +15,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accept at once", "Prepare a visit to Pyongyang with an offer of aid.")
                     .pay(20, 14).odds(58, Abroad, &[(Likes("PRK", -20), 12, "Pyongyang has been less hostile lately"), (Hot(At::Korea, 60), -14, "high tension on the line")], &[With("PRK", 16), Heat(At::Korea, -16), Now(Prestige, 8)], &[Now(Approval, -4), Mood(Of::Security, -5)]).mark("kor_flew").then("list", 300, 600),
                 choose("Ask for family reunions first", "Test the North's intentions with a humanitarian request.")
-                    .does(&[With("PRK", 5), Heat(At::Korea, -5), Mood(Of::Security, 2)]).then("list", 300, 600),
+                    .does(&[With("PRK", 5), Heat(At::Korea, -5), Mood(Of::Security, 2), Mood(Of::Business, -3)]).then("list", 300, 600),
                 choose("Ignore the remark", "Take no risk and report the matter to the military command only.")
                     .does(&[Mood(Of::Security, 5), With("PRK", -5), Legit(-3)]).mark("kor_struck").then("list", 300, 600),
             ]),
@@ -27,7 +27,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the oldest go first", "Replace the lottery with places for those who have the least time left.")
                     .does(&[People(Folk::Pensioners, 6), Now(Approval, 2), Mood(Of::Professionals, -5)]).then("line", 700, 1100),
                 choose("Exchange video messages", "Reach many more families, although they cannot meet in person.")
-                    .pay(0, 8).does(&[People(Folk::Pensioners, 5), Science(20), With("PRK", 2)]).then("line", 700, 1100),
+                    .pay(0, 8).does(&[People(Folk::Pensioners, 5), Science(20), With("PRK", 2), Mood(Of::Civic, -3)]).then("line", 700, 1100),
             ]),
         step("line", "Railway Through the Border Zone", "path",
             "No one has lived in the demilitarised zone for fifty years. Engineers say that two kilometres of track would reconnect the railways of North and South. The work requires mine clearance and the consent of both armies.",
@@ -67,7 +67,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The founder of the broken group has returned to face charges. His first factory stands empty. Former employees want a museum, developers want flats, and his friends ask for a pardon.",
             &[
                 choose("Turn it into a museum", "Show both the company's success and its false accounts.")
-                    .pay(0, 7).does(&[Legit(7), Mood(Of::Civic, 6), Mood(Of::Business, -4), Now(Prestige, 3)]),
+                    .pay(0, 7).does(&[Legit(7), Mood(Of::Civic, 6), Mood(Of::Business, -8), Now(Prestige, 3)]),
                 choose("Pardon the founder", "Business leaders approve, while civic groups see unequal justice.")
                     .does(&[Mood(Of::Business, 8), Mood(Of::Civic, -8), Legit(-6), Now(Approval, -2)]),
                 choose("Rent it to new firms", "Offer cheap space to young internet companies.")

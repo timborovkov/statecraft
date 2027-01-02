@@ -73,7 +73,7 @@ impl Fx {
     /// moves its opinion of you.
     /// A part of a storyline's cast becomes the country or the industry it stands for;
     /// nothing is left of a consequence for a country that no longer exists.
-    fn today(self, world: &World, id: &CountryId) -> Option<Self> {
+    pub(super) fn today(self, world: &World, id: &CountryId) -> Option<Self> {
         let who = |code| world.story_who(id, code);
         Some(match self {
             Self::Land(code, share, calm) if world.is_power(code) => {

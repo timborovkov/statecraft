@@ -31,11 +31,11 @@ pub(super) static CHAINS: &[Chain] = &[
             "The highest judges have sent a letter. They have heard of plans to change the constitution without the procedure it lays down, and they ask the government to confirm that this is untrue. The letter has already reached two newspapers. Lawyers in several cities have announced a day of protest.",
             &[
                 choose("Answer that the constitution will be respected", "Your supporters are confused, and the judges keep the reply.")
-                    .does(&[Legit(4), Loyal(-4), Mood(Of::Professionals, 4)]).then("strike", 90, 240),
+                    .does(&[Legit(4), Loyal(-4), Votes(-6), Mood(Of::Professionals, 4)]).then("strike", 90, 240),
                 choose("Send the judges into early retirement", "The court is quiet for the moment. Every lawyer in the country knows why.")
-                    .pay(15, 0).does(&[Legit(-10), Mood(Of::Professionals, -10), Mood(Of::Civic, -8), With("all", -3)]).mark("order_judges").then("strike", 90, 240),
-                choose("Do not answer", "The letter is printed with a blank space beneath it.")
-                    .does(&[Legit(-3), Mood(Of::Civic, -3)]).then("strike", 90, 240),
+                    .pay(15, 0).does(&[Now(LegislativeSupport, 5), Legit(-10), Mood(Of::Professionals, -10), Mood(Of::Civic, -8), With("all", -3)]).mark("order_judges").then("strike", 90, 240),
+                choose("Do not answer", "The letter is printed with a blank space beneath it. Your supporters are pleased.")
+                    .does(&[Legit(-3), Votes(6), Mood(Of::Civic, -3)]).then("strike", 90, 240),
             ]),
         step("strike", "A general strike is called", "fist",
             "Unions, students and several church leaders have called a general strike against the planned change. Trains and ports are expected to stop. The interior minister asks whether the police may clear the squares. In a similar case a neighbouring government lost control within a week.",
@@ -53,7 +53,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "A newspaper has published an account of the private debts of the first in line for the crown. Parts of it are true. The court asks the government to help, while some members of the family let it be known that they would be better prepared for the office.",
             &[
                 choose("Publish the accounts of the court", "Every year from now on. The debts turn out to be large, but not criminal.")
-                    .pay(10, 0).does(&[Legit(4), Mood(Of::Faith, -3), Mood(Of::Professionals, 3)]).mark("order_accounts").then("duties", 400, 800),
+                    .pay(10, 0).does(&[Legit(3), Now(Approval, -2), Mood(Of::Faith, -6), Mood(Of::Professionals, 3)]).mark("order_accounts").then("duties", 400, 800),
                 choose("Pay the debts quietly", "The matter disappears, unless somebody asks where the money came from.")
                     .pay(10, 1).odds(55, Luck, &[], &[Mood(Of::Faith, 3)], &[Legit(-7), Now(Approval, -3)]).then("duties", 400, 800),
                 choose("Leave it to the family", "The family does not agree, and it does so in public.")
@@ -63,7 +63,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The heir would like to open hospitals, visit the regions and speak about unemployment. Officials point out that speeches about unemployment are political. The last speech was kinder to the unemployed than to the ministry responsible for them.",
             &[
                 choose("Agree on duties and a common text", "The speeches change little. The visits improve relations.")
-                    .pay(15, 0).does(&[Now(Approval, 1), Mood(Of::Faith, 4)]),
+                    .pay(15, 0).does(&[Now(Approval, 1), Mood(Of::Faith, 4), Mood(Of::Civic, -3)]),
                 choose("Allow the heir to speak freely", "The next speech is about housing, and the minister hears it on the radio.")
                     .odds(52, Home, &[(Did("order_accounts"), 8, "the court has shown its accounts")], &[Legit(4), Mood(Of::Faith, 4)], &[Now(Approval, -2), Legit(-2)]),
                 choose("Decline", "The heir stays at home, and people ask what the office is for.")

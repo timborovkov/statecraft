@@ -7,12 +7,12 @@ pub(super) static CHAINS: &[Chain] = &[
         step("smoke", "Explosion at the Central Station", "warning",
             "A bomb has exploded in the central station during the morning rush hour. Many people have been killed or injured, and the hospitals are calling in extra staff. The country expects you to speak within minutes.",
             &[
-                choose("Honour the victims", "Speak about the dead and call for calm.")
-                    .does(&[Legit(6), Now(Approval, 3), Unrest(-3)]).mark("any_calm").then("cell", 60, 140),
+                choose("Honour the victims", "Speak about the dead and call for calm. The security services wanted firmer words.")
+                    .does(&[Legit(6), Now(Approval, 3), Unrest(-3), Mood(Of::Security, -6)]).mark("any_calm").then("cell", 60, 140),
                 choose("Promise hard measures", "Meet the demand for strength, with a risk of hostility towards minorities.")
                     .odds(55, Home, &[], &[Now(Approval, 4), Mood(Of::Security, 7)], &[Unrest(6), Legit(-3), People(Folk::Minorities, -6)]).then("cell", 60, 140),
-                choose("Visit the hospital first", "See the injured before you make a statement.")
-                    .does(&[Legit(4), Now(Approval, 2)]).mark("any_calm").then("cell", 60, 140),
+                choose("Visit the hospital first", "See the injured before you make a statement. Rumours fill the hours until then.")
+                    .does(&[Legit(4), Now(Approval, 4), Unrest(3)]).mark("any_calm").then("cell", 60, 140),
             ]),
         step("cell", "The Suspects Are Identified", "detective",
             "Investigators have identified four suspects who acted without support from a foreign state. The public is angry, and members of a minority fear revenge. The security services ask for wider powers.",
@@ -23,16 +23,16 @@ pub(super) static CHAINS: &[Chain] = &[
                     .does(&[For(Covert, 12, 1500), Mood(Of::Security, 8), Mood(Of::Civic, -9), Legit(-3)]).mark("any_drawer").then("stone", 300, 420),
                 choose("Reform the security services", "Make agencies share information that they held separately.")
                     .pay(10, 8).does(&[Now(Administration, 2), Mood(Of::Security, -4), For(Covert, 8, 1200)]).then("stone", 300, 420),
-                choose("Leave it to the police", "Continue the investigation under existing law.")
-                    .does(&[Legit(1)]).then("stone", 300, 420),
+                choose("Leave it to the police", "Continue the investigation under existing law. The security services feel left alone.")
+                    .does(&[Legit(2), Mood(Of::Security, -4)]).then("stone", 300, 420),
             ]),
         step("stone", "The First Anniversary", "people",
             "One year after the attack, the families of the victims ask for a memorial. They have also written to three ministries to ask what has improved. They do not want a political ceremony.",
             &[
-                choose("Answer their letter in full", "Explain the changes and admit mistakes.")
-                    .does(&[Legit(6), Mood(Of::Civic, 5)]),
-                choose("Fund compensation and treatment", "Give practical help to survivors and families.")
-                    .pay(0, 5).does(&[Legit(5), Now(Approval, 2), People(Folk::Clerks, 4)]),
+                choose("Answer their letter in full", "Explain the changes and admit mistakes. The agencies are named in it.")
+                    .does(&[Legit(6), Mood(Of::Civic, 5), Mood(Of::Security, -6)]),
+                choose("Fund compensation and treatment", "Give practical help to the families, who still ask why nobody answers their letter.")
+                    .pay(0, 5).does(&[Legit(3), Now(Approval, 3), People(Folk::Clerks, 4), Mood(Of::Civic, -3)]),
                 choose("Send a wreath", "Make a small gesture and leave the letter unanswered.")
                     .does(&[Legit(-2)]),
             ]).echo(&[(Did("any_drawer"), "The emergency law was meant to last for six months, but it is still in force.")]),
@@ -42,33 +42,33 @@ pub(super) static CHAINS: &[Chain] = &[
             "Your doctor recommends months of treatment and rest. The chances of recovery are good. Your advisers have prepared a statement that speaks only of a cold.",
             &[
                 choose("Tell the public the truth", "Win public trust and unsettle your political allies.")
-                    .odds(70, Home, &[], &[Legit(7), Now(Approval, 5)], &[Loyal(-7), Now(EliteSupport, -4), Now(LegislativeSupport, -3)]).mark("any_candid").then("deputy", 90, 200),
+                    .does(&[Now(LegislativeSupport, -4)]).odds(70, Home, &[], &[Legit(7), Now(Approval, 5)], &[Loyal(-7), Now(EliteSupport, -4)]).mark("any_candid").then("deputy", 90, 200),
                 choose("Announce a cold", "Hide the illness and risk discovery.")
-                    .odds(45, Circle, &[], &[Loyal(3), Now(Influence, 5)], &[Legit(-8), Loyal(-6), Now(Prestige, -4)]).then("deputy", 90, 200),
+                    .odds(45, Circle, &[], &[Loyal(3), Now(LegislativeSupport, 4), Now(Influence, 15)], &[Legit(-8), Loyal(-6), Now(Prestige, -4)]).then("deputy", 90, 200),
                 choose("Announce a long working holiday", "Reduce your duties without giving the full reason.")
                     .does(&[Legit(-2), Now(Influence, -10)]).then("deputy", 90, 200),
             ]),
         step("deputy", "The Deputy Takes Over", "crown",
             "Your deputy is leading the government during your treatment. Several delayed decisions have already been made. Some ministers ask who would take over if you could not return.",
             &[
-                choose("Settle the succession in writing", "Name a successor in a sealed document.")
-                    .pay(15, 0).does(&[Heir(22), Legit(4), Now(LegislativeSupport, 3)]).mark("any_envelope").then("return", 120, 260),
+                choose("Settle the succession in writing", "Name a successor in a sealed document. Those who are not named soon learn of it.")
+                    .pay(15, 0).does(&[Heir(22), Legit(4), Now(LegislativeSupport, 3), Now(EliteSupport, -4)]).mark("any_envelope").then("return", 120, 260),
                 choose("Leave the choice to voters", "Insist that only an election can decide the succession.")
                     .only(VOTE).does(&[Legit(4), Mood(Of::Civic, 3), Now(LegislativeSupport, -2)]).then("return", 120, 260),
                 choose("Govern from your sickbed", "Keep control of all decisions despite the illness.")
                     .only(CLOSED).odds(52, Circle, &[], &[Loyal(7)], &[Loyal(-7), Heir(-6)]).then("return", 120, 260),
-                choose("Concentrate on recovery", "Trust the deputy and the administration for now.")
-                    .does(&[Now(Administration, 1), Now(Influence, -5)]).then("return", 120, 260),
+                choose("Concentrate on recovery", "Trust the deputy for now. The deputy gets used to the office.")
+                    .does(&[Now(Administration, 1), Now(Influence, -5), Now(LegislativeSupport, -2)]).then("return", 120, 260),
             ]),
         step("return", "Return to Office", "star",
             "The doctor allows you to return to work but advises caution. The public has followed your recovery with sympathy. You must decide how to use the time ahead.",
             &[
-                choose("Delegate more work", "Keep the main decisions and share the others.")
-                    .pay(10, 0).does(&[Now(Administration, 3), Heir(10), Legit(3)]),
+                choose("Delegate more work", "Keep the main decisions and share the others. Your rivals grow with their tasks.")
+                    .pay(10, 0).does(&[Now(Administration, 3), Heir(10), Legit(3), Now(LegislativeSupport, -3)]),
                 choose("Improve public health care", "Use public sympathy to win support for a health law.")
                     .pay(5, 18).odds(66, Home, &[(Did("any_candid"), 10, "you were honest about your illness")], &[Legit(6), People(Folk::Pensioners, 7), For(PublicMood, 2, 1500)], &[Now(LegislativeSupport, -4)]),
                 choose("Carry on as before", "Take back full control against your doctor's advice.")
-                    .does(&[Now(Influence, 10), Loyal(2), Heir(-6)]),
+                    .does(&[Heir(-6)]).odds(65, Luck, &[], &[Now(Influence, 20), Loyal(2)], &[Now(Influence, -10), Now(Approval, -3), Legit(-3)]),
             ]).echo(&[(Did("any_envelope"), "A signed document now settles who would succeed you.")]),
     ]).tied(&[]).again(15).driven(&[(Over(G::Office, 9), 8)]),
     chain("any_river", "A Great Flood", System(ANY), &[], &[
@@ -109,8 +109,8 @@ pub(super) static CHAINS: &[Chain] = &[
             &[
                 choose("Open the archive to everyone", "Give citizens access and support, although old elites object.")
                     .pay(20, 3).does(&[Legit(8), Mood(Of::Civic, 9), Now(EliteSupport, -5), Loyal(-6), Unrest(3)]).mark("any_opened").then("name", 400, 800),
-                choose("Appoint a commission of historians", "Let experts examine the files and publish a report.")
-                    .pay(5, 2).does(&[Legit(4), Mood(Of::Professionals, 4)]).then("name", 400, 800),
+                choose("Appoint a commission of historians", "Let experts examine the files and publish a report. The victims have to wait again.")
+                    .pay(5, 2).does(&[Legit(4), Mood(Of::Professionals, 4), Mood(Of::Civic, -3)]).then("name", 400, 800),
                 choose("Keep the archive closed", "Protect the elite and disappoint those who want the truth.")
                     .does(&[Loyal(4), Now(EliteSupport, 3), Mood(Of::Civic, -5)]).then("name", 400, 800),
             ]),
@@ -133,16 +133,16 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(5, 30).odds(52, Desk, &[], &[For(Income, 16, 2400), Now(Prestige, 6), Now(Approval, 3)], &[Now(Cash, -18), For(Income, 8, 1800), Legit(-3)]).then("toll", 700, 1200),
                 choose("Build a simple bridge", "Choose a cheaper design that meets the need.")
                     .pay(0, 18).does(&[For(Income, 10, 2400), Now(Approval, 1), Plant(Good::Steel, 1)]).then("toll", 700, 1200),
-                choose("Buy two new ferries", "Improve the present connection at a low cost.")
-                    .pay(0, 3).does(&[For(Income, 3, 1500)]),
+                choose("Buy two new ferries", "Improve the present connection at a low cost. Employers had counted on a bridge.")
+                    .pay(0, 3).does(&[For(Income, 3, 1500), Mood(Of::Business, -3)]),
                 choose("Postpone the project", "Save the money and disappoint the residents.")
                     .does(&[Now(Approval, -1)]),
             ]),
         step("toll", "Opening the Bridge", "flag",
             "The bridge is complete and already in use. The government must choose a name and decide whether drivers should pay a toll. The old ferry service will end.",
             &[
-                choose("Name it after the ferryman", "Honour local history and charge no toll.")
-                    .does(&[Now(Approval, 4), Legit(4), For(Income, -4, 1200)]),
+                choose("Name it after the ferryman", "Honour local history and charge no toll. Engineers ask who will pay for the upkeep.")
+                    .does(&[Now(Approval, 4), Legit(4), For(Income, -4, 1200), Mood(Of::Professionals, -3)]),
                 choose("Charge a toll", "Recover the building costs from those who use the bridge.")
                     .does(&[Now(Cash, 14), People(Folk::Workers, -4)]),
                 choose("Name it after yourself", "Seek prestige and risk public criticism.")

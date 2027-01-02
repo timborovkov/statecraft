@@ -34,13 +34,13 @@ pub(super) static CHAINS: &[Chain] = &[
             "Secret recordings from the president's office have been broadcast on the radio. The voices appear to discuss pressure on judges and illegal payments. Protesters have put up tents in the centre of Kyiv and demand an investigation.",
             &[
                 choose("Publish them and allow a trial", "Accept a full investigation, which will cost several ministers their posts.")
-                    .only(VOTE).pay(20, 0).does(&[Legit(9), Mood(Of::Civic, 8), Now(EliteSupport, -7), With("USA", 5), With("DEU", 4), Votes(-6)]),
+                    .only(VOTE).pay(20, 0).does(&[Legit(9), Mood(Of::Civic, 8), Now(EliteSupport, -12), With("USA", 5), With("DEU", 4), Votes(-20)]),
                 choose("Declare the recordings false", "Present an expert opinion and hope that the public believes it.")
                     .odds(42, Home, &[(Did("ukr_eleven_in_ten"), -12, "the referendum result was not believed"), (Did("ukr_majority"), 6, "the majority in parliament supports you")], &[Unrest(-3), Now(EliteSupport, 4)], &[Unrest(9), Legit(-8), With("USA", -6), Now(Approval, -5)]),
                 choose("Clear the protest camp", "Police remove the tents, and Western governments condemn the action.")
-                    .does(&[Unrest(-3), Legit(-7), Mood(Of::Civic, -10), With("all", -3), Mood(Of::Security, 4)]),
+                    .does(&[Unrest(-3), Legit(-7), Mood(Of::Civic, -10), With("all", -3), Mood(Of::Security, 10)]),
                 choose("Ignore the recordings", "Refuse any comment and rely on loyal officials.")
-                    .only(CLOSED).does(&[Loyal(5), Now(Prestige, -4), Mood(Of::Civic, -5)]),
+                    .only(CLOSED).does(&[Loyal(5), Now(Prestige, -4), Mood(Of::Civic, -5), Now(Administration, -2)]),
             ]).echo(&[(Did("ukr_closed_halls"), "One recording includes the order to suspend parliament, which critics now quote.")]),
     ]).tied(&["ukr_rada", "ukr_strong_hand"]),
     chain("ukr_valve", "The Gas Transit Dispute", Nation("UKR"), &[], &[
@@ -164,7 +164,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "A demonstration by students has grown to a hundred thousand people in the centre of Kyiv. They have set up kitchens and tents and intend to stay. They demand honest government and an answer from you in person.",
             &[
                 choose("Meet the protesters", "Speak on the square and promise specific reforms.")
-                    .pay(20, 0).odds(56, Home, &[(Did("ukr_bakery"), 10, "returning workers support reform"), (Did("ukr_peacock"), -12, "anger over the steel owner's power")], &[Legit(10), Unrest(-12), Now(Prestige, 6), Mood(Of::Civic, 9)], &[Now(Approval, -6), Unrest(6)]),
+                    .pay(20, 0).odds(56, Home, &[(Did("ukr_bakery"), 10, "returning workers support reform"), (Did("ukr_peacock"), -12, "anger over the steel owner's power")], &[Legit(10), Unrest(-12), Now(Prestige, 6), Mood(Of::Civic, 9)], &[Now(Approval, -6), Unrest(6)]).does(&[Mood(Of::Security, -9)]),
                 choose("Call new elections", "The protest ends peacefully, and parliament is dissolved.")
                     .only(VOTE).does(&[Legit(6), Unrest(-8), Now(LegislativeSupport, -8), Votes(-5)]),
                 choose("Wait for the cold weather", "Avoid a decision, while the protest camp prepares for winter.")

@@ -60,10 +60,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::AppointedGovernors), R::Gain(E::Administration, 7), R::Unrest(9), R::Party(6), R::Legitimacy(-2)]),
         focus("eth_coalition", STA, "Coalition Beyond the Front", "users_three", 170, "Share ministries with parties that stand outside the ruling front.").all(&["eth_1"]).not(&["eth_peoples", "eth_union"])
             .gives(&[R::Legitimacy(8), R::Unrest(-6), R::Loyalty(-7), R::Party(-8), R::World(3)]),
-        focus("eth_contest", STA, "An Open Election", "calendar", 160, "Admit observers, opposition rallies and private radio before the vote.").any(&["eth_peoples", "eth_union", "eth_coalition"]).not(&["eth_front"]).open(&[C::Elected])
-            .gives(&[R::Law(S::FreePress), R::Law(S::ProportionalBallot), R::Legitimacy(8), R::Party(-9), R::World(5)]).lean(2),
+        focus("eth_contest", STA, "An Open Election", "calendar", 160, "Admit observers, opposition rallies and private radio before the vote. The front may lose it.").any(&["eth_peoples", "eth_union", "eth_coalition"]).not(&["eth_front"]).open(&[C::Elected])
+            .gives(&[R::Law(S::FreePress), R::Law(S::ProportionalBallot), R::Legitimacy(8), R::Party(-29), R::World(5), R::Loyalty(-10)]).lean(2),
         focus("eth_front", STA, "Rule of the Front", "fist", 150, "Turn the ruling front into the only party that can govern.").any(&["eth_peoples", "eth_union", "eth_coalition"]).not(&["eth_contest"]).open(&[C::Elected])
-            .gives(&[R::Law(S::OnePartyRule), R::Loyalty(8), R::Unrest(9), R::World(-6), R::Legitimacy(-7)]).lean(-2),
+            .gives(&[R::Law(S::OnePartyRule), R::Loyalty(16), R::Unrest(9), R::World(-6), R::Legitimacy(-7), R::Party(40)]).lean(-2),
         focus("eth_oromo_talks", STA, "Talks with Armed Oromo Groups", "handshake", 160, "Offer a return to politics in exchange for a ceasefire.").all(&["civil_service"])
             .gives(&[R::Unrest(-8), R::Group(G::Security, -5), R::Letter("eth_exiles", 360)]).lean(4),
         focus("eth_return", STA, "Restored Constitution", "scroll", 150, "End rule without elections and return to the federal constitution.").open(&[C::Unelected])
@@ -71,10 +71,10 @@ pub(super) const TREE: FocusTree = FocusTree {
 
         focus("eth_2", WOR, "Peace Plan of the OAU", "scroll", 140, "Answer the African peace plan for the border with Eritrea point by point.").all(&["foreign_service"])
             .gives(&[R::Region("africa", 3), R::Gain(E::Prestige, 3), R::Talks(F::Horn, 8)]).lean(14),
-        focus("eth_border_court", WOR, "Border Set by Arbitration", "gavel", 170, "Stop fighting and accept the line that judges draw, wherever it runs.").all(&["eth_2"]).not(&["eth_own_line"])
-            .gives(&[R::EndSpirit("eth_war"), R::Talks(F::Horn, 20), R::Heat(F::Horn, -14), R::Toward("ERI", 10), R::Party(-6), R::Letter("eth_badme", 720)]).lean(4),
+        focus("eth_border_court", WOR, "Border Set by Arbitration", "gavel", 170, "Accept the line that judges draw. Soldiers ask what their comrades died for.").all(&["eth_2"]).not(&["eth_own_line"])
+            .gives(&[R::EndSpirit("eth_war"), R::Talks(F::Horn, 20), R::Heat(F::Horn, -14), R::Toward("ERI", 10), R::Party(-16), R::Letter("eth_badme", 720), R::Loyalty(-7)]).lean(4),
         focus("eth_own_line", WOR, "Border Taken by Arms", "sword", 150, "Reject the plan until the army holds every place that is claimed.").all(&["eth_2"]).not(&["eth_border_court"])
-            .gives(&[R::EndSpirit("eth_war"), R::Claim("ERI"), R::Heat(F::Horn, 14), R::Gain(E::Army, 6), R::Party(7), R::Gain(E::Cash, -40)]),
+            .gives(&[R::EndSpirit("eth_war"), R::Claim("ERI"), R::Heat(F::Horn, 14), R::Gain(E::Army, 6), R::Party(7), R::Gain(E::Cash, -40), R::Loyalty(6), R::Group(G::Security, 8)]),
         focus("eth_djibouti", WOR, "Railway and Port of Djibouti", "train", 190, "Renew the old railway and lease berths in Djibouti.").any(&["eth_border_court", "eth_own_line"]).not(&["eth_many_ports"])
             .gives(&[R::EndSpirit("eth_no_port"), R::Toward("DJI", 10), R::Gain(E::Income, 7), R::Gain(E::Cash, -30)]).lean(4),
         focus("eth_many_ports", WOR, "Ports in Sudan and Berbera", "path", 180, "Spread trade over roads to Port Sudan, Berbera and Mombasa.").any(&["eth_border_court", "eth_own_line"]).not(&["eth_djibouti"])
@@ -98,7 +98,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("eth_badme", "The Line on the Map", "The judges give a small town for which thousands died to the other side. The army asks not to withdraw.", &[
-            ("Withdraw as promised", &[R::World(5), R::Toward("ERI", 10), R::Party(-9), R::Unrest(4)]),
+            ("Withdraw as promised", &[R::World(5), R::Toward("ERI", 10), R::Party(-34), R::Unrest(4)]),
             ("Ask for new talks", &[R::Toward("ERI", -9), R::World(-3), R::Party(5), R::Heat(F::Horn, 7)]),
         ]),
         letter("eth_exiles", "Exiles Ask for Guarantees", "Leaders of armed groups will come home if foreign diplomats stand beside them at the airport.", &[

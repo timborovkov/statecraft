@@ -485,7 +485,12 @@ fn verdict(ui: &mut Ui, them: &str, a: &Acceptance) {
     } else {
         BAD
     };
-    let word = if a.accepted() {
+    let word = if (0..sim_core::EAGER).contains(&score) {
+        format!(
+            "{them} may ask for more ({})",
+            theme::signed(i64::from(score))
+        )
+    } else if a.accepted() {
         format!("{them} would sign ({})", theme::signed(i64::from(score)))
     } else {
         format!("{them} refuses ({})", theme::signed(i64::from(score)))

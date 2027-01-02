@@ -386,7 +386,11 @@ pub(super) const PLANS: &[Plan] = &[
         "A new schoolbook about the leadership",
         "Children should learn early whom they have to thank.",
         "They learn it by heart and forget how to ask a question. We need engineers.",
-        &[(E::EliteSupport, 5, 0), (E::Research, -2, 720)],
+        &[
+            (E::EliteSupport, 5, 0),
+            (E::Research, -2, 720),
+            (E::PublicMood, -1, 540),
+        ],
     ),
     plan(
         "guard",
@@ -523,7 +527,11 @@ pub(super) const PLANS: &[Plan] = &[
         "Let the army run the ports",
         "Nothing disappears from a quay with a sentry on it.",
         "Nothing moves on it either. Ask the traders.",
-        &[(E::Income, 8, 720), (E::Production, -2, 540)],
+        &[
+            (E::Income, 8, 720),
+            (E::Production, -2, 540),
+            (E::PublicMood, -2, 360),
+        ],
     ),
     plan(
         "scripture",
@@ -532,7 +540,11 @@ pub(super) const PLANS: &[Plan] = &[
         "More scripture, fewer foreign books",
         "A pupil who knows the law of God needs no lecture on obedience.",
         "And who will repair the power stations in twenty years?",
-        &[(E::EliteSupport, 7, 0), (E::Research, -6, 720)],
+        &[
+            (E::EliteSupport, 7, 0),
+            (E::Research, -6, 720),
+            (E::PublicMood, -1, 540),
+        ],
     ),
     plan(
         "debate",
@@ -665,6 +677,7 @@ pub(super) const PLANS: &[Plan] = &[
             (E::Cash, 6, 0),
             (E::Income, 3, 720),
             (E::InfluenceGain, -4, 720),
+            (E::Prestige, -2, 0),
         ],
     ),
     plan(
@@ -727,7 +740,11 @@ pub(super) const PLANS: &[Plan] = &[
         "Sell the next years in advance",
         "There are buyers who would pay today for what we pump in five years.",
         "Then the next government works for nothing. We might be the next government.",
-        &[(E::Cash, 18, 0), (E::Income, -8, 1080)],
+        &[
+            (E::Cash, 18, 0),
+            (E::Income, -8, 1080),
+            (E::Prestige, -2, 0),
+        ],
     ),
     plan(
         "border",
@@ -784,7 +801,8 @@ impl World {
     /// What the ministers of this country could bring in this campaign: two thirds of what
     /// fits its situation and a few everyday plans, so that no two countries hear the same.
     pub(super) fn plans_here(&self, content: &Content) -> Vec<&'static Plan> {
-        let fits = PLANS.iter().filter(|p| self.plan_fits(content, p.fits));
+        let fits = (PLANS.iter())
+            .filter(|p| self.plan_fits(content, p.fits) && self.plan_matters(content, p));
         let (mut every, mut own): (Vec<_>, Vec<_>) = fits.partition(|p| p.fits == Fits::Everybody);
         for list in [&mut every, &mut own] {
             list.sort_by_key(|p| self.person_draw(&self.player, "plans", p.key, 10_000));
@@ -793,6 +811,14 @@ impl World {
         every.truncate(EVERYDAY);
         own.extend(every);
         own
+    }
+    /// Whether the plan gives and takes something here. In a tiny economy a share of it can be
+    /// too small a sum for the books, and then nobody would have to weigh anything.
+    pub(super) fn plan_matters(&self, content: &Content, p: &Plan) -> bool {
+        let whole = self.plan_tags(content, p, false);
+        whole.iter().any(|t| t.tone > 0)
+            && whole.iter().any(|t| t.tone < 0)
+            && (self.plan_tags(content, p, true).iter()).any(|t| t.tone < 0)
     }
     pub(super) fn plan_fits(&self, content: &Content, fits: Fits) -> bool {
         let me = &self.player;
@@ -859,7 +885,8 @@ impl World {
 impl Plan {
     /// The whole of it, or the half on which two ministers can agree.
     pub(super) fn effects(&self, half: bool) -> Vec<Effect> {
-        let cut = |v: i32| if half { v - v / 2 - v % 2 } else { v };
+        // A compromise never takes the price off the table: losses are rounded up.
+        let cut = |v: i32| if half { v.div_euclid(2) } else { v };
         (self.effects.iter())
             .map(|(kind, v, days)| Effect {
                 kind: *kind,

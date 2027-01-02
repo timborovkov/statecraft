@@ -14,6 +14,7 @@ mod bubble_run;
 mod bubbles;
 mod cast;
 mod effects;
+mod estimate;
 mod lines;
 mod run;
 mod situations;
@@ -46,6 +47,7 @@ mod finland;
 #[path = "../roster/italy/stories.rs"]
 mod italy;
 mod mideast_africa;
+mod minds;
 mod occasions;
 mod openings;
 #[path = "../roster/pakistan/stories.rs"]
@@ -777,5 +779,9 @@ impl World {
     }
 }
 
+#[cfg(test)]
+mod answers_check;
+#[cfg(test)]
+pub(super) use answers_check::cards_of;
 #[cfg(test)]
 mod tests;

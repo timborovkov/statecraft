@@ -1,15 +1,15 @@
 //! What a decision card says: the same card for the pack's events and for stories.
 pub use super::effects::StoryTag;
+pub(in crate::strategy) use super::estimate::spoken;
+pub use super::estimate::{StoryEstimate, chance_word};
 use super::*;
 
 /// A wager inside an answer, with its chance and the reasons for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StoryOdds {
+    /// The true chance, which decides the outcome. Cards show the estimate instead.
     pub percent: i32,
-    pub good: Vec<StoryTag>,
-    pub bad: Vec<StoryTag>,
-    /// "45% to begin with", "+6 the administration can deliver", ...
-    pub reasons: Vec<String>,
+    pub estimate: StoryEstimate,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StoryOption {
@@ -54,14 +54,7 @@ impl StoryOption {
             parts.push(list(&self.tags));
         }
         if let Some(o) = &self.odds {
-            parts.push(format!(
-                "{}% chance: {}; {}% chance: {}. Why: {}",
-                o.percent,
-                list(&o.good),
-                100 - o.percent,
-                list(&o.bad),
-                o.reasons.join(", ")
-            ));
+            parts.push(o.estimate.lines().join(" "));
         }
         parts.join("; ")
     }
@@ -100,6 +93,7 @@ impl World {
                     tags: (o.effects.iter())
                         .filter(|e| e.amount != 0)
                         .map(|e| self.effect_tag(content, &self.player, e))
+                        .chain(self.minds_tags(content, &self.player, &event.id, index))
                         .collect(),
                     odds: None,
                     silent: index == 0,
@@ -207,25 +201,18 @@ impl World {
     }
     fn story_odds(&self, content: &Content, id: &CountryId, c: &Choice) -> Option<StoryOdds> {
         let g = c.gamble.as_ref()?;
-        let (percent, reasons) = self.story_chance(content, id, g);
+        let percent = self.story_chance(content, id, g);
         Some(StoryOdds {
             percent,
-            good: self.fx_tags(content, id, g.good),
-            bad: self.fx_tags(content, id, g.bad),
-            reasons,
+            estimate: self.story_estimate(content, id, g, percent),
         })
     }
-    /// The chance of a gamble and where it comes from.
-    pub(super) fn story_chance(
-        &self,
-        content: &Content,
-        id: &CountryId,
-        g: &Gamble,
-    ) -> (i32, Vec<String>) {
+    /// How far the state of the country moves a gamble, and what does it.
+    pub(super) fn story_lean(&self, id: &CountryId, lean: Lean) -> (i32, &'static str) {
         let p = self.polity_of(id);
         let c = &self.countries[id];
         let closed = !p.regime.competitive();
-        let (shift, why) = match g.lean {
+        let (shift, why) = match lean {
             Lean::Home => ((p.legitimacy - 50) / 3, "the government's legitimacy"),
             Lean::Desk => (
                 (c.administration - 60) / 3,
@@ -240,28 +227,15 @@ impl World {
             Lean::Circle => ((c.approval - 50) / 3, "your approval"),
             Lean::Luck => (0, ""),
         };
-        let shift = shift.clamp(-15, 15);
-        let own = self.storyline_of(id).and_then(|r| r.cast.as_ref());
-        let sign = |v: i32| {
-            if v < 0 {
-                format!("−{}%", -v)
-            } else {
-                format!("+{v}%")
-            }
-        };
-        let mut total = g.percent + shift;
-        let mut reasons = vec![format!("{}% to begin with", g.percent)];
-        if shift != 0 {
-            reasons.push(format!("{} from {why}", sign(shift)));
-        }
-        for (fact, by, why) in g.swings {
-            if self.story_fact(content, id, *fact) {
-                total += by;
-                let why = self.cast_words(content, id, own, why);
-                reasons.push(format!("{} because {why}", sign(*by)));
-            }
-        }
-        (total.clamp(5, 95), reasons)
+        (shift.clamp(-15, 15), why)
+    }
+    /// The chance of a gamble as things stand.
+    pub(super) fn story_chance(&self, content: &Content, id: &CountryId, g: &Gamble) -> i32 {
+        let swings: i32 = (g.swings.iter())
+            .filter(|(fact, _, _)| self.story_fact(content, id, *fact))
+            .map(|(_, by, _)| by)
+            .sum();
+        (g.percent + self.story_lean(id, g.lean).0 + swings).clamp(5, 95)
     }
     pub(super) fn story_fact(&self, content: &Content, id: &CountryId, fact: If) -> bool {
         let state = self.st();
@@ -403,12 +377,7 @@ impl World {
         (q.influence, q.cash) = self.story_price(content, actor, &step.choices[option]);
         q.lines.extend(shown.tags.iter().map(|t| t.text.clone()));
         if let Some(o) = &shown.odds {
-            let side = |p: i32, tags: &[StoryTag]| {
-                let texts: Vec<&str> = tags.iter().map(|t| t.text.as_str()).collect();
-                format!("{p}% chance: {}", texts.join(", "))
-            };
-            q.lines.push(side(o.percent, &o.good));
-            q.lines.push(side(100 - o.percent, &o.bad));
+            q.lines.extend(o.estimate.lines());
         }
         Ok(())
     }

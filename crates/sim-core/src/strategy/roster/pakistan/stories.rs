@@ -13,9 +13,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "The military government has asked the judges of the Supreme Court to swear a new oath that no longer mentions the constitution. Six of the thirteen judges are expected to refuse. The court asks how the government will treat them.",
             &[
                 choose("Keep the old oath", "The court stays independent, and loyal officers are displeased.")
-                    .pay(10, 0).does(&[Legit(8), Mood(Of::Professionals, 7), With("GBR", 4), Loyal(-6)]).mark("pak_old_oath").then("three", 400, 700),
+                    .pay(10, 0).does(&[Legit(8), Mood(Of::Professionals, 7), With("GBR", 4), Loyal(-6), Mood(Of::Security, -8)]).mark("pak_old_oath").then("three", 400, 700),
                 choose("Demand the new oath", "Judges who refuse lose their posts, and lawyers protest.")
-                    .does(&[Loyal(5), Legit(-6), Mood(Of::Professionals, -8), Now(EliteSupport, 3)]).mark("pak_new_oath").then("three", 400, 700),
+                    .does(&[Loyal(5), Legit(-6), Mood(Of::Professionals, -8), Now(EliteSupport, 3), Mood(Of::Security, 5)]).mark("pak_new_oath").then("three", 400, 700),
                 choose("Postpone the oath", "The question remains open, and the court's work slows.")
                     .does(&[Legit(-2), Now(Administration, -1), Mood(Of::Civic, 2)]).then("three", 400, 700),
             ]),
@@ -23,19 +23,19 @@ pub(super) static CHAINS: &[Chain] = &[
             "The Supreme Court has accepted the military takeover as necessary but set a limit of three years. After that, elections must be held. Advisers have prepared one plan with a fixed date and another that leaves the date open.",
             &[
                 choose("Announce an election date", "Name a day in October and begin preparations.")
-                    .pay(15, 0).does(&[Legit(9), With("USA", 6), With("GBR", 6), Mood(Of::Civic, 7), Loyal(-7)]).mark("pak_day").then("uniform", 600, 1000),
+                    .pay(15, 0).does(&[Legit(9), With("USA", 6), With("GBR", 6), Mood(Of::Civic, 7), Loyal(-7), Mood(Of::Security, -8)]).mark("pak_day").then("uniform", 600, 1000),
                 choose("Hold a referendum on your rule", "Ask voters to confirm your presidency without an opponent.")
                     .only(CLOSED).pay(0, 8).odds(46, Home, &[(Over(G::Approval, 55), 14, "you are popular with traders"), (Did("pak_new_oath"), -8, "lawyers are watching the count")], &[Loyal(7), Now(Approval, 4)], &[Legit(-9), With("USA", -4)]).then("uniform", 600, 1000),
                 choose("Leave the date open", "Keep control of the timetable at the expense of credibility.")
-                    .does(&[Legit(-5), Loyal(4), Mood(Of::Professionals, -5)]).then("uniform", 600, 1000),
+                    .does(&[Legit(-5), Loyal(4), Mood(Of::Professionals, -5), Mood(Of::Security, 5)]).then("uniform", 600, 1000),
             ]),
         step("uniform", "President or Army Chief", "medal",
             "The head of state still commands the army. Judges and opposition parties say that one person may not hold both offices. The generals warn that a civilian president would lose their loyalty.",
             &[
                 choose("Give up the army command", "Govern as a civilian president and accept less control over the military.")
-                    .pay(10, 0).odds(54, Home, &[(Did("pak_day"), 12, "you named the election date yourself")], &[Legit(10), Now(Prestige, 6), With("all", 2)], &[Loyal(-12), Legit(4)]),
+                    .pay(10, 0).odds(54, Home, &[(Did("pak_day"), 12, "you named the election date yourself")], &[Legit(10), Now(Prestige, 6), With("all", 2)], &[Loyal(-12), Legit(4)]).does(&[Mood(Of::Security, -8)]),
                 choose("Keep the army command", "Military support is secure, but legitimacy suffers.")
-                    .does(&[Loyal(8), Legit(-6), Mood(Of::Civic, -6), With("GBR", -4)]),
+                    .does(&[Loyal(8), Legit(-6), Mood(Of::Civic, -6), With("GBR", -4), Mood(Of::Security, 7)]),
                 choose("Delay the decision", "Hold both posts for now and leave officials unsure of who is in charge.")
                     .does(&[Now(Administration, -2), Now(EliteSupport, 3), Legit(-1)]),
             ]).echo(&[(Did("pak_old_oath"), "The judges who kept the old oath are respected throughout the legal profession.")]),
@@ -79,7 +79,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Tax them like other firms", "Raise revenue and gain credibility, at the cost of the officers' support.")
                     .pay(20, 0).odds(48, Desk, &[(Over(G::Administration, 60), 10, "a capable tax administration")], &[For(Income, 14, 1600), Legit(7), Mood(Of::Business, 6)], &[Loyal(-9), Now(EliteSupport, -4)]).mark("pak_tax").then("plot", 500, 900),
                 choose("Publish the audit", "The public learns the facts, but no rules are changed.")
-                    .does(&[Legit(4), Mood(Of::Civic, 5), Loyal(-5)]).then("plot", 500, 900),
+                    .does(&[Legit(4), Mood(Of::Civic, 5), Loyal(-5), Mood(Of::Security, -6)]).then("plot", 500, 900),
                 choose("Grant them more contracts", "Officers gain new income from fuel and housing projects.")
                     .does(&[Loyal(7), Mood(Of::Business, -6), Legit(-4), Now(Cash, 8)]).mark("pak_lawns").then("plot", 500, 900),
             ]),
@@ -109,9 +109,9 @@ pub(super) static CHAINS: &[Chain] = &[
             "About sixty private television channels now compete for viewers. During a live programme, a presenter asked a general how he had paid for his house. Officers demand action against the channel, while the public wants an answer.",
             &[
                 choose("Answer the question openly", "Publish the figures and accept criticism of the officers' wealth.")
-                    .pay(10, 0).does(&[Legit(7), Mood(Of::Civic, 7), Loyal(-6), Now(Approval, 2), Mood(Of::Security, -5)]).mark("pak_house").then("load", 500, 900),
+                    .pay(10, 0).does(&[Legit(7), Mood(Of::Civic, 7), Loyal(-6), Now(Approval, 2), Mood(Of::Security, -10)]).mark("pak_house").then("load", 500, 900),
                 choose("Put pressure on the owners", "The channel loses state advertising until it becomes more careful.")
-                    .does(&[Loyal(4), Mood(Of::Civic, -6), Legit(-3)]).then("load", 500, 900),
+                    .does(&[Loyal(4), Mood(Of::Civic, -6), Legit(-3), Mood(Of::Security, 5)]).then("load", 500, 900),
                 choose("Ban the channel", "The presenter continues in public meetings, and protests grow.")
                     .does(&[Loyal(6), Legit(-7), Unrest(6), With("USA", -4), Mood(Of::Professionals, -6)]).mark("pak_dark").then("load", 500, 900),
             ]),

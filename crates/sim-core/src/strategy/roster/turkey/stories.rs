@@ -35,9 +35,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Reform with an independent bank", "Issue a new lira and leave interest rates to the central bank.")
                     .pay(15, 6).does(&[For(Income, 10, 1800), Now(Prestige, 4), Legit(4), Now(LegislativeSupport, -4)]),
                 choose("Change only the notes", "The new currency is welcome, but the causes of inflation remain.")
-                    .does(&[Now(Approval, 4), For(Income, -7, 1200)]),
+                    .does(&[Now(Approval, 4), For(Income, -7, 1200), Mood(Of::Professionals, -3)]),
                 choose("Let voters choose the design", "A public vote on the coins makes the reform more popular.")
-                    .only(VOTE).pay(5, 4).does(&[Votes(6), Legit(2)]),
+                    .only(VOTE).pay(5, 4).does(&[Votes(6), Legit(2), Mood(Of::CivilService, -3)]),
                 choose("Put today's leader on the coins", "Loyal supporters approve, while critics see a cult of personality.")
                     .only(CLOSED).pay(0, 4).does(&[Loyal(6), Legit(-3), Mood(Of::Civic, -5)]),
             ]).echo(&[(Did("tur_freeze"), "Bakers have reduced the size of loaves because of the price freeze.")]),

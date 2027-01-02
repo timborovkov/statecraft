@@ -61,10 +61,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Law(S::OpenUniversities), R::Gain(E::Research, 3), R::Group(G::Professionals, 8), R::Loyalty(-4)]),
         focus("mmr_quiet_campus", SOC, "Distance Learning Policy", "book", 80, "Keep students away from large campuses to prevent political gatherings.").all(&["social_contract"]).not(&["mmr_schools"])
             .gives(&[R::Law(S::FaithSchools), R::Unrest(-4), R::Group(G::Professionals, -6), R::Group(G::Faith, 5)]),
-        focus("mmr_all_peoples", SOC, "Equal Citizenship", "users_four", 150, "Grant equal rights, documents and land access to all communities, including the Rohingya.").any(&["mmr_schools", "mmr_2"]).not(&["mmr_silence"])
-            .gives(&[R::World(7), R::Infamy(-8), R::Unrest(-6), R::Group(G::Faith, -6), R::Foothold("BGD", 10), R::Legitimacy(5)]).lean(2),
+        focus("mmr_all_peoples", SOC, "Equal Citizenship", "users_four", 150, "Grant equal rights, documents and land access to all communities, including the Rohingya. Officers and monks call it treason.").any(&["mmr_schools", "mmr_2"]).not(&["mmr_silence"])
+            .gives(&[R::World(7), R::Infamy(-8), R::Unrest(-6), R::Group(G::Faith, -6), R::Foothold("BGD", 10), R::Legitimacy(5), R::Loyalty(-12)]).lean(2),
         focus("mmr_silence", SOC, "Continued Exclusion", "eye_slash", 80, "Refuse citizenship to stateless communities, causing displacement and foreign condemnation.").any(&["mmr_quiet_campus", "mmr_iron"]).not(&["mmr_all_peoples"])
-            .gives(&[R::Loyalty(4), R::Infamy(6), R::World(-4), R::Unrest(5), R::Foothold("BGD", -10), R::Legitimacy(-4)]).lean(-14),
+            .gives(&[R::Loyalty(10), R::Infamy(6), R::World(-4), R::Unrest(5), R::Foothold("BGD", -10), R::Legitimacy(-4), R::Group(G::Faith, 8)]).lean(-14),
         focus("mmr_storm", SOC, "Delta Storm Preparedness", "wind", 130, "Restore mangroves and build shelters and warning systems in the Irrawaddy Delta.").all(&["harvest_guarantee"])
             .gives(&[R::Gain(E::FoodCapacity, 4), R::Gain(E::Administration, 3), R::Letter("mmr_cyclone", 1500)]),
         focus("mmr_clinics", SOC, "Rural Health Service", "first_aid", 150, "Train village midwives and supply basic medicines.").any(&["mmr_schools", "mmr_quiet_campus"])
@@ -81,10 +81,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Toward("JPN", 14), R::Offer("JPN", Pact::Trade), R::Tech("precision_engineering")]),
         mission("mmr_crossroads", WOR, "Balanced Trade Policy", "path", "Hold trade agreements with three powers.").any(&["mmr_dragon", "mmr_elephant"])
             .needs(&[C::TradePartners(3)]).gives(&[R::Gain(E::InfluenceGain, 5), R::Gain(E::Income, 7)]),
-        focus("mmr_2", ARM, "Border Ceasefires", "handshake", 140, "Negotiate ceasefires with armed groups in the border regions.").all(&["force_review"]).not(&["mmr_four_cuts"])
-            .gives(&[R::EndSpirit("mmr_hill_wars"), R::Unrest(-7), R::Gain(E::Procurement, 6), R::Factory(Good::Metals)]).lean(12),
+        focus("mmr_2", ARM, "Border Ceasefires", "handshake", 140, "Negotiate ceasefires with armed groups in the border regions. Field commanders lose their war.").all(&["force_review"]).not(&["mmr_four_cuts"])
+            .gives(&[R::EndSpirit("mmr_hill_wars"), R::Unrest(-7), R::Gain(E::Procurement, 6), R::Factory(Good::Metals), R::Loyalty(-8)]).lean(12),
         focus("mmr_four_cuts", ARM, "Four Cuts Campaign", "fire", 110, "Cut insurgents off from civilians by force. Villages suffer, and conflict and foreign condemnation grow.").all(&["force_review"]).not(&["mmr_2"])
-            .gives(&[R::Infamy(12), R::Unrest(10), R::World(-6), R::Gain(E::Army, 5), R::Gain(E::Combat, 2), R::Legitimacy(-6)]).lean(-16),
+            .gives(&[R::Infamy(12), R::Unrest(10), R::World(-6), R::Gain(E::Army, 5), R::Gain(E::Combat, 2), R::Legitimacy(-6), R::Loyalty(8)]).lean(-16),
         focus("mmr_federal", ARM, "Federal Union", "map", 200, "Honour the 1947 Panglong promise through regional autonomy and equal rights.").all(&["mmr_2"]).needs(&[C::Legitimacy(40), C::UnrestBelow(35)])
             .gives(&[R::Spirit("mmr_union"), R::Legitimacy(10), R::Law(S::CommunityPolicing), R::Gain(E::Prestige, 6)]).lean(4),
         focus("mmr_guard_force", ARM, "Border Guard Force", "shield", 140, "Bring former ceasefire groups into units under army command.").any(&["mmr_2", "mmr_four_cuts"])
@@ -104,8 +104,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             ("Raid the monasteries", &[R::Unrest(8), R::Group(G::Faith, -14), R::Infamy(8), R::World(-5), R::Legitimacy(-8)]),
         ]),
         letter("mmr_cyclone", "Cyclone in the Delta", "A cyclone has flooded the delta. Foreign ships are waiting to deliver food and medical aid.", &[
-            ("Admit foreign aid", &[R::World(5), R::Gain(E::Approval, 5), R::Loyalty(-4), R::Gain(E::Cash, -20)]),
-            ("Refuse foreign aid", &[R::World(-7), R::Gain(E::Approval, -8), R::Unrest(8), R::Infamy(6)]),
+            ("Admit foreign aid", &[R::World(5), R::Gain(E::Approval, 5), R::Loyalty(-12), R::Gain(E::Cash, -20)]),
+            ("Refuse foreign aid", &[R::World(-7), R::Gain(E::Approval, -8), R::Unrest(8), R::Infamy(6), R::Loyalty(5)]),
         ]),
     ],
 };

@@ -52,8 +52,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .needs(&[C::Exports(Good::Grain), C::Exports(Good::Oil)]).gives(&[R::Gain(E::Income, 9), R::Gain(E::InfluenceGain, 4)]),
         focus("bra_forest", ECO, "Amazon Protection", "tree", 160, "Enforce limits on clearing with satellites and rangers, over farmers' objections.").all(&["listening_posts"]).not(&["bra_frontier"])
             .gives(&[R::Law(S::CleanAir), R::World(5), R::Gain(E::Prestige, 6), R::Group(G::Farmers, -5), R::Spirit("bra_green_giant")]).lean(5),
-        focus("bra_frontier", ECO, "Amazon Roads and Mining", "truck", 140, "Open the forest to roads and mines, raising income and deforestation.").all(&["listening_posts"]).not(&["bra_forest"])
-            .gives(&[R::Law(S::ExtractFirst), R::Factory(Good::Metals), R::Gain(E::Income, 8), R::World(-5), R::Group(G::Civic, -7)]),
+        focus("bra_frontier", ECO, "Amazon Roads and Mining", "truck", 140, "Open the forest to ranchers, roads and mines, raising income and deforestation.").all(&["listening_posts"]).not(&["bra_forest"])
+            .gives(&[R::Law(S::ExtractFirst), R::Factory(Good::Metals), R::Gain(E::Income, 8), R::World(-5), R::Group(G::Farmers, 6), R::Group(G::Civic, -7)]),
         focus("bra_coalition", STA, "Coalition Bargaining", "handshake", 100, "Trade ministries for votes in Congress, at a cost in public trust.").all(&["open_government"]).not(&["bra_clean_hands"]).open(&[C::Elected])
             .gives(&[R::Gain(E::LegislativeSupport, 10), R::Legitimacy(-5), R::Wing(Wing::OldGuard, 6)]),
         focus("bra_clean_hands", STA, "Anti-Corruption Drive", "scales", 150, "Give prosecutors greater independence, even against allies in Congress.").all(&["open_government"]).not(&["bra_coalition"]).open(&[C::Elected])

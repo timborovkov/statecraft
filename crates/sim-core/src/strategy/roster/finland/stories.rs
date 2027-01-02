@@ -144,7 +144,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Sign a treaty on border incidents", "Agree common rules on wildlife, forest fires and rescue with Russia.")
                     .pay(10, 0).does(&[With("RUS", 7), Now(Tension, -1), Mood(Of::Security, -4)]).mark("fin_elk").then("trucks", 700, 1200),
                 choose("Leave it to local commanders", "The guards settle the matter themselves and keep their good contacts.")
-                    .does(&[With("RUS", 2), Mood(Of::Security, 2)]).then("trucks", 700, 1200),
+                    .does(&[With("RUS", 2), Mood(Of::Security, 2), Mood(Of::Civic, -3)]).then("trucks", 700, 1200),
                 choose("Apply border rules strictly", "Allow no exceptions, which pleases the military but annoys Moscow.")
                     .does(&[With("RUS", -5), Mood(Of::Security, 5), Now(Readiness, 2)]).mark("fin_rules").then("trucks", 700, 1200),
             ]),

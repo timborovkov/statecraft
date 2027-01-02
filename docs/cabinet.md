@@ -51,6 +51,12 @@ About every 75 days, at the earliest, one matter reaches your desk:
   at home affairs.
 - **A resignation**, when loyalty falls below 20.
 
+No answer is free and none is the best in every situation: plans, quarrels, leaks and resignations pass the
+same check as [all other choices](politics.md#one-structure-for-every-choice). A compromise halves a plan,
+with its losses rounded up, and still costs 3 loyalty of the colleague who spoke against it. Dismissing
+somebody before they can go brings 2 approval and costs 6 loyalty of everybody else. In a tiny economy a
+plan whose price or gain would be too small a sum for the books is not brought at all.
+
 Every card says why it has come now: the ambition or loyalty behind it, and for a plan the situation of
 the country that it fits.
 
@@ -93,8 +99,10 @@ Where a plan needs a place, it names your capital, your friendliest neighbour or
 Up to three ministers comment on every decision card, on a crisis you lead one side of and before a
 declaration of war: one sentence each, with the answer they would choose. Every minister looks only at
 their own field, so they disagree whenever a decision helps one field and hurts another; different answers
-are heard first. A minister with less than 45 skill takes a chance for a promise ("It cannot fail"). Nobody
-knows more than your government does. If one answer is best for everybody, they agree. Deputies keep quiet,
+are heard first. Where an answer is a gamble, they weigh both possible outcomes and name the one that
+touches their field, in the words of the card: nobody quotes a percentage. An able minister adds the card's
+estimate ("My guess: risky"); one with less than 45 skill takes a chance for a promise ("It cannot fail").
+Nobody knows more than your government does. If one answer is best for everybody, they agree. Deputies keep quiet,
 and the cabinet's own cards have no extra advice, because ministers already speak on them.
 
 ## After you

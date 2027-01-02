@@ -477,7 +477,7 @@ impl World {
         let own = id == &self.player;
         let card = self.story_card(content, id, chain, step);
         let echo = own || chain.scope != Scope::World;
-        let odds = c.gamble.map(|g| (g, self.story_chance(content, id, &g).0));
+        let odds = c.gamble.map(|g| (g, self.story_chance(content, id, &g)));
         let (influence, cash) = self.story_price(content, id, c);
         // An accepted order already paid its influence through the quote.
         if !own {
@@ -611,7 +611,7 @@ impl World {
                 c.rule & rule != 0 && price.0 <= influence && price.1.0 <= cash.max(0)
             })
             .max_by_key(|(i, c)| {
-                let odds = c.gamble.map(|g| self.story_chance(content, id, &g).0);
+                let odds = c.gamble.map(|g| self.story_chance(content, id, &g));
                 let whim = self.roll(&format!("{key}:{}:{i}", id.0), 12);
                 (eye.answer(c, odds) + whim, *i)
             })
@@ -637,7 +637,9 @@ impl World {
             })
             .max_by_key(|(i, o)| {
                 let whim = self.roll(&format!("event:{}:{}:{i}", event.id, id.0), 12);
-                (eye.effects(&o.effects) + whim, *i)
+                let minds = minds::answer_minds(&event.id, *i).iter();
+                let minds: i32 = minds.map(|f| f.worth(&eye)).sum();
+                (eye.effects(&o.effects) + minds + whim, *i)
             })
             .map_or(0, |(i, _)| i)
     }
@@ -723,6 +725,7 @@ impl World {
         let option = &event.options[answer];
         let title = self.occasion_words(content, id, event).0;
         self.apply_effects(content, id, &option.effects, &title);
+        self.apply_minds(content, id, &event.id, answer, &title);
         let day = self.day;
         self.ledger_mut(id).met.insert(event.id.clone(), day);
         self.event(
