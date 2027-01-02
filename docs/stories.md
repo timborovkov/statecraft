@@ -284,8 +284,11 @@ are at odds with, refugees a war or rebellion within 3,000 km, a defector a host
 visit a friendly one you have close ties with.
 
 A card of a story can have two boxes. *How it came to this* is its past: the cause and every answer so far,
-with their dates. *Why now* is the present: the facts behind it as they stand today, and the groups its
-answers touch. On the first card of a first situation it gives the sentence that greeted you.
+with their dates. *Why now* is the present. The first chapter of a story says who is angry or pressing for
+an answer, about what, and since when; then it adds a fact of today, or the groups its answers touch most.
+These sentences stand in `stories/since.rs`, one for each story that begins by lot. A storyline goes
+straight to the facts, because its cause stands in the first box. On the first card of a first situation
+*Why now* gives the sentence that greeted you.
 
 The concert, the whales, the laureate, the space programme, the bridge, the harvest and the games in
 Athens wait in the [tray](statecraft.md#your-desk).

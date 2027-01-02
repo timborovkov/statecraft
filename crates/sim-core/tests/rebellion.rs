@@ -88,6 +88,10 @@ fn keep(world: &mut World, id: u64, strength: i32) {
     let r = r.into_iter().find(|r| r.id == id).unwrap();
     r.strength = strength;
 }
+fn govern_well(world: &mut World, who: &str) {
+    let politics = &mut state(world).politics.countries;
+    politics.get_mut(&id(who)).unwrap().legitimacy = 60;
+}
 fn source(world: &World, who: &str, name: &str, kind: EffectKind) -> i32 {
     st(world).nations[&id(who)]
         .modifiers
@@ -176,6 +180,8 @@ fn the_army_beats_rebels_and_talks_end_in_home_rule() {
     if st(&world).rebels.rising(r).is_some() {
         assert!(source(&world, "IND", "Armed uprising", EffectKind::Income) < 0);
         keep(&mut world, r, 1);
+        // Nobody has governed for half a year, and a weak government would feed the rebels.
+        govern_well(&mut world, "IND");
         months(&content, &mut world, 3);
     }
     let last = st(&world).rebels.records.last().unwrap();
@@ -193,12 +199,7 @@ fn the_army_beats_rebels_and_talks_end_in_home_rule() {
         RebelStage::Bands,
         20,
     );
-    state(&mut world)
-        .politics
-        .countries
-        .get_mut(&id("IND"))
-        .unwrap()
-        .legitimacy = 60;
+    govern_well(&mut world, "IND");
     assert!(world.rebel_talks(get(&world, r)).accepted());
     issue(&content, &mut world, RebelOrder::Talk { rising: r }).unwrap();
     assert!(issue(&content, &mut world, RebelOrder::Talk { rising: r }).is_err());

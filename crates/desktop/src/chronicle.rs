@@ -25,6 +25,9 @@ fn kind(event: &Event) -> (Kind, &'static str) {
     if let Some(EventContext::Commitment { .. }) = event.context {
         return (Kind::Programme, "hourglass");
     }
+    if event.text.starts_with(MINISTER_REPORTS) {
+        return (Kind::Report, "handshake");
+    }
     let text = event.text.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|word| text.contains(word));
     if text.contains("review") && !event.important {
@@ -187,6 +190,7 @@ impl Panel {
                         e.important
                             || kind == Kind::Programme
                             || e.text.contains("Waiting for your answer")
+                            || e.text.starts_with(MINISTER_REPORTS)
                     }
                     Filter::Money => kind == Kind::Money,
                     Filter::Power => kind == Kind::Power,

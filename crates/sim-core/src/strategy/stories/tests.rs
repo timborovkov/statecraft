@@ -992,6 +992,11 @@ fn a_busy_desk_does_not_hold_a_storyline_up_for_good() {
     assert!(!w.story_room(chain.id));
 }
 
+/// Neither a storyline, which a policy or a situation sets off, nor a first situation.
+fn begins_by_lot(c: &&Chain) -> bool {
+    !c.storyline() && !openings::opens_the_campaign(c.id)
+}
+
 /// A story that begins by lot says what it has to do with this government, and since when.
 #[test]
 fn every_story_at_home_names_a_dated_reason() {
@@ -999,8 +1004,10 @@ fn every_story_at_home_names_a_dated_reason() {
     let me = CountryId(content.countries[0].id.0.clone());
     let mut world = World::new_scenario(&content, me, 7, crate::Scenario::Sandbox).unwrap();
     let ids: Vec<CountryId> = content.countries.iter().map(|c| c.id.clone()).collect();
-    let by_lot = |c: &&Chain| !c.storyline() && !openings::opens_the_campaign(c.id);
-    for chain in chains().filter(|c| c.scope != Scope::World).filter(by_lot) {
+    for chain in chains()
+        .filter(|c| c.scope != Scope::World)
+        .filter(begins_by_lot)
+    {
         assert!(chain.ties.is_some(), "{} has no tie", chain.id);
         if let Scope::Nation(n) = chain.scope {
             let plan = focus_plan(&CountryId(n.into())).unwrap();
@@ -1050,7 +1057,7 @@ fn every_story_at_home_names_a_dated_reason() {
     assert!(!cause.open && cause.focus == "energy_security" && cause.day == world.day);
     // What another choice has ruled out, or what is already under way, does not wait.
     let mut ruled_out = 0;
-    for chain in chains().filter(by_lot) {
+    for chain in chains().filter(begins_by_lot) {
         let Scope::Nation(n) = chain.scope else {
             continue;
         };
@@ -1336,6 +1343,34 @@ fn the_day_a_government_took_office_is_named_once() {
     }
     assert!(seen > 0, "no story speaks of approval");
 }
+
+#[test]
+fn every_story_opens_with_who_is_angry_and_since_when() {
+    let told: BTreeMap<&str, &str> = since::SINCE.into_iter().collect();
+    assert_eq!(told.len(), since::SINCE.len(), "a story is listed twice");
+    // A storyline tells its cause in a box of its own, and a first situation greets with it.
+    let ids: BTreeSet<&str> = chains().filter(begins_by_lot).map(|c| c.id).collect();
+    let listed: BTreeSet<&str> = told.keys().copied().collect();
+    let odd: Vec<_> = ids.symmetric_difference(&listed).collect();
+    assert!(
+        odd.is_empty(),
+        "add or remove a sentence in since.rs: {odd:?}"
+    );
+    // A time is a year, a day of the week, or a stretch of time that has passed.
+    let times = [
+        "since", " ago", "last ", "years", "months", "weeks", "Thursday", "Tuesday", "Saturday",
+        "Sunday", "winter",
+    ];
+    for (id, text) in told {
+        let dated = text.contains(char::is_numeric) || times.iter().any(|t| text.contains(t));
+        assert!(dated && text.ends_with('.'), "{id}: {text}");
+    }
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId("GBR".into()), 1).unwrap();
+    let rail = find_chain("gbr_rail").unwrap();
+    let why = world.why_chapter(&content, &world.player, rail, &rail.steps[0]);
+    assert!(why.starts_with("British Rail was broken up"), "{why}");
+}
 /// Two stories do not fit every land. What keeps them away is measured, so it follows a
 /// change of borders; a list of names would not.
 #[test]
@@ -1411,4 +1446,44 @@ fn stories_about_ports_and_coal_follow_borders_and_mines() {
     nations.get_mut(&id("ITA")).unwrap().made[Good::Coal.index()] = 900;
     assert!(!begins(&world, "GBR", "place_pit"));
     assert!(begins(&world, "ITA", "place_pit"));
+}
+/// Every story a country can come to has its reason there, one could begin on the first
+/// day, and a story that several countries share names none of them in its reason.
+#[test]
+fn every_country_has_stories_with_a_reason_and_shared_reasons_name_no_country() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId("GBR".into()), 1).unwrap();
+    assert!(world.countries.len() >= 175);
+    for id in world.countries.keys() {
+        let rule = rule_of(&world.polity_of(id).regime);
+        let mut told = 0;
+        for c in chains().filter(begins_by_lot) {
+            let here = match c.scope {
+                Scope::Nation(n) => n == id.0,
+                Scope::System(r) => r & rule != 0,
+                Scope::World => false,
+            };
+            if here {
+                let why = world.why_chapter(&content, id, c, &c.steps[0]);
+                assert!(
+                    why.starts_with(since::since(c.id).unwrap()),
+                    "{id:?}: {why}"
+                );
+                let ready = |f: &If| world.story_fact(&content, id, *f);
+                told += usize::from(c.cause.iter().all(ready));
+            }
+        }
+        assert!(told > 0, "{id:?} has no story to begin with");
+    }
+    let names: Vec<&str> = content.countries.iter().map(|c| c.name.as_str()).collect();
+    for c in chains()
+        .filter(begins_by_lot)
+        .filter(|c| matches!(c.scope, Scope::System(_)))
+    {
+        let text = since::since(c.id).unwrap();
+        let words: Vec<&str> = text.split(|l: char| !l.is_alphabetic()).collect();
+        let named =
+            (names.iter()).find(|n| words.contains(n) || n.contains(' ') && text.contains(**n));
+        assert_eq!(named, None, "{}: {text}", c.id);
+    }
 }

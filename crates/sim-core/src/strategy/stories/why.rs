@@ -1,9 +1,10 @@
 //! Why a decision is on the desk now: who is angry, about what, and since when.
 //!
-//! Every sentence is read from the simulated world. A story names the facts behind it as
-//! they stand today and the people who feel it most; what it grew out of and the answers
-//! so far are told by the card itself. An occasional event needs a real cause to happen at
-//! all.
+//! Apart from the causes in [`since`], every sentence is read from the simulated world. The
+//! first chapter of a story says who is angry and since when, and adds a fact of today or
+//! the people who feel it most; what the story has to do with this government and the
+//! answers so far are told by the card itself. An occasional event needs a real cause to
+//! happen at all.
 use super::super::views::{name, signed};
 use super::*;
 
@@ -265,6 +266,7 @@ impl World {
                 spelled(since)
             );
         } else {
+            said.extend(since::since(chain.id).map(String::from));
             // The card lists the cause and the answers so far by itself, in `so_far`. A
             // figure given there as the cause is not news on the first card.
             let cause = run

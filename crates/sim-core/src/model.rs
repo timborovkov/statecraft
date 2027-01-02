@@ -1115,6 +1115,10 @@ impl World {
                 || command.day > self.day
                 || !self.countries.contains_key(&command.issuer)
                 || (entry.ai == (&command.issuer == self.player_at(command.id))
+                    // A minister settles small matters on the player's standing instructions.
+                    && !(entry.ai
+                        && matches!(&command.action, Action::Strategy { action }
+                            if action.settles_an_errand()))
                     // A fallen player government does not choose its successor's constitution.
                     && !(entry.ai
                         && self.strategy.is_some()

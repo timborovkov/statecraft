@@ -224,6 +224,7 @@ impl World {
                     return Err("An offer is already on the table.".into());
                 }
                 let (influence, cash) = raise_price(next);
+                self.can_say_yes(content, target, cash)?;
                 q.influence = influence;
                 q.cash = Money(self.bps(content, actor, cash));
                 q.lines = Self::level_lines(next, &them);
@@ -391,6 +392,7 @@ impl World {
                 if target == &self.player && self.sc().offers.iter().any(|o| &o.from == actor) {
                     return Err("An offer is already on the table.".into());
                 }
+                self.can_say_yes(content, target, 1)?;
                 q.influence = 15;
                 q.cash = Money(self.bps(content, actor, 2));
                 q.lines = self.visit_lines(actor, target, &them, true);
@@ -507,6 +509,15 @@ impl World {
             ));
         }
         lines
+    }
+    /// A letter to the player asks for something the player can pay for on the day it is
+    /// written; one that could only be declined is not a question.
+    fn can_say_yes(&self, content: &Content, to: &CountryId, price: i32) -> Result<(), String> {
+        let free = self.countries[to].available_cash().0;
+        if to == &self.player && self.bps(content, to, price) > free.max(0) {
+            return Err(format!("{} cannot pay for it now.", name(content, to)));
+        }
+        Ok(())
     }
     /// Terms of a letter about embassies on the player's desk.
     pub(in crate::strategy::statecraft) fn embassy_offer_terms(

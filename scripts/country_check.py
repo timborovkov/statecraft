@@ -47,6 +47,7 @@ CATALOGUES = (
     STRATEGY + "stories/openings/written.rs",
     STRATEGY + "stories/places.rs",
     STRATEGY + "stories/russia.rs",
+    STRATEGY + "stories/since.rs",
 )
 TEST_FILE = re.compile(r"(^|/)(tests?|examples)/|(^|/)\w*tests\.rs$")
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
