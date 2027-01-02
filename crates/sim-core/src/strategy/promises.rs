@@ -9,6 +9,7 @@ const PROMISE_INFLUENCE: i32 = 5;
 const YEAR: u32 = 365;
 /// Days people remember a broken promise.
 const BROKEN_MEMORY: u32 = 720;
+const BROKEN: &str = "Broke its word";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -47,6 +48,18 @@ pub struct Promise {
     pub due: CampaignDay,
     /// The measure on the day of the promise.
     pub start: i64,
+    /// Given by a leader who has resigned since: it still binds the successor, but by half.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub inherited: bool,
+}
+impl Promise {
+    fn at_home(&self) -> bool {
+        !matches!(self.to, PromiseTo::Ally(_))
+    }
+}
+/// Half of an effect, and never nothing.
+fn half(v: i32) -> i32 {
+    (v + v.signum()) / 2
 }
 /// Something the government could promise today.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -408,6 +421,7 @@ impl World {
             made: self.day,
             due,
             start,
+            inherited: false,
         };
         let w = goal.weight();
         match to {
@@ -452,9 +466,8 @@ impl World {
         let all = std::mem::take(&mut self.st_mut().promises);
         let mut open = vec![];
         for p in all {
-            let at_home = !matches!(p.to, PromiseTo::Ally(_));
             let gone = !self.countries.contains_key(&p.by)
-                || at_home && self.countries[&p.by].ruling_party != p.party
+                || p.at_home() && self.countries[&p.by].ruling_party != p.party
                 || matches!(&p.to, PromiseTo::Ally(a) if !self.st().nations.contains_key(a));
             if gone {
                 // Another government is not held to it.
@@ -489,48 +502,45 @@ impl World {
         let (id, w) = (&p.by, p.goal.weight());
         let words = p.goal.words(id);
         let audience = self.promise_audience(content, id, &p.to);
-        let reason = if kept {
-            "Kept its word"
-        } else {
-            "Broke its word"
-        };
+        let reason = if kept { "Kept its word" } else { BROKEN };
+        let part = |v: i32| if p.inherited { half(v) } else { v };
         let (source, days) = (format!("{reason}: {words}"), BROKEN_MEMORY);
         match (&p.to, kept) {
             (PromiseTo::Voters, true) => {
-                self.group_remember(id, MemoryTopic::Legitimacy, 3 * w, 540, &source);
+                self.group_remember(id, MemoryTopic::Legitimacy, part(3 * w), 540, &source);
                 let lift = Effect {
                     kind: EffectKind::Approval,
-                    amount: 2 * w,
+                    amount: part(2 * w),
                     days: None,
                     target: None,
                 };
                 self.apply_effects(content, id, &[lift], &source);
             }
             (PromiseTo::Voters, false) => {
-                self.group_remember(id, MemoryTopic::Legitimacy, -4 * w, days, &source);
+                self.group_remember(id, MemoryTopic::Legitimacy, part(-4 * w), days, &source);
                 let until = Some(CampaignDay::new(self.day.units() + days));
                 self.nation_mut(id).modifiers.push(Modifier {
                     kind: EffectKind::PublicMood,
-                    amount: -w,
+                    amount: part(-w),
                     until,
                     source,
                     growing_to: None,
                 });
             }
             (PromiseTo::Wing(wing), true) => {
-                self.move_wing(id, *wing, 8 * w);
-                self.group_remember(id, MemoryTopic::Legitimacy, w, 540, &source);
+                self.move_wing(id, *wing, part(8 * w));
+                self.group_remember(id, MemoryTopic::Legitimacy, part(w), 540, &source);
             }
             (PromiseTo::Wing(wing), false) => {
-                self.move_wing(id, *wing, -16 * w);
+                self.move_wing(id, *wing, part(-16 * w));
                 if !self.polity(id).regime.competitive() {
                     // Who cannot trust the ruler's word looks for another ruler.
-                    self.group_remember(id, MemoryTopic::Loyalty, -4 * w, days, &source);
+                    self.group_remember(id, MemoryTopic::Loyalty, part(-4 * w), days, &source);
                 } else if self.own_party(id).is_some() {
                     let x = self.own_party_mut(id);
-                    x.cohesion = (x.cohesion - 4 * w).max(0);
+                    x.cohesion = (x.cohesion - part(4 * w)).max(0);
                 }
-                self.group_remember(id, MemoryTopic::Legitimacy, -w, days, &source);
+                self.group_remember(id, MemoryTopic::Legitimacy, part(-w), days, &source);
             }
             (PromiseTo::Ally(ally), true) => {
                 self.shift_trust(ally, id, 6 * w);
@@ -553,6 +563,60 @@ impl World {
             format!("Promise broken. {audience} will not forget that you said you would {words}.")
         };
         self.event(id, true, text);
+    }
+    /// What a resignation does to the word of the one who leaves, for whoever weighs it. People
+    /// do not let somebody off who runs away, or who tries the same again.
+    pub(super) fn promises_left_behind(&self, id: &CountryId, excused: bool) -> Vec<String> {
+        let (home, abroad): (Vec<&Promise>, Vec<&Promise>) =
+            self.promises_of(id).into_iter().partition(|p| p.at_home());
+        let many = |n: usize, what: &str| match n {
+            1 => format!("Your open promise {what}"),
+            n => format!("Your {n} open promises {what}"),
+        };
+        let mut lines = vec![];
+        if !home.is_empty() {
+            let verb = if home.len() == 1 { "counts" } else { "count" };
+            let how = if excused { "half" } else { "in full" };
+            let what = format!("at home {verb} {how} for your successor");
+            lines.push(many(home.len(), &what));
+        }
+        if !abroad.is_empty() {
+            let bind = if abroad.len() == 1 { "binds" } else { "bind" };
+            let what = format!("to allies still {bind} the country in full");
+            lines.push(many(abroad.len(), &what));
+        }
+        if excused && self.resents_broken_word(id) {
+            lines.push("Half of the anger over broken promises leaves with you".into());
+        }
+        lines
+    }
+    fn resents_broken_word(&self, id: &CountryId) -> bool {
+        let today = self.day;
+        (self.polity(id).memories.iter()).any(|m| m.until > today && m.reason.starts_with(BROKEN))
+            || (self.nation(id).modifiers.iter())
+                .any(|m| m.until.is_none_or(|d| d > today) && m.source.starts_with(BROKEN))
+    }
+    /// The one who gave the word is gone. Allies dealt with the country and hold it to all of it.
+    pub(super) fn promises_half_forgotten(&mut self, id: &CountryId) {
+        let mut eased = vec![];
+        for p in &mut self.st_mut().promises {
+            if &p.by == id && p.at_home() && !p.inherited {
+                p.inherited = true;
+                if p.to == PromiseTo::Voters {
+                    eased.push(promise_source(&p.goal));
+                }
+            }
+        }
+        for m in &mut self.nation_mut(id).modifiers {
+            if m.source.starts_with(BROKEN) || eased.contains(&m.source) {
+                m.amount = half(m.amount);
+            }
+        }
+        for m in &mut self.polity_mut(id).memories {
+            if m.reason.starts_with(BROKEN) {
+                m.amount = half(m.amount);
+            }
+        }
     }
     pub(super) fn promises_validate(&self) -> Result<(), String> {
         let state = self.st();

@@ -127,6 +127,13 @@ and weaker ministers, who leave. The loyalty of the others moves halfway back to
 owes you, or holds against you, is forgotten. Governments abroad forget everything but
 [lasting deeds](#memory-of-deeds) by half.
 
+**Promises.** [Promises](politics.md#promises) given at home, to the people or to a wing, still bind the
+successor, but by half: keeping one earns half as much, breaking one costs half as much, and the good mood it
+brought is halved (all rounded up). Half of the anger over promises broken earlier leaves too. Allies dealt
+with the country, not with one person, so they hold it to its word in full. After a flight or a second
+resignation within four years nothing is forgiven, and every promise counts in full. This is the same in every
+country and system of rule (`promises.rs`).
+
 **Flight.** During a war or a crisis you lead, or with unrest at 60 or more, only a third of the relief is
 left, and it costs 8 prestige and 8 legitimacy for a year. A second resignation within four years also
 brings a third of the relief, and costs 6 legitimacy for a year. A leader who took over in play cannot
