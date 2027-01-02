@@ -46,7 +46,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Keep the American bonds", "Accept a low return and maintain good relations with Washington.")
                     .does(&[With("USA", 5), For(Income, 8, 1800), Mood(Of::Civic, -3)]),
             ]).echo(&[(Did("sau_volume"), "Rival producers remember your earlier increase in production and regard the kingdom as unpredictable.")]),
-    ]).driven(&[(Cheap(Good::Oil, 92), 12)]),
+    ]).tied(&["sau_1", "sau_high_price", "sau_full_taps"]).driven(&[(Cheap(Good::Oil, 92), 12)]),
     chain("sau_young", "Youth and Work in Saudi Arabia", Nation("SAU"), &[Over(G::Course, 1)], &[
         step("sofa", "Unemployed Graduates", "users",
             "About six million foreigners do most of the practical work in the kingdom. Many Saudi graduates are waiting for a post in the civil service, which has no vacancies. Families demand jobs for their children.",
@@ -78,7 +78,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Increase police patrols", "Punish street racing without offering an alternative.")
                     .does(&[Mood(Of::Security, 5), People(Folk::Students, -5)]),
             ]).echo(&[(Did("sau_wheel"), "The professor who asked for permission now drives to work herself.")]),
-    ]),
+    ]).tied(&["sau_local_jobs", "sau_scholars"]),
     chain("sau_water", "Water in the Desert", Nation("SAU"), &[], &[
         step("circle", "Wheat from Ancient Water", "grains",
             "Saudi farms grow wheat with groundwater that will not be replaced. The state pays five times the world price for the crop. A hydrologist warns that the reserves will run out.",
@@ -121,7 +121,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 (Did("sau_saved"), "The former wheat fields have returned to desert, and the water table has stopped falling."),
                 (Did("sau_wheat"), "The first wells in the north have run dry because of wheat farming."),
             ]),
-    ]),
+    ]).tied(&["sau_sea_water"]),
     chain("sau_guests", "The Pilgrimage to Mecca", Nation("SAU"), &[Over(G::Course, 1)], &[
         step("tents", "Safety on the Pilgrims' Bridge", "house",
             "About two million pilgrims gather in Mecca every year. An engineer warns that the bridge used by the crowds is dangerously narrow. He asks for a decision before the next pilgrimage.",
@@ -153,7 +153,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Move the balconies to a museum", "Allow construction and preserve some of the old work.")
                     .pay(0, 3).does(&[Now(Prestige, 1), For(Income, 10, 1500), Mood(Of::Faith, -4)]),
             ]),
-    ]),
+    ]).tied(&["summit_circuit"]),
     chain("sau_after", "Preparing for the End of Oil", Nation("SAU"), &[Over(G::Course, 10)], &[
         step("chart", "Declining Demand for Oil", "lightning",
             "The kingdom's oil reserves will last for about seventy years, but demand may fall much sooner. The planning ministry points to the spread of electric cars. It asks for a strategy for the economy.",
@@ -175,7 +175,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Postpone the tax", "Keep the public satisfied and accept a larger deficit.")
                     .does(&[Loyal(4), Now(Approval, 2), For(Income, -12, 1500)]),
             ]),
-    ]),
+    ]).tied(&["sau_beyond"]),
     // ---- Iran --------------------------------------------------------------------
     chain("irn_kiosk", "Press and Protest in Iran", Nation("IRN"), &[], &[
         step("queue", "The Reformist Newspapers", "newspaper",
@@ -208,7 +208,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Enforce stricter rules", "Please conservatives and provoke protest among women and the young.")
                     .does(&[Mood(Of::Faith, 7), Loyal(5), Mood(Of::Civic, -11), Mood(Of::Professionals, -7), Unrest(5)]),
             ]),
-    ]),
+    ]).tied(&["irn_spring", "irn_principles"]),
     chain("irn_petrol", "Iran's Oil and Gas", Nation("IRN"), &[], &[
         step("tanker", "Cheap Petrol", "drop",
             "Petrol in Iran is cheaper than bottled water. Consumption is high, smugglers sell it abroad, and the country has too few refineries to meet demand. The subsidy is a heavy burden on the budget.",
@@ -246,7 +246,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Invest in public works", "Build roads and wells, with a risk of corruption.")
                     .odds(50, Desk, &[(Did("irn_priced"), 8, "earlier payments were made fairly"), (Did("irn_selfmade"), 6, "experienced domestic engineers")], &[People(Folk::Farmers, 7), For(Income, 12, 1600)], &[Legit(-5), Mood(Of::Business, 3)]),
             ]).echo(&[(Did("irn_refined"), "The country now covers more of its petrol demand from its own refineries.")]),
-    ]),
+    ]).tied(&["irn_petrol", "irn_foreign_money"]),
     chain("irn_lake", "Water Shortage in Iran", Nation("IRN"), &[Over(G::Course, 2)], &[
         step("ship", "The Shrinking Salt Lake", "waves",
             "A large salt lake in the north-west is drying up. Dams and wells have diverted its water to orchards and sugar beet fields. Salt dust now harms the health of people in nearby villages.",
@@ -282,7 +282,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fund further research", "Support the geologist without limiting the use of water.")
                     .does(&[Mood(Of::Professionals, 3), Legit(-2)]),
             ]),
-    ]),
+    ]).tied(&["irn_lake"]),
     chain("irn_foundations", "Power and Business in Iran", Nation("IRN"), &[Over(G::Course, 3)], &[
         step("books", "The Religious Foundations", "vault",
             "After the revolution, confiscated property was given to charitable foundations. They now control about a fifth of the economy, pay no tax and publish no accounts. Tax inspectors were refused access.",
@@ -304,7 +304,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Divide the work", "Let the Guards build and civilian companies operate the lines.")
                     .pay(10, 4).does(&[Mood(Of::Security, 3), Now(Approval, 2), For(Income, 6, 1500), Mood(Of::Business, -3)]),
             ]),
-    ]),
+    ]).tied(&["civil_service", "irn_guards_state"]),
     chain("irn_lounge", "Talent and Isolation in Iran", Nation("IRN"), &[Over(G::Course, 8)], &[
         step("medal", "Graduates Leave the Country", "medal",
             "Many of Iran's best science students leave after they win international prizes. They seek better research and more freedom abroad. Universities ask what can persuade them to stay.",
@@ -326,7 +326,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Publish the message", "End the contact and win approval from hardliners.")
                     .does(&[Loyal(8), With("USA", -10), Mood(Of::Security, 5), Now(Tension, 2)]),
             ]),
-    ]),
+    ]).tied(&["irn_knowledge"]),
     // ---- South Africa ------------------------------------------------------------
     chain("zaf_clinic", "AIDS in South Africa", Nation("ZAF"), &[], &[
         step("nurse", "Treatment for HIV", "medic",
@@ -361,7 +361,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Accept a child's signature", "Remove one obstacle without increasing support.")
                     .does(&[Legit(2), People(Folk::Precarious, 2), Mood(Of::CivilService, -3)]),
             ]).echo(&[(Did("zaf_treated"), "A nurse near Durban reports that deaths are falling and more healthy children are being born.")]),
-    ]),
+    ]).tied(&["zaf_treat", "zaf_denial"]),
     chain("zaf_grid", "South Africa's Power Supply", Nation("ZAF"), &[], &[
         step("memo", "A Warning from the Power Company", "lightning",
             "Millions of homes have been connected to the grid since the end of apartheid, but no new power stations have been built. The state company warns that shortages will begin within a few years. The Treasury has not responded.",
@@ -393,7 +393,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fine the owner", "Protect the state monopoly against small competitors.")
                     .does(&[Now(Approval, -3), Mood(Of::Labour, 2)]),
             ]),
-    ]).driven(&[(Under(G::Energy, 115), 8)]),
+    ]).tied(&["energy_security", "zaf_big_coal"]).driven(&[(Under(G::Energy, 115), 8)]),
     chain("zaf_shaft", "Mining in South Africa", Nation("ZAF"), &[Over(G::Course, 1)], &[
         step("gold", "Work in the Deep Gold Mines", "mountains",
             "Gold is now mined at depths of up to four kilometres in extreme heat. Miners live in crowded hostels, and many suffer from lung disease. The companies want lower costs, while the union demands better safety.",
@@ -429,7 +429,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Export the raw metal", "Continue as before and leave processing to others.")
                     .does(&[Plant(Good::Metals, 1), For(Income, 6, 1200), Mood(Of::Labour, -4)]),
             ]).echo(&[(Did("zaf_shares"), "The new shareholders of the mines oppose any further reform.")]),
-    ]),
+    ]).tied(&["zaf_beneficiate", "zaf_1"]),
     chain("zaf_claim", "Land Reform in South Africa", Nation("ZAF"), &[Over(G::Course, 1)], &[
         step("deed", "A Claim to a Family Farm", "tractor",
             "A man claims a farm that was taken from his grandfather in 1937. The present owner was born there and also has valid papers. Thousands of similar claims are waiting for a decision.",
@@ -455,7 +455,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer no further help", "Save money and accept that many farms will fail.")
                     .does(&[Now(FoodCapacity, -3), People(Folk::Farmers, -6)]),
             ]),
-    ]),
+    ]).tied(&["zaf_land_talk", "zaf_land_now"]),
     chain("zaf_river", "Migration to South Africa", Nation("ZAF"), &[Over(G::Course, 7)], &[
         step("reeds", "Refugees from Zimbabwe", "people",
             "A crisis in Zimbabwe has driven about a million people across the Limpopo river. Some have skills that the country needs. Many South Africans fear more competition for jobs.",
@@ -477,5 +477,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Promise fewer foreigners", "Win some votes and encourage further hostility.")
                     .does(&[Votes(8), Region("africa", -7), Now(Prestige, -7), People(Folk::Minorities, -9)]),
             ]),
-    ]),
+    ]).tied(&["zaf_standby", "foreign_service"]),
 ];

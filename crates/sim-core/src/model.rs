@@ -721,6 +721,7 @@ impl World {
         world.open_old_wars(content);
         world.open_old_risings();
         world.live_with_old_wars();
+        world.open_first_situation(content);
         Ok(world)
     }
     pub fn player_country(&self) -> &Country {

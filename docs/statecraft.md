@@ -53,7 +53,8 @@ happen.
 - an offer to visit or to raise an embassy;
 - a trade agreement or a treaty of small articles with a government whose economy is under a quarter of yours;
 - a non-aggression pact with a government you have no dispute with;
-- embassy matters, traffic accidents, bugged rooms, and crowds in smaller countries;
+- embassy matters, traffic accidents, bugged rooms, and crowds in smaller countries, unless the affair
+  has [come back](#embassies);
 - a loan under 0.2% of your output;
 - a vote that is [settled](organisations.md#charter), or that passes unless you stop it. If it punishes
   a country, or is about one you are at odds with, it still stops the clock;
@@ -133,6 +134,22 @@ capital every 540 days.
 crowd at the gate, a car accident, microphones, a citizen in prison, a quiet word. Every
 answer shows its price, odds and results. One is always free, and applies after 30 days if
 you do nothing.
+
+Each kind is told in several versions, 116 in all. A version belongs to one side of the matter
+and may ask for a part of the world, or for warm or cold relations: rickshaws in southern Asia, a
+hunting party in the north, a friendly ministry that listens. Those written for the place or
+the relationship come up more often. None is told twice within 12 years, and a kind with
+nothing new to tell stays away until then; only an exposed spy is still reported, in one plain
+sentence. The seed of the campaign decides which versions you meet.
+
+**Small matters can grow.** An answer that gives no ground says so, with the chance that the
+other government is as stubborn: 45%, more if they dislike you and less if they like you
+(15–85%). If it is, the matter comes back after 40 to 100 days as a second card that tells how
+it began. There you can settle it, give way, or stand firm. If they stand firm too, it becomes
+a **crisis**: they or you demand a public apology, a prisoner's release or the return of a
+dissident, and the crisis shows its small beginning until it ends. With an ally, or where a
+truce or a pact forbids a crisis, it costs 12 opinion instead. A card that nobody answers never
+grows. Only incidents on your desk do this; those between other governments stay simple.
 
 **Regional embassies** are large houses in smaller states, as many as your country has
 envoys at the start. One needs a 10% share and costs 0.01% of GDP a year and 0.01 influence

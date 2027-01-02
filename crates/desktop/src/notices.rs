@@ -185,12 +185,15 @@ struct Line {
     text: String,
     day: CampaignDay,
     target: Option<AlertTarget>,
+    /// The page that is new.
+    page: Option<Tab>,
     /// Screen time the line is gone; counted from when it first appears.
     until: f64,
 }
 /// What a click on the stack asks for.
 pub enum Opened {
     Page(AlertTarget),
+    Tab(Tab),
     Chronicle,
 }
 #[derive(Default)]
@@ -235,12 +238,23 @@ impl Stack {
                 text,
                 day: event.day,
                 target,
+                page: None,
                 until: now + SECONDS,
             });
         }
         let extra = self.lines.len().saturating_sub(LINES);
         self.lines.drain(..extra);
         self.dropped += extra;
+    }
+    /// A line about the interface itself, which leads to a page.
+    pub fn tell(&mut self, text: String, day: CampaignDay, page: Tab, now: f64) {
+        self.lines.push(Line {
+            text,
+            day,
+            target: None,
+            page: Some(page),
+            until: now + SECONDS,
+        });
     }
     fn fade(&mut self, now: f64) {
         self.lines.retain(|l| l.until > now);
@@ -305,9 +319,9 @@ impl Stack {
                 theme::glass(ui.painter(), rect, 0.0);
                 let body = ui
                     .interact(rect, Id::unique(("notice", i)), Sense::click())
-                    .on_hover_text(match line.target {
-                        Some(_) => "Open the page this belongs to",
-                        None => "Open the chronicle",
+                    .on_hover_text(match (&line.target, line.page) {
+                        (Some(_), _) | (_, Some(_)) => "Open the page this belongs to",
+                        _ => "Open the chronicle",
                     });
                 held |= ui.rect_contains_pointer(rect);
                 let ink = if body.hovered() {
@@ -318,7 +332,10 @@ impl Stack {
                 ui.painter().text(
                     rect.left_top() + Vec2::new(21.0, 22.0),
                     Align2::CENTER_CENTER,
-                    theme::icon(sign(line.target.as_ref(), &line.text)),
+                    theme::icon(match line.page {
+                        Some(tab) => shell::tab_icon(tab),
+                        None => sign(line.target.as_ref(), &line.text),
+                    }),
                     theme::icon_font(20.0),
                     theme::BRASS,
                 );
@@ -349,9 +366,10 @@ impl Stack {
                     closed = Some(i);
                 } else if body.clicked() {
                     closed = Some(i);
-                    opened = Some(match line.target.clone() {
-                        Some(target) => Opened::Page(target),
-                        None => Opened::Chronicle,
+                    opened = Some(match (line.target.clone(), line.page) {
+                        (Some(target), _) => Opened::Page(target),
+                        (_, Some(tab)) => Opened::Tab(tab),
+                        _ => Opened::Chronicle,
                     });
                 }
             });
@@ -395,6 +413,7 @@ impl GameApp {
         area.min.y += 160.0;
         match self.shell.notices.show(ctx, area) {
             Some(Opened::Page(target)) => self.open_alert(ctx, target),
+            Some(Opened::Tab(tab)) => self.tab = tab,
             Some(Opened::Chronicle) => {
                 self.tab = Tab::Chronicle;
                 self.shell.reset_scroll = true;

@@ -918,7 +918,7 @@ impl World {
                     format!("{me} calls in your ambassador to complain."),
                 );
             }
-            E::Settle { trouble, option } => self.settle_trouble(content, *trouble, *option),
+            E::Settle { trouble, option } => self.settle_trouble(content, *trouble, *option, true),
             E::OpenRegional { state } => {
                 self.embassy_pay(id, quote);
                 let list = &mut self.em_mut().regional;

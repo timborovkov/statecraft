@@ -62,7 +62,10 @@ impl World {
         // battle.
         let slow = front.terrain == Terrain::Jungle && front.kind == FrontKind::Land;
         let gain = if slow {
-            gain.signum() * ((gain.abs() + self.roll(&format!("track:{front_id}"), 3)) / 3)
+            let tracks = (gain.abs() + self.roll(&format!("track:{front_id}"), 3)) / 3;
+            // An army that falls back leaves some ground here too.
+            let least = i32::from(gain != 0 && orders.contains(&FrontOrder::FallBack));
+            gain.signum() * tracks.max(least)
         } else {
             gain
         };

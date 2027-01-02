@@ -83,12 +83,12 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 14 | A | Link events into storylines: a cause in the campaign, two or three turns, a climax, an aftermath | A player can retell what happened and why |
+| 14 | A | Link events into storylines: a cause in the campaign, two or three turns, a climax, an aftermath | A player can retell what happened and why. **Built** as [storylines](stories.md#storylines), which a policy or a lasting situation sets off in every country. Whether players do retell them is for a playtest |
 | 15 | A | Pick events by relevance: neighbours, allies, rivals, trade partners, own laws and earlier choices first | Britain hears from Paris, Washington and Dublin before Haiti. **Built** by [closeness](statecraft.md#your-desk): a sum of named ties decides who writes |
 | 16 | A | No card without a reason in its text: who is angry, about what, since when | Every card answers "why now?". **Built:** every letter, incident, vote, story and occasion has a [Why now](statecraft.md#your-desk), and every story opens with who is angry or pressing, about what, and since when. Disasters and epidemics have one too: when it struck, and why the clock stops or runs on |
-| 17 | B | Many more embassy incidents, in versions by region and relationship, and none twice within some years | Two campaigns do not share a cyclist |
+| 17 | B | Many more embassy incidents, in versions by region and relationship, and none twice within some years | Two campaigns do not share a cyclist. **Built** as 116 [versions](statecraft.md#embassies), none told twice within 12 years. Two campaigns can still meet the same one by chance |
 | 18 | B | Fewer cards, larger weight. Small treaties and routine votes go to a tray or to a minister with standing instructions | The clock stops only for something worth stopping for. **Built** as a [tray](statecraft.md#your-desk) with one alert. You can also leave [small matters](statecraft.md#your-desk) to the foreign minister |
-| 19 | B | Small matters may grow: a jailed photographer can become a crisis if both sides stay stubborn | Some crises have a small, remembered beginning |
+| 19 | B | Small matters may grow: a jailed photographer can become a crisis if both sides stay stubborn | Some crises have a small, remembered beginning. **Built:** an incident can [come back](statecraft.md#embassies) and become a crisis that remembers how it began |
 
 ### A world that plays back
 

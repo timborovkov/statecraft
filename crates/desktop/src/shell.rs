@@ -45,6 +45,8 @@ pub struct Shell {
     /// Speed restored when the clock is resumed.
     pub resume: u32,
     pub outliner: bool,
+    /// Pages that joined the rail and were not opened yet.
+    pub fresh_pages: Vec<Tab>,
     /// Height of the nation card for a new campaign, from last frame.
     pub card_height: f32,
     /// What the player typed to find a country for a new campaign.
@@ -100,6 +102,7 @@ impl Default for Shell {
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,
+            fresh_pages: vec![],
             card_height: 560.0,
             find: String::new(),
             marks: Vec::new(),
@@ -301,7 +304,7 @@ pub fn tab_title(tab: Tab) -> &'static str {
         Tab::Inspector => "Developer inspector",
     }
 }
-fn tab_icon(tab: Tab) -> &'static str {
+pub(crate) fn tab_icon(tab: Tab) -> &'static str {
     match tab {
         Tab::Overview => "map",
         Tab::Country => "house",
@@ -420,6 +423,9 @@ impl Shell {
         self.council = Default::default();
         self.minor = None;
         self.announced.clear();
+        // Yesterday's warnings must not bring pages to another country.
+        self.marks.clear();
+        self.fresh_pages.clear();
         self.notices = Default::default();
         self.ranking.clear();
         self.ranking_key = Default::default();
@@ -1085,7 +1091,7 @@ impl GameApp {
             tab => tab,
         }
     }
-    /// The other page of a pair.
+    /// The other page of a pair, once it has joined.
     fn paired_tab(&self, tab: Tab) -> Option<Tab> {
         let other = match tab {
             Tab::Treasury => Tab::Finance,
@@ -1094,7 +1100,7 @@ impl GameApp {
             Tab::Politics => Tab::Factions,
             _ => return None,
         };
-        (self.world.is_some() && self.tab_offered(other)).then_some(other)
+        (self.world.is_some() && self.tab_offered(other) && self.page_shown(other)).then_some(other)
     }
     /// The key as printed in tooltips; nothing if the player uses it for something else.
     fn tab_letter(&self, tab: Tab) -> Option<egui::Key> {
@@ -1162,16 +1168,19 @@ impl GameApp {
         if self.world.is_none() {
             return;
         }
+        self.keep_pages(ctx);
+        let more = !self.pages_to_come().is_empty();
         let areas: Vec<(&str, Color32, Vec<Tab>)> = AREAS
             .iter()
             .map(|(name, color, tabs)| {
-                let tabs = (tabs.iter().copied())
-                    .filter(|tab| self.tab_offered(*tab) && self.rail_tab(*tab) == *tab);
+                let tabs = (tabs.iter().copied()).filter(|tab| {
+                    self.tab_offered(*tab) && self.rail_tab(*tab) == *tab && self.page_shown(*tab)
+                });
                 (*name, *color, tabs.collect())
             })
             .filter(|(_, _, tabs): &(_, _, Vec<_>)| !tabs.is_empty())
             .collect();
-        let rows: usize = areas.iter().map(|a| a.2.len()).sum();
+        let rows = areas.iter().map(|a| a.2.len()).sum::<usize>() + usize::from(more);
         let named = self.rail_names(ctx);
         let area = self.free_rect(ctx);
         let rect = Rect::from_min_size(area.min, vec2(self.rail_width(ctx), area.height()));
@@ -1241,6 +1250,9 @@ impl GameApp {
                         }
                     }
                 }
+                if more {
+                    self.more_row(ui, row, named);
+                }
             });
             let switch = Rect::from_min_max(
                 pos2(rect.left(), rect.bottom() - foot),
@@ -1277,6 +1289,45 @@ impl GameApp {
                 self.preferences.keep(self.audio.started());
             }
         });
+    }
+    /// The way to pages that are not on the rail yet.
+    fn more_row(&mut self, ui: &mut egui::Ui, height: f32, named: bool) {
+        let (rect, response) =
+            ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
+        let label = "More pages";
+        response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+        let ink = if response.hovered() || response.has_focus() {
+            BRASS_BRIGHT
+        } else {
+            MUTED
+        };
+        let p = ui.painter();
+        let at = pos2(rect.left() + (RAIL - 3.0) / 2.0 + 1.0, rect.center().y);
+        let size = (height * 0.58).clamp(13.0, 20.0);
+        p.text(
+            at,
+            Align2::CENTER_CENTER,
+            theme::icon("dots_three_outline"),
+            theme::icon_font(size),
+            ink,
+        );
+        if named {
+            p.text(
+                pos2(rect.left() + RAIL - 4.0, rect.center().y),
+                Align2::LEFT_CENTER,
+                label,
+                theme::bold((height * 0.5).clamp(11.5, 13.5)),
+                ink,
+            );
+        }
+        let response = response
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text(label);
+        egui::Popup::menu(&response)
+            .align(egui::RectAlign::RIGHT_END)
+            .gap(6.0)
+            .frame(theme::window_frame().inner_margin(10))
+            .show(|ui| self.more_pages(ui));
     }
     fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, height: f32, named: bool) -> bool {
         let (rect, response) =
@@ -1338,9 +1389,11 @@ impl GameApp {
                 PARCHMENT.lerp_to_gamma(BRASS_BRIGHT, lit),
             );
         }
-        // A pennant marks a ministry that needs an answer.
+        // A pennant marks a ministry that needs an answer, or one that is new.
         let marks = (self.shell.marks.iter()).filter(|(t, _)| self.rail_tab(*t) == tab);
-        if let Some((_, color)) = marks.max_by_key(|(_, color)| *color == BAD) {
+        let warned = marks.max_by_key(|(_, color)| *color == BAD);
+        let new = (self.shell.fresh_pages.iter()).any(|t| self.rail_tab(*t) == tab);
+        if let Some(color) = warned.map(|(_, c)| c).or(new.then_some(&BRASS_BRIGHT)) {
             let tip = pos2(at.x + 13.0, at.y - size * 0.5);
             p.add(Shape::convex_polygon(
                 vec![
@@ -1969,6 +2022,9 @@ mod tests {
     #[test]
     fn a_pair_of_pages_shares_a_row_and_each_leads_to_the_other() {
         let (mut app, ctx) = desk("BRA", Tab::Treasury);
+        // The second page of a pair is offered once it has joined.
+        assert!(app.paired_tab(Tab::Factions).is_none());
+        app.guidance.saved.pages.all = true;
         click(&mut app, &ctx, WIDE, "Public finance");
         assert!(app.tab == Tab::Finance);
         click(&mut app, &ctx, WIDE, "Politics");

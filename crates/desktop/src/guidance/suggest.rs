@@ -5,17 +5,33 @@ use sim_core::{FocusOrder, FocusStatus, NationalFocus, Pact, TECHS, Tech};
 fn quoted(content: &Content, world: &World, action: &StrategyAction) -> bool {
     world.strategy_quote(content, &world.player, action).is_ok()
 }
-/// A focus that can start today: at the root of the plan, quick, and closing no other road.
+/// The focus that solves the first problem of the campaign, while it is not finished.
+pub fn goal(content: &Content, world: &World) -> Option<&'static NationalFocus> {
+    let goal = world.first_goal(content)?;
+    let path = world.focus_path(content, &world.player, goal);
+    path.last()?;
+    sim_core::focus_plan(&world.player)?.focus(goal)
+}
+/// A focus that can start today: on the way out of the first problem, or else at the root
+/// of the plan, quick, and closing no other road.
 pub fn focus(content: &Content, world: &World) -> Option<&'static NationalFocus> {
     let me = &world.player;
     let plan = sim_core::focus_plan(me)?;
+    let ready = |id: &str| {
+        world.focus_status(content, me, id) == FocusStatus::Open
+            && quoted(content, world, &begin(id))
+    };
+    let first = goal(content, world).and_then(|goal| {
+        let path = world.focus_path(content, me, goal.id);
+        path.into_iter().find(|id| ready(id))
+    });
+    if let Some(first) = first {
+        return plan.focus(first);
+    }
     plan.focuses
         .iter()
         .filter(|f| !f.is_mission() && plan.rivals(f.id).is_empty())
-        .filter(|f| {
-            world.focus_status(content, me, f.id) == FocusStatus::Open
-                && quoted(content, world, &begin(f.id))
-        })
+        .filter(|f| ready(f.id))
         .min_by_key(|f| (plan.depth(f.id), f.days, f.id))
 }
 /// The order that starts a focus.

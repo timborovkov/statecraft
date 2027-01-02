@@ -319,7 +319,7 @@ pub fn with_articles(text: &str) -> String {
         // A heading such as "United States: ..." keeps its bare name.
         if !article.ends_with("the ") && !article.ends_with('"') && !after.starts_with(':') {
             let opens = out.is_empty()
-                || [". ", "? ", "! ", "World news: "]
+                || [". ", "? ", "! ", "\n", "World news: "]
                     .iter()
                     .any(|p| out.ends_with(p));
             out.push_str(if opens { "The " } else { "the " });

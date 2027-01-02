@@ -407,7 +407,7 @@ impl GameApp {
             self.shell.front = Front::Country;
             self.shell.find.clear();
             self.shell.listed = None;
-            self.choose_nation(self.selected.clone());
+            self.choose_country(self.selected.clone());
         }
         if entry(ui, "folder", "Load campaign", true, Plain) {
             self.shell.browse_saves = true;
@@ -482,6 +482,15 @@ impl GameApp {
         );
     }
 
+    pub(crate) fn choose_country(&mut self, id: CountryId) {
+        if let Some(c) = self.content.country(&id) {
+            // Aim left of the country so the card does not cover it.
+            self.map
+                .focus(c.longitude as f32 + 10.0, c.latitude as f32, 2.6);
+        }
+        self.selected = id;
+        self.map.select_country(&self.selected);
+    }
     /// A field to search and the countries below it, the largest economies first.
     fn country_list(&mut self, ui: &mut egui::Ui, foot: f32) {
         let mut countries: Vec<_> = self
@@ -511,6 +520,10 @@ impl GameApp {
                 .find(|(_, name, _)| name.to_lowercase() == wanted)
                 .or(countries.first())
                 .map(|(id, ..)| id.clone());
+        }
+        if wanted.is_empty() {
+            let room = foot - ui.next_widget_position().y - ROW * 6.0;
+            picked = picked.or(self.first_choices(ui, room));
         }
         let height = (foot - ui.next_widget_position().y).max(ROW * 2.0);
         ui.allocate_ui(Vec2::new(ui.available_width(), height), |ui| {
@@ -543,18 +556,8 @@ impl GameApp {
             });
         });
         if let Some(id) = picked {
-            self.choose_nation(id);
+            self.choose_country(id);
         }
-    }
-
-    fn choose_nation(&mut self, id: CountryId) {
-        if let Some(c) = self.content.country(&id) {
-            // Aim left of the country so the card does not cover it.
-            self.map
-                .focus(c.longitude as f32 + 10.0, c.latitude as f32, 2.6);
-        }
-        self.selected = id;
-        self.map.select_country(&self.selected);
     }
 
     fn nation_card(&mut self, ctx: &egui::Context) {

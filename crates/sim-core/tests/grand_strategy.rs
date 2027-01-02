@@ -778,8 +778,7 @@ fn five_unattended_years_stay_lively_and_stable() {
                     let content = Content::grand_strategy_bundled().unwrap();
                     let mut world = World::new(&content, id(player), seed).unwrap();
                     let opening = world.strategy.clone().unwrap();
-                    let mut popularity: std::collections::BTreeMap<_, Vec<i32>> =
-                        Default::default();
+                    let mut moods = std::collections::BTreeMap::<CountryId, Vec<i64>>::new();
                     for _ in 0..20 {
                         advance(&mut world, &content, 90);
                         validate(&world, &content);
@@ -792,12 +791,20 @@ fn five_unattended_years_stay_lively_and_stable() {
                         );
                         assert_eq!(unpaid, 0, "{player} leaves bills unpaid");
                         for (id, c) in &world.countries {
-                            popularity.entry(id.clone()).or_default().push(c.approval);
+                            moods.entry(id.clone()).or_default().push(c.approval.into());
                         }
                         let s = world.strategy.as_ref().unwrap();
                         assert!(s.decisions.len() <= 2);
+                        // No clock ends a war, but one that has gone on for three years is
+                        // undecided, and somebody in it still has the strength to go on.
                         for w in &s.wars {
-                            assert!(world.day.units() - w.started.units() <= 1100);
+                            let old = world.day.units() - w.started.units() > 1100;
+                            let spent = |id| s.nations[id].exhaustion >= 85;
+                            assert!(
+                                !old || w.score.abs() < 85
+                                    && !(spent(&w.attacker) && spent(&w.defender)),
+                                "{w:?}"
+                            );
                         }
                     }
                     let s = world.strategy.as_ref().unwrap();
@@ -840,10 +847,15 @@ fn five_unattended_years_stay_lively_and_stable() {
                         );
                         // Nobody hoards: money, goodwill and popularity all have a pull.
                         assert!(c.available_cash().0 < gdp / 4, "{id:?} hoards cash");
-                        // Popularity over the last year: one happy month is no hoard.
-                        let year = &popularity[id][16..];
-                        let level = year.iter().sum::<i32>() / 4;
-                        assert!((35..=75).contains(&level), "{id:?} {year:?}");
+                        // An election can lift it for some weeks and a crisis can sink it for
+                        // some months. Nobody stays there, so the last two years count.
+                        let late = &moods[id][12..];
+                        let usual = late.iter().sum::<i64>() / 8;
+                        assert!((35..=75).contains(&usual), "{id:?} {late:?}");
+                        assert!(
+                            late.iter().all(|a| (15..=85).contains(a)),
+                            "{id:?} {late:?}"
+                        );
                         let n = &s.nations[id];
                         assert!(n.influence < 360 * 100, "{id:?} hoards influence");
                         if id != &world.player {
@@ -1071,6 +1083,10 @@ fn names_take_their_article_inside_a_sentence() {
         ("In the United States.", "In the United States."),
         ("United States: a trial.", "United States: a trial."),
         ("Nothing to add.", "Nothing to add."),
+        (
+            "A calm start.\n\nDR Congo has been at war since 1998.",
+            "A calm start.\n\nThe DR Congo has been at war since 1998.",
+        ),
     ] {
         assert_eq!(with_articles(raw), said);
     }
