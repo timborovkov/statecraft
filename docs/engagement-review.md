@@ -129,10 +129,10 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 
 | # | Priority | Change | Done when |
 |---|---|---|---|
-| 40 | A | A first situation for each larger country on day one, built from its real position in January 2000, with a decision in the first minutes | The first card is about your country |
-| 41 | A | A shorter tour that teaches while solving that first problem, one page when it is first needed. Today it has 13 steps, and the clock starts only at the ninth | A newcomer makes a meaningful decision within five minutes |
-| 42 | B | Hide systems until they matter: no nuclear page for Kenya, no bond market on day one unless debt is the problem | Few pages at the start, more as the campaign grows |
-| 43 | B | "Good first countries" with a sentence on what kind of game each one gives | The choice of country is a choice of story |
+| 40 | A | A first situation for each larger country on day one, built from its real position in January 2000, with a decision in the first minutes | The first card is about your country. **Built** for every playable country, not only the larger ones, as [first situations](stories.md#first-situations) |
+| 41 | A | A shorter tour that teaches while solving that first problem, one page when it is first needed. Today it has 13 steps, and the clock starts only at the ninth | A newcomer makes a meaningful decision within five minutes. **Built** as a [tour](grand-strategy.md#finding-your-way) that leads through the first problem of the country to the clock; notes explain the rest when it is first needed. How long a newcomer takes is not measured |
+| 42 | B | Hide systems until they matter: no nuclear page for Kenya, no bond market on day one unless debt is the problem | Few pages at the start, more as the campaign grows. **Built:** nine [pages](grand-strategy.md#finding-your-way) join within six months, or at once when the world gives them something to do |
+| 43 | B | "Good first countries" with a sentence on what kind of game each one gives | The choice of country is a choice of story. **Built:** the page for a new campaign names [six good starts](grand-strategy.md#finding-your-way), found by a rule and not by a list, each with the kind of game it gives |
 
 ### War and crises
 
