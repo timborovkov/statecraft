@@ -39,7 +39,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Delay the decision", "Hold both posts for now and leave officials unsure of who is in charge.")
                     .does(&[Now(Administration, -2), Now(EliteSupport, 3), Legit(-1)]),
             ]).echo(&[(Did("pak_old_oath"), "The judges who kept the old oath are respected throughout the legal profession.")]),
-    ]),
+    ]).tied(&["pak_elections", "pak_uniform"]),
     chain("pak_glacier", "The Kashmir Dispute", Nation("PAK"), &[], &[
         step("glacier", "The Siachen Glacier", "flag",
             "Indian and Pakistani troops have faced each other on a glacier in the high mountains since 1984. More soldiers die from cold and avalanches than from fighting. Officers on the spot ask whether their presence there is still worth the cost.",
@@ -71,7 +71,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Exclude spectators", "The match is safe, but the opportunity is lost.")
                     .does(&[Mood(Of::Security, 4), Now(Approval, -5), With("IND", -5)]),
             ]),
-    ]),
+    ]).tied(&["pak_bus", "pak_line"]),
     chain("pak_bakery", "Army Business and Land", Nation("PAK"), &[Over(G::Course, 1)], &[
         step("cornflakes", "Companies Run by the Army", "package",
             "Foundations linked to the army own cement works, banks, farms and food factories. An audit shows that they pay little tax and win most public contracts. Private firms demand equal treatment.",
@@ -103,7 +103,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Resettle the villages", "Move families inland and leave the water shares unchanged.")
                     .does(&[Now(Cash, -5), Unrest(4), People(Folk::Minorities, -5), Legit(-2)]),
             ]).echo(&[(Did("pak_lawns"), "The new army housing estates use a large share of the local water."), (Did("pak_tax"), "The army's companies have begun to publish their tax payments.")]),
-    ]),
+    ]).tied(&["pak_barracks", "pak_land"]),
     chain("pak_channels", "Media, Power and Schools", Nation("PAK"), &[Over(G::Course, 8)], &[
         step("anchor", "Private Television Channels", "megaphone",
             "About sixty private television channels now compete for viewers. During a live programme, a presenter asked a general how he had paid for his house. Officers demand action against the channel, while the public wants an answer.",
@@ -137,5 +137,5 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer lessons at home", "Avoid conflict with conservatives, while the schools empty.")
                     .does(&[Mood(Of::Faith, 5), Legit(-6), People(Folk::Students, -8), Mood(Of::Civic, -7)]),
             ]).echo(&[(Did("pak_dark"), "The banned presenter has reported on the reopened schools.")]),
-    ]).again(20),
+    ]).tied(&["open_government", "pak_ghost_schools"]).again(20),
 ];

@@ -61,7 +61,8 @@ Every card says why it has come now: the ambition or loyalty behind it, and for 
 the country that it fits.
 
 The cabinet and the [stories](stories.md) share one desk with room for four cards a year. In a year without
-trouble the last place is kept for the cabinet until it has brought something. A plan or a
+trouble the last place is kept for the cabinet until it has brought something. Only a
+[storyline](stories.md#storylines) that has begun may use it, because its chapters keep a pace of their own. A plan or a
 quarrel waits for its turn. Who leaks or leaves does not: with a full desk it simply happens.
 
 No card comes back within five years. When a second minister leaves the same post, or the cabinet

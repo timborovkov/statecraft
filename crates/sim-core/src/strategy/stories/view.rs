@@ -1,5 +1,4 @@
 //! What a decision card says: the same card for the pack's events and for stories.
-use super::super::views::name;
 pub use super::effects::StoryTag;
 pub(in crate::strategy) use super::estimate::spoken;
 pub use super::estimate::{StoryEstimate, chance_word};
@@ -34,6 +33,10 @@ pub struct StoryCard {
     pub icon: String,
     pub text: String,
     pub options: Vec<StoryOption>,
+    /// Where a storyline stands; none for other cards.
+    pub act: Option<StoryAct>,
+    /// What led here, from the cause to the last answer.
+    pub so_far: Vec<StoryMoment>,
 }
 impl StoryOption {
     /// One paragraph for text interfaces: price, effects, chance and reasons.
@@ -80,6 +83,8 @@ impl World {
             caption: String::new(),
             icon: event.icon.clone(),
             text,
+            act: None,
+            so_far: vec![],
             options: options
                 .map(|(index, o)| StoryOption {
                     index,
@@ -117,20 +122,25 @@ impl World {
         }
         let silent = step.silence(rule);
         let chapter = run.map_or(0, |r| r.chapter);
+        let name = self.story_words(content, id, run, chain.title);
         StoryCard {
             title: self.story_words(content, id, run, step.title),
-            caption: if chapter == 0 {
-                chain.title.into()
+            caption: if chapter == 0 || step.act.is_some() {
+                name
             } else {
-                format!("{}, part {}", chain.title, chapter + 1)
+                format!("{name}, part {}", chapter + 1)
             },
             icon: step.icon.into(),
             text,
+            act: step.act,
+            so_far: run.map_or(vec![], |r| {
+                self.story_moments(content, id, chain, &r.source(), &r.told)
+            }),
             options: (step.choices.iter().enumerate())
                 .filter(|(_, c)| c.rule & rule != 0)
                 .map(|(index, c)| StoryOption {
                     index,
-                    label: c.label.into(),
+                    label: self.story_words(content, id, run, c.label),
                     text: self.story_words(content, id, run, c.text),
                     tags: (self.story_tags(content, id, c).into_iter())
                         .chain(self.bubble_tag(chain.id, step.id, index))
@@ -142,7 +152,7 @@ impl World {
                 .collect(),
         }
     }
-    fn story_words(
+    pub(super) fn story_words(
         &self,
         content: &Content,
         id: &CountryId,
@@ -162,11 +172,10 @@ impl World {
                     _ => r,
                 },
             );
-        with_articles(
-            &text
-                .replace("{place}", &place)
-                .replace("{country}", &name(content, id)),
-        )
+        let text = text
+            .replace("{scene}", openings::scene_of(id))
+            .replace("{place}", &place);
+        self.cast_words(content, id, run.and_then(|r| r.cast.as_ref()), &text)
     }
     /// Price first, then everything that is certain.
     fn story_tags(&self, content: &Content, id: &CountryId, c: &Choice) -> Vec<StoryTag> {
@@ -174,7 +183,8 @@ impl World {
         if c.influence != 0 {
             tags.push(self.plain_tag(content, id, EffectKind::Influence, -c.influence));
         }
-        if c.cash != 0 {
+        // In a very small economy a price can come to nothing.
+        if self.bps(content, id, c.cash) != 0 {
             tags.push(self.plain_tag(content, id, EffectKind::Cash, -c.cash));
         }
         tags.extend(self.fx_tags(content, id, c.sure));
@@ -231,15 +241,18 @@ impl World {
         let state = self.st();
         let p = self.polity_of(id);
         let marks = |m: &str| self.ledger(id).is_some_and(|l| l.marks.contains_key(m));
-        let other = |code: &str| CountryId(code.into());
+        let feels = |code: &'static str| {
+            let who = self.story_who(id, code)?;
+            Some(state.opinion(id, &CountryId(who.into())))
+        };
         let heat = |at: FlashpointId| state.statecraft.flashpoint(at).map_or(0, |f| f.heat);
         let price = |g: Good| state.industry.prices[g.index()] / 100;
         match fact {
             If::Did(m) => marks(m),
             If::Over(g, v) => self.story_gauge(content, id, g) >= v,
             If::Under(g, v) => self.story_gauge(content, id, g) < v,
-            If::Likes(c, v) => state.opinion(id, &other(c)) >= v,
-            If::Dislikes(c, v) => state.opinion(id, &other(c)) <= -v,
+            If::Likes(c, v) => feels(c).is_some_and(|o| o >= v),
+            If::Dislikes(c, v) => feels(c).is_some_and(|o| o <= -v),
             If::Hot(at, v) => heat(at) >= v,
             If::Cool(at, v) => heat(at) < v,
             If::Dear(g, v) => price(g) >= v,
@@ -252,6 +265,17 @@ impl World {
             If::Lives(law) => p.statutes().any(|s| s == law),
             If::Opening => self.overhaul_direction(id) > 0,
             If::Closing => self.overhaul_direction(id) < 0,
+            If::Alone => (content.strategy.as_ref())
+                .and_then(|r| r.nation(id))
+                .is_some_and(|n| n.neighbours.is_empty()),
+            If::Bound => self.bound_since(id).is_some(),
+            If::Shaken => self.shaken_on(id).is_some(),
+            If::ColdBorder(v) => (content.strategy.as_ref())
+                .and_then(|r| r.nation(id))
+                .is_some_and(|n| {
+                    let known = |c: &&CountryId| self.countries.contains_key(*c);
+                    (n.neighbours.iter().filter(known)).any(|c| state.opinion(id, c) <= -v)
+                }),
             If::Throne => self.crown(id).is_some(),
             If::Among(codes) => codes.contains(&id.0.as_str()),
             If::RainFed => self.rain_fed(&id.0),
@@ -315,7 +339,24 @@ impl World {
                 let large = |(_, n): &&(PeopleId, i64)| n * 20 >= summary.people;
                 summary.peoples.iter().filter(large).count() as i32
             }
+            Gauge::Tongues => {
+                let summary = self.population_of(&id.0);
+                let mut speakers = BTreeMap::new();
+                for (people, n) in &summary.peoples {
+                    *speakers.entry(&people.profile().tongue).or_insert(0) += n;
+                }
+                speakers
+                    .values()
+                    .filter(|n| *n * 20 >= summary.people)
+                    .count() as i32
+            }
             Gauge::Navy => n.navy,
+            Gauge::Prices => self.purse(id).inflation / 100,
+            Gauge::Vote => {
+                let votes = self.elections_of(id).into_iter().flat_map(|e| &e.calendar);
+                let next = votes.map(|v| v.day.units().saturating_sub(self.day.units()));
+                next.min().map_or(i32::MAX, |days| days as i32)
+            }
             Gauge::Science => state.industry.nations[id].research.known().count() as i32,
         }
     }

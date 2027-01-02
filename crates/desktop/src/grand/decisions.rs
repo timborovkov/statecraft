@@ -134,6 +134,43 @@ pub fn close_empty_tray(ctx: &egui::Context, content: &Content, world: &World) {
         ctx.data_mut(|d| d.insert_temp(tray_flag(), false));
     }
 }
+/// One standing instruction to the foreign minister, with a box to give it or take it back.
+pub(super) fn instruction(ui: &mut Ui, world: &World, errand: Errand) -> Option<Outcome> {
+    let mut on = world.delegated(errand);
+    let text = RichText::new(errand.label())
+        .font(body(13.5))
+        .color(PARCHMENT);
+    let ticked = ui.scope(|ui| {
+        // An empty box needs a frame to be seen on the dark paper.
+        ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::new(1.0_f32, MUTED);
+        ui.checkbox(&mut on, text).on_hover_text(errand.rule())
+    });
+    (ticked.inner.changed()).then_some(Outcome::Order(StrategyAction::Statecraft(
+        StatecraftOrder::Instruct { errand, on },
+    )))
+}
+/// Offers on a small paper to leave every matter of its kind to the foreign minister. The
+/// paper then leaves the desk; the minister answers it the next day.
+fn leave_to_minister(
+    ui: &mut Ui,
+    world: &World,
+    errand: Option<Errand>,
+    id: u64,
+) -> Option<Outcome> {
+    let errand = errand?;
+    let given = ui.horizontal_wrapped(|ui| {
+        ui.label(
+            RichText::new("Leave these to the foreign minister:")
+                .font(body(13.5))
+                .color(MUTED),
+        );
+        instruction(ui, world, errand)
+    });
+    if given.inner.is_some() && !world.delegated(errand) {
+        shelve(ui.ctx(), world, id);
+    }
+    given.inner
+}
 /// The reason a paper has come now, below what it says.
 pub(super) fn why_now(ui: &mut Ui, text: &str) {
     if text.is_empty() {
@@ -609,6 +646,72 @@ fn option_button(ui: &mut Ui, option: &StoryOption, quote: &Result<Quote, String
     }
     response.on_hover_ui(|ui| quote_tooltip(ui, &option.label, quote))
 }
+/// Where a storyline stands, and what the player did that led here.
+fn story_trail(ui: &mut Ui, card: &StoryCard) {
+    if let Some(act) = card.act {
+        ui.horizontal(|ui| {
+            for &a in StoryAct::ALL {
+                let (color, font) = if a == act {
+                    (BRASS_BRIGHT, bold(13.0))
+                } else {
+                    (MUTED.gamma_multiply(0.7), body(12.5))
+                };
+                if a != StoryAct::ALL[0] {
+                    ui.label(icon_text("caret_right", 10.0, MUTED.gamma_multiply(0.6)));
+                }
+                ui.label(RichText::new(a.label()).font(font).color(color));
+            }
+        });
+    }
+    if !card.so_far.is_empty() {
+        came_to_this(ui, &card.so_far);
+    }
+}
+/// The box above a card that remembers its beginning.
+pub(crate) fn came_to_this(ui: &mut Ui, so_far: &[StoryMoment]) {
+    egui::Frame::new()
+        .fill(theme::INK.gamma_multiply(0.45))
+        .stroke(Stroke::new(1.0_f32, BRASS_DIM.gamma_multiply(0.6)))
+        .corner_radius(3.0)
+        .inner_margin(egui::Margin::symmetric(12, 9))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 4.0;
+            ui.label(
+                RichText::new("How it came to this")
+                    .font(bold(12.5))
+                    .color(BRASS_BRIGHT),
+            );
+            moments(ui, so_far);
+        });
+    ui.add_space(4.0);
+}
+/// The lines of a story told in hindsight: the deed, every answer and what came of it.
+pub(crate) fn moments(ui: &mut Ui, list: &[StoryMoment]) {
+    for m in list {
+        ui.horizontal_top(|ui| {
+            let (icon, color) = match (m.cause, m.won) {
+                (true, _) => ("flag", BRASS_BRIGHT),
+                (_, Some(true)) => ("check", GOOD),
+                (_, Some(false)) => ("close", BAD),
+                _ => ("caret_right", MUTED),
+            };
+            ui.label(icon_text(icon, 13.0, color));
+            let mut job = egui::text::LayoutJob::default();
+            let part = |job: &mut egui::text::LayoutJob, text: &str, font, color| {
+                job.append(
+                    &theme::told(text),
+                    0.0,
+                    egui::TextFormat::simple(font, color),
+                );
+            };
+            let head = format!("{}. {}. ", theme::long_date(m.day), m.title);
+            part(&mut job, &head, bold(12.5), MUTED);
+            part(&mut job, &m.text, body(13.0), PARCHMENT);
+            ui.add(egui::Label::new(job).wrap());
+        });
+    }
+}
 /// The first decision waiting for the player, as an illustrated modal.
 pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
@@ -643,13 +746,16 @@ pub fn popup(ctx: &egui::Context, content: &Content, world: &World) -> Option<Ou
             // Long cards scroll on small screens; the answers stay within reach.
             let room = (ui.ctx().content_rect().height() - 340.0).max(220.0);
             let mut outcome = None;
+            // Each card opens at its first line, wherever the last one was scrolled to.
             egui::ScrollArea::vertical()
+                .id_salt(pending.id)
                 .max_height(room)
                 .show(ui, |ui| {
                     // A letter about the past shows who writes; the words are in the text.
                     if let Some(from) = &writer {
                         sender(ui, content, world, state, from, false);
                     }
+                    story_trail(ui, &card);
                     story(ui, &card.text);
                     if let Some(why) = world.why_decision(content, pending) {
                         why_now(ui, &why);
@@ -686,13 +792,34 @@ fn scene_for(event: &str, icon: &str) -> Scene {
         | "story:chn_floating:station"
         | "story:deu_cradle:border" => Scene::Rails,
         "story:closed_joke:stage" | "story:vote_outsider:debate" => Scene::Stage,
-        "story:closed_joke:square" => Scene::Square,
-        "story:world_exodus:camp" | "story:sau_guests:tents" | "story:ind_cities:tap" => {
-            Scene::Road
-        }
+        "story:closed_joke:square"
+        | "story:line_works:gates"
+        | "story:line_quota:after"
+        | "story:line_quota:night"
+        | "story:line_signs:square"
+        | "story:line_bank:queue"
+        | "story:line_bank:run" => Scene::Square,
+        "story:line_arrivals:vigil" | "story:line_garrison:night" => Scene::NightCity,
+        "story:line_garrison:dinner" => Scene::Hall,
+        "story:line_beach:wall" => Scene::Harbour,
+        "story:line_doctors:ward" | "story:line_doctors:fever" => Scene::Ward,
+        "story:line_grain:drought" => Scene::Fields,
+        "story:line_works:loan" | "story:line_works:ledger" => Scene::Desk,
+        "story:world_exodus:camp"
+        | "story:sau_guests:tents"
+        | "story:ind_cities:tap"
+        | "story:line_folder:schools"
+        | "story:line_airfield:camp" => Scene::Road,
         "story:ind_monsoon:cloud" => Scene::Storm,
         "story:zaf_grid:sunroof" | "story:jpn_cradle:dolls" => Scene::Fields,
-        "story:deu_east:letter" => Scene::Desk,
+        "story:deu_east:letter" | "story:gbr_winter:bill" | "story:deed_ten:after" => Scene::Desk,
+        "story:deed_village:street"
+        | "story:deed_grandmother:closing"
+        | "story:deed_well:dye"
+        | "story:deed_canal:after" => Scene::Square,
+        "story:deed_shop:night" => Scene::NightCity,
+        "story:deed_buffalo:gate" => Scene::Fields,
+        "story:deed_taxi:keys" => Scene::Road,
         "story:junta_barracks:cadet" => Scene::Parade,
         "story:gbr_pound:club"
         | "story:clergy_scholars:friday"
@@ -845,6 +972,10 @@ pub fn proposal_popup(ctx: &egui::Context, content: &Content, world: &World) -> 
                 outcome = order_button(ui, content, world, aid, "Send aid only", "coins")
                     .or(outcome.take());
             }
+            let small = world
+                .proposal_can_wait(content, proposal)
+                .then_some(Errand::Treaties);
+            outcome = leave_to_minister(ui, world, small, proposal.id).or(outcome.take());
             later(ui, world, proposal.expires, proposal.id);
             outcome
         })
@@ -933,6 +1064,13 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
             ) {
                 sender(ui, content, world, state, from, true);
             }
+            let small = match &letter {
+                Letter::Offer(o) => world.offer_errand(content, o),
+                Letter::Trouble(t) if world.trouble_can_wait(content, t) => Some(Errand::Incidents),
+                Letter::Loan(r) if world.loan_can_wait(content, r) => Some(Errand::Loans),
+                Letter::Vote(o, m) if world.vote_can_wait(content, o, m) => Some(Errand::Votes),
+                _ => None,
+            };
             let outcome = match &letter {
                 Letter::Peace(o) => {
                     why_now(ui, &world.why_quarrel(content, &o.from));
@@ -947,6 +1085,7 @@ pub fn letter_popup(ctx: &egui::Context, content: &Content, world: &World) -> Op
                 Letter::Vote(o, m) => council::orgs::vote_letter(ui, content, world, o, m),
                 Letter::Home(_, h) => council::orgs::home_terms(ui, content, world, h),
             };
+            let outcome = leave_to_minister(ui, world, small, id).or(outcome);
             later(ui, world, expires, id);
             outcome
         })

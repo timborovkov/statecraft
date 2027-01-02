@@ -619,12 +619,15 @@ fn trouble_icon(kind: TroubleKind) -> &'static str {
     }
 }
 pub fn trouble_title(content: &Content, world: &World, t: &Trouble) -> String {
+    if let Some(back) = t.returned() {
+        return with_articles(&back);
+    }
     let place = if t.owner == world.player {
         format!("your embassy in {}", name_of(content, &t.host.0))
     } else {
         format!("the embassy of {}", name_of(content, &t.owner.0))
     };
-    with_articles(&format!("{}: {place}", t.kind.label()))
+    with_articles(&format!("{}: {place}", t.headline()))
 }
 fn trouble_card(ui: &mut Ui, content: &Content, world: &World, t: &Trouble) -> Option<Outcome> {
     theme::card(ui, |ui| {
@@ -643,6 +646,18 @@ fn trouble_card(ui: &mut Ui, content: &Content, world: &World, t: &Trouble) -> O
     })
     .inner
 }
+/// The first steps of a matter, told like the chapters of a story.
+pub fn matter_moments(m: &SmallMatter, steps: usize) -> Vec<StoryMoment> {
+    let told = m.steps.iter().take(steps).enumerate();
+    told.map(|(i, s)| StoryMoment {
+        day: s.day,
+        title: s.title.clone(),
+        text: s.text.clone(),
+        cause: i == 0,
+        won: None,
+    })
+    .collect()
+}
 /// The story, every answer with its price, odds and results, and what happens unanswered.
 pub fn trouble_terms(
     ui: &mut Ui,
@@ -650,6 +665,10 @@ pub fn trouble_terms(
     world: &World,
     t: &Trouble,
 ) -> Option<Outcome> {
+    if let Some(m) = &t.matter {
+        // The last step is the card itself.
+        decisions::came_to_this(ui, &matter_moments(m, m.steps.len() - 1));
+    }
     note(ui, t.story(content, &world.player));
     decisions::why_now(ui, &world.why_trouble(content, t));
     let answers = t.answers(&world.player);

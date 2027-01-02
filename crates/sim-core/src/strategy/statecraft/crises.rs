@@ -37,6 +37,10 @@ pub enum CrisisDemand {
     },
     /// Open the valves of the pipelines that feed us.
     RestoreFuel,
+    /// Say sorry in public for an incident around an embassy.
+    Apology,
+    /// Let a citizen of ours go home from prison.
+    FreePrisoner,
 }
 impl CrisisDemand {
     pub fn label(&self) -> &'static str {
@@ -51,6 +55,8 @@ impl CrisisDemand {
             Self::HandOverDissidents => "Hand over our dissidents",
             Self::OpenPassage { .. } => "Open the sea lane",
             Self::RestoreFuel => "Restore our fuel deliveries",
+            Self::Apology => "Apologise in public",
+            Self::FreePrisoner => "Free our citizen",
         }
     }
     /// What giving way would cost the target, in the points its cabinet weighs.
@@ -60,6 +66,8 @@ impl CrisisDemand {
             Self::HandOverDissidents => 12,
             Self::OpenPassage { .. } => 14,
             Self::RestoreFuel => 11,
+            Self::Apology => 8,
+            Self::FreePrisoner => 9,
             Self::WithdrawInfluence { .. } => 16,
             Self::RecogniseSphere { .. } => 13,
             Self::Reparations => 20,
@@ -108,6 +116,8 @@ fn demand_clause(content: &Content, demand: &CrisisDemand) -> String {
         CrisisDemand::Reparations => "pay for what it did".into(),
         CrisisDemand::HandOverDissidents => "hand over the dissidents it shelters".into(),
         CrisisDemand::RestoreFuel => "restore fuel deliveries".into(),
+        CrisisDemand::Apology => "apologise in public".into(),
+        CrisisDemand::FreePrisoner => "let a prisoner go home".into(),
         other => demand_text(content, other).to_lowercase_first(),
     }
 }
@@ -183,6 +193,9 @@ pub struct Crisis {
     pub compromise: Option<CountryId>,
     pub mediators: Vec<CountryId>,
     pub log: Vec<CrisisEntry>,
+    /// The small matter it grew out of, if it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<SmallMatter>,
 }
 impl Crisis {
     /// `Some(true)` for the claimant, `Some(false)` for the target.
@@ -242,6 +255,9 @@ pub struct SettledCrisis {
     pub started: CampaignDay,
     pub ended: CampaignDay,
     pub end: CrisisEnd,
+    /// The small matter it grew out of, if it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<SmallMatter>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct WarStake {
@@ -289,6 +305,7 @@ impl World {
                 text: demand_text(content, demand),
                 escalation: 15,
             }],
+            origin: None,
         }
     }
     pub(super) fn open_crisis(
@@ -710,6 +727,14 @@ impl World {
         self.shift_tension(if end == CrisisEnd::Compromise { -5 } else { -3 });
         self.honour_promises(content, &c);
         self.record_crisis(&c, end);
+        let text = match &c.origin {
+            Some(m) => format!(
+                "{text} It had begun with {}, on {}.",
+                m.about,
+                crate::strategy::spelled(m.began())
+            ),
+            None => text,
+        };
         self.world_news(&[a, b], &text);
     }
     fn record_crisis(&mut self, c: &Crisis, end: CrisisEnd) {
@@ -722,6 +747,7 @@ impl World {
             started: c.started,
             ended,
             end,
+            origin: c.origin.clone(),
         });
         if list.len() > 80 {
             list.remove(0);
@@ -774,6 +800,13 @@ impl World {
                 self.force_passage(content, actor, target, *strait, full);
             }
             CrisisDemand::RestoreFuel => self.force_valves(actor, target, full),
+            CrisisDemand::Apology => {
+                self.nation_mut(target).gain_prestige(-pick(4, 1));
+                self.shift_approval(actor, pick(2, 1));
+            }
+            CrisisDemand::FreePrisoner => {
+                self.shift_approval(actor, pick(3, 2));
+            }
             CrisisDemand::WithdrawInfluence { state } => {
                 impose(
                     self,

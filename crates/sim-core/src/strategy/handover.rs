@@ -123,6 +123,8 @@ impl World {
         state.decisions.iter_mut().for_each(|d| d.expires = day);
         state.proposals.iter_mut().for_each(|p| p.expires = day);
         state.finance.requests.clear();
+        // A new government gives its own instructions.
+        state.statecraft.standing.clear();
         state.industry.labs.offers.clear();
         (state.nuclear.matters.iter_mut()).for_each(|m| m.expires = day);
         (state.unions.matters.iter_mut()).for_each(|m| m.expires = day);

@@ -71,14 +71,22 @@ impl World {
 impl Fx {
     /// A smaller state that has become a power is won over, not held: the same gesture
     /// moves its opinion of you.
-    pub(super) fn today(self, world: &World) -> Self {
-        match self {
+    /// A part of a storyline's cast becomes the country or the industry it stands for;
+    /// nothing is left of a consequence for a country that no longer exists.
+    pub(super) fn today(self, world: &World, id: &CountryId) -> Option<Self> {
+        let who = |code| world.story_who(id, code);
+        Some(match self {
             Self::Land(code, share, calm) if world.is_power(code) => {
                 let v = if share == 0 { calm } else { share };
                 Self::With(code, v.clamp(-30, 30))
             }
+            Self::With(code, v) => Self::With(who(code)?, v),
+            Self::Trust(code, v) => Self::Trust(who(code)?, v),
+            Self::Sanction(code) => Self::Sanction(who(code)?),
+            Self::Relief(code) => Self::Relief(who(code)?),
+            Self::Works(v) => Self::Plant(world.storyline_of(id)?.cast.as_ref()?.works?, v),
             fx => fx,
-        }
+        })
     }
     /// The line a player reads, or nothing where the effect has no meaning today.
     pub(super) fn tag(self, world: &World, content: &Content, id: &CountryId) -> Option<StoryTag> {
@@ -91,7 +99,12 @@ impl Fx {
             })
         };
         let who = |code: &str| target_name(content, code);
-        match self.today(world) {
+        // Money is counted in whole millions, and a small sum in a very poor country is none.
+        let nothing = |kind, v| {
+            matches!(kind, EffectKind::Cash | EffectKind::Income) && world.bps(content, id, v) == 0
+        };
+        match self.today(world, id)? {
+            Self::Now(kind, v) | Self::For(kind, v, _) if nothing(kind, v) => None,
             Self::Now(kind, v) => Some(world.effect_tag(content, id, &plain(kind, v, None))),
             Self::For(kind, v, days) => {
                 Some(world.effect_tag(content, id, &plain(kind, v, Some(days))))
@@ -196,6 +209,7 @@ impl Fx {
                     good.info().industry.to_lowercase()
                 ),
             ),
+            Self::Works(_) => None,
             Self::Science(v) => tag("cpu", v, format!("{} research points", signed(v))),
             Self::Heat(place, v) => tag(
                 "fire",
@@ -238,7 +252,7 @@ impl Fx {
             Self::Votes(v) if !eye.closed => v / 2,
             Self::Loyal(_) | Self::Heir(_) | Self::Votes(_) => 0,
             Self::Infamy(v) => -v * (110 - eye.bold) / 40,
-            Self::Plant(_, v) => v * 6,
+            Self::Plant(_, v) | Self::Works(v) => v * 6,
             Self::Science(v) => v / 5,
             Self::Heat(_, v) => v * (eye.bold - 45) / 30,
             Self::Sanction(_) => -30,
@@ -346,7 +360,10 @@ impl World {
     ) {
         let days = STORY_MEMORY_DAYS;
         for fx in list {
-            match fx.today(self) {
+            let Some(fx) = fx.today(self, id) else {
+                continue;
+            };
+            match fx {
                 Fx::Now(EffectKind::Tension, _) | Fx::Heat(..) if !echo => {}
                 Fx::Now(kind, v) => {
                     self.apply_effects(content, id, &[plain(kind, v, None)], source);
@@ -425,6 +442,7 @@ impl World {
                     let level = &mut n.levels[good.index()];
                     *level = (*level + v).clamp(0, 200);
                 }
+                Fx::Works(_) => {}
                 Fx::Science(v) => self.grant_research(id, v),
                 Fx::Heat(place, v) => {
                     let day = self.day;

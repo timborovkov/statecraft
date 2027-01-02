@@ -2,6 +2,8 @@
 use super::*;
 use grand::decisions::Answer;
 
+/// Name of the first day's card among those already read.
+const WELCOME: &str = "opening";
 impl GameApp {
     /// The world map fills everything behind the interface.
     pub(crate) fn world_map(&mut self, ui: &mut egui::Ui) {
@@ -240,7 +242,12 @@ impl GameApp {
                 ctx.request_repaint();
             }
         }
-        let alerts = grand::alerts::alerts(&self.content, world);
+        let mut alerts = grand::alerts::alerts(&self.content, world);
+        // A chance on a page that is still to come can wait; trouble cannot.
+        alerts.retain(|a| {
+            matches!(a.color, theme::BAD | theme::WARN)
+                || alert_tab(&a.target).is_none_or(|tab| self.page_shown(tab))
+        });
         let marks = alerts
             .iter()
             .filter(|a| matches!(a.color, theme::BAD | theme::WARN))
@@ -279,7 +286,13 @@ impl GameApp {
         }
         self.shell.marks = marks;
         // Popups wait for the current day to settle so their orders are accepted.
-        if self.pending.is_none() && self.new_setup.is_none() && !self.shell.browse_saves {
+        // On the first day the welcome is read before the first letter.
+        if self.pending.is_none()
+            && self.new_setup.is_none()
+            && !self.shell.browse_saves
+            && !self.welcome_waits()
+            && !self.tour_holds_letter()
+        {
             grand::decisions::close_empty_tray(ctx, &self.content, world);
             if grand::decisions::blocking(ctx, &self.content, world) {
                 self.speed = 0;
@@ -305,18 +318,27 @@ impl GameApp {
             self.open_alert(ctx, target);
         }
     }
+    /// The welcome of the first day has not been read yet.
+    fn welcome_waits(&self) -> bool {
+        self.world
+            .as_ref()
+            .is_some_and(|w| w.strategy.is_some() && w.day.units() == 0)
+            && !self.shell.announced.contains(&(0, WELCOME.to_owned()))
+    }
     /// Wars, peace, ambitions and achievements get a full card, one at a time.
     /// Returns true while such a card covers the screen.
     pub(crate) fn headline(&mut self, ctx: &egui::Context) -> bool {
         let Some(world) = &self.world else {
             return false;
         };
-        if world.strategy.is_none() || grand::decisions::blocking(ctx, &self.content, world) {
+        let welcome = self.welcome_waits();
+        if world.strategy.is_none()
+            || !welcome && grand::decisions::blocking(ctx, &self.content, world)
+        {
             return false;
         }
-        // The opening card names the ambition and the first things to do.
-        let opening = (world.day.units(), "opening".to_owned());
-        if world.day.units() == 0 && !self.shell.announced.contains(&opening) {
+        // The opening card names the first problem, the ambition and what to do.
+        if welcome {
             let country = grand::name_of(&self.content, &world.player.0);
             let ambition = (world.strategy.as_ref()).map_or_else(String::new, |s| {
                 format!(
@@ -327,8 +349,12 @@ impl GameApp {
             });
             let trouble = guidance::advisor::fighting(&self.content, world);
             let trouble = trouble.map_or_else(String::new, |t| format!("\n\n{t}"));
+            let first = world
+                .first_situation()
+                .filter(|s| s.decision.is_some())
+                .map_or_else(String::new, |s| format!(" {}", s.lead));
             let text = sim_core::with_articles(&format!(
-                "It is 1 January 2000, and you lead the government of {country}. Your ambition: {ambition}.{trouble}\n\nThe tour explains the main pages in short steps. If you know the game, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
+                "It is 1 January 2000, and you lead the government of {country}.{first}\n\nYour ambition: {ambition}.{trouble}\n\nThe tour is a few short steps. If you know the game, choose a first national focus and send your envoys abroad: \"What now?\" beside the map lists the best first moves."
             ));
             let answer = grand::decisions::announcement(
                 ctx,
@@ -339,7 +365,7 @@ impl GameApp {
                 Some("Show me around"),
             );
             if answer != Answer::Open {
-                self.shell.announced.insert(opening);
+                self.shell.announced.insert((0, WELCOME.to_owned()));
             }
             if answer == Answer::Followed {
                 self.tour_start(true);
@@ -525,7 +551,7 @@ impl GameApp {
 }
 
 /// The ministry an alert belongs to, for the marks on the rail.
-fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
+pub(crate) fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
     use grand::alerts::AlertTarget;
     Some(match target {
         AlertTarget::Nation | AlertTarget::Record => Tab::Standing,

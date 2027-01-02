@@ -9,6 +9,7 @@ enum Filter {
     Money,
     Power,
     Programmes,
+    Stories,
     Everything,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -23,6 +24,9 @@ enum Kind {
 fn kind(event: &Event) -> (Kind, &'static str) {
     if let Some(EventContext::Commitment { .. }) = event.context {
         return (Kind::Programme, "hourglass");
+    }
+    if event.text.starts_with(MINISTER_REPORTS) {
+        return (Kind::Report, "handshake");
     }
     let text = event.text.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|word| text.contains(word));
@@ -73,6 +77,30 @@ fn kind(event: &Event) -> (Kind, &'static str) {
     }
 }
 
+/// The stories of this government, each told from its cause to its end.
+fn show_stories(ui: &mut egui::Ui, content: &Content, world: &World) {
+    let records = world.story_records(content);
+    if records.is_empty() {
+        ui.line(
+            "No story yet. What you decide and what your policies set in motion will be told here.",
+        );
+    }
+    for r in &records {
+        ui.add_space(6.0);
+        ui.label(
+            RichText::new(&r.title)
+                .font(theme::display(17.0))
+                .color(theme::BRASS),
+        );
+        ui.fine(match r.ended {
+            Some(day) => format!("Ended on {}", theme::long_date(day)),
+            None => "Not over yet".into(),
+        });
+        crate::grand::decisions::moments(ui, &r.moments);
+        ui.separator();
+    }
+}
+
 #[derive(Default)]
 pub struct Panel {
     command_reference: String,
@@ -108,8 +136,13 @@ impl Panel {
                 (Filter::Money, "coins", "Money"),
                 (Filter::Power, "bank", "Politics"),
                 (Filter::Programmes, "hourglass", "Programmes"),
+                (Filter::Stories, "book", "Stories"),
                 (Filter::Everything, "list", "Everything"),
             ] {
+                // Only campaigns with the strategy layer tell stories.
+                if filter == Filter::Stories && world.strategy.is_none() {
+                    continue;
+                }
                 if chip(ui, self.filter == filter, icon, label).clicked() {
                     self.filter = filter;
                     self.shown = 0;
@@ -140,6 +173,10 @@ impl Panel {
                 }
             });
         }
+        if self.filter == Filter::Stories {
+            show_stories(ui, content, world);
+            return None;
+        }
         let events: Vec<_> = world
             .events
             .iter()
@@ -153,11 +190,12 @@ impl Panel {
                         e.important
                             || kind == Kind::Programme
                             || e.text.contains("Waiting for your answer")
+                            || e.text.starts_with(MINISTER_REPORTS)
                     }
                     Filter::Money => kind == Kind::Money,
                     Filter::Power => kind == Kind::Power,
                     Filter::Programmes => matches!(kind, Kind::Programme | Kind::Supply),
-                    Filter::Everything => true,
+                    Filter::Stories | Filter::Everything => true,
                 }
             })
             .collect();
