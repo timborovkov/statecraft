@@ -20,6 +20,49 @@ Four other dated events of the published content pack are taken out while it is 
 correction still opens. The pack also named the Republican candidate chosen during 2000 as leader of his
 party; the campaign now opens with the [Speaker of the House](https://en.wikipedia.org/wiki/Dennis_Hastert).
 
+## First situations
+
+Every playable country opens with a problem of its own: a decision card that waits on 1 January 2000. What
+the card says about the country is sourced. The answers, their prices, their effects and the second card are
+invented, as in every [story](stories.md#first-situations).
+
+`data/first-situations-2000.json` holds one row for each of the 175 countries: the story it opens with, the
+scene the card begins with and the sentence that greets the player. Most scenes rest on the row of the same
+country in the [world table](world-countries.md), with its political sources and its statistics for 2000.
+Where a scene says more than that row, or the country has none, the row names its own pages under
+`sources`. The greeting sums up the scene and adds colour, such as an impatient minister; only the scene is
+a statement about the real country. The statistics are those of the year 2000, so a scene that speaks of
+rising prices or of people without work uses the figure of the year that begins.
+
+Thirty-six countries open with a card written for them alone: those with a national plan of their own. Such a
+card says more than its scene. This table gives the sources of the main facts in the rest of the first card;
+what ministers, officials and visitors ask for on the card is invented:
+
+| Country | What the first card says | Source |
+|---|---|---|
+| United Kingdom | Flu had spread through every region since early December, hospitals did little planned surgery to keep beds free, and intensive care was under strain | [House of Commons, 10 January 2000](https://api.parliament.uk/historic-hansard/commons/2000/jan/10/influenza) |
+| United Kingdom | The government had promised to shorten waiting lists by 100,000 | [Written answer, 9 February 2000](https://api.parliament.uk/historic-hansard/written-answers/2000/feb/09/waiting-lists) and [House of Lords, 17 January 2000](https://api.parliament.uk/historic-hansard/lords/2000/jan/17/nhs-waiting-lists) |
+| United Kingdom | It spent a smaller share of its income on health than most neighbours: about 6.8% in total, against an average of 8.0% for the rest of the European Union in 1998 | [House of Lords, 2 February 2000](https://api.parliament.uk/historic-hansard/lords/2000/feb/02/national-health-service), a figure given in a speech, and [written answer, 8 January 2002](https://api.parliament.uk/historic-hansard/written-answers/2002/jan/08/european-health-services), from OECD data |
+| Germany | Children who also hold the passport of their parents had to choose one of the two between the ages of 18 and 23 | [Federal Foreign Office](https://www.auswaertiges-amt.de/en/newsroom/buergerservice/faq/-/606854) |
+| Brazil | A bill on responsible budgets for all levels of government lay before Congress, and became law on 4 May 2000 | [Brookings](https://www.brookings.edu/research/brazils-fiscal-responsibility-law-and-the-quality-of-audit-institutions/) |
+| Cuba | In November 1999 a boy who had left with a boat was rescued from the sea off Florida, and his father in Cuba wanted him back | [Elián González](https://en.wikipedia.org/wiki/Eli%C3%A1n_Gonz%C3%A1lez) |
+| Mexico | The strike at the national university began in April 1999, against higher fees | [1999 UNAM strike](https://en.wikipedia.org/wiki/1999_UNAM_strike) |
+| Netherlands | The government had sent the bill to open marriage to parliament on 8 July 1999; it was the first country to pass one | [Leiden University](https://scholarlypublications.universiteitleiden.nl/access/item%3A2883122/view) and [Same-sex marriage in the Netherlands](https://en.wikipedia.org/wiki/Same-sex_marriage_in_the_Netherlands) |
+| Spain | The ceasefire lasted about 14 months and ended on 3 December 1999 | [NBC News](https://www.nbcnews.com/news/amp/wbna4505019) |
+| South Korea | The meeting of June 2000 was the first between the leaders of the two countries | [2000 inter-Korean summit](https://en.wikipedia.org/wiki/2000_inter-Korean_summit) |
+| Pakistan | The largest debtors of the state banks had until 16 November 1999 to pay, and most had not | [The Christian Science Monitor, 17 November 1999](https://www.csmonitor.com/1999/1117/p1s3.html) |
+| South Africa | A member of parliament spoke in September 1999 of bribes in the arms contracts | [Corruption Watch](https://www.corruptionwatch.org.za/original-arms-deal-whistleblower-testifies/) |
+| Finland | The new constitution took effect on 1 March 2000 and reduced what the president decides alone | [Constitution of Finland](https://en.wikipedia.org/wiki/Constitution_of_Finland) |
+| Ukraine | Wages and pensions were in arrears, and part of the trade in electricity was barter | [CASE Ukraine](https://case-ukraine.com.ua/content/uploads/2020/09/Monetizing-a-barterized-economy.pdf) |
+| Argentina | Public workers who were owed months of pay occupied a bridge in Corrientes in December 1999, the police cleared it, and the national government took over the province | [Refworld](https://webarchive.archive.unhcr.org/20230606195725oe_/https://www.refworld.org/docid/3ae6aa660.html) and [General Belgrano Bridge](https://en.wikipedia.org/wiki/General_Belgrano_Bridge) |
+| Ethiopia | The rains of 1999 had failed in the south-east, and herds were dying | [International Committee of the Red Cross](https://www.icrc.org/en/doc/resources/documents/update/57jqc4.htm) |
+| Kazakhstan | Two Proton rockets crashed after launches from Baikonur in July and October 1999, Protons stayed barred, and Russia paid the rent of 1999 half in kind | [Radio Free Europe](https://www.rferl.org/a/1092690.html), [Jamestown](https://jamestown.org/?p=46817) |
+| Myanmar | The International Labour Organization had found widespread forced labour in 1998, and in 2000 it used its strongest measure for the first time | [International Labour Organization](https://www.ilo.org/resource/news/international-labour-conference-adopts-resolution-targeting-forced-labour) |
+| Vietnam | The trade agreement with the United States was agreed in principle in July 1999, and disputes in the leadership delayed it for a year | [Congressional Research Service](https://www.everycrsreport.com/reports/RL30416.html) |
+
+The British debate of 10 January looks back on the weeks before it. The card describes the first day in the
+same words, without its figures, because those are from the days after.
+
 ## Elections
 
 Opening dates are those fixed, or the latest ones allowed, by the law in force on 1 January 2000.

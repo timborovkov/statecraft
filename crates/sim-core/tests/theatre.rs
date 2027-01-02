@@ -306,9 +306,12 @@ fn front_orders_change_the_odds_the_battles_and_the_price() {
     // Falling back always gives ground, and saves lives.
     let mut retreat = calm.clone();
     ok(&mut retreat, &content, set(Some(FrontOrder::FallBack)));
-    let before = main_front(&retreat, war).progress;
-    advance(&mut retreat, &content, 7);
-    assert!(main_front(&retreat, war).progress < before);
+    for week in 1..=4 {
+        let before = main_front(&retreat, war).progress;
+        advance(&mut retreat, &content, 7);
+        let after = main_front(&retreat, war).progress;
+        assert!(after < before, "week {week}: {before} to {after}");
+    }
 }
 
 #[test]

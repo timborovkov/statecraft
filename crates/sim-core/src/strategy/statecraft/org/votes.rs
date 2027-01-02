@@ -688,7 +688,7 @@ impl World {
             .filter(|c| kind.subject() != Some(c) || matches!(kind, OrgMotionKind::Chair { .. }))
             .collect()
     }
-    pub(super) fn org_ballot_at(score: i32) -> Ballot {
+    pub(in crate::strategy::statecraft) fn org_ballot_at(score: i32) -> Ballot {
         match score {
             v if v <= NO_AT => Ballot::No,
             v if v >= YES_AT => Ballot::Yes,

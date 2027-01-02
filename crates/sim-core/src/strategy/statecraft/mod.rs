@@ -20,6 +20,7 @@ mod interests;
 mod memory;
 mod org;
 mod pressure;
+mod standing;
 mod treaties;
 mod treaty_orders;
 pub use alliances::*;
@@ -33,6 +34,7 @@ pub use haggling::EAGER;
 pub use intelligence::*;
 pub use interests::*;
 pub use org::*;
+pub use standing::*;
 pub use treaties::*;
 
 use super::*;
@@ -162,6 +164,9 @@ pub struct StatecraftState {
     pub alliances: Vec<AllianceBond>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flashpoints: Vec<Flashpoint>,
+    /// Small matters the player has left to the foreign minister.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub standing: std::collections::BTreeSet<Errand>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -246,6 +251,11 @@ pub enum StatecraftOrder {
     Flashpoint {
         flashpoint: FlashpointId,
         action: FlashpointMove,
+    },
+    /// Leave a kind of small matter to the foreign minister, or take it back.
+    Instruct {
+        errand: Errand,
+        on: bool,
     },
 }
 
@@ -429,6 +439,7 @@ impl World {
         self.finish_operations(content);
         self.council_day(content);
         self.org_daily(content);
+        self.settle_errands(content);
         self.expire_statecraft_offers(content);
         self.expire_treaties(content);
         self.embassies_daily(content);
@@ -703,6 +714,19 @@ impl World {
                     format!("−10 opinion with {them}"),
                 ];
             }
+            O::Instruct { errand, on } => {
+                if actor != &self.player {
+                    return Err("Only the player gives standing instructions.".into());
+                }
+                if self.delegated(*errand) == *on {
+                    return Err("The minister already has these instructions.".into());
+                }
+                q.lines = vec![if *on {
+                    errand.rule().into()
+                } else {
+                    "These matters come to your tray again".into()
+                }];
+            }
             O::LeaveContainment { target } => {
                 let them = self.other_power(content, actor, target)?;
                 if self
@@ -837,6 +861,7 @@ impl World {
                     format!("{me} joins the coalition against you."),
                 );
             }
+            O::Instruct { errand, on } => self.instruct(id, *errand, *on),
             O::LeaveContainment { target } => {
                 let them = super::views::name(content, target);
                 let members = self
@@ -959,6 +984,7 @@ impl World {
                 || !known(&c.target)
                 || !percent(c.escalation)
                 || c.phase_ends.units() <= day
+                || c.origin.as_ref().is_some_and(|m| !m.sound(self.day))
                 || c.claimant_backers.iter().any(|b| {
                     !known(b) || c.target_backers.contains(b) || b == &c.claimant || b == &c.target
                 })
@@ -968,6 +994,10 @@ impl World {
             {
                 return fail("crises");
             }
+        }
+        let mut origins = s.settled_crises.iter().filter_map(|c| c.origin.as_ref());
+        if origins.any(|m| !m.sound(self.day)) {
+            return fail("settled crises");
         }
         let regions = &content.strategy.as_ref().expect("rules").regions;
         if s.docket.iter().any(|m| {

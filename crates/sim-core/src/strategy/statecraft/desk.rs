@@ -316,7 +316,7 @@ impl World {
                 format!("The court ruled on {}. {}", spelled(self.day), standing())
             })),
             K::Accident => Some(format!(
-                "It happened on {}, and the family has had no answer yet. {}",
+                "It happened on {}, and nobody has had an answer yet. {}",
                 spelled(CampaignDay::new(self.day.units().saturating_sub(3))),
                 quarrel().unwrap_or_else(standing)
             )),
@@ -324,6 +324,15 @@ impl World {
     }
     /// Why somebody has now come to the gate, for the card of an embassy matter.
     pub fn why_trouble(&self, content: &Content, t: &Trouble) -> String {
+        // The reasons of the first day are old once a matter comes back.
+        if let Some(matter) = &t.matter {
+            let them = t.other(&self.player);
+            return with_articles(&format!(
+                "Neither government has let go of this since {}. {}",
+                spelled(matter.began()),
+                self.standing(content, them)
+            ));
+        }
         with_articles(&t.cause.clone().unwrap_or_else(|| {
             self.trouble_cause(content, t.kind, &t.owner, &t.host)
                 .unwrap_or_else(|| self.standing(content, t.other(&self.player)))
@@ -726,10 +735,13 @@ impl World {
     }
     /// Everyday matters around an embassy wait; arrests, asylum and secrets do not.
     pub fn trouble_can_wait(&self, content: &Content, t: &Trouble) -> bool {
-        matches!(
-            t.kind,
-            TroubleKind::Accident | TroubleKind::Crowd | TroubleKind::Microphones
-        ) && !(t.kind == TroubleKind::Crowd && self.large_partner(content, t.other(&self.player)))
+        // What has come back can become a crisis, and is no small matter any more.
+        t.matter.is_none()
+            && matches!(
+                t.kind,
+                TroubleKind::Accident | TroubleKind::Crowd | TroubleKind::Microphones
+            )
+            && !(t.kind == TroubleKind::Crowd && self.large_partner(content, t.other(&self.player)))
     }
     pub fn loan_can_wait(&self, content: &Content, r: &LoanRequest) -> bool {
         r.amount.0 * 500 < self.gdp(content, &self.player)

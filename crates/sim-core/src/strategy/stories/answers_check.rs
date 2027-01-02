@@ -22,6 +22,7 @@ fn of_fx(fx: &Fx, rule: Rule) -> Vec<Part> {
         Fx::Votes(v) if votes => part("votes", v, 5),
         Fx::Infamy(v) => part("Opinion", -v, 20),
         Fx::Plant(good, v) => part(format!("industry {good:?}"), v, 60),
+        Fx::Works(v) => part("industry", v, 60),
         Fx::Science(v) => part("science", v, 2),
         Fx::Heat(at, v) => part(format!("dispute {at:?}"), -v, 10),
         Fx::Sanction(code) => part(format!("with {code}"), -30, 10),
@@ -79,7 +80,9 @@ pub(in crate::strategy) fn cards_of(
         Scope::System(wanted) => wanted & rule != 0,
         Scope::World => true,
     });
-    let told = told.filter(|c| (c.cause.iter()).all(|f| may_hold(world, content, id, rule, *f)));
+    let told = told.filter(|c| {
+        c.rules() & rule != 0 && (c.cause.iter()).all(|f| may_hold(world, content, id, rule, *f))
+    });
     for chain in told {
         for step in chain.steps {
             let open = step.choices.iter().filter(|c| c.rule & rule != 0);
@@ -140,7 +143,7 @@ fn an_adviser_speaks_to_the_ruler_who_asks() {
                     Scope::World => true,
                 };
                 let holds = |f: &If| may_hold(&world, &content, id, rule, *f);
-                if !theirs || !chain.cause.iter().all(holds) {
+                if !theirs || chain.rules() & rule == 0 || !chain.cause.iter().all(holds) {
                     continue;
                 }
                 let choices = chain.steps.iter().flat_map(|s| s.choices);

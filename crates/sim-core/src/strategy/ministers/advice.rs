@@ -356,6 +356,8 @@ mod tests {
             icon: String::new(),
             text: String::new(),
             options,
+            act: None,
+            so_far: vec![],
         };
         (d, card)
     }

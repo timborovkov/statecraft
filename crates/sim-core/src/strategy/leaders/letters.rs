@@ -284,6 +284,8 @@ impl World {
             icon: icon.into(),
             text: format!("{} writes: “{quote}{inherited}”\n\n{ask}", leader.name),
             options,
+            act: None,
+            so_far: vec![],
         })
     }
     fn deed_tags(&self, them: &str, t: &Terms) -> Vec<StoryTag> {
@@ -427,6 +429,8 @@ mod tests {
         let content = Content::grand_strategy_bundled().unwrap();
         let mut w = World::new(&content, id(me), 5).unwrap();
         w.sc_mut().incidents.clear();
+        // The first situation was dealt with long ago.
+        w.st_mut().decisions.clear();
         w.remember(&id(me), &id(them), deed.0, deed.1);
         w.day = CampaignDay::new(years * 365);
         (content, w)

@@ -2,7 +2,11 @@ use super::*;
 
 fn world(seed: u64, code: &str) -> (Content, World) {
     let content = Content::grand_strategy_bundled().unwrap();
-    let world = World::new(&content, CountryId(code.into()), seed).unwrap();
+    let mut world = World::new(&content, CountryId(code.into()), seed).unwrap();
+    // These tests look at one story, without the situation of the first day.
+    let me = world.player.clone();
+    *world.ledger_mut(&me) = StoryLedger::default();
+    world.st_mut().decisions.clear();
     (content, world)
 }
 fn rate(w: &mut World, id: &CountryId, rate: i32) {
@@ -186,7 +190,7 @@ fn a_warning_replaces_the_open_card_of_the_same_story() {
     let (content, mut w) = world(3, "USA");
     let me = w.player.clone();
     let boom = find_chain("world_boom").unwrap();
-    w.begin(&me, boom, 0, None);
+    w.begin(&content, &me, boom, 0, None);
     w.open_story(&content, boom.id, boom.steps[0].id);
     assert!(!w.st().decisions.is_empty());
     w.bubble_warns(&content, &me, BubbleKind::Shares);
@@ -200,5 +204,27 @@ fn a_warning_replaces_the_open_card_of_the_same_story() {
     // A story that ends takes its card along.
     w.end_story(&me, "world_boom");
     assert!(w.st().decisions.is_empty());
+    w.stories_validate().unwrap();
+}
+#[test]
+fn a_second_crash_goes_on_with_the_story_of_the_first() {
+    let (content, mut w) = world(3, "USA");
+    let me = w.player.clone();
+    for _ in 0..STORY_BEATS + 3 {
+        w.bubble_story(&content, &me, "share_crash", "fall");
+        w.open_story(&content, "share_crash", "fall");
+        let card = w.st().decisions[0].clone();
+        w.st_mut().decisions.clear();
+        w.resolve_story(&content, &card.event, 0, true);
+        w.stories_validate().unwrap();
+    }
+    // Both crashes can be read afterwards, and the record does not grow without end.
+    let told = |w: &World| {
+        let r = w.story_records(&content).remove(0);
+        (r.ended.is_some(), r.moments.len())
+    };
+    assert_eq!(told(&w), (false, STORY_BEATS));
+    w.end_story(&me, "share_crash");
+    assert_eq!(told(&w), (true, STORY_BEATS));
     w.stories_validate().unwrap();
 }

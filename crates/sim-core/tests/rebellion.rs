@@ -88,6 +88,10 @@ fn keep(world: &mut World, id: u64, strength: i32) {
     let r = r.into_iter().find(|r| r.id == id).unwrap();
     r.strength = strength;
 }
+fn govern_well(world: &mut World, who: &str) {
+    let politics = &mut state(world).politics.countries;
+    politics.get_mut(&id(who)).unwrap().legitimacy = 60;
+}
 fn source(world: &World, who: &str, name: &str, kind: EffectKind) -> i32 {
     st(world).nations[&id(who)]
         .modifiers
@@ -176,6 +180,8 @@ fn the_army_beats_rebels_and_talks_end_in_home_rule() {
     if st(&world).rebels.rising(r).is_some() {
         assert!(source(&world, "IND", "Armed uprising", EffectKind::Income) < 0);
         keep(&mut world, r, 1);
+        // Nobody has governed for half a year, and a weak government would feed the rebels.
+        govern_well(&mut world, "IND");
         months(&content, &mut world, 3);
     }
     let last = st(&world).rebels.records.last().unwrap();
@@ -193,12 +199,7 @@ fn the_army_beats_rebels_and_talks_end_in_home_rule() {
         RebelStage::Bands,
         20,
     );
-    state(&mut world)
-        .politics
-        .countries
-        .get_mut(&id("IND"))
-        .unwrap()
-        .legitimacy = 60;
+    govern_well(&mut world, "IND");
     assert!(world.rebel_talks(get(&world, r)).accepted());
     issue(&content, &mut world, RebelOrder::Talk { rising: r }).unwrap();
     assert!(issue(&content, &mut world, RebelOrder::Talk { rising: r }).is_err());
@@ -410,9 +411,19 @@ fn a_ceded_province_may_go_home() {
     assert_eq!(st(&world).province_holder(home), Some("CHN"));
 }
 
+/// Traces turn up by chance, about once in three years, and an uprising can end before that. So
+/// the test follows one uprising after another until the help is found out.
 #[test]
 fn powers_back_a_side_and_pay_when_found_out() {
+    assert!(
+        (0..8).any(secret_help_comes_to_light),
+        "secret help stayed secret in eight uprisings"
+    );
+}
+/// The dice follow the number of the uprising, so each try is another campaign.
+fn secret_help_comes_to_light(attempt: u64) -> bool {
     let (content, mut world) = peaceful("GBR");
+    state(&mut world).next_id += attempt;
     let r = rising(
         &mut world,
         "IRN.kurdistan",
@@ -446,7 +457,6 @@ fn powers_back_a_side_and_pay_when_found_out() {
         .sum();
     assert_eq!(helped, plain + 2);
     let infamy = world.infamy(&id("GBR"));
-    let mut caught = false;
     for _ in 0..90 {
         if st(&world).rebels.rising(r).is_none() {
             break;
@@ -455,7 +465,6 @@ fn powers_back_a_side_and_pay_when_found_out() {
         world.advance(&content, DaySpan::new(30)).unwrap();
         let known = |x: &RebelRising| x.backers.get(&id("GBR")).is_some_and(|b| b.known);
         if st(&world).rebels.rising(r).is_some_and(known) {
-            caught = true;
             assert!(world.infamy(&id("GBR")) > infamy);
             assert!(
                 st(&world)
@@ -464,10 +473,10 @@ fn powers_back_a_side_and_pay_when_found_out() {
                     .iter()
                     .any(|g| g.holder == id("IRN") && g.against == id("GBR"))
             );
-            break;
+            return true;
         }
     }
-    assert!(caught, "secret help stayed secret for years");
+    false
 }
 
 #[test]

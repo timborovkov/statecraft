@@ -3,6 +3,7 @@
 //! `scripts/validate.py` fails when one is missing.
 mod alliances;
 mod ambitions;
+mod answers;
 mod basic_law;
 mod bubbles;
 mod budget_rule;

@@ -144,7 +144,7 @@ impl Fx {
         let could = |who: &str, up: bool, good: &str, bad: &str| {
             format!("{who} could {}", if up { good } else { bad })
         };
-        Some(match self.today(world) {
+        Some(match self.today(world, id)? {
             Self::Now(EffectKind::Approval, v) | Self::For(EffectKind::Approval, v, _)
                 if !elected =>
             {
@@ -217,6 +217,8 @@ impl Fx {
                 "grow",
                 "lose a works",
             ),
+            // Without a storyline there is no industry it could be about.
+            Self::Works(_) => return None,
             Self::Science(v) => could("research", v > 0, "leap ahead", "lose time"),
             Self::Heat(place, v) => could(
                 &format!("the dispute over {}", place.label()),
@@ -256,12 +258,14 @@ impl World {
     ) -> StoryEstimate {
         let closed = !self.polity_of(id).regime.competitive();
         let (shift, why) = self.story_lean(id, g.lean);
-        let (mut helped, mut held): (Vec<&str>, Vec<&str>) = (vec![], vec![]);
+        let own = self.storyline_of(id).and_then(|r| r.cast.as_ref());
+        let (mut helped, mut held): (Vec<String>, Vec<String>) = (vec![], vec![]);
         if shift.abs() >= 3 {
-            if shift > 0 { &mut helped } else { &mut held }.push(why);
+            if shift > 0 { &mut helped } else { &mut held }.push(why.into());
         }
         for (fact, by, why) in g.swings {
             if self.story_fact(content, id, *fact) {
+                let why = self.cast_words(content, id, own, why);
                 if *by > 0 { &mut helped } else { &mut held }.push(why);
             }
         }

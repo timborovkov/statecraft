@@ -45,6 +45,8 @@ impl Challenge {
 #[derive(Clone, Copy)]
 pub struct Brief {
     pub country: &'static str,
+    /// The part of the world it lies in.
+    pub region: &'static str,
     pub challenge: Challenge,
     /// Why anybody would want to play it.
     pub appeal: &'static str,
@@ -55,6 +57,7 @@ pub struct Brief {
 pub const BRIEFS: &[Brief] = &[
     Brief {
         country: "USA",
+        region: "north_america",
         challenge: Challenge::Gentle,
         appeal: "The strongest economy and the largest armed forces, with interests in every region of the world.",
         problems: [
@@ -70,6 +73,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "JPN",
+        region: "east_asia",
         challenge: Challenge::Steady,
         appeal: "A rich industrial exporter that depends on imports for much of its food and nearly all its fuel.",
         problems: [
@@ -85,6 +89,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "DEU",
+        region: "europe",
         challenge: Challenge::Gentle,
         appeal: "A wealthy economy in the middle of Europe, with strong institutions and good relations with its neighbours.",
         problems: [
@@ -100,6 +105,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "GBR",
+        region: "europe",
         challenge: Challenge::Gentle,
         appeal: "A global trading nation with a capable navy and close ties to both Washington and Europe.",
         problems: [
@@ -115,6 +121,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "FRA",
+        region: "europe",
         challenge: Challenge::Gentle,
         appeal: "Ample food and power, a strong army and influence across much of Africa.",
         problems: [
@@ -130,6 +137,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "CHN",
+        region: "east_asia",
         challenge: Challenge::Steady,
         appeal: "A fast-growing economy led by one party, with more than a billion people.",
         problems: [
@@ -145,6 +153,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "BRA",
+        region: "latin_america",
         challenge: Challenge::Steady,
         appeal: "Plenty of food and energy, peaceful borders and the largest economy in South America.",
         problems: [
@@ -160,6 +169,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "IND",
+        region: "south_asia",
         challenge: Challenge::Demanding,
         appeal: "The world's largest democracy, on good terms with several rival powers.",
         problems: [
@@ -175,6 +185,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "RUS",
+        region: "eurasia",
         challenge: Challenge::Demanding,
         appeal: "Vast energy reserves and a large nuclear arsenal, but a much smaller economy than its rivals.",
         problems: [
@@ -190,6 +201,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "SAU",
+        region: "middle_east",
         challenge: Challenge::Demanding,
         appeal: "A monarchy with enough oil to move the world price, where the clergy holds great influence.",
         problems: [
@@ -205,6 +217,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "ZAF",
+        region: "africa",
         challenge: Challenge::Demanding,
         appeal: "A young democracy with wide respect abroad and the largest economy in its region.",
         problems: [
@@ -220,6 +233,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "IRN",
+        region: "middle_east",
         challenge: Challenge::Harsh,
         appeal: "A republic with large energy reserves, where clerics share power with elected institutions.",
         problems: [
@@ -235,6 +249,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "CUB",
+        region: "caribbean",
         challenge: Challenge::Harsh,
         appeal: "A small island under one party, close to a powerful and hostile neighbour.",
         problems: [
@@ -250,6 +265,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "PRK",
+        region: "east_asia",
         challenge: Challenge::Harsh,
         appeal: "A closed state with a very large army and severe shortages of food and energy.",
         problems: [
@@ -265,6 +281,7 @@ pub const BRIEFS: &[Brief] = &[
     },
     Brief {
         country: "MMR",
+        region: "southeast_asia",
         challenge: Challenge::Harsh,
         appeal: "A fertile country under military rule, isolated by much of the world.",
         problems: [
@@ -291,12 +308,62 @@ pub fn of(country: &str) -> Option<Brief> {
         ];
         Some(Brief {
             country,
+            region: sim_core::home_region(country),
             challenge: *levels.get(usize::from(b.challenge))?,
             appeal: b.appeal,
             problems: b.problems,
             plan: b.plan,
         })
     })
+}
+/// How many countries the short list for a new campaign holds.
+const FIRST_CHOICES: usize = 6;
+/// A good country for a first campaign, and the kind of game it gives.
+pub struct FirstChoice {
+    pub country: CountryId,
+    pub name: String,
+    /// The kind of game in a word or two.
+    pub game: &'static str,
+    /// What greets the player there.
+    pub lead: String,
+}
+impl FirstChoice {
+    pub fn sentence(&self) -> String {
+        format!("{} {}", self.game, self.lead)
+    }
+}
+/// Good countries for a first campaign. The rule knows no country by name: it takes the
+/// easiest starts, the largest economy first, and passes over any that opens with the same
+/// situation, or lies in the same part of the world, as one it already has. In the order of
+/// their names, so none comes first.
+pub fn first_choices(content: &Content) -> Vec<FirstChoice> {
+    if content.strategy.is_none() {
+        return vec![];
+    }
+    let mut starts: Vec<_> = (content.countries.iter())
+        .filter_map(|c| {
+            let brief = of(&c.id.0).filter(|b| b.challenge <= Challenge::Steady)?;
+            Some((brief, c, sim_core::opened_by(&c.id)?))
+        })
+        .collect();
+    starts.sort_by_key(|(brief, c, _)| (brief.challenge, std::cmp::Reverse(c.gdp), &c.id));
+    let mut taken: Vec<(&str, &str)> = vec![];
+    let mut found = vec![];
+    for (brief, c, opening) in starts {
+        let known = |(r, s): &(&str, &str)| *r == brief.region || *s == opening.situation;
+        if found.len() == FIRST_CHOICES || taken.iter().any(known) {
+            continue;
+        }
+        taken.push((brief.region, opening.situation));
+        found.push(FirstChoice {
+            country: c.id.clone(),
+            name: c.name.clone(),
+            game: opening.game,
+            lead: opening.lead.to_string(),
+        });
+    }
+    found.sort_by(|a, b| a.name.cmp(&b.name));
+    found
 }
 /// Name and challenge, for the list of countries.
 pub fn hint(id: &CountryId, name: &str) -> String {
@@ -330,7 +397,100 @@ fn list(ui: &mut egui::Ui, icon: &str, color: Color32, title: &str, lines: &[&st
         }
     });
 }
+/// One country of the short list: flag, name and the kind of game.
+fn choice(ui: &mut egui::Ui, c: &FirstChoice, full: bool, chosen: bool) -> bool {
+    let flag = if full { 36.0 } else { 26.0 };
+    let width = ui.available_width();
+    let left = flag + 20.0;
+    let p = ui.painter();
+    let title = p.layout_no_wrap(c.name.clone(), theme::bold(14.0), PARCHMENT);
+    let sentence = c.sentence();
+    let words = match full {
+        true => p.layout(
+            sentence.clone(),
+            theme::body(12.5),
+            MUTED,
+            width - left - 8.0,
+        ),
+        false => p.layout_no_wrap(c.game.into(), theme::body(12.5), MUTED),
+    };
+    let height = match full {
+        true => title.size().y + words.size().y + 9.0,
+        false => 25.0,
+    };
+    let (rect, response) = ui.allocate_exact_size(vec2(width, height), egui::Sense::click());
+    response.widget_info(|| {
+        let label = format!("{}. {sentence}", c.name);
+        egui::WidgetInfo::selected(egui::Role::Button, true, chosen, label)
+    });
+    if ui.is_rect_visible(rect) {
+        let state = material::State::of(&response, true).on(chosen);
+        material::button(ui.painter(), rect, material::Tone::Plain, state);
+        let cloth = Rect::from_min_size(
+            pos2(rect.left() + 9.0, rect.center().y - flag * 0.375),
+            vec2(flag, flag * 0.75),
+        );
+        theme::paint_flag(ui.ctx(), ui.painter(), cloth, &c.country.0);
+        let (at, below) = if full {
+            let at = rect.min + vec2(left, 4.0);
+            (at, at + vec2(0.0, title.size().y + 1.0))
+        } else {
+            let middle = |size: Vec2| rect.center().y - size.y / 2.0;
+            (
+                pos2(rect.left() + left, middle(title.size())),
+                pos2(rect.right() - words.size().x - 8.0, middle(words.size())),
+            )
+        };
+        ui.painter().galley(at, title, PARCHMENT);
+        ui.painter().galley(below, words, MUTED);
+    }
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    if full {
+        response.clicked()
+    } else {
+        response.on_hover_text(sentence).clicked()
+    }
+}
 impl GameApp {
+    /// The page for a new campaign opens on one of the short list by chance, so that no country is the
+    /// first choice of the game itself.
+    pub(crate) fn suggest_country(&mut self, chance: u64) {
+        let mut choices = first_choices(&self.content);
+        if !choices.is_empty() {
+            let at = (chance % choices.len() as u64) as usize;
+            self.choose_country(choices.swap_remove(at).country);
+        }
+    }
+    /// The short list above all countries, while nobody is searched. With less than `room`
+    /// for the sentences each country keeps one line and tells the rest when pointed at.
+    /// Returns the country the player picked.
+    pub(crate) fn first_choices(&self, ui: &mut egui::Ui, room: f32) -> Option<CountryId> {
+        const FULL: f32 = 62.0;
+        let found = first_choices(&self.content);
+        if found.is_empty() {
+            return None;
+        }
+        let full = room > FULL * found.len() as f32;
+        let heading = |ui: &mut egui::Ui, text: &str| {
+            ui.label(
+                RichText::new(text)
+                    .font(theme::bold(14.0))
+                    .color(BRASS_BRIGHT),
+            );
+        };
+        let mut picked = None;
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing.y = 3.0;
+            heading(ui, "Good first countries");
+            for c in found {
+                if choice(ui, &c, full, c.country == self.selected) {
+                    picked = Some(c.country);
+                }
+            }
+            heading(ui, "All countries");
+        });
+        picked
+    }
     /// A plate between the list of countries and the nation card, at the foot of the map.
     pub(crate) fn country_brief(&mut self, ctx: &egui::Context, left: f32, right: f32, foot: f32) {
         let Some(brief) = of(&self.selected.0).filter(|_| self.content.strategy.is_some()) else {
@@ -375,6 +535,9 @@ impl GameApp {
                 )
                 .wrap(),
             );
+            if let Some(line) = sim_core::first_line(&self.selected) {
+                list(ui, "envelope", BRASS_BRIGHT, "On the first day", &[line]);
+            }
             let problems = |ui: &mut egui::Ui| {
                 list(ui, "warning", WARN, "What to worry about", &brief.problems);
             };
