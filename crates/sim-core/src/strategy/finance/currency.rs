@@ -244,7 +244,8 @@ impl CurrencyRecord {
             None => base,
         }
     }
-    pub(super) fn valid(&self, day: CampaignDay, size: i64, member: bool) -> bool {
+    /// `most` is the largest sum of money that any country can have.
+    pub(super) fn valid(&self, day: CampaignDay, most: i64, member: bool) -> bool {
         (self.regime == CurrencyRegime::Union) == member
             && (1..=MOST_QUOTE).contains(&self.quote)
             && self.old_units > 0
@@ -253,8 +254,7 @@ impl CurrencyRecord {
                 .is_none_or(|e| member && e.old_units > 0 && e.quote > 0 && e.shared > 0)
             && (self.tie.is_none() || self.regime == CurrencyRegime::Peg)
             && self.tie.as_ref().is_none_or(|t| t.parity > 0)
-            // Output can fall while the reserves stay: a few times a year of it is still sound.
-            && (0..=size.saturating_mul(4)).contains(&self.reserves)
+            && (0..=most).contains(&self.reserves)
             && (0..=100).contains(&self.pressure)
             && (0..=1000).contains(&self.target)
             && (LOWEST_INFLATION..=MAX_INFLATION).contains(&self.wages)
@@ -1031,6 +1031,62 @@ mod tests {
         world.fin_mut().currency_unions.retain(|u| u.code != EURO);
         for c in near {
             assert_ne!(world.usual_anchor(&c), EURO, "{}", c.0);
+        }
+    }
+    /// Reserves, printed money and an approved sale stay when output goes, so a campaign in
+    /// which everything breaks down can still be saved and opened.
+    #[test]
+    fn a_country_whose_output_collapses_can_be_saved() {
+        let content = Content::grand_strategy_world().unwrap();
+        let mut world = World::new(&content, CountryId("BRA".into()), 7).unwrap();
+        world.advance(&content, DaySpan::new(7)).unwrap();
+        let ids: Vec<CountryId> = world.st().nations.keys().cloned().collect();
+        for id in &ids {
+            let size = world.gdp(&content, id);
+            let sale_day = CampaignDay::new(world.day.units() + 90);
+            let purse = world.purse_mut(id);
+            purse.money.reserves = purse.money.reserves.max(size / 2);
+            purse.printed = size / 20 + 1;
+            purse.sale = Some(PendingSale {
+                plan: BondPlan {
+                    amount: Money(size / 10 + 1),
+                    term: BondTerm::Long,
+                    foreign: false,
+                    foreign_money: false,
+                    extra: 0,
+                },
+                sale_day,
+            });
+        }
+        // Nearly every business has been closed for long when the year is counted.
+        let economy = &mut world.st_mut().economy;
+        for b in economy.places.iter_mut().flat_map(|p| &mut p.buildings) {
+            (b.size, b.staff) = (b.size / 1000, b.staff / 1000);
+        }
+        economy.lands.values_mut().for_each(|l| l.flows.gdp /= 1000);
+        economy.week = ECO_YEAR - 1;
+        world.advance(&content, DaySpan::new(14)).unwrap();
+        let fallen = |id: &&CountryId| world.grown(id) < 500;
+        assert!(ids.iter().filter(fallen).count() > ids.len() / 2);
+        let over = |id: &&CountryId| world.coin(id).reserves > world.gdp(&content, id) * 4;
+        assert!(ids.iter().filter(over).count() > ids.len() / 2);
+        let bytes = crate::persistence::encode(&world, &content).unwrap();
+        let mut back = crate::persistence::decode(&bytes, &content).unwrap();
+        assert_eq!(back, world);
+        back.advance(&content, DaySpan::new(30)).unwrap();
+        crate::persistence::encode(&back, &content).unwrap();
+        // Nonsense is refused all the same.
+        for bad in [-1, i64::MAX] {
+            let set: [fn(&mut PublicFinance, i64); 3] = [
+                |p, v| p.money.reserves = v,
+                |p, v| p.printed = v,
+                |p, v| p.sale.as_mut().unwrap().plan.amount = Money(v),
+            ];
+            for change in set {
+                let mut world = world.clone();
+                change(world.purse_mut(&ids[0]), bad);
+                assert!(world.finance_validate(&content).is_err());
+            }
         }
     }
 }

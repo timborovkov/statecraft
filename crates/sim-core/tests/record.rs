@@ -85,6 +85,41 @@ fn a_review_can_be_written_for_every_playable_country() {
     assert_eq!(tones.len(), 3, "{tones:?}");
 }
 
+/// Two governments can come on one day: the heir of a leader who leaves, and the winner of a vote.
+#[test]
+fn a_leader_may_leave_on_the_day_of_a_lost_vote() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut twice = 0;
+    for (code, office) in [
+        ("GBR", ElectedOffice::Lower),
+        ("BRA", ElectedOffice::Presidency),
+    ] {
+        let mut world = opened(&content, code, 190);
+        vote_on(&mut world, office, 200);
+        world.advance(&content, DaySpan::new(9)).unwrap();
+        let ruling = world.player_country().ruling_party.clone();
+        let parties = &mut state(&mut world).politics.countries.get_mut(&id(code));
+        for p in &mut parties.as_mut().unwrap().parties {
+            p.support = if p.id == ruling { 1 } else { p.support.max(40) };
+        }
+        let before = world.player_country().government_number;
+        let action = StrategyAction::Leader(LeaderOrder::Resign {
+            exit: WayOut::Succession,
+        });
+        world.issue(&content, Action::Strategy { action }).unwrap();
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let c = world.player_country();
+        twice += u32::from(c.government_number.0 == before.0 + 2);
+        let poll = c.electoral_authority.as_ref().unwrap().polls.last();
+        let poll = poll.expect("a recorded vote");
+        assert_eq!(poll.day.units(), 200, "{code}");
+        assert_eq!(poll.government_before.0, before.0 + 1, "{code}");
+        world.validate(&content).unwrap();
+        world.advance(&content, DaySpan::new(60)).unwrap();
+        world.validate(&content).unwrap();
+    }
+    assert!(twice > 0, "nobody lost on that day");
+}
 #[test]
 fn an_election_ends_the_term_with_a_review_that_does_not_stop_the_clock() {
     let content = Content::grand_strategy_bundled().unwrap();

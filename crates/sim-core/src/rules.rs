@@ -663,11 +663,12 @@ impl World {
                     self.review_budget(content, id);
                 }
                 let election_due = self.countries[id].next_election == Some(self.day);
-                let previous_government = self.countries[id].government_number;
                 if content.strategy.is_some() {
                     self.leaders_daily(content, id)?;
                     self.form_government(content, id)?;
                 }
+                // A leader can die or resign on the day of a vote. That is not the work of the vote.
+                let previous_government = self.countries[id].government_number;
                 if self.day.units().is_multiple_of(30)
                     || election_due
                     || self.countries[id].next_leadership_review == Some(self.day)
