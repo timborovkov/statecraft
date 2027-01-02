@@ -462,7 +462,8 @@ owner professions at home or abroad, to the staff, or to the Treasury.
 set for each country at the start, so that investment matches the published figure, and moves with laws. A pool that holds more
 than half a year of building takes no more and lends abroad. Savings also move, a little each month, towards countries where
 businesses that sell to the whole market earn more; the poorest must offer 2%† a year more, because lenders trust
-them less. Homes with more than twelve weeks of income saved lend the rest to the pool. A government left to itself
+them less. Who has less than four weeks† of lending left in the pool lends less, month by month, until it is enough again, so a slump
+does not drive out the savings that could end it. Homes with more than twelve weeks of income saved lend the rest to the pool. A government left to itself
 lends the surplus of the week once it has its reserve of eight weeks, as oil states do with their savings, and over half a year what
 it has beyond half as much again as that.
 
