@@ -72,7 +72,7 @@ fn price(matter: &Matter, option: usize) -> i32 {
 impl World {
     /// Something may happen at the table every third month; trouble comes sooner when
     /// somebody has had enough. Cards share the places of the year with stories: a plan or a
-    /// quarrel waits for its turn, and who leaks or leaves on a crowded desk just does it.
+    /// quarrel waits for its turn, a year at most while the country is calm, and who leaks or leaves on a crowded desk just does it.
     pub(super) fn cabinet_trouble(&mut self, content: &Content) {
         if self
             .st()
@@ -111,7 +111,7 @@ impl World {
             };
             return self.table_news(&format!("{who} once more what the cabinet said."));
         }
-        if !self.card_room() {
+        if !self.cabinet_room() {
             return;
         }
         let proud: Vec<&Minister> = (t.ministers.iter())

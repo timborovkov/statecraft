@@ -488,3 +488,22 @@ fn a_full_desk_gets_no_more_cabinet_cards() {
     assert!(w.minister(Post::Defence).unwrap().acting);
     assert!(!w.st().decisions.iter().any(|d| is_cabinet_card(&d.event)));
 }
+/// Chapters and letters take every place that comes free, but not for more than a year.
+#[test]
+fn a_cabinet_that_waited_a_year_speaks_on_a_full_desk() {
+    let heard = |day: u32| {
+        let (content, mut w) = campaign("GBR");
+        w.day = CampaignDay::new(day);
+        for _ in 0..4 {
+            w.note_card();
+        }
+        w.st_mut().decisions.clear();
+        w.day = CampaignDay::new(day + 10);
+        for _ in 0..12 {
+            w.cabinet_trouble(&content);
+        }
+        let cards = w.st().decisions.iter();
+        cards.filter(|d| is_cabinet_card(&d.event)).count()
+    };
+    assert_eq!([heard(300), heard(400)], [0, 1]);
+}

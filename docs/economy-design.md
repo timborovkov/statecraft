@@ -522,6 +522,15 @@ nearly all the nickel of Cuba leaves. Where imports are clearly cheaper than wha
 is fetched from abroad each week unless a blockade stops ships, as a quarter of unsold goods leaves where the world pays clearly more. Before, a country that had never
 bought cotton began with almost nothing and waited years for it.
 
+**Prices and the exchange rate.** Orders against offers move a price up and down from a base. For what a country makes and uses itself the base is
+the price of 2000. For what crosses its border it is the price of the world at today's exchange rate, and a market of which a part is traded
+lies between the two by the size of that part. So a currency that falls makes imports dearer and lets the makers of exports earn more, without leaving orders
+unmet. Before, oil could cost a third more only while nearly half as much again was ordered as there was: a country whose currency fell ran out of fuel and
+parts, made less, sold less abroad, and its currency fell further. The limits of a price, a quarter and seven quarters, follow the exchange rate in the same way:
+with fixed limits nobody could sell imports at their cost once a currency had lost much of its worth. They do not follow the price of the world,
+which has the same limits: a good that the whole world lacks would else cost more at home than it ever can abroad, and merchants would fill their
+days with orders for it and trade nothing else. Duties and partners out of reach are not part of the base, because they do make goods scarce.
+
 **Customs unions.** Members bound by a customs union share one market: one price for each good, one exchange rate towards
 the rest of the world, the mean of its members' by the size of their trade, and no merchants between them. On 1 January 2000 those are the European Union and Mercosur.
 61.8% and 20.9% of the smaller side of their trade in each good stays inside. Building firms and local goods sell only at home. A country that
@@ -538,7 +547,8 @@ are out of reach. The extra price stays with those abroad who carry the goods. A
 trade centres can move. What was closed on 1 January 2000 is not counted again, because the trade of 2000 did without it already.
 
 **Straits and pipelines.** What a closed strait, a dangerous sea lane or a shut valve keeps from a country that can be played counts in the same way
-as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas.
+as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas. Exporters load
+less while cargo waits in port, in proportion, and no more than before where a tenth† of it waits.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
 deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than

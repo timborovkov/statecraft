@@ -24,7 +24,7 @@ const ROOT_SPREAD: i32 = 40;
 /// a climax two years late is no climax.
 pub const STORYLINE_GAP: u32 = 30;
 /// The same for a chapter that has already waited a month.
-const LATE_GAP: u32 = 7;
+pub(super) const LATE_GAP: u32 = 7;
 /// Days for which a new war or crisis may hold up a chapter that is due.
 const TROUBLE_WAIT: u32 = 90;
 /// Stories kept in full for the player to read again.

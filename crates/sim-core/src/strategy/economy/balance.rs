@@ -14,6 +14,37 @@ pub const ECO_TREASURY_WEEKS: i64 = 8;
 const BLOCKADE: i64 = 100;
 
 impl EcoState {
+    /// The price of every good in every market when nothing is short: that of the opening for what
+    /// is made and used at home, that of the world at today's exchange rate for what crosses the
+    /// border, and between the two by how much does. Without this a cheaper currency would make
+    /// imports dearer only by leaving orders unmet, and the makers of exports would not earn more.
+    /// Duties and lost partners are not in it: they make goods scarce. `world` holds the prices there.
+    pub(super) fn base_prices(
+        &self,
+        world: &[i64],
+        sells: impl Fn(usize, usize) -> i64,
+    ) -> Vec<Vec<i64>> {
+        let mut sums = vec![vec![(0, 0); ECO_GOODS]; self.markets.len()];
+        for l in self.lands.values() {
+            let m = self.markets.binary_search_by(|m| m.id.cmp(&l.market));
+            for (g, sum) in sums[m.expect("a market")].iter_mut().enumerate() {
+                let traded = l.imports[g] + l.ships(g);
+                let outside = eco_part(world[g], l.rate, ECO_ONE);
+                sum.0 += traded;
+                sum.1 += eco_part(traded, outside - ECO_ONE, ECO_ONE);
+            }
+        }
+        let price = |m: usize, g: usize, (traded, more): (i64, i64)| {
+            ECO_ONE + eco_part(more, ECO_ONE, sells(m, g).max(traded).max(1))
+        };
+        sums.into_iter()
+            .enumerate()
+            .map(|(m, row)| {
+                let prices = row.into_iter().enumerate();
+                prices.map(|(g, sum)| price(m, g, sum)).collect()
+            })
+            .collect()
+    }
     pub(super) fn after_week(&mut self, pops: &mut dyn EcoPops) {
         for p in &mut self.places {
             let l = self.lands.get_mut(&p.land).expect("a country");
@@ -128,12 +159,12 @@ impl EcoState {
                 let buying = eco_part(inside, ECO_ONE, landed.max(1)) - ECO_ONE;
                 let selling = eco_part(fetched, ECO_ONE, inside.max(1)) - ECO_ONE;
                 step(&mut l.imports[g], buying);
-                // Nobody loads more ships while the last ones wait in port.
-                let waiting = l.border.stuck(g) > 0;
-                step(
-                    &mut l.exports[g],
-                    if waiting { selling.min(0) } else { selling },
-                );
+                // Fewer ships are loaded while the last ones wait in port, and none more where a good
+                // part of them does.
+                let stuck = l.border.stuck(g).min(BLOCKADE);
+                let waiting = stuck == BLOCKADE;
+                let more = selling.max(0) * (BLOCKADE - stuck) / BLOCKADE;
+                step(&mut l.exports[g], selling.min(0) + more);
                 // What finds no buyer at home is offered abroad where it fetches more: after a strike
                 // or a lost customer the goods do not wait for the slow habit of trade.
                 let unsold = home.sells[g] - home.buys[g];
