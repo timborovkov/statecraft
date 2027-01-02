@@ -43,6 +43,8 @@ pub enum FocusReward {
     EndSpirit(&'static str),
     /// Put a bill on the table; the usual votes follow.
     Law(Statute),
+    /// The debt brake becomes law and binds every budget year.
+    BudgetRule,
     /// Write an article into the constitution.
     Article(Provision),
     Claim(&'static str),
@@ -109,6 +111,7 @@ impl FocusReward {
             Self::Region(..) | Self::Foothold(..) => "map_pin",
             Self::Spirit(_) | Self::EndSpirit(_) => "flag_banner",
             Self::Law(_) => "gavel",
+            Self::BudgetRule => "scales",
             Self::Article(_) => "scroll",
             Self::Claim(_) => "map",
             Self::Heat(_, v) if *v > 0 => "fire",
@@ -276,6 +279,12 @@ impl World {
                 } else {
                     format!("The ruling circle takes up a law: {}", law.label())
                 }
+            }
+            R::BudgetRule if self.budget_room(content, id).is_some() => {
+                "The debt brake is law already: +10 influence instead".into()
+            }
+            R::BudgetRule => {
+                "The debt brake becomes law: a yearly deficit above 3% of GDP costs trust".into()
             }
             R::Article(to) => {
                 let what = to.label().to_lowercase();
@@ -461,6 +470,13 @@ impl World {
                     self.event(id, false, text);
                 }
             }
+            R::BudgetRule if self.budget_room(content, id).is_some() => {
+                plain(self, EffectKind::Influence, 10, None);
+            }
+            R::BudgetRule => {
+                self.set_budget_rule(id, BudgetRule::Brake);
+                self.event(id, true, format!("{source}: the debt brake becomes law."));
+            }
             R::Article(to) => {
                 if self.charter(id).has(*to) {
                     plain(self, EffectKind::Influence, 10, None);
@@ -502,10 +518,23 @@ impl World {
                         favour: false,
                     },
                 });
-                if self.strategy_terms(content, id, &order).is_err() {
+                let Ok(quote) = self.strategy_terms(content, id, &order) else {
                     return Later;
+                };
+                // The talks were the focus itself; nobody starts them again at the end.
+                let agreed = quote.acceptance.is_some_and(|a| a.accepted());
+                match order {
+                    StrategyAction::Statecraft(StatecraftOrder::ProposeTreaty {
+                        target,
+                        draft,
+                    }) if agreed
+                        && id == &self.player
+                        && quote.cash.0 <= self.countries[id].available_cash().0 =>
+                    {
+                        self.sign_treaty(content, id, &target, &draft);
+                    }
+                    order => self.focus_free_order(content, id, &order),
                 }
-                self.focus_free_order(content, id, &order);
             }
             R::Embassy(code) => {
                 let to = power(code);

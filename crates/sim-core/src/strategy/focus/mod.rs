@@ -19,6 +19,7 @@ mod ai;
 #[cfg(test)]
 mod checks;
 mod conditions;
+mod opponents;
 mod orders;
 mod rewards;
 mod runtime;
@@ -26,6 +27,7 @@ mod trees;
 mod trunk;
 mod views;
 pub use conditions::*;
+pub use opponents::*;
 pub use rewards::*;
 pub use trees::{default_focus_trees, focus_trees};
 pub use trunk::FocusTrunk;

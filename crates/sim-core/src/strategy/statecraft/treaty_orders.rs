@@ -143,6 +143,11 @@ impl World {
                             spelled(expires)
                         ),
                     );
+                } else if id == &player
+                    && (quote.acceptance.as_ref()).is_some_and(|a| a.score() < EAGER)
+                    && self.bargain_back(content, id, target, draft)
+                {
+                    // Their terms are on the desk.
                 } else if refused {
                     self.set_cooldown(id, target, 20);
                     self.event(
@@ -186,7 +191,7 @@ impl World {
         }
     }
     /// Agree to a draft written by `from`; trade deals may need a parliament first.
-    pub(super) fn sign_treaty(
+    pub(in crate::strategy) fn sign_treaty(
         &mut self,
         content: &Content,
         from: &CountryId,

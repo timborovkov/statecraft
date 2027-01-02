@@ -14,6 +14,7 @@ mod desk;
 mod embassies;
 mod espionage;
 mod flashpoints;
+mod haggling;
 mod intelligence;
 mod interests;
 mod memory;
@@ -29,6 +30,7 @@ pub use desk::*;
 pub use embassies::*;
 pub use espionage::*;
 pub use flashpoints::*;
+pub use haggling::EAGER;
 pub use intelligence::*;
 pub use interests::*;
 pub use org::*;
@@ -106,6 +108,14 @@ pub struct Containment {
 pub enum StatecraftOfferKind {
     /// The draft is written from the sender's side.
     Treaty(TreatyDraft),
+    /// Their answer to the player's draft.
+    Counter {
+        /// Written from the sender's side, like any treaty offer.
+        draft: TreatyDraft,
+        /// The player's own draft, from the player's side.
+        yours: TreatyDraft,
+        round: u8,
+    },
     JoinOrg {
         org: u64,
     },
@@ -175,6 +185,10 @@ pub enum StatecraftOrder {
     AnswerOffer {
         offer: u64,
         accept: bool,
+    },
+    /// Stay with your own draft when a partner bargains back.
+    HoldFirm {
+        offer: u64,
     },
     BreakTreaty {
         treaty: u64,
@@ -648,7 +662,14 @@ impl World {
                 let them = super::views::name(content, &offer.from);
                 match (&offer.kind, accept) {
                     (_, false) => q.lines.push(format!("−2 opinion with {them}")),
-                    (StatecraftOfferKind::Treaty(draft), true) => {
+                    (
+                        kind @ (StatecraftOfferKind::Treaty(draft)
+                        | StatecraftOfferKind::Counter { draft, .. }),
+                        true,
+                    ) => {
+                        if matches!(kind, StatecraftOfferKind::Counter { .. }) {
+                            q.influence = Self::counter_influence();
+                        }
                         self.treaty_legal(content, &offer.from, actor, draft)?;
                         q.cash = Money(self.treaty_cash(content, &offer.from, actor, draft).1);
                         q.lines = self.treaty_lines(content, &offer.from, actor, draft);
@@ -670,6 +691,7 @@ impl World {
             O::ProposeTreaty { .. } | O::BreakTreaty { .. } | O::RenewTreaty { .. } => {
                 return self.treaty_order_terms(content, actor, order);
             }
+            O::HoldFirm { offer } => return self.haggle_terms(content, actor, *offer),
             O::StartCrisis { target, demand } => {
                 return self.crisis_start_terms(content, actor, target, demand);
             }
@@ -788,7 +810,8 @@ impl World {
                     self.event(id, false, format!("You decline the offer from {them}."));
                 } else {
                     match offer.kind {
-                        StatecraftOfferKind::Treaty(draft) => {
+                        StatecraftOfferKind::Treaty(draft)
+                        | StatecraftOfferKind::Counter { draft, .. } => {
                             self.sign_treaty(content, &offer.from, id, &draft);
                         }
                         StatecraftOfferKind::JoinOrg { org } => {
@@ -807,6 +830,7 @@ impl World {
             O::ProposeTreaty { .. } | O::BreakTreaty { .. } | O::RenewTreaty { .. } => {
                 self.apply_treaty_order(content, id, order, quote);
             }
+            O::HoldFirm { offer } => self.hold_firm(content, id, *offer),
             O::StartCrisis { target, demand } => self.open_crisis(content, id, target, demand),
             O::Crisis { crisis, action } => {
                 self.apply_crisis_move(content, id, *crisis, action, quote);

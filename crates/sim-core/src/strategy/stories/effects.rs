@@ -71,7 +71,7 @@ impl World {
 impl Fx {
     /// A smaller state that has become a power is won over, not held: the same gesture
     /// moves its opinion of you.
-    fn today(self, world: &World) -> Self {
+    pub(super) fn today(self, world: &World) -> Self {
         match self {
             Self::Land(code, share, calm) if world.is_power(code) => {
                 let v = if share == 0 { calm } else { share };

@@ -61,21 +61,21 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("chn_great_firewall", STA, "Internet Controls", "lock", 140, "Filter foreign websites and monitor online speech, over objections from professionals.").all(&["chn_discipline"]).needs(&[C::Finished(4)])
             .gives(&[R::Law(S::StatePress), R::Tech("strong_encryption"), R::Gain(E::Covert, 8), R::Group(G::Professionals, -5)]),
         focus("chn_core", STA, "Personal Leadership", "crown", 160, "Remove term limits and concentrate power in one leader, leaving the succession unclear.").any(&["chn_great_firewall", "chn_discipline"]).open(&[C::Rule(&[Regime::SingleParty])]).needs(&[C::Legitimacy(60)])
-            .gives(&[R::Law(S::PersonalRule), R::Loyalty(10), R::Succession(-15)]).lean(-8),
-        focus("chn_collective", STA, "Collective Leadership", "users_four", 130, "Share power among senior leaders and set rules for regular succession.").all(&["civil_service"]).open(&[C::Rule(&[Regime::SingleParty])]).not(&["chn_core"])
-            .gives(&[R::Succession(18), R::Spirit("chn_orderly"), R::Legitimacy(5)]).lean(5),
+            .gives(&[R::Law(S::PersonalRule), R::Loyalty(14), R::Succession(-15)]).lean(-8),
+        focus("chn_collective", STA, "Collective Leadership", "users_four", 130, "Share power among senior leaders and set rules for regular succession. Nobody then answers to one person.").all(&["civil_service"]).open(&[C::Rule(&[Regime::SingleParty])]).not(&["chn_core"])
+            .gives(&[R::Succession(18), R::Spirit("chn_orderly"), R::Legitimacy(5), R::Loyalty(-8)]).lean(5),
         focus("chn_constitution", STA, "Constitutional Democracy", "scroll", 170, "Introduce parliamentary government, accepting unrest and the loss of Party control.").all(&["chn_village_votes"]).open(&[C::Unelected]).needs(&[C::Legitimacy(50)])
             .gives(&[R::Law(S::ParliamentaryRule), R::World(8), R::Loyalty(-15), R::Unrest(8)]).lean(-14),
         focus("chn_many_voices", STA, "Multi-Party Politics", "megaphone", 140, "Protect a free press and competition among political parties.").open(&[C::Elected])
             .gives(&[R::Law(S::FreePress), R::Legitimacy(10), R::Spirit("chn_spring")]).lean(12),
-        focus("chn_3", WOR, "Peaceful Rise", "globe", 120, "Reassure neighbours that economic growth will not become military expansion.").all(&["foreign_service"]).not(&["chn_great_power"])
-            .gives(&[R::World(5), R::Gain(E::InfluenceGain, 5), R::Heat(F::SouthChinaSea, -8), R::Infamy(-4)]).lean(10),
+        focus("chn_3", WOR, "Peaceful Rise", "globe", 120, "Reassure neighbours that economic growth will not become military expansion. Officers and nationalists hear weakness in it.").all(&["foreign_service"]).not(&["chn_great_power"])
+            .gives(&[R::World(5), R::Gain(E::InfluenceGain, 5), R::Heat(F::SouthChinaSea, -8), R::Infamy(-4), R::Loyalty(-4), R::Gain(E::Prestige, -3)]).lean(10),
         focus("chn_great_power", WOR, "Assertive Diplomacy", "flag_banner", 130, "Press territorial claims and national status more openly, raising tension with rivals.").all(&["foreign_service"]).not(&["chn_3"])
-            .gives(&[R::Heat(F::SouthChinaSea, 12), R::Toward("JPN", -8), R::Toward("USA", -6), R::Gain(E::Prestige, 6), R::Infamy(4), R::Wing(Wing::OldGuard, 4)]),
-        focus("chn_strait_trade", WOR, "Cross-Strait Links", "swap", 150, "Open direct post, shipping and flights with Taiwan and leave political status aside.").any(&["chn_3", "export_offensive"]).not(&["chn_strait_pressure"])
-            .gives(&[R::Heat(F::Taiwan, -14), R::Talks(F::Taiwan, 14), R::Foothold("TWN", 6), R::Gain(E::Income, 6)]),
+            .gives(&[R::Heat(F::SouthChinaSea, 12), R::Toward("JPN", -8), R::Toward("USA", -6), R::Gain(E::Prestige, 6), R::Infamy(4), R::Wing(Wing::OldGuard, 4), R::Loyalty(5), R::Group(G::Security, 8)]),
+        focus("chn_strait_trade", WOR, "Cross-Strait Links", "swap", 150, "Open direct post, shipping and flights with Taiwan and leave political status aside. The army objects.").any(&["chn_3", "export_offensive"]).not(&["chn_strait_pressure"])
+            .gives(&[R::Heat(F::Taiwan, -14), R::Talks(F::Taiwan, 14), R::Foothold("TWN", 6), R::Gain(E::Income, 6), R::Loyalty(-4), R::Group(G::Security, -6)]),
         focus("chn_strait_pressure", WOR, "Strait Military Exercises", "target", 130, "Hold missile and landing exercises near Taiwan, damaging trade and foreign relations.").any(&["chn_great_power", "joint_command"]).not(&["chn_strait_trade"])
-            .gives(&[R::Heat(F::Taiwan, 16), R::Gain(E::Readiness, 12), R::Toward("USA", -10), R::Toward("JPN", -8), R::Infamy(5), R::Gain(E::Income, -5)]),
+            .gives(&[R::Heat(F::Taiwan, 16), R::Gain(E::Readiness, 12), R::Toward("USA", -10), R::Toward("JPN", -8), R::Infamy(5), R::Gain(E::Income, -5), R::Loyalty(5), R::Gain(E::Navy, 5)]),
         focus("chn_pearls", WOR, "Indian Ocean Ports", "anchor", 160, "Finance ports in Pakistan and Sri Lanka along the main trade routes, to India's concern.").all(&["chn_1"])
             .gives(&[R::Foothold("PAK", 12), R::Foothold("LKA", 14), R::Region("southeast_asia", 4), R::Toward("IND", -5)]),
         focus("chn_silk_road", WOR, "Eurasian Trade Routes", "path", 220, "Finance railways, ports and roads across Eurasia and Africa at great cost.").all(&["chn_pearls"]).needs(&[C::Finished(16)])

@@ -81,18 +81,18 @@ impl MomentKind {
                 const A: &[MomentOption] = &[
                     o(
                         "Publish the result",
-                        "Share the result and gain recognition abroad.",
-                        &[Work(12), Give(K::Prestige, 2)],
+                        "Gain recognition abroad, while critics at home ask why others may use it for free.",
+                        &[Work(12), Give(K::Prestige, 2), Give(K::Approval, -1)],
                     ),
                     o(
                         "Keep it secret",
-                        "Use the result at home and tell no one else.",
-                        &[Work(25)],
+                        "Use the result at home. Scientists abroad stop sharing theirs.",
+                        &[Work(25), Give(K::Prestige, -2)],
                     ),
                     o(
                         "Sell the patent",
                         "Earn money now and give up part of the lead.",
-                        &[Work(6), Give(K::Cash, 5)],
+                        &[Work(-6), Give(K::Cash, 5)],
                     ),
                 ];
                 A
@@ -176,13 +176,13 @@ impl MomentKind {
                 const A: &[MomentOption] = &[
                     o(
                         "Keep up the pace",
-                        "Finish several months early.",
-                        &[Delay(-120)],
+                        "Finish several months early. The long shifts are noticed at home.",
+                        &[Delay(-120), Give(K::Approval, -1)],
                     ),
                     o(
                         "Invite the press",
-                        "Present the progress and win support at home and abroad.",
-                        &[Give(K::Prestige, 2), Give(K::Approval, 1)],
+                        "Win support at home and abroad. The work stops for the visitors.",
+                        &[Give(K::Prestige, 2), Give(K::Approval, 1), Delay(45)],
                     ),
                 ];
                 A
@@ -210,7 +210,7 @@ impl World {
             Gamble(chance, good, bad) => {
                 let list = |changes: &[LabChange]| {
                     if changes.is_empty() {
-                        "nothing happens".to_string()
+                        "nothing goes wrong".to_string()
                     } else {
                         changes
                             .iter()
@@ -219,7 +219,12 @@ impl World {
                             .join(", ")
                     }
                 };
-                format!("{chance}% chance: {}. Otherwise: {}", list(good), list(bad))
+                format!(
+                    "{}. If it works: {}. If it fails: {}",
+                    chance_word(*chance),
+                    list(good),
+                    list(bad)
+                )
             }
         }
     }
@@ -418,5 +423,54 @@ impl World {
                 *v = (*v + step).max(0);
             }
         }
+    }
+}
+
+/// An answer that gives something takes something, and none is at least as good as
+/// another on every count.
+#[test]
+fn no_answer_in_the_laboratory_is_free_or_always_best() {
+    const GIVEN: [EffectKind; 3] = [K::Prestige, K::Approval, K::Cash];
+    fn add(counts: &mut [i32; 5], changes: &[LabChange]) {
+        for c in changes {
+            match c {
+                Work(v) => counts[0] += v,
+                Delay(v) => counts[1] -= v,
+                Give(kind, v) => {
+                    let at = GIVEN
+                        .iter()
+                        .position(|k| k == kind)
+                        .expect("a known effect");
+                    counts[2 + at] += v;
+                }
+                Gamble(..) => {}
+            }
+        }
+    }
+    let results = |o: &MomentOption| {
+        let mut sure = [0; 5];
+        add(&mut sure, o.changes);
+        let gamble = o.changes.iter().find_map(|c| match c {
+            Gamble(_, good, bad) => Some([good, bad]),
+            _ => None,
+        });
+        match gamble {
+            Some(sides) => (sides.iter())
+                .map(|side| {
+                    let mut counts = sure;
+                    add(&mut counts, side);
+                    counts
+                })
+                .collect(),
+            None => vec![sure],
+        }
+    };
+    for kind in MomentKind::ALL {
+        crate::strategy::tradeoffs::weigh(
+            kind.label(),
+            (kind.options().iter())
+                .map(|o| (o.label, results(o)))
+                .collect(),
+        );
     }
 }

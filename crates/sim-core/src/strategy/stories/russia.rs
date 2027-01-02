@@ -83,7 +83,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Most Russian gas for Europe crosses Ukraine, which pays a reduced price and is behind with its payments. The state gas company wants to charge a market price. The foreign ministry sees a chance to put pressure on Kyiv.",
             &[
                 choose("Agree a gradual price rise", "Sign a long contract that both sides can afford.")
-                    .pay(15, 0).does(&[For(Income, 8, 1600), Land("UKR", 5, 3), With("DEU", 5), Trust("DEU", 5)]).mark("rus_fair_gas").then("route", 700, 1100),
+                    .pay(15, 0).does(&[For(Income, 8, 1600), Land("UKR", 5, 3), With("DEU", 5), Trust("DEU", 5), Mood(Of::Security, -4)]).mark("rus_fair_gas").then("route", 700, 1100),
                 choose("Cut supplies until they pay", "Reduce the flow in winter, at the risk of shortages in Western Europe.")
                     .odds(50, Abroad, &[], &[Now(Cash, 25), Land("UKR", 4, -8)], &[Land("UKR", -10, -8), With("DEU", -8), Trust("DEU", -10), Now(Prestige, -5)]).mark("rus_cut_gas").then("route", 500, 900),
                 choose("Trade a discount for influence", "Forgive half the debt in return for political concessions.")
@@ -97,7 +97,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build a line to China", "Cross thousands of kilometres of Siberia to reach a new market.")
                     .pay(15, 35).does(&[For(Income, 14, 2200), With("CHN", 10), Now(EnergyCapacity, 5)]).mark("rus_east").then("buyers", 900, 1400),
                 choose("Repair the existing network", "Improve old pipes and keep the route through Ukraine.")
-                    .pay(0, 8).does(&[Now(EnergyCapacity, 3), Land("UKR", 3, 2)]).then("buyers", 900, 1300),
+                    .pay(0, 8).does(&[Now(EnergyCapacity, 3), Land("UKR", 3, 2), Mood(Of::Business, -4)]).then("buyers", 900, 1300),
                 choose("Postpone any investment", "Save money while the network continues to age.")
                     .does(&[Now(EnergyCapacity, -4), With("DEU", -2)]).then("buyers", 800, 1200),
             ]),
@@ -105,7 +105,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The European Union no longer allows gas suppliers to own the pipelines as well. Some customers have begun to buy liquefied gas by ship. The state gas company must adapt or lose part of its market.",
             &[
                 choose("Accept the new rules", "Give up the pipelines and keep long-term customers.")
-                    .does(&[With("DEU", 7), With("FRA", 6), Trust("DEU", 8), Mood(Of::Business, -3), For(Income, 8, 1500)]),
+                    .does(&[With("DEU", 7), With("FRA", 6), Trust("DEU", 8), Mood(Of::Business, -9), For(Income, 8, 1500)]),
                 choose("Lobby European politicians", "Hire influential former statesmen to weaken the rules.")
                     .pay(20, 6).odds(45, Luck, &[(Did("rus_cut_gas"), -10, "the supply cut damaged trust")], &[For(Income, 14, 1500), Region("europe", 4)], &[Now(Prestige, -5), With("DEU", -8), With("FRA", -6), Infamy(4)]),
                 choose("Find customers in Asia", "Shift exports away from Europe.")
@@ -127,7 +127,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "Builders from Tajikistan and Uzbekistan do much of the construction work in Moscow. Many live without papers in poor conditions. Employers need them, while parts of the public demand that they leave.",
             &[
                 choose("Grant residence and schooling", "Offer legal status to workers and their families.")
-                    .pay(15, 6).does(&[People(Folk::Minorities, 8), For(Income, 10, 2000), Votes(-6), Land("TJK", 6, 3), Land("UZB", 5, 2)]).mark("rus_papers").then("space", 900, 1400),
+                    .pay(15, 6).does(&[People(Folk::Minorities, 8), For(Income, 10, 2000), Votes(-6), Land("TJK", 6, 3), Land("UZB", 5, 2), Mood(Of::Security, -7)]).mark("rus_papers").then("space", 900, 1400),
                 choose("Issue yearly work permits", "Allow temporary work, with complicated procedures and long queues.")
                     .does(&[For(Income, 7, 1600), Now(Administration, -1), Land("UZB", 2, 0)]).then("space", 900, 1400),
                 choose("Let the regions decide", "Each region sets its own number of foreign workers.")
@@ -165,7 +165,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Attend as Ukraine's guest", "Show respect for the host country, although the generals disapprove.")
                     .pay(15, 0).does(&[Land("UKR", 10, 8), Now(Prestige, 4), Mood(Of::Security, -6), With("all", 1)]),
                 choose("Stay in Moscow", "Send greetings and avoid a political statement.")
-                    .does(&[Legit(1)]),
+                    .does(&[Legit(1), Mood(Of::Security, -3)]),
                 choose("Give a speech on history", "Stress past Russian rule, which pleases voters and alarms Kyiv.")
                     .does(&[Votes(6), Mood(Of::Security, 5), Land("UKR", -8, -6), With("GBR", -4), With("USA", -4), Now(Tension, 2)]),
             ]).echo(&[

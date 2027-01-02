@@ -165,6 +165,17 @@ smallest change that would make them sign.
 | Payment, debt relief | Cash at signature, capped by both economies |
 | Tariff cuts, quotas, supply contracts, free trade, investment protection, most-favoured treatment | See [trade and sanctions](trade-and-sanctions.md) |
 
+A partner that gains a lot (8 points or more) signs at once. Otherwise it **bargains
+back**. Its letter names one thing more that you can give and the reason. What the
+partner is measurably short of comes first: money, fuel, arms, goods, technology, or
+capital when its output per head is at most a third of yours. The letter gives the figure.
+Nobody asks for investment, fuel, weapons, research or debt relief without such a
+shortage. Anything else, such as a favour or a base, is told as a wish. You can take its terms, decline, or **hold firm** on your own draft. Your
+ambassador says how risky that is. A partner that liked the draft usually gives way; one
+that did not names its last terms, closer to yours, or leaves the table, which costs
+opinion and 60 days without talks. There are never more than two rounds. The terms and
+the risks are original design values.
+
 Two treaties per pair and eight per country. Renewal opens six months before the end.
 Working in a state you promised to leave breaks the treaty.
 

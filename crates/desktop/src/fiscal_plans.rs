@@ -145,6 +145,19 @@ impl Panel {
                     if p.planned_national_balance.0 < 0 {
                         callout(ui, theme::WARN, "This budget would run a daily deficit.");
                     }
+                    // The new balance holds once the vote is over and every change is ready.
+                    let start = (p.programmes.iter().map(|(_, _, due)| *due))
+                        .fold(p.effective_day.max(p.review_day), CampaignDay::max);
+                    let deficit = Money(-p.planned_national_balance.0);
+                    if let Some(day) =
+                        world.budget_breach_day(content, &world.player, start, deficit)
+                    {
+                        let text = format!(
+                            "It would break your budget rule by {}, and that costs trust.",
+                            theme::long_date(day)
+                        );
+                        callout(ui, theme::BAD, &text);
+                    }
                     for (policy, value, due) in &p.programmes {
                         entry(
                             ui,
