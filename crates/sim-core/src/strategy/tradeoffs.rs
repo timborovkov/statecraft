@@ -422,7 +422,7 @@ fn findings() -> &'static Findings {
                 }
             };
             let mut questions = vec![];
-            if let Some(plan) = focus_plan(id) {
+            if let Some(plan) = world.focus_plan(id) {
                 // A mission is reached in the world and paid for there.
                 for f in plan.focuses.iter().filter(|f| !f.is_mission()) {
                     if !of_focus(&world, id, plan, f).costs() {

@@ -59,7 +59,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("swe_state", STA, "Equal Service Nationwide", "bank", 140, "Keep county governors and equal rules from Scania to Lapland.").all(&["swe_church"]).not(&["swe_regions"])
             .gives(&[R::Gain(E::Administration, 6), R::Group(G::CivilService, 5), R::Party(4), R::Unrest(3)]).lean(4),
         focus("swe_court", STA, "A Constitutional Court", "gavel", 200, "Let judges set aside acts of parliament that break the constitution.").any(&["swe_regions", "swe_state"]).not(&["swe_sovereign"]).open(&[C::Elected])
-            .gives(&[R::Law(S::ConstitutionalCourt), R::Legitimacy(6), R::Gain(E::LegislativeSupport, -5), R::Group(G::Professionals, 6)]),
+            .gives(&[R::Law(S::ConstitutionalCourt), R::Article(crate::strategy::Provision::FullReview), R::Legitimacy(6), R::Gain(E::LegislativeSupport, -5), R::Group(G::Professionals, 6)]),
         focus("swe_sovereign", STA, "Parliament Has the Last Word", "megaphone", 140, "Leave the final decision on every law to those whom voters can remove.").any(&["swe_regions", "swe_state"]).not(&["swe_court"]).open(&[C::Elected])
             .gives(&[R::Law(S::LimitedReview), R::Gain(E::LegislativeSupport, 7), R::Party(5), R::Group(G::Professionals, -4)]).lean(4),
         focus("swe_blocs", STA, "Agreement Across the Blocs", "handshake", 150, "Both camps settle pensions, energy and defence for more than one term.").all(&["civil_service"]).open(&[C::Elected])

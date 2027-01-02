@@ -273,8 +273,8 @@ pub(in crate::strategy::focus) const FRAMES: &[FocusFrame] = &[
             .gives(&[R::Site("fishery", P::Coast, 25), R::Group(G::Farmers, 4), R::Gain(E::Cash, -12)]).lean(10),
         mission("vnm_own_cloth", ECO, "Shirts From Our Own Mills", "factory", "Clothes make up 28 percent of all exports, or 1.4 million people work in clothing works.").all(&["vnm_zones"])
             .needs(&[C::Any(&[C::Sells("clothes", 28), C::Runs("textile_mill", 1400)])]).gives(&[R::Gain(E::Income, 7), R::Group(G::Labour, 5)]),
-        mission("vnm_fuel", ECO, "Our Own Oil in Our Own Engines", "gas_pump", "Refineries at home make three tenths of the fuel the country burns.").all(&["vnm_refinery"]).any(&["vnm_cups", "vnm_shrimp"])
-            .needs(&[C::Makes("fuel", 30)]).gives(&[R::Gain(E::EnergyCapacity, 6), R::Gain(E::Prestige, 5)]),
+        mission("vnm_fuel", ECO, "Our Own Oil in Our Own Engines", "gas_pump", "Refineries at home make half of the fuel the country burns.").all(&["vnm_refinery"]).any(&["vnm_cups", "vnm_shrimp"])
+            .needs(&[C::Makes("fuel", 50)]).gives(&[R::Gain(E::EnergyCapacity, 6), R::Gain(E::Prestige, 5)]),
         focus("vnm_refinery", ECO, "A Refinery in the Centre", "hard_hat", 170, "It would be cheaper elsewhere, but the centre needs the work.").all(&["energy_security"])
             .gives(&[R::Site("refinery", P::Poorest, 40), R::Unrest(-3), R::Gain(E::Income, -4)]).lean(4),
         mission("vnm_hills", ECO, "The Hills Catch Up", "mountains", "A target for the poorer provinces is met in a state plan.").all(&["vnm_refinery"]).open(&[C::PlansEconomy])

@@ -236,7 +236,7 @@ const THE_PARTY: &[NationalFocus] = &[
     // The road of rules.
     focus("chn_open_budgets", STA, "Open Budgets", "receipt", 130, "Counties publish what they spend. Newspapers can add.").all(&["chn_village_votes"]).open(&[C::Unelected])
         .gives(&[R::Law(S::OpenRecords), R::Gain(E::Income, 6), R::Group(G::CivilService, -7), R::Loyalty(-3)]),
-    focus("chn_judges", STA, "Judges with Law Degrees", "scales", 150, "Retired officers leave the bench. Some verdicts surprise those who ordered them.").all(&["chn_village_votes"]).open(&[C::Unelected])
+    focus("chn_judges", STA, "Judges with Legal Training", "scales", 150, "Retired officers leave the bench. Some verdicts surprise those who ordered them.").all(&["chn_village_votes"]).open(&[C::Unelected])
         .gives(&[R::Group(G::Professionals, 8), R::Legitimacy(5), R::Loyalty(-5), R::Gain(E::Cash, -10)]),
     focus("chn_collective", STA, "Collective Leadership", "users_four", 130, "Nobody rules alone and nobody rules for life. Decisions take three meetings.").any(&["chn_open_budgets", "chn_judges"]).open(&[C::Rule(&[Regime::SingleParty])]).not(&["chn_core"])
         .gives(&[R::Succession(18), R::Spirit("chn_orderly"), R::Legitimacy(4), R::Gain(E::Administration, -4)]).lean(5),

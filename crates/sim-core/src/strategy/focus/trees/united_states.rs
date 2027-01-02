@@ -426,7 +426,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         ]),
         letter("usa_paper_rich", "Rich on Paper", "A firm that has never sold anything is worth more than the steel industry. Its staff ask for a tax date.", &[
             ("Tax the shares now", &[R::Gain(E::Cash, 35), R::Group(G::Professionals, -7), R::Group(G::Labour, 4)]),
-            ("Wait until they are sold", &[R::Group(G::Professionals, 6), R::Gain(E::Income, -3), R::Gain(E::Approval, 2)]),
+            ("Wait until they are sold", &[R::Group(G::Professionals, 6), R::Gain(E::Income, -3), R::Gain(E::Approval, 2), R::Group(G::Labour, -3)]),
         ]),
         letter("usa_jar", "Hands in the Jar", "The rainy day fund has grown large enough to be noticed. Nine governors report rain.", &[
             ("Keep the lid on", &[R::Gain(E::Income, 5), R::Gain(E::Approval, -5), R::Legitimacy(3)]),

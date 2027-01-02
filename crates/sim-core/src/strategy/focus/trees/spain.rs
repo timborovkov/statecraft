@@ -54,7 +54,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         focus("esp_1", STA, "Funding of the Regions", "scales", 130, "Agree with the regions on a stable share of taxes in return for open accounts.").all(&["open_government"])
             .gives(&[R::Gain(E::Administration, 4), R::Unrest(-4), R::Legitimacy(3)]).lean(12),
         focus("esp_federal", STA, "Federal Constitution", "tree_structure", 210, "Name the regions as states and turn the Senate into their chamber.").all(&["esp_1"]).not(&["esp_common", "esp_devolve"])
-            .gives(&[R::Law(S::FederalStates), R::Unrest(-8), R::Legitimacy(5), R::Party(-8), R::Group(G::Security, -5)]),
+            .gives(&[R::Law(S::FederalStates), R::Article(crate::strategy::Provision::FederalState), R::Unrest(-8), R::Legitimacy(5), R::Party(-8), R::Group(G::Security, -5)]),
         focus("esp_devolve", STA, "Gradual Devolution", "map_pin", 140, "Transfer single powers one by one and leave the constitution as it is.").all(&["esp_1"]).not(&["esp_common", "esp_federal"])
             .gives(&[R::Unrest(-5), R::Gain(E::LegislativeSupport, 6), R::Gain(E::Administration, -2), R::Legitimacy(3)]).lean(6),
         focus("esp_common", STA, "Common Powers Act", "bank", 150, "Fix by law what the centre decides, against the regional parties.").all(&["esp_1"]).not(&["esp_federal", "esp_devolve"])

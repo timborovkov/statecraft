@@ -37,7 +37,7 @@ pub(super) const LIST: [FocusModule; 6] = [
         mission("tl_quiet", STA, "{restive} Votes to Stay", "check_circle", "Unrest below thirty and legitimacy of fifty.").all(&["tl_road"])
             .needs(&[C::Legitimacy(50), C::UnrestBelow(30)]).within(2200).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 6)]),
         focus("tl_federal", STA, "A Looser Union", "tree_structure", 160, "Quiet did not come. The constitution gives every region the right to go its own way in most things.").lost(&["tl_quiet"])
-            .gives(&[R::Law(S::FederalStates), R::Unrest(-10), R::Gain(E::Administration, -5)]).lean(12),
+            .gives(&[R::Law(S::FederalStates), R::Article(crate::strategy::Provision::FederalState), R::Unrest(-10), R::Gain(E::Administration, -5)]).lean(12),
     ], &[spirit("tl_grievance", "An Old Grievance", "fist", "One region feels ruled by strangers.", &[(E::PublicMood, -1), (E::InfluenceGain, -6)], End::Open).opening()],
     &[letter("tl_arrest", "The Wrong Man", "A teacher from {restive} has been held for weeks. It was a confusion of names. The market there is closed in protest.", &[
         ("Release and apologise", &[R::Unrest(-5), R::Legitimacy(4), R::Group(G::Security, -6)]),

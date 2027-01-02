@@ -102,7 +102,7 @@ impl World {
             });
         let office = sells(&["business"]);
         let troubled = self.st().wars_of(id).next().is_some() || self.polity(id).unrest >= 45;
-        let guests = part(office, if coast { 80 } else { 56 });
+        let guests = part(office, if coast { 80 } else { 58 });
         let guests = part(guests, if rich { 55 } else { 100 });
         vec![
             (
@@ -227,7 +227,7 @@ impl World {
             ("trouble_leave", i64::from(restive) * 25),
             (
                 "trouble_debt",
-                ((self.debt_share(content, id) - 3500) / 12).clamp(0, 700),
+                ((self.debt_share(content, id) - 3700) / 12).clamp(0, 700),
             ),
             (
                 "trouble_fever",
