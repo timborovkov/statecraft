@@ -464,7 +464,9 @@ than half a year of building takes no more and lends abroad. Savings also move, 
 businesses that sell to the whole market earn more; the poorest must offer 5%† a year more, because lenders trust
 them less. Bonds of emerging markets paid [about 6.25 points](https://www.federalreserve.gov/newsevents/speech/powell20171012a1.htm) more than
 American ones in the middle of 2000, and money has on the whole gone
-[less to the countries that grew fastest](https://econpapers.repec.org/RePEc:oup:restud:v:80:y:2013:i:4:p:1484-1515). Homes with more than twelve weeks of income saved lend the rest to the pool. A government left to itself
+[less to the countries that grew fastest](https://econpapers.repec.org/RePEc:oup:restud:v:80:y:2013:i:4:p:1484-1515). Who has less
+than four weeks† of lending left in the pool lends less, month by month, until it is enough again, so a slump does not drive out the savings that could
+end it. Homes with more than twelve weeks of income saved lend the rest to the pool. A government left to itself
 lends the surplus of the week once it has its reserve of eight weeks, as oil states do with their savings, and over half a year what
 it has beyond half as much again as that.
 
@@ -523,6 +525,12 @@ nearly all the nickel of Cuba leaves. Where imports are clearly cheaper than wha
 is fetched from abroad each week unless a blockade stops ships, as a quarter of unsold goods leaves where the world pays clearly more. Before, a country that had never
 bought cotton began with almost nothing and waited years for it.
 
+**Prices and the exchange rate.** Orders against offers move a price up and down from a base. For what a country makes and uses itself the base is
+the price of 2000. For what crosses its border it is the price of the world at today's exchange rate, and a market of which a part is traded
+lies between the two by the size of that part. So a currency that falls makes imports dearer and lets the makers of exports earn more, without leaving orders
+unmet. Before, oil could cost a third more only while nearly half as much again was ordered as there was: a country whose currency fell ran out of fuel and
+parts, made less, sold less abroad, and its currency fell further. Duties and partners out of reach are not part of the base, because they do make goods scarce.
+
 **Customs unions.** Members bound by a customs union share one market: one price for each good, one exchange rate towards
 the rest of the world, the mean of its members' by the size of their trade, and no merchants between them. On 1 January 2000 those are the European Union and Mercosur.
 61.8% and 20.9% of the smaller side of their trade in each good stays inside. Building firms and local goods sell only at home. A country that
@@ -539,7 +547,8 @@ are out of reach. The extra price stays with those abroad who carry the goods. A
 trade centres can move. What was closed on 1 January 2000 is not counted again, because the trade of 2000 did without it already.
 
 **Straits and pipelines.** What a closed strait, a dangerous sea lane or a shut valve keeps from a country that can be played counts in the same way
-as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas.
+as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away for each percent, and power cuts lower the output of industry. What a supply contract promises is spared by lanes and quotas. Exporters load
+less while cargo waits in port, in proportion, and no more than before where a tenth† of it waits.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
 deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than it sold,
