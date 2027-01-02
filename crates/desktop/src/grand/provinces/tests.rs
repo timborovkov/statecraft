@@ -96,7 +96,7 @@ fn a_province_shows_what_stands_there_and_what_can_be_done() {
                 "Brittany",
                 "Province of France",
                 "Build abroad",
-                "Diplomacy with France",
+                "Open diplomacy",
             ],
         );
         let words = panel(width, |ui| {
@@ -237,4 +237,38 @@ fn a_province_lists_its_cities_and_only_its_owner_may_rename_them() {
     let words = show(&mut foreign);
     expect(&words, &["Cities", "Rouen", "Le Havre", "Port"]);
     assert!(!words.iter().any(|w| w == "Rename"), "{words:?}");
+}
+#[test]
+fn a_foreign_province_shows_its_government_before_its_statistics() {
+    let content = Content::grand_strategy_world().unwrap();
+    for (player, place, holder) in [
+        ("FJI", "JPN.tokyo", "Japan"),
+        ("KEN", "TZA", "Tanzania"),
+        ("CHN", "CHE", "Switzerland"),
+        ("UKR", "MDA", "Moldova"),
+    ] {
+        let world = World::new(&content, id(player), 3).unwrap();
+        let Some(profile) = (sim_core::province_profiles().iter())
+            .find(|p| p.id == place)
+            .or_else(|| {
+                sim_core::province_profiles()
+                    .iter()
+                    .find(|p| p.country.0 == place[..3])
+            })
+        else {
+            panic!("no province of {place}")
+        };
+        let words = panel(420.0, |ui| {
+            open(&profile.id).show(ui, &content, &world);
+        });
+        let at = |label: &str| {
+            (words.iter().position(|w| w.contains(label)))
+                .unwrap_or_else(|| panic!("{player}: no {label:?} in {words:?}"))
+        };
+        assert!(at(holder) < at("Open diplomacy"));
+        for action in ["Open diplomacy", "Send aid", "Post an envoy"] {
+            assert!(at(action) < at("The province"), "{player}: {action}");
+        }
+        assert!(at("The province") < at("Industry here"));
+    }
 }

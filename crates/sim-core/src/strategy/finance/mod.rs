@@ -31,7 +31,6 @@ pub use currency::*;
 pub use data::*;
 pub use fund::*;
 pub use issue::*;
-pub use lending::*;
 pub use market::*;
 pub use money_orders::*;
 pub use orders::*;
@@ -42,6 +41,7 @@ pub use views::*;
 
 use super::views::{bps, gdp, name};
 use super::*;
+use lending::*;
 
 simple_enum!(
     /// How long the state borrows for.
@@ -542,7 +542,9 @@ impl World {
             if p.sale.as_ref().is_some_and(|x| {
                 x.sale_day <= day
                     || x.plan.amount.0 <= 0
-                    || x.plan.amount.0 > size / 10
+                    // An order asks for a tenth of output at most, but output can fall before
+                    // the day of the sale.
+                    || x.plan.amount.0 > size.saturating_mul(4)
                     || !(0..=MAX_EXTRA).contains(&x.plan.extra)
                     || x.plan.foreign_money && !x.plan.foreign
             }) {

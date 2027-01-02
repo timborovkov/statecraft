@@ -147,7 +147,7 @@ pub fn circle_name(regime: &Regime) -> &'static str {
         _ => "Party",
     }
 }
-pub(super) fn invented(id: &CountryId, key: &str) -> String {
+pub(in crate::strategy) fn invented(id: &CountryId, key: &str) -> String {
     let h = crate::stable_hash(format!("figure:{}:{key}", id.0).as_bytes());
     let h = (h ^ (h >> 31)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
     engine::invented_name(id, (h >> 40) as usize, (h >> 48) as usize)
@@ -252,7 +252,7 @@ impl Polity {
     pub fn party(&self, id: &PartyId) -> Option<&Party> {
         self.parties.iter().find(|p| &p.id == id)
     }
-    pub(super) fn party_mut(&mut self, id: &PartyId) -> Option<&mut Party> {
+    pub(in crate::strategy) fn party_mut(&mut self, id: &PartyId) -> Option<&mut Party> {
         self.parties.iter_mut().find(|p| &p.id == id)
     }
     /// Tenths of a percent who back nobody on the list.
@@ -282,11 +282,7 @@ impl World {
         let gdp = self.gdp(content, id);
         // Thousands of dollars, so that small economies do not round to nothing.
         let k = gdp * i64::from(points) / 2_000;
-        if k >= 1_000 {
-            money_text(k / 1_000)
-        } else {
-            format!("${k}k")
-        }
+        eco_money(k * 1_000)
     }
     /// Why the party holds together, or does not.
     pub fn cohesion_reasons(&self, id: &CountryId, party: &PartyId) -> Reasons {
@@ -560,10 +556,14 @@ impl World {
         x.support = (x.support + 12 * kept.len() as i32 - 18 * broken.len() as i32).clamp(2, 900);
         for g in &kept {
             self.group_remember(id, MemoryTopic::Legitimacy, 5, 540, "A promise kept");
+            let text = format!("You keep a promise: {}.", lower(g.law.label()));
+            self.note_turning(id, TurningKind::Kept, 38, text);
             self.record_politics(id, true, format!("Promise kept: {}.", lower(g.law.label())));
         }
         for g in &broken {
             self.group_remember(id, MemoryTopic::Legitimacy, -7, 720, "A broken promise");
+            let text = format!("You break a promise: {}.", lower(g.law.label()));
+            self.note_turning(id, TurningKind::Broken, 42, text);
             self.record_politics(
                 id,
                 true,

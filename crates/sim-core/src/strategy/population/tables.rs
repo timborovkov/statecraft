@@ -127,6 +127,12 @@ pub fn land_facts(code: &str) -> Option<&'static LandFacts> {
 pub fn land_codes() -> impl Iterator<Item = &'static str> {
     lands().keys().map(String::as_str)
 }
+/// The peoples of a country in 2000 with their share in thousandths, as the table has them.
+pub fn peoples_in_2000(code: &str) -> impl Iterator<Item = (PeopleId, i64)> {
+    (people_rows(code).into_iter())
+        .flat_map(|l| &l.peoples)
+        .filter_map(|r| Some((PeopleId::find(&r.people)?, r.share)))
+}
 pub(super) fn people_rows(code: &str) -> Option<&'static PeopleLand> {
     people_table().countries.get(code)
 }
@@ -193,11 +199,17 @@ macro_rules! table_id {
 }
 table_id!(
     /// A people of the bundled table; saved by its name, so the table can grow.
-    PeopleId, PeopleProfile, people_profiles, "people"
+    PeopleId,
+    PeopleProfile,
+    people_profiles,
+    "people"
 );
 table_id!(
     /// A faith of the bundled table.
-    FaithId, FaithProfile, faith_profiles, "faith"
+    FaithId,
+    FaithProfile,
+    faith_profiles,
+    "faith"
 );
 impl PeopleId {
     /// How close two peoples feel: 0 strangers, 1 a shared family, 2 a shared language, 3 the same.

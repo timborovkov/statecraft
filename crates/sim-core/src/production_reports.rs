@@ -86,6 +86,10 @@ impl World {
         content
             .policy(policy)
             .ok_or("Unknown construction programme")?;
+        // An economy builds with its own construction sector.
+        if self.has_economy() {
+            return Ok(None);
+        }
         let Some(definition) = &content.production else {
             return Ok(None);
         };

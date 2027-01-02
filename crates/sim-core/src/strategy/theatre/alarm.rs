@@ -65,21 +65,6 @@ impl World {
             .get(observer)?
             .get(subject)
     }
-    /// Everybody with something to fear from a power, most frightened first.
-    pub fn alarmed_by(&self, subject: &CountryId) -> Vec<(CountryId, i32)> {
-        let Some(state) = &self.strategy else {
-            return vec![];
-        };
-        let mut all: Vec<_> = state
-            .theatre
-            .alarm
-            .iter()
-            .filter_map(|(o, by)| Some((o.clone(), by.get(subject)?.level)))
-            .filter(|(_, v)| *v >= ALARM_NOTED)
-            .collect();
-        all.sort_by_key(|(id, v)| (-v, id.clone()));
-        all
-    }
     /// How an act of `actor` against a power or a regional state is seen, one by one.
     pub fn alarm_spread(
         &self,

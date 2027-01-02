@@ -111,6 +111,7 @@ impl World {
             self.review_achievements(content);
         }
         self.drop_needless_pacts();
+        self.record_daily(content);
         Ok(())
     }
     fn step_nation(&mut self, content: &Content, id: &CountryId) {
@@ -801,11 +802,15 @@ impl World {
         self.routes_validate()?;
         self.economy_validate()?;
         self.shocks_validate()?;
+        self.record_validate()?;
         self.devastation_validate()?;
         self.unions_validate(content)?;
         self.rebels_valid()?;
         self.independence_valid()?;
         self.charters_validate()?;
+        self.leaders_validate()?;
+        self.cabinets_validate()?;
+        self.rivals_validate()?;
         let fail = |what: &str| Err(format!("Invalid grand-strategy state: {what}"));
         let day = self.day.units();
         let percent = |v: i32| (0..=100).contains(&v);
@@ -903,7 +908,9 @@ impl World {
             d.id >= state.next_id
                 || (rules.event(&d.event).is_none()
                     && !is_story(&d.event)
-                    && !is_shock_card(&d.event))
+                    && !is_shock_card(&d.event)
+                    && !is_cabinet_card(&d.event)
+                    && !is_deed_letter(&d.event))
                 || !soon(d.expires, DECISION_DAYS)
         }) || state.proposals.iter().any(|p| {
             p.id >= state.next_id

@@ -17,6 +17,8 @@ const OUTLINER_WIDTH: f32 = 270.0;
 const EMBLEM: Vec2 = vec2(98.0, 84.0);
 const RAIL: f32 = 48.0;
 const RAIL_NAMED: f32 = 158.0;
+/// From this width the rail shows names unless the player decided otherwise.
+const RAIL_ROOM: f32 = 1200.0;
 const DESK_WIDTH: f32 = 316.0;
 /// Title plate and margins around the outliner's list.
 pub(crate) const OUTLINER_TRIM: f32 = 42.0;
@@ -39,8 +41,6 @@ pub struct Shell {
     /// Speed restored when the clock is resumed.
     pub resume: u32,
     pub outliner: bool,
-    /// Ministry names beside the icons of the rail.
-    pub rail_names: bool,
     /// Height of the nation card in the main menu, from last frame.
     pub card_height: f32,
     /// What the player typed to find a country in the main menu.
@@ -94,7 +94,6 @@ impl Default for Shell {
             difficulty: sim_core::Difficulty::Standard,
             resume: 1,
             outliner: true,
-            rail_names: false,
             card_height: 560.0,
             find: String::new(),
             marks: Vec::new(),
@@ -329,7 +328,7 @@ fn tab_about(tab: Tab) -> &'static str {
     match tab {
         Tab::Overview => "Close the open panel and look at the map.",
         Tab::Country => "Your country at a glance, and what needs doing.",
-        Tab::Standing => "World ranking, your ambition and achievements.",
+        Tab::Standing => "World ranking, your ambition and the history of your rule.",
         Tab::Agendas => "The national plan: choices, missions and letters.",
         Tab::Policies => "Spending, services and public programmes.",
         Tab::Treasury => "Cash, taxes, budgets and debt.",
@@ -489,7 +488,7 @@ pub(crate) fn alerts_origin(ctx: &egui::Context, map: Rect) -> Pos2 {
 /// The clock hangs below the bar where the window is wide enough for it.
 fn clock_size(ctx: &egui::Context) -> Vec2 {
     if ctx.content_rect().width() < 1100.0 {
-        vec2(374.0, TOP - 3.0)
+        vec2(420.0, TOP - 3.0)
     } else {
         vec2(302.0, 70.0)
     }
@@ -508,15 +507,22 @@ pub(crate) fn key_cap(ui: &mut egui::Ui, key: &str) {
         .galley(rect.center() - galley.size() / 2.0, galley, PARCHMENT);
 }
 /// A small button in the frame that opens a menu and keeps it open while it is used.
-pub(crate) fn frame_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui)) {
+///
+/// `content` learns whether the menu has just opened.
+pub(crate) fn frame_menu(
+    ui: &mut egui::Ui,
+    label: &str,
+    content: impl FnOnce(&mut egui::Ui, bool),
+) {
     let response = material::text_button(ui, true, label, 12.5);
     // The trigger must not keep Enter while an editor in the menu confirms input.
-    if response.clicked() {
+    let opened = response.clicked();
+    if opened {
         response.surrender_focus();
     }
     egui::Popup::from_toggle_button_response(&response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(content);
+        .show(|ui| content(ui, opened));
 }
 
 impl GameApp {
@@ -716,7 +722,7 @@ impl GameApp {
         }
         let report = &c.report;
         let started = world.day.units() > self.content.start_day().map_or(0, CampaignDay::units);
-        let flow = world.average_daily_balance(&self.content);
+        let flow = world.monthly_balance(&self.content);
         let cash = c.available_cash().0;
         let response = resource(
             ui,
@@ -724,11 +730,7 @@ impl GameApp {
             theme::money(cash),
             started.then(|| {
                 (
-                    format!(
-                        "{}{}/day",
-                        if flow > 0 { "+" } else { "" },
-                        theme::money(flow)
-                    ),
+                    format!("{}/month", theme::flow(flow)),
                     // Most tax has yet to come in during the first weeks.
                     match flow {
                         0.. => GOOD,
@@ -777,7 +779,7 @@ impl GameApp {
         if response.clicked() {
             open = Some(Tab::Politics);
         }
-        if started {
+        if started && ui.available_width() > 90.0 {
             let needs = report.energy_coverage.min(report.food_coverage);
             let response = resource(
                 ui,
@@ -888,7 +890,8 @@ impl GameApp {
                 let (date, response) =
                     ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
                 let text = theme::long_date(day);
-                let font = grand::shrink(ui.painter(), &text, 18.0, date.width() - 2.0);
+                let room = date.width() - 2.0;
+                let font = grand::snug(ui.painter(), &text, theme::display(18.0), 13.0, room);
                 let anchor = if tall {
                     (date.left_center(), Align2::LEFT_CENTER)
                 } else {
@@ -937,7 +940,7 @@ impl GameApp {
         if bar_button(ui, icon, 24.0, false, &format!("{hint}{key}")) {
             self.toggle_mute();
         }
-        frame_menu(ui, "Campaign", |ui| self.campaign_menu(ui));
+        frame_menu(ui, "Campaign", |ui, _| self.campaign_menu(ui));
         self.advance_menu(ui);
     }
     /// Five lamps in a sunken slot; click one to set that speed.
@@ -993,7 +996,11 @@ impl GameApp {
     }
 
     fn advance_menu(&mut self, ui: &mut egui::Ui) {
-        frame_menu(ui, "Advance", |ui| {
+        frame_menu(ui, "Advance", |ui, opened| {
+            if opened && let Some(world) = &self.world {
+                let day = (world.day.units() + 30).min(MAX_DAY);
+                self.target_date = date(CampaignDay::new(day));
+            }
             ui.set_width(190.0);
             for (days, label) in [(1, "+1 day"), (30, "+30 days")] {
                 if ui
@@ -1021,11 +1028,12 @@ impl GameApp {
                 match parse_date(&self.target_date) {
                     Ok(day) => {
                         let current = self.world.as_ref().expect("active campaign").day;
-                        if day < current {
-                            self.status = "Choose a future date.".into();
+                        if day <= current {
+                            self.status = "Choose a date after today.".into();
                         } else {
                             self.speed = 0;
                             self.advance(DaySpan::new(day.units() - current.units()));
+                            ui.close();
                         }
                     }
                     Err(e) => self.status = e,
@@ -1034,10 +1042,14 @@ impl GameApp {
         });
     }
 
-    pub(crate) fn rail_width(&self, _ctx: &egui::Context) -> f32 {
+    /// Whether the rail shows names beside its icons.
+    fn rail_names(&self, ctx: &egui::Context) -> bool {
+        (self.preferences.active.page_names).unwrap_or(ctx.content_rect().width() >= RAIL_ROOM)
+    }
+    pub(crate) fn rail_width(&self, ctx: &egui::Context) -> f32 {
         if self.world.is_none() {
             0.0
-        } else if self.shell.rail_names {
+        } else if self.rail_names(ctx) {
             RAIL_NAMED
         } else {
             RAIL
@@ -1057,6 +1069,26 @@ impl GameApp {
     fn tab_offered(&self, tab: Tab) -> bool {
         (self.content.strategy.is_some() || !strategic_only(tab))
             && (tab != Tab::Society || !self.follows_pops())
+    }
+    /// The page that stands for `tab` on the rail. Two pairs of pages share one row, and
+    /// the header of each page leads to the other.
+    fn rail_tab(&self, tab: Tab) -> Tab {
+        match tab {
+            Tab::Finance => Tab::Treasury,
+            Tab::Politics if self.tab_offered(Tab::Factions) => Tab::Factions,
+            tab => tab,
+        }
+    }
+    /// The other page of a pair.
+    fn paired_tab(&self, tab: Tab) -> Option<Tab> {
+        let other = match tab {
+            Tab::Treasury => Tab::Finance,
+            Tab::Finance => Tab::Treasury,
+            Tab::Factions => Tab::Politics,
+            Tab::Politics => Tab::Factions,
+            _ => return None,
+        };
+        (self.world.is_some() && self.tab_offered(other)).then_some(other)
     }
     /// The key as printed in tooltips; nothing if the player uses it for something else.
     fn tab_letter(&self, tab: Tab) -> Option<egui::Key> {
@@ -1124,21 +1156,29 @@ impl GameApp {
         if self.world.is_none() {
             return;
         }
-        let areas: Vec<(Color32, Vec<Tab>)> = AREAS
+        let areas: Vec<(&str, Color32, Vec<Tab>)> = AREAS
             .iter()
-            .map(|(_, color, tabs)| {
-                let tabs = tabs.iter().copied().filter(|tab| self.tab_offered(*tab));
-                (*color, tabs.collect())
+            .map(|(name, color, tabs)| {
+                let tabs = (tabs.iter().copied())
+                    .filter(|tab| self.tab_offered(*tab) && self.rail_tab(*tab) == *tab);
+                (*name, *color, tabs.collect())
             })
+            .filter(|(_, _, tabs): &(_, _, Vec<_>)| !tabs.is_empty())
             .collect();
-        let rows: usize = areas.iter().map(|a| a.1.len()).sum();
+        let rows: usize = areas.iter().map(|a| a.2.len()).sum();
+        let named = self.rail_names(ctx);
         let area = self.free_rect(ctx);
         let rect = Rect::from_min_size(area.min, vec2(self.rail_width(ctx), area.height()));
         // Under the emblem, above the switch at the foot.
         let head = EMBLEM.y - TOP + 4.0;
         let foot = 28.0;
-        let gap = if area.height() < 620.0 { 5.0 } else { 11.0 };
-        let row = ((area.height() - head - foot - 5.0 * gap) / rows as f32).clamp(18.0, 40.0);
+        let gap = match named {
+            true => 18.0,
+            false if area.height() < 620.0 => 5.0,
+            false => 11.0,
+        };
+        let gaps = (areas.len() - 1) as f32 * gap;
+        let row = ((area.height() - head - foot - gaps) / rows as f32).clamp(18.0, 40.0);
         ground(ctx, "ministry_rail", rect, |ui| {
             let p = ui.painter();
             material::cast(p, rect);
@@ -1161,12 +1201,24 @@ impl GameApp {
             );
             ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
                 ui.spacing_mut().item_spacing = Vec2::ZERO;
-                for (index, (color, tabs)) in areas.into_iter().enumerate() {
+                for (index, (name, color, tabs)) in areas.into_iter().enumerate() {
                     if index > 0 {
                         let (space, _) =
                             ui.allocate_exact_size(vec2(ui.available_width(), gap), Sense::hover());
+                        let mut line = space.shrink2(vec2(9.0, 0.0));
+                        if named {
+                            // The name of the area, with the line running on from it.
+                            let words = ui.painter().text(
+                                space.left_center() + vec2(12.0, 0.0),
+                                Align2::LEFT_CENTER,
+                                name,
+                                theme::bold(11.5),
+                                color.lerp_to_gamma(MUTED, 0.3),
+                            );
+                            line.min.x = words.right() + 7.0;
+                        }
                         let y = space.center().y.round();
-                        let line = space.shrink2(vec2(9.0, 0.0)).x_range();
+                        let line = line.x_range();
                         ui.painter()
                             .hline(line, y - 0.5, Stroke::new(1.0_f32, material::SEAM));
                         ui.painter().hline(
@@ -1176,8 +1228,10 @@ impl GameApp {
                         );
                     }
                     for tab in tabs {
-                        if self.rail_row(ui, tab, row) {
-                            self.open_ministry(tab);
+                        if self.rail_row(ui, tab, row, named) {
+                            // The row of an open page closes it, whichever of a pair it is.
+                            let open = self.rail_tab(self.tab) == tab;
+                            self.open_ministry(if open { self.tab } else { tab });
                         }
                     }
                 }
@@ -1186,32 +1240,43 @@ impl GameApp {
                 pos2(rect.left(), rect.bottom() - foot),
                 pos2(rect.right() - 3.0, rect.bottom()),
             );
-            let named = self.shell.rail_names;
             let response = ui.interact(switch, Id::unique("rail-names"), Sense::click());
             let hint = if named { "Icons only" } else { "Show names" };
             response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, hint));
             let hot = response.hovered() || response.has_focus();
+            let ink = if hot { BRASS_BRIGHT } else { MUTED };
+            let sign = pos2(rect.left() + RAIL / 2.0, switch.center().y);
             ui.painter().text(
-                switch.center(),
+                sign,
                 Align2::CENTER_CENTER,
                 theme::icon(if named { "caret_left" } else { "caret_right" }),
                 theme::icon_font(13.0),
-                if hot { BRASS_BRIGHT } else { MUTED },
+                ink,
             );
+            if named {
+                ui.painter().text(
+                    pos2(rect.left() + RAIL - 4.0, switch.center().y),
+                    Align2::LEFT_CENTER,
+                    hint,
+                    theme::body(12.5),
+                    ink,
+                );
+            }
             if response
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                 .on_hover_text(hint)
                 .clicked()
             {
-                self.shell.rail_names = !named;
+                self.preferences.active.page_names = Some(!named);
+                self.preferences.keep(self.audio.started());
             }
         });
     }
-    fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, height: f32) -> bool {
+    fn rail_row(&self, ui: &mut egui::Ui, tab: Tab, height: f32, named: bool) -> bool {
         let (rect, response) =
             ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
         let label = tab_title(tab);
-        let selected = self.tab == tab;
+        let selected = self.rail_tab(self.tab) == tab;
         response
             .widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
         guidance::mark(&response, || guidance::Spot::Ministry(tab));
@@ -1258,7 +1323,7 @@ impl GameApp {
                 ink,
             );
         }
-        if self.shell.rail_names {
+        if named {
             p.text(
                 pos2(rect.left() + RAIL - 4.0, rect.center().y),
                 Align2::LEFT_CENTER,
@@ -1268,7 +1333,8 @@ impl GameApp {
             );
         }
         // A pennant marks a ministry that needs an answer.
-        if let Some((_, color)) = self.shell.marks.iter().find(|(t, _)| *t == tab) {
+        let marks = (self.shell.marks.iter()).filter(|(t, _)| self.rail_tab(*t) == tab);
+        if let Some((_, color)) = marks.max_by_key(|(_, color)| *color == BAD) {
             let tip = pos2(at.x + 13.0, at.y - size * 0.5);
             p.add(Shape::convex_polygon(
                 vec![
@@ -1419,6 +1485,14 @@ impl GameApp {
                                     .font(theme::display(25.0))
                                     .color(BRASS_BRIGHT),
                             );
+                            if let Some(other) = self.paired_tab(self.tab) {
+                                ui.add_space(4.0);
+                                let about = tab_about(other);
+                                let link = material::text_button(ui, true, tab_title(other), 14.0);
+                                if link.on_hover_text(about).clicked() {
+                                    self.tab = other;
+                                }
+                            }
                         });
                     });
                 },
@@ -1472,16 +1546,6 @@ impl GameApp {
                     .show(ui, &self.content, self.world.as_ref(), &mut self.selected);
             }
             Tab::Politics => self.politics(ui),
-            Tab::Diplomacy if self.content.strategy.is_none() => {
-                if let Some(action) = self.diplomacy_panel.show(
-                    ui,
-                    &self.content,
-                    self.world.as_ref(),
-                    &self.selected,
-                ) {
-                    self.issue(action);
-                }
-            }
             Tab::Standing
             | Tab::Agendas
             | Tab::Diplomacy
@@ -1528,9 +1592,9 @@ impl GameApp {
             return None;
         }
         let chart = area.height() > 640.0 && self.map.has_miniature();
-        let history = if self.tab == Tab::Overview { 26.0 } else { 0.0 };
+        let dates = if self.map.statistical() { 29.0 } else { 0.0 };
         let height = 107.0
-            + history
+            + dates
             + if chart {
                 map::MINIATURE_HEIGHT + 5.0
             } else {
@@ -1556,11 +1620,17 @@ impl GameApp {
                         self.map.miniature(ui);
                     }
                     self.map_modes(ui);
-                    self.map_tools(ui);
-                    if history {
-                        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                            self.history_buttons(ui);
-                        });
+                    ui.horizontal(|ui| {
+                        self.map_tools(ui);
+                        if history {
+                            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                                self.history_buttons(ui);
+                            });
+                        }
+                    });
+                    if self.map.statistical() {
+                        let world = self.world.as_ref();
+                        self.map.release_picker(ui, &self.content, world);
                     }
                 },
             );
@@ -1766,6 +1836,194 @@ mod tests {
         keys.push(MUTE);
         for (i, key) in keys.iter().enumerate() {
             assert!(!keys[..i].contains(key), "{key:?} is used twice");
+        }
+    }
+
+    fn frame(
+        app: &mut GameApp,
+        ctx: &egui::Context,
+        size: Vec2,
+        events: Vec<egui::Event>,
+    ) -> Vec<(String, Rect)> {
+        let input = egui::RawInput {
+            focused: true,
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
+            events,
+            ..Default::default()
+        };
+        let output = crate::testing::frame(ctx, input, |ui| app.render(ui));
+        let words = output.shapes.iter().filter_map(|s| match &s.shape {
+            Shape::Text(t) => Some((
+                t.galley.text().to_owned(),
+                Rect::from_min_size(t.pos, t.galley.size()),
+            )),
+            _ => None,
+        });
+        words.collect()
+    }
+    fn place(words: &[(String, Rect)], label: &str) -> Option<Pos2> {
+        let found = words.iter().find(|(text, _)| text == label);
+        found.map(|(_, rect)| rect.center())
+    }
+    fn click(app: &mut GameApp, ctx: &egui::Context, size: Vec2, label: &str) {
+        frame(app, ctx, size, vec![]);
+        let words = frame(app, ctx, size, vec![]);
+        let pos = place(&words, label).unwrap_or_else(|| panic!("{label} is missing: {words:?}"));
+        for pressed in [true, false] {
+            let button = egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame(app, ctx, size, vec![egui::Event::PointerMoved(pos), button]);
+        }
+        frame(app, ctx, size, vec![]);
+    }
+    fn desk(country: &str, tab: Tab) -> (GameApp, egui::Context) {
+        let content = sim_core::Content::grand_strategy_world().unwrap();
+        let world = sim_core::World::new(&content, CountryId(country.into()), 17).unwrap();
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, content, crate::settings::Preferences::default());
+        app.selected = world.player.clone();
+        app.world = Some(world);
+        app.tab = tab;
+        // The opening letter lies over the desk.
+        for _ in 0..5 {
+            frame(&mut app, &ctx, WIDE, vec![]);
+            if !app.dialog_open(&ctx) {
+                break;
+            }
+            let escape = egui::Event::Key {
+                key: egui::Key::Escape,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            };
+            frame(&mut app, &ctx, WIDE, vec![escape]);
+        }
+        app.tab = tab;
+        app.shell.pause_menu = None;
+        (app, ctx)
+    }
+    const WIDE: Vec2 = vec2(1600.0, 1000.0);
+
+    #[test]
+    fn the_map_desk_fits_and_the_date_stays_clear_of_the_figures() {
+        let (mut app, ctx) = desk("KEN", Tab::Overview);
+        let content = app.content.clone();
+        let world = app.world.as_mut().unwrap();
+        world.advance(&content, DaySpan::new(30)).unwrap();
+        // The second size is the window of the first at 140%.
+        for size in [WIDE, WIDE / 1.4, vec2(960.0, 600.0)] {
+            frame(&mut app, &ctx, size, vec![]);
+            let words = frame(&mut app, &ctx, size, vec![]);
+            let (desk, _) = app.desk_rect(&ctx).unwrap();
+            for label in ["Map", "Find", "Back", "Forward"] {
+                assert!(
+                    place(&words, label).is_some_and(|p| desk.contains(p)),
+                    "{label}"
+                );
+            }
+            for (text, rect) in words.iter().filter(|(_, rect)| desk.contains(rect.min)) {
+                assert!(desk.contains_rect(*rect), "{text} is cut at {size}");
+            }
+            let date = theme::long_date(app.world.as_ref().unwrap().day);
+            let (_, date) = words.iter().find(|(text, _)| *text == date).unwrap();
+            let figures = (words.iter())
+                .filter(|(text, rect)| {
+                    rect.max.y < TOP && text.contains(|c: char| c.is_ascii_digit())
+                })
+                .filter(|(_, rect)| rect != date);
+            for (text, rect) in figures {
+                assert!(!rect.intersects(*date), "{text} lies on the date at {size}");
+            }
+        }
+    }
+
+    #[test]
+    fn wide_windows_name_the_pages_and_the_choice_is_a_setting() {
+        let (mut app, ctx) = desk("CUB", Tab::Overview);
+        let words = frame(&mut app, &ctx, WIDE, vec![]);
+        for label in ["Home affairs", "Economy", "Abroad", "Treasury", "Politics"] {
+            assert!(place(&words, label).is_some(), "{label}");
+        }
+        assert!(
+            place(&words, "Public finance").is_none() && place(&words, "Government").is_none(),
+            "a pair of pages has one row"
+        );
+        let small = vec2(960.0, 600.0);
+        frame(&mut app, &ctx, small, vec![]);
+        let words = frame(&mut app, &ctx, small, vec![]);
+        assert!(place(&words, "Home affairs").is_none());
+        // The player's own choice holds at every size.
+        click(&mut app, &ctx, WIDE, "Icons only");
+        assert_eq!(app.preferences.active.page_names, Some(false));
+        let words = frame(&mut app, &ctx, WIDE, vec![]);
+        assert!(place(&words, "Home affairs").is_none());
+    }
+
+    #[test]
+    fn a_pair_of_pages_shares_a_row_and_each_leads_to_the_other() {
+        let (mut app, ctx) = desk("BRA", Tab::Treasury);
+        click(&mut app, &ctx, WIDE, "Public finance");
+        assert!(app.tab == Tab::Finance);
+        click(&mut app, &ctx, WIDE, "Politics");
+        assert!(app.tab == Tab::Factions);
+        click(&mut app, &ctx, WIDE, "Government");
+        assert!(app.tab == Tab::Politics);
+        assert!(app.rail_tab(app.tab) == Tab::Factions);
+        // Older campaigns have no Politics page, so Government keeps its own row.
+        let old = sim_core::Content::bundled().unwrap();
+        let app = GameApp::from_context(&ctx, old, crate::settings::Preferences::default());
+        assert!(app.rail_tab(Tab::Politics) == Tab::Politics);
+        assert!(app.paired_tab(Tab::Politics).is_none());
+    }
+
+    #[test]
+    fn advancing_to_a_date_starts_from_today() {
+        let (mut app, ctx) = desk("SAU", Tab::Overview);
+        app.target_date = "2000-01-05".into();
+        let content = app.content.clone();
+        let world = app.world.as_mut().unwrap();
+        world.advance(&content, DaySpan::new(20)).unwrap();
+        click(&mut app, &ctx, WIDE, "Advance");
+        assert_eq!(app.target_date, "2000-02-20");
+        app.target_date = "2000-01-21".into();
+        click(&mut app, &ctx, WIDE, "Advance to date");
+        assert!(app.pending.is_none() && app.status.contains("after today"));
+    }
+
+    #[test]
+    fn enter_picks_the_country_that_was_searched_for() {
+        let content = sim_core::Content::grand_strategy_world().unwrap();
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, content, crate::settings::Preferences::default());
+        for (typed, code) in [("ukr", "UKR"), ("niger", "NER"), ("nigeri", "NGA")] {
+            app.shell.find = typed.into();
+            let words = frame(&mut app, &ctx, WIDE, vec![]);
+            let at = (words.iter().find(|(text, _)| text == typed)).unwrap().1;
+            let press = |key| egui::Event::Key {
+                key,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: egui::Modifiers::NONE,
+            };
+            let pos = at.center();
+            for pressed in [true, false] {
+                let button = egui::Event::PointerButton {
+                    pos,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                };
+                let events = vec![egui::Event::PointerMoved(pos), button];
+                frame(&mut app, &ctx, WIDE, events);
+            }
+            frame(&mut app, &ctx, WIDE, vec![press(egui::Key::Enter)]);
+            assert_eq!(app.selected.0, code, "{typed}");
         }
     }
 

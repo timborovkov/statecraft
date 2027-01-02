@@ -3,7 +3,7 @@
 ## Playing
 
 - [Grand strategy](grand-strategy.md): every system in the default campaign, with controls and map modes
-- System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [cities](cities.md), [energy and trade routes](energy-and-routes.md), [the economy in play](economy.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [price bubbles](price-bubbles.md), [disasters, epidemics and climate](shocks.md), [war](theatres-of-war.md), [land and loyalty](provincial-war-and-rebellion.md), [nuclear weapons](nuclear.md), [stories](stories.md)
+- System pages: [statecraft](statecraft.md), [international organisations](organisations.md), [unions and statehood](unions.md), [domestic politics](politics.md), [leaders](leaders.md), [the cabinet](cabinet.md), [rivals at home](rivals.md), [industry and research](industry-and-research.md), [provinces](provinces.md), [cities](cities.md), [energy and trade routes](energy-and-routes.md), [the economy in play](economy.md), [public finance](public-finance.md), [currencies and prices](currencies-and-prices.md), [price bubbles](price-bubbles.md), [disasters, epidemics and climate](shocks.md), [war](theatres-of-war.md), [land and loyalty](provincial-war-and-rebellion.md), [nuclear weapons](nuclear.md), [stories](stories.md)
 - [Countries built from tables](world-countries.md): 150 further playable countries, their sources, estimates and focus trees
 - [Playable countries](playable-countries.md): the 24 powers, sources for the added ones and how to add another
 - [The world of 1 January 2000](start-of-2000.md): names, flags, terms and events as they were, with sources
@@ -11,7 +11,7 @@
 - [Gameplay reference](gameplay-reference.md): campaign variants, terminal commands, saves and replay
 - [Packages](packaging.md): downloadable builds, unsigned-app warnings, save folders and start-up problems
 - [Sound](sound.md): what plays when, settings and where the sounds come from
-- [Map](map-presentation.md) and [bilateral agreements](bilateral-agreement-slice.md), a fictional exercise
+- [Map](map-presentation.md) and the design of a first [bilateral agreement](bilateral-agreement-slice.md)
 - [Initial-game scope](initial-game.md): what is implemented and where it is simplified
 
 ## Roadmap

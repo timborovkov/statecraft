@@ -349,3 +349,51 @@ fn a_closed_strait_keeps_oil_away_and_makes_it_dearer() {
     );
     assert!(land(&shut, "SAU").exports[oil] < land(&calm, "SAU").exports[oil]);
 }
+#[test]
+fn investors_spend_their_money_only_once_a_week() {
+    for code in ["BRA", "POL", "IND"] {
+        let mut w = world(code);
+        weeks(&mut w, 5);
+        let list = |w: &World| -> Vec<(String, String)> {
+            let owned = |p: &EcoPlace| -> Vec<(String, String)> {
+                let of_state = p.buildings.iter().filter(|b| b.state > 0);
+                let kinds = of_state.map(|b| eco_table().kinds[b.kind as usize].id.clone());
+                kinds.map(|k| (p.id.clone(), k)).collect()
+            };
+            economy(w).places_of(code).flat_map(owned).collect()
+        };
+        let cash = |w: &World| w.countries[&id(code)].accounts.treasury.0;
+        let sell = |w: &mut World| {
+            let (mut sold, mut whole) = (0, 0);
+            for (place, kind) in list(w) {
+                let before = cash(w);
+                if order(w, EcoOrder::Privatise { place, kind }).is_ok() {
+                    let got = cash(w) - before;
+                    assert!(got > 0, "{code}: a business was given away");
+                    sold += 1;
+                    whole += got;
+                }
+            }
+            (sold, whole)
+        };
+        let limit = land(&w, code).pool.max(0) / 2 / ECO_MILLION;
+        let (sold, whole) = sell(&mut w);
+        assert!(sold > 0, "{code} sold nothing");
+        assert!(whole <= limit, "{code}: {whole} of {limit}");
+        w.validate(content()).unwrap();
+        // A saved campaign remembers what was spent this week.
+        let bytes = persistence::encode(&w, content()).unwrap();
+        let mut again = persistence::decode(&bytes, content()).unwrap();
+        assert_eq!(again, w);
+        let (_, more) = sell(&mut again);
+        assert!(whole + more <= limit, "{code}: {whole} and {more}");
+        // After the week the money is gone from their purse and counted afresh.
+        weeks(&mut w, 1);
+        assert_eq!(economy(&w).books[code].sold, 0);
+        w.validate(content()).unwrap();
+        let mut broken = w.clone();
+        let e = &mut broken.strategy.as_mut().unwrap().economy;
+        e.books.get_mut(code).unwrap().sold = -1;
+        assert!(broken.validate(content()).is_err());
+    }
+}

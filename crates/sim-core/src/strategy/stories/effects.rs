@@ -27,7 +27,12 @@ fn signed(v: i32) -> String {
 }
 impl World {
     /// Icon and direction of an ordinary effect.
-    pub(super) fn effect_tag(&self, content: &Content, id: &CountryId, e: &Effect) -> StoryTag {
+    pub(in crate::strategy) fn effect_tag(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        e: &Effect,
+    ) -> StoryTag {
         use EffectKind as E;
         let icon = match e.kind {
             E::Approval | E::PublicMood => "smiley",
@@ -361,8 +366,9 @@ impl World {
                     };
                     for c in others.iter().filter(|c| *c != id) {
                         self.st_mut().shift_opinion(id, c, v);
-                        if code != "all" {
+                        if code != "all" && v != 0 {
                             self.remember(id, c, source, v);
+                            self.was_choice(id, c);
                         }
                     }
                 }

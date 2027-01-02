@@ -70,11 +70,8 @@ impl GameApp {
             .country(&self.selected)
             .expect("selection")
             .clone();
+        // Before a campaign starts the map and the menu show a country.
         if self.world.is_none() {
-            self.opening_dossier(ui, &d);
-            if self.selected == d.id {
-                self.sources_and_notes(ui, &d);
-            }
             return;
         }
         if self.foreign_report(ui) {
@@ -85,7 +82,7 @@ impl GameApp {
         let world = self.world.as_ref().expect("world");
         let c = world.player_country();
         let opening = world.day == self.content.start_day().expect("validated bookmark");
-        let balance = world.average_daily_balance(&self.content);
+        let balance = world.monthly_balance(&self.content);
         let debt = c.debt.0 * 100 / d.gdp.units();
         cells(ui, 6, 172.0, |ui, index| {
             match index {
@@ -104,11 +101,11 @@ impl GameApp {
             1 => figure(
                 ui,
                 if balance < 0 { "trend_down" } else { "trend_up" },
-                &if opening { "—".into() } else { signed_money(balance) },
-                "Daily balance",
+                &if opening { "—".into() } else { theme::flow(balance) },
+                "Monthly balance",
                 if opening { MUTED } else if balance < 0 { BAD } else { GOOD },
             )
-            .on_hover_text("Average over the last month, without one-off costs."),
+            .on_hover_text("An average month at the pace of today, with interest, forces and envoys but without one-off costs."),
             2 => figure(
                 ui,
                 "smiley",
@@ -240,91 +237,6 @@ impl GameApp {
         });
     }
 
-    fn opening_dossier(&mut self, ui: &mut egui::Ui, d: &CountryDefinition) {
-        self.country_header(ui, d);
-        cells(ui, 4, 172.0, |ui, index| {
-            let (icon, label, value) = match index {
-                0 => ("people", "Population", people(d.population.0)),
-                1 if output_is_estimated(d) => (
-                    "coins",
-                    "Opening GDP, estimated",
-                    theme::money(d.gdp.units()),
-                ),
-                1 => ("coins", "Opening GDP", theme::money(d.gdp.units())),
-                2 => (
-                    "lightning",
-                    "Energy / food",
-                    format!("{}% / {}%", d.energy, d.food),
-                ),
-                _ => ("bank", "Tax administration", format!("{}%", d.capacity)),
-            };
-            figure(ui, icon, &value, label, PARCHMENT);
-        });
-        heading(ui, "Your first mandate");
-        ui.line(format!(
-            "By {}, meet food and energy needs at 90%, hold approval at 50%, clear unpaid bills and keep debt below opening GDP{}. You play on as the country through every election and change of leader.",
-            theme::long_date(self.content.review_day().expect("validated bookmark")),
-            if self
-                .content
-                .finance
-                .as_ref()
-                .is_some_and(|rules| rules.maturity_days.is_some())
-            {
-                ", with no overdue loans"
-            } else {
-                ""
-            }
-        ));
-        ui.fine(format!(
-            "{} Every kind of government has to build and pay for its policies.",
-            decision_rules(&d.government)
-        ));
-        egui::ComboBox::from_label("Scenario")
-            .selected_text(match self.scenario {
-                Scenario::Sandbox => "Sandbox",
-                Scenario::FiscalSupplyCrisis => "Fiscal and supply crisis",
-            })
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut self.scenario, Scenario::Sandbox, "Sandbox");
-                ui.selectable_value(
-                    &mut self.scenario,
-                    Scenario::FiscalSupplyCrisis,
-                    "Fiscal and supply crisis (authored)",
-                );
-            });
-        if self.scenario == Scenario::FiscalSupplyCrisis {
-            callout(
-                ui,
-                WARN,
-                "You start in trouble: food and energy at 40%, tax 10%, services 18%, welfare 12%, administration 60% and approval 20%. These figures are invented for the scenario.",
-            );
-        }
-        ui.horizontal(|ui| {
-            ui.label("World seed");
-            ui.add(egui::DragValue::new(&mut self.seed));
-        });
-        if theme::primary_button(ui, true, &with_articles(&format!("Begin as {} >", d.name)))
-            .clicked()
-        {
-            match World::new_scenario(&self.content, d.id.clone(), self.seed, self.scenario) {
-                Ok(w) => {
-                    self.world = Some(w);
-                    self.money = (d.gdp.units() / 100).max(1);
-                    self.status =
-                        "Your mandate has begun. Advance a day for the first report.".into();
-                }
-                Err(e) => self.status = e,
-            }
-        }
-        self.map.show(
-            ui,
-            &self.content,
-            self.world.as_ref(),
-            &mut self.selected,
-            (ui.available_height() * 0.48).clamp(200.0, 420.0),
-        );
-    }
-
     /// Provenance and reference records, out of the way at the foot of a page.
     fn sources_and_notes(&self, ui: &mut egui::Ui, d: &CountryDefinition) {
         Drawer::new("Sources & notes").icon("book").show(ui, |ui| {
@@ -419,7 +331,7 @@ impl GameApp {
         let briefs = self.briefs();
         let world = self.world.as_ref().expect("world");
         let c = world.player_country();
-        let balance = world.average_daily_balance(&self.content);
+        let balance = world.monthly_balance(&self.content);
         ui.label(
             RichText::new(diagnosis(c, balance, &briefs))
                 .font(theme::bold(15.5))
@@ -467,7 +379,7 @@ impl GameApp {
             c.elite_support
         };
         let available = c.available_cash().0;
-        let gap = -world.average_daily_balance(&self.content);
+        let gap = -world.monthly_balance(&self.content);
         if c.arrears.0 > 0 {
             out.push(Brief {
                 color: BAD,
@@ -552,13 +464,14 @@ impl GameApp {
             }
         }
         if gap > 0 {
+            let days = available * sim_core::ECO_MILLION / (gap / 30).max(1);
             out.push(Brief {
-                color: if available / gap < 60 { BAD } else { WARN },
+                color: if days < 60 { BAD } else { WARN },
                 icon: "trend_down",
-                title: format!("Spending {} a day more than you raise", theme::money(gap)),
+                title: format!("Spending {} a month more than you raise", theme::flow(gap).trim_start_matches('+')),
                 text: format!(
                     "At this rate your cash lasts about {} days. Raise revenue, cut spending or borrow.",
-                    count(available / gap)
+                    count(days)
                 ),
                 actions: vec![
                     (
@@ -856,7 +769,9 @@ impl GameApp {
             .show(ui, |ui| {
                 demographics::show(ui, &self.content, w, &self.selected, Viewer::Observer);
                 social_memberships::show_public(ui, &self.content, w, &self.selected);
-                production::show_public(ui, &self.content, w, &self.selected);
+                if !crate::grand::economy::runs(w) {
+                    production::show_public(ui, &self.content, w, &self.selected);
+                }
             });
         true
     }
@@ -916,8 +831,10 @@ impl GameApp {
                 self.policy_card(ui, id, moved);
             }
         }
+        // An economy builds its own workshops, so these programmes would do nothing there.
+        let economy = self.world.as_ref().is_some_and(crate::grand::economy::runs);
         let industry: Vec<_> = ids.iter().filter(|id| group(id) == 2).collect();
-        if !industry.is_empty() {
+        if !economy && !industry.is_empty() {
             let inside = group(&self.policy) == 2;
             Drawer::new("State industry")
                 .icon("factory")
@@ -1455,7 +1372,7 @@ impl GameApp {
             .clone();
         let opening = w.day == self.content.start_day().expect("validated bookmark");
         let (income, outgoings) = last_day_flows(c);
-        let balance = w.average_daily_balance(&self.content);
+        let balance = w.monthly_balance(&self.content);
         let outlook = w.funding_outlook(&self.content, 90, None).ok();
         let covered = outlook.as_ref().and_then(|o| o.covered_days);
         cells(ui, 4, 230.0, |ui, index| {
@@ -1478,12 +1395,12 @@ impl GameApp {
             1 => figure(
                 ui,
                 if balance < 0 { "trend_down" } else { "trend_up" },
-                &if opening { "—".into() } else { signed_money(balance) },
-                "Daily balance",
+                &if opening { "—".into() } else { theme::flow(balance) },
+                "Monthly balance",
                 if opening { MUTED } else if balance < 0 { BAD } else { GOOD },
             )
             .on_hover_text(format!(
-                "Average over the last month, without one-off costs. Much tax arrives in one monthly payment.\nYesterday alone: {}.",
+                "An average month at the pace of today, with interest, forces and envoys but without one-off costs.\nYesterday alone: {}.",
                 exact(income - outgoings)
             )),
             2 => figure(
@@ -1536,11 +1453,10 @@ impl GameApp {
                 exact(ceiling)
             )
         });
-        let mut open_finance = false;
         let mut review_support = false;
         let mut lending_action = None;
         if w.strategy.is_some() {
-            open_finance = crate::grand::finance::doorway(ui, w);
+            crate::grand::finance::chips(ui, w);
         } else {
             review_support = funding::blocked(ui, &self.content, w);
             lending_action = financing::show(ui, &self.content, w, &mut self.money);
@@ -1664,7 +1580,11 @@ impl GameApp {
             }
             None => None,
         };
-        let reserve_action = reserves::show(ui, &self.content, w);
+        let reserve_action = if older {
+            reserves::show(ui, &self.content, w)
+        } else {
+            None
+        };
         let budget_action = if self.content.fiscal_plans.is_some() {
             Drawer::new("Annual & supplementary budget")
                 .icon("scroll")
@@ -1688,41 +1608,43 @@ impl GameApp {
             .show(ui, |ui| {
                 fiscal_period(ui, &self.content, w, c, &d);
             });
-        Drawer::new("Food and energy stocks").icon("package").show(ui, |ui| {
-            for (icon, name, rows) in [
-                (
-                    "lightning",
-                    "Energy",
-                    [
-                        ("Produced", c.report.energy_produced.units(), GOOD),
-                        ("Imported", c.report.energy_imported.units(), INFO),
-                        ("Used", -c.report.energy_used.units(), WARN),
-                        ("Lost", 0, MUTED),
-                        ("In stock", c.energy_stock.units(), PARCHMENT),
-                    ],
-                ),
-                (
-                    "grains",
-                    "Food",
-                    [
-                        ("Produced", c.report.food_produced.units(), GOOD),
-                        ("Imported", c.report.food_imported.units(), INFO),
-                        ("Eaten", -c.report.food_consumed.units(), WARN),
-                        ("Spoiled", -c.report.food_lost.units(), BAD),
-                        ("In stock", c.food_stock.units(), PARCHMENT),
-                    ],
-                ),
-            ] {
-                ui.horizontal(|ui| {
-                    ui.label(theme::icon_text(icon, 16.0, BRASS));
-                    ui.lead(name);
-                });
-                for (label, value, color) in rows.into_iter().filter(|(l, v, _)| *l != "Lost" || *v != 0) {
-                    entry(ui, label, count(value), color);
+        if older {
+            Drawer::new("Food and energy stocks").icon("package").show(ui, |ui| {
+                for (icon, name, rows) in [
+                    (
+                        "lightning",
+                        "Energy",
+                        [
+                            ("Produced", c.report.energy_produced.units(), GOOD),
+                            ("Imported", c.report.energy_imported.units(), INFO),
+                            ("Used", -c.report.energy_used.units(), WARN),
+                            ("Lost", 0, MUTED),
+                            ("In stock", c.energy_stock.units(), PARCHMENT),
+                        ],
+                    ),
+                    (
+                        "grains",
+                        "Food",
+                        [
+                            ("Produced", c.report.food_produced.units(), GOOD),
+                            ("Imported", c.report.food_imported.units(), INFO),
+                            ("Eaten", -c.report.food_consumed.units(), WARN),
+                            ("Spoiled", -c.report.food_lost.units(), BAD),
+                            ("In stock", c.food_stock.units(), PARCHMENT),
+                        ],
+                    ),
+                ] {
+                    ui.horizontal(|ui| {
+                        ui.label(theme::icon_text(icon, 16.0, BRASS));
+                        ui.lead(name);
+                    });
+                    for (label, value, color) in rows.into_iter().filter(|(l, v, _)| *l != "Lost" || *v != 0) {
+                        entry(ui, label, count(value), color);
+                    }
                 }
-            }
-            ui.fine("Last day, in game units. Stock also carries over from the day before. Imports cover at most 25% of energy and 35% of food needs, and businesses must pay for them.");
-        });
+                ui.fine("Last day, in game units. Stock also carries over from the day before. Imports cover at most 25% of energy and 35% of food needs, and businesses must pay for them.");
+            });
+        }
         let ledger = Drawer::new("Recent ledger")
             .icon("book")
             .default_open(self.show_ledger)
@@ -1753,23 +1675,19 @@ impl GameApp {
             });
         self.show_ledger = ledger.body_returned.is_some();
 
-        heading(ui, "Businesses, industry & markets");
-        private_payroll::show(ui, &self.content, w, &self.selected);
-        private_investment::show(ui, &self.content, w, &self.selected);
-        business_costs::show(ui, &self.content, w, &self.selected);
-        business_statement::show(ui, &self.content, w, &self.selected);
-        let industrial_trade_action = industrial_trade::show(ui, &self.content, w, &self.selected);
-        production::show(ui, &self.content, w, &self.selected);
-        self.cashflows.show(ui, &self.content, w, &self.selected);
-        markets::show(ui, &self.content, w, &self.selected);
-        if let Some(action) = industrial_trade_action {
-            self.issue(action);
+        // The accounts of firms and markets stand still once the economy keeps its own.
+        if older {
+            heading(ui, "Businesses, industry & markets");
+            business_costs::show(ui, &self.content, w, &self.selected);
+            business_statement::show(ui, &self.content, w, &self.selected);
+            let trade = industrial_trade::show(ui, &self.content, w, &self.selected);
+            production::show(ui, &self.content, w, &self.selected);
+            self.cashflows.show(ui, &self.content, w, &self.selected);
+            markets::show(ui, &self.content, w, &self.selected);
+            finance_action = trade.or(finance_action);
         }
         if let Some(action) = finance_action {
             self.issue(action);
-        }
-        if open_finance {
-            self.tab = Tab::Finance;
         }
         if std::mem::take(&mut review_support) {
             self.draft_support_talks();
@@ -1933,39 +1851,43 @@ impl GameApp {
         let ruling = d.party(&c.ruling_party);
         let mut talks = false;
         theme::card(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 13.0;
-                let (rect, _) = ui.allocate_exact_size(Vec2::splat(54.0), egui::Sense::hover());
-                theme::plate(ui.painter(), rect);
-                ui.painter().text(
-                    rect.center(),
-                    egui::Align2::CENTER_CENTER,
-                    theme::icon("user"),
-                    theme::icon_font(34.0),
-                    BRASS,
-                );
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 2.0;
-                    ui.label(
-                        RichText::new("Head of government")
-                            .font(theme::body(12.5))
-                            .color(MUTED),
+            if world.leader_of(&self.selected).is_some() {
+                crate::grand::leaders::leader_card(ui, &self.content, world, &self.selected);
+            } else {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 13.0;
+                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(54.0), egui::Sense::hover());
+                    theme::plate(ui.painter(), rect);
+                    ui.painter().text(
+                        rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        theme::icon("user"),
+                        theme::icon_font(34.0),
+                        BRASS,
                     );
-                    ui.label(
-                        RichText::new(&c.executive)
-                            .font(theme::display(23.0))
-                            .color(BRASS_BRIGHT),
-                    );
-                    ui.label(
-                        RichText::new(format!(
-                            "{} · {}",
-                            d.office,
-                            ruling.map_or("No party", |p| p.name.as_str())
-                        ))
-                        .color(PARCHMENT),
-                    );
+                    ui.vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 2.0;
+                        ui.label(
+                            RichText::new("Head of government")
+                                .font(theme::body(12.5))
+                                .color(MUTED),
+                        );
+                        ui.label(
+                            RichText::new(&c.executive)
+                                .font(theme::display(23.0))
+                                .color(BRASS_BRIGHT),
+                        );
+                        ui.label(
+                            RichText::new(format!(
+                                "{} · {}",
+                                d.office,
+                                ruling.map_or("No party", |p| p.name.as_str())
+                            ))
+                            .color(PARCHMENT),
+                        );
+                    });
                 });
-            });
+            }
             executive_identity::show(ui, &self.content, world);
         });
 
@@ -2040,12 +1962,7 @@ impl GameApp {
         ui.fine(format!("{wait} Backing is checked when you propose and again before work starts. Three weak months in the legislature can trigger a confidence vote. Royal councils can block spending rises above 4 points of GDP unless their backing is 65."));
 
         // Campaigns with parties of their own keep the real chambers in Politics.
-        let mut factions = false;
-        if world.politics_of(&self.selected).is_some() {
-            heading(ui, "Parties and elections");
-            ui.line("Chambers, parties, polls and laws have a panel of their own.");
-            factions = material::text_button(ui, true, "Open politics", 14.0).clicked();
-        } else {
+        if world.politics_of(&self.selected).is_none() {
             heading(
                 ui,
                 if legislature {
@@ -2104,7 +2021,20 @@ impl GameApp {
             });
         });
         let mut actions = Vec::new();
-        actions.push(self.cabinet_panel.show(ui, &self.content, world));
+        // The grand campaign has a table of people; other campaigns keep the three offices.
+        if self.selected == world.player && world.cabinet_table().is_some() {
+            for found in [
+                crate::grand::rivals::show(ui, &self.content, world),
+                crate::grand::cabinet::show(ui, &self.content, world),
+                crate::grand::leaders::step_down(ui, &self.content, world),
+            ] {
+                if let Some(crate::grand::Outcome::Order(action)) = found {
+                    actions.push(Some(Action::Strategy { action }));
+                }
+            }
+        } else {
+            actions.push(self.cabinet_panel.show(ui, &self.content, world));
+        }
 
         heading(ui, "Law & constitution");
         if self.content.legislation.is_some() {
@@ -2162,9 +2092,6 @@ impl GameApp {
         }
         for action in actions.into_iter().flatten() {
             self.issue(action);
-        }
-        if factions {
-            self.tab = Tab::Factions;
         }
         if talks {
             self.draft_support_talks();
@@ -2307,7 +2234,7 @@ impl GameApp {
             (
                 "eye",
                 "Read the situation",
-                "You start paused. Advance one day, then check food, energy and the daily balance. Short on supplies? Build. Short on cash? Fund first.",
+                "You start paused. Advance one day, then check food, energy and the monthly balance. Short on supplies? Build. Short on cash? Fund first.",
             ),
             (
                 "coins",
@@ -2775,7 +2702,12 @@ fn fiscal_period(
         "Interest",
         latest.interest_accrual.as_ref().map_or_else(
             || exact(latest.daily_interest.0),
-            |i| format!("{:.4}M average", i.average_per_day()),
+            |i| {
+                format!(
+                    "{} on average",
+                    theme::cash((i.average_per_day() * 1e6) as i64)
+                )
+            },
         ),
         BAD,
     )

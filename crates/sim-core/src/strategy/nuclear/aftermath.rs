@@ -205,6 +205,12 @@ impl World {
             self.st_mut().shift_opinion(by, o, -felt);
             self.shift_trust(o, by, -(weight / 3));
         }
+        let deed = if strike == NuclearStrike::Demonstration {
+            "Set off a nuclear weapon as a warning"
+        } else {
+            "Used nuclear weapons"
+        };
+        self.remember(by, target, deed, -80);
         if answer {
             return;
         }

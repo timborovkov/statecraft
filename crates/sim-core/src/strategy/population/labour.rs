@@ -1,9 +1,8 @@
 //! Work: who can do it, who offers it, and how the two meet.
 //!
 //! [`LabourMarket`] is the seam to the economy. Whatever decides about production answers
-//! three questions; the population answers with [`World::labour_supply`] and
-//! [`World::consumer_groups`]. Until a production model answers, [`PlainLabourMarket`]
-//! offers as many jobs as the country has people to fill, minus its usual unemployment.
+//! three questions. Until a production model answers, [`PlainLabourMarket`] offers as many jobs
+//! as the country has people to fill, minus its usual unemployment.
 use super::month::HomeRates;
 use super::*;
 
@@ -15,24 +14,6 @@ pub trait LabourMarket {
     fn pay(&self, province: &str) -> [i32; POP_JOBS];
     /// What everyday goods cost against the start, in thousandths.
     fn prices(&self, country: &str) -> i32;
-}
-/// People a production model can count on.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct LabourSupply {
-    /// People of each [`PopJob`], the unemployed last.
-    pub people: [i64; POP_JOBS],
-    /// Thousandths of the adults with upper secondary schooling.
-    pub schooling: i32,
-}
-/// Households that live on the same kind of work.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ConsumerGroup {
-    pub job: PopJob,
-    /// Workers and the people who depend on them.
-    pub people: i64,
-    /// Pay of one worker in thousandths of the national average.
-    pub pay: i32,
-    pub living: i32,
 }
 /// Pay by job against the average, before the wealth of the province.
 const PAY: [i32; POP_JOBS] = [550, 950, 800, 1100, 2000, 2600, 150, 150];
@@ -180,49 +161,6 @@ impl World {
             }
         }
         PlainLabourMarket { offers }
-    }
-    /// People of a province by what they do or could do.
-    pub fn labour_supply(&self, province: &str) -> LabourSupply {
-        self.strategy
-            .as_ref()
-            .and_then(|s| s.province_people(province))
-            .map_or_else(LabourSupply::default, |p| LabourSupply {
-                people: std::array::from_fn(|j| p.doing(PopJob::ALL[j])),
-                schooling: p.mean(|c| c.schooling.into()),
-            })
-    }
-    /// The households of a country by the work they live on.
-    pub fn consumer_groups(&self, country: &str) -> Vec<ConsumerGroup> {
-        let Some(state) = &self.strategy else {
-            return vec![];
-        };
-        let mut people = [0; POP_JOBS];
-        let mut living = [0; POP_JOBS];
-        let mut pay = [0; POP_JOBS];
-        let market = PlainLabourMarket::default();
-        for (id, p) in state.peopled(country) {
-            let wages = market.pay(id);
-            for c in &p.communities {
-                let (all, labour) = (c.count(), c.labour().max(1));
-                for (j, n) in c.work.iter().enumerate() {
-                    let with_family = all * i64::from(*n) / labour;
-                    people[j] += with_family;
-                    living[j] += with_family * i64::from(c.living);
-                    pay[j] += with_family * i64::from(wages[j]);
-                }
-            }
-        }
-        PopJob::ALL
-            .iter()
-            .enumerate()
-            .filter(|(j, _)| people[*j] > 0)
-            .map(|(j, job)| ConsumerGroup {
-                job: *job,
-                people: people[j],
-                pay: (pay[j] / people[j]) as i32,
-                living: (living[j] / people[j]) as i32,
-            })
-            .collect()
     }
 }
 /// Take `total` people out of `held`, in proportion; nobody gives more than they have.

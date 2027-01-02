@@ -79,6 +79,9 @@ impl World {
             command,
             from: from.clone(),
         });
+        state.leaders.resigning = None;
+        // The letters were about what the last country did.
+        state.leaders.raised.clear();
         // The same aim is about other places and partners there, if it fits at all.
         if subject.is_none() {
             state.ambition = Ambition::Prosperity;
@@ -111,6 +114,7 @@ impl World {
                 name(content, &from)
             ),
         );
+        self.open_cabinet();
     }
     /// Everything addressed to the player lapses today.
     fn clear_desk(&mut self, content: &Content) {
@@ -126,6 +130,10 @@ impl World {
         (state.theatre.skirmishes.iter_mut()).for_each(|c| c.expires = day);
         state.theatre.offers.clear();
         (state.statecraft.offers.iter_mut()).for_each(|o| o.expires = day);
+        // Instructions to a delegation and words in public were this government's own.
+        for m in (state.statecraft.orgs.list.iter_mut()).flat_map(|o| &mut o.motions) {
+            (m.ballot, m.stand) = (None, None);
+        }
         self.expire_offers(content);
         self.expire_nuclear_matters(content);
         self.lapse_union_matters(content);

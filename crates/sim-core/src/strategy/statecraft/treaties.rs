@@ -742,6 +742,8 @@ impl World {
         a.add("Opinion of you", state.opinion(from, to) / 5);
         a.add("Trust in your word", self.trust(to, from) / 5);
         a.add("Your infamy", -(self.infamy(from) - 10).max(0) / 3);
+        self.leader_answers(from, to, Matter::Treaty, &mut a);
+        self.leader_asks(from, Matter::Treaty, &mut a);
         self.embassy_reasons(from, to, None, &mut a);
         for (label, points) in self.credit_ties(content, from, to) {
             a.add(label, points);

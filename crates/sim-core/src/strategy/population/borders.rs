@@ -37,6 +37,16 @@ simple_enum!(
         Usual => "As the law says", Easy => "Easy visas", Barred => "Nobody from there",
     }
 );
+impl VisaRule {
+    /// What the other country thinks of it. It lasts as long as the rule does.
+    pub(super) fn regard(self) -> i32 {
+        match self {
+            Self::Usual => 0,
+            Self::Easy => 5,
+            Self::Barred => -12,
+        }
+    }
+}
 /// The border service of one country and its standing instructions.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct BorderService {

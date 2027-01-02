@@ -2,8 +2,18 @@
 
 A review of why the [grand-strategy campaign](grand-strategy.md) can feel mechanical, and a list of
 changes in order of importance. **Everything under "Change" is a design proposal, except where the row
-says "Built".**
+says "Built" or it stands under [Built so far](#built-so-far).**
 It adds no requirement IDs. The formal scope stays in the [implementation order](implementation-order.md).
+
+## Built so far
+
+- Item 1: [leaders](leaders.md) with traits, age, illness, death and struggles for power. [One structure](leaders.md#one-structure-for-every-country) gives every country its people. In six campaigns of three years (Niger, Malta and China, `leader_guess`), governments whose leader's traits promise that they yield gave way in 35 crises, met halfway in 15 and held out in 2; those whose traits promise the opposite gave way in 3 of 31. Of two governments that like you equally, the traits name the more willing one in 80% of pairs. After 325 changes of leader abroad, 122 newcomers were warm or wary towards somebody, and 33 answers to you turned from yes to no or back.
+- Item 2: governments [remember deeds](leaders.md#memory-of-deeds) by their depth and quote them in letters and crises.
+- Item 3: a [cabinet](cabinet.md) of seven ministers under every system, with plans for fifteen kinds of [situation](cabinet.md#plans-for-every-situation). Able ministers are ambitious and soon have doubts, loyal ones are weak: after a year and a half in India five ministers of skill 75 to 89 had doubts, and the two loyal ones had 35 and 52.
+- Item 4: two or three named [rivals at home](rivals.md), shown on the Government page with their standing and what raised it.
+- Item 5: ministers [comment on big decisions](cabinet.md#advice) in one sentence each. They disagree and name what each option costs or risks.
+- Item 6: [portraits](leaders.md#portraits) with age and dress, on letters, crises and at the treaty table. Every real leader of 2000 is drawn from a [named picture](leaders.md#portraits).
+- Item 54: you can [step down](leaders.md#stepping-down) and play on as your successor under every system. It is a gamble, never a free reset. In four campaigns unrest reached 50 and went on three ways (`resign_trials`, seed 1): in Iraq the government was overthrown within the year when its leader stayed or left late, and survived when they left at once; in Sudan unrest a year later was 68 instead of 78; India and Pakistan gained nothing. Leaving only once it looked like flight never helped.
 
 ## In short
 
@@ -96,8 +106,8 @@ focus trees with exclusive branches; prices and odds shown before a choice; the 
 |---|---|---|---|
 | 25 | A | Ambitions that fit the country: hold a state together, outlast an embargo, reunite a divided nation, live on more than one export, keep the regime alive. The three general ones stay | The aim is a reason to pick a country. **Built** for [every playable country](grand-strategy.md#ambitions), from its situation |
 | 26 | A | Steps on the way: aims for a month, a term and a generation, so that something is always about to finish. The campaign stays open-ended | There is a reason to play one more month |
-| 27 | B | End of term as an event: promises kept, what changed, what the papers say, what the rival says | The player pauses and looks back |
-| 28 | B | A history of your rule, written from your own turning points, to read and share | Players tell others about their campaign |
+| 27 | B | End of term as an event: promises kept, what changed, what the papers say, what the rival says | The player pauses and looks back. **Built** as a [review of each term](grand-strategy.md#your-rule), for elected and closed systems; its sentences repeat after some terms |
+| 28 | B | A history of your rule, written from your own turning points, to read and share | Players tell others about their campaign. **Built** as the page [Your rule](grand-strategy.md#your-rule), shared as plain text, without pictures |
 | 29 | B | Visible results: a finished bridge, a grown city, a changed skyline or border, shown by a short flight of the map | Big projects end in a sight, not a line of text |
 | 30 | C | Achievements for strange and difficult campaigns, less for "sign five of these" | Achievements suggest a new way to play |
 

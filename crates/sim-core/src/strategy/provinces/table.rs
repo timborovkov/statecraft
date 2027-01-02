@@ -30,8 +30,6 @@ impl ProvinceProfile {
 }
 #[derive(Deserialize)]
 struct Table {
-    #[allow(dead_code)]
-    note: String,
     provinces: Vec<ProvinceProfile>,
 }
 struct Atlas {

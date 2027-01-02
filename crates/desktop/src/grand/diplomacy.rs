@@ -2,15 +2,10 @@
 use super::power::{PARTS, hero, part_values, rank_of};
 use super::*;
 mod deal;
+mod table;
 use super::council::{craft, demands};
+pub(super) use table::{Kept, found, search};
 
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-enum Sort {
-    #[default]
-    Opinion,
-    Power,
-    Name,
-}
 /// The pages of one country, so that no page is a scroll of everything.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Desk {
@@ -22,7 +17,7 @@ pub(super) enum Desk {
     Profile,
 }
 pub struct Diplomacy {
-    sort: Sort,
+    table: table::Table,
     desk: Desk,
     goal: WarGoal,
     deal: deal::Deal,
@@ -34,7 +29,7 @@ pub struct Diplomacy {
 impl Default for Diplomacy {
     fn default() -> Self {
         Self {
-            sort: Sort::Opinion,
+            table: Default::default(),
             desk: Desk::default(),
             goal: WarGoal::Humiliate,
             deal: Default::default(),
@@ -80,165 +75,13 @@ impl Diplomacy {
             return None;
         };
         if selected == &world.player || !state.nations.contains_key(selected) {
-            self.table(ui, content, world, state)
+            if let Some(page) = self.embassies.page(ui, content, world) {
+                return page;
+            }
+            self.table.show(ui, content, world, state)
         } else {
             self.bilateral(ui, content, world, state, selected)
         }
-    }
-    fn table(
-        &mut self,
-        ui: &mut Ui,
-        content: &Content,
-        world: &World,
-        state: &StrategyState,
-    ) -> Option<Outcome> {
-        let me = &world.player;
-        let ranking = world.power_ranking(content);
-        let place =
-            |id: &CountryId| rank_of(&ranking, id).map_or(usize::MAX, |(position, _)| position);
-        if let Some(page) = self.embassies.page(ui, content, world) {
-            return page;
-        }
-        theme::section(ui, "Relations with the powers");
-        let count = |pact| state.partners(me, pact).len();
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
-            for (pact, one, many) in [
-                (Pact::Alliance, "ally", "allies"),
-                (Pact::Trade, "trade partner", "trade partners"),
-                (
-                    Pact::Nonaggression,
-                    "non-aggression pact",
-                    "non-aggression pacts",
-                ),
-                (Pact::Sanctions, "sanctions regime", "sanctions regimes"),
-            ] {
-                let n = count(pact);
-                if n > 0 {
-                    let (name, color) = pact_icon(pact);
-                    chip(
-                        ui,
-                        name,
-                        &format!("{n} {}", if n == 1 { one } else { many }),
-                        color,
-                    );
-                }
-            }
-        });
-        tabs(
-            ui,
-            &mut self.sort,
-            &[
-                (Sort::Opinion, "By opinion"),
-                (Sort::Power, "By power"),
-                (Sort::Name, "By name"),
-            ],
-        );
-        let mut others: Vec<_> = state.nations.keys().filter(|c| *c != me).collect();
-        match self.sort {
-            Sort::Opinion => {
-                others.sort_by_key(|c| (std::cmp::Reverse(state.opinion(me, c)), (*c).clone()));
-            }
-            Sort::Power => others.sort_by_key(|c| (place(c), (*c).clone())),
-            Sort::Name => others.sort_by_key(|c| name_of(content, &c.0)),
-        }
-        let mut outcome = None;
-        ui.scope(|ui| {
-            ui.spacing_mut().item_spacing.y = 3.0;
-            for other in others {
-                let opinion = state.opinion(me, other);
-                let name = name_of(content, &other.0);
-                let war = state.at_war(me, other);
-                let (rect, response) = row(ui, 36.0, &name, false);
-                let p = ui.painter();
-                let y = rect.center().y;
-                if war {
-                    p.rect_filled(
-                        Rect::from_min_size(rect.min, Vec2::new(3.0, rect.height())),
-                        0.0,
-                        BAD,
-                    );
-                }
-                paint_flag(
-                    ui.ctx(),
-                    p,
-                    Rect::from_center_size(Pos2::new(rect.left() + 28.0, y), Vec2::new(32.0, 24.0)),
-                    &other.0,
-                );
-                let name_width = (rect.width() * 0.26).clamp(92.0, 140.0);
-                let left = rect.left() + 54.0;
-                line(
-                    p,
-                    Pos2::new(left, rect.top() + 4.0),
-                    Align2::LEFT_TOP,
-                    &name,
-                    bold(14.5),
-                    PARCHMENT,
-                    name_width,
-                );
-                let standing = if war {
-                    "At war".to_owned()
-                } else {
-                    match rank_of(&ranking, other) {
-                        Some((position, _)) => {
-                            format!("{} power", ordinal(position))
-                        }
-                        None => opinion_word(opinion).to_owned(),
-                    }
-                };
-                line(
-                    p,
-                    Pos2::new(left, rect.bottom() - 4.0),
-                    Align2::LEFT_BOTTOM,
-                    &standing,
-                    body(12.0),
-                    if war { BAD } else { MUTED },
-                    name_width,
-                );
-                let icons = 88.0;
-                let bar = Rect::from_x_y_ranges(
-                    left + name_width + 6.0..=rect.right() - icons - 42.0,
-                    y - 5.0..=y + 5.0,
-                );
-                opinion_bar(p, bar, opinion);
-                p.text(
-                    Pos2::new(bar.right() + 36.0, y),
-                    Align2::RIGHT_CENTER,
-                    theme::signed(i64::from(opinion)),
-                    bold(14.0),
-                    opinion_color(opinion),
-                );
-                let mut x = rect.right() - 13.0;
-                let relation = state.relation(me, other);
-                for pact in relation.map_or(&[][..], |r| &r.pacts).iter().rev() {
-                    let (name, color) = pact_icon(*pact);
-                    glyph(p, Pos2::new(x, y), name, 17.0, color);
-                    x -= 21.0;
-                }
-                let response = response.on_hover_ui(|ui| {
-                    ui.set_max_width(260.0);
-                    ui.label(RichText::new(&name).font(display(16.0)).color(BRASS_BRIGHT));
-                    ui.label(
-                        RichText::new(format!(
-                            "{} ({})",
-                            opinion_word(opinion),
-                            theme::signed(i64::from(opinion))
-                        ))
-                        .color(opinion_color(opinion)),
-                    );
-                    if let Some(relation) = relation {
-                        for pact in &relation.pacts {
-                            ui.label(pact.label());
-                        }
-                    }
-                    note(ui, "Click to open diplomacy.");
-                });
-                if response.clicked() {
-                    outcome = Some(Outcome::OpenDiplomacy(other.clone()));
-                }
-            }
-        });
-        outcome
     }
     fn bilateral(
         &mut self,
@@ -261,6 +104,13 @@ impl Diplomacy {
         hero(ui, content, world, other, rank_of(&ranking, other));
         gauge(ui, content, world, other, relation.opinion);
         status_chips(ui, content, world, state, other, &relation);
+        if let Some(l) = world.leader_of(other) {
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+                ui.label(RichText::new(&l.name).font(bold(13.0)).color(MUTED));
+                leaders::trait_chips(ui, &l.traits);
+            });
+        }
         deal::relationship(ui, content, world, state, other);
 
         tabs(
@@ -277,6 +127,7 @@ impl Diplomacy {
         match self.desk {
             Desk::Treaties => {
                 theme::section(ui, "Treaties");
+                deal::signatories(ui, world, other);
                 outcome = deal::treaties(ui, content, world, state, other).or(outcome);
                 outcome = self.deal.show(ui, content, world, other).or(outcome);
                 outcome = offers(ui, content, world, state, other, &relation).or(outcome);
@@ -414,6 +265,7 @@ impl Diplomacy {
         casus::grounds(ui, content, world, other, self.goal);
         casus::alarm_forecast(ui, content, world, other, self.goal);
         let struck = casus::strikes(ui, content, world, other);
+        cabinet::voices(ui, &world.player.0, &world.war_advice(content, other));
         confirm_order_button(
             ui,
             content,
@@ -474,7 +326,7 @@ fn offers(
         StrategyAction::SendAid {
             target: other.clone(),
         },
-        "Send aid".into(),
+        "Send aid (pauses offers)".into(),
         "heart",
         false,
     ));
@@ -522,6 +374,110 @@ fn offers(
             outcome = pressed.or(outcome.take());
         },
     );
+    let them = name_of(content, &other.0);
+    note(
+        ui,
+        match relation.cooldown_until.filter(|d| *d > world.day) {
+            Some(day) => format!(
+                "{them} hears no new offers until {}. An envoy can still be posted.",
+                theme::long_date(day)
+            ),
+            None => format!("After aid, {them} hears no other offers for {AID_PAUSE} days."),
+        },
+    );
+    outcome
+}
+/// Another country at a glance, for a click on the map: who they are, what they think of
+/// you and the common first moves.
+pub(super) fn greeting(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    other: &CountryId,
+) -> Option<Outcome> {
+    let state = state(world).filter(|s| s.nations.contains_key(other))?;
+    let me = &world.player;
+    let relation = state
+        .relation(me, other)
+        .cloned()
+        .unwrap_or_else(|| neutral(me, other));
+    let ranking = world.power_ranking(content);
+    hero(ui, content, world, other, rank_of(&ranking, other));
+    gauge(ui, content, world, other, relation.opinion);
+    status_chips(ui, content, world, state, other, &relation);
+    let mut outcome = None;
+    let open = |ui: &mut Ui| {
+        order_response(
+            ui,
+            "Open diplomacy",
+            "handshake",
+            &Ok(Quote::default()),
+            Tone::Prime,
+        )
+        .clicked()
+        .then(|| Outcome::OpenDiplomacy(other.clone()))
+    };
+    if state.at_war(me, other) {
+        ui.columns(2, |cells| {
+            outcome = open(&mut cells[0]);
+            let label = "Direct the war";
+            if order_response(
+                &mut cells[1],
+                label,
+                "sword",
+                &Ok(Quote::default()),
+                Tone::Plain,
+            )
+            .clicked()
+            {
+                outcome = Some(Outcome::Open(crate::Tab::Military));
+            }
+        });
+        return outcome;
+    }
+    let target = other.clone();
+    let mut moves = vec![(
+        StrategyAction::SendAid { target },
+        "Send aid (pauses offers)",
+        "heart",
+    )];
+    if !relation.pacts.contains(&Pact::Trade) {
+        let (target, pact) = (other.clone(), Pact::Trade);
+        moves.push((
+            StrategyAction::ProposePact { target, pact },
+            "Offer trade agreement",
+            pact_icon(pact).0,
+        ));
+    }
+    let target = other.0.clone();
+    let posted =
+        (state.nations.get(me)).is_some_and(|n| n.envoys.iter().any(|e| e.target == target));
+    moves.push(if posted {
+        (
+            StrategyAction::RecallEnvoy { target },
+            "Recall envoy",
+            "briefcase",
+        )
+    } else {
+        (
+            StrategyAction::AssignEnvoy { target },
+            "Post an envoy",
+            "briefcase",
+        )
+    });
+    let columns = action_columns(ui);
+    let cells: Vec<_> = std::iter::once(None)
+        .chain(moves.into_iter().map(Some))
+        .collect();
+    grid(ui, &cells, columns, |ui, cell| {
+        let pressed = match cell {
+            None => open(ui),
+            Some((action, label, icon)) => {
+                order_button(ui, content, world, action.clone(), label, icon)
+            }
+        };
+        outcome = pressed.or(outcome.take());
+    });
     outcome
 }
 /// What kind of power this is: its aims, its strength and its friends.
@@ -535,6 +491,12 @@ fn profile(
     let me = &world.player;
     let ranking = world.power_ranking(content);
     let mut outcome = None;
+    theme::section(ui, "Who leads");
+    leaders::leader_card(ui, content, world, other);
+    theme::section(ui, "What they remember of you");
+    leaders::remembered(ui, world, other);
+    theme::section(ui, "Who could come next");
+    leaders::who_next(ui, content, world, other);
     theme::section(ui, "What they want");
     council::interests(ui, content, world, other);
     theme::section(ui, "Balance of power");
@@ -647,7 +609,7 @@ fn status_chips(
                 relation.cooldown_until,
                 "hourglass",
                 "Talks paused",
-                "Offers, aid and denunciations must wait.",
+                "They have just dealt with you, or refused you. Offers, aid and denunciations must wait.",
             ),
         ] {
             if let Some(day) = until.filter(|d| *d > world.day) {
