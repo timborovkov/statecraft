@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlsplit
 
 from country_check import check_countries
 from parallel_recovery import Result, is_recovery, run_recovery_batch
+from unused_check import check_unused
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -101,6 +102,7 @@ def main():
     check_documents()
     check_test_lists()
     check_countries()
+    check_unused()
     commands = [["git", "diff", "--check"]]
     if not args.docs_only:
         commands += [
@@ -108,11 +110,13 @@ def main():
             [sys.executable, "scripts/test_native_launch.py"],
             [sys.executable, "scripts/test_simulation_tests.py"],
             [sys.executable, "scripts/test_country_check.py"],
+            [sys.executable, "scripts/test_unused_check.py"],
             [sys.executable, "scripts/test_hydrology.py"],
             [sys.executable, "scripts/test_map_atlas.py"],
             [sys.executable, "scripts/test_administrative_geometry.py"],
             [sys.executable, "scripts/build_movements_data.py", "--check"],
             [sys.executable, "scripts/build_constitution_data.py", "--check"],
+            [sys.executable, "scripts/build_economy_tables.py", "--check"],
             [sys.executable, "scripts/build_sounds.py", "--validate"],
             [sys.executable, "scripts/import_country_geometry.py", "--validate"],
             [sys.executable, "scripts/import_hydrology.py", "--validate"],

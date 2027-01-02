@@ -319,10 +319,6 @@ impl Cause {
             Self::Enterprise => &[Owners, Professionals, Farmers],
         }
     }
-    /// The cause a law belongs to, for movements nobody has claimed yet.
-    pub fn of_law(law: Statute) -> Option<Self> {
-        Self::ALL.iter().copied().find(|c| c.laws().contains(&law))
-    }
 }
 impl Current {
     /// Grows for the first third of its life, then slowly fades.

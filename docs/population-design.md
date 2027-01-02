@@ -196,10 +196,6 @@ pub trait LabourMarket {
     fn prices(&self, country: &str) -> i32;
 }
 impl World {
-    /// Workers by job, those looking for work, and their schooling.
-    pub fn labour_supply(&self, province: &str) -> LabourSupply;
-    /// Households by income group, for demand by need tiers.
-    pub fn consumer_groups(&self, country: &str) -> Vec<ConsumerGroup>;
     /// Thousandths of the people who live in towns, and how many they are.
     pub fn urban_share(&self, province: &str) -> i32;
     pub fn urban_people(&self, province: &str) -> i64;
