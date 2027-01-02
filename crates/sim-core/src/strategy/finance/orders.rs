@@ -460,6 +460,14 @@ impl World {
                 } else {
                     "Bonds that fall due are paid in cash".into()
                 });
+                q.lines.push(
+                    if *refinance {
+                        "Bonds are sold for bills the treasury cannot pay, while lenders lend"
+                    } else {
+                        "Nothing is borrowed without your order, even for unpaid bills"
+                    }
+                    .into(),
+                );
                 if *paydown > 0 {
                     q.lines.push(format!(
                         "Up to {} a year buys back debt, when cash stays above 2% of GDP",
