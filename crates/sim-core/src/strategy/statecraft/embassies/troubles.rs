@@ -1,7 +1,7 @@
 //! What goes wrong around an embassy, as short decisions with prices, odds and results.
 //!
-//! Every case is invented. The texts speak of "a member of staff" or "a dissident",
-//! never of a real person or a real affair.
+//! This file holds the answers. What happened, in its many versions, is in `tales.rs`.
+use super::tales::{Side, find_tale, plain_tale};
 use super::*;
 
 simple_enum!(
@@ -22,11 +22,18 @@ pub const TROUBLE_DAYS: u32 = 30;
 pub struct Trouble {
     pub id: u64,
     pub kind: TroubleKind,
+    /// Which version of the incident this is. None in campaigns saved before there were
+    /// versions, and when every fitting one was told in recent years.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tale: Option<String>,
     /// Whose embassy it is, and in whose capital.
     pub owner: CountryId,
     pub host: CountryId,
     pub since: CampaignDay,
     pub expires: CampaignDay,
+    /// How it began, once it has come back to the desk.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub matter: Option<SmallMatter>,
     /// What brought it about, as it stood on the day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<String>,
@@ -55,7 +62,7 @@ pub struct Answer {
     /// Percent chance of the first outcome, otherwise the second.
     pub gamble: Option<(i32, Outcome, Outcome)>,
 }
-const NONE: Outcome = Outcome {
+pub(super) const NONE: Outcome = Outcome {
     opinion: 0,
     trust: 0,
     prestige: 0,
@@ -63,7 +70,7 @@ const NONE: Outcome = Outcome {
     network: 0,
     staff: 0,
 };
-const fn sure(label: &'static str, influence: i32, cash: i32, sure: Outcome) -> Answer {
+pub(super) const fn sure(label: &'static str, influence: i32, cash: i32, sure: Outcome) -> Answer {
     Answer {
         label,
         influence,
@@ -500,6 +507,9 @@ impl Trouble {
     }
     /// The answers open to `me`; the last one is free and applies if nobody decides.
     pub fn answers(&self, me: &CountryId) -> &'static [Answer] {
+        if self.matter.is_some() {
+            return &SECOND_ROUND;
+        }
         use TroubleKind as K;
         let abroad = &self.owner == me;
         match (self.kind, abroad) {
@@ -518,55 +528,37 @@ impl Trouble {
             (K::QuietWord, _) => &QUIET_WORD,
         }
     }
+    pub(super) fn side(&self, me: &CountryId) -> Side {
+        if &self.owner == me {
+            Side::Abroad
+        } else {
+            Side::Home
+        }
+    }
+    /// What people call it, as in "the cyclist".
+    pub fn about(&self) -> Option<&'static str> {
+        Some(find_tale(self.tale.as_deref()?)?.about)
+    }
+    /// The affair in a few words: "The cyclist". Its kind, if it has no story of its own.
+    pub fn headline(&self) -> String {
+        let text = self.about().unwrap_or(self.kind.label());
+        let mut letters = text.chars();
+        let first = letters.next().map(|c| c.to_uppercase().to_string());
+        first.unwrap_or_default() + letters.as_str()
+    }
     /// What happened, as told to `me`.
     pub fn story(&self, content: &Content, me: &CountryId) -> String {
-        use TroubleKind as K;
-        let them = name(content, self.other(me));
-        let text = match (self.kind, &self.owner == me) {
-            (K::Spies, true) => format!(
-                "{them} has caught a member of your embassy staff with cash and a list of names. The arrest is on their evening news."
-            ),
-            (K::Spies, false) => format!(
-                "Your security service has caught a member of the embassy staff of {them} paying a clerk for papers. Nobody else knows yet."
-            ),
-            (K::Asylum, true) => format!(
-                "A dissident has climbed the wall of your embassy in {them} and asks for asylum. Their police are parked outside."
-            ),
-            (K::Asylum, false) => format!(
-                "A dissident you were looking for has walked into the embassy of {them} and will not come out."
-            ),
-            (K::Crowd, true) => format!(
-                "Several thousand people are protesting at the gate of your embassy in {them}. The local police are slow to act."
-            ),
-            (K::Crowd, false) => format!(
-                "Several thousand of your people are protesting at the gate of the embassy of {them}. The ambassador asks for protection."
-            ),
-            (K::Accident, true) => format!(
-                "One of your diplomats in {them} has run down a cyclist after a reception. The family wants a trial."
-            ),
-            (K::Accident, false) => format!(
-                "A diplomat of {them} has run down a cyclist in your capital after a reception. The papers want a trial."
-            ),
-            (K::Microphones, true) => format!(
-                "Builders repairing your embassy in {them} have found microphones in the walls of the conference room."
-            ),
-            (K::Microphones, false) => format!(
-                "The embassy of {them} has found microphones in its walls and blames your government."
-            ),
-            (K::Prisoner, true) => format!(
-                "One of your citizens has been sentenced in {them} for taking photographs near a naval base. The case is widely reported at home."
-            ),
-            (K::Prisoner, false) => format!(
-                "A visitor from {them} has been sentenced for taking photographs near one of your naval bases. Their government asks for mercy."
-            ),
-            (K::QuietWord, true) => format!(
-                "A deputy minister of {them} has told your ambassador in private that better relations would serve both countries."
-            ),
-            (K::QuietWord, false) => format!(
-                "The ambassador of {them} says in private that better relations would serve both countries."
-            ),
+        if let Some(m) = &self.matter {
+            let them = name(content, self.other(me));
+            let text = self.second_story(me, m).replace("{them}", &them);
+            return with_articles(&text);
+        }
+        let text = match self.tale.as_deref().and_then(find_tale) {
+            Some(t) => t.text,
+            None => plain_tale(self.kind, self.side(me)),
         };
-        crate::strategy::with_articles(&text)
+        let them = name(content, self.other(me));
+        with_articles(&text.replace("{them}", &them))
     }
 }
 impl Outcome {
@@ -629,7 +621,9 @@ impl World {
             cash: Money(self.bps(content, actor, answer.cash)),
             ..Default::default()
         };
-        if answer.sure != NONE || answer.gamble.is_none() {
+        let more = self.matter_lines(content, t, option);
+        let firm = t.matter.is_some() && option == STAND_FIRM;
+        if !firm && (answer.sure != NONE || answer.gamble.is_none()) {
             q.lines = answer.sure.lines(&them, mine);
         }
         if let (Some(percent), Some((_, good, bad))) =
@@ -645,9 +639,18 @@ impl World {
                 bad.lines(&them, mine).join("; ")
             ));
         }
+        q.lines.extend(more);
+        q.lines = (q.lines.iter().map(|l| with_articles(l))).collect();
         Ok(q)
     }
-    pub(super) fn settle_trouble(&mut self, content: &Content, id: u64, option: usize) {
+    /// `chosen` is false when nobody decided and the free answer applies.
+    pub(super) fn settle_trouble(
+        &mut self,
+        content: &Content,
+        id: u64,
+        option: usize,
+        chosen: bool,
+    ) {
         let Some(index) = self.em().troubles.iter().position(|t| t.id == id) else {
             return;
         };
@@ -664,6 +667,7 @@ impl World {
         }
         let mut results = vec![answer.sure];
         let mut verdict = "";
+        let mut success = true;
         if let (Some(percent), Some((_, good, bad))) = (odds, answer.gamble) {
             let well = self.roll(&format!("trouble:{id}"), 100) < percent;
             verdict = if well {
@@ -671,11 +675,16 @@ impl World {
             } else {
                 " It goes wrong."
             };
+            success = well;
             results.push(if well { good } else { bad });
+        }
+        if t.matter.is_some() && option == STAND_FIRM {
+            self.stand_firm(content, &t);
+            return;
         }
         let mut lines = vec![];
         for r in results.into_iter().filter(|r| *r != NONE) {
-            self.incident(&me, &them, t.kind.label(), r.opinion);
+            self.incident(&me, &them, &t.headline(), r.opinion);
             self.shift_trust(&them, &me, r.trust);
             self.nation_mut(&me).gain_prestige(r.prestige);
             self.shift_approval(&me, r.approval);
@@ -696,17 +705,23 @@ impl World {
         if lines.is_empty() {
             lines.push("Nothing more comes of it".into());
         }
+        let matter = match t.about() {
+            Some(about) => format!("The matter of {about}, with"),
+            None => format!("{} in the matter with", t.kind.label()),
+        };
         self.event(
             &me,
             false,
             format!(
-                "{} in the matter with {}: {}.{verdict} {}.",
-                t.kind.label(),
+                "{matter} {}: {}.{verdict} {}.",
                 name(content, &them),
                 answer.label,
                 lines.join("; ")
             ),
         );
+        if chosen && t.matter.is_none() {
+            self.may_fester(content, &t, option, success);
+        }
     }
     pub(super) fn open_trouble(
         &mut self,
@@ -725,9 +740,15 @@ impl World {
         let day = self.day;
         let cause = self.trouble_cause(content, kind, owner, host);
         let id = self.st_mut().allocate();
+        let tale = self.pick_tale(content, kind, owner, host, id);
+        if let Some(t) = &tale {
+            self.em_mut().told.insert(t.clone(), day);
+        }
         let trouble = Trouble {
             id,
             kind,
+            tale,
+            matter: None,
             owner: owner.clone(),
             host: host.clone(),
             since: day,
@@ -786,6 +807,8 @@ fn no_answer_to_an_embassy_affair_is_free_or_always_best() {
                 since: CampaignDay::new(0),
                 expires: CampaignDay::new(TROUBLE_DAYS),
                 cause: None,
+                matter: None,
+                tale: None,
             };
             let results = |a: &Answer| match a.gamble {
                 Some((_, good, bad)) => vec![counts(a, &good), counts(a, &bad)],

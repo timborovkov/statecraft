@@ -56,9 +56,13 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
     let mut world = World::new(&content, id("CUB"), 2000).unwrap();
     // Day of each card, and whether it is about a disaster or an epidemic.
     let mut days: Vec<(u32, bool)> = vec![];
+    let mut chapters: Vec<u32> = vec![];
     let mut last: BTreeMap<String, u32> = BTreeMap::new();
     let mut decades: [BTreeSet<String>; 3] = Default::default();
     let mut saved = false;
+    // The first situation ends about a month after the answer, whatever the pace.
+    let opening = state(&world).decisions[0].event.clone();
+    let opening = &opening[..=opening.rfind(':').unwrap()];
     while world.day.units() < 30 * 365 {
         let left = 30 * 365 - world.day.units();
         await_card(&mut world, &content, left);
@@ -88,16 +92,26 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
             }
             // Nature has its own limit and does not hold up a story.
             let emergency = nature(&d.event);
-            let before = days.iter().rev().find(|x| !x.1 && !emergency);
-            if let Some(gap) = before.map(|x| day - x.0) {
+            // The chapters of a storyline do not wait for the yearly limit, and count towards
+            // it for everybody else.
+            let line = story(&d.event)
+                .is_some_and(|(chain, _)| ["line_", "deed_"].iter().any(|k| chain.starts_with(k)));
+            let before =
+                (days.iter().rev().find(|x| !x.1).map(|x| x.0)).max(chapters.last().copied());
+            if let Some(gap) = before.filter(|_| !emergency).map(|x| day - x) {
                 // Dated occasions of the pack may fall close to another card.
+                let ending = d.event.starts_with(opening) && gap >= 30;
                 assert!(
-                    gap >= STORY_GAP || story(&d.event).is_none(),
+                    gap >= if line { 7 } else { STORY_GAP } || ending || story(&d.event).is_none(),
                     "{}: {gap}",
                     d.event
                 );
             }
-            days.push((day, emergency));
+            if line {
+                chapters.push(day);
+            } else {
+                days.push((day, emergency));
+            }
             if let Some(before) = last.insert(d.event.clone(), day) {
                 assert!(
                     day - before >= 5 * 365,
@@ -115,9 +129,10 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
         let year = || days[i..].iter().take_while(|d| d.0 < from + 365);
         let urgent = year().filter(|d| d.1).count();
         let paced = year().count() - urgent;
-        // Four, and a dated occasion of the first years on top.
+        // Four, and in the first years a dated occasion on top.
+        let early = usize::from(*from < 5 * 365);
         assert!(
-            paced <= STORY_YEARLY + 1,
+            paced <= STORY_YEARLY + early,
             "{paced} cards in the year after day {from}"
         );
         // A disaster does not wait for its turn, but a year full of them would drown the rest.
@@ -125,6 +140,14 @@ fn thirty_years_of_cards_keep_their_pace_and_their_variety() {
             urgent <= 3,
             "{urgent} emergencies in the year after day {from}"
         );
+    }
+    assert!(!chapters.is_empty(), "nothing in thirty years had a story");
+    for (i, from) in chapters.iter().enumerate() {
+        let year = chapters[i..]
+            .iter()
+            .take_while(|d| **d < from + 365)
+            .count();
+        assert!(year <= 5, "{year} chapters in the year after day {from}");
     }
     for (i, d) in decades.iter().enumerate() {
         assert!(
@@ -357,4 +380,182 @@ fn ten_years_read_differently_in_different_countries() {
             );
         }
     }
+}
+
+/// A government finishes one focus and nothing else, then answers every card with `pick`.
+fn storyline(content: &Content, code: &str, focus: &str, seed: u64, pick: usize) -> World {
+    campaign(content, code, focus, (seed, pick), over)
+}
+/// The same, but only until a story has got as far as `done`.
+fn campaign(
+    content: &Content,
+    code: &str,
+    focus: &str,
+    (seed, pick): (u64, usize),
+    done: fn(&StoryRecord) -> bool,
+) -> World {
+    let mut world = World::new(content, id(code), seed).unwrap();
+    let action = StrategyAction::StartAgenda {
+        agenda: focus.into(),
+    };
+    world.issue(content, Action::Strategy { action }).unwrap();
+    while world.day.units() < 1000 && !world.story_records(content).iter().any(done) {
+        let left = 1000 - world.day.units();
+        await_card(&mut world, content, left);
+        for d in state(&world).decisions.clone() {
+            let card = world.decision_card(content, &d).unwrap();
+            let fits = |o: &&StoryOption| {
+                (world.strategy_quote(content, &world.player, &answer(d.id, o.index))).is_ok()
+            };
+            let wanted = card.options.get(pick).filter(fits);
+            let option = wanted.unwrap_or(card.options.iter().find(|o| o.silent).unwrap());
+            let action = answer(d.id, option.index);
+            world.issue(content, Action::Strategy { action }).unwrap();
+        }
+    }
+    world
+}
+fn over(r: &StoryRecord) -> bool {
+    r.storyline && r.ended.is_some()
+}
+
+#[test]
+fn a_policy_sets_off_a_storyline_that_can_be_told_from_cause_to_aftermath() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut told = BTreeSet::new();
+    // Parliaments, a kingdom and single parties; rich, poor and in between.
+    let campaigns = [
+        ("GBR", "growth_compact", 0),
+        ("ZAF", "growth_compact", 2),
+        ("SAU", "growth_compact", 1),
+        ("CUB", "open_government", 0),
+        ("IND", "open_government", 1),
+        ("POL", "foreign_service", 2),
+    ];
+    for (code, focus, pick) in campaigns {
+        let world = storyline(&content, code, focus, 2000, pick);
+        let record = (world.story_records(&content).into_iter().find(over))
+            .unwrap_or_else(|| panic!("{code}, {focus}: no storyline ended"));
+        let [cause, rest @ ..] = &record.moments[..] else {
+            panic!("nothing is told");
+        };
+        // The cause is what the player did, under the name it has in this country.
+        let name = focus_plan(&world.player)
+            .unwrap()
+            .focus(focus)
+            .unwrap()
+            .name;
+        assert!(cause.cause && cause.title == name, "{cause:?}");
+        assert_eq!(
+            world.focus_finished_on(&world.player, focus),
+            Some(cause.day)
+        );
+        // Beginning, one or two turns, climax, aftermath, all within two and a half years.
+        assert!((4..=5).contains(&rest.len()), "{code}: {rest:?}");
+        let whole: String = rest.iter().map(|m| m.text.clone()).collect();
+        assert!(rest.iter().all(|m| !m.cause && m.text.ends_with('.')));
+        assert!(!whole.contains(['{', '}']), "{whole}");
+        let days: Vec<_> = record.moments.iter().map(|m| m.day.units()).collect();
+        assert!(days.is_sorted(), "{days:?}");
+        assert!(days[days.len() - 1] - days[0] <= 900, "{days:?}");
+        told.insert(whole);
+        world.validate(&content).unwrap();
+        let bytes = persistence::encode(&world, &content).unwrap();
+        assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+        // One replay is enough to show that answers, marks and names come back the same.
+        if told.len() == 1 {
+            assert_eq!(persistence::replay(&world, &content).unwrap(), world);
+        }
+    }
+    assert_eq!(told.len(), campaigns.len(), "every campaign tells its own");
+}
+
+#[test]
+fn a_government_without_a_plan_meets_storylines_out_of_its_situation() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut causes = BTreeSet::new();
+    // A kingdom, a single party, officers, a rich democracy and a poorer one.
+    for code in ["SAU", "CUB", "MMR", "JPN", "BRA"] {
+        let mut world = World::new(&content, id(code), 2000).unwrap();
+        let told = |w: &World| w.story_records(&content).into_iter().find(over);
+        while world.day.units() < 900 && told(&world).is_none() {
+            let left = 900 - world.day.units();
+            await_card(&mut world, &content, left);
+            settle(&mut world, &content);
+        }
+        assert!(
+            world
+                .focus_record(&id(code))
+                .is_none_or(|r| r.finished.is_empty())
+        );
+        let record = told(&world).unwrap_or_else(|| panic!("{code}: no storyline"));
+        let cause = &record.moments[0];
+        assert!(cause.cause && cause.text.ends_with('.'), "{cause:?}");
+        // It had lasted for a while when the first answer was asked for.
+        assert!(record.moments[1].day.units() >= cause.day.units() + 90);
+        causes.insert(cause.title.clone());
+        world.validate(&content).unwrap();
+        let bytes = persistence::encode(&world, &content).unwrap();
+        assert_eq!(persistence::decode(&bytes, &content).unwrap(), world);
+    }
+    assert!(causes.len() >= 3, "{causes:?}");
+}
+
+#[test]
+fn each_chapter_says_what_led_to_it() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    for code in ["GBR", "CUB"] {
+        let mut world = World::new(&content, id(code), 2000).unwrap();
+        let action = StrategyAction::StartAgenda {
+            agenda: "growth_compact".into(),
+        };
+        world.issue(&content, Action::Strategy { action }).unwrap();
+        let mut lengths = vec![];
+        while world.day.units() < 1000 {
+            let left = 1000 - world.day.units();
+            await_card(&mut world, &content, left);
+            for d in &state(&world).decisions {
+                let card = world.decision_card(&content, d).unwrap();
+                if let Some(act) = card.act {
+                    assert!(card.so_far[0].cause, "{:?}", card.so_far);
+                    lengths.push((act, card.so_far.len()));
+                }
+            }
+            settle(&mut world, &content);
+        }
+        // A second storyline can follow the first. Each begins with the deed alone and
+        // grows by one line a card.
+        let starts = |w: &&[(StoryAct, usize)]| w[0].0 == StoryAct::Opening;
+        let tales: Vec<_> = (lengths.chunk_by(|_, b| b.0 != StoryAct::Opening)).collect();
+        assert!(!tales.is_empty() && tales.iter().all(starts), "{code}");
+        for tale in &tales {
+            assert!(
+                tale.iter().map(|t| t.1).eq(1..=tale.len()),
+                "{code}: {lengths:?}"
+            );
+        }
+        assert!(tales[0].len() >= 4, "{code}: {lengths:?}");
+        for tale in &tales[..tales.len() - 1] {
+            assert_eq!(tale.last().unwrap().0, StoryAct::Aftermath, "{code}");
+        }
+        let first = tales[0].last().unwrap().0;
+        assert_eq!(first, StoryAct::Aftermath, "{code}: {lengths:?}");
+    }
+}
+
+/// The same policy in the same country does not always lead to the same town.
+#[test]
+fn two_campaigns_of_one_country_tell_a_storyline_about_different_places() {
+    let content = Content::grand_strategy_bundled().unwrap();
+    let mut casts = BTreeSet::new();
+    for seed in 0..6 {
+        let world = campaign(&content, "BRA", "growth_compact", (seed, 2), |r| {
+            r.storyline
+        });
+        let told = &state(&world).stories.nations[&world.player];
+        let running = told.runs.iter().find_map(|r| r.cast.as_ref());
+        let cast = running.expect("a storyline that has begun");
+        casts.insert(format!("{cast:?}"));
+    }
+    assert!(casts.len() >= 3, "{casts:?}");
 }

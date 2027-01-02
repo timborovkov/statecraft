@@ -1,5 +1,6 @@
 use super::*;
 use comfort::{Stops, Watch};
+use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
 /// The three kinds of start a newcomer is most likely to meet.
@@ -14,6 +15,21 @@ fn content() -> &'static Content {
 fn start(code: &str) -> World {
     World::new(content(), CountryId(code.into()), 2000).unwrap()
 }
+/// The first letter is answered, so nothing covers the map.
+fn settled(code: &str) -> World {
+    let mut world = start(code);
+    answer(content(), &mut world);
+    world
+}
+fn answer(content: &Content, world: &mut World) {
+    let decision = world.first_situation().unwrap().decision.unwrap();
+    let action = StrategyAction::ResolveDecision {
+        decision,
+        option: 3,
+    };
+    let action = sim_core::Action::Strategy { action };
+    world.issue(content, action).unwrap();
+}
 fn later(code: &str, days: u32) -> World {
     let mut world = start(code);
     world.advance(content(), DaySpan::new(days)).unwrap();
@@ -26,6 +42,19 @@ fn app(ctx: &egui::Context, world: World) -> GameApp {
     // The opening card would cover everything these tests look at.
     app.shell.announced.insert((0, "opening".into()));
     app.world = Some(world);
+    app
+}
+/// Countries of every size, wealth and system of rule.
+const VARIED: [&str; 8] = ["GBR", "DEU", "PRK", "KEN", "SAU", "TON", "COD", "CHE"];
+/// All playable countries, also those built from tables.
+fn world_content() -> &'static Content {
+    static WORLD: OnceLock<Content> = OnceLock::new();
+    WORLD.get_or_init(|| Content::grand_strategy_world().unwrap())
+}
+fn anywhere(ctx: &egui::Context, code: &str) -> GameApp {
+    let world = World::new(world_content(), CountryId(code.into()), 2000).unwrap();
+    let mut app = app(ctx, world);
+    app.content = world_content().clone().into();
     app
 }
 fn folder(name: &str) -> PathBuf {
@@ -114,6 +143,98 @@ fn every_country_has_a_brief_and_every_word_leads_somewhere() {
 }
 
 #[test]
+fn the_menu_and_the_campaign_never_share_a_frame() {
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.world = None;
+    let size = (1440.0, 940.0);
+    let words = settle(&ctx, &mut app, size);
+    let begin = "Begin as the United Kingdom";
+    let at = words.iter().find(|(t, _)| t == begin).unwrap().1.center();
+    let mut words = vec![];
+    for pressed in [true, false] {
+        let events = vec![
+            egui::Event::PointerMoved(at),
+            egui::Event::PointerButton {
+                pos: at,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            },
+        ];
+        words = frame_with(&ctx, &mut app, size, events);
+    }
+    assert!(app.world.is_some());
+    assert!(shows(&words, "1 January 2000"), "{words:?}");
+    assert!(!shows(&words, "Load campaign") && !shows(&words, begin));
+}
+
+#[test]
+fn good_first_countries_are_easy_different_and_one_click_away() {
+    let content = world_content();
+    let choices = briefs::first_choices(content);
+    assert_eq!(choices.len(), 6);
+    let (mut situations, mut regions) = (BTreeSet::new(), BTreeSet::new());
+    for c in &choices {
+        let (code, game) = (&c.country, &c.game);
+        let brief = briefs::of(&code.0).unwrap();
+        assert!(brief.challenge <= briefs::Challenge::Steady, "{code:?}");
+        assert!(
+            game.ends_with(['.', '?']) && (40..140).contains(&game.len()),
+            "{game}"
+        );
+        // The sentence is the one that greets the player, not another promise.
+        assert!(game.ends_with(sim_core::first_line(code).unwrap()));
+        let opening = sim_core::opened_by(code).unwrap();
+        assert!(situations.insert(opening.situation) && regions.insert(brief.region));
+        assert!(!brief.region.is_empty(), "{code:?}");
+    }
+    let names: Vec<_> = choices.iter().map(|c| &c.name).collect();
+    assert!(
+        names.is_sorted(),
+        "no country comes first by default: {names:?}"
+    );
+
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.content = content.clone().into();
+    app.world = None;
+    let words = settle(&ctx, &mut app, (1440.0, 940.0));
+    assert!(shows(&words, "Good first countries"));
+    for c in &choices {
+        let (_, place) = words.iter().find(|(text, _)| *text == c.game).unwrap();
+        assert!(
+            place.bottom() < 940.0 - 24.0,
+            "cut off: {} {place:?}",
+            c.game
+        );
+        click(&ctx, &mut app, (1440.0, 940.0), &c.game);
+        assert_eq!(app.selected, c.country);
+    }
+    // Each of them is as likely as the others to be the one that is open at the start.
+    let mut opened = BTreeSet::new();
+    for chance in 100..106 {
+        app.suggest_country(chance);
+        opened.insert(app.selected.0.clone());
+    }
+    assert_eq!(opened.len(), choices.len());
+}
+#[test]
+fn the_next_country_follows_when_a_good_first_one_is_missing() {
+    let codes = |c: &Content| -> Vec<_> {
+        let found = briefs::first_choices(c);
+        found.into_iter().map(|c| c.country).collect()
+    };
+    let mut content = world_content().clone();
+    let before = codes(&content);
+    // Whoever is on the list is there for its position: without it, the next one follows.
+    content.countries.retain(|c| c.id != before[0]);
+    let after = codes(&content);
+    assert_eq!(after.len(), before.len());
+    assert!(!after.contains(&before[0]));
+}
+
+#[test]
 fn advice_is_short_reasoned_and_leaves_the_world_alone() {
     for code in STARTS {
         for days in [0, 40] {
@@ -128,7 +249,7 @@ fn advice_is_short_reasoned_and_leaves_the_world_alone() {
             assert_eq!(world.hash(), before);
         }
     }
-    let hungry = advisor::advice(content(), &start("SAU"));
+    let hungry = advisor::advice(content(), &settled("SAU"));
     assert_eq!(hungry[0].go, Go::Programme("agriculture"));
 }
 
@@ -172,7 +293,8 @@ fn lessons_fit_the_system_of_rule() {
     }
     for code in STARTS {
         let world = start(code);
-        for step in tour::Step::ALL {
+        let all = tour::Step::TOUR.into_iter().chain(tour::Step::NOTES);
+        for step in all {
             let lesson = tour::lesson(step, content(), &world, "Space");
             let Some(lesson) = lesson else {
                 panic!("{code} has no {step:?} lesson on the first day");
@@ -186,12 +308,13 @@ fn lessons_fit_the_system_of_rule() {
 fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
     for size in SIZES {
         let ctx = egui::Context::default();
-        let mut app = app(&ctx, start("DEU"));
+        let mut app = app(&ctx, settled("DEU"));
         app.tour_start(true);
         let words = settle(&ctx, &mut app, size);
-        assert!(shows(&words, "Look around"), "{size:?}: {words:?}");
-        click(&ctx, &mut app, size, "Next");
-        assert!(shows(&settle(&ctx, &mut app, size), "Read your numbers"));
+        assert!(
+            shows(&words, "What a decision costs"),
+            "{size:?}: {words:?}"
+        );
         click(&ctx, &mut app, size, "Next");
         click(&ctx, &mut app, size, "Open the focus tree");
         assert!(app.tab == Tab::Agendas);
@@ -207,14 +330,223 @@ fn the_tour_follows_real_orders_and_can_be_left_and_resumed() {
         );
         app.carry_out(grand::Outcome::Order(suggest::begin(focus)));
         let words = settle(&ctx, &mut app, size);
-        assert!(shows(&words, "Send an envoy") && shows(&words, "Well done."));
+        assert!(shows(&words, "Let time run") && shows(&words, "Well done."));
         click(&ctx, &mut app, size, "End the tour");
         app.tab = Tab::Overview;
         let words = settle(&ctx, &mut app, size);
         assert!(shows(&words, "What now?") && !shows(&words, "End the tour"));
         app.tour_start(false);
-        assert!(shows(&settle(&ctx, &mut app, size), "Send an envoy"));
+        assert!(shows(&settle(&ctx, &mut app, size), "Let time run"));
     }
+}
+
+#[test]
+fn the_tour_solves_the_first_problem_of_any_country_on_the_first_day() {
+    for (at, code) in VARIED.into_iter().enumerate() {
+        let size = SIZES[at % 2];
+        let ctx = egui::Context::default();
+        let mut app = anywhere(&ctx, code);
+        app.shell.announced.clear();
+        let title = letter(&app);
+        click(&ctx, &mut app, size, "Show me around");
+        // The letter waits until its price can be read.
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, "What a decision costs"), "{code}: {words:?}");
+        assert!(!shows(&words, &title), "{code}");
+        click(&ctx, &mut app, size, "Open the letter");
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, &title), "{code}: {words:?}");
+        // Set aside, the letter stays the next step.
+        click(&ctx, &mut app, size, "Decide later");
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, "Answer your first letter"), "{code}");
+        click(&ctx, &mut app, size, "Open the letter");
+        assert!(shows(&settle(&ctx, &mut app, size), &title), "{code}");
+        let situation = app.world.as_ref().unwrap().first_situation().unwrap();
+        app.carry_out(grand::Outcome::Order(StrategyAction::ResolveDecision {
+            decision: situation.decision.unwrap(),
+            option: 3,
+        }));
+        // The next step leads towards a lasting answer.
+        let words = settle(&ctx, &mut app, size);
+        assert!(
+            shows(&words, "Choose a national focus") && shows(&words, "Well done."),
+            "{code}: {words:?}"
+        );
+        let world = app.world.as_ref().unwrap();
+        assert_eq!(world.day.units(), 0, "all of it on the first day");
+        let goal = suggest::goal(world_content(), world).unwrap();
+        assert!(shows(&words, goal.name), "{code}: {}", goal.name);
+        let first = suggest::focus(world_content(), world).unwrap().id;
+        let path = world.focus_path(world_content(), &world.player, goal.id);
+        assert!(path.contains(&first), "{code}");
+        app.carry_out(grand::Outcome::Order(suggest::begin(first)));
+        assert!(shows(&settle(&ctx, &mut app, size), "Let time run"));
+        click(&ctx, &mut app, size, "Next");
+        let words = settle(&ctx, &mut app, size);
+        let ahead = situation.ahead.split_whitespace().take(3);
+        let ahead = ahead.collect::<Vec<_>>().join(" ");
+        assert!(shows(&words, &ahead), "{code}: {words:?}");
+        click(&ctx, &mut app, size, "Start governing");
+        assert!(app.guidance.saved.finished && app.guidance.saved.notes);
+    }
+}
+fn letter(app: &GameApp) -> String {
+    let world = app.world.as_ref().unwrap();
+    let open = &world.strategy.as_ref().unwrap().decisions[0];
+    world.decision_card(&app.content, open).unwrap().title
+}
+
+#[test]
+fn the_last_step_makes_room_for_what_now_and_promises_nothing_past() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, settled("DEU"));
+    app.tour_start(true);
+    app.guidance.saved.step = Some(tour::Step::Farewell.key().into());
+    assert!(shows(&settle(&ctx, &mut app, size), "The country is yours"));
+    let world = app.world.as_mut().unwrap();
+    world.advance(content(), DaySpan::new(12)).unwrap();
+    let words = settle(&ctx, &mut app, size);
+    assert!(shows(&words, "What now?"), "{words:?}");
+    assert!(!shows(&words, "Start governing"));
+    assert!(app.guidance.saved.finished && !app.guidance.saved.running);
+    let ahead = "The bill for the winter";
+    for (days, told) in [(0, true), (40, false)] {
+        let world = later("GBR", days);
+        let lesson = tour::lesson(tour::Step::Farewell, content(), &world, "Space").unwrap();
+        assert_eq!(lesson.text.contains(ahead), told, "day {days}");
+    }
+}
+
+#[test]
+fn a_page_explains_itself_once_when_it_is_first_opened() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, settled("DEU"));
+    // Players who never asked for the tour are left alone.
+    app.tab = Tab::Research;
+    assert!(!shows(&settle(&ctx, &mut app, size), "Got it"));
+    app.guidance.saved.notes = true;
+    assert!(shows(&settle(&ctx, &mut app, size), "Start research"));
+    click(&ctx, &mut app, size, "Got it");
+    assert!(!shows(&settle(&ctx, &mut app, size), "Got it"));
+    // Politics has two notes, one after the other.
+    app.tab = Tab::Factions;
+    assert!(shows(&settle(&ctx, &mut app, size), "Stay in power"));
+    click(&ctx, &mut app, size, "Got it");
+    assert!(shows(&settle(&ctx, &mut app, size), "Propose a law"));
+    click(&ctx, &mut app, size, "No more notes");
+    app.tab = Tab::Industry;
+    assert!(!shows(&settle(&ctx, &mut app, size), "Got it"));
+    // Starting the tour again brings them all back.
+    app.tour_start(true);
+    assert!(app.guidance.saved.notes && app.guidance.saved.read.is_empty());
+}
+
+#[test]
+fn the_welcome_names_the_first_problem_and_comes_before_its_letter() {
+    for (at, code) in VARIED.into_iter().enumerate() {
+        let size = SIZES[at % 2];
+        let ctx = egui::Context::default();
+        let mut app = anywhere(&ctx, code);
+        app.shell.announced.clear();
+        let title = letter(&app);
+        let lead = app.world.as_ref().unwrap().first_situation().unwrap().lead;
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, "Your mandate begins"), "{code}: {words:?}");
+        assert!(shows(&words, lead), "{code}: {words:?}");
+        assert!(!shows(&words, &title), "{code}");
+        click(&ctx, &mut app, size, "Continue");
+        let words = settle(&ctx, &mut app, size);
+        assert!(shows(&words, &title), "{code}: {words:?}");
+        assert!(!shows(&words, "Your mandate begins"));
+    }
+}
+
+#[test]
+fn the_start_screen_says_what_waits_in_every_kind_of_country() {
+    for code in VARIED {
+        let ctx = egui::Context::default();
+        let mut app = anywhere(&ctx, code);
+        app.world = None;
+        let words = settle(&ctx, &mut app, (1440.0, 940.0));
+        let line = sim_core::first_line(&CountryId(code.into())).unwrap();
+        assert!(shows(&words, line), "{code}: {words:?}");
+    }
+}
+
+fn rail(app: &GameApp) -> Vec<&'static str> {
+    let all = [
+        Tab::Research,
+        Tab::Politics,
+        Tab::Provinces,
+        Tab::Military,
+        Tab::Population,
+        Tab::Council,
+        Tab::Standing,
+        Tab::Finance,
+        Tab::Analysis,
+    ];
+    let shown = all.into_iter().filter(|tab| app.page_shown(*tab));
+    shown.map(shell::tab_title).collect()
+}
+
+#[test]
+fn few_pages_at_the_start_and_more_as_the_campaign_grows() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    settle(&ctx, &mut app, size);
+    assert_eq!(rail(&app), Vec::<&str>::new());
+    for tab in [Tab::Agendas, Tab::Factions, Tab::Treasury, Tab::Guide] {
+        assert!(app.page_shown(tab), "{}", shell::tab_title(tab));
+    }
+    let mut before = 0;
+    for days in [20, 60, 200] {
+        app.world = Some(later("GBR", days));
+        settle(&ctx, &mut app, size);
+        let now = rail(&app).len();
+        assert!(now > before, "{days}: {:?}", rail(&app));
+        before = now;
+    }
+    assert_eq!(before, 9);
+    assert!(app.pages_to_come().is_empty());
+}
+
+#[test]
+fn trouble_brings_its_page_at_once_and_every_page_can_be_opened() {
+    let size = SIZES[0];
+    let ctx = egui::Context::default();
+    // An uprising in the Caucasus needs the army on the first day.
+    let mut russia = app(&ctx, start("RUS"));
+    settle(&ctx, &mut russia, size);
+    assert!(russia.page_shown(Tab::Military), "{:?}", rail(&russia));
+
+    // Debt opens the page about debt, and only then.
+    let mut world = start("GBR");
+    let me = world.player.clone();
+    let ctx = egui::Context::default();
+    let mut britain = app(&ctx, world.clone());
+    assert!(!britain.page_shown(Tab::Finance));
+    let output = world.countries[&me].debt.0 * 10_000 / world.debt_share(content(), &me);
+    world.countries.get_mut(&me).unwrap().debt.0 = output;
+    britain.world = Some(world);
+    assert!(britain.page_shown(Tab::Finance));
+
+    // A page opened by a letter, a link or the list stays; a new campaign starts small.
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.tab = Tab::Council;
+    settle(&ctx, &mut app, size);
+    app.tab = Tab::Overview;
+    settle(&ctx, &mut app, size);
+    assert_eq!(rail(&app), ["World council"]);
+    app.world = Some(start("FRA"));
+    settle(&ctx, &mut app, size);
+    assert!(!app.page_shown(Tab::Council));
+    app.guidance.saved.pages.all = true;
+    assert_eq!(rail(&app).len(), 9);
 }
 
 #[test]
@@ -424,7 +756,7 @@ fn main_numbers_explain_themselves() {
 fn every_map_mode_can_be_chosen_from_the_menu() {
     let ctx = egui::Context::default();
     let size = (1600.0, 1000.0);
-    let mut app = app(&ctx, start("GBR"));
+    let mut app = app(&ctx, settled("DEU"));
     click(&ctx, &mut app, size, "Political");
     let words = settle(&ctx, &mut app, size);
     for lens in grand::lens::Lens::ALL {
@@ -455,6 +787,8 @@ fn influence_above_the_comfortable_store_is_put_to_use() {
     let content = Content::grand_strategy_world().unwrap();
     for player in ["FJI", "PRY", "CHN", "CUB", "KEN"] {
         let mut world = World::new(&content, CountryId(player.into()), 3).unwrap();
+        // The letter of the first day takes one of five places, and Cuba fills the others.
+        world.strategy.as_mut().unwrap().decisions.clear();
         let me = world.player.clone();
         let advises = |world: &World| {
             let list = advisor::advice(&content, world);
@@ -471,15 +805,93 @@ fn influence_above_the_comfortable_store_is_put_to_use() {
     }
 }
 
-/// Every country the player can choose, not only those of the older pack.
-fn everyone() -> &'static Content {
-    static PACK: OnceLock<Content> = OnceLock::new();
-    PACK.get_or_init(|| Content::grand_strategy_world().unwrap())
+#[test]
+fn pages_grow_in_every_kind_of_country_and_none_stays_out_of_reach() {
+    let size = SIZES[0];
+    for code in VARIED {
+        let ctx = egui::Context::default();
+        let mut app = anywhere(&ctx, code);
+        settle(&ctx, &mut app, size);
+        let first = rail(&app).len();
+        assert!(first <= 4, "{code}: {:?}", rail(&app));
+        let nuclear =
+            |ctx: &egui::Context| ctx.data(|d| d.get_temp(egui::Id::unique("military-nuclear")));
+        app.world.as_mut().unwrap().day = sim_core::CampaignDay::new(180);
+        settle(&ctx, &mut app, size);
+        assert_eq!(rail(&app).len(), 9, "{code}");
+        // The list is gone by now, so nothing may be left behind on it.
+        assert!(app.pages_to_come().is_empty());
+        assert_eq!(nuclear(&ctx), Some(true), "{code}");
+    }
+}
+
+#[test]
+fn a_page_waits_for_the_situation_and_not_for_the_name() {
+    let size = SIZES[0];
+    let offered = |world: World| {
+        let ctx = egui::Context::default();
+        let mut app = app(&ctx, start("DEU"));
+        app.content = world_content().clone().into();
+        app.world = Some(world);
+        settle(&ctx, &mut app, size);
+        let nuclear = ctx.data(|d| d.get_temp(egui::Id::unique("military-nuclear")));
+        let pages = [Tab::Finance, Tab::Military].map(|tab| app.page_shown(tab));
+        // A warning about a page brings it as well.
+        let warned = app.shell.marks.iter().any(|(tab, _)| *tab == Tab::Finance);
+        (nuclear.unwrap_or(true), pages[0], pages[1], warned)
+    };
+    let content = world_content();
+    for code in VARIED {
+        let world = World::new(content, CountryId(code.into()), 2000).unwrap();
+        let me = world.player.clone();
+        let owes =
+            world.debt_share(content, &me) >= 6_000 || world.debt_trouble(content, &me).is_some();
+        let armed = world.nuclear_power(content, &me);
+        let (nuclear, finance, military, warned) = offered(world.clone());
+        assert_eq!((nuclear, finance), (armed, owes || warned), "{code}");
+        // The same country in the other position sees the other pages.
+        let mut other = world;
+        let powers = &mut other.strategy.as_mut().unwrap().nuclear.nations;
+        let mut arsenal = powers.values().find(|n| n.armed()).unwrap().clone();
+        if armed {
+            for leg in &mut arsenal.legs {
+                leg.strength = 0;
+            }
+        }
+        powers.insert(me.clone(), arsenal);
+        let output = other.countries[&me].debt.0 * 10_000 / other.debt_share(content, &me).max(1);
+        let debt = &mut other.countries.get_mut(&me).unwrap().debt.0;
+        *debt = output.max(*debt);
+        let (nuclear, finance, same, _) = offered(other);
+        assert_eq!((nuclear, finance, same), (!armed, true, military), "{code}");
+    }
+}
+
+#[test]
+fn warnings_of_one_campaign_bring_no_pages_to_the_next() {
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, start("GBR"));
+    app.shell.marks = vec![(Tab::Council, theme::WARN)];
+    app.shell.fresh_pages = vec![Tab::Council];
+    app.shell.forget_campaign();
+    app.world = Some(start("FRA"));
+    settle(&ctx, &mut app, SIZES[0]);
+    assert!(!app.page_shown(Tab::Council) && app.shell.fresh_pages.is_empty());
+}
+
+#[test]
+fn showing_every_page_can_be_undone_in_the_guide() {
+    let ctx = egui::Context::default();
+    let mut app = app(&ctx, settled("DEU"));
+    app.guidance.saved.pages.all = true;
+    app.tab = Tab::Guide;
+    click(&ctx, &mut app, SIZES[0], "Show pages step by step");
+    assert!(!app.guidance.saved.pages.all);
 }
 
 #[test]
 fn an_envoy_is_said_to_win_only_a_state_that_could_follow() {
-    let content = everyone();
+    let content = world_content();
     let (mut promises, mut plain) = (0, 0);
     let mut world = World::new(content, CountryId("DEU".into()), 2000).unwrap();
     for country in &content.countries {
@@ -544,8 +956,11 @@ fn a_campaign_opens_and_loads_with_its_country_in_view() {
     for (code, atlas) in [("CAN", true), ("FJI", true), ("STP", false)] {
         let ctx = egui::Context::default();
         let mut clock = 0.0;
-        let mut app =
-            GameApp::from_context(&ctx, everyone().clone(), settings::Preferences::default());
+        let mut app = GameApp::from_context(
+            &ctx,
+            world_content().clone(),
+            settings::Preferences::default(),
+        );
         theme::install(&ctx);
         if atlas {
             app.map.use_atlas();
@@ -555,7 +970,7 @@ fn a_campaign_opens_and_loads_with_its_country_in_view() {
             .display()
             .to_string();
         let me = CountryId(code.into());
-        let mut setup = new_game::Setup::new(everyone(), &me, 7, true).unwrap();
+        let mut setup = new_game::Setup::new(world_content(), &me, 7, true).unwrap();
         setup.save_path = app.save_path.clone();
         app.begin_new_campaign(&setup, false).unwrap();
         app.shell.announced.insert((0, "opening".into()));

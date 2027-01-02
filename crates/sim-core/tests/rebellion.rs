@@ -410,9 +410,19 @@ fn a_ceded_province_may_go_home() {
     assert_eq!(st(&world).province_holder(home), Some("CHN"));
 }
 
+/// Traces turn up by chance, about once in three years, and an uprising can end before that. So
+/// the test follows one uprising after another until the help is found out.
 #[test]
 fn powers_back_a_side_and_pay_when_found_out() {
+    assert!(
+        (0..8).any(secret_help_comes_to_light),
+        "secret help stayed secret in eight uprisings"
+    );
+}
+/// The dice follow the number of the uprising, so each try is another campaign.
+fn secret_help_comes_to_light(attempt: u64) -> bool {
     let (content, mut world) = peaceful("GBR");
+    state(&mut world).next_id += attempt;
     let r = rising(
         &mut world,
         "IRN.kurdistan",
@@ -446,7 +456,6 @@ fn powers_back_a_side_and_pay_when_found_out() {
         .sum();
     assert_eq!(helped, plain + 2);
     let infamy = world.infamy(&id("GBR"));
-    let mut caught = false;
     for _ in 0..90 {
         if st(&world).rebels.rising(r).is_none() {
             break;
@@ -455,7 +464,6 @@ fn powers_back_a_side_and_pay_when_found_out() {
         world.advance(&content, DaySpan::new(30)).unwrap();
         let known = |x: &RebelRising| x.backers.get(&id("GBR")).is_some_and(|b| b.known);
         if st(&world).rebels.rising(r).is_some_and(known) {
-            caught = true;
             assert!(world.infamy(&id("GBR")) > infamy);
             assert!(
                 st(&world)
@@ -464,10 +472,10 @@ fn powers_back_a_side_and_pay_when_found_out() {
                     .iter()
                     .any(|g| g.holder == id("IRN") && g.against == id("GBR"))
             );
-            break;
+            return true;
         }
     }
-    assert!(caught, "secret help stayed secret for years");
+    false
 }
 
 #[test]

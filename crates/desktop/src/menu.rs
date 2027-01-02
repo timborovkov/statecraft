@@ -306,6 +306,11 @@ impl GameApp {
                 if let Some(problem) = player_files::problem() {
                     ui.label(RichText::new(problem).color(WARN));
                 }
+                if matches!(self.tab, Tab::Overview | Tab::Country)
+                    && let Some(id) = self.first_choices(ui)
+                {
+                    self.choose_country(id);
+                }
             });
         });
         if !matches!(self.tab, Tab::Overview | Tab::Country) {
@@ -322,6 +327,15 @@ impl GameApp {
         );
     }
 
+    pub(crate) fn choose_country(&mut self, id: CountryId) {
+        if let Some(c) = self.content.country(&id) {
+            // Aim left of the country so the card does not cover it.
+            self.map
+                .focus(c.longitude as f32 + 10.0, c.latitude as f32, 2.6);
+        }
+        self.selected = id;
+        self.map.select_country(&self.selected);
+    }
     fn nation_strip(&mut self, ctx: &egui::Context) {
         let screen = ctx.content_rect();
         let mut countries: Vec<_> = self
@@ -368,7 +382,7 @@ impl GameApp {
                     && !wanted.is_empty()
                     && let Some((id, ..)) = first
                 {
-                    self.choose_nation(id.clone());
+                    self.choose_country(id.clone());
                 }
             }
             let row = egui::Rect::from_center_size(
@@ -451,23 +465,13 @@ impl GameApp {
                                 .on_hover_text(guidance::briefs::hint(&id, &name))
                                 .clicked()
                             {
-                                self.choose_nation(id);
+                                self.choose_country(id);
                             }
                         }
                     });
                 });
             });
         });
-    }
-
-    fn choose_nation(&mut self, id: CountryId) {
-        if let Some(c) = self.content.country(&id) {
-            // Aim left of the country so the card does not cover it.
-            self.map
-                .focus(c.longitude as f32 + 10.0, c.latitude as f32, 2.6);
-        }
-        self.selected = id;
-        self.map.select_country(&self.selected);
     }
 
     fn nation_card(&mut self, ctx: &egui::Context) {

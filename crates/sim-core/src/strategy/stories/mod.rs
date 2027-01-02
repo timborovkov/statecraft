@@ -12,10 +12,13 @@
 //! or armed group is named, and every price, chance and effect is an authored game value.
 mod bubble_run;
 mod bubbles;
+mod cast;
 mod effects;
 mod estimate;
+mod lines;
 mod run;
 mod since;
+mod situations;
 mod view;
 mod why;
 
@@ -27,6 +30,16 @@ mod awaited;
 mod canada;
 mod character;
 mod constitution;
+#[path = "../roster/deeds/americas.rs"]
+mod deeds_americas;
+#[path = "../roster/deeds/asia.rs"]
+mod deeds_asia;
+#[path = "../roster/deeds/europe_east.rs"]
+mod deeds_europe_east;
+#[path = "../roster/deeds/europe_west.rs"]
+mod deeds_europe_west;
+#[path = "../roster/deeds/mideast_africa.rs"]
+mod deeds_mideast_africa;
 #[path = "../roster/egypt/stories.rs"]
 mod egypt;
 mod europe;
@@ -37,6 +50,7 @@ mod italy;
 mod mideast_africa;
 mod minds;
 mod occasions;
+mod openings;
 #[path = "../roster/pakistan/stories.rs"]
 mod pakistan;
 mod places;
@@ -47,6 +61,10 @@ mod russia;
 mod shared;
 #[path = "../roster/south_korea/stories.rs"]
 mod south_korea;
+mod threads;
+mod threads_land;
+mod threads_state;
+mod threads_world;
 #[path = "../roster/turkey/stories.rs"]
 mod turkey;
 #[path = "../roster/ukraine/stories.rs"]
@@ -55,9 +73,13 @@ mod world;
 
 pub(in crate::strategy) use answers::answer_words;
 pub use bubble_run::*;
+pub use cast::StoryCast;
+pub use lines::*;
+pub use openings::{FirstSituation, Opened, first_line, opened_by};
 pub use view::*;
 
 use super::*;
+use cast::Part;
 use std::collections::BTreeSet;
 
 /// Days a story's mark on groups, legitimacy, unrest and loyalty lasts.
@@ -101,10 +123,16 @@ pub struct StoryLedger {
     pub ended: BTreeMap<String, CampaignDay>,
     /// Choices that later chapters remember.
     pub marks: BTreeMap<String, CampaignDay>,
+    /// Situations that hold in this country, and since when.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub situations: BTreeMap<String, CampaignDay>,
     /// Days on which cards were shown within the last year.
     pub shown: Vec<CampaignDay>,
     /// Occasional events a computer-run government has already met.
     pub met: BTreeMap<String, CampaignDay>,
+    /// Stories the player has lived through, told in full, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tales: Vec<StoryTale>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct StoryRun {
@@ -117,14 +145,15 @@ pub struct StoryRun {
     /// Where in the world it happens, for stories that have a place.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub region: Option<String>,
-    /// The last answer given, which the next chapter refers to.
+    /// What the government did that this grew out of.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub last: Option<StoryAnswer>,
-}
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub struct StoryAnswer {
-    pub day: CampaignDay,
-    pub label: String,
+    pub cause: Option<StoryCause>,
+    /// Who and what it is about, for stories that leave it open.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast: Option<StoryCast>,
+    /// The answers given so far.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub told: Vec<StoryBeat>,
 }
 
 // ---- The language chains are written in --------------------------------------------
@@ -157,7 +186,7 @@ enum Fx {
     Now(EffectKind, i32),
     /// For a number of days.
     For(EffectKind, i32, u32),
-    /// Opinion with one power, or with "all".
+    /// Opinion with one power, with a part of the cast, or with "all".
     With(&'static str, i32),
     /// Opinion with the two countries that sell most of a good.
     Sellers(Good, i32),
@@ -181,6 +210,8 @@ enum Fx {
     Infamy(i32),
     /// Levels of one industry.
     Plant(Good, i32),
+    /// Levels of the industry the storyline is about.
+    Works(i32),
     /// Points of research.
     Science(i32),
     /// Heat in a dispute; wears off like any other recent event.
@@ -219,7 +250,13 @@ enum Gauge {
     Towns,
     /// Peoples with at least a twentieth of the population each.
     Peoples,
+    /// Languages that at least a twentieth of the population each speak at home.
+    Tongues,
     Navy,
+    /// How fast prices rise, in percent a year.
+    Prices,
+    /// Days until the next vote; far away where nobody votes.
+    Vote,
 }
 /// Families of faith, as the table of peoples groups them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -250,6 +287,8 @@ enum If {
     /// Free elections, or their end, are being prepared.
     Opening,
     Closing,
+    /// No border on land: the sea is all round.
+    Alone,
     /// The country has a monarch.
     Throne,
     /// People expect a parliament and have none.
@@ -266,6 +305,12 @@ enum If {
     Keeps(&'static str),
     /// One of these countries: its land, neighbours or trade are what the story is about.
     Among(&'static [&'static str]),
+    /// A treaty with another country is in force.
+    Bound,
+    /// A crisis or a war with another country ended not long ago.
+    Shaken,
+    /// At least this much ill will between this country and a neighbour.
+    ColdBorder(i32),
     /// The opposite of another fact.
     No(&'static If),
     /// At least one of these.
@@ -289,6 +334,8 @@ enum Lean {
     /// Nobody's hand is on this die.
     Luck,
 }
+/// A mark later chapters remember, and one sentence that tells what happened.
+type Fate = (&'static str, &'static str);
 /// The next step and the days until it, earliest and latest.
 type Next = (&'static str, u32, u32);
 #[derive(Clone, Copy, Debug)]
@@ -298,6 +345,8 @@ struct Gamble {
     swings: &'static [Swing],
     good: &'static [Fx],
     bad: &'static [Fx],
+    /// What came of it, if it went well and if not.
+    fate: Option<(Fate, Fate)>,
 }
 #[derive(Clone, Copy, Debug)]
 struct Choice {
@@ -310,6 +359,8 @@ struct Choice {
     sure: &'static [Fx],
     gamble: Option<Gamble>,
     mark: Option<&'static str>,
+    /// One sentence that tells, in hindsight, what was done.
+    tale: Option<&'static str>,
     /// Where the story goes; after a gamble, first if it went well, then if not.
     next: Option<Next>,
     other: Option<Next>,
@@ -320,6 +371,8 @@ struct Step {
     title: &'static str,
     icon: &'static str,
     text: &'static str,
+    /// Its place in a storyline.
+    act: Option<StoryAct>,
     /// Sentences added when a fact holds: how the past comes back.
     echoes: &'static [(If, &'static str)],
     choices: &'static [Choice],
@@ -337,6 +390,21 @@ struct Chain {
     id: &'static str,
     title: &'static str,
     scope: Scope,
+    /// The policies it grows out of. A chain with roots is a storyline: it never begins by
+    /// lot, but always some weeks after one of these focuses was finished.
+    roots: &'static [Root],
+    /// For a story that begins by lot: the focuses that deal with its subject, the closest
+    /// first. An empty list means that it is about the government itself and its time in
+    /// office. None for stories of the whole world.
+    ties: Option<&'static [&'static str]>,
+    /// What the card shows where no plan deals with the subject.
+    shown: Gauge,
+    /// Lasting situations it can grow out of as well, whatever the plan says.
+    stirs: &'static [Root],
+    /// The systems of rule it makes sense under.
+    under: Rule,
+    /// Who and what it speaks of; a country without them does not live through it.
+    needs: &'static [Part],
     /// All of these must hold before it can begin.
     cause: &'static [If],
     /// Each of these that holds makes it more likely, by so many tenths.
@@ -358,6 +426,12 @@ const fn chain(
         id,
         title,
         scope,
+        roots: &[],
+        ties: None,
+        shown: Gauge::Administration,
+        stirs: &[],
+        under: ANY,
+        needs: &[],
         cause,
         drive: &[],
         rest: 0,
@@ -366,6 +440,33 @@ const fn chain(
     }
 }
 impl Chain {
+    const fn grows(mut self, roots: &'static [Root]) -> Self {
+        self.roots = roots;
+        self
+    }
+    const fn tied(mut self, ties: &'static [&'static str]) -> Self {
+        self.ties = Some(ties);
+        self
+    }
+    const fn shown(mut self, gauge: Gauge) -> Self {
+        self.shown = gauge;
+        self
+    }
+    const fn stirred(mut self, stirs: &'static [Root]) -> Self {
+        self.stirs = stirs;
+        self
+    }
+    const fn under(mut self, rule: Rule) -> Self {
+        self.under = rule;
+        self
+    }
+    const fn about(mut self, needs: &'static [Part]) -> Self {
+        self.needs = needs;
+        self
+    }
+    fn storyline(&self) -> bool {
+        !self.roots.is_empty()
+    }
     const fn driven(mut self, drive: &'static [(If, i32)]) -> Self {
         self.drive = drive;
         self
@@ -383,10 +484,11 @@ impl Chain {
     }
     /// The systems of rule under which it can be told.
     fn rules(&self) -> Rule {
-        match self.scope {
-            Scope::System(rule) => rule,
-            Scope::Nation(_) | Scope::World => ANY,
-        }
+        self.under
+            & match self.scope {
+                Scope::System(rule) => rule,
+                Scope::Nation(_) | Scope::World => ANY,
+            }
     }
 }
 const fn step(
@@ -401,11 +503,16 @@ const fn step(
         title,
         icon,
         text,
+        act: None,
         echoes: &[],
         choices,
     }
 }
 impl Step {
+    const fn act(mut self, act: StoryAct) -> Self {
+        self.act = Some(act);
+        self
+    }
     const fn echo(mut self, echoes: &'static [(If, &'static str)]) -> Self {
         self.echoes = echoes;
         self
@@ -425,11 +532,31 @@ const fn choose(label: &'static str, text: &'static str) -> Choice {
         sure: &[],
         gamble: None,
         mark: None,
+        tale: None,
         next: None,
         other: None,
     }
 }
 impl Choice {
+    /// How the choice is told later.
+    const fn told(mut self, tale: &'static str) -> Self {
+        self.tale = Some(tale);
+        self
+    }
+    /// How a gamble is told later, and the marks its two ends leave.
+    const fn fates(mut self, good: Fate, bad: Fate) -> Self {
+        if let Some(g) = &mut self.gamble {
+            g.fate = Some((good, bad));
+        }
+        self
+    }
+    /// Every mark this answer can leave.
+    fn marks(&self) -> impl Iterator<Item = &'static str> {
+        let fate = self.gamble.and_then(|g| g.fate);
+        self.mark
+            .into_iter()
+            .chain(fate.into_iter().flat_map(|(a, b)| [a.0, b.0]))
+    }
     /// Only under these systems of rule.
     const fn only(mut self, rule: Rule) -> Self {
         self.rule = rule;
@@ -458,6 +585,7 @@ impl Choice {
             swings,
             good,
             bad,
+            fate: None,
         });
         self
     }
@@ -489,10 +617,12 @@ mod prelude {
     pub(super) use super::If::*;
     pub(super) use super::Lean::*;
     pub(super) use super::Scope::{Nation, System, World};
+    pub(super) use super::cast::Part as P;
+    pub(super) use super::cast::{FRIEND, NEAR, OTHER, RIVAL};
     pub(super) use super::{
         ANY, CLERGY, CLOSED, CROWN, Chain, Family, FlashpointId as At, Good, GroupKind as Of,
-        JUNTA, MECCA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, VOTE, chain, choose,
-        step,
+        JUNTA, MECCA, PARTY, PERSON, Shock, SocialGroup as Folk, Statute, StoryAct as Act, VOTE,
+        chain, choose, step,
     };
 }
 fn chains() -> impl Iterator<Item = &'static Chain> {
@@ -508,6 +638,15 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
         character::CHAINS,
         places::CHAINS,
         world::CHAINS,
+        threads::CHAINS,
+        threads_land::CHAINS,
+        threads_state::CHAINS,
+        threads_world::CHAINS,
+        deeds_americas::CHAINS,
+        deeds_asia::CHAINS,
+        deeds_europe_east::CHAINS,
+        deeds_europe_west::CHAINS,
+        deeds_mideast_africa::CHAINS,
         bubbles::CHAINS,
         italy::CHAINS,
         turkey::CHAINS,
@@ -521,6 +660,7 @@ fn chains() -> impl Iterator<Item = &'static Chain> {
     ]
     .into_iter()
     .flatten()
+    .chain(openings::opening_chains())
 }
 /// National chains written for one power.
 pub(in crate::strategy) fn own_chains(code: &str) -> usize {
@@ -595,17 +735,41 @@ impl World {
                     find_chain(&r.chain).is_none_or(|c| {
                         c.step(&r.step).is_none()
                             || matches!(c.scope, Scope::Nation(n) if n != id.0)
-                    }) || r.since > day
+                    }) || r.cast.as_ref().is_some_and(|c| !c.known(self))
+                        || r.since > day
                         || r.due < r.since
                         || !told.insert(&r.chain)
                 })
             {
                 return fail(&format!("chapters of {}", id.0));
             }
+            let sound = |told: &[StoryBeat], cause: &Option<StoryCause>, chain: &str| {
+                find_chain(chain).is_some_and(|c| {
+                    told.len() <= STORY_BEATS
+                        && told.iter().all(|b| {
+                            b.day <= day
+                                && (c.step(&b.step))
+                                    .is_some_and(|s| usize::from(b.option) < s.choices.len())
+                        })
+                        && cause
+                            .as_ref()
+                            .is_none_or(|x| x.day <= day && c.may_come_of(x))
+                })
+            };
+            if l.runs.iter().any(|r| !sound(&r.told, &r.cause, &r.chain))
+                || l.tales.len() > STORY_TALES
+                || l.tales.iter().any(|t| {
+                    t.ended > day || t.since > t.ended || !sound(&t.told, &t.cause, &t.chain)
+                })
+            {
+                return fail(&format!("what is told of {}", id.0));
+            }
             if l.ended
                 .iter()
                 .any(|(c, d)| *d > day || find_chain(c).is_none())
                 || l.marks.values().chain(l.met.values()).any(|d| *d > day)
+                || (l.situations.iter())
+                    .any(|(s, d)| *d > day || situations::situation(s).is_none())
                 || l.shown.iter().any(|d| *d > day)
                 || l.shown.len() > 16
             {

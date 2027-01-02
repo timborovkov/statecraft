@@ -171,6 +171,7 @@ impl GameApp {
         app.guidance = guidance::Guidance::load();
         app.audio.start();
         app.seed = new_game::fresh_seed();
+        app.suggest_country(app.seed);
         app.developer_mode = developer_mode;
         app.bundled_catalog = bundled_catalog;
         app
@@ -1020,6 +1021,10 @@ impl GameApp {
             self.map_inspection(ctx);
         } else {
             self.main_menu(ctx);
+            if self.world.is_some() {
+                // The campaign begins here: do not show it on top of the menu for a frame.
+                ctx.request_discard("the menu gave way to a campaign");
+            }
         }
         let reset_scroll = std::mem::take(&mut self.shell.reset_scroll);
         self.docked_panel(ctx, reset_scroll);

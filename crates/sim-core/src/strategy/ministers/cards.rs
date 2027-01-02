@@ -500,6 +500,8 @@ impl World {
             icon: icon.into(),
             text,
             options,
+            act: None,
+            so_far: vec![],
         })
     }
     /// Percent chance that an inquiry names the right person.

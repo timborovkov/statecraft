@@ -104,7 +104,7 @@ the powers.
 | [Population](population-design.md) | People by province with age, work, people, faith and papers; births, deaths and ageing; moving to town and abroad; border guards, visas, refugees, exit bans; pensions; forced labour laws | Jobs and pay come from industry levels and budgets; war deaths are abstract |
 | [Union and statehood](unions.md) | Smaller states that associate, join or leave by agreement; unions, federations and mergers of powers with votes at home, common powers, cohesion and secession | No purchase or lease of land; one shared currency in the world |
 | [Share and house price bubbles](price-bubbles.md) | Prices that overheat from cheap credit, growth and light supervision, with warnings, bank rules and a levy; a crash only where a bubble was left to grow | Authored values; no single companies or cities |
-| [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose | Authored fiction; consequences only through existing systems |
+| [Stories](stories.md) and decisions | Chains of decisions for every power, every system of rule and the whole world, with price, odds and reasons shown before you choose. In every country, policies and lasting situations set off storylines with a cause, a climax and an aftermath | Authored fiction; consequences only through existing systems |
 
 AI governments give the same strategy orders through the same validated command
 handler as the player. World decisions are deterministic and replayable.
@@ -140,16 +140,34 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
 
 ### Finding your way
 
-- **Guided tour.** Offered on the opening card and in the Guide. Thirteen short steps point at
-  the real buttons, follow what you actually do and fit the way the country is ruled. Leave
-  at any step and pick it up later from the Guide. Progress is kept in
-  `saves/first-hour.progress`, outside the campaign.
+- **Guided tour.** Offered on the opening card and in the Guide. Its few steps solve the
+  [first problem of the country](stories.md#first-situations): what a decision costs, the letter itself,
+  the national focus that answers it in the long run, and the clock. Leave at any
+  step and pick it up later from the Guide.
+- **Notes.** After the tour, a short note explains power, laws, building, research, envoys, deals and
+  trouble, each when you first open its page or first need it. It points at the real button and goes
+  once you have given the order or pressed "Got it". "No more notes" ends them. What you have read is
+  kept with the tour in `saves/first-hour.progress`, outside the campaign.
+- **Few pages at the start.** The rail opens with eleven pages. The others join it one by one during the
+  first six months, or at once when the world gives them something to do: Military in a war, a crisis or an
+  uprising, Public finance when debt reaches 60% of a year's output or payments are in trouble, and any page a
+  warning points at. A line beside the map tells of a new page and a mark stays on it until it is opened.
+  "More pages" at the foot of the rail lists what is still to come, says what brings it and opens it at once;
+  "Always show every page" ends this until you undo it in the Guide. Letters open every page as before. The page on nuclear weapons
+  inside Military appears only for a government that has them or stands against one that does; others open it
+  from the same list, and it stands there once every page has come. The days and the 60% are authored pacing. They belong to the interface, so rules, saves
+  and replays are unaffected.
 - **What now?** The plate under the pennants lists up to five useful next steps, each with its
   reason. Click one to go there, or the heading to fold it.
 - **Why this number?** Point at a number in the top bar to see what makes it up and what
   would change it. The Guide holds a searchable list of the game's words and the keys.
-- **Country briefs.** The main menu rates how hard each start is and names its main problems
-  and a first plan. These ratings are design judgements, not measurements.
+- **Good first countries.** The start screen names six good starts beside the menu, each with a
+  sentence on the kind of game it gives, in the order of their names. One click selects the country. No list
+  names them: the rule takes the easiest starts, the largest economy first, and no two that open with the same
+  situation or lie in the same part of the world. The screen opens on one of the six by chance, so none is the
+  default. How hard a start is stays a design judgement, like the ratings below.
+- **Country briefs.** The main menu rates how hard each start is and names what waits on the first day, its
+  main problems and a first plan. These ratings are design judgements, not measurements.
 - **Saves.** The game saves itself every 30 days and keeps the four newest copies of a
   campaign and three January ones. It asks before loading or quitting would lose unsaved days.
 - **Stopping the clock.** The Campaign menu chooses what may stop the game: decisions and danger
