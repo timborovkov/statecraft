@@ -273,20 +273,9 @@ impl World {
                 return true;
             }
         }
-        for foreign in [false, true] {
-            for extra in [0, 100, 200] {
-                let plan = BondPlan {
-                    amount,
-                    term: self.purse(id).office.term,
-                    foreign,
-                    foreign_money: foreign && self.purse(id).rating < SAFE_GRADE,
-                    extra,
-                };
-                if self.expected_demand(content, id, &plan) >= 55
-                    && self.finance_agreed(content, id, FinanceOrder::SellBonds { plan })
-                {
-                    return true;
-                }
+        for plan in self.sale_plans(content, id, amount, 55) {
+            if self.finance_agreed(content, id, FinanceOrder::SellBonds { plan }) {
+                return true;
             }
         }
         if self.ai_borrow_from_friend(content, id, amount) {
@@ -302,6 +291,119 @@ impl World {
                     amount: Money(limit.min(short)),
                 },
             )
+    }
+    /// Sales that would find buyers for at least this percentage, the cheapest first: at
+    /// home, then abroad.
+    fn sale_plans(
+        &self,
+        content: &Content,
+        id: &CountryId,
+        amount: Money,
+        least: i32,
+    ) -> Vec<BondPlan> {
+        let p = self.purse(id);
+        let mut out = vec![];
+        for foreign in [false, true] {
+            for extra in [0, 100, 200] {
+                let plan = BondPlan {
+                    amount,
+                    term: p.office.term,
+                    foreign,
+                    foreign_money: foreign && p.rating < SAFE_GRADE,
+                    extra,
+                };
+                if self.expected_demand(content, id, &plan) >= least {
+                    out.push(plan);
+                }
+            }
+        }
+        out
+    }
+    /// What the debt office has to borrow: unpaid bills, principal due within half a year,
+    /// so that one large bond is met by several sales, and unless a debt brake forbids it a
+    /// quarter of the yearly deficit and a small reserve for bills that come unevenly.
+    fn office_need(&self, content: &Content, id: &CountryId) -> i64 {
+        let c = &self.countries[id];
+        let size = self.gdp(content, id);
+        let soon = self.principal_in_cash(id, CampaignDay::new(self.day.units() + 180));
+        let ahead = if self.purse(id).office.rule == BudgetRule::Brake {
+            0
+        } else {
+            let yearly = (-self.public_balance(content, id)).max(0);
+            yearly * size / 10_000 / 4 + size / 100
+        };
+        c.arrears.0 + soon + ahead - c.available_cash().0
+    }
+    /// The cheapest sale expected to bring in all that is needed, or else the one that
+    /// brings in most. Wary lenders take only a part, so the office asks for more than it
+    /// needs.
+    fn office_sale(&self, content: &Content, id: &CountryId, short: i64) -> Option<BondPlan> {
+        let size = self.gdp(content, id);
+        let need = short.max(size / 200);
+        let most = (size / 20).min(size * 3 / 2 - self.countries[id].debt.0);
+        let least = self.bps(content, id, SMALLEST_SALE_BPS);
+        // The mood of the day moves demand by ten, so a sale at 36 cannot fail.
+        let mut offers: Vec<(i64, BondPlan)> = [2, 3, 4, 5, 6]
+            .into_iter()
+            .map(|halves| (need * halves / 2).min(most))
+            .chain([need / 2, need / 4].map(|part| part.min(most)))
+            .filter(|amount| *amount >= least)
+            .flat_map(|amount| self.sale_plans(content, id, Money(amount), 36))
+            .map(|plan| {
+                let taken = i64::from(self.expected_demand(content, id, &plan));
+                (plan.amount.0 * taken / 100, plan)
+            })
+            .collect();
+        offers.sort_by_key(|(raised, plan)| {
+            let enough = *raised >= need;
+            (
+                !enough,
+                if enough { 0 } else { -raised },
+                plan.foreign,
+                plan.extra,
+                plan.amount.0,
+            )
+        });
+        offers.into_iter().next().map(|(_, plan)| plan)
+    }
+    /// The debt office of the player borrows for bills it could not pay otherwise, as long
+    /// as lenders lend and unless it has orders to pay in cash. This is routine: it takes
+    /// no influence and nobody at home is asked.
+    pub(in crate::strategy) fn borrow_for_bills(&mut self, content: &Content, id: &CountryId) {
+        let p = self.purse(id);
+        if !p.office.refinance || p.sale.is_some() || self.market_closed(id).is_some() {
+            return;
+        }
+        let short = self.office_need(content, id);
+        if short <= 0 {
+            return;
+        }
+        let rests = p.rests.get(MARKET_REST).is_some_and(|d| *d > self.day);
+        let plan = if rests || self.too_many_bonds(id) {
+            None
+        } else {
+            self.office_sale(content, id, short)
+        };
+        if let Some(plan) = plan {
+            self.sell_bonds(content, id, &plan, true);
+        } else if self
+            .purse(id)
+            .rests
+            .get("unfunded")
+            .is_none_or(|d| *d <= self.day)
+        {
+            // Quiet sales must not hide that they have stopped.
+            let again = CampaignDay::new(self.day.units() + 180);
+            self.purse_mut(id).rests.insert("unfunded".into(), again);
+            self.event(
+                id,
+                true,
+                format!(
+                    "The debt office finds no lenders for the {} it needs. Bills may go unpaid: raise revenue, spend less, ask for a rescue or stop paying the debt.",
+                    money_text(short)
+                ),
+            );
+        }
     }
     fn ai_borrow_from_friend(&mut self, content: &Content, id: &CountryId, amount: Money) -> bool {
         let rate = self.fin().world_rate + 100;

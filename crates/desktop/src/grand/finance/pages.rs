@@ -44,6 +44,26 @@ pub(super) fn pick_country(
             }
         });
 }
+/// The two ways to declare a default, each asking twice.
+fn stop_paying(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
+    let mut outcome = None;
+    for (scope, label) in [
+        (DefaultScope::ForeignOnly, "Stop paying foreign holders"),
+        (DefaultScope::Everyone, "Stop paying everyone"),
+    ] {
+        outcome = confirm_order_button(
+            ui,
+            content,
+            world,
+            finance(FinanceOrder::Default { scope }),
+            label,
+            "prohibit",
+            "This is a default. It is remembered for fifteen years.",
+        )
+        .or(outcome);
+    }
+    outcome
+}
 impl Finance {
     // ---- Trouble -------------------------------------------------------------
 
@@ -143,21 +163,7 @@ impl Finance {
             )
             .or(outcome.take());
             if !world.in_default(me) {
-                for (scope, label) in [
-                    (DefaultScope::ForeignOnly, "Stop paying foreign holders"),
-                    (DefaultScope::Everyone, "Stop paying everyone"),
-                ] {
-                    outcome = confirm_order_button(
-                        ui,
-                        content,
-                        world,
-                        finance(FinanceOrder::Default { scope }),
-                        label,
-                        "prohibit",
-                        "This is a default. It is remembered for fifteen years.",
-                    )
-                    .or(outcome.take());
-                }
+                outcome = stop_paying(ui, content, world).or(outcome.take());
             }
         });
         outcome
@@ -277,6 +283,19 @@ impl Finance {
 
         theme::section(ui, "Standing orders");
         outcome = self.debt_office(ui, content, world, p).or(outcome);
+
+        // In trouble the same orders stand at the top of the page, beside the other ways out.
+        if world.countries[me].debt.0 > 0
+            && !world.in_default(me)
+            && world.debt_trouble(content, me).is_none()
+        {
+            theme::section(ui, "Default on the debt");
+            note(
+                ui,
+                "Payments stop and the debt stays until the holders accept a settlement. The rating falls to D, nobody lends, and people and governments resent it. Those who must agree see no need while you can pay.",
+            );
+            outcome = stop_paying(ui, content, world).or(outcome);
+        }
 
         theme::section(ui, "Why this rating");
         reasons(
@@ -467,7 +486,7 @@ impl Finance {
                 paydown,
             })
         };
-        caption(ui, "When bonds fall due");
+        caption(ui, "When bonds and bills fall due");
         let mut outcome = order_choice(
             ui,
             content,
@@ -475,7 +494,7 @@ impl Finance {
             vec![
                 (
                     instruct(true, o.term, o.paydown),
-                    "Refinance",
+                    "Borrow anew",
                     "calendar",
                     o.refinance,
                 ),
@@ -487,7 +506,16 @@ impl Finance {
                 ),
             ],
         );
-        if o.refinance {
+        if !o.refinance {
+            note(
+                ui,
+                "Nothing is borrowed without your order. Bills the treasury cannot pay stay unpaid.",
+            );
+        } else {
+            note(
+                ui,
+                "The debt office swaps old bonds for new ones and sells bonds for bills it cannot pay, while lenders lend. This takes no influence and no consent.",
+            );
             caption(ui, "Into new bonds of");
             let options = TERMS
                 .iter()

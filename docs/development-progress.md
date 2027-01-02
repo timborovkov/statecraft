@@ -17,7 +17,7 @@ The desktop now starts a [grand-strategy campaign](grand-strategy.md) (rules 42 
 
 AI governments use the same command handler. All strategy values are authored for play.
 
-The interface is redesigned as a map-first game: main menu with a national line-up, resource bar, ministry rail, docked panels, alerts, outliner, decision, letter and war cards, grouped map modes and front lines drawn on the map. Panels only read the world and return orders; no interface state enters the simulation.
+The interface is redesigned as a map-first game: title screen, a searchable list of countries for a new campaign, resource bar, ministry rail, docked panels, alerts, outliner, decision, letter and war cards, grouped map modes and front lines drawn on the map. Panels only read the world and return orders; no interface state enters the simulation.
 
 Forty-four requirements advance to partial; the [campaign document](grand-strategy.md#requirement-status) lists them. Each covers an abstract part of its text. P23-08 stays proposed, because abstract influence shares are what it rules out. The terminal default and every earlier pack are unchanged. All 698 simulation and terminal tests and 165 desktop tests pass on Linux, with strict lints. Long idle campaigns were sampled for balance; the results and known rough edges are in the [campaign document](grand-strategy.md#what-to-expect-from-a-long-game).
 
