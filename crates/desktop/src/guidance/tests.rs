@@ -787,6 +787,8 @@ fn influence_above_the_comfortable_store_is_put_to_use() {
     let content = Content::grand_strategy_world().unwrap();
     for player in ["FJI", "PRY", "CHN", "CUB", "KEN"] {
         let mut world = World::new(&content, CountryId(player.into()), 3).unwrap();
+        // The letter of the first day takes one of five places, and Cuba fills the others.
+        world.strategy.as_mut().unwrap().decisions.clear();
         let me = world.player.clone();
         let advises = |world: &World| {
             let list = advisor::advice(&content, world);

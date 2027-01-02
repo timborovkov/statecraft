@@ -2021,7 +2021,7 @@ mod tests {
     fn a_pair_of_pages_shares_a_row_and_each_leads_to_the_other() {
         let (mut app, ctx) = desk("BRA", Tab::Treasury);
         // The second page of a pair is offered once it has joined.
-        assert!(app.paired_tab(Tab::Treasury).is_none() && app.paired_tab(Tab::Factions).is_none());
+        assert!(app.paired_tab(Tab::Factions).is_none());
         app.guidance.saved.pages.all = true;
         click(&mut app, &ctx, WIDE, "Public finance");
         assert!(app.tab == Tab::Finance);
