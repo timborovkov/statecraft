@@ -100,9 +100,6 @@ pub const ORDINARY_INFLATION: i32 = 200;
 pub const NEUTRAL_RATE: i32 = 250;
 pub(crate) const FIRST_BOND: u64 = 1_000_000_000;
 const HISTORY: usize = 120;
-/// No sum of money in a save is larger, in millions: thirty times what the world made in 2000. Sums
-/// are not held against the output of today, because an economy can collapse while they stay.
-const MOST_MONEY: i64 = 1_000_000_000;
 /// Lasting modifiers this system owns.
 const RISING_PRICES: &str = "Rising prices";
 const BANK_STANCE: &str = "Central bank rate";
@@ -517,6 +514,7 @@ impl World {
             return fail("talks on a shared currency");
         }
         for (id, p) in &s.nations {
+            let size = self.gdp(content, id);
             if !(0..CREDIT_GRADES.len() as i32).contains(&p.rating)
                 || !(-1..=1).contains(&p.outlook)
                 || p.outlook_since > day
@@ -527,7 +525,7 @@ impl World {
                 || !(0..=MAX_BANK_RATE).contains(&p.bank.ordered)
                 || !(1000..=20_000).contains(&p.currency)
                 || !(1000..=20_000).contains(&p.currency_mark)
-                || !(0..=MOST_MONEY).contains(&p.printed)
+                || !(0..=size).contains(&p.printed)
                 || p.borrowed < 0
                 || !(0..=300).contains(&p.office.paydown)
                 || p.missed_since.is_some_and(|d| d > day)
@@ -541,7 +539,7 @@ impl World {
                 return fail(&format!("record of {}", id.0));
             }
             let member = s.currency_unions.iter().any(|u| u.members.contains(id));
-            if !p.money.valid(day, member)
+            if !p.money.valid(day, size, member)
                 || p.money
                     .swap
                     .as_ref()
@@ -551,7 +549,10 @@ impl World {
             }
             if p.sale.as_ref().is_some_and(|x| {
                 x.sale_day <= day
-                    || !(1..=MOST_MONEY).contains(&x.plan.amount.0)
+                    || x.plan.amount.0 <= 0
+                    // An order asks for a tenth of output at most, but output can fall before
+                    // the day of the sale.
+                    || x.plan.amount.0 > size.saturating_mul(4)
                     || !(0..=MAX_EXTRA).contains(&x.plan.extra)
                     || x.plan.foreign_money && !x.plan.foreign
             }) {
