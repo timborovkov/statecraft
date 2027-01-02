@@ -176,7 +176,7 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
     assert_eq!(choices.len(), 6);
     let (mut situations, mut regions) = (BTreeSet::new(), BTreeSet::new());
     for c in &choices {
-        let (code, game) = (&c.country, &c.game);
+        let (code, game) = (&c.country, c.sentence());
         let brief = briefs::of(&code.0).unwrap();
         assert!(brief.challenge <= briefs::Challenge::Steady, "{code:?}");
         assert!(
@@ -199,16 +199,29 @@ fn good_first_countries_are_easy_different_and_one_click_away() {
     let mut app = app(&ctx, start("GBR"));
     app.content = content.clone().into();
     app.world = None;
+    app.shell.front = menu::Front::Country;
+    // A small window keeps the kind of game and room for the list of all countries.
+    let (width, height) = SIZES[1];
+    let words = settle(&ctx, &mut app, SIZES[1]);
+    for c in &choices {
+        let (_, place) = words.iter().find(|(text, _)| text == c.game).unwrap();
+        assert!(
+            place.right() < width && place.bottom() < height - 150.0,
+            "{place:?}"
+        );
+    }
     let words = settle(&ctx, &mut app, (1440.0, 940.0));
     assert!(shows(&words, "Good first countries"));
     for c in &choices {
-        let (_, place) = words.iter().find(|(text, _)| *text == c.game).unwrap();
+        let (_, place) = words
+            .iter()
+            .find(|(text, _)| *text == c.sentence())
+            .unwrap();
         assert!(
-            place.bottom() < 940.0 - 24.0,
-            "cut off: {} {place:?}",
-            c.game
+            place.bottom() < 940.0 - 250.0,
+            "no room for the list: {place:?}"
         );
-        click(&ctx, &mut app, (1440.0, 940.0), &c.game);
+        click(&ctx, &mut app, (1440.0, 940.0), &c.sentence());
         assert_eq!(app.selected, c.country);
     }
     // Each of them is as likely as the others to be the one that is open at the start.

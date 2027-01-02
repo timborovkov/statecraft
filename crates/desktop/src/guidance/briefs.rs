@@ -26,6 +26,21 @@ impl Challenge {
             Self::Harsh => BAD,
         }
     }
+    /// One to four lit points, ending at `right`.
+    pub fn dots(self, painter: &egui::Painter, right: egui::Pos2) {
+        for step in 0..4 {
+            let lit = step <= self as i32;
+            painter.circle_filled(
+                pos2(right.x - 3.5 - (3 - step) as f32 * 11.0, right.y),
+                3.5,
+                if lit {
+                    self.color()
+                } else {
+                    MUTED.gamma_multiply(0.35)
+                },
+            );
+        }
+    }
 }
 #[derive(Clone, Copy)]
 pub struct Brief {
@@ -301,13 +316,21 @@ pub fn of(country: &str) -> Option<Brief> {
         })
     })
 }
-/// How many countries the short list on the start screen holds.
+/// How many countries the short list for a new campaign holds.
 const FIRST_CHOICES: usize = 6;
 /// A good country for a first campaign, and the kind of game it gives.
 pub struct FirstChoice {
     pub country: CountryId,
     pub name: String,
-    pub game: String,
+    /// The kind of game in a word or two.
+    pub game: &'static str,
+    /// What greets the player there.
+    pub lead: String,
+}
+impl FirstChoice {
+    pub fn sentence(&self) -> String {
+        format!("{} {}", self.game, self.lead)
+    }
 }
 /// Good countries for a first campaign. The rule knows no country by name: it takes the
 /// easiest starts, the largest economy first, and passes over any that opens with the same
@@ -335,13 +358,14 @@ pub fn first_choices(content: &Content) -> Vec<FirstChoice> {
         found.push(FirstChoice {
             country: c.id.clone(),
             name: c.name.clone(),
-            game: format!("{} {}", opening.game, opening.lead),
+            game: opening.game,
+            lead: opening.lead.to_string(),
         });
     }
     found.sort_by(|a, b| a.name.cmp(&b.name));
     found
 }
-/// Name and challenge, for the row of flags.
+/// Name and challenge, for the list of countries.
 pub fn hint(id: &CountryId, name: &str) -> String {
     of(&id.0).map_or_else(
         || name.to_owned(),
@@ -374,40 +398,61 @@ fn list(ui: &mut egui::Ui, icon: &str, color: Color32, title: &str, lines: &[&st
     });
 }
 /// One country of the short list: flag, name and the kind of game.
-fn choice(ui: &mut egui::Ui, id: &CountryId, name: &str, game: &str, chosen: bool) -> bool {
-    const FLAG: f32 = 40.0;
-    let width = ui.available_width() - 4.0;
-    let text = width - FLAG - 28.0;
-    let title = ui
-        .painter()
-        .layout_no_wrap(name.into(), theme::bold(14.0), PARCHMENT);
-    let words = ui
-        .painter()
-        .layout(game.into(), theme::body(12.5), MUTED, text);
-    let height = title.size().y + words.size().y + 10.0;
+fn choice(ui: &mut egui::Ui, c: &FirstChoice, full: bool, chosen: bool) -> bool {
+    let flag = if full { 36.0 } else { 26.0 };
+    let width = ui.available_width();
+    let left = flag + 20.0;
+    let p = ui.painter();
+    let title = p.layout_no_wrap(c.name.clone(), theme::bold(14.0), PARCHMENT);
+    let sentence = c.sentence();
+    let words = match full {
+        true => p.layout(
+            sentence.clone(),
+            theme::body(12.5),
+            MUTED,
+            width - left - 8.0,
+        ),
+        false => p.layout_no_wrap(c.game.into(), theme::body(12.5), MUTED),
+    };
+    let height = match full {
+        true => title.size().y + words.size().y + 9.0,
+        false => 25.0,
+    };
     let (rect, response) = ui.allocate_exact_size(vec2(width, height), egui::Sense::click());
     response.widget_info(|| {
-        egui::WidgetInfo::selected(egui::Role::Button, true, chosen, format!("{name}. {game}"))
+        let label = format!("{}. {sentence}", c.name);
+        egui::WidgetInfo::selected(egui::Role::Button, true, chosen, label)
     });
     if ui.is_rect_visible(rect) {
         let state = material::State::of(&response, true).on(chosen);
         material::button(ui.painter(), rect, material::Tone::Plain, state);
-        let flag = Rect::from_min_size(
-            pos2(rect.left() + 10.0, rect.center().y - FLAG * 0.375),
-            vec2(FLAG, FLAG * 0.75),
+        let cloth = Rect::from_min_size(
+            pos2(rect.left() + 9.0, rect.center().y - flag * 0.375),
+            vec2(flag, flag * 0.75),
         );
-        theme::paint_flag(ui.ctx(), ui.painter(), flag, &id.0);
-        let at = pos2(flag.right() + 10.0, rect.top() + 4.5);
-        let below = at + vec2(0.0, title.size().y + 1.0);
+        theme::paint_flag(ui.ctx(), ui.painter(), cloth, &c.country.0);
+        let (at, below) = if full {
+            let at = rect.min + vec2(left, 4.0);
+            (at, at + vec2(0.0, title.size().y + 1.0))
+        } else {
+            let middle = |size: Vec2| rect.center().y - size.y / 2.0;
+            (
+                pos2(rect.left() + left, middle(title.size())),
+                pos2(rect.right() - words.size().x - 8.0, middle(words.size())),
+            )
+        };
         ui.painter().galley(at, title, PARCHMENT);
         ui.painter().galley(below, words, MUTED);
     }
-    response
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .clicked()
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    if full {
+        response.clicked()
+    } else {
+        response.on_hover_text(sentence).clicked()
+    }
 }
 impl GameApp {
-    /// The start screen opens on one of the short list by chance, so that no country is the
+    /// The page for a new campaign opens on one of the short list by chance, so that no country is the
     /// first choice of the game itself.
     pub(crate) fn suggest_country(&mut self, chance: u64) {
         let mut choices = first_choices(&self.content);
@@ -416,38 +461,37 @@ impl GameApp {
             self.choose_country(choices.swap_remove(at).country);
         }
     }
-    /// The short list on the start screen. Returns the country the player picked.
-    pub(crate) fn first_choices(&self, ui: &mut egui::Ui) -> Option<CountryId> {
+    /// The short list above all countries, while nobody is searched. With less than `room`
+    /// for the sentences each country keeps one line and tells the rest when pointed at.
+    /// Returns the country the player picked.
+    pub(crate) fn first_choices(&self, ui: &mut egui::Ui, room: f32) -> Option<CountryId> {
+        const FULL: f32 = 62.0;
         let found = first_choices(&self.content);
         if found.is_empty() {
             return None;
         }
-        ui.add_space(10.0);
-        ui.label(
-            RichText::new("Good first countries")
-                .font(theme::display(17.0))
-                .color(BRASS_BRIGHT),
-        );
+        let full = room > FULL * found.len() as f32;
+        let heading = |ui: &mut egui::Ui, text: &str| {
+            ui.label(
+                RichText::new(text)
+                    .font(theme::bold(14.0))
+                    .color(BRASS_BRIGHT),
+            );
+        };
         let mut picked = None;
-        egui::ScrollArea::vertical()
-            .id_salt("first_choices")
-            .auto_shrink([false, true])
-            .show(ui, |ui| {
-                ui.spacing_mut().item_spacing.y = 3.0;
-                for FirstChoice {
-                    country,
-                    name,
-                    game,
-                } in found
-                {
-                    if choice(ui, &country, &name, &game, country == self.selected) {
-                        picked = Some(country);
-                    }
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing.y = 3.0;
+            heading(ui, "Good first countries");
+            for c in found {
+                if choice(ui, &c, full, c.country == self.selected) {
+                    picked = Some(c.country);
                 }
-            });
+            }
+            heading(ui, "All countries");
+        });
         picked
     }
-    /// A plate between the menu and the nation card, above the row of flags.
+    /// A plate between the list of countries and the nation card, at the foot of the map.
     pub(crate) fn country_brief(&mut self, ctx: &egui::Context, left: f32, right: f32, foot: f32) {
         let Some(brief) = of(&self.selected.0).filter(|_| self.content.strategy.is_some()) else {
             return;
@@ -479,19 +523,9 @@ impl GameApp {
                 theme::bold(13.5),
                 brief.challenge.color(),
             );
-            for step in 0..4 {
-                let lit = step <= brief.challenge as i32;
-                let x = drawn.left() - 12.0 - (3 - step) as f32 * 11.0;
-                ui.painter().circle_filled(
-                    pos2(x, at.y),
-                    3.5,
-                    if lit {
-                        brief.challenge.color()
-                    } else {
-                        MUTED.gamma_multiply(0.35)
-                    },
-                );
-            }
+            brief
+                .challenge
+                .dots(ui.painter(), pos2(drawn.left() - 8.5, at.y));
             ui.add(
                 egui::Label::new(
                     RichText::new(brief.appeal)

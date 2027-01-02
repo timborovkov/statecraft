@@ -11,7 +11,7 @@ use theme::{BAD, BRASS, BRASS_BRIGHT, GOOD, MUTED, PARCHMENT, WARN};
 pub const SPEEDS: [u64; 5] = [2000, 1200, 750, 450, 240];
 /// Height of the bar along the upper edge.
 pub const TOP: f32 = 44.0;
-const PANEL_WIDTH: f32 = 604.0;
+pub(crate) const PANEL_WIDTH: f32 = 604.0;
 const OUTLINER_WIDTH: f32 = 270.0;
 /// The emblem hangs below the bar and covers the head of the rail.
 const EMBLEM: Vec2 = vec2(98.0, 84.0);
@@ -32,7 +32,11 @@ pub struct Shell {
     pub browse_saves: bool,
     /// The game menu behind Escape.
     pub pause_menu: Option<crate::pause_menu::PauseMenu>,
-    /// What each country could aim for, shown in the main menu.
+    /// Which page is open while no campaign is: the title, or the choice of a country.
+    pub front: menu::Front,
+    /// The country the list last showed as chosen; the list follows a choice on the map.
+    pub listed: Option<CountryId>,
+    /// What each country could aim for, shown beside the list of countries.
     pub openings: crate::openings::Openings,
     pub ambition: sim_core::Ambition,
     /// The player chose the ambition; until then the first of the country is marked.
@@ -43,9 +47,9 @@ pub struct Shell {
     pub outliner: bool,
     /// Pages that joined the rail and were not opened yet.
     pub fresh_pages: Vec<Tab>,
-    /// Height of the nation card in the main menu, from last frame.
+    /// Height of the nation card for a new campaign, from last frame.
     pub card_height: f32,
-    /// What the player typed to find a country in the main menu.
+    /// What the player typed to find a country for a new campaign.
     pub find: String,
     /// Ministries with something to answer, from last frame's alerts.
     pub marks: Vec<(Tab, Color32)>,
@@ -90,6 +94,8 @@ impl Default for Shell {
             saves: None,
             browse_saves: false,
             pause_menu: None,
+            front: Default::default(),
+            listed: None,
             openings: Default::default(),
             ambition: sim_core::Ambition::Prosperity,
             ambition_picked: false,
@@ -1797,11 +1803,7 @@ impl GameApp {
         Area::new(Id::unique("status_toast"))
             .order(Order::Foreground)
             .interactable(false)
-            .fixed_pos(Pos2::new(
-                area.center().x,
-                // Clear of the row of flags in the main menu.
-                area.bottom() - if self.world.is_some() { 26.0 } else { 110.0 },
-            ))
+            .fixed_pos(Pos2::new(area.center().x, area.bottom() - 26.0))
             .pivot(Align2::CENTER_BOTTOM)
             .show(ctx, |ui| {
                 egui::Frame::new()
@@ -2056,6 +2058,7 @@ mod tests {
         let content = sim_core::Content::grand_strategy_world().unwrap();
         let ctx = egui::Context::default();
         let mut app = GameApp::from_context(&ctx, content, crate::settings::Preferences::default());
+        app.shell.front = menu::Front::Country;
         for (typed, code) in [("ukr", "UKR"), ("niger", "NER"), ("nigeri", "NGA")] {
             app.shell.find = typed.into();
             let words = frame(&mut app, &ctx, WIDE, vec![]);

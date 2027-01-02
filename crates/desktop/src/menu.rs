@@ -1,6 +1,15 @@
-//! Main menu: choose a government over the live world map, resume or load.
+//! Title screen, and the choice of a country for a new campaign over the live world map.
 use super::*;
 use theme::{BRASS, BRASS_BRIGHT, GOOD, PARCHMENT, WARN};
+
+/// The pages shown while no campaign is open.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Front {
+    #[default]
+    Title,
+    /// Choosing a country, its ambition and the difficulty.
+    Country,
+}
 
 /// A campaign file found beside the current save path.
 #[derive(Clone)]
@@ -128,8 +137,14 @@ pub fn ambition_icon(ambition: Ambition) -> &'static str {
     }
 }
 
-/// A plate of the main menu. The first one is the way on and carries brass.
-pub(crate) fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -> bool {
+/// A plate of a menu. The way on is `Prime` and carries brass.
+pub(crate) fn entry(
+    ui: &mut egui::Ui,
+    icon: &str,
+    label: &str,
+    enabled: bool,
+    tone: material::Tone,
+) -> bool {
     let (rect, response) = ui.allocate_exact_size(
         Vec2::new(ui.available_width(), 40.0),
         if enabled {
@@ -141,11 +156,6 @@ pub(crate) fn entry(ui: &mut egui::Ui, icon: &str, label: &str, enabled: bool) -
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, label));
     let p = ui.painter();
     let state = material::State::of(&response, enabled);
-    let tone = if icon == "play" {
-        material::Tone::Prime
-    } else {
-        material::Tone::Plain
-    };
     let (ink, accent) = material::button(p, rect, tone, state);
     p.text(
         rect.left_center() + Vec2::new(24.0, 0.0),
@@ -213,117 +223,262 @@ pub fn save_folder_line(ui: &mut egui::Ui) {
     ui.add_space(6.0);
 }
 
-/// Width of the board on the left and height of the row of nations.
+/// The newest campaign, one click away: its flag, country and day under the word.
+fn continue_plate(ui: &mut egui::Ui, code: Option<&str>, about: &str) -> bool {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 62.0), egui::Sense::click());
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::Role::Button, true, format!("Continue. {about}"))
+    });
+    let p = ui.painter();
+    let state = material::State::of(&response, true);
+    let (ink, accent) = material::button(p, rect, material::Tone::Prime, state);
+    p.text(
+        rect.left_center() + Vec2::new(24.0, 0.0),
+        egui::Align2::CENTER_CENTER,
+        theme::icon("play"),
+        theme::icon_font(20.0),
+        accent,
+    );
+    let mut room = rect.width() - 58.0;
+    if let Some(code) = code {
+        let cloth = egui::Rect::from_center_size(
+            rect.right_center() - Vec2::new(36.0, 0.0),
+            Vec2::new(44.0, 33.0),
+        );
+        theme::paint_flag(ui.ctx(), p, cloth, code);
+        room -= 60.0;
+    }
+    let left = rect.left() + 46.0;
+    p.text(
+        egui::pos2(left, rect.top() + 21.0),
+        egui::Align2::LEFT_CENTER,
+        "Continue",
+        theme::display(20.0),
+        ink,
+    );
+    p.text(
+        egui::pos2(left, rect.top() + 43.0),
+        egui::Align2::LEFT_CENTER,
+        about,
+        grand::snug(p, about, theme::bold(13.0), 9.0, room),
+        ink,
+    );
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
+}
+
+/// One country of the list: flag, name and how hard its start is.
+fn country_row(ui: &mut egui::Ui, id: &CountryId, name: &str, chosen: bool) -> bool {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), ROW), egui::Sense::click());
+    response
+        .widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, chosen, name));
+    let p = ui.painter();
+    let lit = response.hovered() || response.has_focus();
+    if chosen || lit {
+        p.rect_filled(
+            rect,
+            5.0,
+            if chosen { theme::CHOSEN } else { theme::RAISED },
+        );
+    }
+    if chosen {
+        p.rect_stroke(
+            rect,
+            5.0,
+            Stroke::new(1.0_f32, BRASS),
+            egui::StrokeKind::Inside,
+        );
+    }
+    let cloth = egui::Rect::from_center_size(
+        rect.left_center() + Vec2::new(24.0, 0.0),
+        Vec2::new(29.3, 22.0),
+    );
+    theme::paint_flag(ui.ctx(), p, cloth, &id.0);
+    let mut end = rect.right() - 8.0;
+    if let Some(brief) = guidance::briefs::of(&id.0) {
+        brief.challenge.dots(p, egui::pos2(end, rect.center().y));
+        end -= 48.0;
+    }
+    let left = cloth.right() + 10.0;
+    p.text(
+        egui::pos2(left, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        name,
+        grand::snug(p, name, theme::bold(14.5), 10.0, end - left),
+        if chosen { BRASS_BRIGHT } else { PARCHMENT },
+    );
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(guidance::briefs::hint(id, name))
+        .clicked()
+}
+
+/// Width of the board with the countries, and height of one of its rows.
 const MENU_WIDTH: f32 = 312.0;
-const STRIP_HEIGHT: f32 = 90.0;
+const ROW: f32 = 34.0;
 
 impl GameApp {
     /// Drawn over the map while no campaign is active.
     pub(crate) fn main_menu(&mut self, ctx: &egui::Context) {
+        match self.shell.front {
+            Front::Title => self.title_screen(ctx),
+            Front::Country => self.country_screen(ctx),
+        }
+    }
+
+    /// The first thing the game shows: its name and the ways on, over a drifting world.
+    fn title_screen(&mut self, ctx: &egui::Context) {
         let screen = ctx.content_rect();
-        let board = egui::Rect::from_min_size(screen.min, Vec2::new(MENU_WIDTH, screen.height()));
-        shell::ground(ctx, "menu_title", board, |ui| {
+        // The menu stays readable beside an open page of settings or of the guide.
+        let margin = (screen.width() * 0.1 - 66.0).clamp(24.0, 110.0);
+        let width = (screen.width() - shell::PANEL_WIDTH - margin - 12.0).clamp(270.0, 340.0);
+        shell::ground(ctx, "title_screen", screen, |ui| {
             let p = ui.painter();
-            theme::glass(p, board, 0.0);
-            p.with_clip_rect(board.shrink(3.0)).text(
-                egui::pos2(board.center().x, board.bottom() - 60.0),
-                egui::Align2::CENTER_CENTER,
-                theme::icon("globe"),
-                theme::icon_font(420.0),
-                BRASS.gamma_multiply(0.05),
+            p.rect_filled(screen, 0.0, theme::INK.gamma_multiply(0.35));
+            let shade = egui::Rect::from_min_size(
+                screen.min,
+                Vec2::new((margin + width) * 1.9, screen.height()),
             );
-            // The title stands on a tall plate struck with a faint globe.
-            let head = egui::Rect::from_min_size(
-                board.min + Vec2::splat(1.0),
-                Vec2::new(board.width() - 2.0, 132.0),
-            );
-            shell::panel_header(ui, head, "globe", theme::NATION);
-            let p = ui.painter();
-            let at = head.left_top() + Vec2::new(24.0, 56.0);
-            for (drop, color) in [(2.0, Color32::from_black_alpha(200)), (0.0, BRASS_BRIGHT)] {
+            material::fade(p, shade, false, theme::INK);
+            material::fade(p, shade, false, theme::INK.gamma_multiply(0.7));
+            let height = 470.0;
+            let top = screen.top() + ((screen.height() - height) * 0.42).max(16.0);
+            let size = (width * 0.198).min(70.0);
+            let at = egui::pos2(screen.left() + margin, top + 40.0);
+            for (drop, color) in [(3.0, Color32::from_black_alpha(200)), (0.0, BRASS_BRIGHT)] {
                 p.text(
                     at + Vec2::new(0.0, drop),
                     egui::Align2::LEFT_CENTER,
                     "Statecraft",
-                    theme::display(50.0),
+                    theme::display(size),
                     color,
                 );
             }
             p.text(
-                head.left_top() + Vec2::new(26.0, 99.0),
+                at + Vec2::new(3.0, 48.0),
                 egui::Align2::LEFT_CENTER,
                 "A New Century",
-                theme::bold(15.0),
+                theme::bold(18.0),
                 BRASS,
             );
+            p.text(
+                screen.right_bottom() - Vec2::new(16.0, 12.0),
+                egui::Align2::RIGHT_BOTTOM,
+                concat!("Version ", env!("CARGO_PKG_VERSION")),
+                theme::body(12.5),
+                theme::MUTED,
+            );
             let list = egui::Rect::from_min_max(
-                egui::pos2(board.left() + 24.0, head.bottom() + 22.0),
-                board.max - Vec2::splat(24.0),
+                egui::pos2(at.x, top + 124.0),
+                egui::pos2(at.x + width, screen.bottom() - 10.0),
             );
             ui.scope_builder(egui::UiBuilder::new().max_rect(list), |ui| {
-                ui.spacing_mut().item_spacing.y = 6.0;
-                if self.shell.saves.is_none() {
-                    self.shell.saves = Some(every_save());
-                }
-                let newest = self
-                    .shell
-                    .saves
-                    .as_ref()
-                    .and_then(|saves| saves.first())
-                    .cloned();
-                let standing = newest.as_ref().and_then(|save| {
-                    let about = self.guidance.comfort.describe(&self.content, save)?;
-                    Some(format!("{about} · saved {}", age(save)))
-                });
-                if entry(ui, "play", "Continue", newest.is_some())
-                    && let Some(save) = newest
-                {
-                    self.load_file(save.path);
-                }
-                if let Some(text) = &standing {
-                    ui.label(
-                        RichText::new(text)
-                            .font(theme::body(12.5))
-                            .color(theme::MUTED),
-                    );
-                }
-                if entry(ui, "folder", "Load campaign", true) {
-                    self.shell.browse_saves = true;
-                    self.shell.saves = None;
-                }
-                if entry(ui, "scroll", "Campaign setup", true) {
+                ui.spacing_mut().item_spacing.y = 7.0;
+                self.title_entries(ui);
+            });
+        });
+    }
+
+    fn title_entries(&mut self, ui: &mut egui::Ui) {
+        use material::Tone::{Plain, Prime};
+        let newest = (self.shell.saves)
+            .get_or_insert_with(every_save)
+            .first()
+            .cloned();
+        // Without a campaign to go on with, a new one is the way on.
+        let begin = if newest.is_some() { Plain } else { Prime };
+        if let Some(save) = newest {
+            let standing = self.guidance.comfort.standing(&save);
+            let about = self
+                .guidance
+                .comfort
+                .describe(&self.content, &save)
+                .unwrap_or_else(|| title(&save));
+            let code = standing.as_ref().map(|(code, _)| code.as_str());
+            if continue_plate(ui, code, &format!("{about} · saved {}", age(&save))) {
+                self.load_file(save.path);
+            }
+        }
+        if entry(ui, "scroll", "New campaign", true, begin) {
+            self.tab = Tab::Overview;
+            self.shell.front = Front::Country;
+            self.shell.find.clear();
+            self.shell.listed = None;
+            self.choose_country(self.selected.clone());
+        }
+        if entry(ui, "folder", "Load campaign", true, Plain) {
+            self.shell.browse_saves = true;
+            self.shell.saves = None;
+        }
+        if entry(ui, "question", "How to play", true, Plain) {
+            self.tab = Tab::Guide;
+        }
+        if entry(ui, "gear", "Settings", true, Plain) {
+            self.tab = Tab::Settings;
+        }
+        if entry(ui, "exit", "Quit", true, Plain) {
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
+        }
+        if let Some(problem) = player_files::problem() {
+            ui.label(RichText::new(problem).color(WARN));
+        }
+    }
+
+    /// The list of countries on the left, the map, and what there is to know about the
+    /// chosen one.
+    fn country_screen(&mut self, ctx: &egui::Context) {
+        let screen = ctx.content_rect();
+        let board = egui::Rect::from_min_size(screen.min, Vec2::new(MENU_WIDTH, screen.height()));
+        shell::ground(ctx, "menu_countries", board, |ui| {
+            theme::glass(ui.painter(), board, 0.0);
+            let head = egui::Rect::from_min_size(
+                board.min + Vec2::splat(1.0),
+                Vec2::new(board.width() - 2.0, 84.0),
+            );
+            shell::panel_header(ui, head, "globe", theme::NATION);
+            ui.painter().text(
+                head.left_top() + Vec2::new(18.0, 32.0),
+                egui::Align2::LEFT_CENTER,
+                "New campaign",
+                theme::display(27.0),
+                BRASS_BRIGHT,
+            );
+            ui.painter().text(
+                head.left_top() + Vec2::new(19.0, 60.0),
+                egui::Align2::LEFT_CENTER,
+                "Choose a country here or on the map",
+                theme::body(13.5),
+                PARCHMENT,
+            );
+            let inner = egui::Rect::from_min_max(
+                egui::pos2(board.left() + 14.0, head.bottom() + 12.0),
+                board.max - Vec2::splat(14.0),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
+                ui.spacing_mut().item_spacing.y = 7.0;
+                self.country_list(ui, inner.bottom() - 2.0 * 47.0 - 4.0);
+                ui.add_space(4.0);
+                if entry(ui, "scroll", "Campaign setup", true, material::Tone::Plain) {
                     self.open_new_campaign();
                 }
-                if entry(ui, "question", "How to play", true) {
-                    self.tab = Tab::Guide;
-                }
-                if entry(ui, "gear", "Settings", true) {
-                    self.tab = Tab::Settings;
-                }
-                if entry(ui, "exit", "Quit", true) {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                }
-                if let Some(problem) = player_files::problem() {
-                    ui.label(RichText::new(problem).color(WARN));
-                }
-                if matches!(self.tab, Tab::Overview | Tab::Country)
-                    && let Some(id) = self.first_choices(ui)
-                {
-                    self.choose_country(id);
+                if entry(ui, "caret_left", "Back", true, material::Tone::Plain) {
+                    self.shell.front = Front::Title;
                 }
             });
         });
         if !matches!(self.tab, Tab::Overview | Tab::Country) {
             return;
         }
-        self.nation_strip(ctx);
         self.nation_card(ctx);
         let card = (screen.width() * 0.32).clamp(300.0, 372.0);
         self.country_brief(
             ctx,
             screen.left() + MENU_WIDTH,
             screen.right() - card,
-            screen.bottom() - STRIP_HEIGHT,
+            screen.bottom(),
         );
     }
 
@@ -336,8 +491,8 @@ impl GameApp {
         self.selected = id;
         self.map.select_country(&self.selected);
     }
-    fn nation_strip(&mut self, ctx: &egui::Context) {
-        let screen = ctx.content_rect();
+    /// A field to search and the countries below it, the largest economies first.
+    fn country_list(&mut self, ui: &mut egui::Ui, foot: f32) {
         let mut countries: Vec<_> = self
             .content
             .countries
@@ -345,133 +500,64 @@ impl GameApp {
             .map(|c| (c.id.clone(), c.name.clone(), c.gdp.units()))
             .collect();
         countries.sort_by_key(|(_, _, gdp)| std::cmp::Reverse(*gdp));
-        // A long list gets a field to search it; the richest countries come first.
-        let long = countries.len() > 30;
         let wanted = self.shell.find.trim().to_lowercase();
-        if long && !wanted.is_empty() {
+        if !wanted.is_empty() {
             countries.retain(|(id, name, _)| {
                 name.to_lowercase().contains(&wanted) || id.0.to_lowercase() == wanted
             });
         }
-        let field = if long { 168.0 } else { 0.0 };
-        let count = countries.len().max(1) as f32;
-        let strip = egui::Rect::from_min_max(
-            egui::pos2(screen.left() + MENU_WIDTH, screen.bottom() - STRIP_HEIGHT),
-            screen.max,
+        let typed = ui.add(
+            egui::TextEdit::singleline(&mut self.shell.find)
+                .hint_text("Find a country")
+                .margin(egui::vec2(8.0, 6.0))
+                .desired_width(f32::INFINITY),
         );
-        let least = if long { 72.0 } else { 44.0 };
-        let cell = ((strip.width() - field - 16.0) / count).clamp(least, 96.0);
-        let flag = (cell * 0.54).min(40.0);
-        shell::ground(ctx, "menu_nations", strip, |ui| {
-            theme::glass(ui.painter(), strip, 0.0);
-            if long {
-                let place = egui::Rect::from_center_size(
-                    egui::pos2(strip.left() + 12.0 + (field - 16.0) / 2.0, strip.center().y),
-                    Vec2::new(field - 16.0, 28.0),
-                );
-                let typed = ui.put(
-                    place,
-                    egui::TextEdit::singleline(&mut self.shell.find).hint_text("Find a country"),
-                );
-                // Enter takes the country of that very name, or the first one shown.
-                let first = (countries.iter())
-                    .find(|(_, name, _)| name.to_lowercase() == wanted)
-                    .or(countries.first());
-                if typed.lost_focus()
-                    && ui.input(|i| i.key_pressed(egui::Key::Enter))
-                    && !wanted.is_empty()
-                    && let Some((id, ..)) = first
-                {
-                    self.choose_country(id.clone());
-                }
+        let mut picked = None;
+        // Enter takes the country of that very name, or the first one shown.
+        if typed.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !wanted.is_empty()
+        {
+            picked = (countries.iter())
+                .find(|(_, name, _)| name.to_lowercase() == wanted)
+                .or(countries.first())
+                .map(|(id, ..)| id.clone());
+        }
+        if wanted.is_empty() {
+            let room = foot - ui.next_widget_position().y - ROW * 6.0;
+            picked = picked.or(self.first_choices(ui, room));
+        }
+        let height = (foot - ui.next_widget_position().y).max(ROW * 2.0);
+        ui.allocate_ui(Vec2::new(ui.available_width(), height), |ui| {
+            ui.set_min_height(height);
+            if countries.is_empty() {
+                ui.label(RichText::new("No country has that name.").color(theme::MUTED));
+                return;
             }
-            let row = egui::Rect::from_center_size(
-                strip.center() + Vec2::new(field / 2.0, 0.0),
-                Vec2::new(
-                    (cell * count).min(strip.width() - field - 12.0),
-                    strip.height() - 12.0,
-                ),
-            );
-            ui.scope_builder(egui::UiBuilder::new().max_rect(row), |ui| {
-                egui::ScrollArea::horizontal().show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 0.0;
-                        for (id, name, _) in countries {
-                            let selected = id == self.selected;
-                            let (rect, response) = ui.allocate_exact_size(
-                                Vec2::new(cell, strip.height() - 14.0),
-                                egui::Sense::click(),
-                            );
-                            response.widget_info(|| {
-                                egui::WidgetInfo::selected(
-                                    egui::Role::Button,
-                                    true,
-                                    selected,
-                                    &name,
-                                )
-                            });
-                            if !ui.is_rect_visible(rect) {
-                                continue;
-                            }
-                            let lift = if selected || response.hovered() {
-                                2.0
-                            } else {
-                                0.0
-                            };
-                            let flag_rect = egui::Rect::from_center_size(
-                                egui::pos2(rect.center().x, rect.top() + 11.0 + flag / 2.0 - lift),
-                                Vec2::new(flag * 4.0 / 3.0, flag),
-                            );
-                            theme::paint_flag(ui.ctx(), ui.painter(), flag_rect, &id.0);
-                            if selected {
-                                // Framed like the emblem in the corner of the game.
-                                for (grow, width, color) in
-                                    [(4.0, 3.0_f32, BRASS), (2.0, 1.0, material::SEAM)]
-                                {
-                                    ui.painter().rect_stroke(
-                                        flag_rect.expand(grow),
-                                        0.0,
-                                        Stroke::new(width, color),
-                                        egui::StrokeKind::Inside,
-                                    );
-                                }
-                            }
-                            let short = match name.as_str() {
-                                "United States" => "USA",
-                                "United Kingdom" => "Britain",
-                                "Saudi Arabia" => "Saudi",
-                                "South Africa" => "S. Africa",
-                                "South Korea" => "S. Korea",
-                                other => other,
-                            };
-                            let size = ui.painter().layout_no_wrap(
-                                short.into(),
-                                theme::bold(12.5),
-                                PARCHMENT,
-                            );
-                            let short = if long && size.size().x > cell - 4.0 {
-                                &id.0
-                            } else {
-                                short
-                            };
-                            ui.painter().text(
-                                egui::pos2(rect.center().x, rect.bottom() - 8.0),
-                                egui::Align2::CENTER_CENTER,
-                                if cell < 60.0 { &id.0 } else { short },
-                                theme::bold(12.5),
-                                if selected { BRASS_BRIGHT } else { PARCHMENT },
-                            );
-                            if response
-                                .on_hover_text(guidance::briefs::hint(&id, &name))
-                                .clicked()
-                            {
-                                self.choose_country(id);
-                            }
-                        }
-                    });
-                });
+            const GAP: f32 = 2.0;
+            ui.spacing_mut().item_spacing.y = GAP;
+            let mut area = egui::ScrollArea::vertical()
+                .id_salt("menu_country_list")
+                .auto_shrink([false, false]);
+            // A country chosen on the map or by name is brought into view.
+            if self.shell.listed.as_ref() != Some(&self.selected) {
+                if let Some(at) = countries.iter().position(|(id, ..)| *id == self.selected) {
+                    let middle = at as f32 * (ROW + GAP) - (height - ROW) / 2.0;
+                    area = area.vertical_scroll_offset(middle.max(0.0));
+                }
+                self.shell.listed = Some(self.selected.clone());
+            }
+            area.show_rows(ui, ROW, countries.len(), |ui, rows| {
+                for (id, name, _) in &countries[rows] {
+                    if country_row(ui, id, name, *id == self.selected) {
+                        // It is in view already, so the list stays where it is.
+                        self.shell.listed = Some(id.clone());
+                        picked = Some(id.clone());
+                    }
+                }
             });
         });
+        if let Some(id) = picked {
+            self.choose_country(id);
+        }
     }
 
     fn nation_card(&mut self, ctx: &egui::Context) {
@@ -488,7 +574,7 @@ impl GameApp {
             .and_then(|rules| rules.nations.iter().find(|n| n.country == d.id))
             .cloned();
         let width = (screen.width() * 0.32).clamp(300.0, 372.0);
-        let tallest = screen.height() - STRIP_HEIGHT - 14.0;
+        let tallest = screen.height() - 14.0;
         let height = tallest.min(self.shell.card_height.max(300.0));
         let card = egui::Rect::from_min_size(
             egui::pos2(screen.right() - width, screen.top()),
@@ -876,5 +962,168 @@ mod tests {
         assert!(is_campaign(&found[0].path));
         assert!(saves(&folder.join("missing")).is_empty());
         std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    fn words(
+        app: &mut GameApp,
+        ctx: &egui::Context,
+        size: Vec2,
+        events: Vec<egui::Event>,
+    ) -> Vec<(String, egui::Rect, egui::Rect)> {
+        let input = egui::RawInput {
+            focused: true,
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)),
+            events,
+            ..Default::default()
+        };
+        let output = crate::testing::frame(ctx, input, |ui| app.render(ui));
+        (output.shapes.iter())
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) => Some((
+                    t.galley.text().to_owned(),
+                    egui::Rect::from_min_size(t.pos, t.galley.size()),
+                    s.clip_rect,
+                )),
+                _ => None,
+            })
+            .collect()
+    }
+    fn press(app: &mut GameApp, ctx: &egui::Context, size: Vec2, label: &str) {
+        words(app, ctx, size, vec![]);
+        let seen = words(app, ctx, size, vec![]);
+        let pos = (seen.iter().rev())
+            .find(|(text, ..)| text == label)
+            .unwrap_or_else(|| panic!("{label} is missing: {seen:?}"))
+            .1
+            .center();
+        for pressed in [true, false] {
+            let button = egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: egui::Modifiers::NONE,
+            };
+            words(app, ctx, size, vec![egui::Event::PointerMoved(pos), button]);
+        }
+    }
+    fn escape(app: &mut GameApp, ctx: &egui::Context, size: Vec2) {
+        let key = egui::Event::Key {
+            key: egui::Key::Escape,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        };
+        words(app, ctx, size, vec![key]);
+    }
+    fn fresh(ctx: &egui::Context) -> GameApp {
+        let content = sim_core::Content::grand_strategy_world().unwrap();
+        let mut app = GameApp::from_context(ctx, content, settings::Preferences::default());
+        // Whatever campaigns this computer holds, the test starts without any.
+        app.shell.saves = Some(vec![]);
+        app
+    }
+
+    #[test]
+    fn the_game_opens_on_a_title_that_leads_to_every_page_and_back() {
+        // The usual window, the smallest one, and a laptop at 140%.
+        for size in [
+            Vec2::new(1440.0, 940.0),
+            Vec2::new(960.0, 600.0),
+            Vec2::new(914.0, 571.0),
+        ] {
+            let ctx = egui::Context::default();
+            let mut app = fresh(&ctx);
+            words(&mut app, &ctx, size, vec![]);
+            let seen = words(&mut app, &ctx, size, vec![]);
+            let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, size);
+            for label in [
+                "Statecraft",
+                "New campaign",
+                "Load campaign",
+                "How to play",
+                "Settings",
+                "Quit",
+            ] {
+                let (_, place, clip) = (seen.iter().find(|(text, ..)| text == label))
+                    .unwrap_or_else(|| panic!("{label} is missing at {size}"));
+                assert!(
+                    screen.contains_rect(*place) && clip.contains_rect(*place),
+                    "{label} is cut off at {size}"
+                );
+            }
+            // Nothing to continue, and no country forced on anybody yet.
+            for gone in ["Continue", "Campaign setup", "Your ambition"] {
+                assert!(!seen.iter().any(|(text, ..)| text == gone), "{gone}");
+            }
+            press(&mut app, &ctx, size, "Settings");
+            assert!(app.tab == Tab::Settings && app.shell.front == Front::Title);
+            escape(&mut app, &ctx, size);
+            assert!(app.tab == Tab::Overview);
+            press(&mut app, &ctx, size, "New campaign");
+            assert_eq!(app.shell.front, Front::Country);
+            press(&mut app, &ctx, size, "Back");
+            assert_eq!(app.shell.front, Front::Title);
+            press(&mut app, &ctx, size, "New campaign");
+            escape(&mut app, &ctx, size);
+            assert_eq!(app.shell.front, Front::Title);
+            assert!(app.world.is_none());
+        }
+    }
+
+    #[test]
+    fn the_title_continues_the_newest_campaign() {
+        let content = sim_core::Content::grand_strategy_world().unwrap();
+        let folder = std::env::temp_dir().join(format!("statecraft-title-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let world = World::new(&content, CountryId("KEN".into()), 17).unwrap();
+        persistence::save(&folder.join("mine.json"), &world, &content).unwrap();
+        let ctx = egui::Context::default();
+        let size = Vec2::new(1440.0, 940.0);
+        let mut app = fresh(&ctx);
+        app.shell.saves = Some(saves(&folder));
+        let seen = words(&mut app, &ctx, size, vec![]);
+        assert!(
+            seen.iter()
+                .any(|(text, ..)| text.starts_with("Kenya · 1 January 2000 · ")),
+            "{seen:?}"
+        );
+        press(&mut app, &ctx, size, "Continue");
+        assert_eq!(app.world.as_ref().unwrap().hash(), world.hash());
+        // Leaving a campaign ends on the title, wherever that campaign began.
+        app.shell.front = Front::Country;
+        app.quit_to_menu();
+        assert!(app.world.is_none());
+        assert_eq!(app.shell.front, Front::Title);
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn every_playable_country_can_be_found_in_the_list_and_is_scrolled_to() {
+        let ctx = egui::Context::default();
+        let size = Vec2::new(1440.0, 940.0);
+        let mut app = fresh(&ctx);
+        app.shell.front = Front::Country;
+        let countries: Vec<_> = (app.content.countries.iter())
+            .map(|c| (c.id.clone(), c.name.clone()))
+            .collect();
+        for (id, name) in countries {
+            // As a click on the map does.
+            app.selected = id;
+            words(&mut app, &ctx, size, vec![]);
+            let seen = words(&mut app, &ctx, size, vec![]);
+            assert!(
+                seen.iter().any(|(text, place, clip)| *text == name
+                    && place.right() < MENU_WIDTH
+                    && clip.contains_rect(*place)),
+                "{name} is not in view"
+            );
+        }
+        app.shell.find = "nowhere at all".into();
+        let seen = words(&mut app, &ctx, size, vec![]);
+        assert!(
+            seen.iter()
+                .any(|(text, ..)| text == "No country has that name.")
+        );
     }
 }

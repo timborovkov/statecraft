@@ -30,7 +30,7 @@ choices and consequences are fictional.
 ## Ambitions
 
 Three ambitions fit every country: **Golden Age**, **Concert of Nations** and **First Among Powers**. The others open
-for any country whose situation calls for them, and come first on the main menu. All of them share one structure, and no
+for any country whose situation calls for them, and come first when you start a new campaign. All of them share one structure, and no
 part of it asks which country it is:
 
 1. **A measured situation offers it.** One rule reads the world as it stands: income, exports, sanctions, movements,
@@ -161,12 +161,12 @@ replays carry it, and only the player can use one. In the terminal game, put `ch
   reason. Click one to go there, or the heading to fold it.
 - **Why this number?** Point at a number in the top bar to see what makes it up and what
   would change it. The Guide holds a searchable list of the game's words and the keys.
-- **Good first countries.** The start screen names six good starts beside the menu, each with a
+- **Good first countries.** The page for a new campaign names six good starts above the list of countries, each with a
   sentence on the kind of game it gives, in the order of their names. One click selects the country. No list
   names them: the rule takes the easiest starts, the largest economy first, and no two that open with the same
-  situation or lie in the same part of the world. The screen opens on one of the six by chance, so none is the
+  situation or lie in the same part of the world. The page opens on one of the six by chance, so none is the
   default. How hard a start is stays a design judgement, like the ratings below.
-- **Country briefs.** The main menu rates how hard each start is and names what waits on the first day, its
+- **Country briefs.** The page for a new campaign rates how hard each start is and names its
   main problems and a first plan. These ratings are design judgements, not measurements.
 - **Saves.** The game saves itself every 30 days and keeps the four newest copies of a
   campaign and three January ones. It asks before loading or quitting would lose unsaved days.

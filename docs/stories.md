@@ -285,7 +285,7 @@ visit a friendly one you have close ties with.
 
 A card of a story can have two boxes. *How it came to this* is its past: the cause and every answer so far,
 with their dates. *Why now* is the present: the facts behind it as they stand today, and the groups its
-answers touch. On the first card of a first situation it gives the reason that greeted you on the start screen.
+answers touch. On the first card of a first situation it gives the sentence that greeted you.
 
 The concert, the whales, the laureate, the space programme, the bridge, the harvest and the games in
 Athens wait in the [tray](statecraft.md#your-desk).

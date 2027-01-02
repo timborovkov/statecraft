@@ -338,27 +338,39 @@ fn archive_file(path: &Path, label: &str) -> std::io::Result<(fs::File, std::pat
     }
     Err(std::io::Error::other("Too many preserved recovery files"))
 }
+/// Fill a file that was created for this purpose, or take it away again. Half a file, as a
+/// full disk leaves it, is of no use to anybody and would stand in the way of the next attempt.
+fn fill(
+    mut file: fs::File,
+    path: &Path,
+    write: impl FnOnce(&mut fs::File) -> std::io::Result<()>,
+) -> std::io::Result<()> {
+    let result = write(&mut file).and_then(|()| file.sync_all());
+    drop(file);
+    if result.is_err() {
+        let _ = fs::remove_file(path);
+    }
+    result
+}
 fn preserve(path: &Path, label: &str) -> std::io::Result<std::path::PathBuf> {
-    let (mut file, destination) = archive_file(path, label)?;
     let mut source = fs::File::open(path)?;
-    std::io::copy(&mut source, &mut file)?;
-    file.sync_all()?;
+    let (file, destination) = archive_file(path, label)?;
+    fill(file, &destination, |file| {
+        std::io::copy(&mut source, file).map(|_| ())
+    })?;
     Ok(destination)
 }
 fn preserve_bytes(path: &Path, label: &str, bytes: &[u8]) -> std::io::Result<std::path::PathBuf> {
-    let (mut file, destination) = archive_file(path, label)?;
-    file.write_all(bytes)?;
-    file.sync_all()?;
+    let (file, destination) = archive_file(path, label)?;
+    fill(file, &destination, |file| file.write_all(bytes))?;
     Ok(destination)
 }
 fn write_atomic(path: &Path, stage: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let mut file = fs::OpenOptions::new()
+    let file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(stage)?;
-    file.write_all(bytes)?;
-    file.sync_all()?;
-    drop(file);
+    fill(file, stage, |file| file.write_all(bytes))?;
     fs::rename(stage, path)?;
     #[cfg(unix)]
     {
@@ -370,6 +382,29 @@ fn write_atomic(path: &Path, stage: &Path, bytes: &[u8]) -> std::io::Result<()> 
         .sync_all()?;
     }
     Ok(())
+}
+/// Clear away what an interrupted save left of its backup, so that the next one can go ahead.
+/// It was copied from the primary before that was touched. Only a whole snapshot that differs
+/// from the primary is worth keeping.
+fn clear_backup_stage(
+    stage: &Path,
+    path: &Path,
+    primary: &[u8],
+    content: &Content,
+) -> Result<(), String> {
+    if !stage.exists() {
+        return Ok(());
+    }
+    let left = read_bytes(stage);
+    if left.is_ok_and(|left| left != primary && decode_save(&left, content).is_ok()) {
+        preserve(stage, "interrupted").map_err(|e| e.to_string())?;
+    }
+    fs::remove_file(stage).map_err(|e| {
+        format!(
+            "Cannot clear the unfinished backup of {}: {e}",
+            path.display()
+        )
+    })
 }
 pub fn save(path: &Path, world: &World, content: &Content) -> Result<(), String> {
     let bytes = encode(world, content)?;
@@ -397,6 +432,7 @@ pub fn save(path: &Path, world: &World, content: &Content) -> Result<(), String>
                 }
                 // Finish the backup independently before committing the new primary.
                 let backup_stage = path.with_extension("json.backup.tmp");
+                clear_backup_stage(&backup_stage, path, &old, content)?;
                 write_atomic(&backup, &backup_stage, &old).map_err(|e| e.to_string())?;
             } else {
                 preserve_bytes(path, "rejected", &old).map_err(|e| e.to_string())?;
@@ -784,5 +820,28 @@ mod tests {
         assert!(refusal(r#"{"world":{}}"#).contains("Unsupported save version"));
         assert!(refusal(r#"{"schema":43,"#).contains("Damaged save"));
         assert!(refusal("not a save").contains("Damaged save"));
+    }
+
+    #[test]
+    fn a_write_that_fails_leaves_no_half_file_behind() {
+        let dir = std::env::temp_dir().join(format!("statecraft-fill-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("campaign.json.backup.tmp");
+        let new = || {
+            let mut options = fs::OpenOptions::new();
+            options.write(true).create_new(true).open(&path)
+        };
+        let error = fill(new().unwrap(), &path, |file| {
+            file.write_all(b"half a campaign")?;
+            Err(std::io::ErrorKind::StorageFull.into())
+        })
+        .unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::StorageFull);
+        assert!(!path.exists());
+        // The next attempt finds the way free, and a whole file stays.
+        fill(new().unwrap(), &path, |file| file.write_all(b"whole")).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"whole");
+        fs::remove_dir_all(&dir).unwrap();
     }
 }
