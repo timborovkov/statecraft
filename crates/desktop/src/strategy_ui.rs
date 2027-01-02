@@ -20,6 +20,8 @@ impl GameApp {
             self.map.focus_code(&self.content, &code);
         }
         self.map.set_comfort(self.preferences.active.map);
+        self.map
+            .set_backdrop(self.world.is_none() && self.shell.front == menu::Front::Title);
         if self.world.is_some() && self.new_setup.is_none() {
             self.map.shortcuts(ctx, &self.preferences.active.keys());
         }
