@@ -37,7 +37,7 @@ Twelve of these countries have a [tree of their own](focus-trees.md#the-36-plans
 
 ## Choosing one
 
-The main menu has a field to find a country by name or code; a click on the map works too.
+**New campaign** lists the countries, the largest economies first, with a field to find one by name or code; a click on the map works too.
 
 ## A nation and its face
 

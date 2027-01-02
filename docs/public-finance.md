@@ -24,8 +24,20 @@ Open it from the treasury, or press B.
   abroad. Bonds in foreign money are cheaper to sell and grow when your currency falls. Bonds in
   home money shrink when prices rise fast.
 - **Falling due.** The debt office swaps old bonds for new ones as long as lenders agree. The
-  rest is paid in cash. You can tell it to stop swapping, choose the new term, or pay down up to
-  3% of GDP a year by itself.
+  rest is paid in cash. You can choose the new term, or have it pay down up to 3% of GDP a year
+  by itself.
+- **Automatic borrowing.** Once a month the debt office also sells bonds for unpaid bills, for
+  what must be repaid in cash within 180 days, for a quarter of the yearly deficit and for a
+  reserve of 1% of GDP, as far as the treasury cannot cover them. Wary lenders take only a part
+  of a sale, so it asks for more than it needs, up to three times as much. It sells at home
+  first, then abroad, raises the interest offered by up to two points when buyers hold back, and
+  takes part of the money when there is no more. One sale is at most 5% of GDP. It needs no
+  influence and no consent, because it only keeps promises already made, and a refusal of one of
+  your own sales does not stop it. Under a debt brake it no longer borrows for the deficit or
+  the reserve. These sales are ordinary news. Important news comes when no lender is left, at
+  most twice a year. The other governments decide on their own sales, as described below.
+- **The switch.** Under *Standing orders* on the Debt page, *Borrow anew* is on at the start in
+  every country. *Pay in cash* stops both the swapping and the automatic borrowing.
 - **Other tools.** Early repayment, buy-backs at the market price, a one-off tax rebate, and a
   debt brake that lifts the rating but turns your own side against new borrowing.
 - **The debt brake binds.** From the day it becomes law, a budget year of 360 days may end at most 3% of GDP
@@ -75,7 +87,10 @@ accounts stays the same.
 
 1. **Missed payment.** Shown at once. New sales stop after a month.
 2. **Default.** After 180 days, or by your own choice, against foreign holders only or against
-   everyone. Payments stop, the rating falls to D and fear spreads to other weak borrowers.
+   everyone. Payments stop, the rating falls to D and fear spreads to other weak borrowers. You
+   lose 10 prestige, other governments think less of you, most of all those you owe, and people
+   at home remember it. You can declare it at any time from the Debt page, but those who must agree
+   rarely see a need while the state can pay.
 3. **Settlement.** Offer to repay part of the debt. Holders say why they accept or refuse; they
    soften as time passes. What is left falls due in five, ten and fifteen years.
 4. **Rescue.** The international lender pays in four parts and asks for spending cuts, a bank
@@ -130,8 +145,18 @@ while it still has money. They use the same orders and the same checks as you.
 
 In six sample runs of ten years with an idle player, average debt went from 57% to between 45 and
 51% of GDP, new five-year bonds cost 3.4 to 5.2% on average, and each world saw none to two
-defaults, none to three rescues and two to six wealth funds. An idle Cuba ran out of money in its
-second year. These are observations, not guarantees.
+defaults, none to three rescues and two to six wealth funds. These are observations, not guarantees.
+
+Automatic borrowing keeps most idle players solvent, but it cannot replace a balanced budget. All
+24 countries of the smaller world were played for five years without orders, with seed 7: every one
+paid all it owed. Before, without automatic borrowing, six of them defaulted and India missed
+payments. An idle Cuba, which spends several percent of GDP more than it takes in, shows the limit.
+Without automatic borrowing it defaulted in all six runs with 24 countries (seeds 7 to 12). With
+it, all six paid everything, and so did five of six with 174 countries; seed 9 defaulted there.
+Approval ended between 24 and 59, in two of the twelve runs below 35. The outcome is close:
+versions of the game with small changes elsewhere gave between three and five good runs of six with
+174 countries. Borrowing earlier or more did not help in trials: it lowered the rating sooner. A
+state in that position has to raise revenue, spend less or ask for a rescue.
 
 ## Where the opening figures come from
 

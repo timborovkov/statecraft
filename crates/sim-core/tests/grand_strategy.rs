@@ -783,6 +783,14 @@ fn five_unattended_years_stay_lively_and_stable() {
                     for _ in 0..20 {
                         advance(&mut world, &content, 90);
                         validate(&world, &content);
+                        // The debt office of an idle player renews its bonds and pays its bills.
+                        let purse = world.public_finance(&world.player).unwrap();
+                        let unpaid = world.countries[&world.player].arrears.0;
+                        assert!(
+                            purse.missed_since.is_none() && purse.defaults.is_empty(),
+                            "{player} misses payments"
+                        );
+                        assert_eq!(unpaid, 0, "{player} leaves bills unpaid");
                         for (id, c) in &world.countries {
                             popularity.entry(id.clone()).or_default().push(c.approval);
                         }
