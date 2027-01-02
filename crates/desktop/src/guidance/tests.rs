@@ -147,8 +147,10 @@ fn the_menu_and_the_campaign_never_share_a_frame() {
     let ctx = egui::Context::default();
     let mut app = app(&ctx, start("GBR"));
     app.world = None;
+    app.shell.front = menu::Front::Country;
     let size = (1440.0, 940.0);
     let words = settle(&ctx, &mut app, size);
+    assert!(shows(&words, "Campaign setup"));
     let begin = "Begin as the United Kingdom";
     let at = words.iter().find(|(t, _)| t == begin).unwrap().1.center();
     let mut words = vec![];
@@ -166,7 +168,7 @@ fn the_menu_and_the_campaign_never_share_a_frame() {
     }
     assert!(app.world.is_some());
     assert!(shows(&words, "1 January 2000"), "{words:?}");
-    assert!(!shows(&words, "Load campaign") && !shows(&words, begin));
+    assert!(!shows(&words, "Campaign setup") && !shows(&words, begin));
 }
 
 #[test]
@@ -478,11 +480,12 @@ fn the_welcome_names_the_first_problem_and_comes_before_its_letter() {
 }
 
 #[test]
-fn the_start_screen_says_what_waits_in_every_kind_of_country() {
+fn the_page_for_a_new_campaign_says_what_waits_in_every_kind_of_country() {
     for code in VARIED {
         let ctx = egui::Context::default();
         let mut app = anywhere(&ctx, code);
         app.world = None;
+        app.shell.front = menu::Front::Country;
         let words = settle(&ctx, &mut app, (1440.0, 940.0));
         let line = sim_core::first_line(&CountryId(code.into())).unwrap();
         assert!(shows(&words, line), "{code}: {words:?}");
