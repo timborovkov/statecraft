@@ -9,10 +9,10 @@ fn check(world: &World, content: &Content) {
 
 #[test]
 fn typed_group_and_currency_references_keep_published_strings_and_campaign_bytes() {
-    let content = Content::programme_events_bundled().unwrap();
-    assert_eq!(content.hash(), 0x2ece4c40d10ad679);
+    let content = Content::bundled().unwrap();
+    assert_eq!(content.hash(), 0xe7a1a3cc8ca35c9b);
     let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
-    assert_eq!(world.hash(), 0xb74fd50f30b753b9);
+    assert_eq!(world.hash(), 0xba69e6436891ac61);
     assert_eq!(
         serde_json::to_string(&HouseholdGroupId::from("workers")).unwrap(),
         r#""workers""#
@@ -42,7 +42,7 @@ fn typed_group_and_currency_references_keep_published_strings_and_campaign_bytes
         )
         .unwrap();
     world.advance(&content, sim_core::DaySpan::new(60)).unwrap();
-    assert_eq!(world.hash(), 0x8bf8784e005cff53);
+    assert_eq!(world.hash(), 0x7b01f4d12f6a0a5a);
     let state = serde_json::to_value(world.player_country()).unwrap();
     for group in &content.country(&world.player).unwrap().households {
         assert!(

@@ -146,14 +146,14 @@ fn other_countries_and_the_map_show_their_credit() {
     assert_ne!(grade_color(0), grade_color(19));
 }
 #[test]
-fn the_treasury_points_to_public_finance() {
+fn the_treasury_shows_the_rating_and_the_fund() {
     let content = Content::grand_strategy_bundled().unwrap();
     let world = World::new(&content, id("SAU"), 3).unwrap();
     for width in [272.0, 420.0] {
         let words = panel(width, |ui| {
-            doorway(ui, &world);
+            chips(ui, &world);
         });
-        expect(&words, &["Rating A", "Wealth fund", "Bonds, rating"]);
+        expect(&words, &["Rating A", "Wealth fund"]);
     }
 }
 #[test]

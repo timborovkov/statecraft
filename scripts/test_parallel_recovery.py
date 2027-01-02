@@ -74,9 +74,10 @@ class RecoveryBatchTests(unittest.TestCase):
             with lock:
                 calls.append((list(command), kwargs))
             return SimpleNamespace(returncode=0, stdout="Replay output → preserved\n")
-        with patch.object(validate, "check_documents") as documents, patch.object(validate.subprocess, "run", side_effect=execute), patch.object(validate.sys, "argv", ["validate.py", "--recovery-workers", "2"]), patch.object(validate.sys, "stdout", io.StringIO()) as output:
+        with patch.object(validate, "check_documents") as documents, patch.object(validate, "check_unused") as unused, patch.object(validate.subprocess, "run", side_effect=execute), patch.object(validate.sys, "argv", ["validate.py", "--recovery-workers", "2"]), patch.object(validate.sys, "stdout", io.StringIO()) as output:
             validate.main()
         documents.assert_called_once()
+        unused.assert_called_once()
         replay = [index for index, (command, _) in enumerate(calls) if "--example" in command]
         self.assertTrue(replay)
         first = min(replay)

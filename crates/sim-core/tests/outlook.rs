@@ -28,7 +28,7 @@ fn conditional_loan_delta_matches_actual_disbursement_and_interest_without_mutat
             },
         )
         .unwrap();
-    for offset in 1..=15 {
+    for point in &plan.points[1..=15] {
         borrowed
             .advance(&content, sim_core::DaySpan::new(1))
             .unwrap();
@@ -37,7 +37,6 @@ fn conditional_loan_delta_matches_actual_disbursement_and_interest_without_mutat
             .unwrap();
         let actual_delta = borrowed.player_country().accounts.treasury.0
             - baseline.player_country().accounts.treasury.0;
-        let point = &plan.points[offset];
         assert_eq!(actual_delta, point.if_approved.0 - point.without_loan.0);
     }
     assert_eq!(

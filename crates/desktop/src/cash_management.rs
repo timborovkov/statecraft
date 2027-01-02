@@ -289,8 +289,11 @@ mod tests {
             });
         });
         assert!(panel.plan.is_none());
-        let old = Content::debt_bundled().unwrap();
-        let old_world = World::new(&old, CountryId("GBR".into()), 17).unwrap();
+        let old = Content::from_json(include_str!(
+            "../../../data/synthetic-debt-maturities-test.json"
+        ))
+        .unwrap();
+        let old_world = World::new(&old, CountryId("AUR".into()), 17).unwrap();
         assert!(
             panel
                 .prepare(&old, &old_world, &"income_tax".into(), 31)

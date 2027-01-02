@@ -13,6 +13,8 @@ pub const REBEL_AMNESTY: u32 = 365;
 pub const REBEL_NETWORK: i32 = 20;
 /// Share of influence in a smaller state needed to reach either side.
 pub const REBEL_CONTACTS: i32 = 5;
+/// Opinion won by helping a government openly, and lost again by leaving it alone.
+const BACKING_THANKS: i32 = 8;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -305,7 +307,8 @@ impl World {
                             return Err(format!("{place} does not want your help."));
                         }
                         q.lines.push("Rebel strength −2 a month".into());
-                        q.lines.push("+8 opinion now, +12 if they win".into());
+                        q.lines
+                            .push(format!("+{BACKING_THANKS} opinion now, +12 if they win"));
                     }
                     (Some(id), RebelSide::Rebels) => {
                         if self.st().has_pact(actor, id, Pact::Alliance) {
@@ -358,10 +361,17 @@ impl World {
             }
             RebelOrder::StopBacking { rising } => {
                 let r = find(*rising)?;
-                if !r.backers.contains_key(actor) {
-                    return Err("You are not helping either side.".into());
-                }
+                let backing = r
+                    .backers
+                    .get(actor)
+                    .ok_or("You are not helping either side.")?;
                 q.lines.push("The shipments stop today".into());
+                if backing.side == RebelSide::Government && self.rebel_power(r).is_some() {
+                    q.lines.push(format!(
+                        "−{BACKING_THANKS} opinion with {}",
+                        target_name(content, &r.country)
+                    ));
+                }
             }
             RebelOrder::Recognise { province } => {
                 let place = self.province_name(content, province);
@@ -500,7 +510,7 @@ impl World {
                 let place = target_name(content, &r.country);
                 if open {
                     if let Some(them) = self.rebel_power(&r) {
-                        self.incident(id, &them, "Help against the rebels", 8);
+                        self.incident(id, &them, "Help against the rebels", BACKING_THANKS);
                     }
                     let text = format!(
                         "{} sends weapons to the government of {place}.",
@@ -517,9 +527,15 @@ impl World {
             }
             RebelOrder::StopBacking { rising } => {
                 let r = self.rising_mut(*rising).ok_or("That is over.")?;
-                r.backers.remove(id);
-                let place = r.country.clone();
-                let place = target_name(content, &place);
+                let backing = r.backers.remove(id);
+                let r = r.clone();
+                let place = target_name(content, &r.country);
+                if backing.is_some_and(|b| b.side == RebelSide::Government)
+                    && let Some(them) = self.rebel_power(&r)
+                {
+                    let why = "Ended the help against the rebels";
+                    self.incident(id, &them, why, -BACKING_THANKS);
+                }
                 self.event(id, false, format!("The shipments to {place} stop."));
             }
             RebelOrder::Recognise { province } => {

@@ -31,8 +31,6 @@ pub struct Exposure {
 }
 #[derive(Deserialize)]
 struct GridFile {
-    #[allow(dead_code)]
-    note: String,
     quake: Vec<String>,
     storm: Vec<String>,
     storm_month: Vec<String>,

@@ -553,3 +553,58 @@ fn a_dozen_years_pass_with_new_stations_and_few_closures() {
     assert!(closed <= 60, "{closed}");
     assert!(cut <= 200, "{cut}");
 }
+#[test]
+fn a_power_station_is_lost_with_its_province() {
+    for (me, other) in [("FRA", "DEU"), ("BRA", "USA"), ("UKR", "RUS")] {
+        let (content, mut world) = campaign(me);
+        enrich(&mut world, me);
+        let source = PowerSource::Gas;
+        let province = world.plant_sites(&content, &id(me), source)[0].0.clone();
+        let build = RouteOrder::BuildPlant {
+            source,
+            province: province.clone(),
+        };
+        give(&content, &mut world, build);
+        let built = |w: &World, who: &str| routes(w).grids[&id(who)].built[source.index()];
+        let before = (built(&world, me), built(&world, other));
+        let g = state(&mut world).routes.grids.get_mut(&id(me)).unwrap();
+        g.plants[0].done = g.plants[0].days - 1;
+        world.transfer_province(&province, other).unwrap();
+        world.advance(&content, DaySpan::new(2)).unwrap();
+        assert!(routes(&world).grids[&id(me)].plants.is_empty());
+        assert_eq!((built(&world, me), built(&world, other)), before, "{me}");
+        assert!(
+            world
+                .events
+                .iter()
+                .any(|e| e.text.contains("power station") && e.text.contains("lost")),
+            "nobody told {me}"
+        );
+    }
+}
+#[test]
+fn a_shut_valve_leaves_a_small_share_of_influence() {
+    for share in 1..=3 {
+        let (content, mut world) = campaign("UKR");
+        let me = id("UKR");
+        state(&mut world).nations.get_mut(&me).unwrap().influence = 30_000;
+        let mut touched = 0;
+        for m in state(&mut world).minors.values_mut() {
+            m.influence.insert(me.clone(), share);
+            touched += 1;
+            let sum: i32 = m.influence.values().sum();
+            if sum > 100 {
+                let big = m.influence.values_mut().max().unwrap();
+                *big -= sum - 100;
+            }
+        }
+        assert!(touched > 0);
+        world.validate(&content).unwrap();
+        let shut = RouteOrder::Valve {
+            line: "druzhba_south".into(),
+            setting: PipelineValve::Shut,
+        };
+        give(&content, &mut world, shut);
+        world.validate(&content).unwrap();
+    }
+}

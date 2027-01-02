@@ -6,6 +6,8 @@ use super::*;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AlertTarget {
     Nation,
+    /// The history of the player's rule, at the latest review.
+    Record,
     Agendas,
     /// Go through the papers that can wait, with [`decisions::open_tray`].
     Tray,
@@ -402,7 +404,7 @@ pub fn alerts(content: &Content, world: &World) -> Vec<Alert> {
                 "trophy",
                 BRASS_BRIGHT,
                 "One goal from your ambition".into(),
-                format!("Still to do: {}.", last.label),
+                format!("Still to do: {}.", last.label.replace(", $M", "")),
                 AlertTarget::Nation,
             );
         }
@@ -670,7 +672,33 @@ fn progress(world: &World, started: CampaignDay, ready: CampaignDay) -> f32 {
     let total = ready.units().saturating_sub(started.units()).max(1);
     1.0 - days_left(world, ready) as f32 / total as f32
 }
-/// Compact right-hand list of everything under way.
+/// A row for something that could be at work and is not.
+fn idle(icon: &'static str, title: String) -> Entry<'static> {
+    Entry {
+        icon,
+        flag: None,
+        title,
+        detail: String::new(),
+        color: WARN,
+        progress: None,
+    }
+}
+/// What can turn the government out next and when: a national vote, or its own circle.
+fn next_test(world: &World) -> Option<(String, String)> {
+    let polity = world.politics_of(&world.player)?;
+    let vote = (polity.elections.calendar.iter())
+        .filter(|v| v.office != ElectedOffice::Regional)
+        .min_by_key(|v| v.day);
+    if let Some(vote) = vote {
+        let title = format!("Next vote: {}", vote.office.label().to_lowercase());
+        return Some((title, span(days_left(world, vote.day))));
+    }
+    Some(match world.player_country().next_leadership_review {
+        Some(day) => ("Leadership review".into(), span(days_left(world, day))),
+        None => ("Loyal inner circle".into(), format!("{}%", polity.loyalty)),
+    })
+}
+/// Compact right-hand list: where the government stands, and everything under way or idle.
 /// Rows without a destination of their own select the player's country.
 pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
     let state = state(world)?;
@@ -700,8 +728,26 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                 home(),
             );
         }
+        if let Some((title, detail)) = next_test(world) {
+            show(
+                ui,
+                Entry {
+                    icon: "check",
+                    flag: None,
+                    title,
+                    detail,
+                    color: PARCHMENT,
+                    progress: None,
+                },
+                Outcome::Open(crate::Tab::Factions),
+            );
+        }
+        heading(ui, "National focus");
+        if nation.agenda.is_none() {
+            let text = "No focus under way".into();
+            show(ui, idle("target", text), Outcome::Open(crate::Tab::Agendas));
+        }
         if let Some(run) = &nation.agenda {
-            heading(ui, "National focus");
             let (title, icon) = agendas::focus_label(content, world, me, &run.id);
             show(
                 ui,
@@ -787,9 +833,7 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
         if let Some(mine) = state.industry.nations.get(me) {
             let (rate, _) = world.research_rate(content, me);
             let active = &mine.research.active;
-            if !active.is_empty() {
-                heading(ui, "Research");
-            }
+            heading(ui, "Research");
             for run in active {
                 let Some(t) = sim_core::tech(&run.tech) else {
                     continue;
@@ -808,6 +852,14 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                     },
                     Outcome::Open(crate::Tab::Research),
                 );
+            }
+            let free = mine.research.teams - active.len() as i32;
+            if free > 0 {
+                let text = match free {
+                    1 => "One team is idle".into(),
+                    n => format!("{n} teams are idle"),
+                };
+                show(ui, idle("flask", text), Outcome::Open(crate::Tab::Research));
             }
             let sites = economy::ordered(world);
             if !sites.is_empty() {
@@ -867,9 +919,7 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                 Outcome::SelectMinor(run.target.clone()),
             );
         }
-        if !nation.envoys.is_empty() {
-            heading(ui, "Envoys");
-        }
+        heading(ui, "Envoys");
         for envoy in &nation.envoys {
             let (detail, color, target) = match state.minors.get(&envoy.target) {
                 Some(minor) => (
@@ -898,6 +948,28 @@ pub fn outliner(ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome
                     progress: None,
                 },
                 target,
+            );
+        }
+        let free = world.envoy_slots(content, me) - nation.envoys.len() as i32;
+        if free > 0 {
+            let text = match free {
+                1 => "One envoy is free".into(),
+                n => format!("{n} envoys are free"),
+            };
+            show(
+                ui,
+                idle("briefcase", text),
+                Outcome::Open(crate::Tab::Influence),
+            );
+        } else if nation.envoys.is_empty() {
+            let text = "No envoys to post".into();
+            show(
+                ui,
+                Entry {
+                    color: MUTED,
+                    ..idle("briefcase", text)
+                },
+                Outcome::Open(crate::Tab::Influence),
             );
         }
         let projects = &world.player_country().projects;

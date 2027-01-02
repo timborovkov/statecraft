@@ -30,6 +30,7 @@ pub mod population;
 pub mod power;
 pub mod provinces;
 pub mod rebellion;
+pub mod record;
 pub mod regional;
 pub mod research;
 pub(crate) mod rivals;
@@ -38,6 +39,10 @@ mod sample;
 mod scenes;
 pub mod shocks;
 mod techmap;
+#[cfg(test)]
+pub(crate) fn panel_words(draw: impl FnMut(&mut Ui)) -> Vec<String> {
+    tests::panel(520.0, draw)
+}
 #[cfg(test)]
 mod tests;
 pub mod theatre;
@@ -250,7 +255,8 @@ pub(crate) fn line(
 ) -> Rect {
     let galley = fit(painter, text, font, color, width);
     let rect = anchor.anchor_size(pos, galley.size());
-    painter.galley(rect.min, galley, color);
+    painter.galley(rect.min, galley.clone(), color);
+    crate::cut::reveal(painter, rect, &galley, &theme::told(text));
     rect
 }
 /// Largest display size, down to 18, at which a title fits on one line.
@@ -283,9 +289,11 @@ pub(crate) fn centered(
     job.wrap.max_rows = rows;
     job.halign = Align::Center;
     let galley = painter.layout_job(job);
-    let height = galley.size().y;
-    painter.galley(top, galley, color);
-    height
+    let size = galley.size();
+    painter.galley(top, galley.clone(), color);
+    let rect = Rect::from_min_size(top - Vec2::new(size.x / 2.0, 0.0), size);
+    crate::cut::reveal(painter, rect, &galley, text);
+    size.y
 }
 pub(crate) fn glyph(painter: &Painter, center: Pos2, name: &str, size: f32, color: Color32) {
     painter.text(
@@ -611,15 +619,16 @@ fn paint_order(
     };
     let state = material::State::of(response, enabled);
     let (ink, accent) = material::button(p, rect, look, state);
+    // On a tall button the price has a row of its own below the label.
+    let tall = rect.height() > ORDER_HEIGHT + 1.0;
+    let (label_y, price_y) = if tall {
+        (rect.top() + 15.0, rect.bottom() - 14.0)
+    } else {
+        (rect.center().y, rect.center().y)
+    };
     let mut left = rect.left() + 9.0;
     if !name.is_empty() {
-        glyph(
-            p,
-            Pos2::new(left + 9.0, rect.center().y),
-            name,
-            16.0,
-            accent,
-        );
+        glyph(p, Pos2::new(left + 9.0, label_y), name, 16.0, accent);
         left += 24.0;
     }
     let mut right = rect.right() - 9.0;
@@ -641,18 +650,12 @@ fn paint_order(
                 } else {
                     ("close", BAD)
                 };
-                glyph(
-                    p,
-                    Pos2::new(right - 7.0, rect.center().y),
-                    mark,
-                    16.0,
-                    color,
-                );
+                glyph(p, Pos2::new(right - 7.0, price_y), mark, 16.0, color);
                 right -= 21.0;
             }
             let mut cost = |text: String, name: &str, color: Color32| {
                 let drawn = p.text(
-                    Pos2::new(right, rect.center().y),
+                    Pos2::new(right, price_y),
                     Align2::RIGHT_CENTER,
                     text,
                     bold(14.0),
@@ -660,7 +663,7 @@ fn paint_order(
                 );
                 glyph(
                     p,
-                    Pos2::new(drawn.left() - 11.0, rect.center().y),
+                    Pos2::new(drawn.left() - 11.0, price_y),
                     name,
                     13.0,
                     if tone == Tone::Prime && enabled {
@@ -680,17 +683,43 @@ fn paint_order(
         }
     }
     // A long label is set a little smaller before it is cut off; the tooltip has all of it.
+    let right = if tall { rect.right() - 9.0 } else { right };
     let room = right - left - 2.0;
     let font = snug(p, label, bold(14.0), 11.5, room);
     line(
         p,
-        Pos2::new(left, rect.center().y),
+        Pos2::new(left, label_y),
         Align2::LEFT_CENTER,
         label,
         font,
         ink,
         room,
     );
+}
+const ORDER_HEIGHT: f32 = 29.0;
+/// Whether label and price of an order do not fit side by side.
+fn crowded(ui: &Ui, label: &str, name: &str, quote: &Result<Quote, String>) -> bool {
+    let Ok(quote) = quote else {
+        return false;
+    };
+    let wide = |text: String, size: f32| {
+        let p = ui.painter();
+        p.layout_no_wrap(text, bold(size), PARCHMENT).size().x
+    };
+    let mut price = 0.0;
+    if quote.cash.0 != 0 {
+        price += wide(money(quote.cash.0), 14.0) + 26.0;
+    }
+    if quote.influence != 0 {
+        price += wide(quote.influence.to_string(), 14.0) + 26.0;
+    }
+    let sign = if name.is_empty() { 0.0 } else { 24.0 };
+    let mark = if quote.acceptance.is_some() {
+        21.0
+    } else {
+        0.0
+    };
+    price > 0.0 && wide(label.to_owned(), 11.5) + sign + mark + price + 20.0 > ui.available_width()
 }
 /// Full-width order button. Returns its response and whether it was pressed.
 pub(crate) fn order_response(
@@ -705,7 +734,12 @@ pub(crate) fn order_response(
     } else {
         Sense::hover()
     };
-    let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 29.0), sense);
+    let height = if crowded(ui, label, name, quote) {
+        ORDER_HEIGHT + 17.0
+    } else {
+        ORDER_HEIGHT
+    };
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), sense);
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, quote.is_ok(), label));
     if ui.is_rect_visible(rect) {
         paint_order(ui, rect, &response, label, name, quote, tone);

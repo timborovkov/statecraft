@@ -1,6 +1,6 @@
 //! Attributed geographic references, independent of governing jurisdictions and accounts.
 use crate::names_2000;
-use eframe::egui::{self, Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
+use eframe::egui::{self, Color32, Painter, Pos2, Rect, Stroke, Vec2};
 use serde::Deserialize;
 use sim_core::{Content, CountryId};
 use std::{
@@ -18,7 +18,6 @@ struct RawDivision {
     name: String,
     alternate_name: String,
     kind: String,
-    source_row: u32,
     polygons: Vec<Vec<Vec<[f32; 2]>>>,
 }
 #[derive(Deserialize)]
@@ -41,16 +40,6 @@ const ADDED: &[&str] = &[
     include_str!("../../../data/playable/CAN-divisions-10m.json"),
     include_str!("../../../data/playable/EGY-divisions-10m.json"),
 ];
-#[derive(Deserialize)]
-struct Manifest {
-    source: String,
-    revision: String,
-    retrieved_at: String,
-    license: String,
-    license_url: String,
-    applicable_dates: String,
-    limitations: String,
-}
 struct Footprint {
     rings: Vec<Vec<[f32; 2]>>,
     bounds: Rect,
@@ -84,7 +73,6 @@ pub struct Division {
     later: String,
     /// The division this one was still part of at the start.
     whole: Option<ReferenceDivisionId>,
-    source_row: u32,
     polygons: Vec<Footprint>,
     pub focus_bounds: Rect,
 }
@@ -130,7 +118,6 @@ impl Division {
             name,
             alternate_name: also,
             kind,
-            source_row: raw.source_row,
             polygons,
             focus_bounds,
         }
@@ -170,7 +157,6 @@ impl Division {
 }
 pub struct AdministrativeAtlas {
     divisions: BTreeMap<ReferenceDivisionId, Division>,
-    manifest: Manifest,
 }
 impl AdministrativeAtlas {
     pub fn bundled() -> Arc<Self> {
@@ -193,10 +179,6 @@ impl AdministrativeAtlas {
                             (division.id.clone(), division)
                         })
                         .collect(),
-                    manifest: serde_json::from_str(include_str!(
-                        "../../../data/administrative-references-manifest.json"
-                    ))
-                    .expect("bundled subdivision provenance"),
                 })
             })
             .clone()
@@ -210,12 +192,6 @@ impl AdministrativeAtlas {
             .get(&ReferenceDivisionId(id.into()))
             .into_iter()
             .flat_map(|d| d.polygons.iter().map(|p| &p.rings))
-    }
-    pub fn coverage(&self, country: &CountryId) -> usize {
-        self.divisions
-            .values()
-            .filter(|division| &division.country == country && division.whole.is_none())
-            .count()
     }
     pub fn at(&self, content: &Content, country: &CountryId, point: [f32; 2]) -> Option<&Division> {
         content.country(country)?;
@@ -267,102 +243,6 @@ impl AdministrativeAtlas {
                 .then(a.id.cmp(&b.id))
         });
         matches
-    }
-    pub fn picker(
-        &self,
-        ui: &mut Ui,
-        content: &Content,
-        query: &mut String,
-    ) -> Option<ReferenceDivisionId> {
-        let mut chosen = None;
-        let button=ui.button("Find division").on_hover_text("Find an attributed geographic subdivision by name, alternate label, country or source ID.");
-        egui::Popup::menu(&button)
-            .id(egui::Id::unique("administrative_lookup_popup"))
-            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-            .width(420.0)
-            .show(|ui| {
-                ui.set_min_width(400.0_f32.min(ui.available_width()));
-                ui.set_max_width(560.0);
-                ui.label("Find a region");
-                let mut cleared = false;
-                let edit = ui
-                    .horizontal(|ui| {
-                        let edit = ui.add(
-                            egui::TextEdit::singleline(query)
-                                .return_key(None)
-                                .id_salt("administrative_lookup_query")
-                                .desired_width(280.0)
-                                .hint_text("Name or country"),
-                        );
-                        if ui.button("Clear").clicked() {
-                            query.clear();
-                            cleared = true;
-                            edit.request_focus();
-                        }
-                        edit
-                    })
-                    .inner;
-                if button.clicked() {
-                    edit.request_focus();
-                }
-                let matches = self.matches(content, query);
-                ui.small(format!("Matches: {}", matches.len()));
-                ui.small("Pick one to see it on the map.");
-                let enter = edit.has_focus()
-                    && ui.input_mut(|input| {
-                        input.consume_key(egui::Modifiers::NONE, egui::Key::Enter)
-                    });
-                if enter && matches.len() == 1 {
-                    chosen = Some(matches[0].id.clone());
-                    edit.request_focus();
-                    ui.close();
-                } else {
-                    if enter {
-                        edit.request_focus();
-                    }
-                    let mut scroll = egui::ScrollArea::vertical()
-                        .id_salt("administrative_lookup_results")
-                        .max_height(230.0);
-                    if edit.changed() || cleared || button.clicked() {
-                        scroll = scroll.vertical_scroll_offset(0.0);
-                    }
-                    let row_height = ui.spacing().interact_size.y.max(
-                        ui.text_style_height(&egui::TextStyle::Body)
-                            + 2.0 * ui.spacing().button_padding.y,
-                    );
-                    ui.scope(|ui| {
-                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
-                        scroll.show_rows(ui, row_height, matches.len(), |ui, range| {
-                            for index in range {
-                                let division = matches[index];
-                                let country = &content
-                                    .country(&division.country)
-                                    .expect("filtered country")
-                                    .name;
-                                let response = ui
-                                    .push_id(&division.id.0, |ui| {
-                                        ui.selectable_label(
-                                            false,
-                                            format!("{} · {}", division.display_name(), country),
-                                        )
-                                    })
-                                    .inner;
-                                response
-                                    .clone()
-                                    .on_hover_text(division.description(content));
-                                if response.clicked() {
-                                    chosen = Some(division.id.clone());
-                                    ui.close();
-                                }
-                            }
-                        });
-                    });
-                    if matches.is_empty() {
-                        ui.label("No region of that name in this world.");
-                    }
-                }
-            });
-        chosen
     }
     pub fn paint(
         &self,
@@ -421,38 +301,6 @@ impl AdministrativeAtlas {
             }
         }
     }
-    pub fn provenance(&self, ui: &mut Ui) {
-        ui.collapsing("Administrative map sources", |ui| {
-            ui.label(format!(
-                "{} · {} reference subdivisions",
-                self.manifest.source,
-                self.divisions.len()
-            ));
-            ui.label(&self.manifest.applicable_dates);
-            ui.label(&self.manifest.limitations);
-            ui.small(format!(
-                "Retrieved {} · revision {}",
-                self.manifest.retrieved_at, self.manifest.revision
-            ));
-            ui.hyperlink_to(
-                format!("Natural Earth · {}", self.manifest.license),
-                &self.manifest.license_url,
-            );
-            ui.hyperlink_to(
-                "Pinned source files",
-                format!(
-                    "https://github.com/nvkelso/natural-earth-vector/tree/{}/10m_cultural",
-                    self.manifest.revision
-                ),
-            );
-            if let Some(first) = self.divisions.values().next() {
-                ui.small(format!(
-                    "Source identities use ADM1_CODE, such as {}; DBF row {} is provenance only.",
-                    first.id.0, first.source_row
-                ));
-            }
-        });
-    }
 }
 
 #[cfg(test)]
@@ -505,7 +353,7 @@ mod tests {
         assert_eq!(atlas.divisions.len() - added.count(), 726);
         for code in sim_core::added_powers().chain(sim_core::world_powers()) {
             assert!(
-                atlas.coverage(&CountryId(code.into())) > 0,
+                (atlas.divisions.values()).any(|d| d.country.0 == code && d.whole.is_none()),
                 "no shapes for {code}"
             );
         }

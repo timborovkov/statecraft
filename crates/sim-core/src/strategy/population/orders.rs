@@ -88,15 +88,18 @@ impl World {
                 }
                 q.influence = 8;
                 let place = target_name(content, country);
-                q.lines.push(match rule {
+                let old = b.visas.get(country).copied().unwrap_or(VisaRule::Usual);
+                let by = rule.regard() - old.regard();
+                let sign = if by < 0 { '−' } else { '+' };
+                let mut line = match rule {
                     VisaRule::Usual => format!("Citizens of {place} apply like everybody else"),
-                    VisaRule::Easy => {
-                        format!("Citizens of {place} get visas quickly; +5 opinion")
-                    }
-                    VisaRule::Barred => {
-                        format!("No visas for citizens of {place}; −12 opinion")
-                    }
-                });
+                    VisaRule::Easy => format!("Citizens of {place} get visas quickly"),
+                    VisaRule::Barred => format!("No visas for citizens of {place}"),
+                };
+                if self.is_power(country) {
+                    line += &format!("; {sign}{} opinion", by.abs());
+                }
+                q.lines.push(line);
                 if *rule == VisaRule::Barred {
                     q.lines.push(format!(
                         "Some will come anyway: the guard stops {}% of them",
@@ -260,18 +263,15 @@ impl World {
         match order {
             PopulationOrder::Guard { level } => book.borders.level = *level,
             PopulationOrder::Visa { country, rule } => {
-                if *rule == VisaRule::Usual {
-                    book.borders.visas.remove(country);
+                let old = if *rule == VisaRule::Usual {
+                    book.borders.visas.remove(country)
                 } else {
-                    book.borders.visas.insert(country.clone(), *rule);
-                }
-                let by = match rule {
-                    VisaRule::Usual => 0,
-                    VisaRule::Easy => 5,
-                    VisaRule::Barred => -12,
+                    book.borders.visas.insert(country.clone(), *rule)
                 };
+                // Goodwill for a rule goes when the rule goes.
+                let by = rule.regard() - old.unwrap_or(VisaRule::Usual).regard();
                 let other = CountryId(country.clone());
-                if by != 0 && self.st().nations.contains_key(&other) {
+                if self.st().nations.contains_key(&other) {
                     self.st_mut().shift_opinion(&other, id, by);
                 }
             }

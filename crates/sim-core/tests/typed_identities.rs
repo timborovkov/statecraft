@@ -2,17 +2,10 @@ use sim_core::*;
 
 #[test]
 fn typed_policy_and_party_references_keep_published_json_and_campaign_bytes() {
-    let content = Content::event_reference_bundled().unwrap();
-    assert_eq!(content.hash(), 0xcf3ddf9118d0c3c5);
+    let content = Content::bundled().unwrap();
+    assert_eq!(content.hash(), 0xe7a1a3cc8ca35c9b);
     let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
-    assert_eq!(world.hash(), 0x0fc2d7e7ebdb9688);
-    let prior = Content::reserve_bundled().unwrap();
-    assert_eq!(
-        World::new(&prior, CountryId("GBR".into()), 17)
-            .unwrap()
-            .hash(),
-        0x343d72b6cdfb6c83
-    );
+    assert_eq!(world.hash(), 0xba69e6436891ac61);
     assert_eq!(
         serde_json::to_string(&PolicyId::from("income_tax")).unwrap(),
         r#""income_tax""#
@@ -29,7 +22,7 @@ fn typed_policy_and_party_references_keep_published_json_and_campaign_bytes() {
     );
     world.issue(&content, action).unwrap();
     world.advance(&content, sim_core::DaySpan::new(60)).unwrap();
-    assert_eq!(world.hash(), 0x4d601b2b61093b11);
+    assert_eq!(world.hash(), 0x7b01f4d12f6a0a5a);
     let encoded = persistence::encode(&world, &content).unwrap();
     let restored = persistence::decode(&encoded, &content).unwrap();
     assert_eq!(persistence::encode(&restored, &content).unwrap(), encoded);
@@ -43,7 +36,7 @@ fn typed_policy_and_party_references_keep_published_json_and_campaign_bytes() {
 
 #[test]
 fn renaming_and_reordering_rosters_preserve_identity_and_names_cannot_issue_commands() {
-    let mut content = Content::event_reference_bundled().unwrap();
+    let mut content = Content::bundled().unwrap();
     let country = CountryId("GBR".into());
     let policy = PolicyId::from("income_tax");
     let party = content.country(&country).unwrap().ruling_party.clone();

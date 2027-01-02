@@ -1,5 +1,4 @@
 //! Read-only summaries of trade politics for clients.
-use super::super::views::name;
 use super::*;
 
 /// One package as a reader on either side needs to see it.
@@ -73,42 +72,5 @@ impl World {
         } else {
             format!("{} years, {stage}", months / 12)
         }
-    }
-    /// What needs an answer from one government's trade desk today.
-    pub fn trade_worries(&self, content: &Content, id: &CountryId) -> Vec<String> {
-        let Some(s) = self.trade_state() else {
-            return vec![];
-        };
-        let mut out = vec![];
-        for d in s.disputes.iter().filter(|d| &d.against == id) {
-            out.push(format!(
-                "{} disputes {}; settle by {}",
-                name(content, &d.by),
-                d.breach.text(),
-                spelled(d.due)
-            ));
-        }
-        for c in s.against(id).filter(|c| c.answer.is_none()) {
-            out.push(format!(
-                "Sanctions by {}: decide how to answer",
-                name(content, &c.by)
-            ));
-        }
-        for c in s.imposed_by(id) {
-            if self.demand_met(content, &c.by, &c.target, &c.demand) {
-                out.push(format!(
-                    "{} has done what your sanctions asked",
-                    name(content, &c.target)
-                ));
-            }
-        }
-        for p in s.pending.iter().filter(|p| p.voters.contains(id)) {
-            out.push(format!(
-                "The trade deal with {} goes to a vote on {}",
-                name(content, p.other(id)),
-                spelled(p.vote_on)
-            ));
-        }
-        out
     }
 }

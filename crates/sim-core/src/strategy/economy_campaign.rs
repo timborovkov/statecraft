@@ -242,6 +242,9 @@ impl World {
         {
             return Err("The economy knows other places or countries than the campaign".into());
         }
+        if e.books.values().any(|b| b.sold < 0) {
+            return Err("Investors of the economy paid less than nothing".into());
+        }
         let absurd = |b: &EcoBuilding| b.staff < 0 || b.size < 0;
         if e.places.iter().flat_map(|p| &p.buildings).any(absurd) {
             return Err("A building of the economy has negative staff or size".into());

@@ -243,13 +243,19 @@ fn maturity_rules_are_versioned_bounded_and_leave_the_preserved_starter_unchange
     let mut content = fixture(true);
     content.finance.as_mut().unwrap().maturity_days = None;
     assert!(content.validate().is_err());
-    let mut content = Content::national_fiscal_bundled().unwrap();
+    let mut content = Content::from_json(include_str!(
+        "../../../data/synthetic-national-fiscal-ai-test.json"
+    ))
+    .unwrap();
     content.finance.as_mut().unwrap().maturity_days = Some(DaySpan::new(180));
     assert!(content.validate().is_err());
-    let content = Content::national_fiscal_bundled().unwrap();
-    let mut w = World::new(&content, CountryId("FRA".into()), 17).unwrap();
+    let content = Content::from_json(include_str!(
+        "../../../data/synthetic-national-fiscal-ai-test.json"
+    ))
+    .unwrap();
+    let mut w = World::new(&content, CountryId("AUR".into()), 17).unwrap();
     w.advance(&content, sim_core::DaySpan::new(138)).unwrap();
-    assert_eq!(w.hash(), 0x4be2fd07e49920b2);
+    assert_eq!(w.hash(), 0x9cf7f667adf752da);
     assert!(
         w.countries
             .values()
