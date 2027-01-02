@@ -119,6 +119,18 @@ impl World {
             && shown.last().is_none_or(|d| today - d.units() >= gap)
             && shown.iter().filter(recent).count() < most
     }
+    /// Whether the cabinet may speak today. Chapters, letters and summits can take every place that
+    /// comes free, so after a year without a word it gets its turn on a full desk, as a late chapter does.
+    pub(in crate::strategy) fn cabinet_room(&self) -> bool {
+        let today = self.day.units();
+        let last = self.ledger(&self.player).and_then(|l| l.shown.last());
+        let late = today >= YEAR
+            && self.cabinet_waits(YEAR)
+            && !self.story_pause(&self.player)
+            && (self.st().decisions.iter()).all(|d| self.decision_can_wait(d))
+            && last.is_none_or(|d| today - d.units() >= lines::LATE_GAP);
+        late || self.card_room()
+    }
     /// Whether the next place is free for an ordinary story. In a quiet year the last one is kept for the
     /// cabinet until somebody there has brought something.
     pub(super) fn spare_room(&self) -> bool {
