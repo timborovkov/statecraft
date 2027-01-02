@@ -1393,20 +1393,28 @@ impl World {
             PeaceTerms::Enforce => (proposer, other),
             PeaceTerms::Concede => (other, proposer),
         };
-        let goal = if winner == &war.attacker {
-            war.goal
+        let terms = if terms == PeaceTerms::Concede {
+            self.surrender_terms(content, war, loser)
         } else {
-            WarGoal::Humiliate
+            self.dictated_terms(content, war, winner)
         };
-        vec![
-            format!(
-                "{} wins against {}: {}",
-                name(content, winner),
-                name(content, loser),
-                goal_text(goal)
-            ),
-            truce,
-        ]
+        let mut lines = vec![format!(
+            "{} wins against {}",
+            name(content, winner),
+            name(content, loser)
+        )];
+        if loser == &self.player {
+            lines.extend(terms.iter().map(|d| self.given_text(content, loser, d)));
+            lines.push("Abroad: −10 prestige".into());
+            lines.extend(self.defeat_lines(war, loser));
+        } else {
+            lines.extend(terms.iter().map(|d| {
+                let term = self.demand_name(content, d).to_lowercase();
+                format!("You gain: {term} ({})", self.demand_text(content, d))
+            }));
+        }
+        lines.push(truce);
+        lines
     }
     /// Shared legality of a declaration, without its cost.
     pub(super) fn war_legal(

@@ -773,14 +773,17 @@ fn confirm(
             .is_some_and(|last| pass.saturating_sub(last) <= 2);
     if !armed {
         if order_response(ui, label, icon, quote, Tone::Danger).clicked() {
-            ui.data_mut(|d| d.insert_temp(key, pass));
+            ui.data_mut(|d| {
+                d.insert_temp(key, pass);
+                d.insert_temp(key.with("opened"), true);
+            });
             ui.ctx().request_repaint();
         }
         return None;
     }
     ui.data_mut(|d| d.insert_temp(key, pass));
     let mut outcome = None;
-    egui::Frame::new()
+    let warned = egui::Frame::new()
         .fill(Color32::from_rgb(46, 27, 25))
         .stroke(Stroke::new(1.0_f32, BAD.gamma_multiply(0.8)))
         .inner_margin(egui::Margin::same(8))
@@ -789,8 +792,12 @@ fn confirm(
             ui.horizontal(|ui| {
                 ui.label(icon_text("warning", 17.0, WARN));
                 ui.add(
-                    egui::Label::new(RichText::new(warning).font(body(14.0)).color(PARCHMENT))
-                        .wrap(),
+                    egui::Label::new(
+                        RichText::new(theme::told(warning))
+                            .font(body(14.0))
+                            .color(PARCHMENT),
+                    )
+                    .wrap(),
                 );
             });
             // A half-width box has no room to repeat the order's name.
@@ -817,6 +824,10 @@ fn confirm(
                 }
             });
         });
+    // A long warning may end below the edge of the page: bring its answers into view once.
+    if (ui.data_mut(|d| d.remove_temp::<bool>(key.with("opened")))).is_some() {
+        warned.response.scroll_to_me(None);
+    }
     outcome
 }
 /// Up to this many tabs stay on one line; longer lists of kinds may wrap.

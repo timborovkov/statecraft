@@ -493,20 +493,20 @@ impl World {
                 }
                 self.settlement_legal(content, actor, other, demands, concessions)?;
                 for d in demands {
-                    q.lines.push(format!(
-                        "You gain: {}",
-                        self.demand_name(content, d).to_lowercase()
-                    ));
+                    q.lines
+                        .push(format!("You gain: {}", self.demand_within(content, d)));
                 }
                 for d in concessions {
-                    q.lines.push(format!(
-                        "You give: {}",
-                        self.demand_name(content, d).to_lowercase()
-                    ));
+                    q.lines
+                        .push(format!("You give: {}", self.demand_within(content, d)));
                 }
                 if q.lines.is_empty() {
                     q.lines
                         .push("The war ends with no gains on either side".into());
+                }
+                let loser = self.settlement_loser(content, w, actor, demands, concessions);
+                if loser == Some(actor) {
+                    q.lines.extend(self.defeat_lines(w, actor));
                 }
                 q.lines
                     .push(format!("A {}-year truce follows", TRUCE_DAYS / 365));
@@ -574,16 +574,19 @@ impl World {
                     };
                 } else if *accept {
                     for d in &o.concessions {
-                        q.lines.push(format!(
-                            "You gain: {}",
-                            self.demand_name(content, d).to_lowercase()
-                        ));
+                        q.lines
+                            .push(format!("You gain: {}", self.demand_within(content, d)));
                     }
                     for d in &o.demands {
-                        q.lines.push(format!(
-                            "You give: {}",
-                            self.demand_name(content, d).to_lowercase()
-                        ));
+                        q.lines
+                            .push(format!("You give: {}", self.demand_within(content, d)));
+                    }
+                    if let Some(w) = state.war(o.war) {
+                        let (asked, given) = (&o.demands, &o.concessions);
+                        let loser = self.settlement_loser(content, w, &o.from, asked, given);
+                        if loser == Some(actor) {
+                            q.lines.extend(self.defeat_lines(w, actor));
+                        }
                     }
                     q.lines.push("The war ends today".into());
                 } else {

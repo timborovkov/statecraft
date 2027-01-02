@@ -385,7 +385,12 @@ impl World {
         // At the brink nobody capitulates: the ladder decides.
         let brink = self.th().rooms.get(&id).is_some_and(|r| r.ladder >= 4);
         if war.score.abs() >= 100 && !brink {
-            self.conclude_war(content, id, Some(war.score > 0), "Capitulation");
+            let loser = if war.score > 0 {
+                &war.defender
+            } else {
+                &war.attacker
+            };
+            self.surrender(content, id, loser, "Capitulation");
         } else if self.day.units() - war.started.units() >= LONGEST_WAR
             || self.fought_to_a_standstill(&war)
         {
@@ -404,25 +409,13 @@ impl World {
             return;
         };
         let verdict = victory.map_or_else(Verdict::default, |attacker_won| {
-            let (winner, loser, goal) = if attacker_won {
-                (&war.attacker, &war.defender, war.goal)
+            let winner = if attacker_won {
+                &war.attacker
             } else {
-                (&war.defender, &war.attacker, WarGoal::Humiliate)
+                &war.defender
             };
-            // A victor who can no longer hold a client still wins the argument.
-            let goal =
-                if goal == WarGoal::Client && self.client_legal(content, winner, loser).is_err() {
-                    WarGoal::Humiliate
-                } else {
-                    goal
-                };
-            let first = match self.first_term(war, winner) {
-                Demand::Goal(_) => Demand::Goal(goal),
-                aim => aim,
-            };
-            let terms = std::iter::once(first)
-                .chain(self.reclaimed_ground(content, winner, loser))
-                .map(|d| (winner.clone(), loser.clone(), d))
+            let terms = (self.dictated_terms(content, war, winner).into_iter())
+                .map(|d| (winner.clone(), war.opponent(winner).clone(), d))
                 .collect();
             Verdict {
                 winner: Some(winner.clone()),
@@ -498,7 +491,7 @@ impl World {
                 self.nation_mut(winner).gain_prestige(8);
                 self.nation_mut(loser).gain_prestige(-10);
                 self.hold_grievance(loser, winner, 25, "The last peace".into());
-                self.war_comes_home(winner, loser);
+                self.war_comes_home(&war, winner, loser);
                 format!(
                     "{manner}: {} defeats {}. {terms}",
                     name(content, winner),

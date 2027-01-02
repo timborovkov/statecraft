@@ -597,19 +597,23 @@ impl World {
             let terms = PeaceTerms::White;
             return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
-        // Losing slowly: buy a way out while it is still for sale.
-        if score <= -30
+        // Losing slowly: buy a way out while it is still for sale. So does a government that
+        // fewer than half still stand behind, when nobody gives it peace for nothing.
+        let alone = score < 0 && weary >= 22 && self.countries[id].approval < 50;
+        let gives_in = alone && tired >= 45 && w.leads(id) && w.side(id) == Some(true);
+        if (score <= -30 || alone)
             && weary >= 10
-            && self.ai_chance(id, "sue", 40)
+            && (gives_in || self.ai_chance(id, "sue", 40))
             && let Some(concessions) = self.lightest_concessions(content, &w, id)
             && !concessions.is_empty()
-            && concessions
-                .iter()
-                .map(|d| self.demand_price(content, d))
-                .sum::<i32>()
-                <= 20 - score
-        {
-            return self.order(
+            // Surrender costs no less than any deal, so a deal comes first.
+            && (gives_in
+                || concessions
+                    .iter()
+                    .map(|d| self.demand_price(content, d))
+                    .sum::<i32>()
+                    <= 20 - score)
+            && self.order(
                 content,
                 id,
                 TheatreOrder::OfferSettlement {
@@ -617,7 +621,15 @@ impl World {
                     demands: vec![],
                     concessions,
                 },
-            );
+            )
+        {
+            return true;
+        }
+        // Whoever began a war that it does not win and its own people no longer carry gives in.
+        // While a letter with terms lies on the player's desk, it waits for the answer.
+        if gives_in && !self.th().offers.iter().any(|o| o.war == war) {
+            let terms = PeaceTerms::Concede;
+            return self.ai_order(content, id, StrategyAction::SeekPeace { war, terms });
         }
         self.ai_ceasefire(content, id, &w, score, weary)
     }
@@ -732,6 +744,48 @@ mod tests {
         fought(&mut world, second, second + 50);
         world.day = CampaignDay::new(second + 50 + 3 * WAR_MEMORY - 1);
         assert!(world.still_remembers_war(&id("CHN"), &id("JPN")));
+    }
+
+    /// A defender that is winning refuses a peace for nothing. Without this rule an attacker
+    /// with nothing left to offer fought on while its own people turned away from it.
+    #[test]
+    fn a_worn_out_attacker_gives_in_when_its_people_no_longer_carry_the_war() {
+        let content = Content::grand_strategy_bundled().unwrap();
+        let id = |code: &str| CountryId(code.into());
+        // Who won after two months of talks, and whether the other side surrendered.
+        let talks = |attacker: &str, defender: &str, who: &str, approval: i32, tired: i32| {
+            let mut world = World::new(&content, id("BRA"), 1).unwrap();
+            world.start_war(&content, &id(attacker), &id(defender), WarGoal::Reparations);
+            let war = world.st().wars.last().unwrap().id;
+            let sign = if who == attacker { 1 } else { -1 };
+            for w in world.st_mut().wars.iter_mut().filter(|w| w.id == war) {
+                w.score = -20 * sign;
+                w.attacker_losses = 200_000;
+                w.defender_losses = 200_000;
+            }
+            world.countries.get_mut(&id(who)).unwrap().approval = approval;
+            world.nation_mut(&id(who)).exhaustion = tired;
+            let first = world.day.units();
+            for day in 0..60 {
+                world.day = CampaignDay::new(first + day);
+                world.ai_negotiate(&content, &id(who), war);
+            }
+            let end = (world.st().concluded.iter())
+                .find(|c| c.attacker == id(attacker) && c.defender == id(defender));
+            let winner = end.and_then(|c| c.winner.clone());
+            (winner, end.is_some_and(|c| c.outcome.contains("Surrender")))
+        };
+        for (attacker, defender) in [("PAK", "IRN"), ("CHN", "JPN"), ("IND", "PAK")] {
+            let why = format!("{attacker} against {defender}");
+            // It pays for a way out or gives in, but the war ends.
+            let (winner, _) = talks(attacker, defender, attacker, 40, 60);
+            assert_eq!(winner, Some(id(defender)), "{why}");
+            // A government with its people behind it, or one still fresh, does not surrender.
+            assert!(!talks(attacker, defender, attacker, 65, 60).1, "{why}");
+            assert!(!talks(attacker, defender, attacker, 40, 20).1, "{why}");
+            // Nobody who was attacked surrenders by this rule.
+            assert!(!talks(attacker, defender, defender, 40, 60).1, "{why}");
+        }
     }
 
     /// One seed saw Iran attacked nine times in 25 years, by seven different powers.

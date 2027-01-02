@@ -708,6 +708,10 @@ impl World {
                     return;
                 };
                 let from_attacker = w.attacker == p.from;
+                if terms == PeaceTerms::Concede {
+                    self.surrender(content, war, &p.from, "Peace treaty");
+                    return;
+                }
                 let victory = match terms {
                     PeaceTerms::White => None,
                     PeaceTerms::Enforce => Some(from_attacker),
@@ -752,7 +756,7 @@ impl World {
                 false,
                 format!("You sue for peace and concede to {them}."),
             );
-            self.conclude_war(content, war, victory, "Surrender");
+            self.surrender(content, war, id, "Surrender");
         } else if other == self.player {
             let expires = CampaignDay::new(self.day.units() + PROPOSAL_DAYS);
             let state = self.st_mut();

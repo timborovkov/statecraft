@@ -204,15 +204,15 @@ pub fn a_saved_campaign_goes_on(content: &Content, w: &World) {
     assert_eq!(copy.hash(), original.hash());
 }
 
-/// Six years in three worlds. The bounds are what the years around 2000 make believable:
+/// Six years in six worlds. The bounds are what the years around 2000 make believable:
 /// between one and five wars between states in six years, most of them among neighbours.
+/// One world has none and the next has six, about two on average, so three are too few to tell.
 /// Nightly: about ten minutes a world.
 #[test]
 fn six_years_hold_a_few_wars_and_none_against_a_sheltered_state() {
     let content = Content::grand_strategy_world().unwrap();
     let wars: Vec<usize> = std::thread::scope(|scope| {
-        let runs: Vec<_> = [2000, 2001, 2002]
-            .into_iter()
+        let runs: Vec<_> = (2000..2006)
             .map(|seed| {
                 let content = &content;
                 scope.spawn(move || {
@@ -234,7 +234,7 @@ fn six_years_hold_a_few_wars_and_none_against_a_sheltered_state() {
         runs.into_iter().map(|r| r.join().unwrap()).collect()
     });
     let all: usize = wars.iter().sum();
-    assert!((3..=15).contains(&all), "wars by world: {wars:?}");
+    assert!((6..=30).contains(&all), "wars by world: {wars:?}");
 }
 
 #[test]

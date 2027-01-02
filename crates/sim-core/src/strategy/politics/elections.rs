@@ -1454,6 +1454,13 @@ impl World {
     pub fn confidence_odds(&self, id: &CountryId) -> i32 {
         total(&self.confidence_reasons(id)).clamp(3, 97)
     }
+    /// The same chance once the chamber thinks so much less of the government.
+    pub(super) fn confidence_after(&self, id: &CountryId, fall: i32) -> i32 {
+        let now = self.countries[id].legislative_support;
+        let mood = |support: i32| (support - 50) / 2;
+        let change = mood((now - fall).max(0)) - mood(now);
+        (total(&self.confidence_reasons(id)) + change).clamp(3, 97)
+    }
     /// Three bad months in the chamber lead to a vote of confidence, not straight to the polls.
     fn confidence_crisis(&mut self, id: &CountryId) {
         if self.countries[id].confidence_crises < 3

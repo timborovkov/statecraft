@@ -112,7 +112,15 @@ pub(in super::super) fn table(
         },
     )
     .on_hover_ui(|ui| acceptance_ui(ui, &answer));
-    prime_order_button(
+    let lost = draft.1.iter().any(|d| *d != Demand::Prisoners)
+        && world.settlement_loser(content, war, me, &draft.0, &draft.1) == Some(me);
+    if lost {
+        note(ui, "Signed like this, you have lost the war:");
+        for text in world.defeat_lines(war, me) {
+            note(ui, text);
+        }
+    }
+    outcome = prime_order_button(
         ui,
         content,
         world,
@@ -124,8 +132,37 @@ pub(in super::super) fn table(
         "Send these terms",
         "signature",
     )
-    .or(outcome)
-    .or_else(|| separate(ui, content, world, war))
+    .or(outcome);
+    ui.add_space(6.0);
+    theme::section(ui, "If you give up today");
+    let give = StrategyAction::SeekPeace {
+        war: war.id,
+        terms: PeaceTerms::Concede,
+    };
+    if let Ok(quote) = world.strategy_quote(content, me, &give) {
+        for text in &quote.lines {
+            note(ui, text);
+        }
+    }
+    give_up(ui, content, world, war)
+        .or(outcome)
+        .or_else(|| separate(ui, content, world, war))
+}
+/// Concede defeat: what it costs is on the screen before it can be confirmed.
+pub(in super::super) fn give_up(
+    ui: &mut Ui,
+    content: &Content,
+    world: &World,
+    war: &War,
+) -> Option<Outcome> {
+    let action = StrategyAction::SeekPeace {
+        war: war.id,
+        terms: PeaceTerms::Concede,
+    };
+    let quote = world.strategy_quote(content, &world.player, &action);
+    let lines = quote.as_ref().map_or(vec![], |q| q.lines.clone());
+    let cost = format!("This is what defeat costs:\n{}", lines.join("\n"));
+    super::super::confirm(ui, action, "Concede defeat", "flag", &cost, &quote)
 }
 /// What the war so far is worth, against what is asked for.
 fn budget(ui: &mut Ui, content: &Content, world: &World, war: &War, draft: &Draft) {
