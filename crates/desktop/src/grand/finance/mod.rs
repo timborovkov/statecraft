@@ -106,16 +106,8 @@ impl Finance {
     pub fn show(&mut self, ui: &mut Ui, content: &Content, world: &World) -> Option<Outcome> {
         let me = &world.player;
         world.public_finance(me)?;
-        let mut outcome = None;
-        if ui
-            .horizontal(|ui| material::text_button(ui, true, "Back to the treasury", 12.5))
-            .inner
-            .clicked()
-        {
-            outcome = Some(Outcome::Open(crate::Tab::Treasury));
-        }
         standing(ui, content, world, me);
-        outcome = self.trouble(ui, content, world).or(outcome);
+        let outcome = self.trouble(ui, content, world);
         tabs(
             ui,
             &mut self.page,
@@ -142,11 +134,11 @@ impl Finance {
 
 // ---- Shared pieces -----------------------------------------------------------
 
-/// The treasury's way in: rating, rate and one button. True when clicked.
-pub fn doorway(ui: &mut Ui, world: &World) -> bool {
+/// Rating and savings in short, for the treasury.
+pub fn chips(ui: &mut Ui, world: &World) {
     let me = &world.player;
     let Some(p) = world.public_finance(me) else {
-        return false;
+        return;
     };
     ui.horizontal_wrapped(|ui| {
         chip(
@@ -163,10 +155,7 @@ pub fn doorway(ui: &mut Ui, world: &World) -> bool {
                 theme::INFO,
             );
         }
-        ui.button("Bonds, rating, currency, prices and savings")
-            .clicked()
-    })
-    .inner
+    });
 }
 /// Colour of a grade, from blood red through amber to green.
 pub(crate) fn grade_color(grade: i32) -> Color32 {

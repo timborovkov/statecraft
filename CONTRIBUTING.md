@@ -80,6 +80,18 @@ Every area follows the same structure: the situation in the campaign selects, a 
 
 `scripts/country_check.py` fails when code outside the catalogues names a country. `scripts/known_countries.txt` lists the older places that still do; it may only get shorter.
 
+## Nothing is left behind
+
+Most of what had to be cut from this repository was once useful: worlds kept so that old saves would open, the scripts that built them, and functions whose last caller was gone. To keep that from coming back:
+
+- **Replacing includes removing.** The pull request that brings the new version takes out the old one, with its data, scripts, tests, settings and documentation. "Later" does not happen.
+- **Old saves are no reason by themselves.** Keep an earlier world, rule set or save format only when the owner asks for it, and say in the code until when.
+- **Extend what is there.** Look for a function, table or screen that already does the work before adding another. Nothing is built ahead for a feature that does not exist yet.
+- **New rules are tested on the world people play**, not in a new world made for the test.
+- **Warnings about unused code are answered by removing the code**, never with `allow(dead_code)`.
+
+`scripts/unused_check.py` fails when no program reads a file in `data/`, when nothing uses or explains a script, when nothing else names a public item, when a warning about unused code is silenced, and when the number of worlds in `data/` changes without its limit, which may only go down. It compares names, so it does not notice code that only tests reach, or two things that do the same work. Look for those in the review.
+
 ## Native launch check
 
 After the release build, run `python3 scripts/check_native_launch.py`. On Linux use a display or `xvfb-run -a -s "-screen 0 1600x1000x24" python3 scripts/check_native_launch.py` with Mesa/Vulkan and the X11 keyboard runtime (`libxkbcommon-x11-0` on Debian/Ubuntu) installed. The launcher uses an isolated temporary working directory, requires a nonuniform screenshot read back from the actual wgpu viewport and waits for a clean process exit. It refuses missing reports, failed exits, hangs and unexpected files. `--report NEWFILE.json` retains the platform, backend, adapter, dimensions and executable hash without overwriting existing evidence.

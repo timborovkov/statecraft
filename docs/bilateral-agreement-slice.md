@@ -1,6 +1,8 @@
 # First bilateral agreement slice
 
-11 November 2026. **Implemented and locally validated; diplomacy requirements remain partial.** This is the first bounded slice of the [war and diplomacy plan](war-and-diplomacy-design.md), rather than a replacement for its remaining requirements. Use a fictional three-country fixture before historical authoring. It demonstrates agreement lifecycle and institutions; declarations, proxy intervention, armed forces and military enforcement remain unimplemented and P23-09 cannot be completed by this slice.
+**The separate world that showed this design is no longer in the game.** Treaties are part of the grand-strategy campaign: see [Treaties](statecraft.md#treaties). The design stays here for its rules on revisions, ratification and notice, which those treaties do not have yet.
+
+11 November 2026. This is the first bounded slice of the [war and diplomacy plan](war-and-diplomacy-design.md), rather than a replacement for its remaining requirements. Use a fictional three-country fixture before historical authoring. It demonstrates agreement lifecycle and institutions; declarations, proxy intervention, armed forces and military enforcement remain unimplemented and P23-09 cannot be completed by this slice.
 
 ## Version and state
 

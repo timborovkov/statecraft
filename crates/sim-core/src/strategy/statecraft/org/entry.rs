@@ -329,7 +329,11 @@ impl World {
         let until = CampaignDay::new(day.units() + o.notice_days);
         let title = o.name.clone();
         if let Some(m) = o.member_mut(code) {
-            m.standing = OrgStanding::Leaving { until, talks: 0 };
+            m.standing = OrgStanding::Leaving {
+                until,
+                talks: 0,
+                suspended: m.suspended(),
+            };
         }
         nudge(&mut o.cohesion, -4, 0, 100);
         let who = target_name(content, code);

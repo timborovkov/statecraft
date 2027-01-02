@@ -105,3 +105,72 @@ fn interrupted_backup_is_visible_and_can_be_archived_by_explicit_recovery() {
     persistence::save(&path, &w, &c).unwrap();
     std::fs::remove_dir_all(dir).unwrap();
 }
+/// Two worlds that this version has, in one folder: each snapshot keeps its own.
+#[test]
+fn a_backup_from_another_world_is_restored_with_that_world() {
+    let dir = directory("two-worlds");
+    let path = dir.join("campaign.json");
+    let current = Content::grand_strategy_world().unwrap();
+    let w = World::new(&current, CountryId("KEN".into()), 42).unwrap();
+    let earlier = Content::grand_strategy_bundled().unwrap();
+    let mut pending = World::new(&earlier, CountryId("BRA".into()), 17).unwrap();
+    pending
+        .issue(
+            &earlier,
+            Action::Enact {
+                policy: "income_tax".into(),
+                value: pending.player_country().tax + 1,
+            },
+        )
+        .unwrap();
+    pending.advance(&earlier, DaySpan::new(3)).unwrap();
+    persistence::save(&path, &w, &current).unwrap();
+    let primary = std::fs::read(&path).unwrap();
+    let backup = path.with_extension("json.bak");
+    let original = persistence::encode(&pending, &earlier).unwrap();
+    std::fs::write(&backup, &original).unwrap();
+    let candidates = persistence::recovery_candidates_bundled(&path);
+    assert!(candidates.iter().all(|entry| entry.error.is_none()));
+    let (resolved, mut restored) = persistence::restore_bundled(&path, &backup).unwrap();
+    assert_eq!(resolved.hash(), earlier.hash());
+    assert_eq!(restored.hash(), pending.hash());
+    assert_eq!(std::fs::read(&backup).unwrap(), original);
+    assert_eq!(
+        std::fs::read(dir.join("campaign.json.before-recovery-1")).unwrap(),
+        primary
+    );
+    restored.advance(&resolved, DaySpan::new(5)).unwrap();
+    pending.advance(&earlier, DaySpan::new(5)).unwrap();
+    assert_eq!(restored.hash(), pending.hash());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+/// Saves of worlds that are gone say so in plain words and stay as they were.
+#[test]
+fn a_save_of_a_world_that_is_gone_is_refused_and_left_alone() {
+    let dir = directory("gone");
+    let path = dir.join("campaign.json");
+    let mut gone = Content::bundled().unwrap();
+    gone.id = "initial-2000-elections-v8".into();
+    let w = World::new(&gone, CountryId("BRA".into()), 17).unwrap();
+    persistence::save(&path, &w, &gone).unwrap();
+    let original = std::fs::read(&path).unwrap();
+    let error = persistence::load_bundled(&path).unwrap_err();
+    assert!(error.contains("another version of the game"), "{error}");
+    assert!(error.contains("The file is unchanged"), "{error}");
+    let candidates = persistence::recovery_candidates_bundled(&path);
+    assert!(candidates.iter().all(|entry| entry.error.is_some()));
+    assert!(persistence::restore_bundled(&path, &path).is_err());
+    assert_eq!(std::fs::read(&path).unwrap(), original);
+    // Whoever still has the pack can open it.
+    assert_eq!(persistence::load(&path, &gone).unwrap().hash(), w.hash());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+/// A header that names an older format does not get a newer world past the checks.
+#[test]
+fn a_save_with_a_falsely_old_header_is_refused() {
+    let (c, w) = setup();
+    let bytes = persistence::encode(&w, &c).unwrap();
+    let mut header: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    header["schema"] = (persistence::snapshot_schema(&w) - 1).into();
+    assert!(persistence::decode(&serde_json::to_vec(&header).unwrap(), &c).is_err());
+}

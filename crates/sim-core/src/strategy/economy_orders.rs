@@ -346,10 +346,19 @@ impl World {
                         return Err("A command economy has no private owners.".into());
                     }
                     let price = worth * b.state / 1000;
-                    if price > land.pool.max(0) / 2 {
+                    if price < ECO_MILLION {
+                        return Err("It is worth too little to find a buyer.".into());
+                    }
+                    // Their purse follows at the end of the week; until then the book knows
+                    // what they have spent.
+                    let spent = e.books.get(&actor.0).map_or(0, |b| b.sold);
+                    let free = (land.pool.max(0) / 2 - spent)
+                        .min(self.countries[actor].accounts.firms.0 * ECO_MILLION)
+                        .max(0);
+                    if price > free {
                         return Err(format!(
-                            "Investors have {} to spend and it is worth {}.",
-                            eco_money(land.pool.max(0) / 2),
+                            "Investors have {} left to spend this week and it is worth {}.",
+                            eco_money(free),
                             eco_money(price)
                         ));
                     }
@@ -527,7 +536,11 @@ impl World {
                 let paid = self.pay(id, Account::Firms, Account::Treasury, price, why);
                 let c = self.countries.get_mut(id).expect("country");
                 c.budget.revenue.0 += paid;
-                self.st_mut().economy.set_state_share(place, at, 0);
+                let e = &mut self.st_mut().economy;
+                if let Some(book) = e.books.get_mut(&id.0) {
+                    book.sold += paid * ECO_MILLION;
+                }
+                e.set_state_share(place, at, 0);
                 format!("Investors have bought {}", name(at))
             }
             EcoOrder::Works { percent } => {

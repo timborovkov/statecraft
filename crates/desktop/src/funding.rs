@@ -66,18 +66,24 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
         theme::PARCHMENT,
     );
     let mean = |numerator: f64| numerator / f64::from(INTEREST_DENOMINATOR);
+    // The colour follows the figure on the screen, which may count more than the plain balance.
+    let (balance, falling) = outlook.interest_accrual.as_ref().map_or_else(
+        || {
+            (
+                signed_money(outlook.daily_balance.0),
+                outlook.daily_balance.0 < 0,
+            )
+        },
+        |i| {
+            let daily = i.national_daily_numerator;
+            (theme::flow((mean(daily as f64) * 1e6) as i64), daily < 0)
+        },
+    );
     entry(
         ui,
         "Average daily balance",
-        outlook.interest_accrual.as_ref().map_or_else(
-            || signed_money(outlook.daily_balance.0),
-            |i| format!("{:+.4}M", mean(i.national_daily_numerator as f64)),
-        ),
-        if outlook.daily_balance.0 < 0 {
-            theme::BAD
-        } else {
-            theme::GOOD
-        },
+        balance,
+        if falling { theme::BAD } else { theme::GOOD },
     );
     if let Some(interest) = &outlook.interest_accrual {
         entry(
@@ -154,7 +160,7 @@ pub fn show(ui: &mut Ui, content: &Content, world: &World, amount: i64, chart: &
     if let Some(loan) = outlook.loan {
         let rate = outlook.interest_accrual.as_ref().map_or_else(
             || exact(outlook.additional_daily_interest.0),
-            |i| format!("{:.4}M", mean(i.additional_daily_numerator as f64)),
+            |i| theme::cash((mean(i.additional_daily_numerator as f64) * 1e6) as i64),
         );
         ui.line(format!(
             "{} {} on {}, costing {rate} a day in interest.",

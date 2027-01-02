@@ -249,9 +249,14 @@ fn play(
     );
     Ok(())
 }
+/// Rich and poor, large and small, elected and not.
+const COUNTRIES: [&str; 3] = ["KEN", "BRA", "FJI"];
+const USAGE: &str = "Usage: recovery [--content FILE] [--country CODE]... [--contested-transition]";
+
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let mut content_path = None;
+    let mut countries: Vec<&str> = vec![];
     let mut contested_transition = false;
     let mut arguments = args.iter();
     while let Some(argument) = arguments.next() {
@@ -259,19 +264,27 @@ fn run() -> Result<(), String> {
             "--content" if content_path.is_none() => {
                 content_path = Some(arguments.next().ok_or("Missing content path")?);
             }
+            "--country" => countries.push(arguments.next().ok_or("Missing country code")?),
             "--contested-transition" if !contested_transition => {
                 contested_transition = true;
             }
-            _ => return Err("Usage: recovery [--content FILE] [--contested-transition]".into()),
+            _ => return Err(USAGE.into()),
         }
     }
     let content = if let Some(path) = content_path {
         Content::from_json(&std::fs::read_to_string(path).map_err(|error| error.to_string())?)?
     } else {
-        Content::recommended_bundled()?
+        Content::grand_strategy_world()?
     };
-    for definition in &content.countries {
-        let country = definition.id.0.as_str();
+    if countries.is_empty() {
+        let all = content.countries.iter().map(|c| c.id.0.as_str());
+        countries = if content.strategy.is_some() {
+            COUNTRIES.to_vec()
+        } else {
+            all.collect()
+        };
+    }
+    for country in countries {
         play(&content, country, 17, contested_transition)?;
     }
     Ok(())

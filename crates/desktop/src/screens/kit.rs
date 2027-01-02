@@ -21,16 +21,9 @@ fn group_digits(digits: &str) -> String {
     }
     out
 }
-/// Exact money in full and in dollars: 83276 (m) -> "83,276M", or "US$83,276M" where other
-/// sums are in the player's money.
+/// Money with more digits, for tooltips: 83276 (m) -> "83,276M" or "€82,140M".
 pub fn exact(millions: impl Into<i128>) -> String {
-    let millions = millions.into();
-    format!(
-        "{}{}{}M",
-        if millions < 0 { "-" } else { "" },
-        crate::sums::mark(),
-        group_digits(&millions.unsigned_abs().to_string())
-    )
+    crate::sums::exact(i64::try_from(millions.into()).unwrap_or(i64::MAX))
 }
 /// Exact count with thousands separators.
 pub fn count(value: impl Into<i128>) -> String {
@@ -122,7 +115,7 @@ pub fn tidy(text: impl Into<String>) -> String {
 pub trait Prose {
     /// Ordinary sentence with readable figures.
     fn line(&mut self, text: impl Into<String>) -> Response;
-    /// Footnote: one muted line, clipped until the player opens it.
+    /// Footnote: small, muted and always whole.
     fn fine(&mut self, text: impl Into<String>) -> Response;
     /// Emphasised lead-in.
     fn lead(&mut self, text: impl Into<String>) -> Response;
@@ -140,26 +133,13 @@ impl Prose for Ui {
     }
     fn fine(&mut self, text: impl Into<String>) -> Response {
         let text = tidy(text);
-        let id = self.scope_id().with(("footnote", &text));
-        let mut open = self.data(|d| d.get_temp::<bool>(id).unwrap_or(false));
-        let response = self
-            .horizontal_top(|ui| {
-                ui.spacing_mut().item_spacing.x = 5.0;
-                ui.label(theme::icon_text("info", 13.0, BRASS_DIM));
-                let label = egui::Label::new(
-                    RichText::new(&text)
-                        .font(theme::body(12.5))
-                        .color(theme::MUTED),
-                )
-                .sense(Sense::click());
-                ui.add(if open { label.wrap() } else { label.truncate() })
-            })
-            .inner;
-        if response.clicked() {
-            open = !open;
-            self.data_mut(|d| d.insert_temp(id, open));
-        }
-        response.on_hover_cursor(egui::CursorIcon::PointingHand)
+        self.horizontal_top(|ui| {
+            ui.spacing_mut().item_spacing.x = 5.0;
+            ui.label(theme::icon_text("info", 13.0, BRASS_DIM));
+            let small = RichText::new(text).font(theme::body(12.5));
+            ui.add(egui::Label::new(small.color(theme::MUTED)).wrap())
+        })
+        .inner
     }
 }
 
@@ -177,7 +157,8 @@ pub fn clipped(
     job.wrap = egui::text::TextWrapping::truncate_at_width(width.max(8.0));
     let galley = ui.painter().layout_job(job);
     let rect = align.anchor_size(at, galley.size());
-    ui.painter().galley(rect.min, galley, color);
+    ui.painter().galley(rect.min, galley.clone(), color);
+    crate::cut::reveal(ui.painter(), rect, &galley, text);
     rect
 }
 
@@ -1310,8 +1291,10 @@ pub fn decision_rules(rules: &GovernmentDefinition) -> String {
         )
     }
 }
-/// Reports quote decision rules in shorthand. Put them in words.
+/// Reports quote decision rules in shorthand. Put them in words, and sums in the player's
+/// money.
 pub fn plain_rules(text: &str) -> String {
+    let text = &theme::told(text);
     let shorthand = |route: &DecisionRoute| {
         let rules = GovernmentDefinition {
             route: route.clone(),
@@ -1444,42 +1427,18 @@ mod tests {
         }
     }
     #[test]
-    fn a_footnote_opens_in_place_and_keeps_its_full_text() {
-        let ctx = egui::Context::default();
-        theme::install(&ctx);
+    fn a_footnote_is_never_cut() {
+        let ctx = themed_context();
         let long = "An honest caveat that is far too long for one line. ".repeat(8);
-        let run = |events: Vec<egui::Event>| {
-            let mut rect = Rect::NOTHING;
-            let _ = crate::testing::frame(
-                &ctx,
-                egui::RawInput {
-                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(420.0, 400.0))),
-                    events,
-                    ..Default::default()
-                },
-                |ui| {
-                    egui::CentralPanel::default().show(ui, |ui| {
-                        rect = ui.fine(long.clone()).rect;
-                    });
-                },
-            );
-            rect
+        let mut rect = Rect::NOTHING;
+        let input = egui::RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(420.0, 400.0))),
+            ..Default::default()
         };
-        run(vec![]);
-        let closed = run(vec![]);
-        assert!(closed.height() < 24.0);
-        for pressed in [true, false] {
-            run(vec![
-                egui::Event::PointerMoved(closed.center()),
-                egui::Event::PointerButton {
-                    pos: closed.center(),
-                    button: egui::PointerButton::Primary,
-                    pressed,
-                    modifiers: egui::Modifiers::NONE,
-                },
-            ]);
-        }
-        assert!(run(vec![]).height() > 50.0);
+        let _ = crate::testing::frame(&ctx, input, |ui| {
+            egui::CentralPanel::default().show(ui, |ui| rect = ui.fine(long.clone()).rect);
+        });
+        assert!(rect.height() > 50.0 && rect.right() <= 420.0, "{rect:?}");
     }
 }
 

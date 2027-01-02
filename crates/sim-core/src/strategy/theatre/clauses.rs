@@ -78,8 +78,28 @@ impl World {
     pub(crate) fn tear_up_peace(&mut self, a: &CountryId, b: &CountryId) {
         let theatre = self.th_mut();
         let pair = |x: &CountryId, y: &CountryId| (x == a && y == b) || (x == b && y == a);
+        let disarmed: Vec<CountryId> = theatre
+            .clauses
+            .iter()
+            .filter(|c| c.kind == ClauseKind::Disarmament && pair(&c.holder, &c.bound))
+            .map(|c| c.bound.clone())
+            .collect();
         theatre.clauses.retain(|c| !pair(&c.holder, &c.bound));
         theatre.frozen.retain(|f| !pair(&f.a, &f.b));
+        for id in disarmed {
+            self.review_disarmament(&id);
+        }
+    }
+    /// A country stays disarmed only as long as a peace still orders it.
+    fn review_disarmament(&mut self, id: &CountryId) {
+        let until = self
+            .th()
+            .clauses
+            .iter()
+            .filter(|c| c.kind == ClauseKind::Disarmament && &c.bound == id)
+            .map(|c| c.until)
+            .max();
+        self.nation_mut(id).disarmed_until = until;
     }
     /// Payments fall due every thirtieth day.
     pub(super) fn settle_clauses(&mut self, content: &Content) {
@@ -153,7 +173,7 @@ impl World {
         let (us, them) = (name(content, &c.bound), name(content, &c.holder));
         let title = self.clause_name(content, &c);
         if c.kind == ClauseKind::Disarmament {
-            self.nation_mut(&c.bound).disarmed_until = None;
+            self.review_disarmament(&c.bound);
         }
         self.add_ground(
             content,

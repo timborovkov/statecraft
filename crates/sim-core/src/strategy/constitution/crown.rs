@@ -118,9 +118,6 @@ impl World {
     pub(in crate::strategy) fn year(&self) -> i32 {
         2000 + (self.day.units() * 100 / 36_525) as i32
     }
-    pub fn monarch_age(&self, id: &CountryId) -> Option<i32> {
-        self.crown(id).map(|c| self.year() - c.born)
-    }
     pub fn heir_age(&self, heir: &Heir) -> i32 {
         self.year() - heir.born
     }

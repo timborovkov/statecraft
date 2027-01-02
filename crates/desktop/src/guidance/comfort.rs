@@ -248,7 +248,7 @@ fn peek(path: &Path) -> Option<(String, CampaignDay)> {
         world: Inside,
     }
     // Loading checks the file properly; this only labels it.
-    if std::fs::metadata(path).ok()?.len() > 32 * 1024 * 1024 {
+    if std::fs::metadata(path).ok()?.len() > 128 * 1024 * 1024 {
         return None;
     }
     let bytes = std::fs::read(path).ok()?;
