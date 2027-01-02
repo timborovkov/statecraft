@@ -17,8 +17,8 @@ mod commitments;
 mod console;
 mod constitutions;
 mod consumption;
+mod cut;
 mod demographics;
-mod diplomacy;
 mod elections;
 mod executive_identity;
 mod financing;
@@ -50,8 +50,6 @@ mod openings;
 mod party_preferences;
 mod pause_menu;
 mod player_files;
-mod private_investment;
-mod private_payroll;
 mod production;
 mod reference_atlas;
 mod reserves;
@@ -132,7 +130,6 @@ struct GameApp {
     cash_management: cash_management::Panel,
     funding_chart: charts::Chart,
     constitution_panel: constitutions::Panel,
-    diplomacy_panel: diplomacy::Panel,
     commitment_panel: commitments::Panel,
     undertaking_panel: undertakings::Panel,
     fiscal_panel: fiscal_plans::Panel,
@@ -186,11 +183,7 @@ impl GameApp {
     ) -> Self {
         theme::install(ctx);
         let selected = content.countries[0].id.clone();
-        let target_date = date(sim_core::CampaignDay::new(
-            ((content.start_day().expect("validated bookmark")).units() + 30).min(MAX_DAY),
-        ));
         ctx.set_zoom_factor(preferences.active.ui_scale);
-        let save_path = new_game::default_save_path(&content);
         Self {
             content: content.into(),
             world: None,
@@ -205,12 +198,12 @@ impl GameApp {
             status: String::new(),
             speed: 0,
             last_tick: Instant::now(),
-            save_path,
+            // Every campaign gets a file of its own when it begins or is loaded.
+            save_path: String::new(),
             money: 1000,
             cash_management: cash_management::Panel::default(),
             funding_chart: charts::Chart::default(),
             constitution_panel: constitutions::Panel::default(),
-            diplomacy_panel: diplomacy::Panel::default(),
             commitment_panel: commitments::Panel::default(),
             undertaking_panel: undertakings::Panel::default(),
             fiscal_panel: fiscal_plans::Panel::default(),
@@ -223,7 +216,7 @@ impl GameApp {
             analysis: analysis::Analysis::default(),
             pending: None,
             autosave: None,
-            target_date,
+            target_date: String::new(),
             preferences,
             developer_mode: false,
             inspector: inspector::Inspector::default(),
@@ -309,7 +302,6 @@ impl GameApp {
         self.legislation_panel = legislation::Panel::default();
         self.social_panel = social_memberships::Panel::default();
         self.walkthrough = walkthrough::Panel::default();
-        self.diplomacy_panel = diplomacy::Panel::default();
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
     }
@@ -484,27 +476,14 @@ impl GameApp {
                 self.content = content;
                 self.refresh_policy_selection();
                 self.selected = w.player.clone();
-                self.target_date = date(sim_core::CampaignDay::new(
-                    (w.day.units() + 30).min(MAX_DAY),
-                ));
                 self.guidance.comfort.keep(&w);
                 self.world = Some(w);
+                self.leave_autosave();
                 self.open_desk();
                 if self.content.strategy.is_some() {
                     self.shell.focus = Some(self.selected.0.clone());
                 }
-                self.status = match self.content.rules {
-                    2 => "Classic fixed-price campaign loaded. Simulation paused.",
-                    3 => "Relative-price campaign loaded. Simulation paused.",
-                    4 => "Institutional-financing campaign loaded. Simulation paused.",
-                    5 => "Constitutional-transition campaign loaded. Simulation paused.",
-                    6 => "Policy-lifecycle campaign loaded. Simulation paused.",
-                    7 => "Ministerial-appointment campaign loaded. Simulation paused.",
-                    8 => "Electoral-authority campaign loaded. Simulation paused.",
-                    9 => "Subnational-mandate campaign loaded. Simulation paused.",
-                    _ => "Campaign loaded. Simulation paused.",
-                }
-                .into();
+                self.status = "Campaign loaded. Simulation paused.".into();
                 self.recovery.clear();
             }
             Err(e) => {
@@ -512,6 +491,19 @@ impl GameApp {
                 self.status = e;
                 self.inspect_recovery();
             }
+        }
+    }
+    /// Saves go beside a loaded autosave and not into it: old autosaves are cleared.
+    fn leave_autosave(&mut self) {
+        let loaded = std::path::Path::new(&self.save_path);
+        let name = loaded.file_name().unwrap_or_default().to_string_lossy();
+        if let Some(world) = &self.world
+            && name.starts_with("autosave-")
+        {
+            let own = player_files::campaign_file(world, |path| {
+                path.exists() && !player_files::holds_campaign(path, world)
+            });
+            self.save_path = own.display().to_string();
         }
     }
     fn inspect_recovery(&mut self) {
@@ -570,11 +562,9 @@ impl GameApp {
             None
         };
         self.seed = new_game::fresh_seed();
+        self.shell.find.clear();
         self.scenario = world.scenario;
         self.selected = world.player.clone();
-        self.target_date = date(sim_core::CampaignDay::new(
-            (world.day.units() + 30).min(MAX_DAY),
-        ));
         self.content = setup.content.clone().into();
         self.world = Some(world);
         self.navigation = navigation::History::default();
@@ -582,7 +572,12 @@ impl GameApp {
         // The opening card offers the tour anew; the guide can still take it up again.
         self.guidance.saved.running = false;
         self.audio.campaign_opened();
-        self.save_path = setup.save_path.clone();
+        self.save_path = match (setup.save_path.trim(), &self.world) {
+            ("", Some(world)) => player_files::campaign_file(world, std::path::Path::exists)
+                .display()
+                .to_string(),
+            (chosen, _) => chosen.to_owned(),
+        };
         self.tab = Tab::Overview;
         self.speed = 0;
         self.last_tick = Instant::now();
@@ -613,7 +608,6 @@ impl GameApp {
         self.inspector = inspector::Inspector::default();
         self.help = help::Help::default();
         self.walkthrough = walkthrough::Panel::default();
-        self.diplomacy_panel = diplomacy::Panel::default();
         self.cash_management = cash_management::Panel::default();
         self.event_browser = chronicle::Panel::default();
         self.shell.ranking_key = None;
@@ -863,7 +857,8 @@ impl GameApp {
             self.save();
         }
         if settings::shortcut(ctx, self.preferences.active.load, keyboard_owned) {
-            self.request_load(self.save_path.clone().into());
+            let newest = (self.world.is_none().then(menu::newest_save)).flatten();
+            self.request_load(newest.map_or_else(|| self.save_path.clone().into(), |s| s.path));
         }
         if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::F1)) {
             self.pause();
@@ -998,10 +993,8 @@ impl GameApp {
                         self.content = content;
                         self.refresh_policy_selection();
                         self.selected = world.player.clone();
-                        self.target_date = date(sim_core::CampaignDay::new(
-                            (world.day.units() + 30).min(MAX_DAY),
-                        ));
                         self.world = Some(world);
+                        self.leave_autosave();
                         self.open_desk();
                         self.recovery.clear();
                         self.status =
@@ -1097,16 +1090,18 @@ const SMALLEST_WINDOW: Vec2 = Vec2::new(960.0, 600.0);
 fn crowds(monitor: Vec2) -> bool {
     monitor.x < WINDOW.x + 40.0 || monitor.y < WINDOW.y + 100.0
 }
-fn persistent_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui)) {
+/// `content` learns whether the menu has just opened.
+fn persistent_menu(ui: &mut egui::Ui, label: &str, content: impl FnOnce(&mut egui::Ui, bool)) {
     let response = ui.button(label);
     // Opening a menu must not leave its trigger owning Enter while an editor
     // inside the popup claims and confirms input in the same following frame.
-    if response.clicked() {
+    let opened = response.clicked();
+    if opened {
         response.surrender_focus();
     }
     egui::Popup::from_toggle_button_response(&response)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(content);
+        .show(|ui| content(ui, opened));
 }
 fn main() -> eframe::Result {
     let mut args = std::env::args().skip(1);
@@ -1243,136 +1238,132 @@ mod interface_tests {
     use super::*;
     #[test]
     fn treasury_prioritizes_usable_cash_and_borrowing_without_exposing_foreign_accounts() {
-        for content in [
-            Content::recommended_bundled().unwrap(),
-            Content::private_payroll_bundled().unwrap(),
-        ] {
-            let mut world = World::new_scenario(
+        let content = Content::recommended_bundled().unwrap();
+        let mut world = World::new_scenario(
+            &content,
+            CountryId("CHN".into()),
+            17,
+            Scenario::FiscalSupplyCrisis,
+        )
+        .unwrap();
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        world
+            .issue(
                 &content,
-                CountryId("CHN".into()),
-                17,
-                Scenario::FiscalSupplyCrisis,
+                Action::Enact {
+                    policy: "energy".into(),
+                    value: 1,
+                },
             )
             .unwrap();
-            world.advance(&content, DaySpan::new(1)).unwrap();
-            world
-                .issue(
-                    &content,
-                    Action::Enact {
-                        policy: "energy".into(),
-                        value: 1,
-                    },
-                )
-                .unwrap();
-            let before = persistence::encode(&world, &content).unwrap();
-            let available = world.player_country().available_cash().0;
-            assert!(available < world.player_country().accounts.treasury.0);
-            for scale in [1.0, 1.4] {
-                let ctx = egui::Context::default();
-                let mut app =
-                    GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
-                app.selected = world.player.clone();
-                app.world = Some(world.clone());
-                ctx.set_zoom_factor(scale);
-                let mut draw = |treasury: bool| {
-                    let mut labels = Vec::new();
-                    for _ in 0..3 {
-                        let output = crate::testing::frame(
-                            &ctx,
-                            egui::RawInput {
-                                screen_rect: Some(egui::Rect::from_min_size(
-                                    egui::Pos2::ZERO,
-                                    egui::vec2(1280.0 / scale, 800.0 / scale),
-                                )),
-                                ..Default::default()
-                            },
-                            |ui| {
-                                egui::CentralPanel::default().show(ui, |ui| {
-                                    egui::ScrollArea::vertical().show(ui, |ui| {
-                                        if treasury {
-                                            app.treasury(ui);
-                                        } else {
-                                            app.policies(ui);
-                                        }
-                                    });
+        let before = persistence::encode(&world, &content).unwrap();
+        let available = world.player_country().available_cash().0;
+        assert!(available < world.player_country().accounts.treasury.0);
+        for scale in [1.0, 1.4] {
+            let ctx = egui::Context::default();
+            let mut app =
+                GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+            app.selected = world.player.clone();
+            app.world = Some(world.clone());
+            ctx.set_zoom_factor(scale);
+            let mut draw = |treasury: bool| {
+                let mut labels = Vec::new();
+                for _ in 0..3 {
+                    let output = crate::testing::frame(
+                        &ctx,
+                        egui::RawInput {
+                            screen_rect: Some(egui::Rect::from_min_size(
+                                egui::Pos2::ZERO,
+                                egui::vec2(1280.0 / scale, 800.0 / scale),
+                            )),
+                            ..Default::default()
+                        },
+                        |ui| {
+                            egui::CentralPanel::default().show(ui, |ui| {
+                                egui::ScrollArea::vertical().show(ui, |ui| {
+                                    if treasury {
+                                        app.treasury(ui);
+                                    } else {
+                                        app.policies(ui);
+                                    }
                                 });
-                            },
-                        );
-                        labels = output
-                            .shapes
-                            .iter()
-                            .filter_map(|shape| match &shape.shape {
-                                egui::Shape::Text(text) if text.pos.y < 800.0 / scale => {
-                                    Some(text.galley.text().to_string())
-                                }
-                                _ => None,
-                            })
-                            .collect();
-                    }
-                    labels.join("\n")
-                };
-                let treasury = draw(true);
-                assert!(
-                    treasury.contains("Available national cash"),
-                    "{scale}: {treasury}"
-                );
-                assert!(
-                    treasury.contains(&theme::money(available)),
-                    "{scale}: {treasury}"
-                );
-                assert!(
-                    treasury.contains("Borrowing authority & debt"),
-                    "{scale}: {treasury}"
-                );
-                assert!(!treasury.contains("Business production costs & earnings"));
-                drop(draw);
-                app.policy = "agriculture".into();
-                app.value = 1;
-                // Tall enough to paint the whole page without scrolling.
-                let page = egui::RawInput {
-                    screen_rect: Some(egui::Rect::from_min_size(
-                        egui::Pos2::ZERO,
-                        egui::vec2(1280.0 / scale, 4000.0),
-                    )),
-                    ..Default::default()
-                };
-                let output = crate::testing::frame(&ctx, page, |ui| {
-                    egui::CentralPanel::default().show(ui, |ui| app.policies(ui));
-                });
-                let policy = output
-                    .shapes
-                    .iter()
-                    .filter_map(|shape| match &shape.shape {
-                        egui::Shape::Text(text) => Some(text.galley.text()),
-                        _ => None,
-                    })
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                assert!(policy.contains("Total commitment cost\n"), "{policy}");
-                assert!(policy.contains(&format!(
-                    "Available national cash\n{}",
-                    theme::money(available)
-                )));
-                app.selected = CountryId("USA".into());
-                let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
-                    egui::CentralPanel::default().show(ui, |ui| app.treasury(ui));
-                });
-                let foreign = output
-                    .shapes
-                    .iter()
-                    .filter_map(|shape| match &shape.shape {
-                        egui::Shape::Text(text) => Some(text.galley.text()),
-                        _ => None,
-                    })
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                assert!(!foreign.contains("Available national cash"));
-                assert!(!foreign.contains("Borrowing authority & debt"));
-                assert_eq!(
-                    persistence::encode(app.world.as_ref().unwrap(), &content).unwrap(),
-                    before
-                );
-            }
+                            });
+                        },
+                    );
+                    labels = output
+                        .shapes
+                        .iter()
+                        .filter_map(|shape| match &shape.shape {
+                            egui::Shape::Text(text) if text.pos.y < 800.0 / scale => {
+                                Some(text.galley.text().to_string())
+                            }
+                            _ => None,
+                        })
+                        .collect();
+                }
+                labels.join("\n")
+            };
+            let treasury = draw(true);
+            assert!(
+                treasury.contains("Available national cash"),
+                "{scale}: {treasury}"
+            );
+            assert!(
+                treasury.contains(&theme::money(available)),
+                "{scale}: {treasury}"
+            );
+            assert!(
+                treasury.contains("Borrowing authority & debt"),
+                "{scale}: {treasury}"
+            );
+            assert!(!treasury.contains("Business production costs & earnings"));
+            drop(draw);
+            app.policy = "agriculture".into();
+            app.value = 1;
+            // Tall enough to paint the whole page without scrolling.
+            let page = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1280.0 / scale, 4000.0),
+                )),
+                ..Default::default()
+            };
+            let output = crate::testing::frame(&ctx, page, |ui| {
+                egui::CentralPanel::default().show(ui, |ui| app.policies(ui));
+            });
+            let policy = output
+                .shapes
+                .iter()
+                .filter_map(|shape| match &shape.shape {
+                    egui::Shape::Text(text) => Some(text.galley.text()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(policy.contains("Total commitment cost\n"), "{policy}");
+            assert!(policy.contains(&format!(
+                "Available national cash\n{}",
+                theme::money(available)
+            )));
+            app.selected = CountryId("USA".into());
+            let output = crate::testing::frame(&ctx, egui::RawInput::default(), |ui| {
+                egui::CentralPanel::default().show(ui, |ui| app.treasury(ui));
+            });
+            let foreign = output
+                .shapes
+                .iter()
+                .filter_map(|shape| match &shape.shape {
+                    egui::Shape::Text(text) => Some(text.galley.text()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(!foreign.contains("Available national cash"));
+            assert!(!foreign.contains("Borrowing authority & debt"));
+            assert_eq!(
+                persistence::encode(app.world.as_ref().unwrap(), &content).unwrap(),
+                before
+            );
         }
     }
     #[test]
@@ -1464,7 +1455,8 @@ mod interface_tests {
             assert_eq!(world.hash(), 0xb1a34e0e7596b9a9);
             assert!(world.demographics.is_some());
             assert!(world.production.is_some());
-            assert_eq!(app.save_path, "saves/campaign-v39.json");
+            let own = format!("campaign-GBR-{:x}-v39.json", world.seed);
+            assert!(app.save_path.ends_with(&own), "{}", app.save_path);
             assert_eq!(app.speed, 0);
             assert!(app.pending.is_none());
         }
@@ -1551,6 +1543,11 @@ mod interface_tests {
                 "Campaign"
             };
             editor_shortcut_focus(ctx, app, scale, menu);
+            if menu == "Advance" {
+                // The menu opens with a date of its own.
+                app.target_date = label.into();
+                editor_shortcut_frame(ctx, app, scale, vec![]);
+            }
             output = editor_shortcut_frame(ctx, app, scale, vec![]);
         }
         let point = editor_shortcut_point(&output, label);
@@ -2453,24 +2450,24 @@ mod interface_tests {
 
     #[test]
     fn saving_before_a_new_campaign_archives_exact_active_state_outside_backup_rotation() {
-        let classic = Content::classic_bundled().unwrap();
-        let mut old = World::new(&classic, CountryId("GBR".into()), 17).unwrap();
+        let earlier = Content::bundled().unwrap();
+        let mut old = World::new(&earlier, CountryId("GBR".into()), 17).unwrap();
         old.issue(
-            &classic,
+            &earlier,
             Action::Enact {
                 policy: "energy".into(),
                 value: 1,
             },
         )
         .unwrap();
-        old.advance(&classic, sim_core::DaySpan::new(31)).unwrap();
+        old.advance(&earlier, sim_core::DaySpan::new(31)).unwrap();
         let expected_old = old.hash();
         let dir =
             std::env::temp_dir().join(format!("statecraft-new-campaign-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let active_path = dir.join("current.json");
         let ctx = egui::Context::default();
-        let mut app = GameApp::from_context(&ctx, classic, settings::Preferences::default());
+        let mut app = GameApp::from_context(&ctx, earlier, settings::Preferences::default());
         app.world = Some(old);
         app.save_path = active_path.display().to_string();
         app.bundled_catalog = true;
@@ -2518,6 +2515,81 @@ mod interface_tests {
         }
         assert_eq!(std::fs::read(&archive).unwrap(), archived_bytes);
         std::fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
+    fn every_campaign_keeps_its_own_save_file() {
+        let content = Content::bundled().unwrap();
+        let ctx = egui::Context::default();
+        let mut app =
+            GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+        // Another country, the same country with another seed, and the very same start again.
+        let first = 9_000_000_000 + u64::from(std::process::id());
+        let mut kept = vec![];
+        for (country, seed) in [("CUB", 0), ("CHN", 0), ("CHN", 1), ("CHN", 1)] {
+            app.selected = CountryId(country.into());
+            app.seed = first + seed;
+            app.begin_from_menu();
+            let world = app.world.as_mut().unwrap();
+            let days = 2 + kept.len() as u32;
+            world
+                .advance(&content, sim_core::DaySpan::new(days))
+                .unwrap();
+            let hash = world.hash();
+            app.save();
+            assert!(app.status.starts_with("Saved"), "{}", app.status);
+            kept.push((PathBuf::from(&app.save_path), hash));
+        }
+        for (path, hash) in &kept {
+            let stored = persistence::load(path, &content).unwrap();
+            assert_eq!(stored.hash(), *hash, "{} was overwritten", path.display());
+        }
+        for (path, _) in kept {
+            std::fs::remove_file(path).unwrap();
+        }
+        let _ = std::fs::remove_dir("saves");
+    }
+    #[test]
+    fn old_saves_and_autosaves_load_without_being_written_by_another_campaign() {
+        let content = Content::bundled().unwrap();
+        let folder = std::env::temp_dir().join(format!("statecraft-old-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let world = World::new(&content, CountryId("FRA".into()), 77).unwrap();
+        let ctx = egui::Context::default();
+        let mut app =
+            GameApp::from_context(&ctx, content.clone(), settings::Preferences::default());
+        // The one file all campaigns shared before stays listed and keeps its campaign.
+        let shared = folder.join("campaign-v43.json");
+        persistence::save(&shared, &world, &content).unwrap();
+        assert_eq!(menu::saves(&folder)[0].path, shared);
+        app.load_file(shared.clone());
+        assert_eq!(app.world.as_ref().unwrap().hash(), world.hash());
+        assert_eq!(app.save_path, shared.display().to_string());
+        app.seed = 78;
+        app.begin_from_menu();
+        assert_ne!(app.save_path, shared.display().to_string());
+        // Old autosaves are cleared, so a campaign loaded from one is saved elsewhere.
+        let auto = folder.join(persistence::autosave_path(&world).file_name().unwrap());
+        persistence::save(&auto, &world, &content).unwrap();
+        app.load_file(auto);
+        assert!(
+            app.save_path.contains("campaign-FRA-4d-v"),
+            "{}",
+            app.save_path
+        );
+        // The same campaign is known by its orders, not by its name.
+        assert!(player_files::holds_campaign(&shared, &world));
+        let other = World::new(&content, CountryId("FRA".into()), 78).unwrap();
+        assert!(!player_files::holds_campaign(&shared, &other));
+        let mut apart = [world.clone(), world.clone()];
+        for (rise, world) in [1, 2].into_iter().zip(&mut apart) {
+            let policy = "income_tax".into();
+            let value = world.player_country().tax + rise;
+            (world.issue(&content, Action::Enact { policy, value })).unwrap();
+        }
+        persistence::save(&shared, &apart[0], &content).unwrap();
+        assert!(player_files::holds_campaign(&shared, &world));
+        assert!(!player_files::holds_campaign(&shared, &apart[1]));
+        std::fs::remove_dir_all(folder).unwrap();
     }
     #[test]
     fn failed_save_and_invalid_new_setup_leave_the_active_campaign_unchanged() {
@@ -2736,21 +2808,18 @@ mod interface_tests {
         }
     }
     #[test]
-    fn bundled_loading_keeps_classic_rules_and_explicit_pack_selection_stays_pinned() {
+    fn a_save_opens_with_its_own_world_unless_a_world_was_given() {
         let current = Content::bundled().unwrap();
-        let classic = Content::classic_bundled().unwrap();
-        let mut old_world = World::new(&classic, CountryId("GBR".into()), 17).unwrap();
+        let earlier = Content::statistical_history_bundled().unwrap();
+        let mut old_world = World::new(&earlier, CountryId("GBR".into()), 17).unwrap();
         old_world
-            .advance(&classic, sim_core::DaySpan::new(31))
+            .advance(&earlier, sim_core::DaySpan::new(31))
             .unwrap();
-        let mut header: serde_json::Value =
-            serde_json::from_slice(&persistence::encode(&old_world, &classic).unwrap()).unwrap();
-        header["schema"] = 2.into();
-        let original = serde_json::to_vec_pretty(&header).unwrap();
+        let original = persistence::encode(&old_world, &earlier).unwrap();
         let dir =
-            std::env::temp_dir().join(format!("statecraft-ui-classic-{}", std::process::id()));
+            std::env::temp_dir().join(format!("statecraft-ui-earlier-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("classic.json");
+        let path = dir.join("earlier.json");
         std::fs::write(&path, &original).unwrap();
         let ctx = egui::Context::default();
         let new_world = World::new(&current, CountryId("GBR".into()), 17).unwrap();
@@ -2766,20 +2835,42 @@ mod interface_tests {
         assert_eq!(std::fs::read(&path).unwrap(), original);
         app.bundled_catalog = true;
         app.load();
-        assert_eq!(app.content.hash(), classic.hash());
+        assert_eq!(app.content.hash(), earlier.hash());
         assert_eq!(app.world.as_ref().unwrap().hash(), old_world.hash());
-        assert_eq!(app.world.as_ref().unwrap().rules, 2);
-        assert!(app.status.contains("Classic fixed-price"));
+        assert!(app.status.contains("Campaign loaded"));
         assert_eq!(std::fs::read(&path).unwrap(), original);
         app.save();
-        assert_eq!(
-            std::fs::read(dir.join("classic.json.format-v2-1")).unwrap(),
-            original
-        );
         assert_eq!(
             persistence::load_bundled(&path).unwrap().1.hash(),
             old_world.hash()
         );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
+    fn a_save_of_a_world_that_is_gone_leaves_the_campaign_and_says_why() {
+        let current = Content::grand_strategy_world().unwrap();
+        let playing = World::new(&current, CountryId("KEN".into()), 17).unwrap();
+        let mut gone = Content::bundled().unwrap();
+        gone.id = "initial-2000-elections-v8".into();
+        let old = World::new(&gone, CountryId("BRA".into()), 17).unwrap();
+        let dir = std::env::temp_dir().join(format!("statecraft-ui-gone-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("old.json");
+        persistence::save(&path, &old, &gone).unwrap();
+        let original = std::fs::read(&path).unwrap();
+        let ctx = egui::Context::default();
+        let mut app = GameApp::from_context(&ctx, current, settings::Preferences::default());
+        app.bundled_catalog = true;
+        app.world = Some(playing.clone());
+        app.save_path = path.display().to_string();
+        app.load();
+        assert!(
+            app.status.contains("another version of the game"),
+            "{}",
+            app.status
+        );
+        assert_eq!(app.world.as_ref().unwrap().hash(), playing.hash());
+        assert_eq!(std::fs::read(&path).unwrap(), original);
         std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]
@@ -2990,7 +3081,7 @@ mod interface_tests {
     }
     #[test]
     fn normal_foreign_institutions_do_not_expose_live_executive_profiles() {
-        let content = Content::executive_identities_bundled().unwrap();
+        let content = Content::bundled().unwrap();
         let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         for scale in [1.0, 1.4] {
             let ctx = egui::Context::default();
@@ -3243,7 +3334,7 @@ mod interface_tests {
     #[test]
     fn reference_records_search_confirmation_clear_and_back_preserve_world_and_input_at_two_scales()
     {
-        let content = Content::bookmark_identities_bundled().unwrap();
+        let content = Content::bundled().unwrap();
         let mut world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
         world.advance(&content, DaySpan::new(61)).unwrap();
         let before = persistence::encode(&world, &content).unwrap();
@@ -3594,7 +3685,7 @@ mod interface_tests {
             render(&mut app, vec![]);
             render(&mut app, vec![]);
             assert!(!app.navigation.can_back());
-            click(&mut app, "Find division");
+            click(&mut app, "Find");
             let key = |key, modifiers| egui::Event::Key {
                 key,
                 physical_key: None,
@@ -3704,7 +3795,7 @@ mod interface_tests {
                 .iter()
                 .find_map(|shape| {
                     if let egui::Shape::Text(text) = &shape.shape {
-                        (text.galley.text() == "Find division")
+                        (text.galley.text() == "Find")
                             .then_some(text.pos + text.galley.size() / 2.0)
                     } else {
                         None
@@ -3789,8 +3880,7 @@ mod interface_tests {
             .iter()
             .find_map(|s| {
                 if let egui::Shape::Text(t) = &s.shape {
-                    (t.galley.text() == "Find lake / river")
-                        .then_some(t.pos + t.galley.size() / 2.0)
+                    (t.galley.text() == "Find").then_some(t.pos + t.galley.size() / 2.0)
                 } else {
                     None
                 }
@@ -3853,7 +3943,7 @@ mod interface_tests {
                 })
                 .unwrap_or_else(|| panic!("missing {label}"))
         };
-        let p = point(&output, "Find lake / river");
+        let p = point(&output, "Find");
         for (time, pressed) in [(0.5, true), (0.6, false)] {
             render(
                 &mut app,
@@ -3869,28 +3959,6 @@ mod interface_tests {
                 ],
             );
         }
-        render(&mut app, 0.7, vec![egui::Event::Text("river peace".into())]);
-        // The list above the button moves down once it has fewer results.
-        let output = render(&mut app, 0.75, vec![]);
-        let p = point(&output, "Clear");
-        for (time, pressed) in [(0.8, true), (0.9, false)] {
-            render(
-                &mut app,
-                time,
-                vec![
-                    egui::Event::PointerMoved(p),
-                    egui::Event::PointerButton {
-                        pos: p,
-                        button: egui::PointerButton::Primary,
-                        pressed,
-                        modifiers: egui::Modifiers::NONE,
-                    },
-                ],
-            );
-        }
-        render(&mut app, 1.0, vec![]);
-        let output = render(&mut app, 1.1, vec![]);
-        point(&output, "Matches: 39");
         assert!(ctx.egui_wants_keyboard_input());
         let output = render(
             &mut app,
@@ -3905,7 +3973,7 @@ mod interface_tests {
                 key(egui::Key::Enter, false),
             ],
         );
-        point(&output, "No matching physical reference features.");
+        point(&output, "Nothing of that name.");
         assert!(app.pending.is_none());
         assert_eq!(app.speed, 0);
         assert_eq!(app.world.as_ref().unwrap().hash(), before);
@@ -4121,7 +4189,7 @@ mod industry_loading_tests {
         for scale in [1., 1.4] {
             for older in [
                 Content::production_bundled().unwrap(),
-                Content::classic_bundled().unwrap(),
+                Content::bundled().unwrap(),
             ] {
                 for (selection, value, expected) in [
                     ("industry_construction", 1, "energy"),

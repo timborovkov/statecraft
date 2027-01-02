@@ -56,7 +56,7 @@ impl World {
                 self.org_next_chair(content, &o);
             }
             for m in &o.members {
-                if let OrgStanding::Leaving { until, talks } = m.standing
+                if let OrgStanding::Leaving { until, talks, .. } = m.standing
                     && until <= day
                 {
                     self.org_walk_out(content, o.id, &m.code, talks);
@@ -675,7 +675,7 @@ impl World {
                 && unique(o.members.iter().map(|m| m.code.as_str()).collect())
                 && o.members.iter().all(|m| {
                     known(&m.code)
-                        && !matches!(m.standing, OrgStanding::Leaving { until, talks } if until <= day || !(0..=3).contains(&talks))
+                        && !matches!(m.standing, OrgStanding::Leaving { until, talks, .. } if until <= day || !(0..=3).contains(&talks))
                 })
                 && o.candidates.iter().all(|c| {
                     known(&c.code) && !o.has_member(&c.code) && (0..=1000).contains(&c.progress)

@@ -592,7 +592,7 @@ fn uprisings(s: &Scene, out: &mut Vec<Mark>) {
                 COUNTRY
             },
             count: None,
-            progress: armed.then(|| r.strength as f32 / 100.0),
+            progress: armed.then_some(r.strength as f32 / 100.0),
             code: r.home.clone(),
             tab: if powers {
                 Tab::Provinces

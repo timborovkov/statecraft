@@ -114,6 +114,25 @@ pub fn money(millions: i64) -> String {
     })
     .unwrap_or_else(|| format!("{sign}${}", plain(millions)))
 }
+/// The same sum with more digits, for a tooltip: "€82,151M".
+pub fn exact(millions: i64) -> String {
+    let sign = sign_of(millions);
+    let digits = |v: u64| crate::screens::kit::count(v);
+    with(|u| {
+        let units = millions.unsigned_abs() as f64 * 1e6 * u.per_dollar;
+        let steps = [(1e15, "Q"), (1e12, "T"), (1e9, "B"), (1e6, "M"), (1.0, "")];
+        // Four figures or more, in the largest step that still shows them.
+        let (step, suffix) = (steps.into_iter())
+            .find(|(step, _)| units >= step * 1000.0)
+            .unwrap_or((1.0, ""));
+        format!(
+            "{sign}{}{}{suffix}",
+            u.sign,
+            digits((units / step).round() as u64)
+        )
+    })
+    .unwrap_or_else(|| format!("{sign}{}M", digits(millions.unsigned_abs())))
+}
 /// A sum given in single dollars, such as a wage or the price of a building.
 pub fn cash(dollars: i64) -> String {
     let sign = sign_of(dollars);
@@ -121,10 +140,19 @@ pub fn cash(dollars: i64) -> String {
         let units = dollars.unsigned_abs() as f64 * u.per_dollar;
         format!("{sign}{}{}", u.sign, short(units))
     })
-    .unwrap_or_else(|| {
-        let text = sim_core::eco_money(dollars.abs());
-        format!("{sign}{text}")
+    .unwrap_or_else(|| match dollars.unsigned_abs() {
+        // A yearly income or a wage in full.
+        v @ ..10_000 => format!("{sign}${}", crate::screens::kit::count(v)),
+        _ => format!("{sign}{}", sim_core::eco_money(dollars.abs())),
     })
+}
+/// What comes in or goes out, in single dollars and to three figures whatever the currency:
+/// "+€1.2B", "-$350K".
+pub fn flow(dollars: i64) -> String {
+    let sign = if dollars > 0 { "+" } else { sign_of(dollars) };
+    let size = dollars.unsigned_abs() as f64;
+    with(|u| format!("{sign}{}{}", u.sign, short(size * u.per_dollar)))
+        .unwrap_or_else(|| format!("{sign}${}", short(size)))
 }
 /// The same for hundredths of a dollar.
 pub fn cents(cents: i64) -> String {
@@ -139,11 +167,14 @@ pub fn cents(cents: i64) -> String {
 pub fn mark() -> &'static str {
     with(|_| "US$").unwrap_or_default()
 }
+/// The sign of a sum that is compared between countries.
+pub fn dollar_sign() -> &'static str {
+    with(|_| "US$").unwrap_or("$")
+}
 /// A sum that is compared between countries: always US dollars, and marked as such when
 /// other sums are not.
 pub fn dollars(millions: i64) -> String {
-    let mark = with(|_| "US$").unwrap_or("$");
-    format!("{}{mark}{}", sign_of(millions), plain(millions))
+    format!("{}{}{}", sign_of(millions), dollar_sign(), plain(millions))
 }
 /// The sums in a text, back in dollars, for its tooltip: "€82B" -> "About US$83B". `None`
 /// when there are none, or when sums are in dollars anyway.
@@ -269,7 +300,10 @@ mod tests {
         count_in(Some(unit("EUR")));
         assert_eq!(money(-1500), "-€1.48B");
         assert_eq!(dollars(-1500), "-US$1.5B");
+        assert_eq!(exact(-83_276), "-€82,151M");
+        assert_eq!(exact(0), "€0");
         assert_eq!(cash(1000), "€986");
+        assert_eq!(flow(-50_000), "-€49.3K");
         let (by, word) = step(1_000_000.0);
         assert_eq!(
             (word.as_str(), (1_000_000.0 * by).round()),
@@ -279,6 +313,7 @@ mod tests {
         assert_eq!(hint, "About US$83.2B at the rate of January 2000.");
         assert!(in_dollars("40%").is_none());
         count_in(Some(unit("USD")));
+        assert_eq!(flow(1_234_567), "+$1.23M");
         assert_eq!(money(5), "$5M");
         count_in(None);
     }

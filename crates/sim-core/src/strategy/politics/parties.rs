@@ -282,11 +282,7 @@ impl World {
         let gdp = self.gdp(content, id);
         // Thousands of dollars, so that small economies do not round to nothing.
         let k = gdp * i64::from(points) / 2_000;
-        if k >= 1_000 {
-            money_text(k / 1_000)
-        } else {
-            format!("${k}k")
-        }
+        eco_money(k * 1_000)
     }
     /// Why the party holds together, or does not.
     pub fn cohesion_reasons(&self, id: &CountryId, party: &PartyId) -> Reasons {
@@ -560,10 +556,14 @@ impl World {
         x.support = (x.support + 12 * kept.len() as i32 - 18 * broken.len() as i32).clamp(2, 900);
         for g in &kept {
             self.group_remember(id, MemoryTopic::Legitimacy, 5, 540, "A promise kept");
+            let text = format!("You keep a promise: {}.", lower(g.law.label()));
+            self.note_turning(id, TurningKind::Kept, 38, text);
             self.record_politics(id, true, format!("Promise kept: {}.", lower(g.law.label())));
         }
         for g in &broken {
             self.group_remember(id, MemoryTopic::Legitimacy, -7, 720, "A broken promise");
+            let text = format!("You break a promise: {}.", lower(g.law.label()));
+            self.note_turning(id, TurningKind::Broken, 42, text);
             self.record_politics(
                 id,
                 true,

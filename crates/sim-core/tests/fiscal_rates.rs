@@ -50,10 +50,10 @@ fn flat_tax_and_spending_forecasts_match_funded_settlement_at_rate_boundaries() 
 #[test]
 fn invalid_stored_policy_rates_fail_validation_before_typed_calculations() {
     for content in [
-        Content::classic_bundled().unwrap(),
+        Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap(),
         Content::bundled().unwrap(),
     ] {
-        let world = World::new(&content, CountryId("GBR".into()), 17).unwrap();
+        let world = World::new(&content, content.countries[0].id.clone(), 17).unwrap();
         for field in ["tax", "administration", "services", "welfare"] {
             let mut invalid = world.clone();
             let country = invalid.countries.get_mut(&world.player).unwrap();

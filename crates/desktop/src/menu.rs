@@ -46,6 +46,11 @@ fn every_save() -> Vec<SaveEntry> {
     found
 }
 
+/// The save that Continue opens.
+pub(crate) fn newest_save() -> Option<SaveEntry> {
+    every_save().into_iter().next()
+}
+
 fn is_campaign(path: &std::path::Path) -> bool {
     use std::io::Read;
     const OPENING: &[u8] = b"{\"schema\":";
@@ -364,10 +369,21 @@ impl GameApp {
                     egui::pos2(strip.left() + 12.0 + (field - 16.0) / 2.0, strip.center().y),
                     Vec2::new(field - 16.0, 28.0),
                 );
-                ui.put(
+                let typed = ui.put(
                     place,
                     egui::TextEdit::singleline(&mut self.shell.find).hint_text("Find a country"),
                 );
+                // Enter takes the country of that very name, or the first one shown.
+                let first = (countries.iter())
+                    .find(|(_, name, _)| name.to_lowercase() == wanted)
+                    .or(countries.first());
+                if typed.lost_focus()
+                    && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                    && !wanted.is_empty()
+                    && let Some((id, ..)) = first
+                {
+                    self.choose_country(id.clone());
+                }
             }
             let row = egui::Rect::from_center_size(
                 strip.center() + Vec2::new(field / 2.0, 0.0),

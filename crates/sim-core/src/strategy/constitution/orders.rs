@@ -99,7 +99,7 @@ impl World {
                     return Err("Everybody has heard the arguments.".into());
                 }
                 q.influence = 25;
-                q.lines = vec!["+3 points in the votes still to come".into()];
+                q.lines = self.canvass_gains(id, a)?;
             }
             CharterOrder::WithdrawAmendment => {
                 b.amendment
@@ -366,7 +366,7 @@ impl World {
                     .amendment
                     .as_mut()
                     .ok_or("Nothing under way.")?;
-                a.campaign += 3;
+                a.campaign += CANVASS_POINTS;
                 self.event(id, false, "Ministers tour the country for the new article.");
             }
             CharterOrder::WithdrawAmendment => {

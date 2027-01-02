@@ -298,15 +298,8 @@ fn show_ownership(ui: &mut egui::Ui, content: &Content, world: &World, country: 
         let elapsed = world.day.units() - content.start_day().expect("bookmark").units();
         if content.business_finance.is_some() {
             ui.line(format!("Autonomous review every 30 elapsed days · next {} · at most {:.0}% of prior closed-day retained modelled earnings",theme::long_date(CampaignDay::new(world.day.units()+30-elapsed%30)),f64::from(definition.distribution_bps.units())/100.));
-            if content.private_payroll.is_some() {
-                ui.fine("Unpaid private wage claims are also protected before owner distributions. Inspect Private employment & payroll for assessed and paid wages.");
-            }
             ui.fine("Cash also retains the trailing payment buffer plus all undelivered client capital. The buffer is a cash policy, not an insolvency test.");
-            if content.private_investment.is_some() {
-                ui.fine("Cash-funded equipment investment and depreciation are available under Private equipment & investment. Formal insolvency remains unfinished.");
-            } else {
-                ui.fine("Private investment and insolvency remain unfinished.");
-            }
+            ui.fine("Private investment and insolvency remain unfinished.");
         } else {
             ui.line(format!("Autonomous review every 30 elapsed days · next {} · share at most {:.0}% of positive earned cash, while retaining trailing 30-day payments",theme::long_date(CampaignDay::new(world.day.units()+30-elapsed%30)), f64::from(definition.distribution_bps.units())/100.));
         }

@@ -111,6 +111,61 @@ impl World {
             parts,
         })
     }
+    /// What the national budget gains or loses in an average month, in dollars. Worked out
+    /// from a year before it is divided, so that it also means something where a day's
+    /// balance is less than the million the accounts count in.
+    pub fn monthly_balance(&self, content: &Content) -> i64 {
+        self.balance_of(content, &self.player)
+            .iter()
+            .map(|p| p.1)
+            .sum()
+    }
+    /// Splits [`World::monthly_balance`]; the lines add up to it. Empty before the first day.
+    pub fn monthly_balance_parts(&self, content: &Content) -> Vec<BalancePart> {
+        self.balance_of(content, &self.player)
+    }
+    pub(crate) fn balance_of(&self, content: &Content, id: &CountryId) -> Vec<BalancePart> {
+        let c = &self.countries[id];
+        let opening = content.start_day().map_or(0, crate::CampaignDay::units);
+        if self.day.units() <= opening {
+            return vec![];
+        }
+        let lands = self.strategy.as_ref().map(|s| &s.economy.lands);
+        let Some(l) = lands.and_then(|lands| lands.get(&id.0)) else {
+            // Without an economy of goods the day is the smallest step there is.
+            let month = |v: i64| v * ECO_MILLION * 365 / 12;
+            let parts = self.daily_balance_parts(content).into_iter();
+            return parts.map(|(label, v)| (label, month(v))).collect();
+        };
+        let month = |weekly: i64| weekly * 365 / 84;
+        let f = &l.flows;
+        // Interest builds up every day, in parts of a million.
+        let bonds = c.financing.as_ref().map_or(0, |f| f.bond_numerator().0);
+        let interest = i128::from(bonds) * i128::from(ECO_MILLION) * 365
+            / 12
+            / i128::from(crate::interest::INTEREST_DENOMINATOR);
+        let taxes = f.tax_wages + f.tax_goods + f.tax_payroll + f.tax_dividends() + f.duties;
+        let mut parts = vec![
+            ("Income tax", month(f.tax_wages)),
+            ("Tax on goods", month(f.tax_goods)),
+            ("Payroll contributions", month(f.tax_payroll)),
+            ("Tax on profits", month(f.tax_dividends())),
+            ("Import duties", month(f.duties)),
+            ("State businesses", month(f.revenue() - taxes)),
+            ("Pensions and benefits", -month(f.transfers)),
+            (
+                "Offices, schools, hospitals and building",
+                -month(f.outlays - f.transfers),
+            ),
+            (
+                "Trade, spheres, forces and envoys",
+                self.strategy_income(content, id).0 * ECO_MILLION / 12,
+            ),
+            ("Interest on debt", -(interest as i64)),
+        ];
+        parts.retain(|(_, v)| *v != 0);
+        parts
+    }
     /// Splits [`World::average_daily_balance`] of the player's country. The lines
     /// always add up to it. Tax on public wages is paid once a month, so the first month
     /// shows less than a normal one.
@@ -231,9 +286,27 @@ mod tests {
             last = now;
         }
     }
+    /// The monthly figure keeps what whole millions a day cut off, in every size of country.
+    #[test]
+    fn the_monthly_balance_agrees_with_the_days_but_not_to_the_last_million() {
+        let content = Content::grand_strategy_world().unwrap();
+        for code in ["FJI", "KEN", "CUB", "CHN", "CHE"] {
+            let mut world = World::new(&content, CountryId(code.into()), 7).unwrap();
+            assert_eq!(world.monthly_balance(&content), 0);
+            world.advance(&content, DaySpan::new(40)).unwrap();
+            let month = world.monthly_balance(&content);
+            let day = world.average_daily_balance(&content) * ECO_MILLION;
+            // Four figures are cut to whole millions, and interest moves by one a day.
+            assert!(
+                (month * 12 / 365 - day).abs() <= 6 * ECO_MILLION,
+                "{code}: {month} {day}"
+            );
+            assert!(month % ECO_MILLION != 0, "{code}: {month}");
+        }
+    }
     #[test]
     fn balance_parts_add_up_to_the_figure_in_the_bar() {
-        let content = Content::grand_strategy_bundled().unwrap();
+        let content = Content::grand_strategy_world().unwrap();
         for days in [0, 5, 45] {
             let mut world = World::new(&content, CountryId("DEU".into()), 7).unwrap();
             world.advance(&content, DaySpan::new(days)).unwrap();

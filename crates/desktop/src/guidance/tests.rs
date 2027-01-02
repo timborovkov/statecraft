@@ -782,6 +782,26 @@ fn far_fewer_days_stop_the_clock_than_carry_important_news() {
         assert!(halts[1] * 3 < halts[0] * 2, "{code}: {halts:?}");
     }
 }
+#[test]
+fn influence_above_the_comfortable_store_is_put_to_use() {
+    let content = Content::grand_strategy_world().unwrap();
+    for player in ["FJI", "PRY", "CHN", "CUB", "KEN"] {
+        let mut world = World::new(&content, CountryId(player.into()), 3).unwrap();
+        let me = world.player.clone();
+        let advises = |world: &World| {
+            let list = advisor::advice(&content, world);
+            list.iter().any(|a| a.title.contains("before it fades"))
+        };
+        let hold = |world: &mut World, points: i32| {
+            let nation = world.strategy.as_mut().unwrap().nations.get_mut(&me);
+            nation.unwrap().influence = points * 100;
+        };
+        hold(&mut world, 40);
+        assert!(!advises(&world), "{player}");
+        hold(&mut world, 260);
+        assert!(advises(&world), "{player}");
+    }
+}
 
 #[test]
 fn pages_grow_in_every_kind_of_country_and_none_stays_out_of_reach() {
