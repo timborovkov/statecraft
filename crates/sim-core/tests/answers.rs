@@ -329,3 +329,48 @@ fn the_minister_never_answers_for_the_player_after_a_disaster() {
         );
     }
 }
+
+/// The minister works for every country alike: a visit is proposed and a little money is
+/// asked for, and the next day both are settled and reported. What is little is measured
+/// by the country's own output, so in the very smallest the loan is left to the player.
+#[test]
+fn the_foreign_minister_works_for_every_country() {
+    let content = Content::grand_strategy_world().unwrap();
+    assert!(content.countries.len() >= 175);
+    let (mut wrong, mut lenders) = (vec![], 0);
+    for country in &content.countries {
+        let me = country.id.clone();
+        let mut world = World::new(&content, me.clone(), 1).unwrap();
+        let from = id(if me == id("IRL") { "NOR" } else { "IRL" });
+        let expires = CampaignDay::new(world.day.units() + 30);
+        let state = world.strategy.as_mut().unwrap();
+        let number = state.next_id;
+        state.next_id += 2;
+        state.statecraft.standing.extend(Errand::ALL);
+        state.statecraft.offers.push(StatecraftOffer {
+            id: number,
+            from: from.clone(),
+            kind: StatecraftOfferKind::Embassy(EmbassyOffer::Visit),
+            expires,
+        });
+        state.finance.requests.push(LoanRequest {
+            id: number + 1,
+            from,
+            amount: Money(1),
+            rate: 500,
+            expires,
+        });
+        let small = world.loan_can_wait(&content, &st(&world).finance.requests[0]);
+        lenders += usize::from(small);
+        world.advance(&content, DaySpan::new(1)).unwrap();
+        let s = st(&world);
+        let visit = s.statecraft.offers.iter().any(|o| o.id == number);
+        let loan = s.finance.requests.iter().any(|r| r.id == number + 1);
+        let told = reports(&world);
+        if visit || loan == small || told.len() < 1 + usize::from(small) {
+            wrong.push((me, visit, loan, told.join(" ")));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+    assert!(lenders > 150, "{lenders}");
+}

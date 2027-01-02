@@ -719,3 +719,40 @@ fn stories_about_ports_and_coal_follow_borders_and_mines() {
     assert!(!begins(&world, "GBR", "place_pit"));
     assert!(begins(&world, "ITA", "place_pit"));
 }
+/// Every story a country can come to has its reason there, one could begin on the first
+/// day, and a story that several countries share names none of them in its reason.
+#[test]
+fn every_country_has_stories_with_a_reason_and_shared_reasons_name_no_country() {
+    let content = Content::grand_strategy_world().unwrap();
+    let world = World::new(&content, CountryId("GBR".into()), 1).unwrap();
+    assert!(world.countries.len() >= 175);
+    for id in world.countries.keys() {
+        let rule = rule_of(&world.polity_of(id).regime);
+        let mut told = 0;
+        for c in chains() {
+            let here = match c.scope {
+                Scope::Nation(n) => n == id.0,
+                Scope::System(r) => r & rule != 0,
+                Scope::World => false,
+            };
+            if here {
+                let why = world.why_chapter(&content, id, c, &c.steps[0]);
+                assert!(
+                    why.starts_with(since::since(c.id).unwrap()),
+                    "{id:?}: {why}"
+                );
+                let ready = |f: &If| world.story_fact(&content, id, *f);
+                told += usize::from(c.cause.iter().all(ready));
+            }
+        }
+        assert!(told > 0, "{id:?} has no story to begin with");
+    }
+    let names: Vec<&str> = content.countries.iter().map(|c| c.name.as_str()).collect();
+    for c in chains().filter(|c| matches!(c.scope, Scope::System(_))) {
+        let text = since::since(c.id).unwrap();
+        let words: Vec<&str> = text.split(|l: char| !l.is_alphabetic()).collect();
+        let named =
+            (names.iter()).find(|n| words.contains(n) || n.contains(' ') && text.contains(**n));
+        assert_eq!(named, None, "{}: {text}", c.id);
+    }
+}

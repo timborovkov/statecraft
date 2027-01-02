@@ -75,7 +75,7 @@ the tray, and reports each one in the chronicle.
 | Small treaties and pacts | Signs if the terms are worth it to you, by the reckoning other governments use; declines otherwise |
 | Visits and embassies | Accepts from governments you are on fair terms with; declines otherwise |
 | Everyday embassy matters | Takes the free answer that is expected to do the least harm |
-| Small loans | Lends from an opinion of 25; declines otherwise |
+| Small loans (under 1/500 of a year's output) | Lends from an opinion of 25; declines otherwise. For the smallest economies every loan is a large one, and comes to you |
 | Routine votes | Votes as your interests in the matter say |
 
 An answer that is not possible, for want of money or influence, stays in the tray. Requests from
