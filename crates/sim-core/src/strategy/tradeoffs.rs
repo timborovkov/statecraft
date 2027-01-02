@@ -1,6 +1,6 @@
 //! An automated check that a choice costs something.
 //!
-//! Every focus, law and card that a playable country meets is taken apart into what it does:
+//! Every focus, law, card and ministers' plan that a playable country meets is taken apart into what it does:
 //! who gains, who loses, what is at risk and which door closes. Two rules follow from the engagement
 //! review. An answer has a price that somebody notices, and no answer is the best one in
 //! every situation a government can be in.
@@ -371,7 +371,7 @@ fn findings() -> &'static Findings {
     ALL.get_or_init(|| {
         let content = Content::grand_strategy_world().unwrap();
         let first = content.countries[0].id.clone();
-        let world = World::new(&content, first, 2000).unwrap();
+        let mut world = World::new(&content, first, 2000).unwrap();
         let mut out = Findings {
             countries: content.countries.len(),
             free: Faults::new(),
@@ -379,6 +379,7 @@ fn findings() -> &'static Findings {
         };
         for c in &content.countries {
             let id = &c.id;
+            world.player = id.clone();
             let polity = world.polity_of(id);
             let note = |list: &mut Faults, what: String| {
                 let who = list.entry(what).or_default();
@@ -401,6 +402,7 @@ fn findings() -> &'static Findings {
                 questions.extend(law_questions(regime));
                 questions.extend(stories::cards_of(&world, &content, id, regime));
             }
+            questions.extend(ministers::plans_of(&world, &content));
             // A law that already stands is not a new choice; to replace it is one.
             let old: Vec<&str> = polity.statutes().map(|s| s.label()).collect();
             for q in questions {

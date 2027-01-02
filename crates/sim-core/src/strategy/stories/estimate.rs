@@ -13,6 +13,10 @@ pub struct StoryEstimate {
     /// "The unions could strike. Voters could turn away from you."
     pub hope: String,
     pub fear: String,
+    /// The same outcomes one by one, in words with their weight, for ministers who look only
+    /// at their own field.
+    pub good: Vec<StoryTag>,
+    pub bad: Vec<StoryTag>,
     /// "In your favour: ... Against you: ..."
     pub because: String,
 }
@@ -55,6 +59,14 @@ fn adviser(lean: Lean, closed: bool) -> &'static str {
         Lean::Circle => "the party managers",
         Lean::Luck => "your chief of staff",
     }
+}
+/// Single outcomes as an adviser says them in one breath.
+pub(in crate::strategy) fn spoken(list: &[StoryTag]) -> String {
+    if list.is_empty() {
+        return "Nothing would come of it.".into();
+    }
+    let said = list.iter().map(|t| format!("{}.", capital(&t.text)));
+    said.collect::<Vec<_>>().join(" ")
 }
 fn capital(text: &str) -> String {
     let mut letters = text.chars();
@@ -218,23 +230,22 @@ impl Fx {
     }
 }
 impl World {
-    /// What could happen, in a few short sentences.
-    fn outcome_words(&self, content: &Content, id: &CountryId, list: &[Fx]) -> String {
-        let mut said: Vec<String> = vec![];
+    /// What could happen, in a few clauses without figures.
+    fn outcomes(&self, content: &Content, id: &CountryId, list: &[Fx]) -> Vec<StoryTag> {
+        let mut said: Vec<StoryTag> = vec![];
         for f in list {
-            let Some(clause) = f.clause(self, content, id) else {
+            let (Some(clause), Some(mut tag)) =
+                (f.clause(self, content, id), f.tag(self, content, id))
+            else {
                 continue;
             };
-            let clause = format!("{}.", capital(&with_articles(&clause)));
-            let loss = f.tag(self, content, id).is_some_and(|t| t.tone < 0);
-            if (loss || said.len() < CLAUSES) && !said.contains(&clause) {
-                said.push(clause);
+            tag.text = with_articles(&clause);
+            let new = said.iter().all(|t| t.text != tag.text);
+            if (tag.tone < 0 || said.len() < CLAUSES) && new {
+                said.push(tag);
             }
         }
-        if said.is_empty() {
-            return "Nothing would come of it.".into();
-        }
-        said.join(" ")
+        said
     }
     pub(super) fn story_estimate(
         &self,
@@ -261,12 +272,16 @@ impl World {
         if !held.is_empty() {
             because.push(format!("Against you: {}.", held.join("; ")));
         }
+        let good = self.outcomes(content, id, g.good);
+        let bad = self.outcomes(content, id, g.bad);
         StoryEstimate {
             verdict: chance_word(percent),
             adviser: adviser(g.lean, closed),
-            hope: self.outcome_words(content, id, g.good),
-            fear: self.outcome_words(content, id, g.bad),
+            hope: spoken(&good),
+            fear: spoken(&bad),
             because: because.join(" "),
+            good,
+            bad,
         }
     }
 }

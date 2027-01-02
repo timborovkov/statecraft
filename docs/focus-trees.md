@@ -206,7 +206,7 @@ country. The later chapters of the first 24 are in `late.rs`; the others hold th
 `tests/focus_trees.rs` cover links, loops, reachability, exclusions, every reward, changes
 of rule, saving and replay.
 
-`strategy/tradeoffs.rs` checks the focuses, letters, laws and cards that each playable country can meet
+`strategy/tradeoffs.rs` checks the focuses, letters, laws, cards and ministers' plans that each playable country can meet
 (`cargo test -p sim-core --lib tradeoffs`), cards and laws also under every system of rule it could change
 to. It takes each answer apart into who gains, who loses and what is at risk, and fails in two cases: nobody
 minds an answer, or one answer has the highest value in every one of nineteen situations, such as an empty

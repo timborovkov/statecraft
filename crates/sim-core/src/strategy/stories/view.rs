@@ -1,6 +1,7 @@
 //! What a decision card says: the same card for the pack's events and for stories.
 use super::super::views::name;
 pub use super::effects::StoryTag;
+pub(in crate::strategy) use super::estimate::spoken;
 pub use super::estimate::{StoryEstimate, chance_word};
 use super::*;
 

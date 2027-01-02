@@ -190,6 +190,7 @@ Every choice, whatever the country, is described by the same parts: **what it gi
 | Rule | What it reads | Test over all playable countries |
 | --- | --- | --- |
 | [Price of a focus, law or card](focus-trees.md#for-contributors) | System of rule, the weight and wishes of each interest group, the supporters of the other road, the circle around a ruler nobody elects | `somebody_minds_every_choice_of_every_country`, `no_choice_of_any_country_is_best_in_every_situation` |
+| [Cabinet plans and quarrels](cabinet.md), [letters about the past](leaders.md) | The situation of the country, the ministers at the table, what is remembered and the size of both economies | The two tests above, `no_matter_at_the_table_has_a_free_or_a_perfect_answer`, `no_answer_to_an_old_deed_is_free_or_perfect_for_any_country` |
 | [Binding budget rule](public-finance.md) | Deficit, GDP, debt and whether the country is at war | `the_rule_binds_every_playable_country` |
 | [Promises](#promises) | Open focuses, prices, debt and unrest, the wings of the party or circle, allies and the state of the forces | `every_playable_country_can_give_its_word_and_pays_for_breaking_it` |
 | [Adviser's estimate](stories.md) | The true chance, and whether voters, an assembly or an inner circle decide | `an_adviser_speaks_to_the_ruler_who_asks` |
