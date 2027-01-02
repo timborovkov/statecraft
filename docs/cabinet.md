@@ -62,8 +62,9 @@ the country that it fits.
 
 The cabinet and the [stories](stories.md) share one desk with room for four cards a year. In a year without
 trouble the last place is kept for the cabinet until it has brought something. Only a
-[storyline](stories.md#storylines) that has begun may use it, because its chapters keep a pace of their own. A plan or a
-quarrel waits for its turn. Who leaks or leaves does not: with a full desk it simply happens.
+[storyline](stories.md#storylines) that has begun may use it, because its chapters keep a pace of their own, and letters
+and summits come on their day. A plan or a quarrel waits for its turn, but no longer than a year while the country is calm: then it
+comes on a full desk, a week after the last card at the earliest. Who leaks or leaves does not wait: with a full desk it simply happens.
 
 No card comes back within five years. When a second minister leaves the same post, or the cabinet
 leaks again, it simply happens and you read about it.
