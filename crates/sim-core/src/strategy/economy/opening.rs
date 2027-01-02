@@ -630,6 +630,10 @@ pub fn eco_level_seeds(seeds: &[EcoLandSeed]) -> Vec<EcoLandSeed> {
 }
 /// Thousandths of private building that savers abroad pay for at most on the first day. AUTHORED.
 const LENT_FOR_BUILDING: i64 = 700;
+/// Money that people abroad sent home in 2000, in ten-thousandths of output.
+fn remitted(code: &str) -> i64 {
+    crate::land_facts(code).map_or(0, |f| i64::from(f.remitted))
+}
 /// Share of what a business makes that its goods may cost on the first day.
 const WORTH_WORKING: f64 = 0.95;
 /// People at works that turn one good into another, against others that make goods of the same
@@ -708,7 +712,8 @@ impl EcoState {
             let kept = balance.then(|| {
                 let short = flows.imports - flows.exports - flows.near;
                 let built = land.invest * LENT_FOR_BUILDING / 1000;
-                let lent = short.min(built);
+                let sent = eco_part(flows.gdp, remitted(&seed.code), ECO_ONE).min(short.max(0));
+                let lent = (short - sent).min(built);
                 land.sent_home = (short - lent).max(0);
                 land.arrived = land.sent_home;
                 land.lending = eco_part(lent, 1_000_000, flows.gdp.max(1));
@@ -931,10 +936,12 @@ impl EcoState {
         let gdp = seed.gdp as f64 * M;
         let all_people: i64 = rows.iter().map(|p| p.people).sum::<i64>().max(1);
         let net: f64 = plan.exports.iter().sum::<f64>() - plan.imports.iter().sum::<f64>();
-        // Foreign savings pay for most of what is built where the country buys more than it sells. What
-        // is more than that is sent to homes, by relatives at work abroad and by donors.
+        // Where the country buys more than it sells, relatives at work abroad pay for as much of it as
+        // published, and foreign savings for most of what is built. What is more than both is sent to
+        // homes as well, by donors and by relatives whom nobody counted.
         let built = (plan.points * 0.85 - plan.wear).max(0.0) * LENT_FOR_BUILDING as f64 / 1000.0;
-        let lent = (-net).min(built);
+        let known = gdp * remitted(&seed.code) as f64 / ECO_ONE as f64;
+        let lent = (-net - known.min((-net).max(0.0))).min(built);
         let sent = (-net - lent).max(0.0);
         let mut land = EcoLand {
             market: seed.market.clone(),

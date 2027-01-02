@@ -146,6 +146,22 @@ pub fn eco_known_land(code: &str) -> bool {
     GDP_ESTIMATES.iter().any(|e| e.0 == code)
         || eco_record(code).is_some_and(|r| r.macros.contains_key("gdp"))
 }
+/// Ten-thousandths of the capital of a country that wear out in a year. Authored, as usual for such sums.
+const WEARS_OUT: i64 = 500;
+/// Growth of an ordinary country in a year, in hundredths of a per cent. It stands in for three
+/// quarters of the growth of the last years, which says little about the years before. Authored.
+const USUAL_GROWTH: i64 = 380;
+/// Thousandths of all investment that only replace what wears out.
+///
+/// Published figures are thin for many countries, so they count for three tenths. The rest follows
+/// from growth: capital that grew with output at the rate g and wears out at the rate d needs
+/// d / (d + g) of investment to stay as it is (Harberger, 1978). The shares are authored.
+fn wear_part(published: Option<i64>, growth: Option<i64>) -> i64 {
+    let growth = (growth.unwrap_or(USUAL_GROWTH).max(0) + 3 * USUAL_GROWTH) / 4;
+    let steady = WEARS_OUT * 1000 / (WEARS_OUT + growth);
+    let published = published.unwrap_or(steady).clamp(100, 1000);
+    ((published * 3 + steady * 7) / 10).clamp(400, 950)
+}
 /// Everything the opening needs about one country. `gdp` in million dollars wins over the
 /// published figure when the campaign has its own.
 pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) -> EcoLandSeed {
@@ -244,13 +260,10 @@ pub fn eco_land_seed(code: &str, gdp: Option<i64>, places: Vec<EcoPlaceSeed>) ->
         sectors,
         government: get("gov", 2).clamp(50, 400),
         investment,
-        // Three fifths where nothing is known. Published shares below two fifths come from
-        // countries with thin records of their capital, so they count as two fifths. AUTHORED.
-        wear: facts
-            .macros
-            .get("wear")
-            .map_or(600, |w| w * 1000 / investment)
-            .clamp(400, 950),
+        wear: wear_part(
+            facts.macros.get("wear").map(|w| w * 1000 / investment),
+            facts.macros.get("growth9500").copied(),
+        ),
         military: get("mil", 6),
         health,
         free_health: (ghe * 1000 / health.max(1)).clamp(0, 950),

@@ -199,9 +199,17 @@ fn the_world_lives_through_two_unattended_years() {
     // nowhere does it explode because the opening tables name no community abroad.
     for (code, [now, senders]) in sent(&w) {
         let [then, fewer] = before[&code];
-        assert!(now <= then * 4, "{code}: {then} sent home, now {now}");
+        // A country that got next to nothing gets a multiple of it when a few thousand flee.
+        let output = w.strategy.as_ref().unwrap().economy.lands[&code].flows.gdp;
         assert!(
-            now <= then * 2 || now * fewer / then <= senders * 11 / 10,
+            now <= then * 4 || now * 200 < output,
+            "{code}: {then} sent home, now {now} of {output}"
+        );
+        // Money lags behind when many flee at once. Nobody sends much more than the 700 dollars a year
+        // of an ordinary migrant, whose living standard is 60 points.
+        let a_head = now * ECO_WEEKS * 60 / senders.max(1);
+        assert!(
+            now <= then * 2 || now * fewer / then <= senders * 11 / 10 || a_head <= 875,
             "{code}: {then} sent home by {fewer}, now {now} by {senders}"
         );
     }

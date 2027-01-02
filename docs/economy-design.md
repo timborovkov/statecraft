@@ -461,9 +461,12 @@ owner professions at home or abroad, to the staff, or to the Treasury.
 **Reinvestment.** Owners put a fixed part of their dividends into the investment pool, as in Victoria 3. The part is
 set for each country at the start, so that investment matches the published figure, and moves with laws. A pool that holds more
 than half a year of building takes no more and lends abroad. Savings also move, a little each month, towards countries where
-businesses that sell to the whole market earn more; the poorest must offer 2%† a year more, because lenders trust
-them less. Who has less than four weeks† of lending left in the pool lends less, month by month, until it is enough again, so a slump
-does not drive out the savings that could end it. Homes with more than twelve weeks of income saved lend the rest to the pool. A government left to itself
+businesses that sell to the whole market earn more; the poorest must offer 5%† a year more, because lenders trust
+them less. Bonds of emerging markets paid [about 6.25 points](https://www.federalreserve.gov/newsevents/speech/powell20171012a1.htm) more than
+American ones in the middle of 2000, and money has on the whole gone
+[less to the countries that grew fastest](https://econpapers.repec.org/RePEc:oup:restud:v:80:y:2013:i:4:p:1484-1515). Who has less
+than four weeks† of lending left in the pool lends less, month by month, until it is enough again, so a slump does not drive out the savings that could
+end it. Homes with more than twelve weeks of income saved lend the rest to the pool. A government left to itself
 lends the surplus of the week once it has its reserve of eight weeks, as oil states do with their savings, and over half a year what
 it has beyond half as much again as that.
 
@@ -551,8 +554,9 @@ as sellers and buyers out of reach. Higher freight keeps 0.3%† of trade away f
 less while cargo waits in port, in proportion, and no more than before where a tenth† of it waits.
 
 **Money between countries.** Imports are paid into one world pot and exports out of it. Savings flow from surplus to
-deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than
-such loans explain, the rest is money sent to homes by relatives and donors. That money arrives first, and builders share what savers have left. The
+deficit countries through the investment pools, about 1% less each year. Where a country bought more abroad in 2000 than it sold,
+what relatives abroad sent home by the published figures pays first and such loans next. What neither explains is money sent to homes by donors and
+by relatives whom nobody counted. That money arrives first, and builders share what savers have left. The
 exchange rate moves until trade agrees with that flow and with what governments receive from abroad beyond the interest they paid
 abroad in 2000. Only what currencies are worth against each other counts, so their mean by trade stays at one. On the first day savers
 lend just what the trade of the first week needs, but no more than 70%† of what private owners build, and what is left arrives in homes.
@@ -645,9 +649,14 @@ Everything opens at base prices with orders in balance. The books open on a tria
 merchants, importers and builders are paid. How much of them is put back into building, and how much help homes receive, is
 set so that the state neither saves nor borrows in the first week. Where even that is not enough, mostly in countries that
 live from oil, the state opens with a surplus, which goes to investors at home and abroad. The Treasury holds eight weeks of spending in
-every country, in the campaign too. A business that would lose money in the trial week pays up to a fifth less in each round. What a building costs is set so that wear is the published part of investment
-(consumption of fixed capital, World Bank series NY.ADJ.DKAP.GN.ZS), but not less than 50%†: where little capital
-stood, the published part is so small that building would cost almost nothing.
+every country, in the campaign too. A business that would lose money in the trial week pays up to a fifth less in each round. What a building costs is set so that wear is the right part of
+investment. Three tenths† of that part are the published one (consumption of fixed capital, World Bank series NY.ADJ.DKAP.GN.ZS). For poor countries
+the published share and the one that follows from growth have nothing to do with each other (correlation 0.02 below $800 a head, 0.45 above
+$10,000), so seven tenths† come from growth: capital that grew with output at the rate g and wears out at 5%† a year needs
+5 / (5 + g) of investment to stay as it is. That is the usual way to
+[estimate a first stock of capital](https://www.imf.org/-/media/files/publications/wp/2024/english/wpiea2024067-print-pdf.pdf.md), known from
+Harberger. Growth from 1996 to 2000 counts for a quarter† of g and 3.8%† for the rest, because a few years say little about the
+decades before. The part is at least 40%† and at most 95%†.
 
 **State ownership.** For 26 countries in transition the private share of GDP is an estimate of the
 [European Bank for Reconstruction and Development](https://www.ebrd.com/content/dam/ebrd_dxp/assets/pdfs/office-of-the-chief-economist/transition-report-archive/transition-report-2000/Transition-Report-2000-Employment-Skills-and-Transition-English.pdf)
@@ -820,40 +829,41 @@ per cent a year. Real growth is the World Bank's for 2000 to 2010 and never an i
 
 | GDP a head in 2000 | Countries | Game, median in three campaigns | Real, median | Game, lowest and highest |
 |---|---|---|---|---|
-| under $800 | 58 | 5.7 to 6.0 | 5.2 | 0.2 and 12.1 |
-| $800 to 3,000 | 50 | 5.6 to 6.0 | 4.6 | −2.3 and 11.2 |
-| $3,000 to 10,000 | 30 | 3.3 to 3.5 | 3.7 | 0.2 and 10.1 |
-| over $10,000 | 40 | 1.7 to 2.0 | 2.0 | −1.3 and 7.7 |
+| under $800 | 58 | 5.8 to 5.9 | 5.2 | −3.9 and 11.2 |
+| $800 to 3,000 | 50 | 5.7 to 6.1 | 4.6 | 1.2 and 10.0 |
+| $3,000 to 10,000 | 30 | 4.1 to 4.4 | 3.7 | −1.3 and 9.5 |
+| over $10,000 | 40 | 2.4 to 2.5 | 2.0 | −0.6 and 7.8 |
 
-Half of all countries lie within 2.0 points of their real growth, half further away. Before these rules it was 1.7, because the two
-poorer groups grew too slowly then and grow half a point to a point and a half too fast now. Which countries grow fast is closer to what happened: the
-correlation with the real figures is 0.32 and was 0.09. Between the three campaigns the same country differs by 0.8 points at the median.
+Half of all countries lie within 1.4 points of their real growth, half further away, and the correlation with the real figures is 0.42.
+With the same opening but without the two rules on wear and on what lenders ask of the poorest it was 2.0 points and 0.30. The rules help most
+where records of capital are thin. They do not help everywhere: countries above $3,000 a head now grow about half a point
+too fast, where they were right before, and Nigeria and China lost some speed. Between the three campaigns the same country differs by 0.7 points at the median.
 
 What growth came from, in points of per cent. The parts are means of yearly accounts and need not add up exactly to the yearly growth
 between two dates:
 
 | Country | Growth, three campaigns | Real | People | Buildings | Tools and methods | Use |
 |---|---|---|---|---|---|---|
-| United States | 1.1 to 1.2 | 1.8 | 0.7 | −0.2 | 1.5 | −0.7 |
-| Germany | 1.2 to 1.3 | 0.9 | 0.2 | 0.1 | 1.5 | −0.6 |
-| Japan | 0.0 to 0.4 | 0.6 | −0.2 | 0.2 | 0.9 | −0.3 |
-| Britain | 1.3 to 1.5 | 1.5 | 0.6 | −0.2 | 1.4 | −0.5 |
-| Finland | 1.8 to 1.9 | 1.8 | 0.8 | −0.4 | 1.8 | −0.3 |
-| Korea | 4.2 to 5.2 | 4.7 | 0.6 | 0.1 | 4.0 | 0.4 |
-| China | 6.6 to 7.2 | 10.6 | 1.2 | 1.1 | 5.4 | −0.2 |
-| India | 6.7 to 7.2 | 6.8 | 2.6 | 0.9 | 3.3 | −0.0 |
-| Brazil | 2.2 to 3.0 | 3.7 | 2.0 | −1.5 | 2.2 | −0.2 |
-| Russia | 2.0 to 3.8 | 4.9 | 0.7 | −0.4 | 3.0 | −0.6 |
-| Ukraine | 1.1 to 1.8 | 4.5 | 0.2 | −0.2 | 2.4 | −0.8 |
-| Poland | 3.5 to 3.6 | 3.8 | 0.9 | −0.2 | 2.8 | 0.1 |
-| Saudi Arabia | 4.8 to 5.3 | 3.9 | 1.7 | 0.0 | 2.7 | 0.9 |
-| Nigeria | 4.5 to 5.5 | 8.0 | 3.1 | −1.5 | 3.5 | −0.4 |
-| Indonesia | 6.7 to 7.0 | 5.2 | 2.2 | 1.5 | 5.0 | −1.0 |
-| Vietnam | 8.9 to 9.4 | 6.6 | 2.3 | 3.1 | 3.5 | 0.7 |
-| Turkey | 2.9 to 3.3 | 4.3 | 1.5 | −0.6 | 2.5 | −0.3 |
-| South Africa | 2.8 to 3.2 | 3.5 | 2.8 | −2.2 | 1.9 | 0.4 |
-| São Tomé and Príncipe | 5.7 to 8.9 | 4.8 | 2.7 | −1.2 | 6.6 | −0.3 |
-| Serbia | 1.0 to 1.8 | 4.6 | −0.8 | 1.1 | 3.0 | −1.9 |
+| United States | 1.4 to 1.7 | 1.8 | 0.9 | −0.3 | 1.9 | −0.9 |
+| Germany | 1.7 to 1.9 | 0.9 | 0.4 | 0.1 | 2.1 | −0.7 |
+| Japan | 0.3 to 0.4 | 0.6 | −0.2 | 0.4 | 1.1 | −0.4 |
+| Britain | 1.7 to 2.0 | 1.5 | 0.7 | −0.3 | 1.7 | −0.3 |
+| Finland | 2.1 to 2.2 | 1.8 | 0.8 | −0.3 | 2.1 | −0.5 |
+| Korea | 4.6 to 4.8 | 4.7 | 0.5 | 0.1 | 3.8 | 0.4 |
+| China | 6.2 to 6.9 | 10.6 | 1.2 | 0.9 | 5.0 | −0.1 |
+| India | 6.6 to 7.0 | 6.8 | 2.6 | 0.4 | 3.4 | 0.8 |
+| Brazil | 3.4 to 3.9 | 3.7 | 2.0 | −1.2 | 2.7 | −0.2 |
+| Russia | 4.9 to 5.5 | 4.9 | 1.0 | −0.1 | 5.0 | −0.8 |
+| Ukraine | 3.2 to 3.5 | 4.5 | 0.2 | 0.1 | 4.0 | −1.0 |
+| Poland | 3.7 to 4.0 | 3.8 | 0.9 | −0.2 | 3.0 | 0.1 |
+| Saudi Arabia | 3.9 to 4.4 | 3.9 | 1.4 | −0.3 | 2.5 | 0.2 |
+| Nigeria | 3.4 to 4.6 | 8.0 | 3.1 | −2.1 | 3.4 | −0.5 |
+| Indonesia | 6.9 to 7.2 | 5.2 | 2.1 | 1.5 | 5.2 | −1.0 |
+| Vietnam | 7.3 to 9.2 | 6.6 | 2.3 | 2.2 | 3.6 | 0.8 |
+| Turkey | 3.9 to 4.1 | 4.3 | 1.5 | −0.2 | 3.0 | −0.2 |
+| South Africa | 4.2 to 4.3 | 3.5 | 3.2 | −1.9 | 2.7 | 0.3 |
+| São Tomé and Príncipe | 5.4 to 8.0 | 4.8 | 2.4 | −3.2 | 4.4 | 3.6 |
+| Serbia | 3.0 to 4.1 | 4.6 | −0.7 | 1.7 | 5.0 | −2.4 |
 
 Both tables come from `cargo run --release -p headless --example growth_table -- NZL SEED 11`, one file for each seed, and
 `python3 scripts/growth_table.py FILES`.
@@ -872,16 +882,18 @@ Known faults:
 - Refineries earn little: within a year crude oil costs up to a tenth more and fuel a little less, and then businesses with about two
   fifths of all sales lose 1% to 4% of what they sell. A rule that let every business make less as soon as it loses money brought
   that to under a third, but made the price of crude oil swing twice as much, so it is not in the game.
-- São Tomé and Príncipe jumps: it loses 1% to 10% in the second year and made half as much again in a single year of one
-  campaign. An economy of its size hangs on a few buildings.
+- São Tomé and Príncipe moves in steps: single years bring between 2% less and 20% more, because an economy of its size hangs on a few buildings.
+  It no longer collapses, and the years of almost half as much again are gone from these three campaigns.
 - China grows by 7% where it really grew by 10.6%. It puts a third of output into building, but its buildings earn 6% to 8% a year
   against 14% to 20% in Vietnam and Indonesia, so each adds less. Settings that speed China up further speed up the poorest countries as much, and they
-  are too fast already. Play matters more for loss than for gain: over six years of one campaign (seed 1)
+  are too fast already. Play, measured before the last changes to wear and lending, matters more for loss than for gain: over six years of one campaign (seed 1)
   China grew by 7.0% a year under the computer, by 5.5% under a player who gave no orders, by 6.4% with good orders each quarter and by 2.7%
   when state building was doubled until the Treasury was empty. With no state building and 100% duties it shrank by 6.1% a year.
-- Vietnam grows by 9% where it really grew by 6.6%: its buildings earn about 15% a year, a third of output goes into building, and people keep coming
+- Vietnam grows by 7% to 9% where it really grew by 6.6%: its buildings earn about 15% a year, a third of output goes into building, and people keep coming
   from small plots, so wages do not follow. Lesotho, Eritrea, Botswana, Jamaica, Haiti and Togo are far too fast as well.
-- Equatorial Guinea, Qatar, Azerbaijan, Tajikistan, Armenia, Kazakhstan, Serbia and Cuba grow far too slowly.
+- Nigeria grows by 4% where it really grew by 8%. Its savings leave for countries that earn more, so little is built, and the game has no boom of the
+  oil price, which countries that sell oil lived on in those years.
+- Equatorial Guinea, Qatar, Azerbaijan, Tajikistan, Armenia, Bhutan, Macau and Hong Kong grow far too slowly.
 - Building rises in the first year, in Finland from 21% to 25% of output, and is back at 23% in the second.
 - Countries that live from one mine are fragile: a strike of eight weeks in the one industry that exports costs Botswana 15% of a
   year's output, since strikes stop a whole group of goods in a whole country.

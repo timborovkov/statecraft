@@ -302,3 +302,28 @@ fn the_first_day_shows_what_the_first_week_makes() {
         }
     }
 }
+/// Relatives abroad sent home in 2000 what was published, unless a country bought hardly more than
+/// it sold. Loans do not take the place of that money.
+#[test]
+fn relatives_abroad_send_home_what_was_published() {
+    let (mut told, mut less) = (0, vec![]);
+    for (code, l) in &opening().lands {
+        let published = land_facts(code).map_or(0, |f| i64::from(f.remitted));
+        let short = l.flows.imports - l.flows.exports - l.flows.near;
+        let known = (l.flows.gdp * published / ECO_ONE).min(short);
+        if known > l.flows.gdp / 200 {
+            told += 1;
+            if l.sent_home * 10 < known * 8 {
+                less.push((
+                    code,
+                    l.sent_home * 1000 / l.flows.gdp,
+                    known * 1000 / l.flows.gdp,
+                ));
+            }
+        }
+    }
+    assert!(told > 20, "only {told} countries");
+    // Where the planned trade is nearly balanced and that of the first week is not, loans pay for
+    // the difference. That is so in a few.
+    assert!(less.len() * 5 <= told, "{} of {told}: {less:?}", less.len());
+}
