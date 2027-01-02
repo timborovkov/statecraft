@@ -150,6 +150,42 @@ fn new_plant_is_better_than_old_plant_only_behind_the_leaders() {
     assert!((100..=300).contains(&china), "{china}");
     assert!((0..=10).contains(&america), "{america}");
 }
+/// A currency that stays a quarter below its worth, in a country that lives from trade.
+fn cheaper(weeks: u32, stuck: i64) -> EcoState {
+    run(weeks, |s| {
+        let l = s.lands.get_mut("KOR").unwrap();
+        l.rate = ECO_ONE * 4 / 3;
+        for g in (0..ECO_GOODS).filter(|_| stuck > 0) {
+            l.border.stuck.insert(g as u8, stuck);
+        }
+    })
+}
+fn sold_abroad(s: &EcoState) -> i64 {
+    s.lands["KOR"].exports.iter().sum()
+}
+#[test]
+fn a_cheaper_currency_makes_trade_dearer_without_emptying_the_shops() {
+    let (plain, cheap) = (run(12, |_| {}), cheaper(12, 0));
+    let oil = good("oil");
+    let at = |s: &EcoState| {
+        let m = s.market_of("KOR").unwrap();
+        (m.prices[oil], m.sells[oil] * 100 / m.buys[oil])
+    };
+    let ((before, _), (after, met)) = (at(&plain), at(&cheap));
+    assert!(after * 100 > before * 115, "{before} to {after}");
+    assert!(met > 90, "only {met}% of the orders for oil are met");
+    // The makers of what goes abroad earn more as well.
+    let ships = good("electronics");
+    let price = |s: &EcoState| s.market_of("KOR").unwrap().prices[ships];
+    assert!(price(&cheap) * 100 > price(&plain) * 108);
+}
+#[test]
+fn a_little_cargo_left_in_port_does_not_keep_exports_from_growing() {
+    let (free, little, much) = (cheaper(26, 0), cheaper(26, 5), cheaper(26, 200));
+    let [free, little, much] = [free, little, much].map(|s| sold_abroad(&s));
+    assert!(little * 100 > free * 98, "{little} of {free}");
+    assert!(much * 100 < free * 95, "{much} of {free}");
+}
 #[test]
 fn lost_buyers_abroad_cost_output_and_jobs() {
     let clothes = good("clothes");

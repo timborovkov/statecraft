@@ -840,12 +840,14 @@ impl EcoState {
                 l.exports[g] += eco_part(l.exports[g], made, ECO_ONE);
             }
         }
-        for (m, stands) in self.markets.iter_mut().zip(&floor.markets) {
+        let base = self.base_prices(world, |m, g| floor.markets[m][g].sells);
+        for ((m, stands), base) in self.markets.iter_mut().zip(&floor.markets).zip(&base) {
             for (g, s) in stands.iter().enumerate() {
                 m.till += s.paid - s.given;
                 m.buys[g] = s.buys;
                 m.sells[g] = s.sells;
-                m.prices[g] = step(m.prices[g], s.target(g));
+                let base = base.get(g).copied().unwrap_or(ECO_ONE);
+                m.prices[g] = step(m.prices[g], eco_part(s.target(g), base, ECO_ONE));
             }
         }
         for (g, s) in abroad.iter().enumerate() {
