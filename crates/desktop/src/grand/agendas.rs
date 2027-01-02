@@ -153,6 +153,11 @@ impl Agendas {
             theme::section(ui, "Mandate");
             houses(ui, world, &mandate);
         }
+        let held = world.heights(me);
+        if held.len() > 1 {
+            theme::section(ui, "Commanding heights");
+            heights(ui, content, world, &held);
+        }
         theme::section(ui, "National spirits");
         spirits(ui, content, world, me);
         outcome
@@ -175,6 +180,53 @@ impl Agendas {
             self.table.show_at(None);
         }
         ui.add_space(4.0);
+    }
+}
+/// Who holds oil and gas, metals and the press, and what that means from month to month.
+fn heights(ui: &mut Ui, content: &Content, world: &World, held: &[sim_core::HeightView]) {
+    for v in held {
+        let name = v.height.label();
+        let (rect, _) = row(ui, 40.0, name, false);
+        let p = ui.painter();
+        glyph(
+            p,
+            rect.left_center() + Vec2::new(18.0, 0.0),
+            v.height.icon(),
+            17.0,
+            BRASS,
+        );
+        let who = match v.state {
+            Some(part) => format!("{} ({part}% public)", v.holder.label()),
+            None => v.holder.label().into(),
+        };
+        let end = line(
+            p,
+            rect.right_top() + Vec2::new(-10.0, 5.0),
+            Align2::RIGHT_TOP,
+            &who,
+            body(13.0),
+            PARCHMENT,
+            190.0,
+        );
+        let left = rect.left() + 36.0;
+        line(
+            p,
+            Pos2::new(left, rect.top() + 4.0),
+            Align2::LEFT_TOP,
+            name,
+            bold(14.0),
+            PARCHMENT,
+            end.left() - left - 8.0,
+        );
+        line(
+            p,
+            Pos2::new(left, rect.bottom() - 4.0),
+            Align2::LEFT_BOTTOM,
+            &world.height_effects(content, &world.player, v),
+            body(12.0),
+            MUTED,
+            rect.right() - left - 10.0,
+        );
     }
 }
 /// The houses that must agree to great work, and what that means for its price.

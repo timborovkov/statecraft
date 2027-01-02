@@ -10,12 +10,12 @@ pub(super) const LIST: [FocusModule; 11] = [
         focus("lo_partners", ECO, "Open the Fields to Foreign Firms", "signature", 110, "Foreign companies drill, pay up front and take their part of the profits home.").all(&["energy_security"]).not(&["lo_national"])
             .gives(&[R::Law(S::Concessions), R::Investors("oil_field", 35), R::Site("oil_field", P::Usual, 25), R::Group(G::Labour, -5)]).lean(6),
         focus("lo_national", ECO, "The National Oil Company", "factory", 140, "Wells, prices and jobs stay in the hands of the state, together with the losses. Foreign companies sue for their contracts.").all(&["energy_security"]).not(&["lo_partners"])
-            .gives(&[R::Law(S::StateMonopoly), R::Gain(E::Income, 7), R::Loyalty(5), R::World(-4), R::Group(G::Business, -7)]).lean(4),
+            .gives(&[R::Height(Height::Energy, Holder::State), R::Law(S::StateMonopoly), R::Gain(E::Income, 5), R::Loyalty(5), R::World(-4), R::Group(G::Business, -7)]).lean(4),
         focus("lo_injection", ECO, "New Life for Old Wells", "drop", 150, "Water and gas are pressed into the fields to bring up what is left.").any(&["lo_partners", "lo_national"])
             .gives(&[R::Method("oil_field", "Water and gas injection"), R::Gain(E::Income, 5), R::Gain(E::Cash, -20)]).lean(6),
         focus("lo_flares", ECO, "Put Out the Flares", "fire", 130, "Gas that was burnt off is piped to power stations.").any(&["lo_partners", "lo_national"])
             .gives(&[R::Method("oil_field", "Gas is collected"), R::Gain(E::EnergyCapacity, 7), R::World(2), R::Group(G::Business, -4)]).lean(4),
-        focus("lo_refinery", ECO, "Our Own Petrol", "gas_pump", 170, "A new refinery, so that a country with oil no longer imports petrol.").all(&["lo_injection"])
+        focus("lo_refinery", ECO, "Our Own Petrol", "gas_pump", 170, "A new refinery, so that a country with oil no longer imports petrol.").all(&["lo_injection"]).needs(&[C::Any(&[C::Height(Height::Energy, Holder::State), C::Height(Height::Energy, Holder::Loyal), C::Finished(7)])])
             .gives(&[R::Site("refinery", P::Usual, 40), R::Duty("oil", 0, 5), R::Group(G::Labour, 4)]).lean(6),
         mission("lo_cover", ECO, "Sold as Petrol", "flag_banner", "Oil is burned as petrol and not only sold as crude: fuel is {fuel_goal} percent of all exports, or refineries make {fuel_home_goal} percent of what the country uses.").all(&["lo_refinery"])
             .needs(&[C::Any(&[C::Sells("fuel", GOAL), C::Makes("fuel", GOAL)])]).gives(&[R::Gain(E::Income, 8), R::Gain(E::Prestige, 5)]),

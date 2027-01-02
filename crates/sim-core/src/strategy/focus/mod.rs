@@ -24,6 +24,7 @@ mod direction;
 mod folk;
 mod further;
 mod ground;
+mod heights;
 mod mandate;
 mod modules;
 mod orders;
@@ -44,6 +45,7 @@ mod views;
 pub use conditions::*;
 pub use direction::*;
 pub use folk::*;
+pub use heights::*;
 pub use mandate::*;
 pub use modules::*;
 pub use rewards::*;
@@ -587,6 +589,9 @@ pub struct FocusRecord {
     /// The plan of the state, where it steers the economy.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plan: Option<StatePlan>,
+    /// What was agreed with the owners of a height: true while they stay close to the government.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub owners: BTreeMap<Height, bool>,
     /// The rule and the government the plan was last checked against.
     pub regime: Option<Regime>,
     pub government: Option<GovernmentId>,

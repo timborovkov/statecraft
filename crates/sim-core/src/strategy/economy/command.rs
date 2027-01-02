@@ -391,6 +391,17 @@ impl EcoState {
             l.pool += paid;
         }
     }
+    /// The state gains or gives up so many thousandths of one works. Owners at home sell first.
+    pub fn move_share(&mut self, place: &str, kind: usize, by: i64) {
+        let Some(i) = self.place_index(place) else {
+            return;
+        };
+        let here = self.places[i].buildings.iter_mut();
+        if let Some(b) = here.into_iter().find(|b| usize::from(b.kind) == kind) {
+            b.state = (b.state + by).clamp(0, 1000);
+            b.abroad = b.abroad.min(1000 - b.state);
+        }
+    }
     /// People abroad take up to so many percent of every business of a kind.
     pub fn sell_abroad(&mut self, land: &str, kind: usize, percent: i32) {
         for p in self.places.iter_mut().filter(|p| p.land == land) {

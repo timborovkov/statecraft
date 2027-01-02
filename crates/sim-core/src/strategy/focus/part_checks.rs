@@ -284,6 +284,8 @@ fn what_a_part_promises_is_possible() {
                         let k = table.kind(kind).unwrap();
                         e.places_of(&id.0).any(|p| p.building(k).is_some())
                     }
+                    // The press belongs to a law, not to a deal.
+                    FocusReward::Height(height, _) => height != Height::Media,
                     FocusReward::Duty(good, ..) | FocusReward::Reserve(good, _) => {
                         table.good(good).is_some()
                     }
@@ -622,6 +624,7 @@ fn parts_of(plan: &FocusPlan, reward: &FocusReward) -> Vec<(String, i64)> {
             ("treasury".into(), i64::from(v) * 3),
             (format!("profits {kind}"), -i64::from(v) * 2),
         ],
+        R::Height(height, to) => one(format!("height {height:?} {to:?}"), 1, 40),
         R::Tech(k) => one(format!("technology {k}"), 1, 60),
         _ => vec![],
     }

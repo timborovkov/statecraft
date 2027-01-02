@@ -86,6 +86,8 @@ pub enum FocusCondition {
     ReliesBelow(Good, i64),
     /// Buildings of a kind are at work, measured in thousands of people.
     Runs(&'static str, i64),
+    /// Who holds one of the commanding heights.
+    Height(Height, Holder),
     /// The state sets targets for the economy.
     PlansEconomy,
     /// So many targets of one kind were met in the state plans so far.
@@ -199,6 +201,11 @@ impl World {
             C::Governs(kind) => yes(
                 politics.governs(*kind),
                 format!("In government: {}", self.group_name(id, *kind)),
+            ),
+            C::Height(height, holder) => yes(
+                self.height(id, *height)
+                    .is_some_and(|v| v.holder == *holder),
+                format!("{} held by {}", height.label(), holder.label()),
             ),
             C::Peace => yes(state.wars_of(id).next().is_none(), "At peace".into()),
             C::War => yes(state.wars_of(id).next().is_some(), "At war".into()),
