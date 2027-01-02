@@ -193,8 +193,9 @@ impl World {
                         option,
                     })),
                     format!(
-                        "chose “{}” in the matter with {}.",
+                        "chose “{}” in the matter {}with {}.",
                         answer.label,
+                        t.about().map_or(String::new(), |a| format!("of {a} ")),
                         name(content, t.other(me))
                     ),
                 ));
@@ -262,5 +263,59 @@ impl World {
                 (worth(&a.sure) * 100 + risk, std::cmp::Reverse(*i))
             })
             .unwrap_or(answers.len().saturating_sub(1))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// None of these gives no ground, so a matter left to the minister never comes back as
+    /// a quarrel. Whoever changes a price or an answer sees here what the minister makes of it.
+    #[test]
+    fn the_minister_settles_every_small_matter_without_a_quarrel() {
+        use TroubleKind as K;
+        let content = Content::grand_strategy_bundled().unwrap();
+        let world = World::new(&content, CountryId("BRA".into()), 1).unwrap();
+        let (me, them) = (world.player.clone(), CountryId("PER".into()));
+        let wanted = [
+            (K::Accident, true, "Waive immunity and let the court decide"),
+            (K::Accident, false, "Let the diplomat go"),
+            (K::Crowd, true, "Close the shutters and wait"),
+            (K::Crowd, false, "Wait until the crowd leaves"),
+            (K::Microphones, true, "Remove them and say nothing"),
+            (
+                K::Microphones,
+                false,
+                "Apologise and blame a junior officer",
+            ),
+        ];
+        let mut small = 0;
+        for kind in K::ALL {
+            for abroad in [true, false] {
+                let (owner, host) = if abroad { (&me, &them) } else { (&them, &me) };
+                let trouble = Trouble {
+                    id: 1,
+                    kind: *kind,
+                    tale: None,
+                    owner: owner.clone(),
+                    host: host.clone(),
+                    since: world.day,
+                    expires: world.day,
+                    matter: None,
+                    cause: None,
+                };
+                if !world.trouble_can_wait(&content, &trouble) {
+                    continue;
+                }
+                small += 1;
+                let answer = trouble.answers(&me)[world.quiet_answer(&trouble)];
+                let known = (wanted.iter()).find(|(k, a, _)| k == kind && *a == abroad);
+                let (.., label) = known.expect("a new small matter");
+                assert_eq!(answer.label, *label);
+                assert!(answer.influence == 0 && answer.cash == 0, "{label}");
+            }
+        }
+        assert_eq!(small, wanted.len());
     }
 }

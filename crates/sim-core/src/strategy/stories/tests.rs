@@ -1370,6 +1370,22 @@ fn every_story_opens_with_who_is_angry_and_since_when() {
     let rail = find_chain("gbr_rail").unwrap();
     let why = world.why_chapter(&content, &world.player, rail, &rail.steps[0]);
     assert!(why.starts_with("British Rail was broken up"), "{why}");
+    // A later card does not say it again: the first box holds the past by then.
+    let mut world = world;
+    let me = world.player.clone();
+    world.begin(&content, &me, rail, 0, None);
+    let day = world.day;
+    let run = world.ledger_mut(&me).runs.last_mut().unwrap();
+    run.chapter = 1;
+    run.told.push(StoryBeat {
+        day,
+        step: rail.steps[0].id.into(),
+        option: 0,
+        won: None,
+        silent: false,
+    });
+    let why = world.why_chapter(&content, &me, rail, &rail.steps[1]);
+    assert!(!why.contains("British Rail was broken up"), "{why}");
 }
 /// Two stories do not fit every land. What keeps them away is measured, so it follows a
 /// change of borders; a list of names would not.

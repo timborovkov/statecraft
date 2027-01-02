@@ -266,7 +266,9 @@ impl World {
                 spelled(since)
             );
         } else {
-            said.extend(since::since(chain.id).map(String::from));
+            if run.is_none_or(|r| r.chapter == 0) {
+                said.extend(since::since(chain.id).map(String::from));
+            }
             // The card lists the cause and the answers so far by itself, in `so_far`. A
             // figure given there as the cause is not news on the first card.
             let cause = run
