@@ -244,7 +244,7 @@ impl CurrencyRecord {
             None => base,
         }
     }
-    pub(super) fn valid(&self, day: CampaignDay, size: i64, member: bool) -> bool {
+    pub(super) fn valid(&self, day: CampaignDay, member: bool) -> bool {
         (self.regime == CurrencyRegime::Union) == member
             && (1..=MOST_QUOTE).contains(&self.quote)
             && self.old_units > 0
@@ -253,8 +253,7 @@ impl CurrencyRecord {
                 .is_none_or(|e| member && e.old_units > 0 && e.quote > 0 && e.shared > 0)
             && (self.tie.is_none() || self.regime == CurrencyRegime::Peg)
             && self.tie.as_ref().is_none_or(|t| t.parity > 0)
-            // Output can fall while the reserves stay: a few times a year of it is still sound.
-            && (0..=size.saturating_mul(4)).contains(&self.reserves)
+            && (0..=MOST_MONEY).contains(&self.reserves)
             && (0..=100).contains(&self.pressure)
             && (0..=1000).contains(&self.target)
             && (LOWEST_INFLATION..=MAX_INFLATION).contains(&self.wages)

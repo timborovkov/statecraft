@@ -134,12 +134,16 @@ fn half_a_year_without_orders_closes_no_schools() {
         e.books.len()
     );
 }
-/// A government that lowers taxes to nearly nothing and never looks at its budget again.
+/// A government that lowers taxes to nearly nothing, forbids its debt office to borrow and
+/// never looks at its budget again.
 #[test]
 fn a_state_without_money_pays_what_comes_in_and_the_country_lives_on() {
     let spender = |w: &mut World| {
         let c = w.countries.get_mut(&id("POL")).unwrap();
         c.tax = 10;
+        let finance = &mut w.strategy.as_mut().unwrap().finance;
+        let office = &mut finance.nations.get_mut(&id("POL")).unwrap().office;
+        office.refinance = false;
     };
     let mut world = campaign(0, spender);
     let owned = world.economy_money();

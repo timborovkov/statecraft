@@ -89,7 +89,7 @@ impl EcoState {
             // needs to move on the first day, and lenders have some weeks of them in hand.
             let lent = l.flows.imports - l.flows.exports - l.flows.near - l.sent_home;
             l.lending = eco_part(lent, 1_000_000, l.flows.gdp.max(1));
-            l.pool = l.pool.max(-lent * ECO_POOL_WEEKS / 2);
+            l.pool = l.pool.max(-lent * growth::LENT_WEEKS);
             // The Treasury holds its reserve, counted in what the state spends in that week.
             l.treasury = l.flows.outlays * ECO_TREASURY_WEEKS;
         }

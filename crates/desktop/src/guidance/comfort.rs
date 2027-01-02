@@ -298,15 +298,17 @@ impl Comfort {
             });
         touched && self.kept != Some(moment(world))
     }
-    /// "Germany · 1 July 2000" for a save in the list.
-    pub fn describe(&mut self, content: &Content, entry: &menu::SaveEntry) -> Option<String> {
+    /// Country and day of a save, read once for each version of the file.
+    pub fn standing(&mut self, entry: &menu::SaveEntry) -> Option<(String, CampaignDay)> {
         let key = (entry.path.clone(), entry.modified);
-        let found = self
-            .labels
+        self.labels
             .entry(key)
             .or_insert_with(|| peek(&entry.path))
-            .clone();
-        found.map(|(country, day)| {
+            .clone()
+    }
+    /// "Germany · 1 July 2000" for a save in the list.
+    pub fn describe(&mut self, content: &Content, entry: &menu::SaveEntry) -> Option<String> {
+        self.standing(entry).map(|(country, day)| {
             format!(
                 "{} · {}",
                 grand::name_of(content, &country),

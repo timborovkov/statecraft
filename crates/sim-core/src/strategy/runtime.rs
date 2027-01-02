@@ -96,6 +96,8 @@ impl World {
                     self.officials_govern(content, id);
                 }
             }
+            let player = self.player.clone();
+            self.borrow_for_bills(content, &player);
             self.regional_crisis(content, &ids);
         }
         self.provinces_daily(content);

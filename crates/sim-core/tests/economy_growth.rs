@@ -453,3 +453,28 @@ fn schools_multiply_what_a_country_can_copy() {
     // Trade is worth more where people can read the manual.
     assert!(open[2] - closed[2] > (open[0] - closed[0]) * 2);
 }
+/// A slump must not drive out the savings that could end it: who has nothing left to lend lends less.
+#[test]
+fn savers_without_money_at_home_lend_less_abroad() {
+    let lenders: Vec<String> = opening()
+        .lands
+        .iter()
+        .filter(|(_, l)| l.lending < -60_000)
+        .map(|(c, _)| c.clone())
+        .collect();
+    assert!(lenders.len() > 20, "{} lenders", lenders.len());
+    // The state takes most of what is saved, and businesses earn nothing that could keep it there.
+    let s = run(52, |s| {
+        for code in &lenders {
+            let l = s.lands.get_mut(code).unwrap();
+            let taken = l.pool.max(0) * 3 / 4;
+            l.pool -= taken;
+            l.treasury += taken;
+        }
+    });
+    for code in &lenders {
+        let (then, now) = (opening().lands[code].lending, s.lands[code].lending);
+        // What others earn and the slow fading of all lending could do a tenth of it alone.
+        assert!(now > then * 85 / 100, "{code}: {then} to {now}");
+    }
+}

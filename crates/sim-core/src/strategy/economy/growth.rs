@@ -11,6 +11,8 @@ pub(super) const HURDLE: i64 = 200;
 const REFIT: i64 = 250;
 /// Extra return, in ten-thousandths a year, that lenders ask of the poorest countries. Authored.
 const DISTRUST: i64 = 200;
+/// Weeks of lending abroad that savers keep in the pool. As many as it opens with at least.
+pub(super) const LENT_WEEKS: i64 = ECO_POOL_WEEKS / 2;
 /// Thousandths of the wages saved by better tools that owners expect to keep. Authored.
 const BEFORE_PAY: i64 = 250;
 /// Thousandths by which a new machine beats the worn-out one it replaces, where all that the leaders
@@ -290,7 +292,8 @@ impl EcoState {
         }
     }
     /// Once a month: savings move towards the countries where businesses that sell to the whole
-    /// market earn more. Poor countries must offer more, because lenders trust them less.
+    /// market earn more. Poor countries must offer more, because lenders trust them less. Nobody
+    /// lends for long what is missing at home.
     pub(super) fn follow_returns(&mut self) {
         let mut books: BTreeMap<String, (i64, i64)> = BTreeMap::new();
         for p in &self.places {
@@ -311,6 +314,13 @@ impl EcoState {
             };
             let home = eco_part(*profit, ECO_ONE, (*worth).max(1));
             let better = home - world - l.behind() * DISTRUST / 1000;
+            // Who has too little left at home to lend as before lends less, whatever others earn.
+            // Otherwise a slump would drive out the savings that could end it.
+            let most = -eco_part(l.pool.max(0), 1_000_000, (l.flows.gdp * LENT_WEEKS).max(1));
+            if l.lending < most {
+                l.lending += (most - l.lending) / 12;
+                continue;
+            }
             l.lending = (l.lending + better.clamp(-500, 500)).clamp(-300_000, 60_000);
         }
     }
