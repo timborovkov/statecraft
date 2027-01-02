@@ -96,7 +96,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Answer from Congress", "bank", "The committees have finished their own budget. It has more pages than yours, and the surplus has been spent in it twice. Your advisers see one chance for a deal before the campaign for the next election swallows everything.", &[
                 choose("Meet the leaders in private", "Offer something to each side, and tell nobody who gave way first.")
-                    .pay(10, 0).does(&[Now(LegislativeSupport, 3), Mood(Of::CivilService, 4)]),
+                    .pay(10, 0).does(&[Now(LegislativeSupport, 3), Mood(Of::CivilService, 4), Mood(Of::Civic, -4)]),
                 choose("Take the case to the country", "Travel for a week and ask the voters to call their members of Congress.")
                     .odds(50, Home, &[], &[Now(Approval, 4), Now(LegislativeSupport, 2)], &[Now(Approval, -3), Now(LegislativeSupport, -2)]),
                 choose("Sign what they send you", "It is not your plan, but the year has a budget.")
@@ -111,17 +111,17 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("chn_first_terms", "The Price of the Door", Nation("CHN"), &[], &[
         step("first", "The Terms of Entry", "globe", "{scene} The provinces have begun to read the small print. State factories and small farms will meet foreign prices, and the ministries want to know who will be protected, and for how long.", &[
                 choose("Prepare the farmers first", "Pay for better seed and storage before cheap grain arrives.")
-                    .pay(0, 8).does(&[Now(FoodCapacity, 2), Mood(Of::Farmers, 6)]).mark("chn_first_terms_a").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(FoodCapacity, 2), Mood(Of::Farmers, 6), Mood(Of::Labour, -3)]).mark("chn_first_terms_a").then("next", 30, 45),
                 choose("Let the weak factories close", "Do it now, before foreign firms do it for you. The workers will not wait quietly.")
                     .pay(10, 0).does(&[For(Income, 6, 900), Mood(Of::Business, 5), Mood(Of::Labour, -8), Unrest(2)]).mark("chn_first_terms_b").then("next", 30, 45),
                 choose("Send industry to the west", "Offer land and cheap loans to firms that move inland.")
-                    .pay(0, 8).does(&[Now(Administration, 1), People(Folk::Farmers, 4), Mood(Of::Business, 2)]).mark("chn_first_terms_c").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Administration, 1), People(Folk::Farmers, 4), Mood(Of::Business, 2), Mood(Of::Labour, -3)]).mark("chn_first_terms_c").then("next", 30, 45),
                 choose("Leave the small print to the provinces", "They know their factories. They also know how to hide them.")
                     .does(&[Mood(Of::CivilService, 3), Legit(-2)]).mark("chn_first_terms_d").then("next", 30, 45),
             ]),
         step("next", "Reports from the Provinces", "scroll", "The first reports have come in from the provinces, and every one of them says that everything is prepared. The inspectors who travelled without notice tell another story, of closed gates and unpaid pensions.", &[
                 choose("Pay the pensions from the centre", "A worker who is paid does not stand at the factory gate.")
-                    .pay(0, 8).does(&[Mood(Of::Labour, 7), Unrest(-3)]),
+                    .pay(0, 8).does(&[Mood(Of::Labour, 7), Unrest(-3), Mood(Of::Business, -3)]),
                 choose("Punish the false reports", "Two governors will be made an example. The others will write more carefully.")
                     .pay(10, 0).does(&[Now(Administration, 2), Mood(Of::CivilService, -5)]),
                 choose("Print the good reports", "The country needs confidence, and the inspectors need a holiday.")
@@ -140,7 +140,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the towns read the files", "Mayors get the right to see every report. The industry calls it panic by post.")
                     .pay(10, 0).does(&[Mood(Of::Civic, 7), Legit(3), Mood(Of::Business, -5)]).mark("jpn_first_bucket_b").then("next", 30, 45),
                 choose("Pay the neighbours of the plant", "Medical checks and money for everybody who lived near it.")
-                    .pay(0, 6).does(&[Now(Approval, 3), People(Folk::Farmers, 3)]).mark("jpn_first_bucket_c").then("next", 30, 45),
+                    .pay(0, 6).does(&[Now(Approval, 3), People(Folk::Farmers, 3), Mood(Of::Business, -4)]).mark("jpn_first_bucket_c").then("next", 30, 45),
                 choose("Call it the fault of one firm", "Its licence can go, and the other plants go on working.")
                     .does(&[Mood(Of::Business, 4), Now(Approval, -3)]).mark("jpn_first_bucket_d").then("next", 30, 45),
             ]),
@@ -163,7 +163,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send the army with saws and generators", "Soldiers clear the roads, and the villages have light again.")
                     .pay(0, 6).does(&[Now(Approval, 3), Mood(Of::Security, 3), Now(Readiness, -2)]).mark("fra_first_forests_a").then("next", 30, 45),
                 choose("Pay the owners of the forests", "Buy the fallen wood before it rots and prices collapse.")
-                    .pay(0, 8).does(&[Mood(Of::Farmers, 8), Now(Approval, 1)]).mark("fra_first_forests_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Mood(Of::Farmers, 8), Now(Approval, 1), Mood(Of::Civic, -3)]).mark("fra_first_forests_b").then("next", 30, 45),
                 choose("Put the power lines underground", "It costs a fortune, and the next storm will find nothing to blow down.")
                     .pay(0, 14).does(&[Now(EnergyCapacity, 2), Now(Administration, 1)]).mark("fra_first_forests_c").then("next", 30, 45),
                 choose("Thank the crews and wait", "They are doing what can be done, and you say so on television.")
@@ -171,7 +171,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Bill for Two Nights", "coins", "The lights are on again, and the insurers have finished counting. The foresters say that a wood needs a hundred years and a decision. The mayors have formed an association, which is seldom a good sign.", &[
                 choose("Plant mixed forests", "It is slower and dearer than pine, and it stands up better.")
-                    .pay(0, 8).does(&[For(PublicMood, 1, 900), Mood(Of::Farmers, 4)]),
+                    .pay(0, 8).does(&[For(PublicMood, 1, 900), Mood(Of::Farmers, 4), Mood(Of::Business, -3)]),
                 choose("Give the regions a fund of their own", "Next time they will not have to ask the capital. They will not have to thank it either.")
                     .pay(10, 6).does(&[Now(Administration, 1), Mood(Of::Civic, 6), Mood(Of::CivilService, -4)]),
                 choose("Let the insurers settle it", "That is what they are for, as they themselves used to say.")
@@ -186,9 +186,9 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("deu_first_papers", "Born Here", Nation("DEU"), &[], &[
         step("first", "The New Law Begins", "user", "{scene} Those who grow up with two passports must later choose one of them. The registry offices ask what they should tell the parents, and the states ask who pays for it.", &[
                 choose("Invite the families", "Letters in several languages, longer hours, and a ceremony in every town hall.")
-                    .pay(8, 4).does(&[People(Folk::Minorities, 8), Mood(Of::Civic, 4)]).mark("deu_first_papers_a").then("next", 30, 45),
+                    .pay(8, 4).does(&[People(Folk::Minorities, 8), Mood(Of::Civic, 4), Mood(Of::CivilService, -3)]).mark("deu_first_papers_a").then("next", 30, 45),
                 choose("Pay for language classes", "Whoever wants the passport gets the lessons too.")
-                    .pay(0, 8).does(&[Now(Administration, 1), People(Folk::Minorities, 4), Mood(Of::Business, 3)]).mark("deu_first_papers_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Administration, 1), People(Folk::Minorities, 4), Mood(Of::Business, 3), Mood(Of::Civic, -3)]).mark("deu_first_papers_b").then("next", 30, 45),
                 choose("Ask for a pledge to the constitution", "It reassures the doubters and annoys those who were born here.")
                     .pay(8, 0).does(&[Now(Approval, 2), People(Folk::Minorities, -5)]).mark("deu_first_papers_c").then("next", 30, 45),
                 choose("Let the offices find their own way", "There are many of them, and each will find a different one.")
@@ -196,7 +196,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The First Month", "house", "The offices have sent their first figures. In some towns there are queues, in others nobody has come. Opponents of the law collect signatures on market squares, a few steps from the ceremony.", &[
                 choose("Go to a ceremony yourself", "Shake every hand, and answer every question.")
-                    .pay(8, 0).does(&[Now(Approval, 2), People(Folk::Minorities, 6)]),
+                    .pay(8, 0).does(&[Now(Approval, 2), People(Folk::Minorities, 6), Now(LegislativeSupport, -2)]),
                 choose("Offer the opposition a law on immigration", "One set of rules for all who come, made by both sides.")
                     .odds(45, Desk, &[], &[Now(LegislativeSupport, 4), Legit(4)], &[Now(LegislativeSupport, -3), Now(Approval, -2)]),
                 choose("Let the law speak for itself", "It has paragraphs enough.")
@@ -221,7 +221,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Governors Reply", "envelope", "The governors have written one letter together, which has not happened for years. They accept a rule in principle and reject it in every detail. The markets have read the letter too.", &[
                 choose("Write the rule with them", "It will have exceptions, and it will have their names under it.")
-                    .pay(10, 0).does(&[Now(LegislativeSupport, 3), Now(Administration, 1)]),
+                    .pay(10, 0).does(&[Now(LegislativeSupport, 3), Now(Administration, 1), Mood(Of::Business, -5)]),
                 choose("Hold back their share of the taxes", "It is legal, and it is quick. Hospitals will feel it first.")
                     .does(&[For(Income, 6, 540), Mood(Of::Professionals, -7), Now(Approval, -2)]),
                 choose("Thank them for the letter", "The debts stay where they are, and so do the governors.")
@@ -236,9 +236,9 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("ind_first_coast", "After the Cyclone", Nation("IND"), &[], &[
         step("first", "The Coast of Orissa", "boat", "{scene} Salt water has covered the fields, and the seed for the next season is gone. The state asks for money, the villages ask for roofs, and fishermen ask why the warning never reached them.", &[
                 choose("Build shelters on pillars", "A school on dry days, and a refuge when the sea comes.")
-                    .pay(0, 8).does(&[Now(Administration, 1), For(PublicMood, 1, 900)]).mark("ind_first_coast_a").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Administration, 1), For(PublicMood, 1, 900), Mood(Of::Farmers, -4)]).mark("ind_first_coast_a").then("next", 30, 45),
                 choose("Give seed and cattle to every farm", "Families that can plant do not leave for the cities.")
-                    .pay(0, 8).does(&[Now(FoodCapacity, 2), Mood(Of::Farmers, 6)]).mark("ind_first_coast_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(FoodCapacity, 2), Mood(Of::Farmers, 6), Mood(Of::Labour, -3)]).mark("ind_first_coast_b").then("next", 30, 45),
                 choose("Send the relief through the state", "It is quick on paper. Along the road it passes through many hands.")
                     .pay(6, 2).does(&[Now(LegislativeSupport, 2), Legit(-2), Now(Approval, 1)]).mark("ind_first_coast_c").then("next", 30, 45),
                 choose("Praise the courage of the coast", "Words travel fast, and they weigh little.")
@@ -248,7 +248,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the villages check the lists", "Read them aloud under the tree, with everybody present.")
                     .pay(8, 0).does(&[Legit(4), Mood(Of::Civic, 6), Mood(Of::CivilService, -4)]),
                 choose("Set up a warning service", "Radios, sirens and a person in every village who has to answer.")
-                    .pay(0, 6).does(&[Now(Administration, 1), Now(Approval, 2)]),
+                    .pay(0, 6).does(&[Now(Administration, 1), Now(Approval, 2), Mood(Of::CivilService, -3)]),
                 choose("Accept the official figure", "A number is a number, and the file can be closed.")
                     .does(&[Legit(-3), Mood(Of::CivilService, 3)]),
             ]).echo(&[
@@ -288,9 +288,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Ask the council for written reasons", "Whoever is struck off should at least learn why.")
                     .pay(12, 0).does(&[Mood(Of::Civic, 7), Legit(3), Mood(Of::Faith, -5)]).mark("irn_first_names_a").then("next", 30, 45),
                 choose("Talk to the jurists in private", "A few names may come back, and nobody will hear how.")
-                    .pay(8, 0).does(&[Now(EliteSupport, 1), Mood(Of::Civic, 2), Mood(Of::Faith, 1)]).mark("irn_first_names_b").then("next", 30, 45),
+                    .pay(8, 0).does(&[Now(EliteSupport, 1), Mood(Of::Civic, 2), Mood(Of::Faith, 1), Legit(-2)]).mark("irn_first_names_b").then("next", 30, 45),
                 choose("Promise clean counting", "You cannot choose the names, but you can guard the boxes.")
-                    .pay(0, 4).does(&[Now(Administration, 1), Legit(3)]).mark("irn_first_names_c").then("next", 30, 45),
+                    .pay(0, 4).does(&[Now(Administration, 1), Legit(3), Mood(Of::CivilService, -3)]).mark("irn_first_names_c").then("next", 30, 45),
                 choose("Leave the lists alone", "The rules give them this right, and you respect the rules.")
                     .does(&[Mood(Of::Faith, 4), Mood(Of::Civic, -5)]).mark("irn_first_names_d").then("next", 30, 45),
             ]),
@@ -313,17 +313,17 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Save a part of every barrel", "A reserve that no ministry can open without your seal.")
                     .pay(10, 0).does(&[For(Income, 6, 1200), Now(EliteSupport, -1)]).mark("sau_first_barrel_a").then("next", 30, 45),
                 choose("Pay the debts to builders and farmers", "Many of them have waited since the price fell.")
-                    .pay(0, 8).does(&[Mood(Of::Business, 6), Mood(Of::Farmers, 4)]).mark("sau_first_barrel_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Mood(Of::Business, 6), Mood(Of::Farmers, 4), Mood(Of::Labour, -3)]).mark("sau_first_barrel_b").then("next", 30, 45),
                 choose("Create work for the young", "Training and posts for graduates who have waited for years.")
-                    .pay(0, 8).does(&[People(Folk::Students, 7), Mood(Of::Labour, 4)]).mark("sau_first_barrel_c").then("next", 30, 45),
+                    .pay(0, 8).does(&[People(Folk::Students, 7), Mood(Of::Labour, 4), Mood(Of::Business, -4)]).mark("sau_first_barrel_c").then("next", 30, 45),
                 choose("Spend as before", "The price is good, and nobody likes to hear about the next fall.")
                     .does(&[Now(EliteSupport, 1), Mood(Of::Professionals, -3)]).mark("sau_first_barrel_d").then("next", 30, 45),
             ]),
         step("next", "The Producers Meet", "globe", "The other producers want to talk about quotas before spring. Buyers abroad call the price too high, and neighbours call it too low. As the largest seller, you will be blamed for whatever is decided.", &[
                 choose("Propose a price band", "More oil when it is dear, less when it is cheap, and rules that everybody can read.")
-                    .pay(12, 0).does(&[Now(Prestige, 4), For(Income, 3, 900)]),
+                    .pay(12, 0).does(&[Now(Prestige, 4), For(Income, 3, 900), Mood(Of::Business, -4)]),
                 choose("Pump a little more", "Friends abroad will be grateful, and the price will slip.")
-                    .does(&[Now(Prestige, 5), For(Income, -3, 540)]),
+                    .does(&[Now(Prestige, 5), For(Income, -3, 540), Mood(Of::Business, -4)]),
                 choose("Say nothing before the meeting", "The market will guess, and it will guess every day.")
                     .does(&[Now(Prestige, -2)]),
             ]).echo(&[
@@ -340,7 +340,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Cut the order in half", "Fewer ships, and a penalty for the change of mind.")
                     .pay(0, 8).does(&[Mood(Of::Professionals, 6), Now(Approval, 2), Mood(Of::Security, -6)]).mark("zaf_first_arms_b").then("next", 30, 45),
                 choose("Demand factories in return", "The sellers promised jobs. Ask them to sign a date.")
-                    .pay(8, 0).does(&[Mood(Of::Labour, 5), Mood(Of::Business, 3)]).mark("zaf_first_arms_c").then("next", 30, 45),
+                    .pay(8, 0).does(&[Mood(Of::Labour, 5), Mood(Of::Business, 3), Mood(Of::Security, -4)]).mark("zaf_first_arms_c").then("next", 30, 45),
                 choose("Stand by the contracts", "They are signed, and the answer to every question is the same.")
                     .does(&[Mood(Of::Security, 4), Legit(-4)]).mark("zaf_first_arms_d").then("next", 30, 45),
             ]),
@@ -348,7 +348,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the ministers testify", "In public, and under oath.")
                     .pay(12, 0).does(&[Legit(6), Now(LegislativeSupport, -3), Mood(Of::Civic, 5)]),
                 choose("Appoint a judge to look into it", "It takes a year, and it looks serious.")
-                    .pay(0, 4).does(&[Legit(2), Now(Approval, 1)]),
+                    .pay(0, 4).does(&[Legit(2), Now(Approval, 1), Mood(Of::Security, -5)]),
                 choose("Change the chair of the committee", "The new one will be less curious. The newspapers will be more so.")
                     .does(&[Now(LegislativeSupport, 2), Legit(-6)]),
             ]).echo(&[
@@ -363,7 +363,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("March for his return", "A million people on the sea wall, day after day.")
                     .pay(8, 4).does(&[Now(EliteSupport, 1), Now(Approval, 3), Mood(Of::Labour, -2)]).mark("cub_first_boats_a").then("next", 30, 45),
                 choose("Send the father with a lawyer", "Let one man ask for his son, and keep the flags at home.")
-                    .pay(10, 0).does(&[Now(Prestige, 5), Legit(2)]).mark("cub_first_boats_b").then("next", 30, 45),
+                    .pay(10, 0).does(&[Now(Prestige, 5), Legit(2), Mood(Of::Security, -3)]).mark("cub_first_boats_b").then("next", 30, 45),
                 choose("Offer talks about the boats", "If families could visit, fewer would drown.")
                     .odds(40, Abroad, &[], &[Now(Prestige, 5), Now(Tension, -1)], &[Now(Prestige, -2), Now(EliteSupport, -1)]).mark("cub_first_boats_c").then("next", 30, 45),
                 choose("Leave it to the courts over there", "You expect nothing from them, and you say so.")
@@ -373,7 +373,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Open more markets for farmers", "They may sell what is left after the state has had its share.")
                     .pay(8, 0).does(&[Now(FoodCapacity, 2), Mood(Of::Farmers, 6), Now(EliteSupport, -1)]),
                 choose("Buy flour abroad", "It has to be paid in cash, and before it is shipped.")
-                    .pay(0, 8).does(&[Now(Approval, 3), Unrest(-2)]),
+                    .pay(0, 8).does(&[Now(Approval, 3), Unrest(-2), Mood(Of::Farmers, -4)]),
                 choose("Blame the embargo", "It is true in part, and it does not fill a stomach.")
                     .does(&[Now(EliteSupport, 1), Now(Approval, -2)]),
             ]).echo(&[
@@ -388,7 +388,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer to drop the fees for good", "It ends the first quarrel, and leaves a hole in the budget.")
                     .pay(0, 8).does(&[People(Folk::Students, 8), Mood(Of::Business, -3)]).mark("mex_first_campus_a").then("next", 30, 45),
                 choose("Let everybody at the university vote", "A ballot on ending the strike, open to all who study and teach.")
-                    .pay(10, 0).does(&[Legit(3), Mood(Of::Professionals, 5)]).mark("mex_first_campus_b").then("next", 30, 45),
+                    .pay(10, 0).does(&[Legit(3), Mood(Of::Professionals, 5), Mood(Of::Civic, -4)]).mark("mex_first_campus_b").then("next", 30, 45),
                 choose("Send in the police at dawn", "The campus would be free by noon. The pictures would stay for years.")
                     .odds(50, Force, &[], &[Mood(Of::Business, 5), Now(Approval, 2)], &[Unrest(5), Legit(-5), Mood(Of::Civic, -7)]).mark("mex_first_campus_c").then("next", 30, 45),
                 choose("Call it a matter for the university", "It governs itself, as you like to point out this year.")
@@ -398,7 +398,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Tell them to stop", "A clean vote, even if it is lost.")
                     .pay(12, 0).does(&[Legit(7), Now(Prestige, 4), Now(EliteSupport, -2)]),
                 choose("Pay for more observers", "One in every polling place, with a good pair of shoes.")
-                    .pay(0, 5).does(&[Legit(4), Now(Administration, 1)]),
+                    .pay(0, 5).does(&[Legit(4), Now(Administration, 1), Mood(Of::CivilService, -3)]),
                 choose("Say that you have seen no chickens", "It is a custom, and customs are old.")
                     .does(&[Legit(-5), Now(EliteSupport, 1)]),
             ]).echo(&[
@@ -463,19 +463,19 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Lead the debate yourself", "Say in parliament why it matters, and to whom.")
                     .pay(10, 0).does(&[Mood(Of::Civic, 8), Now(Prestige, 3), Mood(Of::Faith, -6)]).mark("nld_first_vows_a").then("next", 30, 45),
                 choose("Invite the churches to talk", "No priest will be made to bless anybody, and that shall be written down.")
-                    .pay(8, 0).does(&[Mood(Of::Faith, 3), Legit(2), Mood(Of::Civic, 2)]).mark("nld_first_vows_b").then("next", 30, 45),
+                    .pay(8, 0).does(&[Mood(Of::Faith, 3), Legit(2), Mood(Of::Civic, 2), Now(LegislativeSupport, -2)]).mark("nld_first_vows_b").then("next", 30, 45),
                 choose("Ask the neighbours what they would accept", "A marriage that ends at the border is half a marriage.")
-                    .pay(6, 0).does(&[Now(Prestige, 2), Now(Administration, 1)]).mark("nld_first_vows_c").then("next", 30, 45),
+                    .pay(6, 0).does(&[Now(Prestige, 2), Now(Administration, 1), Mood(Of::Civic, -4)]).mark("nld_first_vows_c").then("next", 30, 45),
                 choose("Let parliament take its time", "It has other business too, such as a surplus.")
                     .does(&[Mood(Of::Civic, -4), Mood(Of::Faith, 2)]).mark("nld_first_vows_d").then("next", 30, 45),
             ]),
         step("next", "What to Do in a Good Year", "coins", "The letters about the bill still arrive, and beside them lies the budget, which is better than planned. The unions and employers have agreed on nearly everything except on who should get the rest.", &[
                 choose("Shorten the queues at hospitals", "Money for nurses, if enough of them can be found.")
-                    .pay(0, 6).does(&[Now(Approval, 3), Mood(Of::Professionals, 5)]),
+                    .pay(0, 6).does(&[Now(Approval, 3), Mood(Of::Professionals, 5), Mood(Of::Business, -3)]),
                 choose("Raise the dikes", "The sea does not read the budget.")
-                    .pay(0, 6).does(&[Now(Administration, 1), Mood(Of::Farmers, 4)]),
+                    .pay(0, 6).does(&[Now(Administration, 1), Mood(Of::Farmers, 4), Mood(Of::Professionals, -3)]),
                 choose("Pay back debt", "It is dull and sensible, and nobody will write a letter.")
-                    .does(&[Mood(Of::Business, 2)]),
+                    .does(&[Mood(Of::Business, 2), Mood(Of::Labour, -4)]),
             ]).echo(&[
                 (Did("nld_first_vows_a"), "Your speech has been read aloud at more than one dinner table."),
                 (Did("nld_first_vows_b"), "The churches still object, but they have stopped shouting."),
@@ -486,7 +486,7 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("esp_first_silence", "The End of the Ceasefire", Nation("ESP"), &[], &[
         step("first", "The Ceasefire Is Over", "bell", "{scene} The ceasefire had lasted about fourteen months. Now council members in the north look under their cars again, and the parties argue about whose fault it is.", &[
                 choose("Bring all parties to one table", "A joint line against violence, signed before the campaign.")
-                    .pay(12, 0).does(&[Legit(5), Now(LegislativeSupport, 2)]).mark("esp_first_silence_a").then("next", 30, 45),
+                    .pay(12, 0).does(&[Legit(5), Now(LegislativeSupport, 2), Mood(Of::Security, -3)]).mark("esp_first_silence_a").then("next", 30, 45),
                 choose("Give the police more people", "Guards for those who are threatened, and officers to search for cells.")
                     .pay(0, 8).does(&[Mood(Of::Security, 6), Now(Administration, 1), Mood(Of::Civic, -3)]).mark("esp_first_silence_b").then("next", 30, 45),
                 choose("Keep a quiet line open", "Somebody must still know whom to telephone. If it comes out, the campaign will be about nothing else.")
@@ -496,9 +496,9 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "Hands Painted White", "users", "There has been an attack, and in the evening the squares filled with people who held up their hands, painted white. They asked for nothing except that it should stop. The election is close.", &[
                 choose("Walk with them", "Without a speech, and without a banner of your party.")
-                    .pay(6, 0).does(&[Legit(4), Now(Approval, 2)]),
+                    .pay(6, 0).does(&[Legit(4), Now(Approval, 2), Now(LegislativeSupport, -2)]),
                 choose("Pay for the families of the victims", "A law that nobody has to ask for twice.")
-                    .pay(0, 5).does(&[Legit(3), Mood(Of::Security, 4)]),
+                    .pay(0, 5).does(&[Legit(3), Mood(Of::Security, 4), Now(LegislativeSupport, -2)]),
                 choose("Go on with the campaign", "It is what the constitution provides for.")
                     .does(&[Now(Approval, -2)]),
             ]).echo(&[
@@ -511,9 +511,9 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("swe_first_parish", "After the Crisis", Nation("SWE"), &[], &[
         step("first", "A Church of Its Own", "bell", "{scene} The parishes ask who will look after the churchyards and the old buildings. The municipalities ask when the nurses and teachers who were let go in the crisis will come back.", &[
                 choose("Hire teachers and nurses again", "What was cut in the bad years returns in the good ones.")
-                    .pay(0, 8).does(&[Mood(Of::Professionals, 7), Now(Approval, 2)]).mark("swe_first_parish_a").then("next", 30, 45),
+                    .pay(0, 8).does(&[Mood(Of::Professionals, 7), Now(Approval, 2), Mood(Of::Business, -3)]).mark("swe_first_parish_a").then("next", 30, 45),
                 choose("Share the care of old churches", "They belong to the parish and to everybody.")
-                    .pay(0, 4).does(&[Mood(Of::Faith, 6), Now(Prestige, 1)]).mark("swe_first_parish_b").then("next", 30, 45),
+                    .pay(0, 4).does(&[Mood(Of::Faith, 6), Now(Prestige, 1), Mood(Of::Civic, -3)]).mark("swe_first_parish_b").then("next", 30, 45),
                 choose("Keep the surplus as a rule", "One part of a hundred stays in the chest, in every good year.")
                     .pay(10, 0).does(&[For(Income, 3, 1800), Mood(Of::Labour, -3), Mood(Of::Business, 4)]).mark("swe_first_parish_c").then("next", 30, 45),
                 choose("Let everybody get used to it", "It was decided years ago, and the snow falls anyway.")
@@ -521,9 +521,9 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Map of the Closed Schools", "map", "A teacher in the north has sent you a map with every school that was closed during the crisis. The new firms are in three cities, and the young move after them. She has coloured the empty places in red.", &[
                 choose("Lay fast cables to every town", "Then a firm can sit where the forest is.")
-                    .pay(0, 8).does(&[For(Research, 1, 720), Mood(Of::Business, 4)]),
+                    .pay(0, 8).does(&[For(Research, 1, 720), Mood(Of::Business, 4), Mood(Of::Labour, -3)]),
                 choose("Reopen the smallest schools", "It is expensive for every pupil, and priceless for the village.")
-                    .pay(0, 6).does(&[People(Folk::Farmers, 5), Mood(Of::Civic, 4)]),
+                    .pay(0, 6).does(&[People(Folk::Farmers, 5), Mood(Of::Civic, 4), Mood(Of::Business, -3)]),
                 choose("Hang the map in the ministry", "It is a good map.")
                     .does(&[Now(Approval, -1), Mood(Of::Civic, -2)]),
             ]).echo(&[
@@ -538,7 +538,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Finish what was begun", "No new works until the old ones are open.")
                     .pay(10, 6).does(&[Now(Administration, 2), Mood(Of::Labour, 4)]).mark("ita_first_suitcase_a").then("next", 30, 45),
                 choose("Give tax relief for new jobs", "Every firm in the south that hires pays less.")
-                    .pay(0, 8).does(&[Mood(Of::Business, 6), People(Folk::Precarious, 5)]).mark("ita_first_suitcase_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Mood(Of::Business, 6), People(Folk::Precarious, 5), Mood(Of::Labour, -4)]).mark("ita_first_suitcase_b").then("next", 30, 45),
                 choose("Ask who was paid for the hospital", "The question leads to names, and some names have friends.")
                     .pay(12, 0).does(&[Legit(5), Mood(Of::Civic, 5), Now(EliteSupport, -1)]).mark("ita_first_suitcase_c").then("next", 30, 45),
                 choose("Announce a plan for the south", "There have been others, and the announcement is already written.")
@@ -548,7 +548,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send a commissioner from outside", "Somebody who has no cousin here.")
                     .pay(10, 0).does(&[Now(Administration, 1), Legit(3), Mood(Of::Business, -3)]),
                 choose("Give the mayors the money", "They will be thanked for it, or blamed.")
-                    .pay(0, 6).does(&[Mood(Of::Civic, 5), Now(Approval, 2)]),
+                    .pay(0, 6).does(&[Mood(Of::Civic, 5), Now(Approval, 2), Mood(Of::CivilService, -4)]),
                 choose("Thank the farmer for the chair", "You will come again, in good weather.")
                     .does(&[Legit(-2), Now(Approval, -1)]),
             ]).echo(&[
@@ -563,15 +563,15 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Send somebody you trust", "In secret, to a hotel in a third country.")
                     .pay(12, 0).does(&[Now(Prestige, 4), Now(Tension, -1), Mood(Of::Security, -4)]).mark("kor_first_hills_a").then("next", 30, 45),
                 choose("Offer fertiliser and rail lines", "Everybody can see what you give, and ask what you get.")
-                    .pay(0, 8).does(&[Now(Tension, -1), Now(Prestige, 2), Mood(Of::Business, 3)]).mark("kor_first_hills_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Tension, -1), Now(Prestige, 2), Mood(Of::Business, 3), Mood(Of::Security, -5)]).mark("kor_first_hills_b").then("next", 30, 45),
                 choose("Look after those without work first", "A programme for people who lost their jobs in the crisis.")
-                    .pay(0, 8).does(&[Mood(Of::Labour, 7), Now(Approval, 2)]).mark("kor_first_hills_c").then("next", 30, 45),
+                    .pay(0, 8).does(&[Mood(Of::Labour, 7), Now(Approval, 2), Mood(Of::Business, -3)]).mark("kor_first_hills_c").then("next", 30, 45),
                 choose("Wait until after the election", "The hills have waited for fifty years.")
                     .does(&[Mood(Of::Security, 2), Now(Prestige, -2)]).mark("kor_first_hills_d").then("next", 30, 45),
             ]),
         step("next", "The Families on the List", "users", "Tens of thousands of old people have a brother, a wife or a child beyond the border and have not heard from them for fifty years. They have asked to be put on a list. The office has run out of forms.", &[
                 choose("Print more forms", "And tell the north the number, name by name.")
-                    .pay(8, 2).does(&[Now(Approval, 3), Legit(3)]),
+                    .pay(8, 2).does(&[Now(Approval, 3), Legit(3), Mood(Of::Security, -3)]),
                 choose("Ask for letters before meetings", "A letter is small enough to be allowed.")
                     .odds(50, Abroad, &[], &[Now(Prestige, 5), Now(Approval, 2)], &[Now(Prestige, -2)]),
                 choose("Promise nothing to the families", "It is honest, and they have heard promises before.")
@@ -611,17 +611,17 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("egy_first_mills", "The Sold Mills", Nation("EGY"), &[], &[
         step("first", "Shifts Without Work", "factory", "{scene} A cotton town in the delta has written to you. Its mill is on the list of the next sales, and three generations have worked in it. The buyers want the land more than the looms.", &[
                 choose("Sell with a guarantee of jobs", "The price falls, and the workers can stay for some years.")
-                    .pay(6, 0).does(&[Mood(Of::Labour, 5), Mood(Of::Business, 2), For(Income, 3, 540)]).mark("egy_first_mills_a").then("next", 30, 45),
+                    .pay(6, 0).does(&[Mood(Of::Labour, 5), Mood(Of::Business, 2), For(Income, 3, 540), Mood(Of::CivilService, -3)]).mark("egy_first_mills_a").then("next", 30, 45),
                 choose("Keep the mill and buy new looms", "The state stays an owner, and pays like one.")
                     .pay(0, 8).does(&[Mood(Of::Labour, 7), Mood(Of::Business, -3)]).mark("egy_first_mills_b").then("next", 30, 45),
                 choose("Lend to those who start a workshop", "A small loan and a room for everybody who leaves the mill.")
-                    .pay(0, 6).does(&[People(Folk::Precarious, 6), Mood(Of::Business, 3)]).mark("egy_first_mills_c").then("next", 30, 45),
+                    .pay(0, 6).does(&[People(Folk::Precarious, 6), Mood(Of::Business, 3), Mood(Of::Labour, -3)]).mark("egy_first_mills_c").then("next", 30, 45),
                 choose("Go on with the sales", "The list was agreed with the creditors.")
                     .does(&[Mood(Of::Labour, -6), Mood(Of::Business, 4)]).mark("egy_first_mills_d").then("next", 30, 45),
             ]),
         step("next", "A Queue for a Desk", "briefcase", "Every graduate was once promised a post in a ministry, and many still wait for the letter. This month hundreds came to ask in person. They stood in the sun with their diplomas in plastic covers.", &[
                 choose("Train them for private firms", "A course, a test and a list of employers who have promised to look at it.")
-                    .pay(0, 6).does(&[People(Folk::Students, 6), Mood(Of::Business, 4)]),
+                    .pay(0, 6).does(&[People(Folk::Students, 6), Mood(Of::Business, 4), Mood(Of::Labour, -4)]),
                 choose("Open new posts", "The ministries are full, but a chair can always be added.")
                     .pay(0, 6).does(&[People(Folk::Students, 5), Now(Administration, -1), Mood(Of::CivilService, 4)]),
                 choose("Say that the letters are coming", "Their older brothers have heard it too.")
@@ -646,7 +646,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Judges and the Uniform", "gavel", "Lawyers ask whether the new order is lawful at all, and the judges of the highest court have asked what they are expected to say. The officers would like them to say it soon.", &[
                 choose("Let the court decide freely", "It may give you a time limit. It may give you less.")
-                    .odds(50, Home, &[], &[Legit(8), Now(Prestige, 4)], &[Legit(-4), Mood(Of::Security, -4)]),
+                    .odds(50, Home, &[], &[Legit(8), Now(Prestige, 4), Mood(Of::Security, -4)], &[Legit(-4), Mood(Of::Security, -4)]),
                 choose("Ask for a new oath", "Judges who do not swear it can go home.")
                     .pay(8, 0).does(&[Mood(Of::Security, 5), Legit(-6), Mood(Of::Professionals, -6)]),
                 choose("Leave the question open", "Everybody will ask it again, a little louder.")
@@ -663,7 +663,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fight for the same payments", "A farmer here should get what a farmer there gets.")
                     .pay(12, 0).does(&[Mood(Of::Farmers, 7), Now(Prestige, -1)]).mark("pol_first_fields_a").then("next", 30, 45),
                 choose("Pay for work beside the farm", "Workshops, guest rooms and buses to the next town.")
-                    .pay(0, 8).does(&[People(Folk::Farmers, 6), Mood(Of::Business, 3)]).mark("pol_first_fields_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[People(Folk::Farmers, 6), Mood(Of::Business, 3), Mood(Of::Labour, -3)]).mark("pol_first_fields_b").then("next", 30, 45),
                 choose("Help the larger farms to grow", "They can compete. The others will sell to them.")
                     .pay(6, 4).does(&[Now(FoodCapacity, 2), Mood(Of::Business, 4), Mood(Of::Farmers, -5)]).mark("pol_first_fields_c").then("next", 30, 45),
                 choose("Tell them that there is time", "The date is far away, and so is the capital.")
@@ -671,7 +671,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Book of Rules", "book", "The rules of the Union have been translated, and they fill a room. A dairy must have tiles, a pig must have a number, and a ministry must have somebody who has read it all.", &[
                 choose("Train the officials", "A year of courses for thousands of them.")
-                    .pay(0, 6).does(&[Now(Administration, 2), Mood(Of::CivilService, 4)]),
+                    .pay(0, 6).does(&[Now(Administration, 2), Mood(Of::CivilService, 4), Mood(Of::Farmers, -4)]),
                 choose("Ask for more time on some rules", "Every candidate asks, and each request costs a favour.")
                     .pay(10, 0).does(&[Mood(Of::Farmers, 4), Mood(Of::Business, 3), Now(Prestige, -1)]),
                 choose("Copy the rules as they are", "They will be in force, and few will know it.")
@@ -686,9 +686,9 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("fin_first_winter", "A Winter of Questions", Nation("FIN"), &[], &[
         step("first", "The Powers of the President", "scales", "{scene} A new constitution takes effect on 1 March 2000 and moves power from the president to the government and parliament. The candidates are asked how much they would give up, and officials ask who will speak for the country abroad.", &[
                 choose("Settle it before the vote", "One telephone number for foreign policy, agreed by all parties.")
-                    .pay(10, 0).does(&[Now(Administration, 2), Legit(3)]).mark("fin_first_winter_a").then("next", 30, 45),
+                    .pay(10, 0).does(&[Now(Administration, 2), Legit(3), Mood(Of::Civic, -3)]).mark("fin_first_winter_a").then("next", 30, 45),
                 choose("Explain it to the voters", "A booklet for every home, in both languages.")
-                    .pay(0, 4).does(&[Legit(4), Mood(Of::Civic, 4)]).mark("fin_first_winter_b").then("next", 30, 45),
+                    .pay(0, 4).does(&[Legit(4), Mood(Of::Civic, 4), Mood(Of::CivilService, -3)]).mark("fin_first_winter_b").then("next", 30, 45),
                 choose("Keep a strong voice for the president", "Many voters like it that way. Parliament does not.")
                     .pay(8, 0).does(&[Now(Approval, 3), Now(LegislativeSupport, -3)]).mark("fin_first_winter_c").then("next", 30, 45),
                 choose("Let practice decide", "The text is clear enough, until somebody needs it.")
@@ -696,7 +696,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "Two Chairs at One Table", "flag", "Another summit of the European Union is near, and the hosts have asked how many chairs they should set for you. It sounds like a small question. Two offices have already answered it, differently.", &[
                 choose("Send the head of government", "The new rules point that way.")
-                    .pay(6, 0).does(&[Now(Administration, 1), Now(LegislativeSupport, 2)]),
+                    .pay(6, 0).does(&[Now(Administration, 1), Now(LegislativeSupport, 2), Mood(Of::Security, -3)]),
                 choose("Send both", "The hosts will find a chair, and the neighbours will smile.")
                     .pay(0, 2).does(&[Now(Prestige, -1), Now(Approval, 2)]),
                 choose("Let the hosts decide", "They will talk about it longer than you did.")
@@ -721,7 +721,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Farm Without an Owner", "tractor", "The collective farms have been told to divide their land among their members. In one village the members received a paper each, and the former chairman received the tractors. They ask you what the paper is worth.", &[
                 choose("Let them sell and rent their land", "A paper becomes a field, and may be sold for a sack of flour.")
-                    .pay(8, 0).does(&[Now(FoodCapacity, 2), Mood(Of::Farmers, 3), Mood(Of::Business, 4)]),
+                    .pay(8, 0).does(&[Now(FoodCapacity, 2), Mood(Of::Farmers, 3), Mood(Of::Business, 4), Mood(Of::CivilService, -4)]),
                 choose("Share the machines as well", "Every chairman will explain why it is impossible.")
                     .pay(10, 2).does(&[Mood(Of::Farmers, 8), Now(EliteSupport, -1), Now(FoodCapacity, 1)]),
                 choose("Tell them to keep the paper", "It may be worth something one day.")
@@ -746,7 +746,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Governors Want a Pact", "handshake", "The governors have come to the capital with folders under their arms. They will spend less, they say, if you promise that their share will never fall. Everybody at the table knows what the word never is worth.", &[
                 choose("Sign a pact with a fixed share", "It brings peace, and it ties your hands in a bad year.")
-                    .pay(10, 4).does(&[Now(LegislativeSupport, 4), Unrest(-2)]),
+                    .pay(10, 4).does(&[Now(LegislativeSupport, 4), Unrest(-2), Mood(Of::CivilService, -4)]),
                 choose("Pay the unemployed directly", "A small wage for community work, without the governors.")
                     .pay(0, 8).does(&[People(Folk::Precarious, 7), Now(Approval, 2), Now(LegislativeSupport, -2)]),
                 choose("Ask them to come back in March", "They will, with more folders.")
@@ -765,7 +765,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Offer a national dialogue", "Rebels, parties and churches in one hall. Somebody has to pay for the hall.")
                     .pay(12, 3).does(&[Legit(5), Mood(Of::Civic, 6), Now(EliteSupport, -2)]).mark("cod_first_lines_b").then("next", 30, 45),
                 choose("Pay your allies on time", "Their soldiers hold the south, and they do not do it for love.")
-                    .pay(0, 8).does(&[Now(Readiness, 2), Mood(Of::Security, 5)]).mark("cod_first_lines_c").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Readiness, 2), Mood(Of::Security, 5), Mood(Of::CivilService, -5)]).mark("cod_first_lines_c").then("next", 30, 45),
                 choose("Use the pause to regroup", "Everybody else does, and nobody admits it.")
                     .does(&[Now(Readiness, 1), Legit(-3), Now(Prestige, -2)]).mark("cod_first_lines_d").then("next", 30, 45),
             ]),
@@ -773,7 +773,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let the boats pass", "Food comes in, and rumours too.")
                     .pay(6, 0).does(&[Now(FoodCapacity, 1), Now(Approval, 3), Mood(Of::Security, -3)]),
                 choose("Ask the churches to run the port", "Both sides trust them a little, which is more than anybody else.")
-                    .pay(6, 2).does(&[Mood(Of::Faith, 6), Legit(3)]),
+                    .pay(6, 2).does(&[Mood(Of::Faith, 6), Legit(3), Mood(Of::Security, -4)]),
                 choose("Leave it to the soldiers", "Some boats will pass, for a price.")
                     .does(&[Mood(Of::Security, 3), Now(Approval, -3)]),
             ]).echo(&[
@@ -798,7 +798,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let judges draw the line", "Both sides promise beforehand to accept it.")
                     .pay(12, 0).does(&[Now(Prestige, 5), Now(Tension, -1), Now(Approval, -3)]),
                 choose("Ask for observers in between", "It is no peace, but nobody shoots at a white car.")
-                    .pay(8, 2).does(&[Now(Tension, -1), Now(Prestige, 2)]),
+                    .pay(8, 2).does(&[Now(Tension, -1), Now(Prestige, 2), Mood(Of::Security, -4)]),
                 choose("Offer the mediators coffee", "It is very good coffee, and it settles nothing.")
                     .does(&[Now(Prestige, -1)]),
             ]).echo(&[
@@ -821,7 +821,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The Statistics Go to Brussels", "scroll", "The figures are finished, and they fit, some of them narrowly. The head of the statistics office asks whether you want to see how it was done. An election is near, and people would like to see the coins.", &[
                 choose("Open the books completely", "Whatever is in them, it comes from you.")
-                    .pay(12, 0).does(&[Legit(5), Now(Administration, 1), Now(Prestige, 1)]),
+                    .pay(12, 0).does(&[Legit(5), Now(Administration, 1), Now(Prestige, 1), Mood(Of::CivilService, -4)]),
                 choose("Name the day of the election", "Ask the voters while the news is good.")
                     .odds(50, Home, &[], &[Now(Approval, 4), Legit(2)], &[Now(Approval, -4)]),
                 choose("Ask for no details", "You trust the office, and you say so in writing.")
@@ -836,9 +836,9 @@ pub(super) static CHAINS: &[Chain] = &[
     chain("idn_first_islands", "Smoke over the Islands", Nation("IDN"), &[], &[
         step("first", "Two Provinces Burn", "lightning", "{scene} People who lived in the same street for generations now live behind barricades. The army says that it needs more men, and others say that some of its men are part of the trouble.", &[
                 choose("Keep ships with weapons away", "The navy searches every boat that goes to the islands.")
-                    .pay(0, 6).does(&[Unrest(-3), Mood(Of::Security, 3), Mood(Of::Faith, 1)]).mark("idn_first_islands_a").then("next", 30, 45),
+                    .pay(0, 6).does(&[Unrest(-3), Mood(Of::Security, 3), Mood(Of::Faith, 1), Mood(Of::Farmers, -4)]).mark("idn_first_islands_a").then("next", 30, 45),
                 choose("Bring the village elders together", "The islands have an old pact between villages of both faiths.")
-                    .pay(12, 0).does(&[Mood(Of::Faith, 5), Legit(3), Unrest(-2)]).mark("idn_first_islands_b").then("next", 30, 45),
+                    .pay(12, 0).does(&[Mood(Of::Faith, 5), Legit(3), Unrest(-2), Mood(Of::Security, -3)]).mark("idn_first_islands_b").then("next", 30, 45),
                 choose("Offer Aceh a share of its gas", "And talks, without uniforms in the room.")
                     .pay(8, 6).does(&[Now(Prestige, 3), Unrest(-3), Mood(Of::Security, -5)]).mark("idn_first_islands_c").then("next", 30, 45),
                 choose("Ask everybody for calm", "You have asked before, in several languages.")
@@ -865,7 +865,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Put oil money into a fund", "A part of every barrel for the grandchildren.")
                     .pay(10, 0).does(&[For(Income, 3, 1500), Now(EliteSupport, -1)]).mark("kaz_first_steppe_b").then("next", 30, 45),
                 choose("Build clinics in the poorest places", "Many are near a well, and have seen nothing of it.")
-                    .pay(0, 8).does(&[Now(Approval, 3), Mood(Of::Professionals, 5)]).mark("kaz_first_steppe_c").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(Approval, 3), Mood(Of::Professionals, 5), Mood(Of::Business, -3)]).mark("kaz_first_steppe_c").then("next", 30, 45),
                 choose("Let them fly again", "You have a promise, and a drawer for such letters.")
                     .does(&[Now(Prestige, -2), Mood(Of::Farmers, -3)]).mark("kaz_first_steppe_d").then("next", 30, 45),
             ]),
@@ -890,7 +890,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Let a delegation travel", "They choose the villages, and you choose the roads.")
                     .pay(8, 0).does(&[Now(Prestige, 4), Now(EliteSupport, -1)]).mark("mmr_first_gates_b").then("next", 30, 45),
                 choose("Pay the villagers", "It is a small wage, and it is new.")
-                    .pay(0, 6).does(&[Mood(Of::Farmers, 6), Mood(Of::Labour, 4)]).mark("mmr_first_gates_c").then("next", 30, 45),
+                    .pay(0, 6).does(&[Mood(Of::Farmers, 6), Mood(Of::Labour, 4), Mood(Of::Security, -5)]).mark("mmr_first_gates_c").then("next", 30, 45),
                 choose("Call it an old custom", "Everybody here gives work for the common good, you write.")
                     .does(&[Now(Prestige, -4), Mood(Of::Security, 3)]).mark("mmr_first_gates_d").then("next", 30, 45),
             ]),
@@ -921,7 +921,7 @@ pub(super) static CHAINS: &[Chain] = &[
             ]),
         step("next", "The River Came Too High", "waves", "Autumn brought the worst floods for decades to the centre of the country, and the villages there are still rebuilding. The province asks for cement. Your trade officials ask you to think of the treaty.", &[
                 choose("Send the cement", "And the soldiers who know how to mix it.")
-                    .pay(0, 6).does(&[Now(Approval, 3), Mood(Of::Farmers, 5)]),
+                    .pay(0, 6).does(&[Now(Approval, 3), Mood(Of::Farmers, 5), Mood(Of::Security, -3)]),
                 choose("Move villages to higher ground", "The old graves stay where the water comes.")
                     .pay(6, 6).does(&[Now(Administration, 1), Mood(Of::Farmers, -3), For(PublicMood, 1, 720)]),
                 choose("Send a telegram of sympathy", "It will be read aloud, in a school without a roof.")
@@ -938,7 +938,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Repair the bridges first", "With your own steel, and with a ceremony at each of them.")
                     .pay(0, 10).does(&[Now(EliteSupport, 1), Now(Approval, 3), Mood(Of::Labour, 4)]).mark("srb_first_bridges_a").then("next", 30, 45),
                 choose("Keep the power stations running", "Coal, spare parts and no speeches.")
-                    .pay(0, 8).does(&[Now(EnergyCapacity, 2), Now(Approval, 2)]).mark("srb_first_bridges_b").then("next", 30, 45),
+                    .pay(0, 8).does(&[Now(EnergyCapacity, 2), Now(Approval, 2), Mood(Of::Labour, -3)]).mark("srb_first_bridges_b").then("next", 30, 45),
                 choose("Let the help into every town", "Also into those where nobody votes for you.")
                     .pay(10, 0).does(&[Now(Prestige, 5), Mood(Of::Civic, 6), Now(EliteSupport, -2)]).mark("srb_first_bridges_c").then("next", 30, 45),
                 choose("Blame those who dropped the bombs", "Everybody agrees, and it is still cold.")

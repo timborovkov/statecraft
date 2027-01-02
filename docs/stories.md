@@ -93,6 +93,9 @@ All openings are built the same way, whichever country it is:
    use the kinds of effects that the shared stories use, at most at their prices and sizes, and every
    system of rule can choose every answer.
 
+Every answer has somebody who minds it, in the shared and in the written openings, and none is best in
+every situation. The [test](focus-trees.md#for-contributors) for all other choices covers them too.
+
 An event such as a storm, a trial or an illness leaves no number behind. For those the row is the only
 source, and the condition only keeps out countries with greater trouble. The rules know no country by name,
 and tests hold all three parts to this for all 175 playable countries.
