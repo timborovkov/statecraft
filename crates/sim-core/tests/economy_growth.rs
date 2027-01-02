@@ -396,7 +396,7 @@ fn a_country_that_just_learned_much_copies_less() {
 }
 
 /// Workers of a province that changes hands knew their trade before. The year in which a border
-/// moves counts as many newcomers to paid work as it would have had without that.
+/// moves counts as many newcomers to paid work as both countries would have had without that.
 #[test]
 fn a_moved_border_makes_no_newcomers() {
     let mut plain = run(100, |_| {});
@@ -415,10 +415,15 @@ fn a_moved_border_makes_no_newcomers() {
         plain.run_week();
         moved.run_week();
     }
-    for code in ["THA", "VNM"] {
-        let newcomers = |s: &EcoState| s.lands[code].growth.years.last().unwrap().newcomers;
-        let (now, then) = (newcomers(&moved), newcomers(&plain));
-        assert!((now - then).abs() <= 200, "{code}: {then} {now}");
+    let newcomers =
+        |s: &EcoState, code: &str| i64::from(s.lands[code].growth.years.last().unwrap().newcomers);
+    // What the province brings along are workers of Thailand, with the newcomers of Thailand.
+    let (own, all) = (hired(&plain), hired(&moved));
+    let joined = all - own;
+    let mixed = (newcomers(&plain, "VNM") * own + newcomers(&plain, "THA") * joined) / all;
+    for (code, then) in [("THA", newcomers(&plain, "THA")), ("VNM", mixed)] {
+        let now = newcomers(&moved, code);
+        assert!((now - then).abs() <= 150, "{code}: {then} {now}");
     }
 }
 
@@ -452,4 +457,24 @@ fn schools_multiply_what_a_country_can_copy() {
     assert!(closed[0] * 3 / 2 < closed[1] && closed[1] < closed[2]);
     // Trade is worth more where people can read the manual.
     assert!(open[2] - closed[2] > (open[0] - closed[0]) * 2);
+}
+/// Where the records of old capital are thin, past growth tells how much there is to replace: what
+/// grew fast has young buildings, so more of its building adds to what stands.
+#[test]
+fn past_growth_tells_what_has_to_be_replaced_where_records_are_thin() {
+    let mut lands: Vec<(i64, i64)> = eco_world_seeds()
+        .iter()
+        .filter_map(|l| {
+            let facts = &eco_record(&l.code)?.macros;
+            let thin = facts.get("wear")? * 1000 < 400 * facts.get("inv")?;
+            thin.then_some((*facts.get("growth9500")?, l.wear))
+        })
+        .collect();
+    assert!(lands.len() > 20, "{} countries", lands.len());
+    lands.sort_unstable();
+    let third = lands.len() / 3;
+    let mean = |part: &[(i64, i64)]| part.iter().map(|l| l.1).sum::<i64>() / part.len() as i64;
+    let slow = mean(&lands[..third]);
+    let fast = mean(&lands[lands.len() - third..]);
+    assert!(fast + 20 < slow, "{fast} against {slow}");
 }

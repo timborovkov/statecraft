@@ -9,8 +9,9 @@ const WORKED_OUT: i64 = 700;
 pub(super) const HURDLE: i64 = 200;
 /// Thousandths of a building's worth that a second line or a step of automation costs. Authored.
 const REFIT: i64 = 250;
-/// Extra return, in ten-thousandths a year, that lenders ask of the poorest countries. Authored.
-const DISTRUST: i64 = 200;
+/// Extra return, in ten-thousandths a year, that lenders ask of the poorest countries. Authored, below
+/// the 6.25 points that the bonds of emerging markets paid above American ones in the middle of 2000.
+const DISTRUST: i64 = 500;
 /// Thousandths of the wages saved by better tools that owners expect to keep. Authored.
 const BEFORE_PAY: i64 = 250;
 /// Thousandths by which a new machine beats the worn-out one it replaces, where all that the leaders
