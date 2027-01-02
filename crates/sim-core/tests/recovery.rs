@@ -93,7 +93,6 @@ fn interrupted_backup_is_visible_and_can_be_archived_by_explicit_recovery() {
     )
     .unwrap();
     w.advance(&c, sim_core::DaySpan::new(1)).unwrap();
-    assert!(persistence::save(&path, &w, &c).is_err());
     assert!(
         persistence::recovery_candidates(&path, &c)
             .iter()
@@ -103,6 +102,45 @@ fn interrupted_backup_is_visible_and_can_be_archived_by_explicit_recovery() {
     assert_eq!(restored.day.units(), 0);
     assert!(!path.with_extension("json.backup.tmp").exists());
     persistence::save(&path, &w, &c).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
+}
+#[test]
+fn what_a_full_disk_left_of_a_backup_does_not_block_the_next_save() {
+    let dir = directory("full-disk");
+    let path = dir.join("campaign.json");
+    let stage = path.with_extension("json.backup.tmp");
+    let (c, mut w) = setup();
+    persistence::save(&path, &w, &c).unwrap();
+    // Nothing at all, half a campaign, or all of it.
+    for halves in 0..=2 {
+        let before = persistence::load(&path, &c).unwrap().hash();
+        let primary = std::fs::read(&path).unwrap();
+        std::fs::write(&stage, &primary[..primary.len() * halves / 2]).unwrap();
+        w.advance(&c, sim_core::DaySpan::new(1)).unwrap();
+        persistence::save(&path, &w, &c).unwrap();
+        let hash = |p: &std::path::Path| persistence::load(p, &c).unwrap().hash();
+        assert_eq!(hash(&path), w.hash());
+        assert_eq!(hash(&path.with_extension("json.bak")), before);
+        assert!(!stage.exists());
+    }
+    // None of these was worth an archive.
+    assert!(!dir.join("campaign.json.backup.tmp.interrupted-1").exists());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+#[test]
+fn a_whole_campaign_in_an_unfinished_backup_is_kept() {
+    let dir = directory("whole-stage");
+    let path = dir.join("campaign.json");
+    let stage = path.with_extension("json.backup.tmp");
+    let (c, mut w) = setup();
+    persistence::save(&stage, &w, &c).unwrap();
+    let other = w.hash();
+    w.advance(&c, sim_core::DaySpan::new(1)).unwrap();
+    persistence::save(&path, &w, &c).unwrap();
+    persistence::save(&path, &w, &c).unwrap();
+    let kept = dir.join("campaign.json.backup.tmp.interrupted-1");
+    assert_eq!(persistence::load(&kept, &c).unwrap().hash(), other);
+    assert!(!stage.exists());
     std::fs::remove_dir_all(dir).unwrap();
 }
 /// Two worlds that this version has, in one folder: each snapshot keeps its own.
