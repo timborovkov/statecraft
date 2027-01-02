@@ -523,6 +523,10 @@ impl World {
                         q.lines.push("+4 credit score, −1 public mood".into());
                         q.lines
                             .push("New bond sales are much harder to approve".into());
+                        q.lines.push(
+                            "A deficit above 3% of GDP in a budget year breaks the rule and costs trust"
+                                .into(),
+                        );
                     }
                     BudgetRule::Free => q
                         .lines
@@ -1126,7 +1130,7 @@ impl World {
                 );
             }
             FinanceOrder::SetBudgetRule { rule } => {
-                self.purse_mut(id).office.rule = *rule;
+                self.set_budget_rule(id, *rule);
                 self.rest(id, "rule", MANDATE_REST_DAYS);
                 if *rule == BudgetRule::Free {
                     self.group_remember(

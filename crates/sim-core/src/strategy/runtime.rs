@@ -12,6 +12,7 @@ impl World {
                 n.modifier(EffectKind::PublicMood).clamp(-30, 30)
                     - n.exhaustion / 3
                     - n.expectations
+                    - self.standstill_mood(id)
             })
     }
     /// Runs once per day after every country has settled and before validation.
@@ -37,6 +38,7 @@ impl World {
         self.nuclear_daily(content);
         self.unions_daily(content);
         self.expire_offers(content);
+        self.promises_daily(content);
         if day % 30 == 2 {
             self.awaited_monthly(content, &ids);
         }
@@ -49,6 +51,7 @@ impl World {
         if day.is_multiple_of(30) {
             self.long_run_monthly(content, &ids);
             self.settle_strategy_month(content, &ids);
+            self.standstill_monthly(&ids);
             self.politics_monthly(content, &ids);
             self.charters_monthly(content, &ids);
             self.industry_monthly(content, &ids);
@@ -280,7 +283,8 @@ impl World {
             self.settle_strategy_cash(content, id);
             // Good government becomes the new normal: two thirds of what lifts approval
             // above an ordinary cabinet is taken for granted within a couple of years.
-            let approval = self.countries[id].approval;
+            // What a standstill costs is no reason to expect less.
+            let approval = self.countries[id].approval + self.standstill_mood(id);
             let n = self.nation_mut(id);
             // What lasting national programmes earn is credited in full, up to a point.
             let earned = n.modifier(EffectKind::PublicMood).clamp(0, 8);
@@ -795,6 +799,7 @@ impl World {
         self.stories_validate()?;
         self.finance_validate(content)?;
         self.focus_validate(content)?;
+        self.promises_validate()?;
         self.nuclear_validate()?;
         self.provinces_validate()?;
         self.population_validate()?;
@@ -831,6 +836,7 @@ impl World {
                 || !percent(n.readiness)
                 || !percent(n.exhaustion)
                 || !(0..=45).contains(&n.expectations)
+                || !(0..=36).contains(&n.standstill)
                 || [n.army, n.navy, n.air]
                     .iter()
                     .any(|v| !(0..=999).contains(v))

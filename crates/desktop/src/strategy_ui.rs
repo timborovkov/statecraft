@@ -465,6 +465,10 @@ impl GameApp {
             }
             AlertTarget::Research => self.tab = Tab::Research,
             AlertTarget::Politics => self.tab = Tab::Factions,
+            AlertTarget::Promises => {
+                self.shell.politics.open_promises();
+                self.tab = Tab::Factions;
+            }
             AlertTarget::Diplomacy(id) => {
                 self.selected = id;
                 self.tab = Tab::Diplomacy;
@@ -536,7 +540,7 @@ fn alert_tab(target: &grand::alerts::AlertTarget) -> Option<Tab> {
         | AlertTarget::Shocks
         | AlertTarget::Movements => Tab::Provinces,
         AlertTarget::Research => Tab::Research,
-        AlertTarget::Politics => Tab::Factions,
+        AlertTarget::Politics | AlertTarget::Promises => Tab::Factions,
         AlertTarget::Diplomacy(_) | AlertTarget::Statehood => Tab::Diplomacy,
         AlertTarget::Council
         | AlertTarget::Alliances

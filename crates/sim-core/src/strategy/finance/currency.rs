@@ -848,7 +848,10 @@ impl World {
             let abroad =
                 (f.value - f.stakes.values().sum::<i64>()).max(0) * f.purpose.abroad() / 100;
             let new = abroad * i64::from(before) / i64::from(now.max(1));
-            f.value = (f.value + new - abroad).max(0);
+            let old = f.value;
+            f.value = (old + new - abroad).max(0);
+            let change = f.value - old;
+            self.budget_revalued(id, change);
         }
     }
     /// What entry to the shared currency still lacks.

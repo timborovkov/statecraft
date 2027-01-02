@@ -31,10 +31,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::World(5), R::Tech("universal_vaccination"), R::Gain(E::PublicMood, 1), R::Loyalty(-4), R::Infamy(-6)]),
         focus("prk_closed_door", SOC, "Restricted Aid Access", "eye_slash", 80, "Expel foreign monitors to protect secrecy, leaving more people without care.").all(&["prk_3"]).not(&["prk_open_kitchens"])
             .gives(&[R::Law(S::ClosedBorders), R::Gain(E::Covert, 10), R::Gain(E::Approval, -4), R::World(-3), R::Loyalty(5)]),
-        focus("prk_grandmothers", SOC, "Local Markets", "storefront", 130, "Tolerate household trade that supplements failing state rations.").any(&["prk_open_kitchens", "prk_closed_door"]).not(&["prk_whistle"])
-            .gives(&[R::Spirit("prk_markets"), R::Law(S::GuidedMarket), R::Loyalty(-4), R::Gain(E::Approval, 5)]).lean(5),
+        focus("prk_grandmothers", SOC, "Local Markets", "storefront", 130, "Tolerate household trade that supplements failing state rations. Officials fear what they do not supply.").any(&["prk_open_kitchens", "prk_closed_door"]).not(&["prk_whistle"])
+            .gives(&[R::Spirit("prk_markets"), R::Law(S::GuidedMarket), R::Loyalty(-9), R::Gain(E::Approval, 5)]).lean(5),
         focus("prk_whistle", SOC, "Market Crackdown", "megaphone", 90, "Replace the currency and limit private trade, wiping out household savings.").any(&["prk_open_kitchens", "prk_closed_door"]).not(&["prk_grandmothers"])
-            .gives(&[R::Law(S::CommandEconomy), R::Unrest(8), R::Gain(E::Approval, -7), R::Wing(Wing::OldGuard, 6), R::Letter("prk_apology", 60)]),
+            .gives(&[R::Law(S::CommandEconomy), R::Unrest(8), R::Gain(E::Approval, -7), R::Wing(Wing::OldGuard, 6), R::Letter("prk_apology", 60), R::Loyalty(9)]),
         focus("prk_smuggled_drama", SOC, "Foreign Media Smuggling", "television", 160, "Ease punishment for sharing South Korean films and broadcasts.").any(&["prk_grandmothers", "prk_whistle"]).needs(&[C::Finished(10)])
             .gives(&[R::Gain(E::PublicMood, 1), R::Loyalty(-5), R::Foothold("KOR", 6), R::Group(G::Professionals, 5)]),
         focus("prk_camps", SOC, "Closure of the Prison Camps", "key", 170, "Release political prisoners, admit past abuses and close the camp system.").any(&["prk_open_kitchens", "prk_after"]).needs(&[C::Any(&[C::Elected, C::UnrestAbove(35)])])
@@ -63,10 +63,10 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Loyalty(9), R::Gain(E::Administration, 4), R::Toward("CHN", 6), R::Unrest(-4)]),
         focus("prk_after", STA, "Democratic Transition", "door_open", 110, "End compulsory propaganda, permit free media and disband the political police.").open(&[C::Elected])
             .gives(&[R::Law(S::FreePress), R::Law(S::CommunityPolicing), R::World(10), R::Legitimacy(12), R::Spirit("prk_morning")]).lean(20),
-        focus("prk_2", WOR, "Sunshine Policy Response", "handshake", 130, "Accept talks, aid and reunions between families divided by the Korean War.").all(&["foreign_service"]).not(&["prk_brink"])
-            .gives(&[R::Talks(F::Korea, 16), R::Heat(F::Korea, -14), R::Foothold("KOR", 10), R::Gain(E::Cash, 20)]).lean(5),
+        focus("prk_2", WOR, "Sunshine Policy Response", "handshake", 130, "Accept talks, aid and reunions between families divided by the Korean War. The generals fear an open border.").all(&["foreign_service"]).not(&["prk_brink"])
+            .gives(&[R::Talks(F::Korea, 16), R::Heat(F::Korea, -14), R::Foothold("KOR", 10), R::Gain(E::Cash, 20), R::Loyalty(-8)]).lean(5),
         focus("prk_brink", WOR, "Brinkmanship", "warning", 110, "Use military threats to extract concessions, at the cost of wider isolation.").all(&["foreign_service"]).not(&["prk_2"])
-            .gives(&[R::Heat(F::Korea, 16), R::Gain(E::Tension, 3), R::Gain(E::Cash, 30), R::Infamy(6), R::Toward("JPN", -8), R::Toward("USA", -6)]).lean(3),
+            .gives(&[R::Heat(F::Korea, 16), R::Gain(E::Tension, 3), R::Gain(E::Cash, 30), R::Infamy(6), R::Toward("JPN", -8), R::Toward("USA", -6), R::Loyalty(6)]).lean(3),
         focus("prk_lips_teeth", WOR, "Alliance with China", "handshake", 110, "Seek more fuel, technology and political support from Beijing.").all(&["foreign_service"])
             .gives(&[R::Treaty("CHN", D::Research, D::Energy), R::Toward("CHN", 8), R::Gain(E::EnergyCapacity, 3)]).lean(8),
         focus("prk_abducted", WOR, "Return of Abductees", "envelope", 130, "Admit the abduction of Japanese citizens and return survivors to their families.").any(&["prk_2", "summit_circuit"])

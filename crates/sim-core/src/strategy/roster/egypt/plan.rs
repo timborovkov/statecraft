@@ -25,7 +25,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     late: LATE,
     own: &[
         focus("egy_judges", STA, "Judges Oversee Elections", "gavel", 130, "Place a judge at every polling station, making the vote fairer and the ruling party weaker.").all(&["open_government"]).not(&["egy_usual"])
-            .gives(&[R::Legitimacy(9), R::World(4), R::Party(-6), R::Group(G::Civic, 5), R::Toward("FRA", 3)]).lean(6),
+            .gives(&[R::Legitimacy(9), R::World(4), R::Party(-6), R::Group(G::Civic, 5), R::Toward("FRA", 3), R::Loyalty(-9)]).lean(6),
         focus("egy_usual", STA, "Managed Elections", "seal", 70, "Arrange results in favour of the ruling party at the cost of legitimacy.").all(&["open_government"]).not(&["egy_judges"])
             .gives(&[R::Party(9), R::Loyalty(6), R::Legitimacy(-7), R::World(-3)]).lean(6),
         focus("egy_lapse", STA, "End the State of Emergency", "door_open", 140, "Return to ordinary law and limit arrests without a warrant, against the wishes of the security services.").any(&["egy_judges", "egy_usual"]).not(&["egy_renew"])
@@ -114,7 +114,7 @@ pub(super) const TREE: FocusTree = FocusTree {
     ],
     letters: &[
         letter("egy_cafe", "Death in Police Custody", "A young man has died after two policemen took him from an internet café. His family has published photographs that show severe injuries. Hundreds of thousands of people are sharing them and demanding a trial.", &[
-            ("Put the two officers on trial", &[R::Legitimacy(8), R::Group(G::Security, -8), R::Unrest(-6)]),
+            ("Put the two officers on trial", &[R::Legitimacy(8), R::Group(G::Security, -16), R::Unrest(-6)]),
             ("Call it an accident", &[R::Unrest(12), R::Legitimacy(-9), R::Group(G::Security, 5)]),
         ]),
         letter("egy_black_rate", "The Black Market Rate", "Banks sell dollars at the official rate but have none left. Street dealers charge far more, and importers now buy from them. The gap grows wider every week, and the central bank asks for a decision.", &[

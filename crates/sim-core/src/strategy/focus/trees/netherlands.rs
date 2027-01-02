@@ -58,8 +58,8 @@ pub(super) const TREE: FocusTree = FocusTree {
             .gives(&[R::Legitimacy(4), R::Group(G::Civic, 4)]).lean(12),
         focus("nld_referendum", STA, "Binding Referendum", "check_circle", 190, "Amend the constitution so that voters can reject an act of parliament.").all(&["nld_1"]).not(&["nld_districts", "nld_consensus"]).open(&[C::Elected])
             .gives(&[R::Legitimacy(9), R::Gain(E::Approval, 4), R::Gain(E::LegislativeSupport, -8), R::Letter("nld_petition", 700)]),
-        focus("nld_districts", STA, "Elected Premier and Districts", "map_pin", 200, "Elect the premier directly and members of parliament by district.").all(&["nld_1"]).not(&["nld_referendum", "nld_consensus"]).open(&[C::Elected])
-            .gives(&[R::Law(S::SemiPresidentialRule), R::Law(S::OpenBallot), R::Gain(E::Administration, 4), R::Wing(Wing::Reform, 6)]),
+        focus("nld_districts", STA, "Elected Premier and Districts", "map_pin", 200, "Elect the premier directly and parliament by district. Small parties would lose most seats.").all(&["nld_1"]).not(&["nld_referendum", "nld_consensus"]).open(&[C::Elected])
+            .gives(&[R::Law(S::SemiPresidentialRule), R::Law(S::OpenBallot), R::Gain(E::Administration, 4), R::Wing(Wing::Reform, 6), R::Gain(E::LegislativeSupport, -12), R::Party(-15)]),
         focus("nld_consensus", STA, "Government by Consultation", "handshake", 130, "Keep proportional elections and seek agreement with councils and unions.").all(&["nld_1"]).not(&["nld_referendum", "nld_districts"]).open(&[C::Elected])
             .gives(&[R::Gain(E::LegislativeSupport, 8), R::Gain(E::InfluenceGain, 5), R::Party(-6), R::Group(G::CivilService, 5)]).lean(6),
         focus("nld_mayors", STA, "Elected Mayors", "buildings", 150, "Let residents elect the mayors whom the crown appoints today.").any(&["nld_referendum", "nld_districts", "nld_consensus"]).open(&[C::Elected])
@@ -113,9 +113,9 @@ const LATE: FocusLate = FocusLate {
         focus("nld_gas_end", ECO, "Life After Natural Gas", "gas_pump", 180, "Set a date for closing the northern field and insulate homes in its place.").any(&["nld_market_power", "nld_public_power"]).needs(&[C::Finished(20)])
             .gives(&[R::Law(S::GreenTransition), R::Gain(E::Income, -6), R::Legitimacy(6), R::Gain(E::EnergyCapacity, 5)]),
         focus("nld_pension_later", SOC, "Later State Pension", "hourglass", 160, "Raise the pension age with life expectancy, against union protest.").all(&["nld_care"]).not(&["nld_pension_funds"]).needs(&[C::Finished(15)])
-            .gives(&[R::Law(S::LaterPension), R::Gain(E::Income, 9), R::Gain(E::Approval, -5), R::Group(G::Labour, -6)]),
-        focus("nld_pension_funds", SOC, "Stronger Pension Funds", "vault", 160, "Raise contributions and reserves so that the pension age can stay.").all(&["nld_care"]).not(&["nld_pension_later"]).needs(&[C::Finished(15)])
-            .gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Income, -4), R::Group(G::Labour, 5), R::Gain(E::Cash, 15)]).lean(2),
+            .gives(&[R::Law(S::LaterPension), R::Gain(E::Income, 15), R::Gain(E::Approval, -5), R::Group(G::Labour, -6)]),
+        focus("nld_pension_funds", SOC, "Stronger Pension Funds", "vault", 160, "Raise contributions so that the pension age can stay. Working households pay more.").all(&["nld_care"]).not(&["nld_pension_later"]).needs(&[C::Finished(15)])
+            .gives(&[R::Gain(E::PublicMood, 1), R::Gain(E::Income, -8), R::Group(G::Labour, 5), R::Gain(E::Cash, 15)]).lean(2),
         focus("nld_randstad", STA, "One Authority for the West", "tree_structure", 170, "Merge the planning of the four large cities and their provinces.").any(&["nld_mayors", "nld_islands"]).needs(&[C::Finished(17)])
             .gives(&[R::Gain(E::Administration, 7), R::Gain(E::Income, 4), R::Unrest(3)]),
         focus("nld_digital", STA, "Digital Government Services", "device_mobile", 160, "One secure login gives access to tax, health and local services.").any(&["civil_service", "nld_mayors"]).needs(&[C::Finished(13)])

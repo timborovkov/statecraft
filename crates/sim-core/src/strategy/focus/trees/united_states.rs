@@ -12,7 +12,7 @@ pub(super) const TREE: FocusTree = FocusTree {
         local("National Fuel Security", "Expand domestic energy supply to meet demand from homes, industry and transport.", &[]),
         local("Farm Bill", "Renew support for grain farmers and strengthen food production.", &[R::Group(G::Farmers, 6)]),
         local("High-Technology Exports", "Open foreign markets for American electronics, aircraft and software.", &[R::Factory(Good::Electronics)]),
-        local("Open Meetings Rules", "Publish records and require public meetings to improve trust in government.", &[]),
+        local("Open Meetings Rules", "Publish records and require public meetings to improve trust in government.", &[R::Law(S::OpenRecords)]),
         local("Federal Agency Reform", "Remove overlapping duties and simplify the work of federal agencies.", &[]),
         local("Household Costs Plan", "Focus on wages, school fees and medical costs for working families.", &[R::Group(G::Labour, 4)]),
         local("Foreign Service Expansion", "Open more diplomatic posts and train more staff in foreign languages.", &[]),

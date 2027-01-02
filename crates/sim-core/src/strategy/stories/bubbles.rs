@@ -13,7 +13,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Lend to companies that cannot pay suppliers", "State loans against security. Some of the companies will fail in spite of them.")
                     .pay(5, 12).odds(58, Desk, &[(Under(G::Debt, 50), 8, "the state itself owes little")], &[For(Income, 9, 600), Mood(Of::Business, 5)], &[Mood(Of::Civic, -4), Legit(-2)]).then("accounts", 120, 240),
                 choose("Leave losses with investors", "No public money. Bankruptcies are settled by the courts.")
-                    .does(&[For(Income, -5, 360), Legit(1)]).then("accounts", 120, 240),
+                    .does(&[For(Income, -5, 360), Mood(Of::Business, -5), Legit(1)]).then("accounts", 120, 240),
             ]),
         step("accounts", "Companies Reported False Profits", "search",
             "Auditors have found that several failed companies reported profits they never made. Small investors demand compensation, and the stock exchange asks to investigate its own members.",
@@ -34,10 +34,10 @@ pub(super) static CHAINS: &[Chain] = &[
                     .pay(15, 0).does(&[Mood(Of::Business, -5), Votes(-3), For(Income, -4, 540)]).mark("bubble_limits").then("review", 360, 600),
                 choose("Subsidise the building of new homes", "More homes ease the shortage behind part of the rise. It takes about two years.")
                     .pay(5, 22).does(&[Mood(Of::Labour, 5), People(Folk::Workers, 4)]).then("review", 360, 600),
-                choose("Extend tax relief on mortgage interest", "Buyers welcome it. Most of the relief is passed on in higher prices.")
-                    .does(&[Now(Approval, 3), Now(Cash, -8)]).then("review", 360, 600),
-                choose("Take no action", "The banks say that their loans are sound.")
-                    .does(&[Mood(Of::Business, 2)]).then("review", 360, 600),
+                choose("Extend tax relief on mortgage interest", "Buyers welcome it. Most of the relief is passed on in higher prices, also to tenants.")
+                    .does(&[Now(Approval, 3), Now(Cash, -8), People(Folk::Workers, -3)]).then("review", 360, 600),
+                choose("Take no action", "The banks say that their loans are sound. Economists say that they always do.")
+                    .does(&[Mood(Of::Business, 2), Mood(Of::Professionals, -3)]).then("review", 360, 600),
             ]),
         step("review", "Review of Mortgage Lending", "bank",
             "The central bank has reviewed mortgage lending. It asks whether banks should hold more capital against home loans. The banks argue that this would make loans dearer and slow the building trade.",

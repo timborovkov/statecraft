@@ -158,7 +158,7 @@ pub(super) static CHAINS: &[Chain] = &[
             "The health service is under pressure from an older population with more complex illnesses. Newspapers show patients waiting on trolleys in corridors. Doctors and nurses ask for more money and staff.",
             &[
                 choose("Raise taxes for health care", "Promise that the extra revenue will go only to hospitals.")
-                    .does(&[Votes(-4), Legit(4), For(PublicMood, 3, 1200), Mood(Of::Business, -3)]).mark("gbr_penny").then("winter", 500, 900),
+                    .does(&[Votes(-12), Legit(3), For(PublicMood, 2, 1200), Mood(Of::Business, -7)]).mark("gbr_penny").then("winter", 500, 900),
                 choose("Use private hospitals", "Reduce waiting lists quickly, against opposition from the unions.")
                     .pay(5, 15).does(&[Now(Approval, 2), Mood(Of::Labour, -7), Mood(Of::Business, 5)]).then("winter", 500, 900),
                 choose("Set waiting time targets", "Require hospitals to treat emergency patients within four hours.")
@@ -170,7 +170,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Fund care for everyone", "The state covers the cost, at great expense to the budget.")
                     .pay(20, 35).does(&[People(Folk::Pensioners, 8), Votes(12), Legit(3)]),
                 choose("Pay for care from estates", "Recover the cost after death, which opponents call a tax on dying.")
-                    .odds(40, Home, &[(Did("gbr_penny"), 8, "the last health tax was well spent")], &[For(Income, 12, 1500), Legit(3)], &[Votes(-14), People(Folk::Pensioners, -6)]),
+                    .odds(40, Home, &[(Did("gbr_penny"), 8, "the last health tax was well spent")], &[For(Income, 12, 1500), Legit(3)], &[Votes(-14), People(Folk::Pensioners, -6)]).does(&[Mood(Of::Business, -7)]),
                 choose("Appoint a commission", "Delay the decision until after the election.")
                     .does(&[Legit(-2), People(Folk::Pensioners, -3)]),
             ]),
@@ -241,7 +241,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Open elite schools to the estates", "Reserve places for the best pupils from every district.")
                     .pay(5, 8).odds(60, Desk, &[(Did("fra_streets"), 8, "families now stay in the area")], &[Science(40), People(Folk::Minorities, 6), Now(Prestige, 2)], &[Mood(Of::Professionals, -7)]),
                 choose("Hold a national debate", "Invite citizens in every town to submit proposals.")
-                    .only(VOTE).pay(10, 2).does(&[Votes(7), Mood(Of::Civic, 5), Legit(2)]),
+                    .only(VOTE).pay(10, 2).does(&[Votes(7), Mood(Of::Civic, 5), Legit(2), People(Folk::Minorities, -3)]),
                 choose("Assign school places by decree", "Mix pupils from different districts, against the wishes of the elite.")
                     .only(CLOSED).does(&[People(Folk::Minorities, 6), Now(EliteSupport, -5), Loyal(-2)]),
                 choose("Rely on existing law", "Insist that the law already treats everyone equally.")
@@ -277,9 +277,9 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Sell under strict inspection", "Offer reactors to states that accept international controls.")
                     .odds(58, Abroad, &[(Did("fra_new_reactor"), 12, "the new model works well"), (Did("fra_green"), -8, "buyers question the move to renewables")], &[For(Income, 16, 1600), Now(Prestige, 5), Region("middle_east", 3)], &[Now(Cash, -12), Now(Prestige, -3)]),
                 choose("Export electricity to neighbours", "Build power lines in Europe instead of reactors abroad.")
-                    .does(&[Region("europe", 4), For(Income, 6, 1400), With("DEU", 4)]),
+                    .does(&[Region("europe", 4), For(Income, 6, 1400), With("DEU", 4), Mood(Of::Business, -4)]),
                 choose("Keep the technology at home", "Concentrate on a secure supply for France.")
-                    .does(&[Now(EnergyCapacity, 3), Mood(Of::Civic, 3)]),
+                    .does(&[Now(EnergyCapacity, 3), Mood(Of::Civic, 3), Mood(Of::Business, -5)]),
             ]),
     ]),
     chain("fra_africa", "France in Africa", Nation("FRA"), &[Peace], &[
@@ -299,7 +299,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Close the bases", "Train African peacekeepers in their place.")
                     .pay(15, 8).does(&[Region("africa", 5), With("ZAF", 8), Mood(Of::Security, -7), Now(Readiness, -2)]).then("coin", 800, 1200),
                 choose("Keep one base under a public treaty", "End secret agreements and make the terms open to all.")
-                    .pay(10, 0).does(&[Legit(4), Region("africa", 2)]).then("coin", 800, 1200),
+                    .pay(10, 0).does(&[Legit(4), Region("africa", 2), Mood(Of::Security, -4)]).then("coin", 800, 1200),
                 choose("Keep all the bases", "Maintain military influence despite growing criticism.")
                     .odds(45, Abroad, &[(Did("fra_paras"), -10, "the last intervention is remembered")], &[Region("africa", 6), Now(Readiness, 3)], &[Region("africa", -7), Now(Prestige, -4)]).then("coin", 800, 1200),
             ]),
@@ -382,7 +382,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Assign work to everyone", "End unemployment by decree, at a cost to productivity.")
                     .only(CLOSED).pay(0, 12).does(&[People(Folk::Precarious, 5), For(Income, -8, 1200), Loyal(4)]).then("monday", 500, 800),
                 choose("Replace the head of the office", "Change the leadership without changing the system.")
-                    .does(&[Now(Approval, 1), For(Income, -4, 900)]).then("monday", 500, 800),
+                    .does(&[Now(Approval, 1), For(Income, -4, 900), Mood(Of::CivilService, -4)]).then("monday", 500, 800),
             ]),
         step("monday", "Protests against the Reform", "fist",
             "Tens of thousands of people are marching every Monday against cuts to benefits. The organisers compare the marches with those that helped to end communist rule in 1989. Your own party is becoming nervous.",
@@ -402,7 +402,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Support exports further", "Strengthen industry at the expense of relations with partners.")
                     .does(&[Plant(Good::Machinery, 1), Plant(Good::Vehicles, 1), With("FRA", -7), With("USA", -5)]),
                 choose("Reduce the national debt", "Balance the budget and avoid new commitments.")
-                    .does(&[Now(Administration, 1), Mood(Of::Business, 4), Now(Prestige, 1), For(Income, 4, 1500)]),
+                    .does(&[Now(Administration, 1), Mood(Of::Business, 4), Now(Prestige, 1), For(Income, 4, 1500), Mood(Of::Labour, -5)]),
             ]).echo(&[(Did("deu_reform"), "Many members of your own party still oppose the welfare reform."), (Did("deu_wage"), "Low-paid workers have benefited from the minimum wage.")]),
     ]),
     chain("deu_valve", "Gas from Russia", Nation("DEU"), &[Over(G::Course, 1)], &[
@@ -436,7 +436,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Insulate ten million homes", "Reduce demand with grants for renovation.")
                     .pay(5, 25).does(&[Now(EnergyCapacity, 7), Mood(Of::Civic, 7), People(Folk::Workers, 3)]),
                 choose("Trust the existing contracts", "Avoid extra costs and rely on the supplier's need for income.")
-                    .does(&[For(Income, 6, 1100), Now(Influence, 5)]),
+                    .does(&[For(Income, 6, 1100), Now(Influence, 5), Mood(Of::Civic, -5)]),
             ]),
     ]).driven(&[(Dear(Good::Gas, 115), 12), (Likes("RUS", 15), 5)]),
     chain("deu_switch", "The Energy Transition", Nation("DEU"), &[Over(G::Course, 2)], &[
@@ -468,7 +468,7 @@ pub(super) static CHAINS: &[Chain] = &[
                 choose("Build overhead lines", "Accept lawsuits from local residents.")
                     .pay(20, 10).odds(50, Desk, &[(Did("deu_roofs"), 8, "local people sell their own power")], &[Now(EnergyCapacity, 8), Now(Administration, 1)], &[Votes(-7), Now(Approval, -2)]),
                 choose("Give villages a share", "Let communities along the route earn money from the line.")
-                    .only(VOTE).pay(5, 6).does(&[Now(EnergyCapacity, 7), Votes(5), Mood(Of::Farmers, 4)]),
+                    .only(VOTE).pay(5, 6).does(&[Now(EnergyCapacity, 7), Votes(5), Mood(Of::Farmers, 4), Mood(Of::Business, -4)]),
                 choose("Build without consultation", "Finish quickly, at the cost of legitimacy in the countryside.")
                     .only(CLOSED).does(&[Now(EnergyCapacity, 8), Legit(-4), Unrest(4), Mood(Of::Farmers, -6)]),
                 choose("Import power for the south", "Buy electricity from France instead of building new lines.")

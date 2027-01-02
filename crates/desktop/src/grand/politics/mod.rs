@@ -15,6 +15,7 @@ mod lenses;
 #[path = "../parties.rs"]
 mod parties;
 mod pieces;
+mod promises;
 #[path = "../society.rs"]
 mod society;
 #[cfg(test)]
@@ -35,6 +36,7 @@ enum View {
     People,
     Elections,
     Party,
+    Promises,
     Streets,
 }
 #[derive(Default)]
@@ -48,6 +50,9 @@ pub struct Politics {
     party: parties::MyParty,
 }
 impl Politics {
+    pub fn open_promises(&mut self) {
+        self.view = View::Promises;
+    }
     /// The Laws page with one law laid open.
     pub fn open_law(&mut self, law: Statute) {
         self.view = View::Laws;
@@ -174,6 +179,7 @@ impl Politics {
                         circle_name(&p.regime)
                     },
                 ),
+                (View::Promises, "Promises"),
                 (View::Streets, "Streets"),
             ],
         );
@@ -188,16 +194,24 @@ impl Politics {
         outcome = leaders::struggle(ui, content, world).or(outcome);
         outcome = self.urgent(ui, content, world, p).or(outcome);
         ui.add_space(4.0);
-        match self.view {
+        let mut place = None;
+        outcome = match self.view {
             View::Government => self.government(ui, content, world, p),
             View::Laws => self.laws.show(ui, content, world, p),
             View::Constitution => self.charter.show(ui, content, world),
             View::People => self.people.show(ui, content, world, p),
             View::Elections => self.polls.show(ui, content, world, p),
             View::Party => self.party.show(ui, content, world, p),
+            View::Promises => promises::show(ui, content, world, &mut place),
             View::Streets => self.streets(ui, content, world, p),
         }
-        .or(outcome)
+        .or(outcome);
+        match place {
+            Some(promises::Place::Law(law)) => self.open_law(law),
+            Some(promises::Place::Streets) => self.view = View::Streets,
+            None => {}
+        }
+        outcome
     }
 
     // ---- The chamber -----------------------------------------------------------

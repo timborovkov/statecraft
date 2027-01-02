@@ -26,10 +26,10 @@ pub(super) const TREE: FocusTree = FocusTree {
     own: &[
         focus("ind_1", ECO, "Golden Quadrilateral", "path", 170, "Build modern highways linking Delhi, Mumbai, Chennai and Kolkata.").all(&["growth_compact"])
             .gives(&[R::Tech("container_logistics"), R::Gain(E::Production, 2), R::Factory(Good::Vehicles)]).lean(8),
-        focus("ind_2", ECO, "Software Services Exports", "cpu", 140, "Expand software and call-centre services for foreign clients.").all(&["growth_compact"]).not(&["ind_swadeshi"])
-            .gives(&[R::Spirit("ind_back_office"), R::Factory(Good::Services), R::Law(S::ManagedTrade)]).lean(12),
+        focus("ind_2", ECO, "Software Services Exports", "cpu", 140, "Expand software and call-centre services for foreign clients. Villages see little of it.").all(&["growth_compact"]).not(&["ind_swadeshi"])
+            .gives(&[R::Spirit("ind_back_office"), R::Factory(Good::Services), R::Law(S::ManagedTrade), R::Party(-8)]).lean(12),
         focus("ind_swadeshi", ECO, "Made in India First", "t_shirt", 140, "Protect local textile and steel producers from imports, against business objections.").all(&["growth_compact"]).not(&["ind_2"])
-            .gives(&[R::Law(S::SelfReliance), R::Factory(Good::Consumer), R::Factory(Good::Steel), R::Group(G::Labour, 6), R::Group(G::Business, -5)]),
+            .gives(&[R::Law(S::SelfReliance), R::Factory(Good::Consumer), R::Factory(Good::Steel), R::Group(G::Labour, 6), R::Group(G::Business, -5), R::Party(15)]),
         focus("ind_pharmacy", ECO, "Generic Medicine Exports", "pill", 140, "Supply affordable medicines to poorer countries, despite foreign patent disputes.").all(&["export_offensive"])
             .gives(&[R::Factory(Good::Pharma), R::Region("africa", 4), R::Toward("USA", -4), R::Tech("genome_mapping")]).lean(6),
         focus("ind_one_tax", ECO, "National Sales Tax", "receipt", 170, "Replace separate state taxes with one national system to speed internal trade.").any(&["ind_1", "ind_swadeshi"]).needs(&[C::Finished(10)])

@@ -330,7 +330,7 @@ impl World {
         }))
     }
     /// What makes one side need an article, in figures of today.
-    fn need(
+    pub(super) fn need(
         &self,
         content: &Content,
         giver: &CountryId,
@@ -464,6 +464,10 @@ impl World {
                 }
                 needs.push(standing);
                 needs.join(" ")
+            }
+            // An answer to the player's own draft: what it changes, and the need behind it.
+            StatecraftOfferKind::Counter { draft, yours, .. } => {
+                self.counter_words(content, &o.from, yours, draft)
             }
             StatecraftOfferKind::JoinOrg { org } => {
                 let Some(o) = self.sc().orgs.get(*org) else {
