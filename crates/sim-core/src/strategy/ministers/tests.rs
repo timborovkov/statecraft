@@ -184,6 +184,8 @@ fn nobody_new_is_called_like_somebody_who_left() {
 #[test]
 fn a_neglected_minister_ends_by_walking_out() {
     let (content, mut w) = campaign("CHN");
+    // The first situation has been dealt with.
+    w.st_mut().decisions.clear();
     let day = CampaignDay::new(42);
     w.day = day;
     w.table_mut().quiet_until = day;
