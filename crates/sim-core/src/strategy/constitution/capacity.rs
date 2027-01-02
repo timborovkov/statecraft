@@ -329,8 +329,9 @@ impl World {
                 "The government appoints a council of notables."
             }
             InterimAnswer::Delay => {
-                set(self, VOTE_LATER);
                 let i = self.charter_mut(id).interim.as_mut().expect("interim");
+                let date = i.promised.map_or(day, CampaignDay::units);
+                i.promised = Some(CampaignDay::new(date + VOTE_LATER));
                 i.delays = i.delays.saturating_add(1).min(5);
                 i.pressure = (i.pressure + 15).min(100);
                 self.group_remember(id, MemoryTopic::Legitimacy, -9, 730, "Elections postponed");

@@ -239,6 +239,7 @@ impl World {
         if self.content_hash != content.hash() || self.rules != content.rules {
             return Err("Reserve procurement requires the campaign's exact content".into());
         }
+        self.needs_daily_accounts()?;
         let rules = content
             .reserves
             .as_ref()

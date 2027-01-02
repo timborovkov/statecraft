@@ -279,9 +279,12 @@ fn malformed_contexts_and_old_envelopes_fail_without_charging_a_command() {
             .unwrap_err()
             .contains("format 24")
     );
-    let old = Content::event_reference_bundled().unwrap();
-    let mut prior = World::new(&old, CountryId("GBR".into()), 17).unwrap();
-    assert_eq!(prior.hash(), 0x0fc2d7e7ebdb9688);
+    let old = Content::from_json(include_str!(
+        "../../../data/synthetic-event-references-test.json"
+    ))
+    .unwrap();
+    let mut prior = World::new(&old, CountryId("AUR".into()), 17).unwrap();
+    assert_eq!(prior.hash(), 0x9f6c7835ae154ea4);
     assert!(prior.events.iter().all(|e| e.context.is_none()));
     prior.events[0].context = Some(EventContext::General);
     assert!(prior.validate(&old).is_err());

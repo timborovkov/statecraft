@@ -234,13 +234,13 @@ fn markets_resume_at_a_later_bookmark_and_do_not_depend_on_roster_order() {
 
 #[test]
 fn ordinary_rules_two_world_hash_and_format_three_writer_remain_unchanged() {
-    let content = Content::classic_bundled().unwrap();
+    let content = Content::from_json(include_str!("../../../data/synthetic-test.json")).unwrap();
     assert_eq!(content.rules, 2);
-    let mut world = World::new(&content, CountryId("GBR".into()), 2000).unwrap();
+    let mut world = World::new(&content, CountryId("AUR".into()), 2000).unwrap();
     world
         .advance(&content, sim_core::DaySpan::new(360))
         .unwrap();
-    assert_eq!(world.hash(), 0xc3994a175e880d20);
+    assert_eq!(world.hash(), 0x032aeb5dd7cea23e);
     assert!(
         world
             .countries

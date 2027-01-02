@@ -206,10 +206,6 @@ impl BusinessCostDay {
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct BusinessProfitTotals {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub payroll_obligations: Option<Money>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub private_capital: Option<PrivateCapitalTotals>,
     pub sales: Money,
     pub public_cash: Money,
     pub deferred_capital: Money,
@@ -224,45 +220,6 @@ pub struct BusinessProfitTotals {
     pub cash_change: Money,
 }
 impl BusinessProfitTotals {
-    pub(crate) fn validate_checkpoint(&self) -> Result<(), String> {
-        if self
-            .payroll_obligations
-            .is_some_and(|m| !(0..=1_000_000_000_000_000).contains(&m.0))
-        {
-            return Err("Invalid payroll checkpoint".into());
-        }
-        if let Some(a) = &self.private_capital {
-            a.validate()?;
-        }
-        if [
-            self.sales,
-            self.public_cash,
-            self.deferred_capital,
-            self.receivables,
-            self.period_factors,
-            self.food_sold_cost,
-            self.energy_used_cost,
-            self.food_spoiled_cost,
-            self.unstocked_import_cost,
-            self.inventory_value,
-            self.distributions,
-        ]
-        .iter()
-        .any(|m| !(0..=1_000_000_000_000_000_000).contains(&m.0))
-            || self.deferred_capital.0 > self.public_cash.0
-            || i128::from(self.result()?.0)
-                != i128::from(self.cash_change.0)
-                    + i128::from(self.distributions.0)
-                    + i128::from(self.inventory_value.0)
-                    + i128::from(self.receivables.0)
-                    - i128::from(self.deferred_capital.0)
-                    - i128::from(self.payroll_obligations.map_or(0, |m| m.0))
-                    + i128::from(self.private_capital.as_ref().map_or(0, |a| a.net_assets.0))
-        {
-            return Err("Business earnings checkpoint is invalid".into());
-        }
-        Ok(())
-    }
     pub fn revenue(&self) -> Result<Money, String> {
         money(
             i128::from(self.sales.0) + i128::from(self.public_cash.0)
@@ -272,12 +229,7 @@ impl BusinessProfitTotals {
     }
     pub fn expenses(&self) -> Result<Money, String> {
         money(
-            i128::from(
-                self.private_capital
-                    .as_ref()
-                    .map_or(0, |a| a.depreciation.0),
-            ) + i128::from(self.payroll_obligations.map_or(0, |m| m.0))
-                + i128::from(self.period_factors.0)
+            i128::from(self.period_factors.0)
                 + i128::from(self.food_sold_cost.0)
                 + i128::from(self.energy_used_cost.0)
                 + i128::from(self.food_spoiled_cost.0)
@@ -289,16 +241,6 @@ impl BusinessProfitTotals {
     }
     pub fn change_since(&self, a: &Self) -> Result<Self, String> {
         Ok(Self {
-            payroll_obligations: match (self.payroll_obligations, a.payroll_obligations) {
-                (Some(now), Some(old)) => Some(money(i128::from(now.0) - i128::from(old.0))?),
-                (None, None) => None,
-                _ => return Err("Payroll checkpoint version mismatch".into()),
-            },
-            private_capital: match (&self.private_capital, &a.private_capital) {
-                (None, None) => None,
-                (Some(now), Some(old)) => Some(now.change_since(old)),
-                _ => return Err("Business capital checkpoint version mismatch".into()),
-            },
             sales: money(i128::from(self.sales.0) - i128::from(a.sales.0))?,
             public_cash: money(i128::from(self.public_cash.0) - i128::from(a.public_cash.0))?,
             deferred_capital: money(
@@ -430,16 +372,6 @@ impl Country {
             return Err("Deferred public capital exceeds actual business receipts".into());
         }
         let t = BusinessProfitTotals {
-            payroll_obligations: self
-                .private_payroll
-                .as_ref()
-                .map(|s| s.unpaid())
-                .transpose()?,
-            private_capital: self
-                .private_investment
-                .as_ref()
-                .map(|a| a.totals())
-                .transpose()?,
             sales: b.operating_receipts,
             public_cash: b.public_receipts,
             deferred_capital: deferred,
@@ -453,13 +385,11 @@ impl Country {
             distributions: b.distributions,
             cash_change: money(i128::from(self.accounts.firms.0) - i128::from(b.opening_cash.0))?,
         };
-        let bridge = i128::from(t.private_capital.as_ref().map_or(0, |a| a.net_assets.0))
-            + i128::from(t.cash_change.0)
+        let bridge = i128::from(t.cash_change.0)
             + i128::from(t.distributions.0)
             + i128::from(t.inventory_value.0)
             + i128::from(t.receivables.0)
-            - i128::from(t.deferred_capital.0)
-            - i128::from(t.payroll_obligations.map_or(0, |m| m.0));
+            - i128::from(t.deferred_capital.0);
         if i128::from(t.result()?.0) != bridge {
             return Err(
                 "Business profit, cash, inventory, receivables and advances do not reconcile"
@@ -511,22 +441,15 @@ impl World {
             .ok_or("Missing energy settlement")?
             .clone();
         let wages = c.report.wages;
-        let current_factors = c
-            .private_payroll
-            .as_ref()
-            .and_then(|s| s.last.as_ref())
-            .map(|day| day.current_factors_paid())
-            .transpose()?
-            .unwrap_or(wages);
         let food_factor = Money(if f.production == Food::ZERO {
             0
         } else {
-            (i128::from(current_factors.0) * i128::from(d.food_factor_bps.units()) / 10000) as i64
+            (i128::from(wages.0) * i128::from(d.food_factor_bps.units()) / 10000) as i64
         });
         let energy_factor = Money(if e.production == Energy::ZERO {
             0
         } else {
-            (i128::from(current_factors.0) * i128::from(d.energy_factor_bps.units()) / 10000) as i64
+            (i128::from(wages.0) * i128::from(d.energy_factor_bps.units()) / 10000) as i64
         });
         let day = BusinessCostDay {
             day: self.day,
@@ -562,8 +485,6 @@ impl World {
         if self.has_economy() {
             return Ok(());
         }
-        self.validate_private_investment(content)?;
-        self.validate_private_payroll(content)?;
         let commitment_orders = self.commitment_orders();
         for (id, c) in &self.countries {
             let Some(book) = &c.business_costs else {
@@ -577,15 +498,9 @@ impl World {
                 .as_ref()
                 .ok_or("Unexpected business cost book")?;
             if !matches!(self.rules, 37..=42) {
-                return Err("Business costs require rules 37 through 40".into());
+                return Err("Business costs require rules 37 or 38".into());
             }
             book.costs.validate()?;
-            if let Some(a) = &book.day_opening.private_capital {
-                a.validate()?;
-            }
-            if book.day_opening.private_capital.is_some() != content.private_investment.is_some() {
-                return Err("Business capital checkpoint does not match content".into());
-            }
             self.validate_commitments(content, id, &commitment_orders)?;
             c.validate_business_cash(self, content)?;
             let o = &book.day_opening;
@@ -608,13 +523,11 @@ impl World {
                     .contains(&o.cash_change.0)
                 || o.deferred_capital.0 > o.public_cash.0
                 || i128::from(o.result()?.0)
-                    != i128::from(o.private_capital.as_ref().map_or(0, |a| a.net_assets.0))
-                        + i128::from(o.cash_change.0)
+                    != i128::from(o.cash_change.0)
                         + i128::from(o.distributions.0)
                         + i128::from(o.inventory_value.0)
                         + i128::from(o.receivables.0)
                         - i128::from(o.deferred_capital.0)
-                        - i128::from(o.payroll_obligations.map_or(0, |m| m.0))
                 || !(0..=1_000_000_000_000).contains(&c.arrears_firms.0)
             {
                 return Err("Invalid opening business income account".into());
@@ -624,13 +537,7 @@ impl World {
                 .as_ref()
                 .ok_or("Missing costed business sector")?;
             if i128::from(b.payments.0) - i128::from(b.distributions.0)
-                != i128::from(
-                    c.private_investment
-                        .as_ref()
-                        .map(|a| a.totals())
-                        .transpose()?
-                        .map_or(0, |a| a.acquisitions.0),
-                ) + i128::from(book.costs.factors_paid.0)
+                != i128::from(book.costs.factors_paid.0)
                     + i128::from(book.costs.food_imports.0)
                     + i128::from(book.costs.energy_imports.0)
             {
@@ -639,20 +546,7 @@ impl World {
             match &book.last {
                 None if self.day == content.start_day()?
                     && book.costs == BusinessCosts::default()
-                    && book.day_opening
-                        == BusinessProfitTotals {
-                            payroll_obligations: c
-                                .private_payroll
-                                .as_ref()
-                                .map(|s| s.unpaid())
-                                .transpose()?,
-                            private_capital: c
-                                .private_investment
-                                .as_ref()
-                                .map(|s| s.totals())
-                                .transpose()?,
-                            ..BusinessProfitTotals::default()
-                        } => {}
+                    && book.day_opening == BusinessProfitTotals::default() => {}
                 Some(day) if day.day == self.day && self.day > content.start_day()? => {
                     day.before.validate()?;
                     if !(0..=1_000_000_000_000).contains(&day.factors_paid.0) {
@@ -664,29 +558,15 @@ impl World {
                     let fc = Money(if f.production == Food::ZERO {
                         0
                     } else {
-                        (i128::from(
-                            c.private_payroll
-                                .as_ref()
-                                .and_then(|s| s.last.as_ref())
-                                .map(|r| r.current_factors_paid())
-                                .transpose()?
-                                .unwrap_or(day.factors_paid)
-                                .0,
-                        ) * i128::from(definition.food_factor_bps.units())
+                        (i128::from(day.factors_paid.0)
+                            * i128::from(definition.food_factor_bps.units())
                             / 10000) as i64
                     });
                     let ec = Money(if e.production == Energy::ZERO {
                         0
                     } else {
-                        (i128::from(
-                            c.private_payroll
-                                .as_ref()
-                                .and_then(|s| s.last.as_ref())
-                                .map(|r| r.current_factors_paid())
-                                .transpose()?
-                                .unwrap_or(day.factors_paid)
-                                .0,
-                        ) * i128::from(definition.energy_factor_bps.units())
+                        (i128::from(day.factors_paid.0)
+                            * i128::from(definition.energy_factor_bps.units())
                             / 10000) as i64
                     });
                     if f.day != self.day
@@ -722,14 +602,6 @@ impl World {
                     }
                     // Public receipts and receivables can legitimately move both
                     // ways today. Opening cumulative operating costs cannot.
-                    if book.day_opening.private_capital
-                        != c.private_investment
-                            .as_ref()
-                            .map(|s| s.totals_at(CampaignDay::new(self.day.units() - 1)))
-                            .transpose()?
-                    {
-                        return Err("Private opening asset checkpoint does not reconcile".into());
-                    }
                     if book.day_opening.distributions.0 > b.distributions.0
                         || book.day_opening.sales.0 > b.operating_receipts.0
                         || book.day_opening.public_cash.0 > b.public_receipts.0

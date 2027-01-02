@@ -3,8 +3,7 @@
 The default desktop campaign adds a strategy layer to the integrated government
 and economy model. It uses content/rules 42 and snapshot format 43, in
 [`data/initial-2000-grand-strategy.json`](../data/initial-2000-grand-strategy.json).
-Earlier packs keep their exact definitions and replay behaviour, and the terminal
-client still starts the rules-38 pack unless you pass `--content`.
+The desktop and the terminal game both play it.
 
 **Every strategy value is authored for play.** Force points, opinions, regional
 weights, leanings, focus effects and event outcomes are design values, not
@@ -112,9 +111,12 @@ handler as the player. World decisions are deterministic and replayable.
 
 ## Controls
 
-Click a power to open diplomacy, or a smaller state to open influence. The icon rail on
-the left opens the ministries; point at an icon for its name and its letter key, or press
-the arrow at the foot of the rail to show all names. Pennants under the top bar are alerts
+Click a power to open diplomacy, or a smaller state to open influence. The rail on
+the left opens the ministries; point at a row for its letter key. Wide windows show the
+names and areas, narrow ones only icons; the arrow at the foot of the rail switches, and the
+game remembers your choice. Treasury and Public finance share a row, and so do Politics and
+Government: the header of each page leads to the other. **Find** beside the small map looks
+for countries, cities, regions, lakes and rivers. Pennants under the top bar are alerts
 and open the screen that resolves them. The panel at the top right tracks what is under
 way; click a heading to fold it. Space plays and pauses, 1 to 5 set the speed, Escape
 sets a decision aside, closes an announcement or closes the open screen; on the bare map it
@@ -174,12 +176,36 @@ More appear as you zoom in. The Industry, Resources and Supply modes also draw t
 the selected power as streams; a button beside the modes shows them everywhere.
 [Global map presentation](map-presentation.md#living-marks) has the details.
 
-In the terminal, load the pack with `--content data/initial-2000-grand-strategy.json`,
-then use `strategy`, `rank`, `quote JSON` and `order JSON`.
+In the terminal game, use `strategy`, `rank`, `quote JSON` and `order JSON`.
 
-## Rebuilding
+## Your rule
 
-`python3 scripts/build_grand_strategy_world.py --check` verifies the generated pack.
+The page "Your rule" under Standing keeps a history of the government you lead.
+
+- **Yearly look.** On taking office and every 1 January the game notes output per person, people out
+  of work, living standard, prices, public debt, approval, legitimacy, place among the powers,
+  provinces and allies. Four of these are drawn as lines.
+- **Turning points.** Dated lines for wars and how they end, provinces and smaller states
+  gained or lost, elections, changes of government, constitution or system of rule, coups and revolts, promises kept or broken,
+  default, currency crises and a new currency, organisations, unions and client states, strong
+  disasters, deadly epidemics, long national focuses, missions and your ambition. The game compares
+  each day's state with the day before; it does not read its own news. At most 80 are kept, and the
+  least important go first.
+- **Review of a term.** A term ends with the vote that decides who governs, with the congress that
+  confirms a closed leadership, or on an anniversary where nobody votes on the ruler: after the term
+  the constitution names, otherwise after five years. A term below half a year has no review. The
+  review shows three to five figures that moved most, always with the worst, the main turning points
+  and promises. A free press weighs both sides, a licensed press hints, and a state press praises
+  while the page adds what people say at home. A rival answers with the worst figure.
+- **News.** A line beside the map says that the review is ready and opens it. The clock does not
+  stop, and a review gives no reward.
+- **Taking over another country** closes the record with a last review and starts a new one. Earlier
+  governments stay on the page.
+- **Copy as text** puts the whole history on the clipboard.
+
+Limits: all sentences come from one authored table, so reviews repeat their wording after a few
+terms. The papers report figures and events; they do not know why a figure moved. Aims you set
+yourself other than promises are not reviewed.
 
 ## What to expect from a long game
 

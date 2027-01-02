@@ -1094,22 +1094,84 @@ pub(super) fn left_in_dollars(words: &str) -> bool {
 }
 #[test]
 fn no_panel_leaves_a_sum_of_the_player_in_dollars() {
-    let content = Content::grand_strategy_bundled().unwrap();
-    let world = sample::world(&content, "JPN");
-    theme::count_in(Some(world.money_unit(&world.player)));
-    let mut words = panel(420.0, |ui| {
-        power::Nation::default().show(ui, &content, &world);
-        military::show(ui, &content, &world);
-        desk().show(ui, &content, &world);
-        regional::Regional::default().show(ui, &content, &world, Some("NOR"));
-        alerts::outliner(ui, &content, &world);
+    let content = Content::grand_strategy_world().unwrap();
+    for player in ["JPN", "KEN", "FJI", "CHE"] {
+        let world = sample::world(&content, player);
+        let unit = world.money_unit(&world.player);
+        let sign = unit.sign.clone();
+        theme::count_in(Some(unit));
+        let mut words = panel(420.0, |ui| {
+            power::Nation::default().show(ui, &content, &world);
+            military::show(ui, &content, &world);
+            desk().show(ui, &content, &world);
+            regional::Regional::default().show(ui, &content, &world, Some("NOR"));
+            alerts::outliner(ui, &content, &world);
+        });
+        words.extend(panel(420.0, |ui| {
+            industry::Industry::default().show(ui, &content, &world);
+        }));
+        let mut needs = population::Population::default();
+        needs.show_needs();
+        for mut page in [population::Population::default(), needs] {
+            words.extend(panel(420.0, |ui| {
+                page.show(ui, &content, &world);
+            }));
+        }
+        words.extend(dossier(420.0, &content, &world, "IND"));
+        theme::count_in(None);
+        let left: Vec<_> = words.iter().filter(|w| left_in_dollars(w)).collect();
+        assert!(left.is_empty(), "{player}: {left:?}");
+        assert!(words.iter().any(|w| w.contains(sign.trim_end())));
+    }
+}
+#[test]
+fn the_outliner_always_says_where_the_government_stands() {
+    let content = Content::grand_strategy_world().unwrap();
+    for player in ["FJI", "CHE", "ETH", "USA", "CHN", "CUB", "SAU", "KEN"] {
+        let world = World::new(&content, id(player), 3).unwrap();
+        let words = panel(260.0, |ui| {
+            alerts::outliner(ui, &content, &world);
+        });
+        expect(&words, &["No focus under way", "Research", "Envoys"]);
+        let polity = world.politics_of(&world.player).unwrap();
+        let votes = (polity.elections.calendar.iter())
+            .any(|v| v.office != sim_core::ElectedOffice::Regional);
+        let test = if votes {
+            "Next vote: "
+        } else if world.player_country().next_leadership_review.is_some() {
+            "Leadership review"
+        } else {
+            "Loyal inner circle"
+        };
+        expect(&words, &[test]);
+        let free = world.envoy_slots(&content, &world.player);
+        assert_eq!(
+            words.iter().any(|w| w.contains("free")),
+            free > 0,
+            "{player}: {words:?}"
+        );
+    }
+}
+#[test]
+fn a_narrow_order_puts_its_price_below_the_label_and_cuts_nothing() {
+    let quote = Ok(Quote {
+        cash: sim_core::Money(1_240),
+        ..Default::default()
     });
-    words.extend(panel(420.0, |ui| {
-        industry::Industry::default().show(ui, &content, &world);
-    }));
-    words.extend(dossier(420.0, &content, &world, "IND"));
-    theme::count_in(None);
-    let left: Vec<_> = words.iter().filter(|w| left_in_dollars(w)).collect();
-    assert!(left.is_empty(), "{left:?}");
-    assert!(words.iter().any(|w| w.contains('¥')));
+    let ctx = context();
+    let height = |width: f32| {
+        let mut rect = Rect::NOTHING;
+        let output = crate::testing::frame(&ctx, input(width, 200.0, vec![]), |ui| {
+            egui::CentralPanel::default().show(ui, |ui| {
+                rect = order_response(ui, "Train ground forces", "fist", &quote, Tone::Plain).rect;
+            });
+        });
+        let words = texts(&output);
+        expect(
+            &words.into_iter().map(|(t, _)| t).collect::<Vec<_>>(),
+            &["Train ground forces", "1.2B"],
+        );
+        rect.height()
+    };
+    assert!(height(200.0) > height(420.0));
 }

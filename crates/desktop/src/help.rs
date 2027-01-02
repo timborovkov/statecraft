@@ -21,7 +21,6 @@ struct Entry {
 }
 fn entries(content: &Content) -> Vec<Entry> {
     let mut entries: Vec<_> = [
-        ("Non-aggression agreements and domestic ratification", "The fictional diplomacy exercise supports offers, counteroffers, two signatures, separate domestic ratifications, scheduled activation, expiry and termination notice. Review an order before explicitly submitting it. Immediate administration is paid and retained. Pending sponsorship lapses after government succession; active state obligations survive. Unaccepted negotiations are private; signed agreements have a public inspector. Military actions are not available in this exercise.", Tab::Diplomacy),
         ("Food, affordability and shortages", "Households need both affordable baskets and delivered food. Domestic capacity, shocks, bounded imports and inventory constrain supply. Food imports require business cash. Welfare changes recipients' purchasing power; agriculture expands capacity after implementation. The household screen identifies groups with poor delivery.", Tab::Society),
         ("Household income, savings and group-mean inequality", "The household screen compares income after tax with each group's modelled essential basket and remaining cash buffer. Income below basket cost is financial pressure, not an individual poverty headcount: savings can fund consumption. Delivered food is a separate physical measure. The population-weighted Gini uses group-mean disposable income and excludes within-group inequality; zero total income or unsupported group means make it undefined. Expand Income distribution for the cohort-mean Lorenz curve. Hover over the chart for the nearest cohort boundary; all cumulative population and income shares are also listed below it.", Tab::Society),
         ("Energy and production", "Delivered energy constrains output. Domestic capacity, supply shocks, paid imports and stored energy determine availability. A capacity programme takes time to implement. Compare domestic capacity with realised delivery; they are different measures.", Tab::Treasury),
@@ -35,7 +34,7 @@ fn entries(content: &Content) -> Vec<Entry> {
         ("Events, alerts and delivery dates", "The chronicle records accepted decisions, political reviews, implementation and important alerts. Pause on important events or use Next event to advance to a decision boundary. A rejected order explains its failed condition and does not enter the accepted-command journal.", Tab::Chronicle),
         ("Map, country selection and borders", "Select a country by its map shape or directory entry. Pan by dragging, zoom at the pointer and use Focus to locate the selected country. Reference geometry is separate from simulation identity; it is not certified historical sovereignty or territorial control. Fictional packs use markers. Find lake / river filters pinned physical reference names, alternate labels and local source IDs. Choosing a row or confirming one unique match frames its bounds and shows its layer without changing country selection, the statistical overlay or campaign state.", Tab::Overview),
         ("Back, Forward and inspection history", "Back and Forward retrace up to 64 inspection visits: screen, country, policy draft and map camera/layers/reference selection/publication cutoff. Alt+Left and Alt+Right work outside text editors and open popups. Panning or editing a draft updates the current visit; taking a new route replaces forward history. Search queries and individual programme focus are retained by their panels rather than versioned by this history. These controls issue no order and do not rewind time, undo decisions or change the country you govern. Loading, recovering or starting a campaign clears history. Escape still pauses and returns to the map.", Tab::Overview),
-        ("Save, autosave, recovery and replay", "Save and Load use the path in the Campaign menu. Monthly autosaves have country/scenario/content-specific names. Browse saves and Settings show the save folder. Inspect recovery snapshots before restoring a primary, backup or interrupted write. Compatible originals are preserved before conversion. Rules-2 campaigns write format 3; relative-price rules-3 campaigns require format 4. Replay verifies recorded commands and final state; unsupported files leave the active campaign intact.", Tab::Settings),
+        ("Save, autosave, recovery and replay", "Every campaign saves to a file of its own, named after its country and seed. The Campaign menu shows the path and can change it. Autosaves are separate, and the oldest are cleared. Browse saves and Settings show the save folder. Inspect recovery snapshots before restoring a primary, backup or interrupted write. Compatible originals are preserved before conversion. Rules-2 campaigns write format 3; relative-price rules-3 campaigns require format 4. Replay verifies recorded commands and final state; unsupported files leave the active campaign intact.", Tab::Settings),
         ("Pause, speed and keyboard controls", "Pause and time controls stay at the top of every page. Automatic progression advances the chosen number of days per step; rendering does not change simulation rules. Space toggles play by default. Each ministry has a letter, shown when you point at its icon: T opens the treasury, D diplomacy, M the military. F1 opens settings; Escape closes what is open, and on the bare map it opens the game menu: save, load, switch country, settings and quit. Focus loss pauses by default. Rebind controls and change interface scale in settings.", Tab::Settings),
     ].into_iter().map(|(title, body, tab)| Entry {
         title: title.into(), body: body.into(), destination: Destination { tab, country: None, policy: None }
@@ -112,13 +111,22 @@ fn entries(content: &Content) -> Vec<Entry> {
     if content.rules >= 22 {
         entries.push(Entry {title:"Stable chronicle references".into(),body:"Your retained chronicle entries have campaign-scoped references such as AUR#12. Accepted command receipts identify their immediate outcome entries. Copy a reference or find it in Chronicle. Command acceptance records an order; consent and delivery may still be pending. Lookup never grants access to foreign private events. The history retains up to 400 entries across the world; expired references are not reused or reconstructed as known records. Existing campaigns retain their original rules.".into(),destination:Destination{tab:Tab::Chronicle,country:None,policy:None}});
     }
-    if content.reserves.is_some() {
+    if content.reserves.is_some() && content.strategy.is_none() {
         entries.push(Entry { title:"National reserves and supply resilience".into(), body:"Costed food and energy import contracts reserve real national purchase cash. Institutional consent and spare import capacity are required; civilian physical needs go first. Fixed quantities and prices are explicit scenario conventions. National stocks automatically cover post-import physical shortfalls, with food storage loss and continued household-affordability limits. Cancel or expire unfilled contracts to release unspent money; this does not refund delivered goods or administration.".into(), destination:Destination{tab:Tab::Treasury,country:None,policy:None}});
     }
     if content.party_preferences.is_some() {
         entries.push(Entry { title: "Party preferences and operating policy".into(), body: "Explicit party fiscal ranges and relative importance are separate from ideology labels. Once tax, public-service or welfare settings operate, policy distance can lower the backing target at monthly political reviews. Legislatures weight governing coalition seats; party leadership uses the ruling party. Council and executive routes keep their independent backing rules. Unknown positions remain unknown and create no modelled pressure. Review positions and operating alignment in Institutions, compare programme/budget previews, or pay for an ordinary governing-support agreement.".into(), destination: Destination { tab: Tab::Politics, country: None, policy: None } });
     }
-    entries.extend(content.policies.iter().map(|policy| Entry {
+    // Nothing in a strategy campaign carries out the industry programmes.
+    let idle = |id: &PolicyId| {
+        let industry = content
+            .industry
+            .as_ref()
+            .filter(|_| content.strategy.is_some());
+        industry.is_some_and(|rules| rules.effect(id).is_some())
+    };
+    let policies = content.policies.iter().filter(|policy| !idle(&policy.id));
+    entries.extend(policies.map(|policy| Entry {
         title: format!("Policy · {}", policy.name),
         body: format!("{} {} Affected groups: {}. Allowed values {}–{}; base implementation {} days; capital cost {} basis points of opening GDP. Authority and administration may add delay: use the live preview before committing.", policy.id, policy.description, policy.groups, policy.min, policy.max, policy.days, policy.cost_bps.units_i64()),
         destination: Destination { tab: Tab::Policies, country: None, policy: Some(policy.id.clone()) },
@@ -306,7 +314,8 @@ mod tests {
     use super::*;
     #[test]
     fn party_and_identity_search_preserves_loaded_reference_dates_labels_and_missingness() {
-        let preserved = Content::stable_elections_bundled().unwrap();
+        let mut preserved = Content::bundled().unwrap();
+        preserved.identities = None;
         let parties = bookmark_entries(&preserved);
         assert_eq!(parties.len(), 34);
         let french = parties
@@ -382,7 +391,7 @@ mod tests {
     }
     #[test]
     fn reference_destinations_follow_stable_keys_after_definition_reordering_and_label_changes() {
-        let mut content = Content::bookmark_identities_bundled().unwrap();
+        let mut content = Content::bundled().unwrap();
         content.countries.reverse();
         let catalogue = content.identities.as_mut().unwrap();
         catalogue.people.reverse();

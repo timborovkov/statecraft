@@ -371,12 +371,12 @@ fn real_price(good: usize, price: i64) -> String {
         return "Against its usual price.".into();
     };
     let now = g.price * price / ECO_ONE;
-    format!(
+    theme::told(&format!(
         "${} for one {}; usually ${}",
         grouped(now),
         g.unit,
         grouped(g.price)
-    )
+    ))
 }
 /// Makers or buyers as bars with their part of the whole; a click opens the building.
 fn side(

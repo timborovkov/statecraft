@@ -33,12 +33,14 @@ mod industry;
 mod lag;
 mod leaders;
 mod ministers;
+mod near;
 mod nuclear;
 mod politics;
 mod population;
 mod promises;
 mod provinces;
 mod rebellion;
+mod record;
 mod relations;
 mod rivals;
 mod roster;
@@ -83,6 +85,7 @@ pub use population::*;
 pub use promises::*;
 pub use provinces::*;
 pub use rebellion::*;
+pub use record::*;
 pub use relations::*;
 pub use rivals::*;
 pub use roster::*;
@@ -101,11 +104,14 @@ use provinces::portion;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const STRATEGY_RULES: u32 = 42;
 /// One influence point is stored as 100 centi-points.
 pub const INFLUENCE_CAP: i32 = 40_000;
 /// Influence a government can hold before unused goodwill starts to fade.
 pub const INFLUENCE_COMFORT: i32 = 100;
+/// What the daily loss above that is called in [`World::influence_rate`].
+pub const INFLUENCE_FADES: &str = "Unused goodwill fades";
+/// Days after aid in which its receiver hears no other offer.
+pub const AID_PAUSE: u32 = 60;
 /// Hundredths of influence a day per posted envoy and per alliance.
 pub const ENVOY_UPKEEP: i32 = 5;
 pub const ALLIANCE_UPKEEP: i32 = 4;
@@ -257,6 +263,9 @@ pub struct StrategyState {
     /// Disasters, epidemics, protection against them and the climate.
     #[serde(default, skip_serializing_if = "ShockState::is_empty")]
     pub shocks: ShockState,
+    /// The player's years in office, their turning points and the reviews of each term.
+    #[serde(default, skip_serializing_if = "RuleRecord::is_empty")]
+    pub record: RuleRecord,
     /// Heads of government as people.
     #[serde(default, skip_serializing_if = "LeaderState::is_empty")]
     pub leaders: LeaderState,
@@ -734,6 +743,7 @@ impl StrategyState {
             cheats: CheatState::default(),
             routes: RouteState::default(),
             shocks: ShockState::default(),
+            record: RuleRecord::default(),
             leaders: LeaderState::default(),
             cabinets: BTreeMap::new(),
             rivals: BTreeMap::new(),

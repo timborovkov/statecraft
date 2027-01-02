@@ -388,7 +388,7 @@ impl World {
                 let received = self.strategy_receive(target, paid, "Foreign aid received");
                 self.st_mut().shift_opinion(id, target, opinion);
                 self.nation_mut(id).gain_prestige(1);
-                self.set_cooldown(id, target, 60);
+                self.set_cooldown(id, target, AID_PAUSE);
                 self.event(
                     id,
                     false,

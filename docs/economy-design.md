@@ -649,7 +649,7 @@ new estates of coffee and rubber can be planted only there. Most of what such a 
 taken off both its imports and its exports. So are ships that change only their flag. National accounts, not customs, say
 how much a country trades in all.
 
-A country with no published figure uses the shares of its income group. Data: `data/economy-2000.json` and
+A country with no published figure uses the shares of its income group. Data: `data/economy-2000.json`, which `scripts/build_economy_opening.py` compiles, and
 `data/economy-trade-2000.json`.
 
 ## What the old layers did, and what happened to them

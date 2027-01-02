@@ -325,10 +325,8 @@ impl World {
                 n.exhaustion = (n.exhaustion - 2).max(0);
             }
         }
-        if age > 0 && age.is_multiple_of(7) && !self.violation(content, &w) {
-            return false;
-        }
-        true
+        // Each week of the truce may be its last.
+        age == 0 || !age.is_multiple_of(7) || self.violation(content, &w)
     }
     /// One uneasy week on the line. False when it ends the ceasefire.
     fn violation(&mut self, content: &Content, w: &War) -> bool {

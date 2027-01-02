@@ -526,8 +526,8 @@ impl DemographicBalances {
                 }
             }
         }
-        for band in 0..3 {
-            let dead = spread(p.deaths[band], &held(groups, band))?;
+        for (band, n) in p.deaths.into_iter().enumerate() {
+            let dead = spread(n, &held(groups, band))?;
             for (g, n) in groups.values_mut().zip(dead) {
                 *g.people.bands()[band] -= n;
                 *g.flows.deaths.bands()[band] += n;
@@ -561,8 +561,8 @@ impl DemographicBalances {
                 .values()
                 .map(|g| Ok(g.people.total()?.0))
                 .collect::<Result<_, String>>()?;
-            for band in 0..3 {
-                let gone = spread(p.departures[band], &held(groups, band))?;
+            for (band, n) in p.departures.into_iter().enumerate() {
+                let gone = spread(n, &held(groups, band))?;
                 for (g, n) in groups.values_mut().zip(gone) {
                     *g.people.bands()[band] -= n;
                     *g.flows.departures.bands()[band] += n;
@@ -578,9 +578,9 @@ impl DemographicBalances {
             }
         }
         if p.arrivals != [0; 3] {
-            for band in 0..3 {
+            for (band, n) in p.arrivals.into_iter().enumerate() {
                 let hosts = held(groups, band);
-                for (g, n) in groups.values_mut().zip(share(p.arrivals[band], hosts)) {
+                for (g, n) in groups.values_mut().zip(share(n, hosts)) {
                     *g.people.bands()[band] += n;
                     *g.flows.arrivals.bands()[band] += n;
                     // Three people to a household until they find their own homes.

@@ -196,11 +196,6 @@ impl StraitState {
 }
 
 impl World {
-    /// The government that decides about a passage today: the power on its shore, the
-    /// one that occupies it, or the one a small shore state follows in everything.
-    pub fn strait_keeper(&self, strait: Strait) -> Option<CountryId> {
-        self.strait_keepers(strait).into_iter().next()
-    }
     /// Every government able to shut a passage, the strongest claim first.
     pub fn strait_keepers(&self, strait: Strait) -> Vec<CountryId> {
         let Some(state) = &self.strategy else {
